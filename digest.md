@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hubforge-batten-beam-board-fab
 
+- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by ly:RELAY: held hubforge-batten-beam-board-fab: the halt Finalize/20261218T153746.654191389Z-5 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume hubforge-batten-beam-board-fab`, because the halt is stamped settle: operator, so the run waits for the operator
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by arbiter: driver spawn at blocked of Finalize: arbiter spawned, to attempt-1
