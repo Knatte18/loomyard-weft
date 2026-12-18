@@ -1,0 +1,17 @@
+{
+  "slug": "gate-package-rat-followup-6a6f0c",
+  "handle": "T6",
+  "title": "Count direct process starts and timer waits in tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8e23250ff96c3c2684b06663f999dcf4909a24b5",
+  "landing_time": "2026-12-18T13:07:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
