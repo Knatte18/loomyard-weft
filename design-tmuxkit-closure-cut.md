@@ -1,6 +1,6 @@
 # Cut the import closure every test pulls in through tmuxkit
 
-`tmuxkit-closure-cut` · Task · enhancement, testkit, gate · running · PR-Review
+`tmuxkit-closure-cut` · Task · enhancement, testkit, gate · landing · Finalize
 
 ## Seen
 
