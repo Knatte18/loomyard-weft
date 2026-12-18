@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 2, at the hard cap, with the task's scope closed. The round has no BLOCKING finding, the judge's verdict is CONVERGED, and the live gate is not red (live_red false). The one open finding, F1, is a MEDIUM decision finding carried from round 1's F4. It asks the fixer for nothing.\nThe record's ruling arbiter-r1-73d2f5 already chose option (a): keep the link push for a caller that keeps no release yet. The farm-side probe and restore guard that push, and docs/gate-farm.md describes it. Its premises hold in the code. The report path in lymnet/farmlisten/update.go calls keepServed when hello.ReleaseRunning equals the caller's held serial. offerRelease in lymnet/farmserve/offer.go returns early when the farm's serial is not above the caller's held serial, so option (b) has no offer to keep from.\nF1 is ruled again here as option (a). The ruling leaves no fixer work. Its follow-up is already filed as board note farm-release-swa-followup-73d2f5, so it is not filed a second time. At the hard cap with no fixer work, no open BLOCKING finding and no red gate, the round is accepted.\nNo commit was made.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-release-swap-back --why \"Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap-back/_lym/shed/farm-release-swap-back/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-release-swap-back/_lym/shed/farm-release-swap-back/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step farm-release-swap-back --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (a), as ruling arbiter-r1-73d2f5 reads: keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md; the work to keep a farm's running release the caller does not hold is the already-filed board note farm-release-swa-followup-73d2f5."
+    }
+  ]
+}
