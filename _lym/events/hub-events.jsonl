@@ -9184,3 +9184,4 @@
 {"time":"2026-12-18T06:32:16.997037941Z","id":"d68f5ab800132caa","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 323c9a0a4488d7fe, bcc78c42729fc086, 81f8f56b8925ac6e, d6744911c7f6cb8d","why":""}
 {"time":"2026-12-18T06:32:37.058138389Z","id":"c42a541b722cdbc4","machine":"neve","actor":"ly:orch","handle":"T14","slug":"drift-defer-parent-only","kind":"board-write","what":"changed T14 drift-defer-parent-only: depends_on","why":""}
 {"time":"2026-12-18T06:32:43.425007271Z","id":"3392139cf472a8eb","machine":"neve","actor":"ly:orch","handle":"T36","slug":"trial-writer-task-profile","kind":"board-write","what":"changed T36 trial-writer-task-profile: depends_on","why":""}
+{"time":"2026-12-18T06:32:45.083637356Z","id":"27dd3537960b3b4e","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #490, #489, #488, #487, #486, #485, #484","why":""}
