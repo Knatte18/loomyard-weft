@@ -911,12 +911,14 @@
         "research"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tenting-dotnet-e100cd-decisions"
+      ],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,\nand `shuttle.tenting` is off there for that reason; it is on in `lyt` only.\nThe findings behind step 3 are built, but for the tented `dotnet` build on `cs`.\nThat build is studied in `docs/research/tenting-dotnet-nuget-denied.md`, which has landed:\nit found the worker-node pipe at `/tmp/MSBuild\u003cpid\u003e` and the NuGet reads as the two causes,\nand the decisions on them wait in the board note `tenting-dotnet-e100cd-decisions`.\n\n## Idea\n\nOnce the decisions in `tenting-dotnet-e100cd-decisions` are taken and any grant or fix they choose is built,\nturn `shuttle.tenting` on in `cs` and `sbone` again\nand rerun step 3 of the trial on both, one run each and at most one repeat.\nIf it passes, tenting stays on there; if not, it is turned off again and each new failure is its own note.\n",
       "created": "2026-12-17T15:20:34Z",
-      "revised": "2026-12-18T08:17:29Z",
+      "revised": "2026-12-18T08:17:36Z",
       "project": "closed-area"
     },
     {

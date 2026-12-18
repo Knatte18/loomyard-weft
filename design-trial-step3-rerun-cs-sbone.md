@@ -2,6 +2,8 @@
 
 `trial-step3-rerun-cs-sbone` · Note · research
 
+Depends on: [`tenting-dotnet-e100cd-decisions`](design-tenting-dotnet-e100cd-decisions.md)
+
 ## Seen
 
 `docs/research/area-trial-sandboxes-round-3.md`: step 3 of the tenter trial is red on `cs` and `sbone`,
