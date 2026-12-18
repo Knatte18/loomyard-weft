@@ -1,6 +1,6 @@
 # The autonomy module carries triage, intake and tidy removals through lym verbs
 
-`autonomy-board-module` · Task · enhancement, dobby, board, orch, stencil, heddle, pattern, docs · running · Describe
+`autonomy-board-module` · Task · enhancement, dobby, board, orch, stencil, heddle, pattern, docs · running · PR-Review
 
 Decision record: [Sketch](decision-autonomy-board-module.md)
 
