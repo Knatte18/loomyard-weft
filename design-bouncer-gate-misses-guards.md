@@ -2,7 +2,7 @@
 
 `bouncer-gate-misses-guards` · Task · bug, gate, burler
 
-Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md)
+Depends on: [`gate-place-ignores-host-load`](design-gate-place-ignores-host-load.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md)
 
 Imported from [issue #498](https://github.com/Knatte18/loomyard/issues/498).
 

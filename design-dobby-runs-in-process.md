@@ -2,8 +2,6 @@
 
 `dobby-runs-in-process` · Task · enhancement, dobby, batten · starting · Worktree-Create
 
-Depends on: [`beam-stop-strands-runs`](design-beam-stop-strands-runs.md)
-
 ## Seen
 
 The dobby starts one `lym batten run <slug>` process per run, each at about 300 MB resident.

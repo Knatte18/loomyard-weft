@@ -2,7 +2,7 @@
 
 `burler-fix-no-accepted-review` · Task · bug, burler, shed
 
-Depends on: [`circling-continue-ignores-grant`](design-circling-continue-ignores-grant.md), [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md)
+Depends on: [`round-check-unpadded-card-names`](design-round-check-unpadded-card-names.md), [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md)
 
 Imported from [issue #496](https://github.com/Knatte18/loomyard/issues/496).
 

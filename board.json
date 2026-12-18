@@ -423,28 +423,6 @@
       "project": "gate-speed"
     },
     {
-      "id": 3037,
-      "handle": "T4",
-      "slug": "beam-stop-strands-runs",
-      "title": "Runs a beam stop ended stay halted under the next dobby",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "After lym beam stop and start, eleven runs stood halted with loop-ended-by-lym and a hand-run way forward.",
-      "body": "## Seen\n\nOn 2026-12-18 at 10:41:34Z the operator ran `lym beam stop` and `lym beam start` on the prime to move the dobby out of the orch's pane scope.\nThe stop ended every run loop the old dobby drove, each marked `loop-ended-by-lym` by process `lym beam stop`.\nThe new dobby left all of them halted, `failing 1× in a row`, from Worktree-Create through Land,\nthe landed runs' own cleanup rows included.\nEach stop report's way forward is a hand-run `lym shed step \u003cslug\u003e --until-stop`.\nA run the orch restarts that way runs inside the orch's pane scope, the trap the stop was for.\n\n## Idea\n\nA run whose loop `lym beam stop` ended is resumed by the next dobby of its beam, as if the stop had been a pause.\nOnly a cancel or a hand-over to another machine leaves a run halted for its parent.\n",
-      "status": "done",
-      "created": "2026-12-18T10:46:33Z",
-      "revised": "2026-12-18T14:08:03Z",
-      "released": "2026-12-18T10:47:03Z",
-      "profile": "light"
-    },
-    {
       "id": 3038,
       "handle": "T8",
       "slug": "dobby-runs-in-process",
@@ -457,9 +435,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "beam-stop-strands-runs"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/dobbyengine",
         "internal/battencli"
@@ -512,7 +488,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
-        "beam-stop-strands-runs",
         "dobby-runs-in-process"
       ],
       "isolated": false,
@@ -521,33 +496,6 @@
       "created": "2026-12-18T14:43:33Z",
       "revised": "2026-12-18T14:44:04Z",
       "released": "2026-12-18T14:44:11Z",
-      "profile": "light"
-    },
-    {
-      "id": 3052,
-      "handle": "T13",
-      "slug": "circling-continue-ignores-grant",
-      "title": "circling continue refuses at the hard cap although an extra-round grant is on record",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "burler"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shedadapters/circling.go",
-        "internal/shedadapters/capgrant.go"
-      ],
-      "isolated": false,
-      "brief": "A recorded hard-cap grant does not open lym loom circling continue at the hard cap",
-      "body": "## Seen\n\nRun peer-service-pairing, 2026-12-18, Plan-Bouncer round 4 at hard cap 4 (cause budget).\nThe run held an extra-round grant at `_lym/reviews/plan/hard-cap-grant.yaml` (round 4, with the escalation's hash),\nyet `lym loom circling continue peer-service-pairing` refused at the hard cap and named raising `plan.hard_max_bounces` instead.\nThe orch had to accept the round unconverged.\n\n## Idea\n\n`circling continue` honours a grant recorded for the escalated round and runs the one extra round it grants,\nor the verb that writes the grant is removed, so no run is told an extra round exists when none can run.\n",
-      "status": "done",
-      "created": "2026-12-18T15:10:25Z",
-      "revised": "2026-12-18T16:48:01Z",
-      "released": "2026-12-18T15:11:37Z",
       "profile": "light"
     },
     {
@@ -563,9 +511,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "circling-continue-ignores-grant"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "namedByAmendment matches a padded file stem or bare slug, so 6-… and 9-… names in amending entries do not match cards 1 to 9",
       "body": "## Seen\n\n`namedByAmendment` in `internal/burlerengine/roundcheck.go` matches a card an amending decision entry names\nby its zero-padded file stem (`06-…`) or its bare slug.\nRun peer-service-pairing's entries, 2026-12-18, wrote cards 6 and 9 as `6-…` and `9-…`,\nso the round check refused fixes to those card files: findings F25, F26, F28 and F29 stayed tied to the overview line instead.\nIt affects cards 1 to 9 in any run.\n\n## Idea\n\nMatch a card number with or without its leading zero, so `6-slug` and `06-slug` name the same card.\n",
@@ -592,7 +538,6 @@
       "recipe": "darn",
       "depends_on": [
         "gate-place-ignores-host-load",
-        "circling-continue-ignores-grant",
         "round-check-unpadded-card-names"
       ],
       "isolated": false,
@@ -619,7 +564,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards"
       ],
@@ -650,7 +594,6 @@
       "depends_on": [
         "gate-place-ignores-host-load",
         "pattern-md-at-headroom",
-        "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
         "burler-fix-no-accepted-review"
@@ -855,7 +798,6 @@
         "farm-own-user-test-leftover",
         "gate-place-ignores-host-load",
         "farm-release-swa-followup-73d2f5",
-        "circling-continue-ignores-grant",
         "round-check-unpadded-card-names",
         "bouncer-gate-misses-guards",
         "burler-fix-no-accepted-review",
@@ -940,7 +882,6 @@
       "recipe": "darn",
       "depends_on": [
         "dobby-pass-wave-followup-5af1cb",
-        "beam-stop-strands-runs",
         "dobby-runs-in-process",
         "dobby-catchup-board-ahead"
       ],
