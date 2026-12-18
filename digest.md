@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-18T18:42:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## skills-only-load-sources
+
+- 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
+- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
+
 ## dobby-runs-in-process
 
 - 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
@@ -700,10 +705,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T1 creel-machine-mail-peer-links
 
 - 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
-
-## T19 skills-only-load-sources
-
-- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
 
 ## T6 pattern-md-at-headroom
 
