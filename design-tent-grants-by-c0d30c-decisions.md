@@ -1,10 +1,8 @@
 # Decide the tent grant design after the tool-cache study
 
-`tent-grants-by-c0d30c-decisions` · Note · sketch
+`tent-grants-by-c0d30c-decisions` · Task · sketch
 
 Decision record: [Sketch](decision-tent-grants-by-c0d30c-decisions.md)
-
-Depends on: [`tenter-bump-v0-12-0`](design-tenter-bump-v0-12-0.md), [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md)
 
 ## Source
 
