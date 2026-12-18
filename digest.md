@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T15:11:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T15:17:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hubforge-batten-beam-board-fab
+
+- 12-18 15:17 settle by ly:RELAY: started an answerer for question #9379 from ly:hubforge-batten-beam-board-fab:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:57 settle by ly:RELAY: relayed ly:orch's answer to question #9353 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
+- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:57 settle by ly:RELAY: handed question #9353 on to ly:orch, because the answerer escalated: Doubt, and a call on the run's gate-call budget that the records do not settle. D7 (decision-record.md lines 75-78) names two runs of the gate command, a before run and an after run, and the after run is made "on the part's final change". Lines 100-104 name one census run per package that misses its target, taken "on the after tree". The record sets no cap on after runs or census runs and does not mention a third after run. The "third (the one you allowed for a failure)" the asker cites is an allowance that appears in no record I can read. Whether the three template moves committed after the second after run justify a rerun of the after command (D7 asks only for an after run on the final change), and whether that run counts as the failure allowance or a new one, is the orch's decision. The same applies to the three censuses on the new tree (beamcli, boardengine and fabriccli). Hand it to the orch. The records give two points the orch can rest on. D7 requires the after figures and the census to describe the final tree, so a stale after run is not enough. The Added after Discussion entry (lines 126-130) gives fabriccli no D7 target, so a fabriccli census is not required by D7, which asks for censuses only of packages that miss a target. If the orch allows the run, the timed-host rule gives `--host local`: the record's D7 command (line 77) names it, and the rule allows `--host local` when the record names local times. The call is `lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli`.
+- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
+- 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
+- 12-18 14:53 settle by ly:orch: decision add: fabriccli's D7 target moves to batten-fabric-test-restructure, because Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
+- 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
+- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T16 round-check-unpadded-card-names
 
@@ -107,22 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-hint-lacks-motif-reason
 
 - 12-18 14:58 landing by ly:DOBBY: arras-hint-lacks-motif-reason: landed as 86808744318b
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
-
-## hubforge-batten-beam-board-fab
-
-- 12-18 14:57 settle by ly:RELAY: relayed ly:orch's answer to question #9353 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
-- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:57 settle by ly:RELAY: handed question #9353 on to ly:orch, because the answerer escalated: Doubt, and a call on the run's gate-call budget that the records do not settle. D7 (decision-record.md lines 75-78) names two runs of the gate command, a before run and an after run, and the after run is made "on the part's final change". Lines 100-104 name one census run per package that misses its target, taken "on the after tree". The record sets no cap on after runs or census runs and does not mention a third after run. The "third (the one you allowed for a failure)" the asker cites is an allowance that appears in no record I can read. Whether the three template moves committed after the second after run justify a rerun of the after command (D7 asks only for an after run on the final change), and whether that run counts as the failure allowance or a new one, is the orch's decision. The same applies to the three censuses on the new tree (beamcli, boardengine and fabriccli). Hand it to the orch. The records give two points the orch can rest on. D7 requires the after figures and the census to describe the final tree, so a stale after run is not enough. The Added after Discussion entry (lines 126-130) gives fabriccli no D7 target, so a fabriccli census is not required by D7, which asks for censuses only of packages that miss a target. If the orch allows the run, the timed-host rule gives `--host local`: the record's D7 command (line 77) names it, and the rule allows `--host local` when the record names local times. The call is `lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli`.
-- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
-- 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
-- 12-18 14:53 settle by ly:orch: decision add: fabriccli's D7 target moves to batten-fabric-test-restructure, because Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
-- 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
-- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## T2 batten-fabric-test-restructure
@@ -663,7 +664,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
 - 12-17 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:16 board-write by ly:orch: changed T34 farm-release-swap-back: body
 
 ## costkit-kernel-counts
 
@@ -712,8 +712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T35 tmuxkit-closure-cut: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T35 tmuxkit-closure-cut (task)
 
 ## dobby-pass-wave-cpu
 
@@ -752,8 +750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
 - 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T9 farm-skipped-tests-run-local: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T9 farm-skipped-tests-run-local (task)
 
 ## git-lookups-in-process
 
@@ -824,8 +820,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:52 settle by ly:AUTONOMY: started an answerer for question #9048 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 - 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:12 board-write by ly:orch: changed T33 neve-gate-parallelism-bench: released, status draft → none
-- 12-17 15:12 board-write by ly:orch: created T33 neve-gate-parallelism-bench (task)
 
 ## R1 trial-step3-rerun-cs-sbone
 
@@ -844,10 +838,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:40 settle by ly:AUTONOMY: handed question #9024 on to ly:orch, because the answerer escalated: The entry body and the decision record state no limit on measurement calls, so the asker's 4 allowed calls come from outside them. The record has no plan and no Added after Discussion entries. Its Goal line "State the aim and the result in git calls, processes and sleep seconds" asks for a result figure, but it grants no extra call. Allowing a fifth call would grant what the records do not state, and I am in doubt, so the orch decides.
 - 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:16 settle by ly:AUTONOMY: relayed the answerer's answer to question #9006 to ly:test-prune-heavy-followup-e53fa5:darn, because the answerer answered within the run's records
-- 12-17 15:16 settle by ly:AUTONOMY: started an answerer for question #9006 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
-- 12-17 15:13 run-start by ly:DOBBY: started the run's first pass
 
 ## F4 test-git-call-sources-decisions
 
@@ -911,18 +901,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 area-trial-sand-a8d11e-decisions
 
 - 12-17 15:20 board-write by ly:orch: removed F1 area-trial-sand-a8d11e-decisions
-
-## T7 peer-watch-relea-followup-e1f1b8
-
-- 12-17 15:16 board-write by ly:orch: changed T7 peer-watch-relea-followup-e1f1b8: body
-
-## lymnet-farm-layer
-
-- 12-17 15:13 landing by ly:DOBBY: lymnet-farm-layer: landed as 56809e88bc1d
-
-## F2 finalize-webste-bac171-decisions
-
-- 12-17 15:12 board-write by ly:orch: removed F2 finalize-webste-bac171-decisions
 
 ## Events with no entry
 
@@ -1028,6 +1006,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 06:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-17 15:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-17 15:21 settle by ly:triage: the triage agent settled its line: tasks made: `drift-defer-parent-only` (`drift-defer-parent-only`), `trial-writer-task-profile` (`trial-writer-task-profile`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Both listed notes were already draft tasks when read (T14, T36), so no board write was made and neither was released. Both have an empty depends_on although the line says they wait (drift-defer-parent-only on autonomy-two-levels; trial-writer-task-profile on autonomy-two-levels, board-triage-start-verb, run-relay-split, autonomy-board-module, intake-trusted-logins and arras-hint-lacks-motif-reason), so set the waits still open before releasing either.
-- 12-17 15:16 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-17 15:13 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T15 farm-slots-from-approval: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T34 farm-release-swap-back: depends_on; changed T32 test-prune-heavy-followup-e53fa5: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; removed T14 lymnet-farm-layer
 
