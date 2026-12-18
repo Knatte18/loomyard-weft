@@ -1,0 +1,15 @@
+internal/battencli/drive.go
+internal/battencli/driverdeps_test.go
+internal/battencli/inprocess.go
+internal/battencli/wire.go
+internal/beamcli/dobby_test.go
+internal/beamcli/dobbydeps.go
+internal/beamcli/dobbypass.go
+internal/dobbyengine/loop.go
+internal/dobbyengine/passes.go
+internal/dobbyengine/passes_test.go
+internal/fabriccli/anchorchild_linux_test.go
+internal/fabriccli/anchordeps.go
+internal/fabriccli/export_test.go
+internal/sheddriver/drive_test.go
+pattern/PATTERN-daemon-wakeups.md
