@@ -9810,3 +9810,4 @@
 {"time":"2026-12-18T20:43:47.45361933Z","id":"5fa23b2c4790b91f","machine":"neve","actor":"operator","kind":"board-write","what":"removed T21 farm-release-swa-followup-73d2f5; removed T12 flaky-startcapture-wait-record","why":""}
 {"time":"2026-12-18T20:43:50.18219486Z","id":"f80dcc15998aa67c","machine":"neve","actor":"ly:DOBBY","slug":"farm-release-swa-followup-73d2f5","kind":"landing","what":"farm-release-swa-followup-73d2f5: landed as aef95feacdff","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-18T20:45:47.34331465Z","id":"d3976b0bf95ef194","machine":"neve","actor":"ly:DOBBY","slug":"creel-broker-smoke-load-flake","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-18T20:45:51.720624978Z","id":"de9bb6b275c243f6","machine":"neve","actor":"ly:DOBBY","slug":"creel-machine-ma-followup-2b2ddd","kind":"run-start","what":"started the run's first pass","why":""}
