@@ -49,3 +49,7 @@ Rationale: Board policy: an entry measuring a lym verb its own change alters pla
 <!-- lym:ruling parent-d2197f -->
 - Ruled by parent on 2026-12-18, on finding F14: Accept the fix of d646dd067 and dd444ed67: exec.Command, proc.Detach, a runproc record under RoleBootstrap, cmd.WaitDelay kept only to close pipes. Why: it is what PATTERN-child-processes asks.
 <!-- /lym:ruling parent-d2197f -->
+
+<!-- lym:ruling parent-74f916 -->
+- Ruled by parent on 2026-12-18, on finding F4: Option (b): containment covers the pass's own goroutine; Open risks states that a recovered panic can leave hub locks held until the dobby restarts and that a panicking run is retried each probe tick. Containment for started goroutines goes to a follow-up note. Why: the narrower reading inside the closed scope.
+<!-- /lym:ruling parent-74f916 -->
