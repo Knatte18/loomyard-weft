@@ -1,6 +1,6 @@
 # Ending a run held at a writer question hangs
 
-`abandon-held-run-hangs` · Note · bug, fabric, batten
+`abandon-held-run-hangs` · Task · bug, fabric, batten · draft
 
 ## Seen
 
