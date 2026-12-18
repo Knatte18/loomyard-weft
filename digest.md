@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T13:15:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T13:15:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-package-rat-followup-6a6f0c
+
+- 12-18 13:15 landing by ly:DOBBY: gate-package-rat-followup-6a6f0c: landed as 8e23250ff96c
+- 12-18 12:19 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-records-await
 
@@ -117,10 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 12:20 landing by ly:DOBBY: guards-refused-scoper-none: landed as 46dab74f33b1
 - 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
-
-## gate-package-rat-followup-6a6f0c
-
-- 12-18 12:19 run-start by ly:DOBBY: started the run's first pass
 
 ## board-triage-start-verb
 
