@@ -582,19 +582,14 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "loomcli-core-records-await",
-        "hubforge-batten-beam-board-fab",
-        "peer-watch-relea-followup-e1f1b8",
-        "creel-machine-mail-peer-links",
         "peer-start-root-steps",
-        "peer-service-pairing",
-        "farm-own-user-test-leftover"
+        "planparser-extensionless-targets"
       ],
       "isolated": false,
       "brief": "",
       "body": "Three gate fixes in `internal/gatecli`, with the `internal/planparser` target fix B1 names.\n\n## Scoper none skips a nested module silently (issue #489)\n\nA tier0 call on a farm rig whose hub declared no scoper ran no nested Go module, and nothing on stderr said so.\nA run can pass with tests never run.\n\nWhen the scoper is `none` and the named targets reach a nested Go module that is then not run,\nsay so on stderr or in the result, naming the `scoper: go` setting.\n\n## Card gate passes extensionless renames to go test (issue #488)\n\nA card that lists extensionless data files (`neve-status`, the probe recordings) as renames made the gate pass each to `go test` as a package.\nTier0 failed on all of them, and no change to the card's code could clear it.\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files,\nso that only Go package targets reach `go test`.\n\n## Race in the place-tier farm-lost test (issue #486)\n\n`TestPlaceTier_FarmRequestLostWithTheFarm` (`internal/gatecli`) hung a gate for the tier's timeout, through a race in the test's fake.\nRaising `choicePeriod` in `farmchoice_test.go` is a timing change and may leave the race in place.\n\nRemove the race in the test's fake,\nand make the test fail quickly when the fake's event is missed instead of blocking until the tier timeout.\n",
       "created": "2026-12-18T06:33:07Z",
-      "revised": "2026-12-18T10:56:11Z",
+      "revised": "2026-12-18T14:07:22Z",
       "released": "2026-12-18T06:36:39Z",
       "profile": "solid"
     },
