@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T09:49:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T09:50:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 finalize-gate-reruns-same-head
 
+- 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
 - 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
