@@ -58,11 +58,16 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T24 | **Broker smoke test fails under heavy load on its 3 s keep-warm cap** | [`creel-broker-smoke-load-flake`](design-creel-broker-smoke-load-flake.md) | darn · light | T1 |  |  | 36m<br>24m | creel, testkit |
 | T52 | **Skip probe passes for llm-driven running and spent-halted children** | [`dobby-pass-wave-followup-5af1cb`](design-dobby-pass-wave-followup-5af1cb.md) | darn · solid | T8 |  |  | 7h<br>2h | dobby, batten |
 
-### Enhancements (2)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T12 | `draft` **Fold battencli verb runs that its census shows as its git bulk** | [`battencli-code-share-restructure`](design-battencli-code-share-restructure.md) | darn · light |  |  |  | 0m<br>0m | batten, testkit |
+
+### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Fold battencli verb runs that its census shows as its git bulk** | [`battencli-code-share-restructure`](design-battencli-code-share-restructure.md) |  | 0m<br>0m |  |
 | E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 7h<br>7h | dobby, batten |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (4)
@@ -117,7 +122,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) |  | 5m<br>5m |  |
+| F1 |  | **Decide the tent grant design after the tool-cache study**<br>• The study finds the three-kind grant design plausible with named changes; ten findings ask for a decision | [`tent-grants-by-c0d30c-decisions`](design-tent-grants-by-c0d30c-decisions.md) |  | 6m<br>6m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (25)
 
@@ -178,13 +183,13 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 46m<br>44m | gate, burler |
+| T11 | **Failures present before code review surface only when the fixer's gate runs** | [`bouncer-gate-misses-guards`](design-bouncer-gate-misses-guards.md) | darn · light | T46<br>T45<br>T20<br>T53<br>T9<br>T10<br>T13<br>T16 |  |  | 46m<br>45m | gate, burler |
 
 ### Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 46m<br>44m | burler, shed |
+| T18 | **Code-Burler-Fix fails with 'round 1 has no accepted review' after a stuck Code-Burler-Review routed to it** | [`burler-fix-no-accepted-review`](design-burler-fix-no-accepted-review.md) | darn · light | T46<br>T45<br>T10<br>T13<br>T16<br>T11 |  |  | 46m<br>45m | burler, shed |
 
 ### Layer G (1)
 
