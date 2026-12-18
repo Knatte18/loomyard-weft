@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T10:43:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T10:43:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T54 burler-fork-audit-bare-repo-push
+
+- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
 
 ## T53 landing-cpu-baseline-noise-stops
 
