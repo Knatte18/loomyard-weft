@@ -1416,6 +1416,27 @@
       "body": "Imported from [issue #488](https://github.com/Knatte18/loomyard/issues/488).\n\n## What happened\n\n\u003e The card lists extensionless data files (`neve-status`, the probe recordings) as renames.\n\u003e The gate passed each of them to `go test` as a package and failed tier0 on all four, with no change to the card's code able to clear it.\n\u003e The gate's cold fixer changed `internal/planparser` outside the card's targets; it is committed as `16: farm-packages-move (fix)`, and the installed `lym` does not hold it yet.\n\n## Why it is abnormal\n\nA card that renames data files cannot pass its gate, and only a change to lym's own parser cleared it.\n\n## What to do\n\nConfirm that the `internal/planparser` fix lands on main with a test for renamed extensionless files, so that only Go package targets reach `go test`.\nUntil the installed `lym` holds it, the failure recurs.\n\nProvenance: lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
       "created": "2026-12-18T06:33:40Z",
       "revised": "2026-12-18T06:33:40Z"
+    },
+    {
+      "id": 3010,
+      "handle": "B2",
+      "slug": "cold-fixer-uncommitted-edit",
+      "title": "Card gate's cold fixer leaves an edit uncommitted, which lands in the card's commit",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        487
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #487](https://github.com/Knatte18/loomyard/issues/487).\n\n## What happened\n\nA card gate's cold fixer edited a file outside the card's work and did not commit it:\n\n\u003e The gate's cold fixer raised its `choicePeriod` in `farmchoice_test.go` and left the edit uncommitted, so it went into the card's commit.\n\nIn another card of the same run the fixer's change was committed separately, as `16: farm-packages-move (fix)`.\n\n## Why it is abnormal\n\nThe card's commit holds a change the card does not describe, so history and review attribute the fixer's edit to the card.\n\n## What to do\n\nAfter the cold fixer returns, commit what it left uncommitted as the card's `(fix)` commit before the card's own commit is made, or refuse to go on while its edits are uncommitted.\n\nProvenance: lymnet-farm-layer/weaver-09-link-channels-a1.md, lymnet-farm-layer/weaver-16-farm-packages-move-a1.md\n",
+      "created": "2026-12-18T06:33:48Z",
+      "revised": "2026-12-18T06:33:48Z"
     }
   ],
   "prime_owner": "neve",
