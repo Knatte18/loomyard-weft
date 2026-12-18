@@ -1,6 +1,6 @@
 # loomcli records, history, await and pusher rules into loomcore; package target, builder cap and PATTERN-loom-core
 
-`loomcli-core-records-await` · Task · enhancement, loom, pattern · running · Describe
+`loomcli-core-records-await` · Task · enhancement, loom, pattern · running · PR-Review
 
 Decision record: [Sketch](decision-loomcli-core-records-await.md)
 
