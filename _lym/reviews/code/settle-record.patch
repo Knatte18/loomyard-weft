@@ -1,0 +1,108 @@
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index ecdd55548..3ac394b7c 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -227,6 +227,7 @@
+ // `--card`, repeatable, reads the plan and takes the packages of the named cards.
+ // A package the cards only removed files from, by deleting, moving or renaming, is left out.
+ // That holds once it holds no .go file.
++// A path one named card writes and a named card numbered after it removes is left out once it is gone from disk.
+ // An id is a card's number or its `N-slug`; an unknown id and a worktree with no plan are refused.
+ //
+ // Under the `none` scoper each scoped form is whole, so a tier takes its `all_targets`, and no guard step is planned.
+diff --git a/internal/planparser/cardpackages_test.go b/internal/planparser/cardpackages_test.go
+index cf8c14e09..112c9aa4d 100644
+--- a/internal/planparser/cardpackages_test.go
++++ b/internal/planparser/cardpackages_test.go
+@@ -108,6 +108,19 @@ func TestCardPackages(t *testing.T) {
+ 			})},
+ 			want: []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
+ 		},
++		{
++			name: "a file with no extension and a Go directory one card writes and a later card removes are dropped once gone",
++			cards: []planparser.Card{
++				card(1, edit("internal/gone/record#", "internal/gonedir/gone.go")),
++				card(2, deleted("internal/gone/record#"), moved("internal/gonedir")),
++			},
++			want: nil,
++		},
++		{
++			name:  "a Go directory a later card deletes is kept while it is still on disk",
++			cards: []planparser.Card{card(1, edit("internal/disk/disk.go")), card(2, deleted("internal/disk"))},
++			want:  []planparser.ModulePackages{{Dir: ".", Packages: []string{"./internal/disk"}}},
++		},
+ 		{
+ 			name:  "a repeated directory is listed once",
+ 			cards: []planparser.Card{card(1, edit("internal/a/a.go")), card(2, edit("internal/a/b.go", "internal/b/b.go"))},
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 5943c801d..4bbbece90 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -5,6 +5,8 @@
+ package planparser
+ 
+ import (
++	"errors"
++	"io/fs"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+@@ -139,6 +141,10 @@ type ModulePackages struct {
+ // The cards then removed that package.
+ // It also drops out when it neither names Go source nor directly holds a .go file in worktree,
+ // so a stencil or doc folder never reaches `go test`.
++// It also drops out, whatever the cards write to it, when it is missing in worktree.
++// That holds only when a card numbered after the one targeting it removes it.
++// A target an earlier card writes and a later card deletes or moves away is then gone,
++// and it stays listed while it is still on disk, before that later card has run.
+ // A target that is a file on disk with no extension counts for the directory above it, and does not name Go source.
+ // A directory belongs to a nested module as the plan stands once the last card in cards has run.
+ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+@@ -167,7 +173,7 @@ func CardPackages(plan *Plan, cards []Card, worktree string) []ModulePackages {
+ 			dir := td.Dir
+ 			holdsGo := holdsGoFile(filepath.Join(worktree, filepath.FromSlash(dir)))
+ 			removedPackage := removedFrom[dir] && !writtenTo[dir] && !holdsGo
+-			if td.DeleteOnly || removedPackage || !(td.NamesGo || holdsGo) {
++			if td.DeleteOnly || removedPackage || !(td.NamesGo || holdsGo) || removedByLaterCard(plan, cards, card.Number, worktree, dir) {
+ 				continue
+ 			}
+ 			module := ModuleOf(modules, dir)
+@@ -217,6 +223,38 @@ func removedRefs(card Card) []string {
+ 	return refs
+ }
+ 
++// removedByLaterCard reports whether dir, slash-separated and worktree-relative, is missing under worktree.
++// It also needs a card in cards numbered after number to remove dir, through a cover or a Move source.
++func removedByLaterCard(plan *Plan, cards []Card, number int, worktree, dir string) bool {
++	if _, err := os.Stat(filepath.Join(worktree, filepath.FromSlash(dir))); !errors.Is(err, fs.ErrNotExist) {
++		return false
++	}
++	for _, card := range cards {
++		if card.Number <= number {
++			continue
++		}
++		if slices.ContainsFunc(removedRefs(card), func(ref string) bool { return refRemovesDir(plan, ref, dir) }) {
++			return true
++		}
++	}
++	return false
++}
++
++// refRemovesDir reports whether removing ref can take away dir.
++// A removed file, with or without an extension, can take away the directory it lies in.
++// A removed directory or package can take away itself, every directory under it and the directory it lies in.
++// A removed member takes away code, never a directory.
++func refRemovesDir(plan *Plan, ref, dir string) bool {
++	if _, member := RefMember(plan, ref); member {
++		return false
++	}
++	scope, _, ok := RefScope(plan, ref)
++	if !ok {
++		return false
++	}
++	return path.Dir(scope) == dir || scope == dir || strings.HasPrefix(dir, scope+"/")
++}
++
+ // writtenRefs returns the refs a card places code at: every target that is neither a Delete nor a Move source.
+ // A Rename group contributes its pairs' New side alone.
+ func writtenRefs(card Card) []string {
