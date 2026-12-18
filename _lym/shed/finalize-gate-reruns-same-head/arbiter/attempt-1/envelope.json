@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision, below the hard cap, with no refusal and live_red false.\nThe BLOCKING findings F1 and F2 are closed: the fixer fixed them in cce8a100c, af031b32c and 2506505e3, the verifier confirmed both closed, and the ledger marks them resolved.\nThe only open finding is F3, a MEDIUM decision finding.\nThe decision record holds no decisions and the board entry does not settle F3, so I ruled it under \"Your rulings\".\nF3 offers two choices: accept the gap, or keep the whole gate on a prefix whose probe passed when the prefix is shorter than the chain.\nEvery prefix the bisection gates is strictly shorter than the chain (chainBisection starts with the whole chain as failing), so the second choice brings back every prefix's whole gate and gives up all of the saving the board entry's goal asks for.\nAccepting the gap keeps the task within the board entry's goal.\nThe board entry's Idea says that a rerun of failed tests that passes settles those tests, and that the gate goes on from there rather than starting over.\nThe gap is narrow and the change description names it: two runs in one batch must break and then mend the same test outside the chain gate's failures.\nThe ruling leaves no fixer work, no BLOCKING finding is open and the gate is not red, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept finalize-gate-reruns-same-head --why \"Arbiter ruling F3: accept the gap the change description names (a bisection prefix whose probe holds every chain-gate failure and passes lands without its own whole gate). Every bisected prefix is shorter than the chain, so the alternative would restore every prefix's whole gate and undo the board entry's saving. F1 and F2 are closed by the verifier and the live gate is not red, so no fixer work is left.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-reruns-same-head/_lym/shed/finalize-gate-reruns-same-head/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/finalize-gate-reruns-same-head/_lym/shed/finalize-gate-reruns-same-head/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step finalize-gate-reruns-same-head --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap: a bisection prefix whose probe holds every failure of the chain gate and passes lands without its own whole gate. The other choice, a whole gate on every prefix shorter than the chain, covers every bisected prefix and would undo the board entry's saving."
+    }
+  ]
+}
