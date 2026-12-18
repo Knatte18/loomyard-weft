@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-18 07:04 UTC; every age below is as of then.
+Rendered 2026-12-18 07:05 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 21h · Lane `fast` · Owner `neve`
