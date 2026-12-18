@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-18 21:21 UTC; every age below is as of then.
+Rendered 2026-12-18 21:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -54,4 +54,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  |  | 4h<br>4h | board, selfreport, dobby |
-| F2 |  | **Decide what follows the second rerun of tenter trial step 3**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | T3 |  | 4m<br>4m |  |
+| F2 |  | **Decide what follows the second rerun of tenter trial step 3**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | T3 |  | 5m<br>5m |  |
