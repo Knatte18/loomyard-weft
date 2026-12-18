@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## review-fix-login-file-rule
 
+- 12-18 21:42 settle by ly:RELAY: handed question #9696 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam'. An answerer never records a decision. The board entry and the decision record state no test-seam finding: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's body only restates issue #509 and its two options. The claim that the repo's test rules bar a test of a stencil's static prose rests on nothing the run's records state. The records leave this choice open, so it goes to the orch (case: a design choice the record leaves open, and in doubt).
 - 12-18 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
