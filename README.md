@@ -75,7 +75,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Rerun step 3 of the tenter trial on cs, sbone and lyt with the write probe fixed**<br>• Step 3 is still red on cs and sbone; lyt has tenting off | [`trial-step3-rer-1b9c97-decisions`](design-trial-step3-rer-1b9c97-decisions.md) | darn · driver | Darn-Write | neve | `B [2]` | 1h<br>10m | shuttle |
 
-### Layer B (1)
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -88,22 +88,26 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | T4 | `draft` **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light |  |  |  | 5m<br>5m | shuttle |
 | T5 | `draft` **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid |  |  |  | 5m<br>4m | shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (12)
+## [P0 Root: entries under no project](project-root.md) (11)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **The dobby stops scheduling when a deferred board push leaves the board ahead of origin**<br>• A held board lock defers a board push; the dobby catch-up and batten run then refuse until someone runs lym board sync by hand | [`dobby-catchup-board-ahead`](design-dobby-catchup-board-ahead.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 6h<br>6h | dobby, board |
-| T22 | **Code-burler-fix gate lints no comments, so lint-comments refusals cost extra gate runs** | [`burler-fix-gate-no-comment-lint`](design-burler-fix-gate-no-comment-lint.md) | darn · light | landing · Finalize | neve | `A [1]` | 5h<br>1h | gate, burler, lint |
 
-### Layer A (3)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid | T22 |  |  | 4h<br>1h | gate, landing, burler, farm, shed |
+| T2 | **Landing and bounce gates halt runs on cost-baseline budget findings for packages the change may not touch** | [`budget-findings-halt-landing`](design-budget-findings-halt-landing.md) | darn · solid |  | 1 |  | 4h<br>1h | gate, landing, burler, farm, shed |
+
+### Layer A (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Raddle proposals refuse a cross-hub depends_on**<br>• raddle-propose finds depends-unknown for a <hub>:<slug> wait the board itself holds | [`raddle-cross-hub-depends`](design-raddle-cross-hub-depends.md) | darn · solid | T15 |  |  | 1h<br>1h | board |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | T15 |  |  | 3h<br>3h | dobby |
 
