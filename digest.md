@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T12:20:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-18T12:20:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## guards-refused-scoper-none
+
+- 12-18 12:20 landing by ly:DOBBY: guards-refused-scoper-none: landed as 46dab74f33b1
+- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-package-rat-followup-6a6f0c
 
@@ -114,10 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-17 15:22 board-write by ly:orch: changed T14 drift-defer-parent-only: released, status draft → none
 - 12-17 15:20 board-write by ly:orch: changed T14 drift-defer-parent-only: handle E3 → T14, kind note → task, status none → draft
 - 12-17 15:20 board-write by ly:orch: changed E3 drift-defer-parent-only: body, labels, title, triage_skip
-
-## guards-refused-scoper-none
-
-- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-start-root-steps
 
