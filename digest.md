@@ -1681,6 +1681,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:32 settle by ly:RELAY: dropped ly:test-cut-shed:plan's reply #10110, because its forward has no entry in the relay record
 - 12-19 15:26 board-write by operator: changed T21 farm-gate-drops-update-files: depends_on; removed T7 peer-slots-verb
 - 12-19 15:18 settle by ly:RELAY: dropped ly:orch's reply #10097, because its forward has no entry in the relay record
 - 12-19 15:11 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T2 finalize-read-sharing: depends_on; changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T3 git-reads-in-process
