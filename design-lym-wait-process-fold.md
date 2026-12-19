@@ -2,8 +2,6 @@
 
 `lym-wait-process-fold` · Task · enhancement, loom, shed, gate · running · Darn-Write
 
-Depends on: [`lym-idle-process-memory`](design-lym-idle-process-memory.md)
-
 ## Problem
 
 Each run keeps `loom drive`, an `--until-stop` keeper and its detached waiter, `loom checklist` and `creel hook-wait` alive.
