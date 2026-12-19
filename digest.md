@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 git-call-census
+## T9 hub-templates-boardengine
 
-- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
-- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
-
-## hub-templates-boardengine
-
+- 12-19 09:41 board-write by ly:orch: removed T9 hub-templates-boardengine, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:40 board-write by operator: changed T9 hub-templates-boardengine: status running · Darn-Write → draft
 - 12-19 09:40 settle by ly:RELAY: batched the held-turn notice #9786 of ly:hub-templates-boardengine:darn, because its last question was answered at 2026-12-19T09:39:13Z and it has posted nothing since
@@ -19,6 +15,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
+
+## T7 git-call-census
+
+- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
+- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## hub-templates-loomcli
 
