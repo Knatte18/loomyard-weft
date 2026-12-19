@@ -1,0 +1,1 @@
+Review segment of task `test-cut-reed` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept test-cut-reed".
