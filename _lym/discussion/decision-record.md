@@ -32,7 +32,7 @@ Out:
 
 Each package the entry touches is cut by the method of D2 to D5, judged on its own rules.
 `internal/loomcli` already had its rules moved into `internal/loomcore` and its hub flows cut by earlier commits,
-so its work is chiefly the `tier0` fold of D5 and the fold of its single-case `tier1` flows into the family flows of D4.
+so its work is chiefly the `tier0` fold of D5 and the homes D4 names for its single-case `tier1` flows.
 `internal/planglyph` holds the one other git-heavy `tier1` set; the other four packages run no git and are cut by folding.
 Rationale: the entry's method, and its line that a package needing no rule move gets only a fold.
 
@@ -47,7 +47,8 @@ with no table over the decision itself, moves into a pure function with one `tie
   - The resume refusal is decided by `loomcore.ResumeStepOf` and `loomcore.NoLiveDriverRefusal` (`internal/loomcore/driverstrand.go`),
     with rows in `driverstrand_test.go`; nothing moves, and the `loomcli` assertion of it goes.
   - The refusal kind per bootstrap state is decided by `stepKindForBootstrapStage` (`internal/loomcli/step.go`), a pure function with a `tier0` table in `step_test.go`.
-    It maps onto `shedverbs`' kind vocabulary, which `PATTERN-leaf-packages` keeps out of `internal/loomcore`, so nothing moves and the pre-bootstrap flow's assertions of it fold.
+    It maps onto `shedverbs`' kind vocabulary, which `PATTERN-leaf-packages` keeps out of `internal/loomcore`, so nothing moves.
+    `TestLoomVerbsOverABadReedPair` keeps its `lym loom step` refusals as checks of the wiring, and the mapping's other cases stay rows of that table.
   - The Ahead-Await row choices are decided by `internal/loomshed`'s Ahead-Await and Dependency-Await rows;
     `loomcli`'s `aheadwiring.go` reads through `loomcore.StuckCount`, `LandingsOf`, `StandDependencies`, `PlannedCandidate` and `RetriesDeferredWrite`, so nothing moves.
   - The local-landing row choices are decided by `internal/landingshed`;
@@ -55,7 +56,11 @@ with no table over the decision itself, moves into a pure function with one `tie
   - The parent-push settle rules are decided by `internal/runpusher` (`parent.go`'s `settleLandings`, `settleOnOrigin` and `decideParentPush`);
     nothing moves, and the flow's assertions of them are a lower package's own answer under D5.
   - The notice stamp: `orchcli.WithRunAutonomy` stamps the autonomy, applied through `orchcli.NotifyParentHalt` (`internal/orchcli/notify.go`), and `loomcore.ParentNoticeLine` puts the slug first;
-    nothing moves, and the autonomy assertion is a lower package's own answer under D5.
+    nothing moves, and the stamp's format is `orchcli`'s own answer, but which seam stamps is `loomcli`'s wiring.
+    The driver seam (`internal/loomcli/drivewiring.go:207`) and the pre-push check (`internal/loomcli/prepush.go:207`) post through `orchcli.NotifyParentHalt`,
+    and the verify-budget notice posts unstamped through `orchcli.NotifyParent`, with a line that names the worktree (`internal/loomcli/darnwiring.go:316-317`).
+    So the `notifystamp` flow's per-seam assertion of which notice carries the autonomy stays, in the pair-hub family it folds into,
+    and only its check of the stamp's format goes.
   - The first-seed-only stencil pin rule is decided in `loomcli`, by `seedAndCommitBootstrap`'s `seedErr == nil` guard around `writeStencilPins` (`internal/loomcli/sharedbootstrap.go`),
     the same first-seed test the run-usage write and the friction-directory clear take.
     It stays: `seedErr` is `loomshed.Seed`'s answer, which a leaf `loomcore` function cannot classify, and a function over the resulting boolean would decide nothing.
@@ -70,10 +75,15 @@ with no table over the decision itself, moves into a pure function with one `tie
   first the run error, which the caller classifies with `errors.Is` into the package's own booleans:
   seat not stopped, which outranks not started; not started without a setup screen; requirements unmet, which counts only under a fix fan;
   any other run error returns an empty result and an error that wraps it.
+  For a review, the assist reports are copied with `keepAssistReports` once the run-error branch passes, whatever the outcome (`internal/burlerengine/review.go:291-295`).
   Then the outcome: a half not done returns the result with a nil error.
-  Then, for a fix, the fork-audit error, which outranks a failed gate.
+  Then, for a done fixer under a fix fan, the fork audit, which the function computes from the chair's fork audit and the lens count with `auditFixRound`
+  (`internal/burlerengine/cluster.go:940-969`, which does no I/O).
+  A violation outranks a failed gate.
+  The caller logs the audit's warnings and sets `Forks` and `Warnings` only when the result says the audit ran (`fix.go:369-381`).
   Then the gate: a failed review gate is an error naming its reason, or its findings when it carries no reason, and a failed fix gate returns the gate with a nil error.
-  The function's result names which read is due next, `keepAssistReports`, `acceptReview` or `acceptedReview`, and the caller runs those reads in today's order.
+  The function's result names the ordered reads still due, of `keepAssistReports`, `acceptReview` and `acceptedReview`, and the caller runs them in today's order,
+  so `keepAssistReports` then return, and `keepAssistReports` then `acceptReview`, are both expressible.
 - `internal/loomengine`, `internal/planparser` and `internal/loomrecipe`: no move; their decisions already sit in functions a table can call.
 
 The function takes a fact struct its own package declares and returns a value of the package's own type;
@@ -104,15 +114,32 @@ Rationale: the exploration found several builders per package doing the same job
 
 Each package's flows drive what it exports and assert outcomes or records, never an unexported field:
 
-- `internal/loomcli`, `tier1`: the family flows over registered hub templates stay the flows,
-  and each single-case `tier1` flow folds into the family whose hub shape it shares, or goes where D2 moved its rule, `stencilpins` excepted as below.
-  The single-case flows are those of `prreview_mail`, `resumerefusal`, `smoke_prebootstrap`, `brokerrun`, `notifystamp` and `stencilpins`;
-  the `lintfamily` flow runs over plain repositories, shares no hub shape and stays as its own flow.
-  The `stencilpins` flow shares no hub shape and calls the unexported `seedAndCommitBootstrap` over a bare temp dir, and its rule stays in `loomcli` (D2);
-  its case becomes a step of the flow that holds the `smoke_prebootstrap` steps after the fold, entered through `lym loom step`:
-  after a seed, the step edits an installed stencil, enters again through `lym loom step`, and asserts with `shedrun.ReadStencilPins` that the pins equal the first seed's.
-  The `stencilpins` file and its test go.
-  The step adds one bootstrap's git calls to that flow, which D4's bound and its git-call criterion count against the folds' savings.
+- `internal/loomcli`, `tier1`: the family flows over registered hub templates stay the flows.
+  Each single-case `tier1` flow has its home named here:
+  - `prreview_mail` and `notifystamp` run over `pairHubRegistration` and fold into a pair-hub family flow.
+  - `TestLoomVerbsOverABadReedPair` (`smoke_prebootstrap`) runs over `badReedUpRegistration`, which no family uses, and stays as its own flow;
+    it takes the `stencilpins` step and the origin-record heal step below.
+  - `brokerrun` and `resumerefusal` run over `providerlessHubRegistration`, which no `tier1` family uses, and each stays as its own flow:
+    the broker-run rows need a pair with no seeded run and set `PATH` and `XDG_STATE_HOME`, so they never run in parallel,
+    while the resume step needs a seeded go-driver run.
+    The resume step keeps its build-stamp and reed-state assertions, and its assertion of the refusal's words goes under D2.
+  - `lintfamily` runs over plain repositories, shares no hub shape and stays as its own flow.
+  - `stencilpins` shares no hub shape and calls the unexported `seedAndCommitBootstrap` over a bare temp dir, and its rule stays in `loomcli` (D2).
+    Its case becomes a step of `TestLoomVerbsOverABadReedPair`, right after the origin-record heal step below and before the step that seeds a wrong parent:
+    the step reseeds a tapestry run, gives the hub's stencils directory the reconciled copies with `seedStencilCopies`,
+    drops the run's status file and enters through `lym loom step`, whose bootstrap seeds and writes the pins before reed Up refuses
+    (`internal/loomcli/arm.go:720,733`; `sharedbootstrap.go:149-176`);
+    it then edits an installed stencil, enters again through `lym loom step`, and asserts with `shedrun.ReadStencilPins` that the pins equal the first seed's.
+    `internal/loomcli/stencilpins_integration_test.go` goes;
+    `stencilpins.go` and `stencilpins_test.go`, which holds `editInstalledStencil` and `TestResumeVerb_NamesStencilsChangedSinceTheRunStarted`, stay.
+  - `resumerefusal`'s second case, the bootstrap committing an origin record a crash left untracked (`resumerefusal_integration_test.go:66-99`), guards run state:
+    an untracked record would permanently fail `fabricengine.Clean`'s first precondition row.
+    It enters today through the unexported `c.wire` and `c.seedAndCommitBootstrap`,
+    and becomes a step of `TestLoomVerbsOverABadReedPair` right after the step that refuses with the bootstrap kind at reed Up, whose bootstrap passes in that state.
+    The step removes the tracked origin record and commits,
+    writes it uncommitted with `fabricengine.WriteOrigin` and the parent the removed record named, enters through `lym loom step`,
+    whose bootstrap commits the record before reed Up refuses, and asserts the origin path clean.
+  The two steps add their bootstraps' git calls to `TestLoomVerbsOverABadReedPair`, which D4's bound and its git-call criterion count against the folds' savings.
   `builderCallCap` in `internal/loomcli/builderbudget_test.go` is lowered to the count of builder call sites the cut leaves,
   counted after the run's last merge of its parent branch, so a site a parent landing added is counted in.
 - `internal/loomcli`, `tier2`: the four flows stay as they are.
@@ -131,7 +158,10 @@ Each package's flows drive what it exports and assert outcomes or records, never
   such as a spent Bouncer budget blocking, a stuck run going on at its declared target, and a crash resume recalling its row.
 - `internal/loomengine`, `tier0`: one table each for config load, refusal and warning; model and timeout resolution; seat tables over config rows;
   and arbiter records, with one record round-trip flow.
-- `internal/burlerengine`, `tier0`: one engine flow of `Review`, `Fix` and `Resume` over the rig;
+- `internal/burlerengine`, `tier0`: one engine flow of `Review`, `Fix` and `Resume` over the rig,
+  which also drives a run error through the caller's `errors.Is` classification,
+  the single-fixer `ErrRequirementsUnmet` case today's row pins (`internal/burlerengine/fix_test.go:315`) included,
+  so the mapping from error to the function's booleans (`review.go:278-287`, `fix.go:357-367`) stays reached by a kept test;
   one table of parent-ask and assist record moves;
   one prompt table whose rows assert the values Go fills and the fragments Go chooses, with no row per marker.
   The `tier1` cross-process kept-copies test and the four `tier3` smoke tests stay.
@@ -149,8 +179,9 @@ Deleted:
   `shedengine`'s generic routing mechanics in the `loomrecipe` tests, which do not depend on the recipe's rows or settings;
   `configengine`'s layering and tag rules in `loomengine`;
   `planparser`'s path values in `loomengine`'s seat tables;
-  `runpusher`'s parent-push settle rules and `orchcli`'s autonomy stamp in `loomcli`'s flows;
-  the shuttle's own classification of a session, such as finished or dead, in `burlerengine`, whose own branches over the run error stay tested as rows of D2's function;
+  `runpusher`'s parent-push settle rules and the format of `orchcli`'s autonomy stamp in `loomcli`'s flows;
+  the shuttle's own classification of a session, such as finished or dead, in `burlerengine`,
+  whose own branches over the run error stay tested, the classification in D4's engine flow and the decision over its booleans in rows of D2's function;
   and quarry's or `plankit`'s registries in `planparser`.
   The package's decision over that answer stays tested, as a row over its own facts (D2) or in a flow of D4.
 - A test that pins the static wording of a stencil, prompt, help text, notice or message;
@@ -180,9 +211,11 @@ the test lines (`wc -l` over the package's `*_test.go`), the count of top-level 
 and the `tier1` git calls and processes of the run's own `lym gate test --tier 1 --no-carry` call over the six packages.
 `--no-carry` runs the tier even where its last green run covers the unchanged tree, so the call starts the test binaries.
 A cost figure is the one that call measured: the `package_costs` entry of `lym gate report` whose `latest.measured` time and `latest.host` match the call,
-since `package_costs` holds the newest cost of any run on the machine and `--slug` does not filter it.
+read with `lym gate report --slug test-cut-loom-plan` right after the call:
+`--slug` drops other slugs' records before `latest` is computed (`internal/gatecli/report.go:177-178`, `269-270`, `328-333`),
+so the entry is this run's newest cost of the package and tier, and the match on `latest.measured`, the tier run's start, and `latest.host` picks the call's own.
 For a package that holds `tier1` tests, the figure counts only when its `latest.processes` is non-zero, the evidence that the call reached the tests.
-The tool facts this rests on: `lym gate report --help` states that `package_costs` gives each package's baseline and newest cost, and that `--slug` keeps one slug's records;
+The tool facts this rests on: `lym gate report --help` states that `package_costs` gives each package's baseline and newest cost, and that `--slug` keeps one slug's records (`internal/gatecli/report.go:177-178`, `269-270`, `328-333`);
 the `latest` entry carries `host` and `measured`, as `lym gate report --envelope` shows;
 a tier command runs with `-count=1` unless `gate.tiers.<tier>.test_cache` is set (`internal/gatecli/doc.go`, its test result cache section),
 and a cached package stays unmeasured (`internal/gatecli/counters.go`, `observeBudget`).
@@ -207,6 +240,12 @@ Rationale: a name left pointing at a deleted test misleads the next reader, and 
 Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
 
 Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+
+### Added after Discussion (arbiter, 2026-12-19): The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named
+
+Decision: This entry amends the added entry 'Deletion goes by the redundancy report, one card per package' in three clauses and keeps the rest of it: one deletion card per package, working from the report's list, never one card per test. (1) The command is 'go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>' in place of '-tags integration,tmux', which names no tier and so measures tier0 alone (cmd/testtiming/main.go tierSelection; redundancy.go redundancyTags), leaving every tier1 test and kept tier1 flow unmeasured. tier2 is left out: D4 keeps loomcli's four tier2 flows as they are, and the report lists a test in a tier2 file under 'no coverage' anyway. (2) The clause 'the report run after the cut is the proof that no deleted test was the only holder of a rule' is replaced by: the report's list is evidence, never a verdict, as D5 and PATTERN-test-speed's Test economy section say. The coder deletes a listed candidate only after checking by hand that a kept row or flow asserts what it asserts, deletes together only tests of the report's removable set, and keeps or folds a candidate whose assertions differ. The proof that no rule is left untested is D5's review criterion: the change description's per-package list names, for each deleted test, the row or flow now holding its rule, or names it as a wording pin, a lower package's own answer or a past finding with no kept break. (3) The clause 'The planner writes cards only for the new broad flows and the core rows' is replaced by: each package's batch opens with its rig card (D3), as the Notes for the plan writer ask; then cards for D2's moved rules and D4's flows and folds, loomcli's split by family as the Notes ask; then the package's one deletion card last. A card that moves or removes a test, test file, helper or fixture carries D8's text and allowlist updates for what it moves or removes. loomcli's deletion card lowers builderCallCap (D4), counted as D4 says.
+
+Rationale: Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
 
 ## Constraints
 
@@ -243,14 +282,13 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each of the six has fewer test lines, and every gate passes.
 - D2: each rule moved into a pure function has one `tier0` table test whose rows hold each case that broke before or guards a record or run state,
-  and the table reaches every branch of the function, each row building its package's own facts;
+  each row building its package's own facts;
   its caller calls the function, and the flows of D4 pass over it.
   The `loomcli` assertions of the candidates D2 finds decided by a `loomcore` row are gone.
 - D2: `planglyph`'s classification table holds a row where git failed and quarry answered,
   which yields an error that wraps the captured git failure, matchable with `errors.Is` and `errors.As`, and that `errors.Is` does not match to `ErrQuarryUnavailable`,
   and a row where quarry alone failed, which yields an error `errors.Is` matches to `ErrQuarryUnavailable`; `Delta` and `EncloseAt` both call the function.
-- D2: `burlerengine`'s table holds a row for each branch of its precedence that broke before or guards a run's state,
-  and reaches every branch, the catch-all run error included.
+- D2: `burlerengine`'s table holds a row for each branch of its precedence that broke before or guards a run's state.
 - Review: D2 — no change of behaviour; the diff of each moved rule's production code only extracts the decision and calls it,
   the rule sits in a new file, and each shrunk ratchet-listed file's entry in `cmd/lym/filelength_test.go` is lowered to its new length.
 - Review: D3 — each package's rig is one file set, no two test files declare helpers doing the same job, and no new kind of stand-in appears in the diff.
@@ -263,7 +301,7 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
   or names it as a wording pin, a lower package's own answer, or a past finding with no kept break.
 - D5: the tests D5 keeps remain and pass under their names, and every package that calls an export of the six still builds and passes.
 - Review: D6 — the change description holds, per package, test lines, top-level tests other than `TestMain`, `tier1` git calls and `tier1` processes before and after,
-  each cost from a `lym gate test --tier 1 --no-carry` call and the entry whose `latest.measured` time and `latest.host` match it,
+  each cost from a `lym gate test --tier 1 --no-carry` call and the entry, read with `--slug test-cut-loom-plan`, whose `latest.measured` time and `latest.host` match it,
   with a non-zero `latest.processes` for each package that holds `tier1` tests, a package with no `tier1` test stated as such,
   and any parent landing merged in between named.
 - D8: `cmd/lym/tiersleep_test.go` and every other guard with an allowlist entry keyed on a test file of the six pass.

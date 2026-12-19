@@ -35,7 +35,7 @@ Duplicates across lenses are merged into one line.
 - interactions — `testdata/glyphchain` legs could lose their fixture: fixed; D4 lists the legs the real-git flow keeps, D5 deletes a subdirectory only once no leg reads it, and a criterion checks each leg.
 - interactions — planglyph's git-call criterion could pass on `git-reads-in-process`'s landing alone: rejected; the two-test count criterion proves the fold, and D6 names any such landing.
 - walkthrough — packages with no `tier1` test have no `tier1` figure: fixed in D6 and its criterion.
-- bound-breaker — `package_costs` is not filtered by `--slug` and holds any run's newest cost: fixed; D6 takes the entry whose `measured` time and host match the run's own call.
+- bound-breaker — `package_costs` could hold another run's newest cost: fixed; D6 reads the report with `--slug` and takes the entry whose `measured` time and host match the run's own call.
 - walkthrough — `lintfamily` had no family to fold into: fixed; it stays as its own flow.
 - bound-breaker — the lowered `builderCallCap` meets a parent landing that adds a site: fixed; the cap is counted after the run's last parent merge.
 - bound-breaker, leanness — the export-for-test open risk described an impossible case and held a rule: fixed; D5 keeps every export another package's tests or a kit call, the risk is dropped, and Scope Out no longer speaks of forced kit changes.
@@ -72,6 +72,18 @@ Duplicates across lenses are merged into one line.
 - F8 — fixture deletion ignored tier0 readers: fixed in D5.
 - F9 — snapshot zeroes: fixed in the Constraints table.
 
+### Round 2
+
+- F10 — three single-case `loomcli` flows and the origin-record heal case had no home: fixed; D4 names one home per flow.
+  `brokerrun` and `resumerefusal` each stay as their own flow over the providerless hub, since their pair states differ and the broker rows cannot run in parallel.
+  The `stencilpins` and origin-record heal cases become `lym loom step` steps of `TestLoomVerbsOverABadReedPair`.
+- F12 — the notice-stamp verdict misread the per-seam wiring: fixed; D2 keeps the per-seam assertion, and D5 deletes only the stamp-format check.
+- F13 — burler's function could not keep today's order: fixed; D2 places the assist copy, computes the fork audit inside the function and returns the ordered reads,
+  and D4's engine flow reaches the caller's `errors.Is` classification.
+- F14 — D6's `--slug` statement was false: fixed; D6 reads the report with `--slug` and cites `internal/gatecli/report.go`.
+- F15 — the D2 criteria asked a row per branch: fixed; the every-branch clauses are gone.
+- F16 — the `stencilpins` step's seed and the file that goes: fixed; the step has a place in the flow, reseeds a tapestry run, seeds the stencils, drops the status file and enters through `lym loom step`, and D4 names the file that goes.
+
 ## Question ledger
 
 - Q1 (auto-pick): cut each package on its own, `loomcli` mainly by fold since its rules already moved. Picked as D1, from the earlier `loomcli` commits.
@@ -79,6 +91,7 @@ Duplicates across lenses are merged into one line.
   Round 1 found every `loomcli` candidate already decided elsewhere, so no `loomcli` rule moves.
 - Q3 (auto-pick): one rig per package, folding standing fakes with no new stand-in kind. Picked as D3.
 - Q4 (auto-pick): the flows per package, `planglyph` `tier1` eight to two, `loomcli` single-case flows into families with the builder cap lowered. Picked as D4.
+  Round 2 found three single-case flows over hubs no family uses, so D4 names one home per flow, and three stay as their own flows.
 - Q5 (auto-pick): `internal/loomcore` in scope as the home of moved rules though the touch list omits it, since `PATTERN-loom-core` names it.
   Round 1 moved it to Scope Out, since no rule moves into it.
 - Q6 (auto-pick): no PATTERN entry changes; the cut follows `PATTERN-loom-core` and `PATTERN-test-speed` as they stand.
