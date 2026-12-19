@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:32:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:37:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 test-cut-second-wave
+
+- 12-19 19:37 board-write by ly:orch: changed U1 test-cut-second-wave: body, because Operator chose to let wave one finish and aim a second wave at gate time
+- 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
+- 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
+- 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
 
 ## test-cut-landing-fabric
 
@@ -572,12 +579,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-cold-restore-sent-32a623a0
 
 - 12-19 16:23 board-write by ly:triage: changed U2 step-cold-restore-sent-32a623a0: triage_skip, because note step-cold-restore-sent-32a623a0 is of type user, which lym board entry-types makes never a task, and it needs the operator
-
-## U1 test-cut-second-wave
-
-- 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
-- 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
-- 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
 
 ## finalize-read-sharing
 
