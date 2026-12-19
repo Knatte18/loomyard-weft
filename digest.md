@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:40:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:43:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-policy-agent-cache
+
+- 12-19 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:07 settle by ly:RELAY: relayed the answerer's answer to question #10048 to ly:tent-policy-agent-cache:plan, because the answerer answered within the run's records
+- 12-19 14:07 settle by ly:RELAY: recorded the answerer's decision "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included" on question #10048 from ly:tent-policy-agent-cache:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
+- 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
+- 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
+- 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
+- 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
+- 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
+- 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
+- 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
+- 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
+- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
+- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## test-cut-cli-misc
 
@@ -139,23 +157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 14:20 board-write by ly:orch: changed P4 test-cut: body, title
 - 12-19 14:11 board-write by ly:orch: created P4 test-cut (project)
-
-## tent-policy-agent-cache
-
-- 12-19 14:07 settle by ly:RELAY: relayed the answerer's answer to question #10048 to ly:tent-policy-agent-cache:plan, because the answerer answered within the run's records
-- 12-19 14:07 settle by ly:RELAY: recorded the answerer's decision "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included" on question #10048 from ly:tent-policy-agent-cache:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
-- 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
-- 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
-- 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
-- 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
-- 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
-- 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
-- 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
-- 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
-- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
-- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## answerer-verdict-seq-field
 
@@ -1497,7 +1498,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## account-cap-after-quota-reset
 
@@ -1551,7 +1551,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## scoper-none-silent-nested-module
 
@@ -1592,8 +1591,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
 - 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
-- 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
-- 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
 
 ## E2 stencil-shared-c-followup-992085
 
@@ -1602,7 +1599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stall-watch-open-concerns
 
 - 12-18 14:59 landing by ly:DOBBY: stall-watch-open-concerns: landed as 41446b591544
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## burler-fork-audit-bare-repo-push
 
@@ -1611,15 +1607,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-hint-lacks-motif-reason
 
 - 12-18 14:58 landing by ly:DOBBY: arras-hint-lacks-motif-reason: landed as 86808744318b
-- 12-18 14:40 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-start-root-steps
 
 - 12-18 14:52 landing by ly:DOBBY: peer-start-root-steps: landed as c24da7b619d2
-
-## autonomy-board-module
-
-- 12-18 14:42 landing by ly:DOBBY: autonomy-board-module: landed as e9d3b762221b
 
 ## Events with no entry
 
@@ -1821,9 +1812,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:51 board-write by operator: changed T17 peer-service-pairing: ahead_of, depends_on; changed P3 unattended-nights: order; changed T23 scoper-none-silent-nested-module: depends_on; removed T16 peer-start-root-steps
 - 12-18 14:45 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-catchup-board-ahead` (`dobby-catchup-board-ahead`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-catchup-board-ahead`, because B1 waited only on open tasks, so it became a draft darn task of profile light (a bug on dobby and board); its waits were set and the task released.
 - 12-18 14:43 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-catchup-board-ahead, because the note-to-task row gives the module the line's notes
-- 12-18 14:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:41 board-write by operator: changed T13 stall-watch-open-concerns: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T44 stencil-shared-run-calls: depends_on; changed T34 hubforge-batten-beam-board-fab: depends_on; changed T6 pattern-md-at-headroom: depends_on; changed T12 deps-by-touched-paths: depends_on; removed T26 autonomy-board-module
-- 12-18 14:41 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:40 settle by ly:triage: the triage agent settled its line: tasks made: `autonomy-two-lev-followup-a5f6b1` (`autonomy-two-lev-followup-a5f6b1`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn light task, since it changes one notice in one package. It stays a draft in the open project unattended-nights, so the draft offer releases it with its project.
-- 12-18 14:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
