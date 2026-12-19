@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:58:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:58:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-cli-misc
 
+- 12-19 19:58 settle by ly:RELAY: handed question #10316 on to ly:orch, because the answerer escalated: The run's records do not answer the question. The board entry, the decision record and the plan lines searched say nothing about merging main into this branch. The request is for 'lym fabric merge-in main', which changes the run's worktree and brings in another branch's commits, so it needs a view across runs (and I only read). The record does say 'no cost baseline is raised' (decision record, Constraints, PATTERN-test-speed), which matches the weaver not planning a raise; it does not say how to get the newer baseline. What I checked: card 21 is at 39793105c, and 'git branch --contains 7fb00112a' lists main but not test-cut-cli-misc. 7fb00112a ("gitrepo: write a push's tracking ref and upstream in process") lowers the git processes a push starts. Its file list shows no cost-baseline file, so I did not verify the weaver's claim that it set the baseline, nor the gate figures. The question also reports that the farm on septim refuses this hub's lym build (farm 14571d84176c, hub 3c205b29df1f). No record covers that either. It concerns machine state across runs, and you may need to see to the farm build. For the orch to decide: merge main into the run's worktree (or have it done), or give the weaver another way past tier1's internal/orchcli cost baseline.
 - 12-19 19:58 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 19:57 settle by ly:RELAY: started an answerer for question #10316 from ly:test-cut-cli-misc:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:33 settle by ly:RELAY: relayed the answerer's answer to question #10277 to ly:test-cut-cli-misc:weaver, because the answerer answered within the run's records
