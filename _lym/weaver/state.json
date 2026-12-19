@@ -1128,7 +1128,7 @@
         "38-shedadapters-cut"
       ],
       "profile": "dag",
-      "estimate": 492260,
+      "estimate": 492272,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1144,7 +1144,7 @@
         },
         "position": 21,
         "startup": 78600,
-        "read_union": 226268,
+        "read_union": 226280,
         "cards": [
           {
             "card": 38,
@@ -1175,7 +1175,7 @@
               "file:internal/shedadapters/bouncerfiles_test.go": 6216,
               "file:internal/shedadapters/bouncerprompt_test.go": 3936,
               "file:internal/shedadapters/burler_test.go": 660,
-              "file:internal/shedadapters/burlerfix_test.go": 11748,
+              "file:internal/shedadapters/burlerfix_test.go": 11760,
               "file:internal/shedadapters/burlerreview_assist_test.go": 3252,
               "file:internal/shedadapters/burlerreview_halt_test.go": 972,
               "file:internal/shedadapters/burlerreview_test.go": 13608,
@@ -1292,7 +1292,7 @@
       "spawnedAt": "2026-12-19T17:20:40Z",
       "begunAt": "2026-12-19T17:20:40Z",
       "terminal": false,
-      "status": "waiting"
+      "status": ""
     },
     "5": {
       "slug": "sheddriver-cut",
@@ -1466,22 +1466,34 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a2.yaml",
       "strandGuid": "be6e5007794ae73164ae76ad81082c06",
       "strandName": "ly:test-cut-shed:weaver",
-      "inFlight": true,
       "outcome": "needs_parent",
       "cause": "run `lym fabric merge-in main` in the test-cut-shed worktree (HEAD still lacks 09fd48822, which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card 10-shedengine-rig`",
       "beganAt": "2026-12-19T17:29:15Z",
+      "reentry": true
+    },
+    {
+      "batch": 10,
+      "number": 3,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a3.yaml",
+      "strandGuid": "477d3ef1de3bb833921b2629059a06fd",
+      "strandName": "ly:test-cut-shed:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:32:13Z",
       "reentry": true
     }
   ],
   "batchEnds": {
     "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
-    "10": "6e1ef38e66c8364a930d8119583875a77f5d8c91",
+    "10": "b23052e564dd574ae43ba2728cb84647b0e6faae",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "6e1ef38e66c8364a930d8119583875a77f5d8c91",
+  "lastEnd": "b23052e564dd574ae43ba2728cb84647b0e6faae",
   "stop": {
     "kind": "needs_parent",
     "batch": 10,
