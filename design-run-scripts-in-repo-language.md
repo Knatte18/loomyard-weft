@@ -1,6 +1,6 @@
 # Refuse a run a helper script in another language than its repository's
 
-`run-scripts-in-repo-language` · Task · enhancement, loom, stencil · running · Describe
+`run-scripts-in-repo-language` · Task · enhancement, loom, stencil · running · PR-Review
 
 ## Goal
 
