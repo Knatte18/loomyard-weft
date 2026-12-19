@@ -1,0 +1,9 @@
+_lym/plan/00-overview.md
+_lym/plan/10-cli-outcome-rules.md
+_lym/plan/15-engine-cut.md
+_lym/plan/16-cli-rig.md
+_lym/plan/18-cli-reset-flow.md
+_lym/plan/19-cli-wiring-flow.md
+_lym/plan/20-cli-verify-flow.md
+_lym/plan/21-cli-cut.md
+_lym/plan/22-builder-caps-and-figures.md
