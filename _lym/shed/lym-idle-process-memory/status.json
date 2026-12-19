@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -147,6 +147,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lym-idle-process-memory/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-19T18:49:54Z",
+      "started_at": "2026-12-19T18:24:54Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T18:36:48.867362574Z",
+          "end": "2026-12-19T18:36:48.878974712Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T18:46:49.763095429Z",
+          "end": "2026-12-19T18:46:49.780843072Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T18:36:48.955678497Z",
+          "end": "2026-12-19T18:42:29.502489782Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-19T18:42:30.005379882Z",
+          "end": "2026-12-19T18:42:55.198852481Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T18:46:49.86969372Z",
+          "end": "2026-12-19T18:49:53.872948212Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-19T18:49:53.951982865Z",
+          "end": "2026-12-19T18:49:53.953299218Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
