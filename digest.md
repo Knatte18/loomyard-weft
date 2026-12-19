@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:47:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:47:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 gatecli-test-cost-cut
+
+- 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
 
 ## T3 gate-report-slowest-tests
 
