@@ -453,7 +453,7 @@
         "16-shedengine-cut"
       ],
       "profile": "dag",
-      "estimate": 308426,
+      "estimate": 310298,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -469,7 +469,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 120956,
+        "read_union": 122828,
         "cards": [
           {
             "card": 16,
@@ -482,7 +482,7 @@
               "file:internal/shedengine/entry_test.go": 4356,
               "file:internal/shedengine/failedstop_test.go": 1092,
               "file:internal/shedengine/gateattempts_test.go": 1200,
-              "file:internal/shedengine/goto_test.go": 9264,
+              "file:internal/shedengine/goto_test.go": 9840,
               "file:internal/shedengine/gotobudget_test.go": 684,
               "file:internal/shedengine/haltfacts_test.go": 804,
               "file:internal/shedengine/historyfold_test.go": 2760,
@@ -494,12 +494,12 @@
               "file:internal/shedengine/run_commitstatus_test.go": 4908,
               "file:internal/shedengine/run_pause_test.go": 5904,
               "file:internal/shedengine/run_persist_test.go": 6168,
-              "file:internal/shedengine/run_routing_test.go": 13536,
+              "file:internal/shedengine/run_routing_test.go": 14736,
               "file:internal/shedengine/status_test.go": 4320,
               "file:internal/shedengine/step_equivalence_test.go": 1932,
               "file:internal/shedengine/step_fold_test.go": 2388,
               "file:internal/shedengine/step_test.go": 10680,
-              "file:internal/shedengine/takeoverrun_integration_test.go": 8808,
+              "file:internal/shedengine/takeoverrun_integration_test.go": 8904,
               "file:internal/shedengine/testsupport_test.go": 6624,
               "file:internal/shedengine/transient_test.go": 1860,
               "file:internal/shedengine/validate_test.go": 2328,
@@ -1497,6 +1497,33 @@
         "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8"
       ]
     },
+    "16": {
+      "slug": "shedengine-cut",
+      "cards": [
+        "16-shedengine-cut"
+      ],
+      "cardHashes": {
+        "16-shedengine-cut": "0121262bdc96e8c2b75d8c98ac16ddcb31437b3c2aa089428cdc292a65b9829b"
+      },
+      "startSha": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:26:19Z",
+      "begunAt": "2026-12-19T19:26:19Z",
+      "endedAt": "2026-12-19T19:44:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-shedengine-cut",
+        "status": "done",
+        "head_sha": "1d20882de29b582a56269b4a711dc2fddeb97a6c",
+        "deviations": [
+          "internal/shedengine/steprules_test.go"
+        ]
+      },
+      "cardShas": [
+        "1d20882de29b582a56269b4a711dc2fddeb97a6c"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1705,16 +1732,27 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:33:54Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/16-shedengine-cut-a1.yaml",
+      "strandGuid": "b107ef48f4fa7047145dcdb926febba0",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:26:19Z"
     }
   ],
   "batchEnds": {
     "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
     "10": "b23052e564dd574ae43ba2728cb84647b0e6faae",
     "11": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8",
+    "16": "1d20882de29b582a56269b4a711dc2fddeb97a6c",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8"
+  "lastEnd": "1d20882de29b582a56269b4a711dc2fddeb97a6c"
 }

@@ -111,3 +111,14 @@ Reads:
 - `internal/shedengine/goto_test.go`: the goto and relaunch tests and, at the end, the TestGotoAdmitted table
 - `internal/shedengine/takeoverrun_integration_test.go`: the tier1 takeover flows and their hub builders newTakeoverHub and addTakeoverPair
 - `internal/shedengine/run.go` lines 218-530: stepLocked: the step's reads, the outcomeFacts fill and the effects of each arm
+
+## Batch 16-shedengine-cut, attempt 1
+
+shedengine is done: 81 top-level tests and 5963 test lines, tier1 1853 git calls and 1853 processes (before: 2226).
+run_pause_test.go and step_equivalence_test.go are deleted; testsupport_test.go lost the helpers only they used.
+The card gate's cold fixer again rewrapped new test comments: end each comment line at a sentence or clause end.
+Rewriting a mostly-deleted test file whole with Write is much cheaper than deleting its functions one Edit at a time.
+A lym binary replacement mid-gate made one card gate call fail on the farm; running the same command again passed.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver, shedrecipe and shedengine
