@@ -2,6 +2,8 @@
 
 `stale-branch-baseline-halt` · Task · bug, gate, loom · draft
 
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-idle-process-memory`](design-lym-idle-process-memory.md), [`release-gate-farm-deadlock`](design-release-gate-farm-deadlock.md)
+
 Imported from [issue #514](https://github.com/Knatte18/loomyard/issues/514).
 
 ## What happened
