@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:26:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:26:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
 
+- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-e65dc38c, because the run moved on from where its agent asked for the operator's step
 - 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-862009c9, because the run moved on from where its agent asked for the operator's step
 - 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-77bf6d4b, because the run moved on from where its agent asked for the operator's step
 - 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke runs after all, because The operator had run the revoke and pasted the wrong output first.
