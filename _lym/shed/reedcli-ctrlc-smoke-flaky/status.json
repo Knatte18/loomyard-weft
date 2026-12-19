@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T12:58:02Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/reedcli-ctrlc-smoke-flaky/_lym/landing/summary.md",
+      "at": "2026-12-19T13:18:16Z",
+      "started_at": "2026-12-19T12:58:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T13:17:25.120150173Z",
+          "end": "2026-12-19T13:17:25.131767683Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T13:17:25.175815028Z",
+          "end": "2026-12-19T13:18:14.940450911Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T13:18:15.07361564Z",
+          "end": "2026-12-19T13:18:15.077473226Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T13:18:15.138415661Z",
+          "end": "2026-12-19T13:18:15.345199267Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T13:18:15.408903017Z",
+          "end": "2026-12-19T13:18:15.409055533Z"
+        }
+      ]
     }
   ],
   "product": {
