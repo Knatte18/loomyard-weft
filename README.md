@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 08:53 UTC; every age below is as of then.
+Rendered 2026-12-19 08:54 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -85,7 +85,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T4<br>T5<br>T2 |  |  | 13h<br>4m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T4<br>T5<br>T2 |  |  | 13h<br>5m | shuttle, cwd, gate, codex, docs |
 
 ### Research (1)
 
@@ -101,10 +101,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Darn-Write | neve | `B [2]` | 11h<br>4m | gate, shed |
+| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Darn-Write | neve | `B [2]` | 11h<br>5m | gate, shed |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14h<br>14h | dobby |
 | T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>11h | burler, stencil |
-| T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | Darn-Write | neve | `B [2]` | 3m<br>3m | shuttle, tender |
+| T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | Darn-Write | neve | `B [2]` | 4m<br>4m | shuttle, tender |
 
 ### Layer A (1)
 
