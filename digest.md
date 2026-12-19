@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:22:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:22:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 test-cut-cli-misc
+
+- 12-19 14:22 board-write by ly:orch: changed T19 test-cut-cli-misc: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
+- 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
 
 ## T17 test-cut-loom-plan
 
@@ -67,12 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## T19 test-cut-cli-misc
-
-- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
-- 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
 
 ## P4 test-cut
 
