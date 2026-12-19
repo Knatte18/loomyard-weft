@@ -10310,3 +10310,4 @@
 {"time":"2026-12-19T14:23:26.617193329Z","id":"d253b3cbbebf236f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"motif.discussion.hard_max_bounces changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-19T14:23:26.61719333Z","id":"ab655e61847d766c","machine":"neve","actor":"ly:orch","kind":"config-change","what":"motif.discussion.max_bounces changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-19T14:23:29.450320162Z","id":"286744c1805d6a8a","machine":"neve","actor":"arbiter","slug":"loomcli-pair-beam-git-cut","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-19T14:23:29.743060571Z","id":"61de6f9b23168fd5","machine":"neve","actor":"arbiter","slug":"loomcli-pair-beam-git-cut","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}

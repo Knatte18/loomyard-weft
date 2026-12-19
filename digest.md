@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## loomcli-pair-beam-git-cut
 
+- 12-19 14:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 14:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 14:23 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the per-package git listing was the measurement step that chose the cuts, done through the census calls the record's first added entry allowed and acted on in its second added entry and the change description's caller breakdown; not a separate deliverable, so no fixer work. F1 and F2 are closed by the verifier, no BLOCKING finding is open and the live gate is not red.
 - 12-19 14:05 settle by ly:RELAY: relayed ly:orch's answer to question #10039 to ly:loomcli-pair-beam-git-cut:darn, because the orch answered the forward of the question
