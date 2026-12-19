@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:26:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:27:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T19 dobby-reexec-hol-followup-ef7bb3
@@ -1522,10 +1522,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:29 settle by ly:AUTONOMY: handed question #9241 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and each option widens or redirects the run's scope. The Goal in the decision record offers two fixes joined by "Either ... or": make the probe independent of the binary's path in the tenter module, or route pane starts through the same retry. It does not pick one. The Scope, Decisions and Constraints sections of the record are empty, and the run has no plan. Option (a) ends the run or defers it to a tenter release, option (b) grants edit rights in a tenter worktree, and option (c) accepts a stderr pipe on every pane start. The record grants none of these, and (a) and (b) also need a view across runs (the tenter hub's repo and worktrees). The orch decides.
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
+- 12-19 11:27 board-write by operator: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on; removed T12 dobby-reexec-hold-bound
 - 12-19 11:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hol-followup-ef7bb3`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on E4 as not for now and made no task: it measures a day of hold log lines that dobby-reexec-hold-bound has not landed yet, so a darn run started on landing would find no data. Clear the skip once a day of those lines exists.
 - 12-19 11:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hol-followup-ef7bb3, because the note-to-task row gives the module the line's notes
 - 12-19 11:08 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
