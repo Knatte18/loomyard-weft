@@ -10,17 +10,12 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 53m<br>51m | loom, shed, dobby, creel, gate |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Release gate deadlocks under gate_host farm after every landing**<br>• The deploy release gate waits for the farm, and the farm refuses this hub until a newer signed release reaches it | [`release-gate-farm-deadlock`](design-release-gate-farm-deadlock.md) | darn |  | 1 |  | 0m<br>0m | gate, farm |
+| T3 | **Release gate deadlocks under gate_host farm after every landing**<br>• The deploy release gate waits for the farm, and the farm refuses this hub until a newer signed release reaches it | [`release-gate-farm-deadlock`](design-release-gate-farm-deadlock.md) | darn | starting · Worktree-Create | neve |  | 0m<br>0m | gate, farm |
+| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 53m<br>52m | loom, shed, dobby, creel, gate |
 
 ## Layer A (1)
 
@@ -32,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5<br>T8 |  |  | 10m<br>10m | dobby, creel |
+| T2 | **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5<br>T8 |  |  | 11m<br>11m | dobby, creel |
 
 ## Research (1)
 
