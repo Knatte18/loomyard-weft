@@ -1,6 +1,6 @@
 # Replace the shed packages' narrow tests with broad flows
 
-`test-cut-shed` · Task · enhancement, testkit · running · Plan-Bouncer
+`test-cut-shed` · Task · enhancement, testkit · running · Dependency-Await
 
 Decision record: [Sketch](decision-test-cut-shed.md)
 
