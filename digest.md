@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:11:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:11:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 farm-probe-wsl-only-on-wsl
 
+- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
 - 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## run-scripts-in-repo-language
