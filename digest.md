@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:59:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:59:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 test-cut-landing-fabric
+
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## test-cut-webster
 
@@ -236,13 +244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## T16 test-cut-landing-fabric
-
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## P4 test-cut
 
