@@ -612,6 +612,33 @@
       "cardShas": [
         "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
       ]
+    },
+    "6": {
+      "slug": "reedengine-tier2-rig",
+      "cards": [
+        "06-reedengine-tier2-rig"
+      ],
+      "cardHashes": {
+        "06-reedengine-tier2-rig": "0901ef72839f58f1c1d60476d1ea3fe1d79798921225cbabe2378765a6eb37e6"
+      },
+      "startSha": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:32:27Z",
+      "begunAt": "2026-12-19T16:32:27Z",
+      "endedAt": "2026-12-19T16:40:20Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-reedengine-tier2-rig",
+        "status": "done",
+        "head_sha": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
+        "deviations": [
+          "internal/reedengine/realtmux_helper_test.go"
+        ]
+      },
+      "cardShas": [
+        "e6c24fee81db1b576ecb6b84a87b7d373ab0db78"
+      ]
     }
   },
   "attempts": [
@@ -635,10 +662,21 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:27:13Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/06-reedengine-tier2-rig-a1.yaml",
+      "strandGuid": "e0b10441ae3676599fd4f8143d1b9b98",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:32:27Z"
     }
   ],
   "batchEnds": {
-    "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
+    "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
+    "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78"
   },
-  "lastEnd": "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
+  "lastEnd": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78"
 }

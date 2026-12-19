@@ -24,3 +24,18 @@ Never put a test back into a file an earlier card deletes; place it in an existi
 
 Reads:
 - `internal/reedengine/windoworder_test.go`: TestWindowOrder, TestPlanShellWindowFix and TestStrandsWindowChoice, the tier0 window-choice tables
+
+## Batch 06-reedengine-tier2-rig, attempt 1
+
+Card 6 is done; the card gate and a full tier2 run of internal/reedengine passed (the one test the farm skipped ran locally).
+attachgeometry_integration_test.go now holds only its package clause, for card 10 to delete.
+The non-Linux drew and forget take no *testing.T, so they cannot skip; a pty only comes from startInPTY, which skips first.
+The non-Linux attachGeometryPTY keeps the master and cmd fields, which the attach tests read directly.
+bindingsClientRows moved with bindingsClientCols, as they share one const block.
+`GOOS=windows go vet ./internal/reedengine` passed after the move; it failed before it on helpers only Linux files declared.
+Comment lint rejects a mid-phrase wrap in a comment moved verbatim into a new file, so rewrap moved comments before committing.
+The gate's rewrap fix is committed as "fix: rewrap startInPTY comments at sentence boundaries", not under the card's "(fix)" subject.
+
+Reads:
+- `internal/reedengine/realtmux_helper_test.go`: the shared tier2 rig, with the server starts, pane and window probes, config seeding and the tmux call recorder
+- `internal/reedengine/realtmux_pty_linux_test.go`: the pty harness and the client attach helpers, with skipping counterparts in realtmux_pty_other_test.go
