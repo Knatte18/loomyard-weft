@@ -1,0 +1,1637 @@
+diff --git a/internal/fabricengine/broadhostmerge_linux_test.go b/internal/fabricengine/broadhostmerge_linux_test.go
+index 7c834f61c..d3062b379 100644
+--- a/internal/fabricengine/broadhostmerge_linux_test.go
++++ b/internal/fabricengine/broadhostmerge_linux_test.go
+@@ -79,7 +79,11 @@ func TestHostMerge_StepsActOnTheOwnBranchOnly(t *testing.T) {
+ 	const conflicted = "app/[id].txt"
+ 	tip := func(t *testing.T, branch string) string {
+ 		t.Helper()
+-		return syncGit(t, code, "rev-parse", "refs/heads/"+branch)
++		sha := refAt(t, code, "refs/heads/"+branch)
++		if sha == "" {
++			t.Fatalf("branch %s is absent in %s", branch, code)
++		}
++		return sha
+ 	}
+ 	mergeIn := func(t *testing.T) fabriclayout.MergeResult {
+ 		t.Helper()
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 31d9e024a..6a001f579 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+@@ -453,10 +454,22 @@ func findCleanupEntry(t *testing.T, entries []fabriclayout.CleanupBranchEntry, b
+ 	return nil
+ }
+ 
+-// headBranch returns the branch the checkout at dir is on.
++// headBranch returns the branch the checkout at dir is on, read in process.
+ func headBranch(t testing.TB, dir string) string {
+ 	t.Helper()
+-	return gitkit.CurrentBranch(t, dir)
++	branch, err := gitrepo.New(dir).CurrentBranch()
++	if err != nil {
++		t.Fatalf("read the branch of %s: %v", dir, err)
++	}
++	return branch
++}
++
++// repoAt returns a handle on the repository at dir, bare or a checkout, as gitArgsFor tells them apart.
++func repoAt(dir string) *gitrepo.Repo {
++	if len(gitArgsFor(dir, nil)) > 0 {
++		return gitrepo.NewBare(dir)
++	}
++	return gitrepo.New(dir)
+ }
+ 
+ // gitArgsFor returns args prefixed with the explicit git-dir option when dir is a bare repository.
+@@ -473,17 +486,27 @@ func gitArgsFor(dir string, args []string) []string {
+ }
+ 
+ // refAt returns the commit ref names in the repository at repo, peeling a tag, or "" when ref names nothing.
++// The rig reads a ref after nearly every step, so it reads in process wherever the ref resolves.
+ func refAt(t *testing.T, repo, ref string) string {
+ 	t.Helper()
+-	out, err := gitexec.Run(gitArgsFor(repo, []string{"rev-parse", "--verify", "--quiet", ref + "^{commit}"}), repo)
+-	var gitErr *gitexec.GitError
+-	if errors.As(err, &gitErr) && gitErr.ExitCode == 1 {
+-		return ""
++	handle := repoAt(repo)
++	// Only a plain ref name can be looked up as a ref: a revision such as a parent of one holds a character no ref name may.
++	if strings.HasPrefix(ref, "refs/") && !strings.ContainsAny(ref, "~^:") {
++		if _, err := handle.RefSHA(ref); errors.Is(err, gitrepo.ErrRefNotFound) {
++			return ""
++		}
+ 	}
+-	if err != nil {
++	sha, err := handle.VerifyCommit(ref)
++	if err == nil {
++		return sha
++	}
++	// rev-parse --quiet exits 1 for a revision that names nothing, and otherwise for a repository it cannot read.
++	_, quietErr := gitexec.Run(gitArgsFor(repo, []string{"rev-parse", "--verify", "--quiet", ref + "^{commit}"}), repo)
++	var gitErr *gitexec.GitError
++	if !errors.As(quietErr, &gitErr) || gitErr.ExitCode != 1 {
+ 		t.Fatalf("read %s in %s: %v", ref, repo, err)
+ 	}
+-	return strings.TrimSpace(out)
++	return ""
+ }
+ 
+ // requireStands fails the test unless path stands on disk when stands is true, and is gone when it is false.
+diff --git a/internal/fabricengine/broadsquash_test.go b/internal/fabricengine/broadsquash_test.go
+index de0662c66..c42bf25b5 100644
+--- a/internal/fabricengine/broadsquash_test.go
++++ b/internal/fabricengine/broadsquash_test.go
+@@ -283,5 +283,9 @@ func commitFileAt(t *testing.T, dir, rel, content string, at time.Time) string {
+ 			t.Fatalf("git %s in %s: %v; %s", strings.Join(args, " "), dir, err, output)
+ 		}
+ 	}
+-	return syncGit(t, dir, "rev-parse", "HEAD")
++	head := refAt(t, dir, "HEAD")
++	if head == "" {
++		t.Fatalf("HEAD names no commit in %s", dir)
++	}
++	return head
+ }
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index 6266f0ce3..768a4bb65 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -87,8 +87,8 @@ func syncWrite(t *testing.T, path, content string) {
+ 
+ // syncIsAncestor reports whether ancestor is reachable from descendant in the repository at dir.
+ func syncIsAncestor(dir, ancestor, descendant string) bool {
+-	_, err := gitexec.Run([]string{"merge-base", "--is-ancestor", ancestor, descendant}, dir)
+-	return err == nil
++	reachable, err := repoAt(dir).IsAncestor(ancestor, descendant)
++	return err == nil && reachable
+ }
+ 
+ // syncForceOrigin force-pushes branch of the bare repository bare back to resetTo, from a clone of its own.
+diff --git a/internal/fabricengine/housekeeping.go b/internal/fabricengine/housekeeping.go
+index e7e985e83..26e115e47 100644
+--- a/internal/fabricengine/housekeeping.go
++++ b/internal/fabricengine/housekeeping.go
+@@ -546,21 +546,20 @@ func expireRealignedReflogs(repo *gitrepo.Repo, boltDir string) {
+ 	if namespace == (gitrepo.RefNamespace{}) {
+ 		refs = append(refs, originRefPrefix+"HEAD")
+ 	}
++	var expired []string
+ 	for _, ref := range refs {
+ 		_, held, err := repo.RefObject(ref)
+ 		if err != nil {
+ 			logger.Warn("fabricengine: reading a board ref failed; its reflog kept (non-fatal)", "dir", boltDir, "ref", ref, "error", err)
+ 			continue
+ 		}
+-		if !held {
+-			continue
+-		}
+-		if err := repo.ExpireUnreachableReflog(ref); err != nil {
+-			logger.Warn("fabricengine: expiring a board reflog failed (non-fatal)", "dir", boltDir, "ref", ref, "error", err)
++		if held {
++			expired = append(expired, ref)
+ 		}
+ 	}
+-	if err := repo.ExpireUnreachableReflog("HEAD"); err != nil {
+-		logger.Warn("fabricengine: expiring the board checkout's HEAD reflog failed (non-fatal)", "dir", boltDir, "error", err)
++	expired = append(expired, "HEAD")
++	if err := repo.ExpireUnreachableReflog(expired...); err != nil {
++		logger.Warn("fabricengine: expiring the board's reflogs failed (non-fatal)", "dir", boltDir, "refs", expired, "error", err)
+ 	}
+ }
+ 
+diff --git a/internal/gitrepo/ancestry.go b/internal/gitrepo/ancestry.go
+index a5f3f3c39..6e5da5f3e 100644
+--- a/internal/gitrepo/ancestry.go
++++ b/internal/gitrepo/ancestry.go
+@@ -1,7 +1,8 @@
+ // ancestry.go implements the reachability queries that rebase detection and the nearest-older anchor walk need.
+-// The reads of which commits reach which run git, because object existence does not show reachability.
++// Object existence does not show reachability.
+ // A commit's object can stay in the store after a rebase walks it off history.
+-// MergeBase reads the object store through go-git.
++// IsAncestor walks a short history in process and asks git about a long one.
++// The reads that list or count commits run git, and MergeBase reads the object store through go-git.
+ 
+ package gitrepo
+ 
+@@ -33,10 +34,14 @@ func (r *Repo) requireCommit(sha string) error {
+ 	return nil
+ }
+ 
+-// IsAncestor reports whether sha is an ancestor of ref, using `git merge-base --is-ancestor`.
++// IsAncestor reports whether sha is an ancestor of ref, as `git merge-base --is-ancestor` answers it.
+ // A commit that is not an ancestor gives false with a nil error; any other git failure is an error.
+ // sha and ref are validated before reaching git, returning ErrInvalidSHA.
+ // A ref that is the full hex name of sha itself answers true without running git when that commit exists.
++// It answers in process when sha is a full hex name and ref is a full hex name, HEAD or a full ref name.
++// The answer also needs sha to lie within a few hundred commits of ref.
++// It further needs a repository with no replace ref or grafts file.
++// git answers every other question.
+ func (r *Repo) IsAncestor(sha, ref string) (bool, error) {
+ 	if !validSHA(sha) {
+ 		return false, ErrInvalidSHA
+@@ -47,6 +52,9 @@ func (r *Repo) IsAncestor(sha, ref string) (bool, error) {
+ 	if sameFullSHA(sha, ref) && r.requireCommit(sha) == nil {
+ 		return true, nil
+ 	}
++	if reachable, answered := r.reachesInProcess(ref, sha); answered {
++		return reachable, nil
++	}
+ 
+ 	_, err := r.runChecked("merge-base", "--is-ancestor", sha, ref)
+ 	var gitErr *gitexec.GitError
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 0c4f337b6..007d42bb3 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -24,12 +24,16 @@
+ // So does the read of a whole first-parent chain with each commit's author and committer identity:
+ // go-git decodes every commit and diffs whole trees, which grows to tens of seconds on a long history.
+ // So do the reads whose answer is git's own judgment or listing.
+-// These are the porcelain status and the ref, reflog, config and remote listings.
+-// The config listing reads in process.
+-// It runs git for a wrapped handle, a pattern Go may read apart from git, or a config only git can answer.
+-// They also include commit walks and counts and the ahead-and-behind count of a pair of commits.
+-// The counts of unpushed and unpulled commits run git only when HEAD and the upstream do not resolve to one commit.
+-// The tree and diff listings, line counts, the index, the ignore rules and the worktree list run git too.
++// These are the porcelain status, the remote listing, commit walks and counts,
++// and the ahead-and-behind count of a pair of commits.
++// The tree and diff listings, line counts, the ignore rules and the worktree list run git too.
++//
++// Some reads answer in process where they can answer exactly as git would, and run git everywhere else.
++// They are the config listing, the ref listings, branch checkouts, reflogs and commit probes.
++// The ancestry check and the unpushed and unpulled checks answer in process on a history of a few hundred commits.
++// The conflicted paths and the tracked-file listing are read from the index.
++// Each runs git for a wrapped handle and for a repository whose refs are in a backend other than files.
++// Each but the config listing also runs git where the environment redirects what git reads, as GIT_INDEX_FILE does.
+ // So does the fast-import chain writer, which writes commits over existing trees and touches no working tree.
+ // So does the reflog expiry, which drops the entries a ref's tip no longer reaches.
+ // Each parses git's output once here, so a caller gets typed values and never reads git's text.
+diff --git a/internal/gitrepo/export_test.go b/internal/gitrepo/export_test.go
+index 1a5db1ddf..d3d1f1449 100644
+--- a/internal/gitrepo/export_test.go
++++ b/internal/gitrepo/export_test.go
+@@ -1,7 +1,10 @@
+-// export_test.go exposes the push round's file names to the package's external tests.
++// export_test.go exposes the push round's file names and the walk's bound to the package's external tests.
+ 
+ package gitrepo
+ 
++// InProcessWalkLimit is the most commits a reachability walk in process visits.
++const InProcessWalkLimit = inProcessWalkLimit
++
+ // PushRoundLockFileName is the round lock's file name in a repository's common git dir.
+ const PushRoundLockFileName = pushRoundLockFileName
+ 
+diff --git a/internal/gitrepo/gitrepo_test.go b/internal/gitrepo/gitrepo_test.go
+index 319a1210d..e4857eaae 100644
+--- a/internal/gitrepo/gitrepo_test.go
++++ b/internal/gitrepo/gitrepo_test.go
+@@ -27,11 +27,15 @@ func newRepo(t *testing.T) (dir string, repo *gitrepo.Repo) {
+ 	return dir, gitrepo.New(dir)
+ }
+ 
+-// writeFile creates or overwrites a file with the given content.
++// writeFile creates or overwrites a file with the given content, making its parent directories.
+ func writeFile(t *testing.T, dir, name, content string) {
+ 	t.Helper()
+ 
+-	if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
++	path := filepath.Join(dir, name)
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("make the directory of %s: %v", name, err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+ 		t.Fatalf("write %s: %v", name, err)
+ 	}
+ }
+diff --git a/internal/gitrepo/gogit_test.go b/internal/gitrepo/gogit_test.go
+index e0dbea8c1..820aed455 100644
+--- a/internal/gitrepo/gogit_test.go
++++ b/internal/gitrepo/gogit_test.go
+@@ -404,7 +404,6 @@ func newLinkedParityFixture(t *testing.T) *linkedParityFixture {
+ // runLinkedWorktreeParityChecks runs the read-side parity checks against the linked worktree fixture.
+ // The checks are shared by a direct run and a junction-reached run.
+ // They cover CurrentSHA, CurrentBranch (on-branch), SHAExists, and ChangedFilesSince.
+-// HasUnpushed is CLI-bound and carries no go-git parity case here for that reason.
+ // dir is the path under test: the worktree's real path, or a junction pointing at it.
+ func runLinkedWorktreeParityChecks(t *testing.T, dir string, fx *linkedParityFixture) {
+ 	t.Helper()
+diff --git a/internal/gitrepo/historywrites.go b/internal/gitrepo/historywrites.go
+index 7456a7e80..4eddda735 100644
+--- a/internal/gitrepo/historywrites.go
++++ b/internal/gitrepo/historywrites.go
+@@ -86,13 +86,15 @@ func importIdentity(name, email string, unixSeconds int64) string {
+ 	return name + " <" + email + "> " + strconv.FormatInt(unixSeconds, 10) + " +0000"
+ }
+ 
+-// ExpireUnreachableReflog drops the reflog entries of ref that its current tip no longer reaches.
++// ExpireUnreachableReflog drops, for each of refs, the reflog entries that the ref's current tip no longer reaches.
+ // For HEAD it drops those no ref reaches.
++// One git run covers every ref, and a ref it cannot expire keeps none of the others from expiring.
+ // It prunes no object, and it keeps every entry the tip reaches, the one naming the tip itself included.
+ // A kept entry whose predecessor was dropped no longer names the predecessor's commit as its old value.
+-func (r *Repo) ExpireUnreachableReflog(ref string) error {
+-	if _, err := r.runChecked("reflog", "expire", "--expire=never", "--expire-unreachable=now", "--rewrite", ref); err != nil {
+-		return fmt.Errorf("gitrepo: expire the unreachable reflog entries of %s in %s: %w", ref, r.path, err)
++func (r *Repo) ExpireUnreachableReflog(refs ...string) error {
++	args := append([]string{"reflog", "expire", "--expire=never", "--expire-unreachable=now", "--rewrite"}, refs...)
++	if _, err := r.runChecked(args...); err != nil {
++		return fmt.Errorf("gitrepo: expire the unreachable reflog entries of %s in %s: %w", strings.Join(refs, " "), r.path, err)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/gitrepo/historywrites_integration_test.go b/internal/gitrepo/historywrites_integration_test.go
+index e7c158884..7f56cdd79 100644
+--- a/internal/gitrepo/historywrites_integration_test.go
++++ b/internal/gitrepo/historywrites_integration_test.go
+@@ -73,13 +73,15 @@ func TestHistoryRewrites(t *testing.T) {
+ 			t.Fatalf("reflog of main before the expiry = %q; want it to hold %s", before, second)
+ 		}
+ 
+-		if err := repo.ExpireUnreachableReflog("refs/heads/main"); err != nil {
+-			t.Fatalf("ExpireUnreachableReflog(refs/heads/main) error = %v; want nil", err)
++		if err := repo.ExpireUnreachableReflog("refs/heads/main", "HEAD"); err != nil {
++			t.Fatalf("ExpireUnreachableReflog(refs/heads/main, HEAD) error = %v; want nil", err)
+ 		}
+ 
+-		after := gitkit.Git(t, dir, "reflog", "show", "--format=%H", "refs/heads/main")
+-		if strings.Contains(after, second) || !strings.Contains(after, first) {
+-			t.Errorf("reflog of main after the expiry = %q; want %s kept and %s dropped", after, first, second)
++		for _, ref := range []string{"refs/heads/main", "HEAD"} {
++			after := gitkit.Git(t, dir, "reflog", "show", "--format=%H", ref)
++			if strings.Contains(after, second) || !strings.Contains(after, first) {
++				t.Errorf("reflog of %s after the expiry = %q; want %s kept and %s dropped", ref, after, first, second)
++			}
+ 		}
+ 	})
+ }
+diff --git a/internal/gitrepo/inprocess.go b/internal/gitrepo/inprocess.go
+new file mode 100644
+index 000000000..96ff359e7
+--- /dev/null
++++ b/internal/gitrepo/inprocess.go
+@@ -0,0 +1,180 @@
++// inprocess.go holds the parts shared by the reads that answer in process where they can and through git elsewhere.
++// They are the check that a handle may read in process, the resolution of a revision to its commit and the bounded walk.
++
++package gitrepo
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/go-git/go-git/v5"
++	"github.com/go-git/go-git/v5/plumbing"
++	"github.com/go-git/go-git/v5/plumbing/object"
++	"github.com/go-git/go-git/v5/plumbing/storer"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++)
++
++// refStorageKey is the config key, lower-cased as a config listing holds it, that names a repository's ref backend.
++const refStorageKey = "extensions.refstorage"
++
++// filesRefStorage is the ref backend go-git reads, which a repository with no refStorage setting uses.
++const filesRefStorage = "files"
++
++// gitReadEnvVars are the variables that change what a git child reads.
++// A child inherits them from this process, and a read in process follows none of them.
++var gitReadEnvVars = []string{
++	"GIT_INDEX_FILE",
++	"GIT_COMMON_DIR",
++	"GIT_OBJECT_DIRECTORY",
++	"GIT_ALTERNATE_OBJECT_DIRECTORIES",
++	"GIT_NAMESPACE",
++	"GIT_REPLACE_REF_BASE",
++	"GIT_GRAFT_FILE",
++	"GIT_SHALLOW_FILE",
++}
++
++// replaceRefPrefix begins the names of the refs that make git read one object in place of another.
++const replaceRefPrefix = "refs/replace/"
++
++// commitPeelSuffix asks git for the commit a revision names, peeling an annotated tag.
++const commitPeelSuffix = "^{commit}"
++
++// inProcessWalkLimit bounds the commits a reachability walk in process visits before it hands the question to git.
++// git answers a reachability question on a long history from its commit graph in milliseconds.
++// go-git decodes each commit it visits, so a walk past the bound costs more than the process it saves.
++const inProcessWalkLimit = 500
++
++// errAskGit ends a read in process that cannot answer as git would, so the caller asks git instead.
++var errAskGit = errors.New("gitrepo: the read needs git")
++
++// readsInProcess reports whether this handle's reads may go through go-git instead of git.
++// A handle that runs git through a wrapper reads through git.
++// So does a repository whose refs are in a backend other than files, which go-git cannot read.
++// So does a process whose environment redirects what git reads, as GIT_INDEX_FILE does.
++// A config that does not read in process answers false as well.
++func (r *Repo) readsInProcess() bool {
++	redirected := slices.ContainsFunc(gitReadEnvVars, func(name string) bool {
++		_, set := os.LookupEnv(name)
++		return set
++	})
++	if r.wrapped != nil || redirected {
++		return false
++	}
++	listing, err := gitexec.RepositoryConfig(r.gitDirArgs, r.path)
++	if err != nil {
++		return false
++	}
++	for _, entry := range listing {
++		if entry.Key == refStorageKey && !strings.EqualFold(entry.Value, filesRefStorage) {
++			return false
++		}
++	}
++	return true
++}
++
++// hasGrafts reports whether the repository holds a grafts file, which gives git other parents for a commit.
++func (r *Repo) hasGrafts() bool {
++	commonDir, err := r.CommonDir()
++	if err != nil {
++		// A handle with no geometry is on a bare repository, which is its own common directory.
++		commonDir = r.path
++	}
++	_, err = os.Stat(filepath.Join(commonDir, "info", "grafts"))
++	return !errors.Is(err, fs.ErrNotExist)
++}
++
++// commitOf resolves rev to the commit it names through go-git, peeling annotated tags.
++// rev is a full-length hex object name, HEAD, or a full ref name under refs/, each with an optional ^{commit} suffix.
++// Any other spelling, a name that resolves to nothing and a name whose object is no commit are errAskGit:
++// git's own resolution of them, such as an abbreviated name or a short branch name, is not repeated here.
++func commitOf(repo *git.Repository, rev string) (*object.Commit, error) {
++	name := strings.TrimSuffix(rev, commitPeelSuffix)
++	var hash plumbing.Hash
++	switch {
++	case validSHA(name) && sameFullSHA(name, name):
++		hash = plumbing.NewHash(name)
++	// go-git cleans a path such as `refs/heads/../heads/main` to a ref, where git refuses the name.
++	// A linked worktree's per-worktree refs are its own, where go-git reads the main worktree's.
++	case name == string(plumbing.HEAD) ||
++		strings.HasPrefix(name, "refs/") && plainRefPath(name) && !hasAnyPrefix(name, perWorktreeRefPrefixes):
++		ref, err := repo.Reference(plumbing.ReferenceName(name), true)
++		if err != nil {
++			return nil, errAskGit
++		}
++		hash = ref.Hash()
++	default:
++		return nil, errAskGit
++	}
++
++	for {
++		obj, err := object.GetObject(repo.Storer, hash)
++		if err != nil {
++			return nil, errAskGit
++		}
++		switch typed := obj.(type) {
++		case *object.Commit:
++			return typed, nil
++		case *object.Tag:
++			hash = typed.Target
++		default:
++			return nil, errAskGit
++		}
++	}
++}
++
++// reaches reports whether ancestor is tip or reachable from tip, walking tip's history in process.
++// A walk that visits inProcessWalkLimit commits without finding ancestor is errAskGit.
++// So is a walk that meets a commit the store lacks, as in a shallow clone.
++func reaches(tip, ancestor *object.Commit) (bool, error) {
++	visited := 0
++	found := false
++	err := object.NewCommitPreorderIter(tip, nil, nil).ForEach(func(commit *object.Commit) error {
++		if commit.Hash == ancestor.Hash {
++			found = true
++			return storer.ErrStop
++		}
++		visited++
++		if visited >= inProcessWalkLimit {
++			return errAskGit
++		}
++		return nil
++	})
++	if err != nil {
++		return false, errAskGit
++	}
++	return found, nil
++}
++
++// reachesInProcess answers whether the commit ancestor names is tip or reachable from it, read in process.
++// Both are revisions commitOf resolves.
++// answered is false when this handle reads through git or the read in process cannot answer as git would.
++// A repository with a replace ref or a grafts file is one where it cannot.
++func (r *Repo) reachesInProcess(tip, ancestor string) (reachable, answered bool) {
++	if !r.readsInProcess() || r.hasGrafts() {
++		return false, false
++	}
++	reachable, err := readGoGit(r, func(repo *git.Repository) (bool, error) {
++		replaced, err := readRefValues(repo, []string{replaceRefPrefix})
++		if err != nil || len(replaced) > 0 {
++			return false, errAskGit
++		}
++		tipCommit, err := commitOf(repo, tip)
++		if err != nil {
++			return false, err
++		}
++		ancestorCommit, err := commitOf(repo, ancestor)
++		if err != nil {
++			return false, err
++		}
++		return reaches(tipCommit, ancestorCommit)
++	})
++	if err != nil {
++		return false, false
++	}
++	return reachable, true
++}
+diff --git a/internal/gitrepo/merge.go b/internal/gitrepo/merge.go
+index 0b5e5a2e7..358b52ebd 100644
+--- a/internal/gitrepo/merge.go
++++ b/internal/gitrepo/merge.go
+@@ -14,6 +14,7 @@ import (
+ 
+ 	"github.com/go-git/go-git/v5"
+ 	"github.com/go-git/go-git/v5/plumbing"
++	"github.com/go-git/go-git/v5/plumbing/filemode"
+ 	"github.com/go-git/go-git/v5/plumbing/object"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -156,7 +157,13 @@ func (r *Repo) MergeConclude(msg string) error {
+ // Callers could then never match that form against a real path.
+ // `-z` emits raw path bytes, NUL-separated, unconditionally.
+ // It returns an empty, never nil, slice when there are none.
++// The paths are the index entries with a non-zero stage, each listed once, in index order, read in process.
++// Git answers when this handle reads through git or the index cannot be decoded in process.
++// It also answers when an unmerged entry is a submodule, since git's diff settings can hide a submodule conflict.
+ func (r *Repo) ConflictedFiles() ([]string, error) {
++	if files, err := r.conflictedFilesInProcess(); err == nil {
++		return files, nil
++	}
+ 	stdout, err := r.runChecked("diff", "--name-only", "--diff-filter=U", "-z")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: diff --name-only --diff-filter=U -z in %s: %w", r.path, err)
+@@ -171,6 +178,28 @@ func (r *Repo) ConflictedFiles() ([]string, error) {
+ 	return files, nil
+ }
+ 
++// conflictedFilesInProcess lists the paths with an unmerged index entry, each once, in index order.
++// It is errAskGit when the index cannot be read in process or an unmerged entry is a submodule.
++func (r *Repo) conflictedFilesInProcess() ([]string, error) {
++	entries, err := r.indexEntriesInProcess()
++	if err != nil {
++		return nil, err
++	}
++	files := []string{}
++	for _, entry := range entries {
++		if entry.Stage == mergedStage {
++			continue
++		}
++		if entry.Mode == filemode.Submodule {
++			return nil, errAskGit
++		}
++		if len(files) == 0 || files[len(files)-1] != entry.Name {
++			files = append(files, entry.Name)
++		}
++	}
++	return files, nil
++}
++
+ // StageResolved stages the repo-root-relative paths a caller has resolved on disk mid-merge, including removals.
+ // An empty or nil paths slice is a no-op that never runs git.
+ // It runs `git add -A -- <paths>`, with `-A` pinned on the command line.
+diff --git a/internal/gitrepo/merge_integration_test.go b/internal/gitrepo/merge_integration_test.go
+index f97c516da..084b5aab4 100644
+--- a/internal/gitrepo/merge_integration_test.go
++++ b/internal/gitrepo/merge_integration_test.go
+@@ -210,6 +210,78 @@ func TestMergePrimitives(t *testing.T) {
+ 			if len(got) != 1 || got[0] != nonASCIIName {
+ 				t.Errorf("ConflictedFiles() = %q; want [%q] — the raw bytes, not git's C-quoted rendering", got, nonASCIIName)
+ 			}
++			if want := gitPaths(t, dir, "diff", "--name-only", "--diff-filter=U", "-z"); !slices.Equal(got, want) {
++				t.Errorf("ConflictedFiles() = %q; want git's own %q", got, want)
++			}
++		}},
++		// A path one side deleted and the other edited has only two of the three stages, and still counts as unmerged.
++		// The path is listed once, though the index holds an entry for each stage.
++		{"ConflictedFiles lists a modify/delete conflict once and Files falls back to git for it", func(t *testing.T) {
++			toBase(t)
++			branch := newBranchName()
++			gitkit.MustRun(t, dir, "git", "checkout", "-b", branch)
++			gitkit.MustRun(t, dir, "git", "rm", "-q", "shared.txt")
++			commitAll(t, dir, "delete shared.txt")
++			gitkit.MustRun(t, dir, "git", "checkout", "main")
++			commitOnMain(t, dir, "shared.txt", "main\n")
++
++			outcome, err := repo.MergeStart(branch, false)
++			if err != nil || outcome != gitrepo.MergeConflicted {
++				t.Fatalf("MergeStart(%s, false) = (%v, %v); want (MergeConflicted, nil)", branch, outcome, err)
++			}
++
++			got, err := repo.ConflictedFiles()
++			if err != nil {
++				t.Fatalf("ConflictedFiles() error = %v; want nil", err)
++			}
++			if want := []string{"shared.txt"}; !slices.Equal(got, want) {
++				t.Errorf("ConflictedFiles() = %q; want %q", got, want)
++			}
++			if want := gitPaths(t, dir, "diff", "--name-only", "--diff-filter=U", "-z"); !slices.Equal(got, want) {
++				t.Errorf("ConflictedFiles() = %q; want git's own %q", got, want)
++			}
++
++			files, err := repo.Files(gitrepo.FileQuery{Tracked: true})
++			if err != nil {
++				t.Fatalf("Files(tracked) error = %v; want nil", err)
++			}
++			if want := gitPaths(t, dir, "ls-files", "-z"); !slices.Equal(files, want) {
++				t.Errorf("Files(tracked) mid-conflict = %q; want git's own %q", files, want)
++			}
++		}},
++		// Files reads the index in process for plain pathspecs and hands anything else to git.
++		// A directory pathspec matches the directory's files and not a sibling sharing its name as a prefix.
++		{"Files answers as git does for plain and glob pathspecs", func(t *testing.T) {
++			toBase(t)
++			writeFile(t, dir, ".scratch/inner.txt", "x\n")
++			writeFile(t, dir, ".scratchpad/other.txt", "x\n")
++			gitkit.MustRun(t, dir, "git", "add", ".scratch", ".scratchpad")
++
++			tests := []struct {
++				name     string
++				pathspec []string
++				want     []string
++			}{
++				{"NoPathspec", nil, []string{".scratch/inner.txt", ".scratchpad/other.txt", "base.txt", "shared.txt", nonASCIIName}},
++				{"DirectoryNotItsPrefixSibling", []string{".scratch"}, []string{".scratch/inner.txt"}},
++				{"DirectoryWithTrailingSlash", []string{".scratchpad/"}, []string{".scratchpad/other.txt"}},
++				{"FileAndDirectory", []string{"base.txt", ".scratch"}, []string{".scratch/inner.txt", "base.txt"}},
++				{"NonASCIIFile", []string{nonASCIIName}, []string{nonASCIIName}},
++				{"GlobFallsBackToGit", []string{".scratch*"}, []string{".scratch/inner.txt", ".scratchpad/other.txt"}},
++			}
++			for _, tt := range tests {
++				got, err := repo.Files(gitrepo.FileQuery{Tracked: true, Pathspec: tt.pathspec})
++				if err != nil {
++					t.Fatalf("Files(%q) error = %v; want nil", tt.pathspec, err)
++				}
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("%s: Files(%q) = %q; want %q", tt.name, tt.pathspec, got, tt.want)
++				}
++				wantGit := gitPaths(t, dir, append([]string{"ls-files", "-z", "--"}, tt.pathspec...)...)
++				if !slices.Equal(got, wantGit) {
++					t.Errorf("%s: Files(%q) = %q; want git's own %q", tt.name, tt.pathspec, got, wantGit)
++				}
++			}
+ 		}},
+ 		// A non-conflicting, non-fast-forward merge stages the change and leaves HEAD unmoved and the merge uncommitted;
+ 		// MergeConclude with a non-empty message commits with exactly that message.
+@@ -654,6 +726,23 @@ func TestMergeTree_InsideATentLeavesTheStoreUnchanged(t *testing.T) {
+ 	}
+ }
+ 
++// gitPaths runs git with args in dir and returns the non-empty NUL-separated fields of its output.
++func gitPaths(t *testing.T, dir string, args ...string) []string {
++	t.Helper()
++
++	stdout, _, code, err := runGit(t, dir, args...)
++	if err != nil || code != 0 {
++		t.Fatalf("git %s = (code %d, %v)", strings.Join(args, " "), code, err)
++	}
++	paths := []string{}
++	for _, field := range strings.Split(stdout, "\x00") {
++		if field != "" {
++			paths = append(paths, field)
++		}
++	}
++	return paths
++}
++
+ // resolveForTest resolves ref through the Repo under test and fails the test on error.
+ // The merge steps use it to name their expected SHAs.
+ func resolveForTest(t *testing.T, repo *gitrepo.Repo, ref string) string {
+diff --git a/internal/gitrepo/parity_test.go b/internal/gitrepo/parity_test.go
+index 54d21aedd..53c1d41e3 100644
+--- a/internal/gitrepo/parity_test.go
++++ b/internal/gitrepo/parity_test.go
+@@ -122,6 +122,20 @@ func resolveRevOrFatal(t *testing.T, dir, rev string) string {
+ 	return strings.TrimSpace(stdout)
+ }
+ 
++// gitRows runs `git args...` in dir and returns each line of its output split on NUL.
++// A caller whose format puts %00 between fields gets one row of fields per line.
++func gitRows(t *testing.T, dir string, args ...string) [][]string {
++	t.Helper()
++
++	var rows [][]string
++	for _, line := range strings.Split(gitkit.Git(t, dir, args...), "\n") {
++		if line != "" {
++			rows = append(rows, strings.Split(line, "\x00"))
++		}
++	}
++	return rows
++}
++
+ // requireBranchExists reports whether branch exists in repo, and fails the test if the check errors.
+ func requireBranchExists(t *testing.T, repo *gitrepo.Repo, branch string) bool {
+ 	t.Helper()
+@@ -351,6 +365,150 @@ func TestParity(t *testing.T) {
+ 				}
+ 			}
+ 		}},
++		// The ref reads answer in process, and each answer must equal git's own.
++		// The fixture adds an annotated tag, a symbolic ref under refs/remotes, branches whose names share a prefix,
++		// and a linked worktree with a commit of its own, so it has reflogs in both kinds of git directory.
++		{"ref listings, branch checkouts, reflogs and commit probes agree with git", func(t *testing.T) {
++			gitkit.MustRun(t, dir, "git", "worktree", "prune")
++			gitkit.MustRun(t, dir, "git", "tag", "-a", "-m", "annotated", "parity-annotated")
++			gitkit.MustRun(t, dir, "git", "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
++			gitkit.MustRun(t, dir, "git", "branch", "pair")
++			gitkit.MustRun(t, dir, "git", "branch", "pair-sibling")
++			linkedDir := filepath.Join(t.TempDir(), "checkout")
++			gitkit.MustRun(t, dir, "git", "worktree", "add", "-b", "parity-linked", linkedDir)
++			gitkit.CommitFile(t, linkedDir, "linked.txt", "linked", "linked commit")
++			head := resolveRevOrFatal(t, dir, "HEAD")
++
++			// Each worktree has a per-worktree ref of its own, and two worktrees hold one branch.
++			gitkit.MustRun(t, dir, "git", "update-ref", "refs/bisect/parity-main", "HEAD")
++			gitkit.MustRun(t, linkedDir, "git", "update-ref", "refs/worktree/parity-linked", "HEAD")
++			gitkit.MustRun(t, dir, "git", "worktree", "add", "--force", filepath.Join(t.TempDir(), "second"), "main")
++			var wantOwnTips []gitrepo.RefTip
++			for _, row := range gitRows(t, linkedDir, "for-each-ref", "--format=%(refname)%00%(objectname)") {
++				wantOwnTips = append(wantOwnTips, gitrepo.RefTip{Name: row[0], Object: row[1]})
++			}
++			if got, err := gitrepo.New(linkedDir).RefTips(); err != nil || !slices.Equal(got, wantOwnTips) {
++				t.Errorf("RefTips() in %s = (%+v, %v); want (%+v, nil)", linkedDir, got, err, wantOwnTips)
++			}
++
++			// Both worktrees hold a ref of one per-worktree name, each at its own commit.
++			gitkit.MustRun(t, dir, "git", "update-ref", "refs/bisect/parity-both", "HEAD")
++			gitkit.MustRun(t, linkedDir, "git", "update-ref", "refs/bisect/parity-both", "HEAD")
++			if got, err := gitrepo.New(linkedDir).VerifyCommit("refs/bisect/parity-both"); err != nil ||
++				got != resolveRevOrFatal(t, linkedDir, "HEAD") {
++				t.Errorf("VerifyCommit(refs/bisect/parity-both) in %s = (%q, %v); want its own HEAD", linkedDir, got, err)
++			}
++
++			patternSets := [][]string{
++				nil,
++				{"refs/"},
++				{"refs/heads"},
++				{"refs/heads/pair"},
++				{"refs/heads/pair/"},
++				{"refs/heads/pair", "refs/tags/parity-annotated"},
++				{"refs/heads/missing"},
++				{"refs/remotes/origin"},
++				{"refs/tags"},
++				{"refs/heads/pair*"},
++			}
++			for _, patterns := range patternSets {
++				var wantEntries []gitrepo.RefEntry
++				for _, row := range gitRows(t, dir, append([]string{"for-each-ref",
++					"--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)"}, patterns...)...) {
++					wantEntries = append(wantEntries,
++						gitrepo.RefEntry{Name: row[0], Type: row[1], Object: row[2], PeeledType: row[3], PeeledObject: row[4]})
++				}
++				gotEntries, err := repo.ForEachRef(patterns...)
++				if err != nil || !slices.Equal(gotEntries, wantEntries) {
++					t.Errorf("ForEachRef(%q) = (%+v, %v); want (%+v, nil)", patterns, gotEntries, err, wantEntries)
++				}
++
++				var wantTips []gitrepo.RefTip
++				for _, row := range gitRows(t, dir,
++					append([]string{"for-each-ref", "--format=%(refname)%00%(objectname)"}, patterns...)...) {
++					wantTips = append(wantTips, gitrepo.RefTip{Name: row[0], Object: row[1]})
++				}
++				gotTips, err := repo.RefTips(patterns...)
++				if err != nil || !slices.Equal(gotTips, wantTips) {
++					t.Errorf("RefTips(%q) = (%+v, %v); want (%+v, nil)", patterns, gotTips, err, wantTips)
++				}
++			}
++
++			pair, err := repo.ForEachRef("refs/heads/pair")
++			if err != nil || len(pair) != 1 || pair[0].Name != "refs/heads/pair" {
++				t.Errorf("ForEachRef(refs/heads/pair) = (%+v, %v); want only refs/heads/pair, not refs/heads/pair-sibling", pair, err)
++			}
++			annotated, err := repo.ForEachRef("refs/tags/parity-annotated")
++			if err != nil || len(annotated) != 1 || annotated[0].Type != "tag" ||
++				annotated[0].PeeledType != "commit" || annotated[0].PeeledObject != head {
++				t.Errorf("ForEachRef(parity-annotated) = (%+v, %v); want a tag peeling to the commit %s", annotated, err, head)
++			}
++			if got, found, err := repo.RefObject("refs/remotes/origin/HEAD"); err != nil || !found ||
++				got != resolveRevOrFatal(t, dir, "refs/remotes/origin/main") {
++				t.Errorf("RefObject(refs/remotes/origin/HEAD) = (%q, %v, %v); want the object of origin/main", got, found, err)
++			}
++
++			for _, checkout := range []string{dir, linkedDir} {
++				var wantBranches []gitrepo.BranchCheckout
++				for _, row := range gitRows(t, checkout,
++					"for-each-ref", "--format=%(refname:lstrip=2)%00%(worktreepath)", "refs/heads") {
++					wantBranches = append(wantBranches, gitrepo.BranchCheckout{Name: row[0], WorktreePath: row[1]})
++				}
++				gotBranches, err := gitrepo.New(checkout).BranchCheckouts()
++				if err != nil || !slices.Equal(gotBranches, wantBranches) {
++					t.Errorf("BranchCheckouts() in %s = (%+v, %v); want (%+v, nil)", checkout, gotBranches, err, wantBranches)
++				}
++				if !slices.ContainsFunc(wantBranches, func(b gitrepo.BranchCheckout) bool {
++					return b.Name == "parity-linked" && b.WorktreePath != ""
++				}) {
++					t.Errorf("git lists no worktree for parity-linked in %s: %+v", checkout, wantBranches)
++				}
++			}
++
++			for _, tt := range []struct{ checkout, ref string }{
++				{dir, "refs/heads/main"},
++				{dir, "refs/heads/pair"},
++				{dir, "HEAD"},
++				{linkedDir, "HEAD"},
++				{linkedDir, "refs/heads/parity-linked"},
++			} {
++				var wantEntries []gitrepo.ReflogEntry
++				for _, row := range gitRows(t, tt.checkout, "reflog", "show", "--format=%H%x00%gs", tt.ref, "--") {
++					wantEntries = append(wantEntries, gitrepo.ReflogEntry{Value: row[0], Subject: row[1]})
++				}
++				gotEntries, err := gitrepo.New(tt.checkout).Reflog(tt.ref)
++				if err != nil || len(wantEntries) == 0 || !slices.Equal(gotEntries, wantEntries) {
++					t.Errorf("Reflog(%s) in %s = (%+v, %v); want (%+v, nil)", tt.ref, tt.checkout, gotEntries, err, wantEntries)
++				}
++			}
++
++			for _, rev := range []string{
++				"HEAD", "refs/heads/main", "refs/heads/pair", "refs/tags/parity-annotated",
++				"refs/tags/parity-annotated^{commit}", head, head[:12], "main", "refs/heads/missing",
++				strings.Repeat("d", 40), resolveRevOrFatal(t, dir, "HEAD^{tree}"), "refs/heads/../heads/main",
++			} {
++				stdout, _, code, err := runGit(t, dir, "rev-parse", "--verify", "--end-of-options", rev+"^{commit}")
++				if err != nil {
++					t.Fatalf("git rev-parse %s^{commit} error = %v", rev, err)
++				}
++				wantFound, wantSHA := code == 0, strings.TrimSpace(stdout)
++				if !wantFound {
++					wantSHA = ""
++				}
++				gotSHA, verifyErr := repo.VerifyCommit(rev)
++				if (verifyErr == nil) != wantFound || gotSHA != wantSHA {
++					t.Errorf("VerifyCommit(%s) = (%q, %v); want (%q, error = %v)", rev, gotSHA, verifyErr, wantSHA, !wantFound)
++				}
++
++				_, _, catCode, err := runGit(t, dir, "cat-file", "-e", rev+"^{commit}")
++				if err != nil {
++					t.Fatalf("git cat-file -e %s^{commit} error = %v", rev, err)
++				}
++				if has, err := repo.HasCommit(rev); err != nil || has != (catCode == 0) {
++					t.Errorf("HasCommit(%s) = (%v, %v); want (%v, nil)", rev, has, err, catCode == 0)
++				}
++			}
++		}},
+ 		// gitrepo returns ErrInvalidSHA before it resolves or diffs anything.
+ 		{"ChangedFilesSince rejects a non-hex sha", func(t *testing.T) {
+ 			if _, err := repo.ChangedFilesSince("not-a-sha!!"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
+diff --git a/internal/gitrepo/push.go b/internal/gitrepo/push.go
+index 704a2c513..cba4fa213 100644
+--- a/internal/gitrepo/push.go
++++ b/internal/gitrepo/push.go
+@@ -15,8 +15,13 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 
++	"github.com/go-git/go-git/v5"
++	"github.com/go-git/go-git/v5/config"
++	"github.com/go-git/go-git/v5/plumbing"
++
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -502,15 +507,58 @@ func (r *Repo) headAtUpstream() bool {
+ 	return err == nil && head == upstream
+ }
+ 
++// headOutsideUpstreamInProcess answers, read in process, whether HEAD or its upstream holds a commit the other lacks.
++// With headAhead set it asks whether HEAD holds a commit the upstream lacks, and otherwise the reverse.
++// answered is false when the upstream does not resolve in process or the walk cannot answer as git would.
++// It is also false when no fetch refspec of the upstream's remote maps the upstream, which git then cannot resolve.
++func (r *Repo) headOutsideUpstreamInProcess(headAhead bool) (outside, answered bool) {
++	upstream, err := r.UpstreamSHA()
++	if err != nil || !r.upstreamMappedByRefspec() {
++		return false, false
++	}
++	tip, end := upstream, string(plumbing.HEAD)
++	if !headAhead {
++		tip, end = end, tip
++	}
++	reachable, answered := r.reachesInProcess(tip, end)
++	return !reachable, answered
++}
++
++// upstreamMappedByRefspec reports whether a fetch refspec of the upstream remote of HEAD's branch maps its merge ref.
++// It is false for a detached HEAD and for a config that does not read in process.
++func (r *Repo) upstreamMappedByRefspec() bool {
++	mapped, err := readGoGit(r, func(repo *git.Repository) (bool, error) {
++		head, err := repo.Reference(plumbing.HEAD, false)
++		if err != nil {
++			return false, err
++		}
++		cfg, err := repo.Config()
++		if err != nil {
++			return false, err
++		}
++		tracked, found := cfg.Branches[head.Target().Short()]
++		if !found {
++			return false, nil
++		}
++		remote, found := cfg.Remotes[tracked.Remote]
++		return found && slices.ContainsFunc(remote.Fetch, func(spec config.RefSpec) bool { return spec.Match(tracked.Merge) }), nil
++	})
++	return err == nil && mapped
++}
++
+ // HasUnpushed reports whether HEAD is ahead of its upstream.
+ // No upstream configured is treated as unpushed (true), so the first push still happens.
+ // A HEAD and an upstream that resolve in process to one commit answer false with no git.
++// A HEAD within a few hundred commits of its upstream is answered in process where the read can answer as git would.
+ // A spawn failure returns (false, err);
+ // a non-zero git exit folds into (true, nil).
+ func (r *Repo) HasUnpushed() (bool, error) {
+ 	if r.headAtUpstream() {
+ 		return false, nil
+ 	}
++	if unpushed, answered := r.headOutsideUpstreamInProcess(true); answered {
++		return unpushed, nil
++	}
+ 	stdout, err := r.runChecked("rev-list", "--count", "@{u}..HEAD")
+ 	if err == nil {
+ 		return strings.TrimSpace(stdout) != "0", nil
+@@ -528,12 +576,16 @@ func (r *Repo) HasUnpushed() (bool, error) {
+ // No upstream configured is treated as unpulled (true).
+ // That is the conservative answer for a caller deciding whether a rejection is safe to retry.
+ // A HEAD and an upstream that resolve in process to one commit answer false with no git.
++// An upstream within a few hundred commits of HEAD is answered in process where the read can answer as git would.
+ // A spawn failure returns (false, err);
+ // a non-zero git exit folds into (true, nil).
+ func (r *Repo) HasUnpulled() (bool, error) {
+ 	if r.headAtUpstream() {
+ 		return false, nil
+ 	}
++	if unpulled, answered := r.headOutsideUpstreamInProcess(false); answered {
++		return unpulled, nil
++	}
+ 	stdout, err := r.runChecked("rev-list", "--count", "HEAD..@{u}")
+ 	if err == nil {
+ 		return strings.TrimSpace(stdout) != "0", nil
+diff --git a/internal/gitrepo/push_test.go b/internal/gitrepo/push_test.go
+index c2e98088b..a79a636e9 100644
+--- a/internal/gitrepo/push_test.go
++++ b/internal/gitrepo/push_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"strings"
+ 	"sync"
+ 	"testing"
+@@ -741,7 +742,8 @@ func TestPushCoalesced(t *testing.T) {
+ // TestHasUnpulled drives HasUnpulled through a bare remote and a clone of it.
+ // The clone's upstream equal to HEAD and an upstream that is an ancestor of HEAD (local ahead) answer false;
+ // an upstream that another clone advanced answers false until this clone fetches it, then true;
+-// a branch with no upstream answers true.
++// a branch with no upstream, or a remote with no fetch refspec to map it, answers true.
++// A history longer than a walk in process visits answers as a short one does.
+ func TestHasUnpulled(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -766,6 +768,19 @@ func TestHasUnpulled(t *testing.T) {
+ 		{"no upstream configured", func(t *testing.T, container, bareRemote, clonePath string) {
+ 			gitkit.MustRun(t, clonePath, "git", "branch", "--unset-upstream")
+ 		}, true},
++		{"upstream remote has no fetch refspec", func(t *testing.T, container, bareRemote, clonePath string) {
++			writeFile(t, clonePath, "local.txt", "local")
++			commitAll(t, clonePath, "local commit")
++			gitkit.MustRun(t, clonePath, "git", "config", "--unset", "remote.origin.fetch")
++		}, true},
++		{"HEAD further ahead of upstream than a walk in process visits", func(t *testing.T, container, bareRemote, clonePath string) {
++			commitLongHistory(t, clonePath)
++		}, false},
++		{"upstream advanced past a long local history", func(t *testing.T, container, bareRemote, clonePath string) {
++			commitLongHistory(t, clonePath)
++			pushFromOtherClone(t, container, bareRemote)
++			gitkit.MustRun(t, clonePath, "git", "fetch", "origin")
++		}, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -794,6 +809,28 @@ func TestHasUnpulled(t *testing.T) {
+ 	}
+ }
+ 
++// commitLongHistory adds more commits to the checked-out branch of dir than a walk in process visits.
++func commitLongHistory(t *testing.T, dir string) {
++	t.Helper()
++
++	repo := gitrepo.New(dir)
++	tree, err := repo.HeadTree()
++	if err != nil {
++		t.Fatalf("HeadTree() error = %v", err)
++	}
++	// git's range walk trusts commit dates, so these must not predate the commits they stand on.
++	when := time.Unix(4_000_000_000, 0)
++	commit := gitrepo.ChainCommit{
++		Tree: tree, Message: "long history", Authored: when, Committed: when,
++		AuthorName: "Test", AuthorEmail: "test@test.com", CommitterName: "Test", CommitterEmail: "test@test.com",
++	}
++	shas, err := repo.ImportChain(requireCurrentSHA(t, repo), slices.Repeat([]gitrepo.ChainCommit{commit}, gitrepo.InProcessWalkLimit+1))
++	if err != nil {
++		t.Fatalf("ImportChain() error = %v", err)
++	}
++	gitkit.MustRun(t, dir, "git", "update-ref", "HEAD", shas[len(shas)-1])
++}
++
+ // pushFromOtherClone clones bareRemote into a fresh directory under container, commits there and pushes.
+ // The push advances the remote past every other clone.
+ func pushFromOtherClone(t *testing.T, container, bareRemote string) {
+diff --git a/internal/gitrepo/refscan.go b/internal/gitrepo/refscan.go
+index 3f92a3474..629d6f0ea 100644
+--- a/internal/gitrepo/refscan.go
++++ b/internal/gitrepo/refscan.go
+@@ -1,7 +1,9 @@
+-// refscan.go holds the ref, reflog and config reads that run git.
++// refscan.go holds the ref, reflog and config reads.
+ // They are ForEachRef, RefTips, RefObject, BranchCheckouts, and the upstream and symbolic-ref reads.
+ // They also cover the reflog, the config reads, the remote names and the commit-object probes.
+-// The config listing reads in process and runs git only where that read cannot answer as git would.
++// ForEachRef, RefTips, RefObject, BranchCheckouts, Reflog, VerifyCommit and HasCommit answer in process.
++// So does the config listing.
++// Each runs git only where its read in process cannot answer as git would.
+ 
+ package gitrepo
+ 
+@@ -42,13 +44,20 @@ func (e RefEntry) Commit() (string, bool) {
+ // ForEachRef lists the refs matching patterns, sorted by name, as `git for-each-ref` matches them:
+ // a pattern names a ref or a prefix of whole path components, and may hold glob characters.
+ // No pattern lists every ref.
+-// It reads the refs through git, so it also reads a repository whose ref storage is not the files backend.
++// The refs are read in process.
++// git answers for a pattern with a glob character and for a ref whose object is missing.
++// It also answers for a wrapped handle and for a linked worktree with per-worktree refs.
++// It also answers for a repository whose ref storage is not the files backend.
++// So it does where the environment redirects what git reads, as GIT_INDEX_FILE does.
+ func (r *Repo) ForEachRef(patterns ...string) ([]RefEntry, error) {
+ 	for _, pattern := range patterns {
+ 		if strings.HasPrefix(pattern, "-") {
+ 			return nil, ErrInvalidSHA
+ 		}
+ 	}
++	if entries, answered := r.forEachRefInProcess(patterns); answered {
++		return entries, nil
++	}
+ 	const format = "--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)"
+ 	stdout, err := r.runChecked(append([]string{"for-each-ref", format}, patterns...)...)
+ 	if err != nil {
+@@ -75,12 +84,16 @@ type RefTip struct {
+ // A pattern names a ref or a prefix of whole path components, and may hold glob characters;
+ // no pattern lists every ref.
+ // It opens no object, so it also lists a ref whose object is missing or corrupt.
++// The refs are read in process, and git answers where ForEachRef's does.
+ func (r *Repo) RefTips(patterns ...string) ([]RefTip, error) {
+ 	for _, pattern := range patterns {
+ 		if strings.HasPrefix(pattern, "-") {
+ 			return nil, ErrInvalidSHA
+ 		}
+ 	}
++	if tips, answered := r.refTipsInProcess(patterns); answered {
++		return tips, nil
++	}
+ 	stdout, err := r.runChecked(append([]string{"for-each-ref", "--format=%(refname)%00%(objectname)"}, patterns...)...)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: git for-each-ref %s in %s: %w", strings.Join(patterns, " "), r.path, err)
+@@ -121,7 +134,14 @@ type BranchCheckout struct {
+ }
+ 
+ // BranchCheckouts lists every local branch, sorted by name, with the worktree that has it checked out.
++// The branches and worktrees are read in process.
++// git answers for a bare repository, a wrapped handle and a branch several worktrees have checked out.
++// It also answers for a repository whose ref storage is not the files backend.
++// So it does where the environment redirects what git reads, as GIT_INDEX_FILE does.
+ func (r *Repo) BranchCheckouts() ([]BranchCheckout, error) {
++	if branches, answered := r.branchCheckoutsInProcess(); answered {
++		return branches, nil
++	}
+ 	stdout, err := r.runChecked("for-each-ref", "--format=%(refname:lstrip=2)%00%(worktreepath)", "refs/heads")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: list the branches of %s: %w", r.path, err)
+@@ -199,10 +219,15 @@ type ReflogEntry struct {
+ 
+ // Reflog returns the reflog of the full ref name ref, newest first.
+ // A ref with no reflog is a *gitexec.GitError.
++// The reflog file is read in process when it holds only well-formed entries of commits the store holds.
++// git answers otherwise.
+ func (r *Repo) Reflog(ref string) ([]ReflogEntry, error) {
+ 	if strings.HasPrefix(ref, "-") {
+ 		return nil, ErrInvalidSHA
+ 	}
++	if entries, answered := r.reflogInProcess(ref); answered {
++		return entries, nil
++	}
+ 	stdout, err := r.runChecked("reflog", "show", "--format=%H%x00%gs", ref, "--")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: read the reflog of %s in %s: %w", ref, r.path, err)
+@@ -303,10 +328,14 @@ func (r *Repo) RemoteNames() ([]string, error) {
+ // HasCommit reports whether rev names a commit present in the object store.
+ // An unknown revision, or one that names no commit, gives false with a nil error;
+ // only a git that could not run is an error.
++// A revision that resolves in process to a commit answers true without git.
+ func (r *Repo) HasCommit(rev string) (bool, error) {
+ 	if strings.HasPrefix(rev, "-") {
+ 		return false, ErrInvalidSHA
+ 	}
++	if _, answered := r.commitHashInProcess(rev); answered {
++		return true, nil
++	}
+ 	_, err := r.runChecked("cat-file", "-e", rev+"^{commit}")
+ 	var gitErr *gitexec.GitError
+ 	switch {
+@@ -333,10 +362,14 @@ func (r *Repo) ReadCommitObject(sha string) error {
+ 
+ // VerifyCommit resolves rev to the full hex name of the commit it names.
+ // A revision that names no commit is a *gitexec.GitError.
++// A revision that resolves in process to a commit answers without git.
+ func (r *Repo) VerifyCommit(rev string) (string, error) {
+ 	if strings.HasPrefix(rev, "-") {
+ 		return "", ErrInvalidSHA
+ 	}
++	if hash, answered := r.commitHashInProcess(rev); answered {
++		return hash.String(), nil
++	}
+ 	stdout, err := r.runChecked("rev-parse", "--verify", "--end-of-options", rev+"^{commit}")
+ 	if err != nil {
+ 		return "", fmt.Errorf("gitrepo: resolve %s to a commit in %s: %w", rev, r.path, err)
+diff --git a/internal/gitrepo/refscan_inprocess.go b/internal/gitrepo/refscan_inprocess.go
+new file mode 100644
+index 000000000..417e3b80c
+--- /dev/null
++++ b/internal/gitrepo/refscan_inprocess.go
+@@ -0,0 +1,373 @@
++// refscan_inprocess.go answers the ref listings, the branch checkouts, the reflogs and the commit probes in process.
++// Each read answers only where git would give the same answer, and the caller runs git when it does not.
++
++package gitrepo
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/go-git/go-git/v5"
++	"github.com/go-git/go-git/v5/plumbing"
++	"github.com/go-git/go-git/v5/plumbing/object"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++)
++
++// objectNameLength is the length of a full hex object name in the SHA-1 repositories go-git reads.
++const objectNameLength = 40
++
++// refGlobCharacters are the characters that make a ref pattern a glob, which only git matches.
++const refGlobCharacters = `*?[\`
++
++// reflogDirName is the directory of a git directory that holds its reflog files.
++const reflogDirName = "logs"
++
++// perWorktreeRefPrefixes begin the names of the refs, and their reflogs, that each worktree holds its own of.
++var perWorktreeRefPrefixes = []string{"refs/bisect/", "refs/worktree/", "refs/rewritten/"}
++
++// refValue is a ref under refs/ and the object name it holds, a symbolic ref resolved.
++type refValue struct {
++	name string
++	hash plumbing.Hash
++}
++
++// matchesRefPatterns reports whether a ref name matches a pattern as git matches a pattern with no glob character.
++// A ref matches a pattern it equals, or one it starts with followed by a slash, or one that ends in a slash.
++// No pattern matches every ref.
++func matchesRefPatterns(patterns []string, name string) bool {
++	if len(patterns) == 0 {
++		return true
++	}
++	for _, pattern := range patterns {
++		rest, found := strings.CutPrefix(name, pattern)
++		if found && (rest == "" || rest[0] == '/' || strings.HasSuffix(pattern, "/")) {
++			return true
++		}
++	}
++	return false
++}
++
++// literalRefPatterns reports whether every pattern is one matchesRefPatterns matches as git does.
++func literalRefPatterns(patterns []string) bool {
++	for _, pattern := range patterns {
++		if pattern == "" || strings.ContainsAny(pattern, refGlobCharacters) {
++			return false
++		}
++	}
++	return true
++}
++
++// readRefValues lists the refs under refs/ that match patterns, sorted by name, reading no object.
++// A symbolic ref is listed with the object it resolves to.
++// It is errAskGit for a ref git would skip or fail on: one that does not resolve, or one holding the all-zero name.
++func readRefValues(repo *git.Repository, patterns []string) ([]refValue, error) {
++	iter, err := repo.Storer.IterReferences()
++	if err != nil {
++		return nil, errAskGit
++	}
++	defer iter.Close()
++
++	var values []refValue
++	err = iter.ForEach(func(ref *plumbing.Reference) error {
++		name := string(ref.Name())
++		if !strings.HasPrefix(name, "refs/") || !matchesRefPatterns(patterns, name) {
++			return nil
++		}
++		if ref.Type() == plumbing.SymbolicReference {
++			resolved, err := repo.Reference(ref.Name(), true)
++			if err != nil {
++				return errAskGit
++			}
++			ref = resolved
++		}
++		if ref.Hash().IsZero() {
++			return errAskGit
++		}
++		values = append(values, refValue{name: name, hash: ref.Hash()})
++		return nil
++	})
++	if err != nil {
++		return nil, errAskGit
++	}
++	slices.SortFunc(values, func(a, b refValue) int { return strings.Compare(a.name, b.name) })
++	return values, nil
++}
++
++// describeRefValue reads the object a ref holds and, for an annotated tag, the object the tag names.
++// An object the store lacks is an error, as git skips such a ref.
++func describeRefValue(repo *git.Repository, value refValue) (RefEntry, error) {
++	encoded, err := repo.Storer.EncodedObject(plumbing.AnyObject, value.hash)
++	if err != nil {
++		return RefEntry{}, err
++	}
++	entry := RefEntry{Name: value.name, Type: encoded.Type().String(), Object: value.hash.String()}
++	if encoded.Type() != plumbing.TagObject {
++		return entry, nil
++	}
++	tag, err := object.DecodeTag(repo.Storer, encoded)
++	if err != nil {
++		return RefEntry{}, err
++	}
++	target, err := repo.Storer.EncodedObject(plumbing.AnyObject, tag.Target)
++	if err != nil {
++		return RefEntry{}, err
++	}
++	entry.PeeledType = target.Type().String()
++	entry.PeeledObject = tag.Target.String()
++	return entry, nil
++}
++
++// holdsForeignWorktreeRefs reports whether this checkout is a linked worktree with per-worktree refs on disk.
++// The refs may be its own or the main worktree's.
++// A listing through the common directory then names the main worktree's refs in place of this one's.
++func (r *Repo) holdsForeignWorktreeRefs() bool {
++	gitDir, gitDirErr := r.GitDir()
++	commonDir, commonDirErr := r.CommonDir()
++	// A handle with no geometry is on a bare repository, which is no linked worktree.
++	if gitDirErr != nil || commonDirErr != nil || gitDir == commonDir {
++		return false
++	}
++	for _, dir := range []string{gitDir, commonDir} {
++		for _, prefix := range perWorktreeRefPrefixes {
++			if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(prefix))); !errors.Is(err, fs.ErrNotExist) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// listsRefsInProcess reports whether a listing of the refs matching patterns may be read in process.
++func (r *Repo) listsRefsInProcess(patterns []string) bool {
++	return literalRefPatterns(patterns) && r.readsInProcess() && !r.holdsForeignWorktreeRefs()
++}
++
++// forEachRefInProcess lists the refs matching patterns with their objects, read in process.
++// answered is false when this handle reads through git, a pattern holds a glob character,
++// or the read cannot answer as git would.
++// Such a read is one of a ref whose object is missing, or of a linked worktree with per-worktree refs.
++func (r *Repo) forEachRefInProcess(patterns []string) (entries []RefEntry, answered bool) {
++	if !r.listsRefsInProcess(patterns) {
++		return nil, false
++	}
++	entries, err := readGoGit(r, func(repo *git.Repository) ([]RefEntry, error) {
++		values, err := readRefValues(repo, patterns)
++		if err != nil {
++			return nil, err
++		}
++		var described []RefEntry
++		for _, value := range values {
++			entry, err := describeRefValue(repo, value)
++			if err != nil {
++				return nil, err
++			}
++			described = append(described, entry)
++		}
++		return described, nil
++	})
++	if err != nil {
++		return nil, false
++	}
++	return entries, true
++}
++
++// refTipsInProcess lists the refs matching patterns with the object each names, read in process.
++// It opens no object.
++// answered is false under the conditions forEachRefInProcess names, except for a missing object.
++func (r *Repo) refTipsInProcess(patterns []string) (tips []RefTip, answered bool) {
++	if !r.listsRefsInProcess(patterns) {
++		return nil, false
++	}
++	values, err := readGoGit(r, func(repo *git.Repository) ([]refValue, error) {
++		return readRefValues(repo, patterns)
++	})
++	if err != nil {
++		return nil, false
++	}
++	for _, value := range values {
++		tips = append(tips, RefTip{Name: value.name, Object: value.hash.String()})
++	}
++	return tips, true
++}
++
++// branchCheckoutsInProcess lists every branch under refs/heads with the worktree that has it checked out.
++// answered is false when this handle reads through git.
++// It is also false when the worktrees cannot be listed, as for a bare repository or one whose refs are not files.
++// So it is when several worktrees have one branch checked out, since git picks which of them to name.
++func (r *Repo) branchCheckoutsInProcess() (branches []BranchCheckout, answered bool) {
++	if !r.readsInProcess() {
++		return nil, false
++	}
++	absolute, err := filepath.Abs(r.path)
++	if err != nil {
++		return nil, false
++	}
++	worktrees, err := dotgit.ListWorktrees(absolute)
++	if err != nil {
++		return nil, false
++	}
++	checkedOutAt := map[string]string{}
++	for _, worktree := range worktrees {
++		if worktree.Branch == "" {
++			continue
++		}
++		if _, taken := checkedOutAt[worktree.Branch]; taken {
++			return nil, false
++		}
++		checkedOutAt[worktree.Branch] = filepath.ToSlash(worktree.Path)
++	}
++
++	values, err := readGoGit(r, func(repo *git.Repository) ([]refValue, error) {
++		return readRefValues(repo, []string{strings.TrimSuffix(localHeadsPrefix, "/")})
++	})
++	if err != nil {
++		return nil, false
++	}
++	for _, value := range values {
++		branches = append(branches, BranchCheckout{
++			Name:         strings.TrimPrefix(value.name, localHeadsPrefix),
++			WorktreePath: checkedOutAt[value.name],
++		})
++	}
++	return branches, true
++}
++
++// reflogLine is one reflog entry: the object the ref held after the update and the update's message.
++type reflogLine struct {
++	hash    plumbing.Hash
++	subject string
++}
++
++// reflogFile returns the path of the reflog file of the full ref name ref, and false for a name git may read otherwise.
++// HEAD's reflog is in the checkout's git directory, and a shared ref's is in the common directory.
++// A name that is not a plain path under refs/, or is per-worktree under refs/, is false.
++func (r *Repo) reflogFile(ref string) (string, bool) {
++	var dir string
++	var err error
++	switch {
++	case ref == string(plumbing.HEAD):
++		dir, err = r.GitDir()
++	case strings.HasPrefix(ref, "refs/") && !hasAnyPrefix(ref, perWorktreeRefPrefixes) && plainRefPath(ref):
++		dir, err = r.CommonDir()
++	default:
++		return "", false
++	}
++	if err != nil {
++		return "", false
++	}
++	return filepath.Join(dir, reflogDirName, filepath.FromSlash(ref)), true
++}
++
++// hasAnyPrefix reports whether s starts with any of prefixes.
++func hasAnyPrefix(s string, prefixes []string) bool {
++	return slices.ContainsFunc(prefixes, func(prefix string) bool { return strings.HasPrefix(s, prefix) })
++}
++
++// plainRefPath reports whether every slash-separated component of ref is a name, not empty, `.` or `..`.
++func plainRefPath(ref string) bool {
++	return !slices.ContainsFunc(strings.Split(ref, "/"), func(part string) bool {
++		return part == "" || part == "." || part == ".."
++	})
++}
++
++// lowerHex reports whether s is made of lower-case hex digits only.
++func lowerHex(s string) bool {
++	return !slices.ContainsFunc([]rune(s), func(c rune) bool { return !('0' <= c && c <= '9' || 'a' <= c && c <= 'f') })
++}
++
++// parseReflog reads the content of a reflog file, oldest entry first.
++// A line is `<old> <new> <identity>` and, with a message, a tab and the message, as git writes it.
++// ok is false for an empty file, a line of any other shape, or an entry whose new name is all zeros.
++func parseReflog(content string) (lines []reflogLine, ok bool) {
++	body, terminated := strings.CutSuffix(content, "\n")
++	if !terminated {
++		return nil, false
++	}
++	for _, line := range strings.Split(body, "\n") {
++		identity, subject, _ := strings.Cut(line, "\t")
++		newEnd := 2*objectNameLength + 1
++		if len(identity) <= newEnd || identity[objectNameLength] != ' ' || identity[newEnd] != ' ' {
++			return nil, false
++		}
++		oldName, newName, who := identity[:objectNameLength], identity[objectNameLength+1:newEnd], identity[newEnd+1:]
++		if !lowerHex(oldName) || !lowerHex(newName) || plumbing.NewHash(newName).IsZero() {
++			return nil, false
++		}
++		if !strings.Contains(who, "<") || !strings.Contains(who, ">") {
++			return nil, false
++		}
++		lines = append(lines, reflogLine{hash: plumbing.NewHash(newName), subject: subject})
++	}
++	return lines, true
++}
++
++// reflogInProcess reads the reflog of the full ref name ref from its file, newest first.
++// answered is false when this handle reads through git or the file is missing or malformed.
++// It is also false when the ref does not resolve to a commit or an entry's object is no commit the store holds.
++// git omits an entry whose object is no commit it can read, so that case is left to git.
++func (r *Repo) reflogInProcess(ref string) (entries []ReflogEntry, answered bool) {
++	if !r.readsInProcess() {
++		return nil, false
++	}
++	path, ok := r.reflogFile(ref)
++	if !ok {
++		return nil, false
++	}
++	content, err := os.ReadFile(path)
++	if err != nil {
++		return nil, false
++	}
++	lines, ok := parseReflog(string(content))
++	if !ok {
++		return nil, false
++	}
++
++	_, err = readGoGit(r, func(repo *git.Repository) (struct{}, error) {
++		if _, err := commitOf(repo, ref); err != nil {
++			return struct{}{}, err
++		}
++		checked := map[plumbing.Hash]bool{}
++		for _, line := range lines {
++			if checked[line.hash] {
++				continue
++			}
++			if _, err := repo.Storer.EncodedObject(plumbing.CommitObject, line.hash); err != nil {
++				return struct{}{}, err
++			}
++			checked[line.hash] = true
++		}
++		return struct{}{}, nil
++	})
++	if err != nil {
++		return nil, false
++	}
++	for _, line := range slices.Backward(lines) {
++		entries = append(entries, ReflogEntry{Value: line.hash.String(), Subject: line.subject})
++	}
++	return entries, true
++}
++
++// commitHashInProcess resolves rev to the name of the commit it names, read in process.
++// answered is false when this handle reads through git or commitOf cannot resolve rev.
++// git then answers a missing object, an unusual spelling and a revision that names no commit.
++func (r *Repo) commitHashInProcess(rev string) (hash plumbing.Hash, answered bool) {
++	if !r.readsInProcess() {
++		return plumbing.ZeroHash, false
++	}
++	hash, err := readGoGit(r, func(repo *git.Repository) (plumbing.Hash, error) {
++		commit, err := commitOf(repo, rev)
++		if err != nil {
++			return plumbing.ZeroHash, err
++		}
++		return commit.Hash, nil
++	})
++	if err != nil {
++		return plumbing.ZeroHash, false
++	}
++	return hash, true
++}
+diff --git a/internal/gitrepo/treereads.go b/internal/gitrepo/treereads.go
+index e52c2f0f4..9133b736d 100644
+--- a/internal/gitrepo/treereads.go
++++ b/internal/gitrepo/treereads.go
+@@ -13,6 +13,10 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
++	"github.com/go-git/go-git/v5"
++	"github.com/go-git/go-git/v5/plumbing/filemode"
++	"github.com/go-git/go-git/v5/plumbing/format/index"
++
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+@@ -422,8 +426,104 @@ type FileQuery struct {
+ 	Pathspec []string
+ }
+ 
++// mergedStage is the stage of an index entry that is not in conflict.
++// go-git's own index.Merged constant is 1, the stage of a conflict's common ancestor, so it cannot stand in.
++const mergedStage index.Stage = 0
++
++// indexEntriesInProcess returns the checkout's index entries in index order, read through go-git.
++// It is errAskGit when this handle reads through git.
++// It is errAskGit for a bare repository, which has no index.
++// It is errAskGit when go-git cannot decode the index, as for a split or sparse index.
++func (r *Repo) indexEntriesInProcess() ([]*index.Entry, error) {
++	if !r.readsInProcess() {
++		return nil, errAskGit
++	}
++	entries, err := readGoGit(r, func(repo *git.Repository) ([]*index.Entry, error) {
++		if _, err := repo.Worktree(); err != nil {
++			return nil, errAskGit
++		}
++		idx, err := repo.Storer.Index()
++		if err != nil {
++			return nil, errAskGit
++		}
++		return idx.Entries, nil
++	})
++	if err != nil {
++		return nil, errAskGit
++	}
++	return entries, nil
++}
++
++// isPlainPathspec reports whether spec names a path or a directory literally, so a prefix test matches as git does.
++// A glob character, a magic prefix, ".", an empty element and a "." or ".." element all need git's own pathspec rules.
++func isPlainPathspec(spec string) bool {
++	if spec == "" || spec == "." || strings.HasPrefix(spec, ":") || strings.HasPrefix(spec, "/") ||
++		strings.ContainsAny(spec, refGlobCharacters) {
++		return false
++	}
++	for _, element := range strings.Split(strings.TrimSuffix(spec, "/"), "/") {
++		if element == "" || element == "." || element == ".." {
++			return false
++		}
++	}
++	return true
++}
++
++// matchesPlainPathspec reports whether path equals spec or lies under it as a directory.
++// A spec ending in a slash matches only below it.
++func matchesPlainPathspec(path, spec string) bool {
++	if strings.HasSuffix(spec, "/") {
++		return strings.HasPrefix(path, spec)
++	}
++	return path == spec || strings.HasPrefix(path, spec+"/")
++}
++
++// trackedFilesInProcess lists the tracked files q selects from the index, read in process.
++// It is errAskGit unless q asks for the tracked listing alone with plain pathspecs.
++// It is errAskGit for an index with an unmerged entry, which git lists once per stage.
++// A submodule matched by a pathspec ending in a slash is errAskGit too.
++func (r *Repo) trackedFilesInProcess(q FileQuery) ([]string, error) {
++	if q.Untracked || q.Ignored || q.CollapseDirs {
++		return nil, errAskGit
++	}
++	for _, spec := range q.Pathspec {
++		if !isPlainPathspec(spec) {
++			return nil, errAskGit
++		}
++	}
++	entries, err := r.indexEntriesInProcess()
++	if err != nil {
++		return nil, err
++	}
++	paths := []string{}
++	for _, entry := range entries {
++		if entry.Stage != mergedStage {
++			return nil, errAskGit
++		}
++		matched := len(q.Pathspec) == 0
++		for _, spec := range q.Pathspec {
++			if entry.Mode == filemode.Submodule && spec == entry.Name+"/" {
++				return nil, errAskGit
++			}
++			if matchesPlainPathspec(entry.Name, spec) {
++				matched = true
++			}
++		}
++		if matched {
++			paths = append(paths, entry.Name)
++		}
++	}
++	return paths, nil
++}
++
+ // Files lists the checkout-relative, slash-separated paths of the files q selects, in git's order.
++// The tracked listing reads the index in process when every pathspec is plain.
++// A plain pathspec has no glob character, magic prefix or "." element.
++// Git answers every other query, and a tracked listing the in-process read cannot answer as git would.
+ func (r *Repo) Files(q FileQuery) ([]string, error) {
++	if paths, err := r.trackedFilesInProcess(q); err == nil {
++		return paths, nil
++	}
+ 	args := []string{"ls-files", "-z"}
+ 	if q.Tracked {
+ 		args = append(args, "--cached")
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index dc97231ab..4f720c12b 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -14,8 +14,10 @@ Go-git and the `dotgit` geometry read own local reads;
+   or where its walk grows with the history, as a first-parent walk by path or message.
+   Go-git decodes each commit and diffs whole trees, so a long history costs it tens of seconds.
+ - A local read runs git too where its answer is git's own judgment or listing,
+-  as a porcelain status, the ignore rules, a ref, config or worktree listing, or a commit count.
++  as a porcelain status, the ignore rules, or a commit count.
+   The config listing reads in process through `gitexec` and runs git only where that read cannot answer as git would.
++  So do the ref listings, the branch checkouts, the reflogs, the commit probes, the index reads
++  and the ancestry checks on a short history: each answers in process and runs git only where that read cannot.
+   It parses git's output in `internal/gitrepo` and returns typed values, so no caller parses git's text.
+ - Fabric parses no git output.
+   Its reads are typed `gitrepo` methods and `dotgit` geometry, which parse git's text and on-disk formats for it.
