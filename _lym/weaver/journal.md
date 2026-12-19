@@ -134,3 +134,18 @@ Card 16 removed assertions; its commit carries the Loosened-Check lines.
 
 Reads:
 - `internal/battencli/flowrig_integration_test.go`: the tier1 hub templates, copyHub and the flows' shared helpers
+
+## Batch 17-batten-cut, attempt 1
+
+battencli went from 188 to 166 top-level tests. The report still lists as removable the pure tables, the two
+seam guards, and TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry and
+TestStatusPushSpawns_TellTheirLocationAndGateSlug: no other test asserts their rules, so they stay, and are
+unit tests of real seams outside D3's table/guard/wiring shape.
+D10: the whole-package tier1 call `lym gate test --tier 1 ./internal/battencli` ran after the commit
+(1234 discovered, 1234 passed, run 20261219T194814Z-tier1-1452930).
+The gate's cold fixer reply mentioned a farm build mismatch on a first run; later gate calls ran on septim and passed.
+
+Reads:
+- `internal/battencli/rig_test.go`: the tier0 receivers and the package's tier0 fakes and recorders
+- `internal/battencli/flowrig_integration_test.go`: the tier1 hub templates, helpers and recorders
+- `internal/battencli/wiring_test.go`: the wiring test, one subtest per rule caller

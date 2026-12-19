@@ -533,7 +533,7 @@
         "17-batten-cut"
       ],
       "profile": "dag",
-      "estimate": 596990,
+      "estimate": 595538,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -549,7 +549,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 267380,
+        "read_union": 265928,
         "cards": [
           {
             "card": 17,
@@ -558,7 +558,7 @@
               "file:internal/battencli/arm_runverdict_test.go": 1104,
               "file:internal/battencli/arm_seed_test.go": 3864,
               "file:internal/battencli/awaiting_test.go": 396,
-              "file:internal/battencli/beamflow_integration_test.go": 10740,
+              "file:internal/battencli/beamflow_integration_test.go": 9228,
               "file:internal/battencli/beamfork_test.go": 3156,
               "file:internal/battencli/beamland_test.go": 960,
               "file:internal/battencli/bootstrapverb_test.go": 216,
@@ -567,7 +567,7 @@
               "file:internal/battencli/cancelflow_integration_test.go": 5976,
               "file:internal/battencli/cancelmarker_test.go": 2436,
               "file:internal/battencli/catchup_test.go": 984,
-              "file:internal/battencli/catchupflow_integration_test.go": 6156,
+              "file:internal/battencli/catchupflow_integration_test.go": 6036,
               "file:internal/battencli/childdriverkind_test.go": 600,
               "file:internal/battencli/childrecipe_test.go": 636,
               "file:internal/battencli/cleanup_helper_test.go": 372,
@@ -578,18 +578,18 @@
               "file:internal/battencli/commanddeps_test.go": 744,
               "file:internal/battencli/commitstatus_test.go": 4776,
               "file:internal/battencli/continue_pass_test.go": 1008,
-              "file:internal/battencli/createflow_integration_test.go": 11376,
-              "file:internal/battencli/dobbyflow_integration_test.go": 8172,
+              "file:internal/battencli/createflow_integration_test.go": 11076,
+              "file:internal/battencli/dobbyflow_integration_test.go": 7104,
               "file:internal/battencli/dobbynotice_test.go": 8496,
               "file:internal/battencli/dobbyreading_test.go": 5268,
               "file:internal/battencli/driverdeps_test.go": 4656,
-              "file:internal/battencli/flowrig_integration_test.go": 4068,
+              "file:internal/battencli/flowrig_integration_test.go": 5664,
               "file:internal/battencli/gostatement_enforcement_test.go": 204,
               "file:internal/battencli/goto_test.go": 1116,
               "file:internal/battencli/hubslots_test.go": 1368,
               "file:internal/battencli/inprocess_test.go": 1536,
               "file:internal/battencli/land_test.go": 1248,
-              "file:internal/battencli/landpull_integration_test.go": 1332,
+              "file:internal/battencli/landpull_integration_test.go": 1320,
               "file:internal/battencli/lock_test.go": 1740,
               "file:internal/battencli/overview_test.go": 9480,
               "file:internal/battencli/overviewaccounts_test.go": 624,
@@ -598,9 +598,9 @@
               "file:internal/battencli/owner_helper_test.go": 1188,
               "file:internal/battencli/owner_readopt_test.go": 5772,
               "file:internal/battencli/owner_test.go": 5148,
-              "file:internal/battencli/pairflow_integration_test.go": 11868,
+              "file:internal/battencli/pairflow_integration_test.go": 12096,
               "file:internal/battencli/parentlock_test.go": 1284,
-              "file:internal/battencli/passgate_integration_test.go": 2340,
+              "file:internal/battencli/passgate_integration_test.go": 2328,
               "file:internal/battencli/paths_test.go": 1332,
               "file:internal/battencli/pausehold_test.go": 1236,
               "file:internal/battencli/predrive_test.go": 1668,
@@ -616,7 +616,7 @@
               "file:internal/battencli/specfill_test.go": 1368,
               "file:internal/battencli/startguard_test.go": 10896,
               "file:internal/battencli/step_test.go": 1008,
-              "file:internal/battencli/teardownflow_integration_test.go": 4536,
+              "file:internal/battencli/teardownflow_integration_test.go": 4284,
               "file:internal/battencli/wire_seams_test.go": 8928,
               "file:internal/battencli/wire_test.go": 12864,
               "file:internal/battencli/wiring_test.go": 7548,
@@ -998,6 +998,30 @@
         "a9597b7633aff8a16713b956da217e29b9f438eb"
       ]
     },
+    "17": {
+      "slug": "batten-cut",
+      "cards": [
+        "17-batten-cut"
+      ],
+      "cardHashes": {
+        "17-batten-cut": "ab024673265c3add671912a4745b10942bac228e68cfca321895e85fadc2ca5c"
+      },
+      "startSha": "a9597b7633aff8a16713b956da217e29b9f438eb",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:29:15Z",
+      "begunAt": "2026-12-19T19:29:15Z",
+      "endedAt": "2026-12-19T19:48:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "17-batten-cut",
+        "status": "done",
+        "head_sha": "1543a855f97b54aa1229f4d72f73547f53c5bd9e"
+      },
+      "cardShas": [
+        "1543a855f97b54aa1229f4d72f73547f53c5bd9e"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1254,6 +1278,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:11:24Z"
+    },
+    {
+      "batch": 17,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/17-batten-cut-a1.yaml",
+      "strandGuid": "ef5fe64d7cc1411be28a35e3b71b6e3d",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:29:15Z"
     }
   ],
   "batchEnds": {
@@ -1262,11 +1296,12 @@
     "13": "74f338073bf79662bd5a6ff154202d6b13e99b73",
     "14": "9b0be2e9a568952a2b8c0009965fa99345a58d1f",
     "15": "a9597b7633aff8a16713b956da217e29b9f438eb",
+    "17": "1543a855f97b54aa1229f4d72f73547f53c5bd9e",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "a9597b7633aff8a16713b956da217e29b9f438eb"
+  "lastEnd": "1543a855f97b54aa1229f4d72f73547f53c5bd9e"
 }

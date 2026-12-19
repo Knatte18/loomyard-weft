@@ -1,0 +1,17 @@
+status: OK
+head_sha: 1543a855f97b54aa1229f4d72f73547f53c5bd9e
+journal: |
+  battencli went from 188 to 166 top-level tests. The report still lists as removable the pure tables, the two
+  seam guards, and TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry and
+  TestStatusPushSpawns_TellTheirLocationAndGateSlug: no other test asserts their rules, so they stay, and are
+  unit tests of real seams outside D3's table/guard/wiring shape.
+  D10: the whole-package tier1 call `lym gate test --tier 1 ./internal/battencli` ran after the commit
+  (1234 discovered, 1234 passed, run 20261219T194814Z-tier1-1452930).
+  The gate's cold fixer reply mentioned a farm build mismatch on a first run; later gate calls ran on septim and passed.
+reads:
+  - path: internal/battencli/rig_test.go
+    holds: "the tier0 receivers and the package's tier0 fakes and recorders"
+  - path: internal/battencli/flowrig_integration_test.go
+    holds: "the tier1 hub templates, helpers and recorders"
+  - path: internal/battencli/wiring_test.go
+    holds: "the wiring test, one subtest per rule caller"
