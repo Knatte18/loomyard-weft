@@ -10793,3 +10793,4 @@
 {"time":"2026-12-19T18:07:10.915162001Z","id":"fe73e3bdb193f6a5","machine":"neve","actor":"ly:DOBBY","slug":"testtiming-redundancy-capped","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T18:08:33.044747959Z","id":"2f3e568c12340bb2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory","why":""}
 {"time":"2026-12-19T18:08:34.304076937Z","id":"48ab5fe968d37dfe","machine":"neve","actor":"ly:DOBBY","slug":"testtiming-redundancy-memory","kind":"landing","what":"testtiming-redundancy-memory: landed as dea5cc2561e9","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-19T18:11:50.937786571Z","id":"97c4611f4e5777c8","machine":"neve","actor":"ly:DOBBY","slug":"lym-idle-process-memory","kind":"run-start","what":"started the run's first pass","why":""}
