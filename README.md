@@ -41,11 +41,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid | Preflight | neve |  | 24m<br>8m | testkit, board |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | Record-Write | neve |  | 3h<br>1h | gate, farm, deploy |
 
-### Draft (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light |  |  |  | 10m<br>10m | testkit, reed |
+| T4 | **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light |  | 1 |  | 10m<br>10m | testkit, reed |
 
 ### Enhancements (1)
 
