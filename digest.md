@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:37:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:38:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-keep-runs-on-septim
+
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
+- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## test-cut-webster
 
@@ -306,13 +314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## T4 farm-keep-runs-on-septim
-
-- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
-- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## baseline-stale-branch
 
@@ -1650,7 +1651,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by ly:RELAY: held hubforge-batten-beam-board-fab: the halt Finalize/20261218T153746.654191389Z-5 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume hubforge-batten-beam-board-fab`, because the halt is stamped settle: operator, so the run waits for the operator
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by arbiter: driver spawn at blocked of Finalize: arbiter spawned, to attempt-1
-- 12-18 15:38 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-4
 
 ## scoper-none-silent-nested-module
 
@@ -1673,8 +1673,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by ly:orch: goto Code-Burler-Review
-- 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## Events with no entry
 
