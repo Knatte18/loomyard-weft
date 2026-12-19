@@ -456,6 +456,30 @@
       "body": "Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.\nThe operator asked to delete most of it: about two thirds, keeping a few broad flows per package.\nEach member task covers one area; the motif member settles the policy that stops the regrowth.",
       "created": "2026-12-19T14:11:18Z",
       "revised": "2026-12-19T14:11:18Z"
+    },
+    {
+      "id": 3131,
+      "handle": "T1",
+      "slug": "test-cut-shuttle",
+      "title": "Cut the shuttle engine's tests by 60%",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/shuttleengine"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Goal\n\nDelete at least 60% of the test code lines in the packages this task touches, as the operator asked on 2026-12-19 (\"vi kunne slettet 66% av all testkode\").\n\n## Method\n\n- Per package, keep a few broad flow tests that walk the package's main paths, as 42172d7c2 did for the fabric engine.\n- Delete narrow tests whose code paths a kept flow already runs, tests that re-check a rule a lower package tests, and tests that pin wording, ordering or one past finding.\n- Fold a narrow test into a flow only when it covers a path no flow reaches; never add a new test file.\n- Delete test helpers and fixtures nothing uses after the cut.\n- Measure each package's statement coverage at tier1 before and after through `lym gate test` with `-cover`.\n\n## Done when\n\n- The touched packages' `_test.go` lines fall by at least 60%.\n- No package's statement coverage falls by more than 5 points.\n- Every gate passes.\n\n## How to run it\n\nThe change is wide: hand each package to its own subagent, then join their results.",
+      "status": "draft",
+      "created": "2026-12-19T14:11:32Z",
+      "revised": "2026-12-19T14:11:32Z",
+      "project": "test-cut"
     }
   ],
   "prime_owner": "neve",
