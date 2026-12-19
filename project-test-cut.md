@@ -1,6 +1,6 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-19 17:56 UTC; every age below is as of then.
+Rendered 2026-12-19 17:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-cut`](design-test-cut.md) · Age 3h · Owner `neve`
