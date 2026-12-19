@@ -33,7 +33,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• **Parked**: runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) |  | 3d<br>14h | farm, gate |
 
-## [P2 Make the gates fast again](project-gate-speed.md) (7)
+## [P2 Make the gates fast again](project-gate-speed.md) (6)
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
 
@@ -43,7 +43,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Code-Burler-Review | neve | `A [1]` | 9m<br>9m | gate, testkit |
+| T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Code-Burler-Review | neve | `A [1]` | 10m<br>10m | gate, testkit |
 | T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | Darn-Write | neve | `A [1]` | 9m<br>9m | gate, testkit |
 
 ### Layer B (1)
@@ -52,13 +52,12 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T14 |  |  | 12h<br>12h | dobby, batten |
 
-### Draft (3)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | `draft` **Copy battencli's test hubs from shared hubforge templates** | [`hub-templates-battencli`](design-hub-templates-battencli.md) | darn |  |  |  | 9m<br>9m | gate, testkit |
 | T9 | `draft` **Copy boardengine's test hubs from shared hubforge templates** | [`hub-templates-boardengine`](design-hub-templates-boardengine.md) | darn |  |  |  | 9m<br>9m | gate, testkit |
-| T15 | `draft` **Copy fabriccli's test hubs from shared hubforge templates** | [`hub-templates-fabriccli`](design-hub-templates-fabriccli.md) | darn |  |  |  | 9m<br>9m | gate, testkit |
 
 ### Enhancements (1)
 
@@ -129,7 +128,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 1m<br>0m | dobby, tender, batten, board, landing |
+| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 1m<br>1m | dobby, tender, batten, board, landing |
 
 ### Research (1)
 
