@@ -10,6 +10,12 @@ The arbiter of run dobby-reexec-hold-bound left this work outside the run when i
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Measure from the dobby log as it stands
+
+Decision: Proceed now: read the prime dobby's log at /home/knatte/Code/loomyard-LYMHUB/loomyard/.lym/beam/dobby.log, taking every hold-start and hold-end line since 0809ebc34 plus the re-exec lines of the days before it, paired with the landings on main over the same span, as the measurement. Retune reexecHoldBound only if those figures call for it; otherwise land the figures as the run's finding and keep five minutes.
+
+Rationale: The operator forbids parking or waiting for a time span, and the log already holds more than the one morning the bound rests on: the earlier days' re-exec lines bound each hold just as the new lines do.
+
 ## Constraints
 
 ## Auto-mode assumptions
