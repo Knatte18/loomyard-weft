@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 10:16 UTC; every age below is as of then.
+Rendered 2026-12-19 10:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -47,7 +47,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U2 |  | **Operator step for peer-machines-live-trial, asked in question #9829** | [`step-peer-machines-live-e65dc38c`](design-step-peer-machines-live-e65dc38c.md) |  | 25m<br>25m |  |
-| U3 |  | **Operator step for peer-machines-live-trial, asked in question #9844** | [`step-peer-machines-live-77bf6d4b`](design-step-peer-machines-live-77bf6d4b.md) |  | 1m<br>1m |  |
+| U3 |  | **Operator step for peer-machines-live-trial, asked in question #9844** | [`step-peer-machines-live-77bf6d4b`](design-step-peer-machines-live-77bf6d4b.md) |  | 2m<br>2m |  |
 | U4 |  | **Operator step for peer-machines-live-trial, asked in question #9852** | [`step-peer-machines-live-862009c9`](design-step-peer-machines-live-862009c9.md) |  | 0m<br>0m |  |
 
 ## Research (1)
