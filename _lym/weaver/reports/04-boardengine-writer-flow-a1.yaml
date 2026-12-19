@@ -1,0 +1,22 @@
+status: OK
+head_sha: c6ca3590f5d1c72b024a98b5c98f96ae48d0c159
+journal: |
+  Cards 4 to 6 committed; the batch gate passed. Rule-map lines for the writer, push/replay and reconcile families are in .scratch/test-cut-figures.md.
+  The owner fixtures (ownerset_integration_test.go, sync_integration_test.go, statuspushed_integration_test.go) are gone.
+  The writer flow seeds its board with the `writerHub` registration in writerflow_test.go; `otherMachineEdits` there writes as a second clone.
+  The push and replay flow's pair-push and Bolt-pull rows are still in pushreplay_integration_test.go and boltreplay_integration_test.go,
+  now as unexported row functions (`pairPushRows`, `boltReplayByEntryRows`, `replacedBoardReplayerRows`) that pushreplayflow_test.go runs;
+  those two files hold no top-level test. `tipOf` and `failedPushes` stay in pushreplay_integration_test.go.
+  `newReplayedHub` became `replayedOn(t, hub)`, so each call site copies its own hub.
+  The reconcile flow's rows are unexported functions in originreconcileflow_test.go; the pair publishing, board entry and run record helpers
+  are in hubtemplates_integration_test.go.
+reads:
+  - path: internal/boardengine/writerflow_test.go
+    lines: 25-120
+    holds: "deadOrigin, the writerHub seed, otherMachineEdits and requireHoldRefusal"
+  - path: internal/boardengine/pushreplayflow_test.go
+    holds: "TestPushReplayFlow: status-write rows and the calls into the pair-push and Bolt-pull row functions"
+  - path: internal/boardengine/hubtemplates_integration_test.go
+    holds: "hub registrations and the publishing, entry JSON and run record helpers"
+  - path: internal/boardengine/broadrig_test.go
+    holds: "commit counts, refs, board entries, push ledger and dirtying a board file"

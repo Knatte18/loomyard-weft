@@ -1,7 +1,7 @@
 # Card 6 — boardengine-reconcile-flow
 
 **Create:**
-- `plan:internal/boardengine_test#TestOriginReconcileFlow` -> `func TestOriginReconcileFlow(t *testing.T)`
+- `internal/boardengine_test#TestOriginReconcileFlow`
 
 **Delete:**
 - `internal/boardengine_test#TestEndedSetOnOrigin`

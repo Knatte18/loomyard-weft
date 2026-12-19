@@ -1,15 +1,15 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "503cf883cac17e6c1006e2adb98c51366ff8bfe97216da165629ac77d1b78714",
+  "planFingerprint": "8edbf13b2bf130cd268ce44fd430990c14347743da0e0cb693d08615a73f3b9e",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
     "02-boardengine-sync-rules.md": "19150dc75960df833a49fa19bd4514f71e11ab68ae6ebd2bfe8e96383d4dc28d",
     "03-boardengine-sync-flow.md": "9c6dd5974185b9d3fd5729ffe7659714faafb761b794758f5135fc74d4265262",
-    "04-boardengine-writer-flow.md": "eed8334d45d7e310f102d41cc6d2fdcc24482fbe0fd259f4a43c34186f3ec766",
-    "05-boardengine-push-replay-flow.md": "af3574d49a9c406d53a4eecfdec6b930c48447b493adf9d3311a940cff599868",
-    "06-boardengine-reconcile-flow.md": "f75265715c91169bf1306b4996ceba83aa27f88a560f4f2420622816240b7c2f",
+    "04-boardengine-writer-flow.md": "6e3430231532367068b27445a4e410f3f4c97f59d8cb0fe618d04a1dabc5c4bf",
+    "05-boardengine-push-replay-flow.md": "dfcfa418fa9d11eddb8773c2f48a9e1fd2ea05a3e3eec2ac9881fff2688aba74",
+    "06-boardengine-reconcile-flow.md": "a126d94a489477397b10f6060e05bb9bdc5bb3d389e0a90a99f7c45424aea4ec",
     "07-boardengine-verb-families.md": "fffa8aaf64f7223fb0bfc546f527bbec5b7f469baeba470b65148e5c5a953c45",
     "08-boardengine-cut.md": "64d61f57b50e76a16405a2193446825eeffe1bae1361ea3c4fc903c687434d57",
     "09-boardcli-run-settings-rule.md": "d6bdd32a5bcd017f32bbfc83f225f64ebf719fdbbc89c32fc0f89c376abf75bd",
@@ -116,7 +116,7 @@
         "06-boardengine-reconcile-flow"
       ],
       "profile": "dag",
-      "estimate": 154468,
+      "estimate": 155296,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -132,12 +132,13 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 14536,
+        "read_union": 15364,
         "cards": [
           {
             "card": 4,
             "card_text": 708,
             "reads": {
+              "file:internal/boardengine/broadrig_test.go": 828,
               "file:internal/boardengine/doc.go": 8820,
               "package:internal/boardengine": 2000,
               "tests:internal/boardengine": 2000
@@ -149,6 +150,7 @@
             "card": 5,
             "card_text": 588,
             "reads": {
+              "file:internal/boardengine/broadrig_test.go": 828,
               "package:internal/boardengine": 2000,
               "tests:internal/boardengine": 2000
             },
@@ -159,6 +161,7 @@
             "card": 6,
             "card_text": 420,
             "reads": {
+              "file:internal/boardengine/broadrig_test.go": 828,
               "package:internal/boardengine": 2000,
               "tests:internal/boardengine": 2000
             },
@@ -175,7 +178,7 @@
         "09-boardcli-run-settings-rule"
       ],
       "profile": "dag",
-      "estimate": 192538,
+      "estimate": 192730,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -191,7 +194,7 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 19336,
+        "read_union": 19528,
         "cards": [
           {
             "card": 7,
@@ -207,6 +210,7 @@
             "card": 8,
             "card_text": 432,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "package:.scratch": 2000,
               "package:internal/boardengine": 2000,
               "package:internal/boardengine/boardtest": 2000,
@@ -238,7 +242,7 @@
         "12-boardcli-cut"
       ],
       "profile": "dag",
-      "estimate": 189702,
+      "estimate": 189894,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -254,7 +258,7 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 16368,
+        "read_union": 16560,
         "cards": [
           {
             "card": 10,
@@ -284,6 +288,7 @@
             "card": 12,
             "card_text": 384,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "package:.scratch": 2000,
               "package:internal/boardcli": 2000,
               "tests:.scratch": 2000,
@@ -402,7 +407,7 @@
         "18-creelcli-shared-hub"
       ],
       "profile": "dag",
-      "estimate": 199332,
+      "estimate": 199524,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -418,7 +423,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 14940,
+        "read_union": 15132,
         "cards": [
           {
             "card": 16,
@@ -434,6 +439,7 @@
             "card": 17,
             "card_text": 408,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "package:.scratch": 2000,
               "package:internal/creelengine": 2000,
               "tests:.scratch": 2000,
@@ -462,7 +468,7 @@
         "22-slackengine-relay-rules"
       ],
       "profile": "dag",
-      "estimate": 130536,
+      "estimate": 130728,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -478,12 +484,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 13788,
+        "read_union": 13980,
         "cards": [
           {
             "card": 19,
             "card_text": 384,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "package:.scratch": 2000,
               "package:internal/creelcli": 2000,
               "tests:.scratch": 2000,
@@ -512,7 +519,7 @@
         "24-slackengine-cut"
       ],
       "profile": "dag",
-      "estimate": 185396,
+      "estimate": 185588,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -528,7 +535,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 8960,
+        "read_union": 9152,
         "cards": [
           {
             "card": 23,
@@ -544,6 +551,7 @@
             "card": 24,
             "card_text": 420,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "package:.scratch": 2000,
               "package:internal/slackengine": 2000,
               "tests:.scratch": 2000,
@@ -560,7 +568,7 @@
         "25-builder-caps"
       ],
       "profile": "dag",
-      "estimate": 102918,
+      "estimate": 103110,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -576,12 +584,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 12720,
+        "read_union": 12912,
         "cards": [
           {
             "card": 25,
             "card_text": 420,
             "reads": {
+              "file:.scratch/test-cut-figures.md": 192,
               "file:internal/fabricengine/builderbudget_test.go": 300,
               "package:internal/boardcli": 2000,
               "package:internal/boardengine": 2000,
@@ -630,6 +639,46 @@
       "cardShas": [
         "d79ad762360f17a40f3832b67a7ef9dcba1d85c5"
       ]
+    },
+    "4": {
+      "slug": "boardengine-writer-flow",
+      "cards": [
+        "04-boardengine-writer-flow",
+        "05-boardengine-push-replay-flow",
+        "06-boardengine-reconcile-flow"
+      ],
+      "cardHashes": {
+        "04-boardengine-writer-flow": "6e3430231532367068b27445a4e410f3f4c97f59d8cb0fe618d04a1dabc5c4bf",
+        "05-boardengine-push-replay-flow": "dfcfa418fa9d11eddb8773c2f48a9e1fd2ea05a3e3eec2ac9881fff2688aba74",
+        "06-boardengine-reconcile-flow": "a126d94a489477397b10f6060e05bb9bdc5bb3d389e0a90a99f7c45424aea4ec"
+      },
+      "startSha": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:29:17Z",
+      "begunAt": "2026-12-19T16:29:17Z",
+      "endedAt": "2026-12-19T16:44:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-boardengine-writer-flow",
+        "status": "done",
+        "head_sha": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
+        "deviations": [
+          "internal/boardengine/boltreplay_integration_test.go",
+          "internal/boardengine/holdwrite_integration_test.go",
+          "internal/boardengine/hubtemplates_integration_test.go",
+          "internal/boardengine/originreconcile_integration_test.go",
+          "internal/boardengine/originreconcileflow_test.go",
+          "internal/boardengine/ownerset_integration_test.go",
+          "internal/boardengine/pushreplay_integration_test.go",
+          "internal/boardengine/statuspushed_integration_test.go",
+          "internal/boardengine/sync_integration_test.go",
+          "internal/boardengine/writerflow_test.go"
+        ]
+      },
+      "cardShas": [
+        "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
+      ]
     }
   },
   "attempts": [
@@ -642,10 +691,21 @@
       "strandName": "ly:test-cut-board-creel-slack:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:05:48Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/04-boardengine-writer-flow-a1.yaml",
+      "strandGuid": "beeb673bb8c73e600173131c55dfe3bb",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:29:17Z"
     }
   ],
   "batchEnds": {
-    "1": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5"
+    "1": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5",
+    "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
   },
-  "lastEnd": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5"
+  "lastEnd": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
 }

@@ -1,7 +1,7 @@
 # Card 5 — boardengine-push-replay-flow
 
 **Create:**
-- `plan:internal/boardengine_test#TestPushReplayFlow` -> `func TestPushReplayFlow(t *testing.T)`
+- `internal/boardengine_test#TestPushReplayFlow`
 
 **Delete:**
 - `internal/boardengine#TestBoard_SetStatusPushed`

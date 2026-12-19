@@ -1,8 +1,8 @@
 # Card 4 — boardengine-writer-flow
 
 **Create:**
-- `plan:internal/boardengine_test#TestConcurrentWriterFlow` -> `func TestConcurrentWriterFlow(t *testing.T)`
-- `plan:internal/boardengine#SetHoldSetterBeforePush` -> `func SetHoldSetterBeforePush(boardDir string, hook func())`
+- `internal/boardengine_test#TestConcurrentWriterFlow`
+- `internal/boardengine#SetHoldSetterBeforePush`
 
 **Delete:**
 - `internal/boardengine#TestHoldWrites`
