@@ -67,3 +67,12 @@ Reads:
 - `internal/reedcli/terminalwindowtitle_integration_test.go`: TestTerminalWindowTitle
 - `internal/reedcli/window_test.go`: TestWindowPlacementDecisions and the window verb's tier0 table
 - `internal/reedcli/window.go`: windowWorktree, windowHubOf, windowTitleFallback, terminalWindowTitle and the window verb
+
+## Batch 09-reedengine-attached-client-flow, attempt 1
+
+Card 9 is committed; the card gate and a tier2 run of TestAttachedClient_RealTmux (19 passed, 0 skipped) passed.
+Family 3's subtests are named functions in clientflow_integration_test.go, each calling skipClientScenarioOffLinux except the two mouse ones.
+`GOOS=windows go vet ./internal/reedengine` passes with the new file.
+
+Reads:
+- `internal/reedengine/clientflow_integration_test.go` lines 30-65: the family 3 flow, its subtest list and the Linux-only skip helper

@@ -1,0 +1,10 @@
+status: OK
+head_sha: dcbbdd88a9092bc179c915b0aef5536f2076a9dc
+journal: |
+  Card 9 is committed; the card gate and a tier2 run of TestAttachedClient_RealTmux (19 passed, 0 skipped) passed.
+  Family 3's subtests are named functions in clientflow_integration_test.go, each calling skipClientScenarioOffLinux except the two mouse ones.
+  `GOOS=windows go vet ./internal/reedengine` passes with the new file.
+reads:
+  - path: internal/reedengine/clientflow_integration_test.go
+    lines: 30-65
+    holds: "the family 3 flow, its subtest list and the Linux-only skip helper"

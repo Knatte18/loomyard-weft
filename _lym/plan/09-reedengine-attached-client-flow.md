@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/reedengine/clientflow_integration_test.go`
-- `plan:internal/reedengine#TestAttachedClient_RealTmux` -> `func TestAttachedClient_RealTmux(t *testing.T)`
+- `internal/reedengine#TestAttachedClient_RealTmux`
 
 **Delete:**
 - `internal/reedengine/attach_integration_test.go`
