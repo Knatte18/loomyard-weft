@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:48:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:49:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-cheap
 
+- 12-19 16:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 16:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F2 accept 37 git processes per pair add as a gap against the bar of 24 (the rest needs in-process ref and config writes, filed as a follow-up note); F3 drop the push fold, since the code and records stores are two local repositories and one push sends from one object store; F4 keep the origin probes, since they run exactly when the add makes the branch, to find a branch a removed pair left on origin. F1 closed by the verifier; no BLOCKING finding left open; gates green.
 - 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
 - 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
