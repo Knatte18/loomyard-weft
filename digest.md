@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:48:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:50:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-gate-remaining-calls
+
+- 12-19 13:50 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-19 13:43 settle by ly:RELAY: dropped the run-watch item of dobby-pass-gate-remaining-calls, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 13:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 13:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 13:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry asks for the earlier gate only for an in-process pass, so take the narrower reading (b): call gateNetworkCalls early in armAt only when c.inProcess != nil, and restore the call at the top of wire for a pass in a process of its own; the next round's fixer makes that change.
+- 12-19 13:05 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:40 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: released, status draft → none, because triage release of the bug task made from note dobby-pass-gate-remaining-calls, waits set
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## loomcli-pair-beam-git-cut
 
@@ -74,18 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## dobby-pass-gate-remaining-calls
-
-- 12-19 13:43 settle by ly:RELAY: dropped the run-watch item of dobby-pass-gate-remaining-calls, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 13:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 13:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 13:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry asks for the earlier gate only for an in-process pass, so take the narrower reading (b): call gateNetworkCalls early in armAt only when c.inProcess != nil, and restore the call at the top of wire for a pass in a process of its own; the next round's fixer makes that change.
-- 12-19 13:05 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:40 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: released, status draft → none, because triage release of the bug task made from note dobby-pass-gate-remaining-calls, waits set
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## boardengine-git-calls-rest
 
