@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:54:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:54:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 baseline-stale-branch
+
+- 12-19 13:54 board-write by ly:orch: created T7 baseline-stale-branch (task)
 
 ## dobby-pass-gate-remaining-calls
 
