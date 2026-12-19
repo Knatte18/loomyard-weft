@@ -1,33 +1,33 @@
-# Let a tented session bind TCP on its own loopback
+# Let a tented session use TCP on its own loopback so .NET tests run
 
-vstest's test host binds a loopback TCP port to talk to its runner.
-The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, set `network.local_tcp: deny`,
-so tenter's Landlock TCP layer refused that bind with `SocketException` 13 and no .NET test ran inside a tent.
+The shipped agent policy in `internal/tenting/agentpolicy/grants.yaml` changes `network.local_tcp` from `deny` to `allow`.
+vstest binds a loopback port to talk to its test host, and under `deny` Landlock refused that bind with `SocketException` 13,
+so no .NET test ran in a tented session.
 
-The policy now sets `local_tcp: allow`.
-A tented start runs in a network namespace of its own,
-so the allow opens TCP only on that namespace's `lo`: the host's loopback services stay out of reach.
-tenter refuses `allow` on a start without the namespaces layer, so no start runs with neither fence.
-The opening is policy-wide, for every language, since one policy serves a hub whatever its language;
-the policy's list of what a session can still reach names it.
+`go.mod` moves tenter from v0.13.0 to v0.13.1, whose lym-agent test data carries the same setting.
+`TestAgentPolicy_MatchesTenterLymAgentTestData` now also asserts that `local_tcp` is `allow`.
+`docs/tenter-network.md` and `docs/hub-view.md` now say that it is the host's loopback that a tented program cannot reach.
 
-`go.mod` moves tenter to v0.13.1, a patch release off v0.13.0 whose lym-agent test data carries the same change and an escape test for it.
-The policy stays pinned to that data,
-and the pin test now also asserts `local_tcp: allow`, so a later copy of the data cannot quietly restore `deny`.
-The network block in `docs/tenter-network.md`, which operators merge into the policy, carries `allow` too.
+Design points:
 
-## Design decisions
+- The setting applies to every tented start, not only to C# ones.
+  It opens every TCP port on the session's own `lo`, which lies in its network namespace
+  and holds none of the host's loopback services.
+- The trade is that a start loses the Landlock TCP layer, which leaves the network namespace as its only network fence.
+  tenter refuses `local_tcp: allow` on a start without the namespaces layer.
 
-- tenter v0.13.1 rather than a later release: later tenter test data also carries a per-hub agent cache placeholder,
-  private-place size bounds and `required: true`, which this code cannot start under.
-  The move past v0.13.1 is separate work.
-- The host git policy, `internal/tenting/hostgitpolicy/grants.yaml`, keeps `local_tcp: deny`: git needs no loopback TCP.
+The change also fixes a timing fault in `lymnet/peerservice/meeting_integration_test.go`.
+A timed read starts no dials while an earlier round still runs, so the test now fires the read again, one second apart,
+until its effect shows.
+This loosens the test: the effect it waits for may come from a later read than the first.
 
-## By hand
+**Landing this is not enough on its own.**
+A tented start reads the hub's approved `_tenter/grants.yaml`, not the shipped file, so an installed copy keeps `deny`.
+In each hub, set `network.local_tcp: allow` in that file, keeping the hub's own additions,
+and approve it from a host shell with `lym tenter approve`, under the hub's `TENTER_CONFIG_DIR`.
 
-- Each hub copies the new `internal/tenting/agentpolicy/grants.yaml` into its `_tenter/` and approves it.
-  Until then its tented sessions keep `deny`.
-- Run a .NET test suite in a tented session on a C# hub, and see the tests run.
+To check by hand after that step, as no such run is on record for this change:
+run a .NET test project in a tented session and see that its tests execute.
 
 ## Merge danger
 
