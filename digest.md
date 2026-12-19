@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:11:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:14:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-loom-plan
+
+- 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
+- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
 ## git-reads-in-process
 
@@ -134,15 +144,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
 - 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
-
-## test-cut-loom-plan
-
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
-- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
 ## T12 test-cut-dobby-batten
 
@@ -1336,8 +1337,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:47 landing by ly:DOBBY: round-check-unpadded-card-names: landed as 670fd1b75213
 - 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
 
 ## B2 restore-recipe-missing-path
 
@@ -1533,7 +1532,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:48 board-write by ly:orch: changed T13 circling-continue-ignores-grant: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T13 circling-continue-ignores-grant: touches
-- 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: released, status draft → none, because Release of the task made from note B1 by the triage release write.
 
 ## intake-untrusted-flood
 
@@ -1839,5 +1837,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:43 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 15:42 settle by ly:AUTONOMY: started the intake agent ly:intake over #498, #497, #496, because the intake row gives the module the timed intake
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:11 settle by ly:triage: the triage agent settled its line: tasks made: `circling-continue-ignores-grant` (`circling-continue-ignores-grant`), `round-check-unpadded-card-names` (`round-check-unpadded-card-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `circling-continue-ignores-grant`, `round-check-unpadded-card-names`, because B1 and B2 touch different packages (loomcli and shedadapters versus burlerengine), so each became its own darn task of profile light; both were released, chained B2 after B1 and B1 after the last of its listed waits.
 
