@@ -2,7 +2,7 @@
 
 `land-notice-missing-on-landing` · Task · bug, dobby, creel
 
-Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md), [`lym-idle-process-memory`](design-lym-idle-process-memory.md)
+Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md)
 
 ## What happened
 
