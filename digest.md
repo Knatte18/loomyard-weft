@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-loom-plan
 
+- 12-19 20:04 settle by ly:RELAY: handed question #10324 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry of test-cut-loom-plan says only "Every gate passes" (Done when), and no line found in the decision record or plan names a host for an untimed card gate or covers a farm/hub build mismatch. It also needs a view beyond this run: the farm on septim runs lym build 3c205b29df1f, this hub runs eb04cb4e8217, and the asker reports no verified release on this machine, so fixing that is a peer or release step for the orch or operator. For the orch: `lym help gate test` lists `--host local` as a per-call override of beam.gate_host, which may let the card 18 gate (commit e67562a4b) run on this machine without the release step; `lym gate timed-host-rule` governs only timed calls whose times are compared, so it does not settle this. The weaver is waiting to hear when or how to rerun the gate.
 - 12-19 20:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:04 settle by ly:RELAY: batched the held-turn notice #10325 of ly:test-cut-loom-plan:weaver, because an answerer works on its question #10324
