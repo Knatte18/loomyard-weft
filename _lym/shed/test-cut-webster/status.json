@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Baseline",
+  "current_producer": "Parts-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Baseline",
-    "last": "Ahead-Await → done",
+    "now": "Parts-Write",
+    "last": "Drift-Baseline → skipped",
     "wait": ""
   },
   "history": [
@@ -279,6 +279,14 @@
       "output": "",
       "at": "2026-12-19T15:10:47Z",
       "started_at": "2026-12-19T15:10:47Z",
+      "block": "Arras"
+    },
+    {
+      "producer": "Drift-Baseline",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-19T15:10:51Z",
+      "reason": "drift.enabled = false",
       "block": "Arras"
     }
   ],
