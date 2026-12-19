@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-ideengine
 
+- 12-19 20:16 settle by ly:orch: decision add: One more tier2 run for the after figures, because The failed run ended the Spawn scenario early, so its cost figures are no after figure; the pilot's whole point is that comparison.
 - 12-19 20:16 settle by ly:RELAY: handed question #10355 on to ly:orch, because the answerer escalated: I am in doubt, and a second tier2 run would exceed what the records I can read grant. The entry asks for before and after figures "from the gate's cost figures" but states no number of calls, and the decision record has no Added after Discussion entry allowing any. The writer's instructions say to run only the measurement calls the parent's answer allows, within its limits. The question speaks of "the allowed tier2 run", a limit set outside the entry and the record, and the timed host rule (lym gate timed-host-rule) counts a repeat among the allowed calls, one past the limit being reported to the parent. So the orch decides whether to allow one more `lym gate test --tier tier2 ./internal/ideengine` after the fix in b519421ae. Note for that answer: the question's call passes no --host, and the timed host rule asks every compared timed call to pass one, --host farm when a farm peer's scoper serves Go, else --host local, the same as the before figures.
 - 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:16 settle by ly:RELAY: started an answerer for question #10355 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
