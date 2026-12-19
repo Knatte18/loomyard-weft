@@ -173,6 +173,12 @@ Decision: The plan gives the deletion of narrow tests one card per package, work
 
 Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 
+### Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file
+
+Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>[,./<package>...] -out .scratch/test-redundancy-<task slug>.md, with tier2 added to the tags when a measured package holds tier2 tests. It replaces the integration,tmux spelling in this record's earlier entries. The file is not committed; the plan names the stderr line 'redundancy: <pkg> (<n> tests)' and the report's candidate list as the evidence.
+
+Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+
 ## Constraints
 
 - Production behaviour does not change: a moved rule keeps its inputs and answers, as in `836cd4121`.
