@@ -1,6 +1,6 @@
 # Count which git commands lym and its tests run, and which can batch
 
-`git-call-census` · Task · research, gate, git · starting · Open-IDE
+`git-call-census` · Task · research, gate, git · running · Preflight
 
 ## Question
 
