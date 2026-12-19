@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:13:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:13:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 deploy-race-two-landings
+## deploy-race-two-landings
 
+- 12-19 18:13 landing by ly:DOBBY: deploy-race-two-landings: landed as 8f03d951340a
 - 12-19 18:13 board-write by operator: removed T3 deploy-race-two-landings
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: released, status draft → none, because triage of note deploy-race-two-landings: the made task carries no feature label and no operator hold
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
