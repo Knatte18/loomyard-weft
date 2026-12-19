@@ -236,6 +236,14 @@ Rationale: The parent's entry holds the operator's call to delete per package by
 - `test-cut-dobby-batten` relies on `internal/beamcli/dobbydeps.go` leaving its new seam unset; D2's moves out of that file assign no deps field, and the later landing resolves any text conflict.
 - For the parent: `lymnet/farmserve`'s `tier1` git calls, which the entry's done-when asks for, have no source, since the network module's test main measures no cost; is stating them as not measured (D7) acceptable?
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - F1 (class decision, severity BLOCKING, open in rounds 2; answered since by: The redundancy-report deletion runs per tier range, off the tracked report, and is proved by the before-cut list)
+  - d2-lists-families-its-criterion-excludes (class design, severity MEDIUM, open in rounds 1, 2)
+  - redundancy-report-deletion-command-cannot-carry-its-proof (class decision, severity BLOCKING, open in rounds 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each but `cmd/lym` has fewer test lines, and every gate passes.
