@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:30:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:31:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## battencli-broad-flow-tests
+
+- 12-19 12:31 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 is settled by the board entry: its Done when asks the package's tier1 git calls to fall by at least half (at or below 4238 against the 8476 baseline), and the decision record drops no part of that bar. 5464 does not meet it, so the next round's fixer folds further per-test fixtures (landpull's remaining copies, the four teardownflow tests, pairflow/runshedflow/readoptflow taskHub copies first) and takes the after figure from the verify gate's record. F2 is closed by f5bde201f.
+- 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
+- 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
+- 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
+- 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:25 board-write by ly:orch: changed T11 battencli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T11 battencli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## dobby-pass-panic-containment
 
@@ -153,17 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
 - 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
-
-## battencli-broad-flow-tests
-
-- 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
-- 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
-- 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
-- 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:25 board-write by ly:orch: changed T11 battencli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T11 battencli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## dobby-reexec-hold-bound
 
@@ -1479,7 +1480,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
 - 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
 
 ## Events with no entry
 
@@ -1681,5 +1681,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
 - 12-18 12:54 settle by ly:AUTONOMY: dropped ly:peer-service-pairing:plan's reply #9306, because its forward has no entry in the relay record
 - 12-18 12:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
