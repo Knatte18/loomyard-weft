@@ -39,7 +39,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid | Darn-Write | neve | `A [1]` | 36m<br>20m | testkit, board |
 | T4 | **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light | Darn-Write | neve | `A [1]` | 22m<br>22m | testkit, reed |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | Drift-Verify | neve | `A [1]` | 3h<br>1h | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | Code-Bouncer | neve | `A [1]` | 3h<br>1h | gate, farm, deploy |
 
 ### Draft (1)
 
