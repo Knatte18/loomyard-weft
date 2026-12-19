@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:52:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:52:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
@@ -1523,6 +1523,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-e65dc38c`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which is never a task, and records a step only the operator can take (`lym peer start`), so I set a triage_skip on it and made no task.
 - 12-19 09:51 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-e65dc38c, because the note-to-task row gives the module the line's notes
 - 12-19 09:48 settle by ly:triage: the triage agent settled its line: tasks made: `anchor-root-fallback` (`anchor-root-fallback`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `anchor-root-fallback`, because Made bug note anchor-root-fallback a darn task of profile solid, set its wait on tent-policy-agent-cache and released it.
 - 12-19 09:47 settle by ly:AUTONOMY: started the triage agent ly:triage over anchor-root-fallback, because the note-to-task row gives the module the line's notes
