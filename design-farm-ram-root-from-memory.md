@@ -2,6 +2,8 @@
 
 `farm-ram-root-from-memory` · Task · enhancement, farm · draft
 
+Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
+
 ## Why
 
 The farm RAM root is a tmpfs of a fixed size, `FarmRAMRootSize = "16g"` in `lymnet/netdirs/farmnames.go`.
