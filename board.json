@@ -756,7 +756,8 @@
       "brief": "",
       "body": "Agent `ly:cold-restore-sent-bytes:darn` of run `cold-restore-sent-bytes` asked, in its question #10157, for a step only the operator can take.\n\nThe step: `lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-cold-restore-sent-32a623a0\",\"status\":\"done\"}'`.\n",
       "created": "2026-12-19T16:23:00Z",
-      "revised": "2026-12-19T16:23:00Z"
+      "revised": "2026-12-19T16:23:00Z",
+      "triage_skip": "triage agent 2026-12-19: a user note is never a task; only the operator can take its step, lym tenter approve"
     }
   ],
   "prime_owner": "neve",
