@@ -1371,7 +1371,13 @@
         516
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "farm-gate-drops-update-files",
+        "stale-branch-baseline-halt",
+        "cold-restore-bytes-in-lym",
+        "farm-refuses-during-deploy-gap",
+        "lym-long-lived-heap-cut"
+      ],
       "touches": [
         "internal/gatecli"
       ],
@@ -1380,7 +1386,7 @@
       "body": "Imported from [issue #516](https://github.com/Knatte18/loomyard/issues/516).\n\nAn agent running single tier 3 tests to read the rows they print met two gaps in `lym gate test`.\n\nAgent note, quoted:\n\n```\nThe tier3 command prints only a passing test's summary line, not its `TestContext.Out` rows,\nso the first run (C1 on Wemod) passed with no readings, and the leave allowed it once.\nAdding `--logger \"console;verbosity=detailed\"` after `--` fixed the seven later runs.\nAlso, `lym gate test --tier 3 NORCE.Models.Tests.Slow -- --filter ...` is refused because tier3 takes no targets; the filter alone selects the test.\n```\n\nWhy abnormal: a passing test's printed output is lost by default, so a run made to read those rows wastes a full, slow run and, as the note says, a one-time allowance (\"the leave\") before the agent finds the logger flag.\nThe target refusal is correct, but the agent learned it only by trying.\n\nWhat to do:\n- Name in the `lym gate test` help, or in the tier 3 refusal text, that a passing test's output rows need a verbose console logger passed after `--`, and that tier 3 takes a filter after `--` and no targets.\n- Consider a flag that shows test output for passing tests, so the agent need not know the logger syntax.\n\nProvenance: scorecard-pins-at-speed-head/Darn-Write.md",
       "status": "draft",
       "created": "2026-12-19T20:51:00Z",
-      "revised": "2026-12-19T20:52:05Z",
+      "revised": "2026-12-19T20:52:30Z",
       "profile": "light"
     },
     {

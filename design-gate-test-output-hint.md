@@ -2,6 +2,8 @@
 
 `gate-test-output-hint` · Task · enhancement, gate, dotnet · draft
 
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md), [`cold-restore-bytes-in-lym`](design-cold-restore-bytes-in-lym.md), [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md)
+
 Imported from [issue #516](https://github.com/Knatte18/loomyard/issues/516).
 
 An agent running single tier 3 tests to read the rows they print met two gaps in `lym gate test`.
