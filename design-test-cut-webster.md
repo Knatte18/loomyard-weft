@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · running · Motif
+`test-cut-webster` · Task · enhancement, testkit · running · Discussion-Write
 
 ## Goal
 
