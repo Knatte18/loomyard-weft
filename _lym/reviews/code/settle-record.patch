@@ -1,0 +1,513 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 61e55eaea..b92f6038e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2310,6 +2310,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The dobby that drives the run runs each pass inside its own process, one goroutine per pass.
+   A pass carries a network gate of its own on its context, set before its start's owner check.
+   Under that gate a pause holds the pass's board pulls and writes, its records push, catch-up and verdict fetches.
++  It also holds the Land row's pull, a review's default-branch fetch and the bench pairs' archive pushes at teardown.
++  It holds the origin reconcile of a run whose pair is gone too.
+   It marks them in flight under its run's slug.
+   The dobby's own loop carries none and stays ungated.
+   `lym batten run <slug>` runs one pass by hand, in a process of its own, and exits.
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index b68a9dd4f..817871724 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -53,7 +53,8 @@ func pauseRequested(location *lymcwd.Location, slug string) func() (bool, error)
+ }
+ 
+ // landDeps returns the Land row's seams over the prime location and the task worktree locator.
+-func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error)) battenshed.LandDeps {
++// The prime pull goes out under the context network returns at the call.
++func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error), network func() context.Context) battenshed.LandDeps {
+ 	landLockPath := LandLock(location)
+ 	return battenshed.LandDeps{
+ 		ChildLanded: func() (bool, error) {
+@@ -109,7 +110,9 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			if err != nil {
+ 				return "", err
+ 			}
+-			res, err := fab.Pull(fabricengine.EnvSyncOptions())
++			options := fabricengine.EnvSyncOptions()
++			options.Context = network()
++			res, err := fab.Pull(options)
+ 			logger.Info("battencli: land pull", "slug", slug, "mutations", res.Mutated())
+ 			recordsStop, pullErr := pullStopOutcome(err)
+ 			if shedtransient.Class(pullErr) == shedengine.TransientGitTransport {
+diff --git a/internal/battencli/land_test.go b/internal/battencli/land_test.go
+index 6440ec7fa..630d751b1 100644
+--- a/internal/battencli/land_test.go
++++ b/internal/battencli/land_test.go
+@@ -61,7 +61,7 @@ func TestLandDeps_ChildLandedReadsTheTaskWorktreeStatus(t *testing.T) {
+ 				}
+ 			}
+ 
+-			deps := landDeps(prime, "a-slug", func() (*lymcwd.Location, error) { return task, tt.locateErr })
++			deps := landDeps(prime, "a-slug", func() (*lymcwd.Location, error) { return task, tt.locateErr }, nil)
+ 			got, err := deps.ChildLanded()
+ 			if !errors.Is(err, tt.wantErr) || got != tt.want {
+ 				t.Errorf("ChildLanded() = %v, %v; want %v, %v", got, err, tt.want, tt.wantErr)
+diff --git a/internal/battencli/landpull_integration_test.go b/internal/battencli/landpull_integration_test.go
+index 0e798bf33..7ff46d1ef 100644
+--- a/internal/battencli/landpull_integration_test.go
++++ b/internal/battencli/landpull_integration_test.go
+@@ -90,7 +90,7 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 				gitkit.Git(t, prime, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+ 			}
+ 
+-			_, err := landDeps(h.Location, "a-run", nil).Pull(context.Background())
++			_, err := landDeps(h.Location, "a-run", nil, context.Background).Pull(context.Background())
+ 
+ 			switch {
+ 			case tt.wantRefusal != "":
+diff --git a/internal/battencli/passgate_integration_test.go b/internal/battencli/passgate_integration_test.go
+index e1e888563..5dbd8a9fa 100644
+--- a/internal/battencli/passgate_integration_test.go
++++ b/internal/battencli/passgate_integration_test.go
+@@ -178,6 +178,20 @@ func TestPassNetworkGate(t *testing.T) {
+ 			c.gateNetworkCalls(h.Location, slug)
+ 			return pairteardown.HandOver(h.Location, "ghost", fabriclayout.TakeoverEntry{Machine: "oslo"}, pairteardown.RunPush{Context: c.networkContext()})
+ 		}},
++		{"A_cancelled_passs_land_pull_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			_, err := landDeps(h.Location, slug, nil, c.networkContext).Pull(context.Background())
++			return err
++		}},
++		{"A_cancelled_passs_review_default_branch_fetch_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			return fabricengine.FetchDefaultBranch(c.networkContext(), h.Location)
++		}},
++		{"A_cancelled_passs_gone_pair_reconcile_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			_, err := hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{}, c.networkContext).Reconcile("ghost")
++			return err
++		}},
+ 	}
+ 	for _, tt := range cancelledCalls {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/battencli/readopt.go b/internal/battencli/readopt.go
+index 234b82a0d..2786cf91e 100644
+--- a/internal/battencli/readopt.go
++++ b/internal/battencli/readopt.go
+@@ -67,7 +67,7 @@ func hubTaskBranch(location *lymcwd.Location, slug string) (string, fabricengine
+ 
+ // hubReadoptSeams builds the re-adoption seams over the prime location of a hub.
+ // opts bounds the run-scope reconcile's remote calls and its retries of an unreachable origin.
+-// The failed-stop commit's push goes out under the context network returns at the call.
++// The run-scope reconcile and the failed-stop commit's push go out under the context network returns at the call.
+ func hubReadoptSeams(location *lymcwd.Location, opts fabricengine.ReconcileOptions, network func() context.Context) readoptSeams {
+ 	return readoptSeams{
+ 		Gone: func(slug string) (bool, error) {
+@@ -75,7 +75,9 @@ func hubReadoptSeams(location *lymcwd.Location, opts fabricengine.ReconcileOptio
+ 			return !present, err
+ 		},
+ 		Reconcile: func(slug string) (fabriclayout.OriginReport, error) {
+-			return reconcileGoneRun(location, slug, opts)
++			gated := opts
++			gated.Context = network()
++			return reconcileGoneRun(location, slug, gated)
+ 		},
+ 		Prune: func() error { return fabricengine.PruneRegistrations(location) },
+ 		Add: func(slug string) error {
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 68c11fa1f..27a744874 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1127,7 +1127,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				return createRefusal(err, slug, cfg.BranchPrefix+slug, pairStands)
+ 			}
+ 			if originBranch != "" {
+-				if err := fabricengine.FetchDefaultBranch(location); err != nil {
++				if err := fabricengine.FetchDefaultBranch(c.networkContext(), location); err != nil {
+ 					logger.Warn("battencli: fetching origin's default branch failed, so the review's diff is taken against the last fetched one", "slug", slug, "error", err)
+ 				}
+ 			}
+@@ -1190,7 +1190,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 			// The row calls it with no prime lock held, so their archive pushes and teardowns never hold that lock.
+ 			// A failed bench removal keeps the task pair, and the resumed row retries it.
+ 			Push: func(ctx context.Context) error {
+-				benchPairs, err := pairteardown.RemoveBenchPairs(ctx, location, slug)
++				benchPairs, err := pairteardown.RemoveBenchPairs(ctx, c.networkContext(), location, slug)
+ 				if err != nil {
+ 					return fmt.Errorf("the bench pairs of %q were not all removed: %w", slug, err)
+ 				}
+@@ -1201,7 +1201,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 			},
+ 			Level: teardownLevel,
+ 		},
+-		Land: landDeps(location, slug, locateTask),
++		Land: landDeps(location, slug, locateTask, c.networkContext),
+ 		InnerRun: battenshed.InnerRunDeps{
+ 			ResumeParked: c.resumeParked,
+ 			// Notify posts the notice as creel mail to the nearest live orch above the run, and reports whether it was posted.
+diff --git a/internal/beamcli/ownerarchive.go b/internal/beamcli/ownerarchive.go
+index 336dc77b6..cea38a2a0 100644
+--- a/internal/beamcli/ownerarchive.go
++++ b/internal/beamcli/ownerarchive.go
+@@ -4,6 +4,7 @@
+ package beamcli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+@@ -50,7 +51,7 @@ func archiveOwnerTips(prime *lymcwd.Location, worktree string) error {
+ 		}
+ 		pairs = append(pairs, fabricengine.OwnerArchivePair{Slug: run.Slug, Pair: pair})
+ 	}
+-	tags, err := fabricengine.ArchiveOwnerTips(prime.HubPath, pairs)
++	tags, err := fabricengine.ArchiveOwnerTips(context.Background(), prime.HubPath, pairs)
+ 	if len(tags) > 0 {
+ 		logger.Info("beamcli: archived this machine's unpushed tips for the worktree's new owner", "worktree", worktree, "tags", tags)
+ 	}
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 14a75a262..adfc5f8a5 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -6,6 +6,7 @@
+ package fabricengine_test
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"os"
+ 	"os/exec"
+@@ -177,7 +178,7 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("ResolveWorktree(%s) error = %v", pair, err)
+ 		}
+-		if err := fabricengine.FetchDefaultBranch(l); err != nil {
++		if err := fabricengine.FetchDefaultBranch(context.Background(), l); err != nil {
+ 			t.Errorf("FetchDefaultBranch() error = %v; want nil", err)
+ 		}
+ 		defaultRef, err := fabricengine.OriginDefaultRef(pairLocation)
+diff --git a/internal/fabricengine/fabric.go b/internal/fabricengine/fabric.go
+index fb4e800fe..4fea39af3 100644
+--- a/internal/fabricengine/fabric.go
++++ b/internal/fabricengine/fabric.go
+@@ -96,7 +96,8 @@ type SyncOptions struct {
+ 	// A rejection is still retried over the push backoff.
+ 	SingleAttempt bool
+ 	// Context carries the network gate a pull's or push's pause admission goes through, ahead of the installed gate.
+-	// A wait there that the carried gate's context ends fails the verb with that context's error.
++	// The remote calls of a Fabric's pull go through it too.
++	// A wait there that the carried gate's context ends fails that call with the context's error.
+ 	// nil carries none.
+ 	Context context.Context
+ 	// ceiling is the newest commit a push of one side may send, empty for the branch's tip.
+diff --git a/internal/fabricengine/originjudge.go b/internal/fabricengine/originjudge.go
+index 636330aa8..0491f4e2f 100644
+--- a/internal/fabricengine/originjudge.go
++++ b/internal/fabricengine/originjudge.go
+@@ -23,6 +23,7 @@ type reconcileReader struct {
+ // Only a transport failure of the read of origin is a *fieldReadError, so that alone is retried.
+ func (r *reconcileReader) reader() *snapshotReader {
+ 	reader := newSnapshotReader(r.l.HubPath, nil)
++	reader.network = r.opts.Context
+ 	r.reads = reader
+ 	reader.field(fabriccore.FieldReconcileTargets, func(snapshot *fabriccore.Snapshot) error {
+ 		return r.readTargets(reader, &snapshot.Reconcile)
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index 5c6fe53fe..96071ce07 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+@@ -31,6 +32,8 @@ const defaultAttemptDeadline = 20 * time.Second
+ // zero reads it as busy at once.
+ // Sleep waits out one retry interval or push-lock poll; nil sleeps for real.
+ // CallHook and VerdictHook are test hooks, nil in production.
++// Context carries the network gate the reconcile's remote calls and remote-refs lock admissions go through.
++// That gate comes ahead of the process's installed gate; nil carries none.
+ type ReconcileOptions struct {
+ 	RetryBound      time.Duration
+ 	RetryInterval   time.Duration
+@@ -39,6 +42,7 @@ type ReconcileOptions struct {
+ 	Sleep           func(time.Duration)
+ 	CallHook        func(args []string)
+ 	VerdictHook     func()
++	Context         context.Context
+ }
+ 
+ func (o ReconcileOptions) callHook(args []string) {
+diff --git a/internal/fabricengine/ownerarchive.go b/internal/fabricengine/ownerarchive.go
+index 856ec2327..2c929a7ad 100644
+--- a/internal/fabricengine/ownerarchive.go
++++ b/internal/fabricengine/ownerarchive.go
+@@ -5,6 +5,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 
+@@ -33,9 +34,11 @@ type OwnerArchivePair struct {
+ // A review pair is left out, since nothing of it goes to origin.
+ // It returns the tags it pushed.
+ // Every pair is tried, and the error joins each pair's failure, each wrapping ErrArchiveFailed.
+-func ArchiveOwnerTips(hubPath string, pairs []OwnerArchivePair) ([]string, error) {
++// Its calls to origin go through the network gate ctx carries, ahead of the process's installed gate.
++func ArchiveOwnerTips(ctx context.Context, hubPath string, pairs []OwnerArchivePair) ([]string, error) {
+ 	rec := NewMutations(hubPath)
+ 	reader := newSnapshotReader(hubPath, nil)
++	reader.network = ctx
+ 	var tags []string
+ 	var failures []error
+ 	for _, pair := range pairs {
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index 128d308af..cbbc96b42 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -3,6 +3,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -178,19 +179,34 @@ func (f *Fabric) recordWarpAdvance(rec *Mutations, before string) {
+ // A prime branch ahead of origin only by landings whose push is still owed reads as level.
+ // A warp fetch that cannot reach origin returns an error that gitexec.IsTransportFailure reports.
+ // A process lacking the run-records paths is refused before anything is read, whatever opts say.
++// Its remote calls, and the pause admission a replay takes, go through the gate opts.Context carries, else the process's.
++// A wait there that the carried gate's context ends fails that call with the context's error.
+ func (f *Fabric) Pull(opts SyncOptions) (res fabriclayout.PullResult, err error) {
+ 	rec := NewMutations(filepath.Dir(f.warpPath))
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 
+-	_, res, err = f.runPull(rec, opts)
++	_, res, err = f.carrying(opts.Context).runPull(rec, opts)
+ 	return res, err
+ }
+ 
++// carrying returns a Fabric whose code and records handles send their remote calls through the gate ctx carries.
++// A nil ctx returns f itself.
++func (f *Fabric) carrying(ctx context.Context) *Fabric {
++	if ctx == nil {
++		return f
++	}
++	carried := *f
++	carried.code = gitrepo.NewContext(ctx, f.warpPath)
++	carried.records = gitrepo.NewContext(ctx, f.weftPath)
++	return &carried
++}
++
+ // runPull runs the pull flow and returns the snapshot it ended on beside the result.
+ // The caller fills the result's mutation record.
+ func (f *Fabric) runPull(rec *Mutations, opts SyncOptions) (fabriccore.Snapshot, fabriclayout.PullResult, error) {
+ 	read := &pullRead{f: f, facts: fabriccore.PullFacts{SkipGit: opts.SkipGit, WeftPath: f.weftPath}}
+ 	reader := read.reader()
++	reader.network = opts.Context
+ 	env := newRunEnv(nil, nil, rec, reader)
+ 	env.fabric, env.sync = f, opts
+ 	snapshot, err := runRule(fabriccore.PullRule, fabriccore.PullRule(fabriccore.Snapshot{}), reader, nil, env, nil)
+@@ -638,13 +654,16 @@ func acquirePushAndWriteLocks(pushLockPath, writeLockPath string) (pushLock, wri
+ }
+ 
+ // lockWeftForReplay takes the absorbing push lock and the weft write lock, and returns the release of both.
+-// It passes the process's pause gate before it takes a lock and stays admitted until the release.
+-func (f *Fabric) lockWeftForReplay() (release func(), err error) {
++// It passes the pause gate ctx carries, else the process's, before it takes a lock and stays admitted until the release.
++func (f *Fabric) lockWeftForReplay(ctx context.Context) (release func(), err error) {
+ 	lockDir, err := f.ensureWeftLockDir()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++	leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
++	if err != nil {
++		return nil, fmt.Errorf("fabricengine: replay the weft at %s: %w", f.weftPath, err)
++	}
+ 	pushLock, writeLock, err := acquirePushAndWriteLocks(filepath.Join(lockDir, weftPushLockFile), filepath.Join(lockDir, weftWriteLockFile))
+ 	if err != nil {
+ 		leaveGate()
+diff --git a/internal/fabricengine/reviewpair.go b/internal/fabricengine/reviewpair.go
+index fe9322c9e..afec566e9 100644
+--- a/internal/fabricengine/reviewpair.go
++++ b/internal/fabricengine/reviewpair.go
+@@ -4,10 +4,12 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+@@ -43,7 +45,12 @@ func CodeBranchOnOrigin(l *lymcwd.Location, branch string) (bool, error) {
+ 
+ // OriginDefaultRef returns the remote-tracking ref of the code origin's default branch, as the last fetch left it.
+ func OriginDefaultRef(l *lymcwd.Location) (string, error) {
+-	branch, err := warpDefaultBranch(newSnapshotReader(l.HubPath, nil).repo(l.WorktreePath()), AddOptions{})
++	return originDefaultRef(newSnapshotReader(l.HubPath, nil).repo(l.WorktreePath()))
++}
++
++// originDefaultRef returns the remote-tracking ref of the default branch of the code origin repo fetches from.
++func originDefaultRef(repo *gitrepo.Repo) (string, error) {
++	branch, err := warpDefaultBranch(repo, AddOptions{})
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -55,12 +62,16 @@ func OriginDefaultRef(l *lymcwd.Location) (string, error) {
+ 
+ // FetchDefaultBranch brings the remote-tracking ref of the code origin's default branch up to date.
+ // A review diffs against that branch, and a stale ref would count the branch's own history as the author's change.
+-func FetchDefaultBranch(l *lymcwd.Location) error {
+-	ref, err := OriginDefaultRef(l)
++// Its calls to origin go through the network gate ctx carries, ahead of the process's installed gate.
++func FetchDefaultBranch(ctx context.Context, l *lymcwd.Location) error {
++	reader := newSnapshotReader(l.HubPath, nil)
++	reader.network = ctx
++	repo := reader.repo(l.WorktreePath())
++	ref, err := originDefaultRef(repo)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	branch := strings.TrimPrefix(ref, originRefPrefix)
+-	_, err = newSnapshotReader(l.HubPath, nil).repo(l.WorktreePath()).FetchWithArgs("--no-tags", originRemoteName, "+refs/heads/"+branch+":"+ref)
++	_, err = repo.FetchWithArgs("--no-tags", originRemoteName, "+refs/heads/"+branch+":"+ref)
+ 	return err
+ }
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index a3bb96135..d733f8cc2 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -415,7 +415,7 @@ func runRecordsReplay(env *runEnv, action fabriccore.Action) (fabriccore.Produce
+ 	if err != nil {
+ 		return fabriccore.Produced{}, err
+ 	}
+-	release, err := f.lockWeftForReplay()
++	release, err := f.lockWeftForReplay(env.sync.callContext())
+ 	if err != nil {
+ 		return fabriccore.Produced{}, err
+ 	}
+diff --git a/internal/pairteardown/leftover.go b/internal/pairteardown/leftover.go
+index 48354fac9..d345b91d9 100644
+--- a/internal/pairteardown/leftover.go
++++ b/internal/pairteardown/leftover.go
+@@ -79,7 +79,7 @@ func RemoveOrphanPair(ctx context.Context, prime *lymcwd.Location, slug string)
+ 		return Result{}, fmt.Errorf("pairteardown: locate the orphan pair %q: %w", slug, err)
+ 	}
+ 	archive := []fabricengine.OwnerArchivePair{{Slug: slug, Pair: pair, CommitUncommitted: true}}
+-	if _, err := fabricengine.ArchiveOwnerTips(prime.HubPath, archive); err != nil {
++	if _, err := fabricengine.ArchiveOwnerTips(ctx, prime.HubPath, archive); err != nil {
+ 		return Result{}, fmt.Errorf("pairteardown: archive the tips of the orphan pair %q: %w", slug, err)
+ 	}
+ 	return td.Run(ctx, request)
+@@ -95,7 +95,8 @@ func RemoveOrphanPair(ctx context.Context, prime *lymcwd.Location, slug string)
+ // A pair whose slug a board entry or a batten run directory names is another run's and is left standing.
+ // A half-removed pair, one git lists as prunable or whose worktree does not resolve, is left with a warning.
+ // The first failure returns with the slugs removed before it; a re-run removes the rest.
+-func RemoveBenchPairs(ctx context.Context, prime *lymcwd.Location, taskSlug string) ([]string, error) {
++// ctx is the context of the teardowns, and the archive's calls to origin go through the network gate network carries.
++func RemoveBenchPairs(ctx, network context.Context, prime *lymcwd.Location, taskSlug string) ([]string, error) {
+ 	worktrees, err := fabricengine.List(prime.WorktreePath())
+ 	if err != nil {
+ 		return nil, fmt.Errorf("pairteardown: list the hub's pairs for the bench pairs of %q: %w", taskSlug, err)
+@@ -136,7 +137,7 @@ func RemoveBenchPairs(ctx context.Context, prime *lymcwd.Location, taskSlug stri
+ 			return removed, fmt.Errorf("pairteardown: end the processes of the bench pair %q: %w", slug, err)
+ 		}
+ 		archive := []fabricengine.OwnerArchivePair{{Slug: slug, Pair: pair, CommitUncommitted: true}}
+-		if _, err := fabricengine.ArchiveOwnerTips(prime.HubPath, archive); err != nil {
++		if _, err := fabricengine.ArchiveOwnerTips(network, prime.HubPath, archive); err != nil {
+ 			return removed, fmt.Errorf("pairteardown: archive the tips of the bench pair %q: %w", slug, err)
+ 		}
+ 		if _, err := td.Run(ctx, Request{Slug: slug, Force: true, LeaveClaim: true, Verdict: fabriclayout.EntryEnded}); err != nil {
+diff --git a/internal/pairteardown/leftover_integration_test.go b/internal/pairteardown/leftover_integration_test.go
+index 57cf4122f..0f0bdb4a6 100644
+--- a/internal/pairteardown/leftover_integration_test.go
++++ b/internal/pairteardown/leftover_integration_test.go
+@@ -15,6 +15,7 @@ import (
+ 	"strings"
+ 	"syscall"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -22,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+@@ -275,6 +277,35 @@ func TestRemovalsOfAReviewPair(t *testing.T) {
+ 	}
+ }
+ 
++// heldNetworkContext returns a context whose network gate reads a live pause of slug, and whether a call waited there.
++// The first wait lifts the pause, so the held call goes on.
++func heldNetworkContext(t *testing.T, slug string) (context.Context, *bool) {
++	t.Helper()
++	recordPath := filepath.Join(t.TempDir(), pauserecord.RecordFileName)
++	pausedAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	setLive := func(live ...pauserecord.Entry) {
++		if _, err := pauserecord.Update(recordPath, pausedAt, func(record *pauserecord.Record) error {
++			record.Live = live
++			return nil
++		}); err != nil {
++			t.Errorf("pauserecord.Update() = %v; want nil", err)
++		}
++	}
++	setLive(pauserecord.Entry{Scope: slug, PausedAt: pausedAt})
++	held := false
++	gate := pauserecord.Gate{
++		Geometry: pauserecord.Geometry{RecordPath: recordPath, Slug: slug},
++		PID:      os.Getpid(),
++		Notify:   func(string) {},
++		Sleep: func(context.Context, time.Duration) error {
++			held = true
++			setLive()
++			return nil
++		},
++	}
++	return pauserecord.WithGate(context.Background(), gate), &held
++}
++
+ // TestRemoveBenchPairs drives RemoveBenchPairs over a hub, in a flow of two calls for one task.
+ // The task has bench pairs and a pair whose slug only shares the task's prefix, which both calls leave standing.
+ // The call that has an archive tag push refused runs last, since its hook stays on the code origin.
+@@ -309,12 +340,16 @@ func TestRemoveBenchPairs(t *testing.T) {
+ 		}
+ 		holdRunLockFromLiveProcess(t, h, ended)
+ 		holdBoardEntry(t, h, kept)
++		network, held := heldNetworkContext(t, task)
+ 
+-		removed, err := pairteardown.RemoveBenchPairs(context.Background(), h.Location, task)
++		removed, err := pairteardown.RemoveBenchPairs(context.Background(), network, h.Location, task)
+ 
+ 		if err != nil {
+ 			t.Fatalf("RemoveBenchPairs() error = %v; want nil", err)
+ 		}
++		if !*held {
++			t.Error("RemoveBenchPairs() waited at no gate; want the archive's pushes held by the pause its network context's gate reads")
++		}
+ 		requireRemoved(t, removed, []string{ended})
+ 		requirePairGone(t, h, ended)
+ 		requirePairStanding(t, h, kept)
+@@ -340,7 +375,7 @@ func TestRemoveBenchPairs(t *testing.T) {
+ 		gitkit.CommitFile(t, h.PairCodeWorktree(refused), "second.txt", "second\n", "a commit origin lacks")
+ 		refuseCodePushesNaming(t, h, refused)
+ 
+-		removed, err := pairteardown.RemoveBenchPairs(context.Background(), h.Location, task)
++		removed, err := pairteardown.RemoveBenchPairs(context.Background(), context.Background(), h.Location, task)
+ 
+ 		if err == nil || !strings.Contains(err.Error(), "archive the tips of the bench pair") {
+ 			t.Errorf("RemoveBenchPairs() error = %v; want one containing %q", err, "archive the tips of the bench pair")
