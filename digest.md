@@ -3,17 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T14:58:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-reed
-
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
-- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
-
 ## test-cut-webster
 
+- 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
 - 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
 - 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
 - 12-19 14:57 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
@@ -30,6 +22,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## test-cut-reed
+
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
+- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## test-cut-cli-misc
 
