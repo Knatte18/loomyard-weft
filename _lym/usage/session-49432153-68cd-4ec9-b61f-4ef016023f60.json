@@ -1,0 +1,36 @@
+{
+  "session_id": "49432153-68cd-4ec9-b61f-4ef016023f60",
+  "row": "Weave",
+  "role": "weaver",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 82,
+  "cache_write_tokens": 608314,
+  "cache_read_tokens": 5113739,
+  "output_tokens": 138222,
+  "cost_usd": 3.9259168000000004,
+  "started": "2026-12-19T17:19:37Z",
+  "ended": "2026-12-19T17:40:12Z",
+  "forks": [
+    {
+      "id": "agent-a77a121fac1f356b0.jsonl",
+      "role": "weaver-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 22,
+      "cache_write_tokens": 369404,
+      "cache_read_tokens": 1254750,
+      "output_tokens": 84216,
+      "cost_usd": 2.016664
+    },
+    {
+      "id": "agent-a99ea71f0260ee953.jsonl",
+      "role": "weaver-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 18,
+      "cache_write_tokens": 69993,
+      "cache_read_tokens": 1657055,
+      "output_tokens": 18323,
+      "cost_usd": 0.6896595000000001
+    }
+  ]
+}
