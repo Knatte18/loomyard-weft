@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:43:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:44:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-board-creel-slack
+
+- 12-19 15:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:05 board-write by operator: changed T14 test-cut-board-creel-slack: discussed, record_body_sha256
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:22 board-write by ly:orch: changed T14 test-cut-board-creel-slack: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T14 test-cut-board-creel-slack: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T14 test-cut-board-creel-slack (task)
 
 ## tent-policy-agent-cache
 
@@ -223,17 +235,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## T14 test-cut-board-creel-slack
-
-- 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:05 board-write by operator: changed T14 test-cut-board-creel-slack: discussed, record_body_sha256
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:22 board-write by ly:orch: changed T14 test-cut-board-creel-slack: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T14 test-cut-board-creel-slack: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T14 test-cut-board-creel-slack (task)
 
 ## T1 test-cut-shuttle
 
@@ -1102,7 +1103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:17 board-write by ly:orch: changed T22 burler-fix-gate-no-comment-lint: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
 - 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, because B3 alone: bug note, darn light by entry-types; loomshed/shedrecipe gate wiring differs from B1 and B2, so no bundle.
 
 ## creel-broker-smoke-load-flake
 
@@ -1221,7 +1221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:17 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
 - 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
-- 12-18 15:43 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: handle B1 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note, darn light by entry-types; its packages differ from B2 and B3, so no bundle.
 
 ## farm-release-swa-followup-73d2f5
 
@@ -1327,7 +1326,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
 - 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
-- 12-18 15:43 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: handle B2 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, because B2 alone: bug note, darn light by entry-types; shedadapters/burlercli differ from B1 and B3, so no bundle.
 
 ## U2 approve-sandbox-agent-policy
 
@@ -1871,6 +1869,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 settle by ly:triage: the triage agent settled its line: tasks made: `creel-broker-smoke-load-flake` (`creel-broker-smoke-load-flake`), `typing-lag-no-status-job` (`typing-lag-no-status-job`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `typing-lag-no-status-job`, because Each note is its own group (different packages), made a darn light task. typing-lag-no-status-job (T25) was released with its waits set; creel-broker-smoke-load-flake (T24) stays a draft because it is in project gate-speed, so the draft offer releases it with the project.
 - 12-18 15:53 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-broker-smoke-load-flake, typing-lag-no-status-job, because the note-to-task row gives the module the line's notes
 - 12-18 15:45 settle by ly:triage: the triage agent settled its line: tasks made: `bouncer-gate-misses-guards` (`bouncer-gate-misses-guards`), `burler-fix-no-accepted-review` (`burler-fix-no-accepted-review`), `burler-fix-gate-no-comment-lint` (`burler-fix-gate-no-comment-lint`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bouncer-gate-misses-guards`, `burler-fix-no-accepted-review`, `burler-fix-gate-no-comment-lint`, because Each note touches different packages (gate scoping, shedadapters/burlercli round state, loomshed/shedrecipe gate wiring), so each became its own draft darn task of profile light, then got its waits set and was released. B2 waits on the task made from B1, and B3 on the tasks made from B1 and B2, so the three run in a chain.
-- 12-18 15:43 settle by ly:AUTONOMY: started the triage agent ly:triage over bouncer-gate-misses-guards, burler-fix-no-accepted-review, burler-fix-gate-no-comment-lint, because the note-to-task row gives the module the line's notes
-- 12-18 15:43 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 
