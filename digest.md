@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:39:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:39:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 dobby-pass-gate-remaining-calls
+
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## cost-baseline-gate-noise-floor
 
