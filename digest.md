@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:26:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:26:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T29 test-fold-runpusher
+
+- 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T28 test-fold-hardencli
 
