@@ -1,13 +1,13 @@
 {
   "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
   "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
-  "planFingerprint": "37ad44cf838a49b1c82a995f693484cee874beaa39905999f2614e856c031b30",
+  "planFingerprint": "a18c76b1fcd7ec0fd7f22856b3bc067d978770ab33991a8816d4a85ec80ef4b8",
   "planFileHashes": {
     "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
     "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
     "02-landingcore-finalize-steps.md": "195f75e93840df4c50356926109cf53f9751099a251c7801a234a1ed3e426cb1",
     "03-landingcore-queue-choices.md": "1b59f9b05b5d90b2c73b92f0a326c7d6d7ca9951421bee76c2a533122991ef3b",
-    "04-landingcore-gate-fixer-choices.md": "31261a03546c0e039c600f38bc86c7a059a1fc66e34bf7c82265b2528c989fab",
+    "04-landingcore-gate-fixer-choices.md": "3ae80cc7025a0b9a66d679d12b606936248bda9a1155b3e321dd725bdd5559ae",
     "05-landingcore-owner-preverify.md": "88091b67d13641ec0daa5b0d893c9e047f0201a5ec0e78eb9843287bffd4af17",
     "06-landingcore-prreview-choices.md": "e7e8ca38515abc42d8e504709138cc7ad4cd8bd07669e7aad78068f386b4f6e6",
     "07-landingcore-guard-premerge-align.md": "3d6434eb9020de9dc18e1dc0eb63591a50a185b247d4434e3b0651145c12d942",
@@ -163,7 +163,7 @@
         "04-landingcore-gate-fixer-choices"
       ],
       "profile": "dag",
-      "estimate": 289968,
+      "estimate": 290004,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -179,13 +179,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 16428,
+        "read_union": 16464,
         "cards": [
           {
             "card": 4,
             "card_text": 1188,
             "reads": {
-              "file:internal/landingcore/doc.go": 132,
+              "file:internal/landingcore/doc.go": 168,
               "file:internal/landingshed/doc.go": 3108,
               "package:cmd/lym": 2000,
               "package:internal/landingcore": 2000,
@@ -205,7 +205,7 @@
         "05-landingcore-owner-preverify"
       ],
       "profile": "dag",
-      "estimate": 218550,
+      "estimate": 218586,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -221,13 +221,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 16116,
+        "read_union": 16152,
         "cards": [
           {
             "card": 5,
             "card_text": 876,
             "reads": {
-              "file:internal/landingcore/doc.go": 132,
+              "file:internal/landingcore/doc.go": 168,
               "file:internal/landingshed/doc.go": 3108,
               "package:cmd/lym": 2000,
               "package:internal/landingcore": 2000,
@@ -247,7 +247,7 @@
         "06-landingcore-prreview-choices"
       ],
       "profile": "dag",
-      "estimate": 278300,
+      "estimate": 278336,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -263,13 +263,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 12320,
+        "read_union": 12356,
         "cards": [
           {
             "card": 6,
             "card_text": 1080,
             "reads": {
-              "file:internal/landingcore/doc.go": 132,
+              "file:internal/landingcore/doc.go": 168,
               "file:internal/landingshed/doc.go": 3108,
               "package:internal/landingcore": 2000,
               "package:internal/landingshed": 2000,
@@ -287,7 +287,7 @@
         "07-landingcore-guard-premerge-align"
       ],
       "profile": "dag",
-      "estimate": 173252,
+      "estimate": 173288,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,13 +303,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 11960,
+        "read_union": 11996,
         "cards": [
           {
             "card": 7,
             "card_text": 720,
             "reads": {
-              "file:internal/landingcore/doc.go": 132,
+              "file:internal/landingcore/doc.go": 168,
               "file:internal/landingshed/doc.go": 3108,
               "package:internal/landingcore": 2000,
               "package:internal/landingshed": 2000,
@@ -978,6 +978,33 @@
       "cardShas": [
         "3723acf01f514ff0bca0e1cfd55277a8a23dec6c"
       ]
+    },
+    "4": {
+      "slug": "landingcore-gate-fixer-choices",
+      "cards": [
+        "04-landingcore-gate-fixer-choices"
+      ],
+      "cardHashes": {
+        "04-landingcore-gate-fixer-choices": "3ae80cc7025a0b9a66d679d12b606936248bda9a1155b3e321dd725bdd5559ae"
+      },
+      "startSha": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:16:34Z",
+      "begunAt": "2026-12-19T20:16:34Z",
+      "endedAt": "2026-12-19T20:28:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-landingcore-gate-fixer-choices",
+        "status": "done",
+        "head_sha": "7701b706a73871b9e4da9f4b4c239e33d66e35d6",
+        "deviations": [
+          "internal/landingshed/verifygate.go"
+        ]
+      },
+      "cardShas": [
+        "7701b706a73871b9e4da9f4b4c239e33d66e35d6"
+      ]
     }
   },
   "attempts": [
@@ -1010,12 +1037,23 @@
       "strandName": "ly:test-cut-landing-fabric:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:54:32Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/04-landingcore-gate-fixer-choices-a1.yaml",
+      "strandGuid": "26e705eb1a75ad6988eb0ceaf300b575",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:16:34Z"
     }
   ],
   "batchEnds": {
     "1": "7174d3fe1855371bf07635217bed346abc1d84ef",
     "2": "aacacf1710821fe63dee19915f317c6547ce59b5",
-    "3": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c"
+    "3": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c",
+    "4": "7701b706a73871b9e4da9f4b4c239e33d66e35d6"
   },
-  "lastEnd": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c"
+  "lastEnd": "7701b706a73871b9e4da9f4b4c239e33d66e35d6"
 }

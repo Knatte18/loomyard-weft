@@ -5,32 +5,32 @@
 - `internal/landingcore/gate_test.go`
 - `internal/landingcore/fixer.go`
 - `internal/landingcore/fixer_test.go`
-- `plan:internal/landingcore#GateResultFacts` -> `type GateResultFacts struct`
-- `plan:internal/landingcore#Rerun` -> `type Rerun int`
-- `plan:internal/landingcore#RerunChoice` -> `func RerunChoice(f GateResultFacts) Rerun`
-- `plan:internal/landingcore#GateVerdict` -> `type GateVerdict struct`
-- `plan:internal/landingcore#JudgeGate` -> `func JudgeGate(f GateResultFacts) GateVerdict`
-- `plan:internal/landingcore#NarrowingFacts` -> `type NarrowingFacts struct`
-- `plan:internal/landingcore#NarrowingTrusted` -> `func NarrowingTrusted(f NarrowingFacts) bool`
-- `plan:internal/landingcore#FixFacts` -> `type FixFacts struct`
-- `plan:internal/landingcore#FixStep` -> `type FixStep int`
-- `plan:internal/landingcore#NextFixStep` -> `func NextFixStep(f FixFacts) FixStep`
-- `plan:internal/landingcore#FixerTurnFacts` -> `type FixerTurnFacts struct`
-- `plan:internal/landingcore#FixerTurnAnswer` -> `type FixerTurnAnswer struct`
-- `plan:internal/landingcore#FixerTurn` -> `func FixerTurn(f FixerTurnFacts) FixerTurnAnswer`
-- `plan:internal/landingcore#FixReviewFacts` -> `type FixReviewFacts struct`
-- `plan:internal/landingcore#FixReviewEnd` -> `type FixReviewEnd int`
-- `plan:internal/landingcore#JudgeFixReview` -> `func JudgeFixReview(f FixReviewFacts) FixReviewEnd`
-- `plan:internal/landingcore#AcceptFacts` -> `type AcceptFacts struct`
-- `plan:internal/landingcore#AcceptAnswer` -> `type AcceptAnswer struct`
-- `plan:internal/landingcore#FixReviewAcceptance` -> `func FixReviewAcceptance(f AcceptFacts) AcceptAnswer`
-- `plan:internal/landingcore_test#TestRerunChoice` -> `func TestRerunChoice(t *testing.T)`
-- `plan:internal/landingcore_test#TestJudgeGate` -> `func TestJudgeGate(t *testing.T)`
-- `plan:internal/landingcore_test#TestNarrowingTrusted` -> `func TestNarrowingTrusted(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextFixStep` -> `func TestNextFixStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestFixerTurn` -> `func TestFixerTurn(t *testing.T)`
-- `plan:internal/landingcore_test#TestJudgeFixReview` -> `func TestJudgeFixReview(t *testing.T)`
-- `plan:internal/landingcore_test#TestFixReviewAcceptance` -> `func TestFixReviewAcceptance(t *testing.T)`
+- `internal/landingcore#GateResultFacts`
+- `internal/landingcore#Rerun`
+- `internal/landingcore#RerunChoice`
+- `internal/landingcore#GateVerdict`
+- `internal/landingcore#JudgeGate`
+- `internal/landingcore#NarrowingFacts`
+- `internal/landingcore#NarrowingTrusted`
+- `internal/landingcore#FixFacts`
+- `internal/landingcore#FixStep`
+- `internal/landingcore#NextFixStep`
+- `internal/landingcore#FixerTurnFacts`
+- `internal/landingcore#FixerTurnAnswer`
+- `internal/landingcore#FixerTurn`
+- `internal/landingcore#FixReviewFacts`
+- `internal/landingcore#FixReviewEnd`
+- `internal/landingcore#JudgeFixReview`
+- `internal/landingcore#AcceptFacts`
+- `internal/landingcore#AcceptAnswer`
+- `internal/landingcore#FixReviewAcceptance`
+- `internal/landingcore_test#TestRerunChoice`
+- `internal/landingcore_test#TestJudgeGate`
+- `internal/landingcore_test#TestNarrowingTrusted`
+- `internal/landingcore_test#TestNextFixStep`
+- `internal/landingcore_test#TestFixerTurn`
+- `internal/landingcore_test#TestJudgeFixReview`
+- `internal/landingcore_test#TestFixReviewAcceptance`
 
 **Edit:**
 - `internal/landingshed#verifyGate.checkResult`

@@ -1,0 +1,20 @@
+status: OK
+head_sha: 7701b706a73871b9e4da9f4b4c239e33d66e35d6
+journal: |
+  The gate and fixer choices are in internal/landingcore/gate.go and fixer.go; landingshed keeps every read, effect and log line.
+  Gate reads a verdict needs come back as GateVerdict.Need, which verifyGate.judge in verifygate.go satisfies.
+  GateResultFacts has no memory-pressure field: no moved choice reads it, and Unjudged covers it.
+  verifyGate.headFailureReason is gone; checkHead builds the facts and calls verifyGate.judge.
+  judgeFixerChange, haltReviewCapped and endSpent moved to the new internal/landingshed/finalize_fixer.go; finalize.go is 1370 lines.
+  The halt texts of the fix review and the spent fixer stay in finalize_fixer.go, since NextFixStep answers only a step.
+  The card gate passed on the first try and needed no new baseline raise; the file-length ratchet test passed by `-- -run`.
+reads:
+  - path: internal/landingcore/gate.go
+    holds: "GateResultFacts, RerunChoice, JudgeGate and NarrowingTrusted"
+  - path: internal/landingcore/fixer.go
+    holds: "NextFixStep, FixerTurn, JudgeFixReview and FixReviewAcceptance"
+  - path: internal/landingshed/verifygate.go
+    lines: 323-520
+    holds: "checkResult, resultFacts, judge, the flaky rerun and the failed-test probe"
+  - path: internal/landingshed/finalize_fixer.go
+    holds: "judging the fixer's change and the capped and spent halts"
