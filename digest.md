@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:03:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:04:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bench-tier-times-neve-septim
 
+- 12-19 09:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:03 settle by ly:RELAY: started an answerer for question #9744 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:03 settle by ly:RELAY: relayed ly:orch's answer to question #9735 to ly:bench-tier-times-neve-septim:darn, because the orch answered the forward of the question
 - 12-19 09:02 settle by ly:orch: decision add: Whole-tree calls take --all, one extra repeat per farm fallback, because Without --all a tier call runs only the diff scope, not the whole tree the Question asks for; a farm fallback measures the wrong host, so one repeat keeps the comparison valid.
