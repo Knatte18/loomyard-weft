@@ -615,7 +615,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\nCut the git processes `internal/loomcli`'s tests start by copying their start hubs from shared `internal/hubforge` templates,\nas c141625ac did for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`.\nA template is built once per test binary and each test copies it.\n\n## Measure\n\n`lym gate report`'s `package_costs` gives the package's `git_calls`, `processes` and CPU per tier;\nstate the before and after figures from its latest rows in the change description.\n\n## Limits\n\n- Every test keeps what it proves: no assertion dropped, nothing replaced by recorded behaviour.\n- Touch `internal/hubforge` only for a template shape the package needs that no registration has; name it in the description.\n- Add no test function.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-19T09:30:51Z",
       "revised": "2026-12-19T09:30:51Z",
       "released": "2026-12-19T09:30:57Z",
