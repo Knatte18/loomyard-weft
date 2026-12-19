@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:50:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:51:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-cheap
+
+- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## test-cut-cli-misc
 
@@ -37,14 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
 - 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
 - 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
-
-## fixture-pair-add-cheap
-
-- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## T14 test-cut-board-creel-slack
 
@@ -1628,8 +1629,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:12 settle by ly:orch: goto Finalize
 - 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:50 settle by ly:orch: resume
 
 ## account-cap-after-quota-reset
 
