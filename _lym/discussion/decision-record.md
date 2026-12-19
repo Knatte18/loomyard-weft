@@ -23,6 +23,12 @@ filled the user slice's 16 GB swap and hung the machine.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Keep the module-wide column with compact block indices
+
+Decision: Take (b): keep the Contained module-wide column; store each test's module-wide covered blocks as int32 indices into the profile's block order, with no zero-count blocks and no strings.
+
+Rationale: The column is a documented safety signal for prunes; compact indices cost a few hundred KB per test against about 25 MB now, which removes the runaway that hung Neve.
+
 ## Constraints
 
 ## Auto-mode assumptions
