@@ -55,7 +55,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | starting · Seed-IDE | neve |  | 1h<br>55m | gate, farm |
+| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | starting · Open-IDE | neve |  | 1h<br>55m | gate, farm |
 
 ### Layer B (1)
 
@@ -125,7 +125,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 19h<br>4h | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 20h<br>4h | shuttle |
 
 ### Layer B (1)
 
