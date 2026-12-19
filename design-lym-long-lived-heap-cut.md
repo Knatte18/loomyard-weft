@@ -2,6 +2,8 @@
 
 `lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate · draft
 
+Depends on: [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md), [`test-cut-gate-report`](design-test-cut-gate-report.md), [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`test-fold-runpusher`](design-test-fold-runpusher.md), [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md)
+
 ## Why
 
 `docs/research/wait-process-live-after-figures.md` measured the long-lived lym processes on build `2cf93d863`, after the loop fold and the object-cache bound.
