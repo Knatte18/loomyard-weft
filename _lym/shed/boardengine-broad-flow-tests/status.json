@@ -230,7 +230,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-19T12:30:57Z",
-      "started_at": "2026-12-19T12:30:32Z"
+      "started_at": "2026-12-19T12:30:32Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261219T123100.946282207Z-2"
     }
   ],
   "product": {
