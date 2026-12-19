@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## loomcli-broad-flow-tests
 
+- 12-19 12:34 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 11:42 settle by ly:RELAY: relayed the answerer's answer to question #9940 to ly:loomcli-broad-flow-tests:darn, because the answerer answered within the run's records
 - 12-19 11:41 settle by ly:RELAY: batched the held-turn notice #9941 of ly:loomcli-broad-flow-tests:darn, because an answerer works on its question #9940
