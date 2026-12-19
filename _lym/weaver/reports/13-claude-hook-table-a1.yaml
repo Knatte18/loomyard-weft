@@ -1,0 +1,17 @@
+status: OK
+head_sha: c55d7c1d515139812236f30726b607cd49ecb4b1
+journal: |
+  claudeengine after card 14: 17874 test lines and 169 top-level tests (wc -l of *_test.go; grep '^func Test', TestMain out).
+  The hook, plugin-hook, status-line and env-file tests are one table, TestHookCommands_RunUnderTheirShell in hookcmd_integration_test.go (!windows).
+  testdata/settings-golden.json and its -update flag are gone.
+  writeTranscript now returns the path alone and writeBgTranscript is folded into it.
+  The claudeengine redundancy tables and per-test deletion reasons are in the body of commit "14: claude-cut".
+  An Edit that writes a line with trailing whitespace can lose it, so build such a fixture line by concatenation.
+reads:
+  - path: internal/shuttleengine/claudeengine/hookcmd_integration_test.go
+    holds: "the one hook-command table and its row groups"
+  - path: internal/shuttleengine/claudeengine/lines_test.go
+    lines: 195-300
+    holds: "the parent, fork and plain transcript writers and the signal and Stop line builders"
+  - path: internal/shuttleengine/claudeengine/background_test.go
+    holds: "the Stop payload outstanding-work table"

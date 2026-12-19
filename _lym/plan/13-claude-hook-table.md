@@ -1,7 +1,7 @@
 # Card 13 — claude-hook-table
 
 **Create:**
-- `plan:internal/shuttleengine/claudeengine#TestHookCommands_RunUnderTheirShell` -> `func TestHookCommands_RunUnderTheirShell(t *testing.T)`
+- `internal/shuttleengine/claudeengine#TestHookCommands_RunUnderTheirShell`
 
 **Delete:**
 - `internal/shuttleengine/claudeengine#TestRecordingHooks_AppendStampThenPayload`

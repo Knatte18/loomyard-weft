@@ -1,7 +1,7 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "b5e75850392f72803a0071fecfaf57a2cb62e63c85274ff0d4ab00bce88a2e8f",
+  "planFingerprint": "251732ed19a00134fb9ed85ddb26dce09ea7861600e49056a1a8c0ff6286458f",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
@@ -16,7 +16,7 @@
     "10-claude-rig.md": "c313929d850e1e108a9ec2ff91bda545456560c51b6588315fb5f0afc1df8a93",
     "11-claude-slice-rule.md": "25009aff35c1b3a5ca2d0250932ea38db2c74a957d82e8d60185a961612f1e82",
     "12-claude-prepare-flow.md": "f186a6b9f1befec4639fcd9c328e2b631f68115bb06fcba7ac35ac4e7535ff53",
-    "13-claude-hook-table.md": "a87da144d8345291a2f1c6acc2d835f6f2081b2105ffdcc4215ca14c7ab77004",
+    "13-claude-hook-table.md": "89498136c5b34ee051dd30287b4eb4efc599230bc71175734f0925172b7a5132",
     "14-claude-cut.md": "7013195e8182d8090a6eb4064fd130e2cd58e6fc7565324784d62a5f1bc96694",
     "15-codex-rig.md": "b233a13e77e18e1a1f12720f403c9f66f463d61974447a85a6f3c3fa722811fe",
     "16-codex-slice-rule.md": "91214cac21a1e535d7ce73940c411710176104e8357eb3ccdbf8456a19061a2d",
@@ -531,6 +531,35 @@
         "85f2cea04dcc37a8afc4fb93e614b418299c8b71"
       ]
     },
+    "13": {
+      "slug": "claude-hook-table",
+      "cards": [
+        "13-claude-hook-table",
+        "14-claude-cut"
+      ],
+      "cardHashes": {
+        "13-claude-hook-table": "89498136c5b34ee051dd30287b4eb4efc599230bc71175734f0925172b7a5132",
+        "14-claude-cut": "7013195e8182d8090a6eb4064fd130e2cd58e6fc7565324784d62a5f1bc96694"
+      },
+      "startSha": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:10:52Z",
+      "begunAt": "2026-12-19T17:10:52Z",
+      "endedAt": "2026-12-19T17:30:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-claude-hook-table",
+        "status": "done",
+        "head_sha": "c55d7c1d515139812236f30726b607cd49ecb4b1",
+        "deviations": [
+          "internal/shuttleengine/claudeengine/testdata/settings-golden.json"
+        ]
+      },
+      "cardShas": [
+        "c55d7c1d515139812236f30726b607cd49ecb4b1"
+      ]
+    },
     "2": {
       "slug": "root-gate-rules",
       "cards": [
@@ -632,13 +661,24 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:55:32Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/13-claude-hook-table-a1.yaml",
+      "strandGuid": "2ac3f3028c037156a8976ce31ab605e5",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:10:52Z"
     }
   ],
   "batchEnds": {
     "1": "76a39304619aed5cecfab34816577828fb70f7ef",
     "10": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
+    "13": "c55d7c1d515139812236f30726b607cd49ecb4b1",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "85f2cea04dcc37a8afc4fb93e614b418299c8b71"
+  "lastEnd": "c55d7c1d515139812236f30726b607cd49ecb4b1"
 }

@@ -58,3 +58,17 @@ Reads:
 - `internal/shuttleengine/claudeengine/settings_test.go` lines 949-1210: the Prepare flow with its gate-config subtests
 - `internal/shuttleengine/claudeengine/manifest_test.go` lines 87-341: TestPrepare_WritesTheManifest and its rows
 - `internal/shuttleengine/claudeengine/slicerule_test.go`: TestSliceReason rows
+
+## Batch 13-claude-hook-table, attempt 1
+
+claudeengine after card 14: 17874 test lines and 169 top-level tests (wc -l of *_test.go; grep '^func Test', TestMain out).
+The hook, plugin-hook, status-line and env-file tests are one table, TestHookCommands_RunUnderTheirShell in hookcmd_integration_test.go (!windows).
+testdata/settings-golden.json and its -update flag are gone.
+writeTranscript now returns the path alone and writeBgTranscript is folded into it.
+The claudeengine redundancy tables and per-test deletion reasons are in the body of commit "14: claude-cut".
+An Edit that writes a line with trailing whitespace can lose it, so build such a fixture line by concatenation.
+
+Reads:
+- `internal/shuttleengine/claudeengine/hookcmd_integration_test.go`: the one hook-command table and its row groups
+- `internal/shuttleengine/claudeengine/lines_test.go` lines 195-300: the parent, fork and plain transcript writers and the signal and Stop line builders
+- `internal/shuttleengine/claudeengine/background_test.go`: the Stop payload outstanding-work table
