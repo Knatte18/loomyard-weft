@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:55:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:56:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-board-creel-slack
 
+- 12-19 15:56 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:55 settle by arbiter: circling continue: Plan-Bouncer round 1
 - 12-19 15:44 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
 - 12-19 15:44 settle by ly:orch: decision add: TestTriageStart keeps its six refusals as rows over its one hub, because Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
