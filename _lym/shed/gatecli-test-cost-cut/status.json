@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T12:23:36Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gatecli-test-cost-cut/_lym/landing/summary.md",
+      "at": "2026-12-19T12:35:51Z",
+      "started_at": "2026-12-19T12:23:39Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T12:34:38.853863926Z",
+          "end": "2026-12-19T12:34:38.865428424Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T12:34:38.922869297Z",
+          "end": "2026-12-19T12:35:49.78645411Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T12:35:49.871504357Z",
+          "end": "2026-12-19T12:35:49.873855264Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T12:35:49.929538319Z",
+          "end": "2026-12-19T12:35:50.078964379Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T12:35:50.136003561Z",
+          "end": "2026-12-19T12:35:50.136185491Z"
+        }
+      ]
     }
   ],
   "product": {
