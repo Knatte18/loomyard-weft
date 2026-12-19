@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:50:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:50:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-policy-agent-cache
@@ -1658,6 +1658,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 14:50 settle by ly:triage: the triage agent settled its line: tasks made: `farm-gate-drops-update-files` (`farm-gate-drops-update-files`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-gate-drops-update-files`, because Made the lone bug note a darn task with profile light (T21) and released it, waiting on the entries the line names and on test-cut-gate-report, which a set-deps notice asked to chain.
 - 12-19 14:49 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-gate-drops-update-files, because the note-to-task row gives the module the line's notes
 - 12-19 14:49 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-19 14:48 settle by ly:AUTONOMY: started the intake agent ly:intake over #512, because the intake row gives the module the timed intake
