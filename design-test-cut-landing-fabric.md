@@ -1,6 +1,6 @@
 # Replace landing, fabric and git layer narrow tests with broad flows
 
-`test-cut-landing-fabric` · Task · enhancement, testkit · draft
+`test-cut-landing-fabric` · Task · enhancement, testkit
 
 Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
 
