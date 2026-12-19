@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:05:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:08:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-read-sharing
+
+- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
+- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## T11 test-cut-reed
 
@@ -286,12 +293,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
 - 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
 - 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
-
-## T2 finalize-read-sharing
-
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
-- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## dobby-pass-gate-remaining-calls
 
