@@ -41,11 +41,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T4 | **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light | Darn-Write | neve | `A [1]` | 27m<br>27m | testkit, reed |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | Code-Burler-Review | neve | `A [1]` | 3h<br>1h | gate, farm, deploy |
 
-### Draft (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | `draft` **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6 |  |  | 12m<br>0m | dobby, batten |
+| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6 |  |  | 12m<br>0m | dobby, batten |
 
 ### Enhancements (1)
 
