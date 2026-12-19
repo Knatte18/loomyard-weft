@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 09:06 UTC; every age below is as of then.
+Rendered 2026-12-19 09:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,15 +10,14 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (5)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11h<br>17m | gate, shed |
-| T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 9m<br>9m | loom, stencil |
+| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11h<br>19m | gate, shed |
+| T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 12m<br>12m | loom, stencil |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>14h | dobby |
-| T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | landing · Finalize | neve | `A [1]` | 16m<br>16m | shuttle, tender |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 9m<br>9m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 11m<br>11m | gate, farm |
 
 ## Layer A (1)
 
