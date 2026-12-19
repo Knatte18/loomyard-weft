@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:47:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:49:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-memory
 
+- 12-19 17:49 settle by ly:RELAY: started an answerer for question #10252 from ly:testtiming-redundancy-memory:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 17:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 17:45 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, profile solid → speed, because Operator: solid takes too long; cut scope to the root cause and a one-at-a-time lock
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, because Operator: the same runaway can start on Septim
@@ -1623,10 +1624,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## burler-fix-rerun-no-review
 
 - 12-18 17:57 landing by ly:DOBBY: burler-fix-rerun-no-review: landed as ae6031ec5f49
-
-## weave-batch-skew-misclassed
-
-- 12-18 17:48 landing by ly:DOBBY: weave-batch-skew-misclassed: landed as 0805114dad75
 
 ## Events with no entry
 
