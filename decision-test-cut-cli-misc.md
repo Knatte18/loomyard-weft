@@ -208,6 +208,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (answerer, 2026-12-19): D2 moves no function for the configured-dir, parent-orch and root-hold families
+
+Decision: Three families D2 lists as moving move no function and gain no D2 table: internal/driftengine's resolution of a configured relative directory, internal/orchcli's parent orch strand choice, and internal/beamcli's root-hold reading of a beam with no owner. Their tests fold under D5, each keeping a wiring row at the caller: the decision over the lower package's answer stays tested. drift's own missingDirRefusal is already an unexported pure function and keeps tier0 rows. This narrows D2's family list and the D2 acceptance criterion by these three; every other family D2 names still moves or ends as the criterion says.
+
+Rationale: None of the three holds a decision of its own package to extract. driftengine's runStep calls gateslot.StatCommandDir, which resolves the dir through gateslot.ResolveCommandDir; orchcli's parentOrchStrand only returns orchroute.FromPair; beamcli's Owner seam in dobbydeps.go returns what boardengine's Effective and OwnedElsewhere answer. A moved wrapper would decide nothing, and its table would re-check a lower package's answer, which D5 deletes. It rests on: Decision record: D2's heading and first paragraph (a decision moves into a pure function, and a row never builds another module's output), D2's bound that a rule already pure does not move and only its tests fold, D5 'Deleted' (an assertion that re-checks a lower package's own answer goes; the package's decision over that answer stays tested), the Goal, and carry-over d2-lists-families-its-criterion-excludes.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ffbdc9460`, 2026-12-19, for scale; D7's measurements are the figures the change states:
