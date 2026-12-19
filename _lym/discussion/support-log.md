@@ -21,6 +21,22 @@ Figures read on 2026-12-19, for scale; D8 has the change take its own.
 Test lines (`wc -l` over `*_test.go`): `internal/boardengine` 20611, `boardtest` 749, `internal/boardcli` 5294, `internal/creelengine` 12149, `internal/creelcli` 6861, `internal/slackengine` 10051.
 Tier1 git calls (`lym gate report` `package_costs`, tier 1 `latest`, Neve): `internal/boardengine` 4090, `boardtest` 224, `internal/boardcli` 324, `internal/creelcli` 923; `internal/creelengine` and `internal/slackengine` none.
 
+### Turn 2 — design batch, settled by auto-pick
+
+Each question with its recommended answer, picked under autonomous mode:
+
+1. Scope: the touches list, plus `boardtest`; `internal/slackcli` and the shared kits out. Picked as recommended (D1 scope, assumptions).
+2. Where moved rules live: unexported pure functions in their own package (recommended), or a new core package per area like `internal/fabriccore`. Picked in-package (D1).
+3. Behaviour of a moved rule: unchanged words, read order and exported API (D2).
+4. Rig: one rig file per package, hubs through `internal/hubforge` (D4).
+5. Flows: per-package list (D5).
+6. Deletions and their bound: a rule must sit in a row or flow first; critical cases keep a row (D6).
+7. Regrowth guard: builder call cap on the three packages that build hubs (D7).
+8. Proof for review: figures and a rule map in the change description (D8).
+9. Standing fakes: not replaced here; the sweep is separate work; no new stand-in.
+10. Redundancy report: not regenerated, since it is a measurement report.
+11. PATTERN: no entry changes.
+
 ### Turn 3 — lens review
 
 Six forks returned reports; each is saved beside this log.
@@ -47,25 +63,9 @@ Six forks returned reports; each is saved beside this log.
 - existing-paths 2 (broker smoke cut could drop tent bounds): fixed — D5 keeps every behaviour and step function the backgrounds name.
 - existing-paths 4, bound-breaker 6 (cap does not reach `boardtest`): fixed — `boardtest` gets its own cap.
 - bound-breaker 3 (eager reads): fixed with interactions 4.
-- bound-breaker 5 (creelcli "fold only" contradicts the explore): fixed — D3 names its claim choice and host-or-in-process choice.
+- bound-breaker 5 (creelcli "fold only" contradicts the explore): fixed — D3 states that `internal/creelcli` has no rule move: `claimFor` has no branch, its host routes and broker dial always take the broker, and the tent-or-in-process choice lives outside scope, so its cut is a fold of `TestCreelCLI` and D6's deletions.
 - bound-breaker 7 (skip bypass already pure): fixed — D3 folds it into `skipenv.go`'s test.
 - bound-breaker 8 (`boardtest` test lines missing): fixed — figures above include it.
-
-### Turn 2 — design batch, settled by auto-pick
-
-Each question with its recommended answer, picked under autonomous mode:
-
-1. Scope: the touches list, plus `boardtest`; `internal/slackcli` and the shared kits out. Picked as recommended (D1 scope, assumptions).
-2. Where moved rules live: unexported pure functions in their own package (recommended), or a new core package per area like `internal/fabriccore`. Picked in-package (D1).
-3. Behaviour of a moved rule: unchanged words, read order and exported API (D2).
-4. Rig: one rig file per package, hubs through `internal/hubforge` (D4).
-5. Flows: per-package list (D5).
-6. Deletions and their bound: a rule must sit in a row or flow first; critical cases keep a row (D6).
-7. Regrowth guard: builder call cap on the three packages that build hubs (D7).
-8. Proof for review: figures and a rule map in the change description (D8).
-9. Standing fakes: not replaced here; the sweep is separate work; no new stand-in.
-10. Redundancy report: not regenerated, since it is a measurement report.
-11. PATTERN: no entry changes.
 
 ## Rejected alternatives
 
@@ -78,7 +78,15 @@ Each question with its recommended answer, picked under autonomous mode:
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+Every finding fixed; the fixer-report has each one's disposition. These fixes replace earlier Turn 3 resolutions:
+
+- F1 replaces walkthrough 1's resolution: on one hub the steps share its daemon, socket and journal, so D5 gives each step that breaks hub-level state a hub of its own.
+- F2 widens interactions 6's resolution: D8's map and the D6 criterion name each deleted top-level test, subtest and table case.
+- F3 replaces existing-paths 4's resolution: `boardtest` gets no cap, since its one hub test merges into the engine's sync flow.
+- F6 replaces bound-breaker 7's resolution: the skip cases become rows of D5's writer flows, and `TestApplySkipEnv` stays.
+- F7 narrows walkthrough 3 and 4's resolution: `internal/creelcli` keeps its flows and rig in its internal test files.
 
 ## Question ledger
 
@@ -90,8 +98,8 @@ _No rounds yet._
 - Q6 deletions — resolved, auto-pick: rule first in a row or flow; critical cases keep a row.
 - Q7 regrowth guard — resolved, auto-pick: builder call cap on `internal/boardengine`, `internal/boardcli`, `internal/creelcli`.
 - Q8 proof — resolved, auto-pick: figures and rule map in the change description; after the lens review, the figures come from whole-package tier1 runs before the first test edit and on the tip, tied to `package_costs` by `measured` time.
-- Q12 PATTERN background holders — resolved, auto-pick after the lens review: a named holder keeps its name or its background line is repointed (D9).
 - Q9 standing fakes — resolved, auto-pick: out of scope, no new stand-in.
 - Q10 redundancy report — resolved, auto-pick: not regenerated.
 - Q11 PATTERN — resolved, auto-pick: no change.
+- Q12 PATTERN background holders — resolved, auto-pick after the lens review: a named holder keeps its name or its background line is repointed (D9).
 - Tool note: `lym config get gate refuse_raw` refused two arguments; `lym config gate --print` read the gate config instead. Nothing broken.
