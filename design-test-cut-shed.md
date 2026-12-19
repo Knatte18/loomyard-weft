@@ -1,6 +1,6 @@
 # Replace the shed packages' narrow tests with broad flows
 
-`test-cut-shed` · Task · enhancement, testkit · running · Preflight
+`test-cut-shed` · Task · enhancement, testkit · running · Record-Seed
 
 Decision record: [Sketch](decision-test-cut-shed.md)
 
