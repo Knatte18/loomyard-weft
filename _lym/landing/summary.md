@@ -1,20 +1,25 @@
-# Read a list in the relay answerer's verdict as one string
+# Read a list in an answerer verdict as one string
 
-The run relay's answerer writes a YAML verdict whose keys all take one string.
-An answerer agent wrote a list for one of them, so `yaml.Unmarshal` refused the whole verdict with `cannot unmarshal !!seq into string`.
-Its question then went on with no reason but the parse error.
+A relay answerer can write a YAML list where its verdict takes one string.
+The verdict then failed to parse with `cannot unmarshal !!seq into string`,
+and the question was handed on without the answerer's reason.
 
-The verdict reader in `internal/relayengine/answerer.go` now reads a list of scalars given for any key as one string, its items joined by `; `.
-A list holding anything but scalars still fails to read, as before.
-The answerer's prompt, `contracts/stencils/autonomy/autonomy-answerer.md`, now says each value is one string and never a list, so the agent writes the expected shape in the first place.
+The fix works on both sides:
 
-## Design decisions
+- The `autonomy-answerer` stencil now says each value is one string and never a list.
+- `internal/relayengine` reads a list under any verdict key as one string, its items joined by `; `.
 
-- The fix does both things: it accepts the list and tells the agent not to write one.
-  The prompt line makes a list rare.
-  The tolerant reader keeps a list that still slips through from sending an answerable question on unanswered.
-- The join happens on the YAML node before decoding, in `answererVerdict.UnmarshalYAML`, so the verdict's fields stay plain strings and their readers are unchanged.
-- `; ` is the separator because `rests_on` is read inside a sentence ("It rests on: …"), where a newline would break the recorded rationale.
+An unquoted list item holding `: ` parses as a mapping, so an item that is not a scalar is rendered as its YAML text.
+An alias item reads as the value it refers to, and no test covers that case.
+
+The `repeatedLineList` entry for `autonomy-answerer + beam-template-piecer` is removed,
+because the edited stencil line was the one the two shared.
+
+To check by hand:
+
+- In `joinSequence` (`internal/relayengine/answerer.go`), confirm that a list with a mapping-shaped item is joined
+  and no longer fails to parse.
+  `TestRelay_AnswersAQuestionAtEveryLevel` has such an item under `reason`.
 
 ## Merge danger
 
