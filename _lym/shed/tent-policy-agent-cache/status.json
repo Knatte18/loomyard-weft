@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -332,6 +331,28 @@
       "output": "",
       "at": "2026-12-19T14:56:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/summary.md",
+      "at": "2026-12-19T15:55:35Z",
+      "started_at": "2026-12-19T15:43:20Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T15:47:35.649139495Z",
+          "end": "2026-12-19T15:48:57.292545181Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T15:48:57.30483611Z",
+          "end": "2026-12-19T15:54:59.034964089Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
