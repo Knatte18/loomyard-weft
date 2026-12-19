@@ -8,7 +8,7 @@
      {{.verdict_path}} the one file the answerer writes,
      {{.parent_directive}} the hand-back variant of the shared parent directive rendered by internal/parentdirective,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=da12751f6e6cd7329f40ee53a90834e1be9161a7dd5debb7a019dbf62c695d84 build=ede59689a073d017f9dc023787b1a945a3a904ae time=2026-12-19T09:49:03Z -->
+lym-stencil: sha256=b20ac52dc9fc409b6928d5603a9e6423be9551272665b24583f251029b08f8ab build=215fa5d7bb3c40d0eec76610a05363b03fe1457d time=2026-12-19T14:05:50Z -->
 
 # Answerer for run `{{.slug}}`
 
@@ -76,7 +76,7 @@ Your launch refuses those commands and writes.
 
 ## The verdict
 
-Write `{{.verdict_path}}` last, as YAML with these keys, then end your turn:
+Write `{{.verdict_path}}` last, as YAML with these keys, each value one string and never a list, then end your turn:
 
 - `verdict`: `answer` when the run's records answer the question,
   `decide` when they settle a decision for lym to record, or `escalate` to hand it on to the orch.
