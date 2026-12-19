@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:22:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:22:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gatecli-test-cost-cut
@@ -1492,6 +1492,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 12:14 board-write by operator: removed T15 anchor-root-fallback; removed T19 dobby-reexec-hol-followup-ef7bb3
 - 12-19 11:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
