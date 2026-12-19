@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T10:51:57Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-approve-hubs-slots/_lym/landing/summary.md",
+      "at": "2026-12-19T11:08:30Z",
+      "started_at": "2026-12-19T10:51:59Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T11:04:52.31074321Z",
+          "end": "2026-12-19T11:04:52.35456061Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T11:04:52.437430987Z",
+          "end": "2026-12-19T11:08:27.5037484Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T11:08:27.553580406Z",
+          "end": "2026-12-19T11:08:29.142297726Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T11:08:29.19698283Z",
+          "end": "2026-12-19T11:08:29.356163182Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T11:08:29.402433226Z",
+          "end": "2026-12-19T11:08:29.406813469Z"
+        }
+      ]
     }
   ],
   "product": {
