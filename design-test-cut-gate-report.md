@@ -1,6 +1,6 @@
 # Replace gatecli's and the report engine's narrow tests with broad flows
 
-`test-cut-gate-report` · Task · enhancement, testkit · starting · Seed-IDE
+`test-cut-gate-report` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Goal
 
