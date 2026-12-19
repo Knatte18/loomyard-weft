@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## run-scripts-in-repo-language
 
+- 12-19 10:06 settle by ly:RELAY: dropped the run-watch item of run-scripts-in-repo-language, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 10:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed.
