@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:12:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:12:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 dobby-pass-pause-followup-ed4690
+
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## dobby-pass-pause-gate
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: depends_on, because Triage release: waits the line lists for dobby-pass-pause-gate.
 - 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
 - 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## E4 dobby-pass-pause-followup-ed4690
-
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## farm-probe-wsl-only-on-wsl
 
