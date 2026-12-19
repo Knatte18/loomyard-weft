@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Release gate deadlocks under gate_host farm after every landing**<br>• The deploy release gate waits for the farm, and the farm refuses this hub until a newer signed release reaches it | [`release-gate-farm-deadlock`](design-release-gate-farm-deadlock.md) | darn | Code-Burler-Review | neve | `B [2]` | 20m<br>20m | gate, farm |
-| T7 | **Fold lym wait-only processes and heap-profile each long-lived kind**<br>• Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after | [`lym-wait-process-fold`](design-lym-wait-process-fold.md) | darn | Drift-Baseline | neve |  | 7m<br>7m | loom, shed, gate |
+| T7 | **Fold lym wait-only processes and heap-profile each long-lived kind**<br>• Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after | [`lym-wait-process-fold`](design-lym-wait-process-fold.md) | darn | Drift-Await | neve |  | 7m<br>7m | loom, shed, gate |
 
 ## Layer A (1)
 
