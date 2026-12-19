@@ -32,10 +32,10 @@ Every lens fork returned a report.
 - interactions 4 and walkthrough 1 (one farmserve serve flow against cited names): fixed; cited tests stay beside the flow, trimmed to their cited rule.
 - interactions 5 and walkthrough 5 (`TestRun` cited for `internal/runpusher`): fixed; D5 matches a citation only in the same package.
 - walkthrough 2 and bound-breaker 1 (the 103 figure was wrong): fixed; D1's rationale rests on the guards being PATTERN tests, and the support log states the corrected figure.
-- walkthrough 3 (own-user and RAM root tested twice): fixed; D4 trims each kept substrate test to one case through the real mode.
+- walkthrough 3 (own-user and RAM root tested twice): fixed; D4 trims each kept substrate test to one case through the real mode. Round 1 review F2 narrowed this: a cited test keeps one case per cited clause.
 - walkthrough 4 and bound-breaker 3 (`internal/orchengine` has no `tier1` row): fixed; D7 states it as having no `tier1` cost.
 - bound-breaker 2 and existing-paths 1 (scanner folds pair a support file with its only test): fixed; D6 keeps the support files and their single self-tests as they are.
-- bound-breaker 4 (`test-growth-guard`'s count may include table rows): fixed; the open risk now states the dependency on its undefined count.
+- bound-breaker 4 (`test-growth-guard`'s count may include table rows): fixed; the open risk now states the dependency on its undefined count. Round 1 review F7 replaced that risk with a Constraints bullet stating the count the peer's code defines.
 - bound-breaker 5 (`lymnet/farmserve/a_test.go` is a made-up path): fixed; D8 drops `cmd/lym/networkmodule_test.go`.
 - bound-breaker 6 (drift lock and slot rows): fixed; D4 says a row asserts drift's own wait or refusal only.
 - existing-paths 2 (wiring fold target): fixed with interactions 1; the fold builds an unmarked table.
@@ -71,4 +71,4 @@ _No rounds yet._
 - Q3 (auto-pick): where do `lymnet/farmserve`'s moved rules live? Picked: in `lymnet/farmserve` itself, not `lymnet/farmcore`.
 - Q4 (auto-pick): how are the `tier1` costs of `lymnet/farmserve` and `internal/orchengine` stated, when no lym verb reports one? Picked: as having no `tier1` cost, with lines and counts given (D7); the farmserve point also goes to the parent under Open risks.
 - Q5 (auto-pick): do the `tier3` smoke and contract tests change? Picked: no; no gate runs them and they need a live substrate (D5).
-- Q6 (open, for the parent): file a test-cut note for `internal/driftcli`? Recorded under Open risks.
+- Q6 (settled by the writer): file a test-cut note for `internal/driftcli`? Picked: yes; the run files it as a board note (Notes for the plan writer), a step within the run's limits.

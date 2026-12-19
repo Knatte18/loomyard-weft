@@ -23,11 +23,12 @@ Out:
 
 ## Decisions
 
-### D1 — Each package is cut on its own, and `cmd/lym` only folds
+### D1 — Each package is cut on its own, and `cmd/lym` and `internal/orchengine` only fold
 
-Each of the six packages is cut by D2 to D5, judged on its own rules.
+Each of the six packages is cut by D3 to D5, and by D2 where it has a rule to move, judged on its own rules.
 `cmd/lym` takes no rule move: most of its tests are the repository's guards, each the test of a PATTERN entry over the whole tree, and its production code is the root wiring.
 Its cut is the fold of D6.
+`internal/orchengine` takes no rule move either, as D2 says; its tests only fold.
 Rationale: the entry allows a package that needs only a fold, and a guard's rule already lives in one function over the tree.
 
 ### D2 — A rule a test proves through a real hub, process or loop moves into a pure function of its own package
@@ -39,20 +40,14 @@ A row builds the package's own fact struct, never another module's output.
 A moved rule goes into a new production file of its package.
 The families that move:
 
-- `internal/driftengine`: the capture meta directory's placement and backup numbering, and the resolution of a configured relative directory, out of the capture and compare paths.
+- `internal/driftengine`: the capture meta directory's backup numbering, and the resolution of a configured relative directory, out of the capture and compare paths.
 - `lymnet/farmserve`:
   - the lease and update choice: which caller is refused or closed for another build, a pending update, a draining farm, a passed retry span or the refused-build bound;
   - the provision refusals of a provision start;
-  - the shared release's take or refuse choice, verified and newer;
   - the handoff's exit code;
   - the RAM root's grant, trim-first or busy choice over free space;
-  - the probe's failure and exit-code mapping over what it read;
-  - the own-user mode's check of the machine's needs.
+  - the probe's failure and exit-code mapping over what it read.
   Each stays in `lymnet/farmserve`, not `lymnet/farmcore`, since farmcore holds the hub side's decisions.
-- `internal/orchengine`: the watcher's trigger choice over a reading, the config and the state (threshold, soft or hard, idle grace, stale reread, soft defer);
-  the compaction phase step over a state and an event (timeouts, turn-end defers, restarts, cycle requests);
-  the restart resend choice over the recorded phase;
-  and the usage-limit choice over the reading, its reset time and the save result.
 - `internal/orchcli`: the start refusal over the worktree's geometry (not prime or beam, foreign owner, anchor change), the under-own-hold rule,
   the launch arguments a config gives, the reconcile and push notifier choices, the parent orch strand choice, the halt's autonomy carry,
   the remote-control strand name and the runs window title.
@@ -60,7 +55,10 @@ The families that move:
   the owner-archive skip while an adopt covers the worktree, the leftover pair's landed, cancelled or halted class,
   the hub stop's split of beams from task pairs, the root-hold reading of a beam with no owner, and the dobby status rows.
 
-A rule the exploration found pure already, such as `internal/driftengine`'s diff, expectation and verdict rules or `lymnet/farmserve`'s trim choice, does not move; only its tests fold.
+A rule the exploration found pure already, such as `internal/driftengine`'s diff, expectation and verdict rules and `internal/driftengine#metaDirFor`, or `lymnet/farmserve`'s trim choice, does not move; only its tests fold.
+`internal/orchengine` moves no family: every test of it is `tier0`, and its trigger, compaction, restart and usage-limit rules are reached through `Watcher.Tick` over the `watchEnv` fakes or by direct calls, never through a real hub, a spawned process or git.
+The tests of `internal/orchengine/watchloop_test.go` drive the watcher loop for the loop's own error cap and binary check, which are the loop's control and stay in it.
+`internal/orchengine#recordUsageLimit` already reaches no hub, process or git: it reads the limit and the time and updates the `State` it is given.
 A moved rule's table is a new top-level test only where no test of the package already tests that rule; otherwise its rows join that test.
 Bound: a moved function holds no wait, sleep, lock or spawn, and assigns no deps field, so every wait loop stays in the file `cmd/lym/daemonwakeups_test.go` lists for it.
 Rationale: the fabric method; a table row is the cheapest home for a rule, and production changes only where a rule has no other home.
@@ -68,14 +66,17 @@ Rationale: the fabric method; a table row is the cheapest home for a rule, and p
 ### D3 — One shared rig per package
 
 - `internal/driftengine`: one rig file holds the tree writers and readers the test files each declare, and the per-verb fixtures over `internal/driftengine/commitstore_test.go`'s store.
-- `lymnet/farmserve`: `lymnet/farmserve/starthost_test.go` becomes the rig; it takes the connect-and-lease helpers, the run-lease helpers and the polling helpers the test files each declare, one of each.
+- `lymnet/farmserve`: the connect-and-lease helpers that `lymnet/farmserve/serve_test.go`, `lymnet/farmserve/connection_test.go` and `lymnet/farmserve/update_test.go` use, such as `pipeDial`, `callerPair` and `awaited`, go into one new rig support file with no build constraint;
+  the run-lease and polling helpers of the `_linux` integration files go into one new `_linux` support file;
+  `lymnet/farmserve/starthost_test.go`, built on unix alone, keeps only the farm-mode host it holds today.
 - `internal/orchengine`: the watcher environment of `internal/orchengine/watcher_test.go` and `internal/orchengine/fakecreel_test.go` are the rig; the narrower environments fold into it as options.
 - `internal/orchcli`: one `tier1` rig over `internal/hubforge` for the kept flows of D4, and one `tier0` harness that folds the start harness and the verb runner.
 - `internal/beamcli`: one `tier1` rig over `internal/hubforge` that takes the hub, creel daemon, prime orch and mail helpers the `tier1` files each declare;
   the `tier0` fake worlds stay per verb.
 
-A `tier0` rig and a `tier1` rig are separate support files, so each test file still names one tier.
+A `tier0` rig and a `tier1` rig are separate support files.
 Bound: a rig folds the standing fakes and adds no new kind of stand-in.
+A rig file's build constraint is no narrower than that of every file using its helpers.
 In `lymnet/farmserve` a farm server still starts only through `lymnet/testkit/farmstart`.
 Rationale: the exploration found the same setup declared in several files of each package.
 
@@ -88,9 +89,18 @@ Rationale: the exploration found the same setup declared in several files of eac
 - `lymnet/farmserve`, `tier0`: one serve flow over a pipe dial covering admission, lease, refusal and update, folding the uncited overlapping callers of `lymnet/farmserve/serve_test.go`, `lymnet/farmserve/connection_test.go` and `lymnet/farmserve/update_test.go`.
   The tests of those files a `pattern/` background names stay beside it under their names, each trimmed to the rule its background cites.
   `tier1`: one run-session flow over a spawned server and its listener socket, folding `lymnet/farmserve/runsession_integration_linux_test.go` and `lymnet/farmserve/listenersocket_integration_linux_test.go`.
-  The sshd, namespace, own-user, RAM root, tree store, npm lock, handoff and shared-release tests stay, each trimmed to one case of its substrate effect through the real mode;
-  the decision cases they hold today become rows of D2's tables.
-- `internal/orchengine`, `tier0`: a cycle flow (reading over threshold, handoff, compaction, resume) and a restart flow over the rig, beside the tables of D2.
+  The sshd, namespace, own-user, RAM root, tree store, npm lock, handoff and shared-release tests stay, each through the real mode;
+  the decision cases they hold today, bar the cited cases below and the own-user refusal cases below, become rows of D2's tables.
+  A test a `pattern/` background cites keeps one case per clause its citations name, through the real mode:
+  `TestAPeersLoginIsHeldToItsForcedCommandAndPorts` keeps the forced command, the `permitlisten` ports and the refusal of an unnamed key (`pattern/PATTERN-gate-farm.md`);
+  `TestOwnUserServerConfinesAPeersRun` keeps the status-directory mask, the subordinate id, the tmpfs over home and `PATH` alone (the same background);
+  `TestAFarmUserServerTakesOnlyAVerifiedNewerSharedRelease` keeps a case per check `pattern/PATTERN-lym-release.md` names: the pin, a newer serial, no refusal and the plugin's tree hash.
+  `TestOwnUserModeRefusesAMachineThatLacksItsNeeds` keeps one case through the real mode (`pattern/PATTERN-gate-farm.md`):
+  a machine that cannot start a runner is refused.
+  Its other cases fold into that case or go.
+  No D2 table takes them, since `ownUserNeeds` and `ownUserRefusal` in `lymnet/farmserve/ownuser.go` are already pure.
+  An uncited substrate test is trimmed to one case of its substrate effect.
+- `internal/orchengine`, `tier0`: a cycle flow (reading over threshold, handoff, compaction, resume) and a restart flow over the rig, beside the package's tables its narrow tests fold into.
 - `internal/orchcli`, `tier1`: a beam up and down flow in a beam worktree, the dobby's end, and the push notifier through a creel daemon.
   `tier0`: a start flow over the harness covering a fresh start, a resume and a refusal.
 - `internal/beamcli`, `tier1`: one CLI flow that reaches each verb's own refusal through a real hub, folding the refusal files `internal/beamcli/create_integration_test.go`, `internal/beamcli/land_integration_test.go`, `internal/beamcli/start_integration_test.go` and `internal/beamcli/dobby_integration_test.go`;
@@ -122,25 +132,35 @@ Kept:
 - The enforcement test `internal/orchengine/seam_enforcement_test.go`.
 - The `tier3` tests: `lymnet/farmserve/units_contract_test.go`, `internal/orchcli/smoke_cycle_test.go` and `internal/orchcli/smoke_live_test.go`.
 - A case that guards something critical keeps a row even when it did not break before.
+- A check a `pattern/` background credits to a package's tests without a test name keeps the test or row that holds it (`pattern/PATTERN-gate-farm.md`):
+  in `lymnet/farmserve`, the start probe's refusal of a server run as root keeps its `tier0` row in `TestProbeMachine`, since no gate runs a test as root,
+  and the namespace tests' mask of the install directory and start with no capability stay through the real mode in `TestRunnerNamespacesAndMounts`.
 
-A test carrying `//testtiming:keep` is judged like any other; its marker goes with it.
+A test carrying `//testtiming:keep` is judged like any other.
+It folds only where the target test's one keep reason can name what each folded test pins; otherwise it stays apart under its name.
 Rationale: the entry's method and the test-economy rule.
 
-### D6 — `cmd/lym`'s guards stay, and only its wiring and failure-text tests fold
+### D6 — `cmd/lym`'s guards stay, and only its wiring tests fold
 
 - Every `//lym:guard` test stays, under its name and with its markers, with its allowlists, ratchet entries and file lists, bar D8's edits.
 - The scanner support files, `cmd/lym/gitkitspawn_test.go`, `cmd/lym/tmuxkitspawn_test.go`, `cmd/lym/tiersleep_test.go` and `cmd/lym/treesitterlink_test.go`,
   keep their sets, allowlists and chain search where they are, since `pattern/PATTERN-test-speed.md` and the guards' failure texts name those files;
   each scanner keeps its one self-test.
-- A guard's failure-message test, such as `TestFileLength_FailuresNameTheFix`, becomes a row of its guard's self-test when it asserts a value Go fills, and goes when it pins wording.
-- The root wiring tests of `cmd/lym/main_test.go`, `cmd/lym/exitcode_test.go`, `cmd/lym/jsonhelp_test.go`, `cmd/lym/shortcuts_test.go`, `cmd/lym/prerunlogging_test.go`, `cmd/lym/prerunseams_test.go`
-  and `TestCLITree_EveryCommand` fold into one unmarked `tier0` table over the command tree, beside `cmd/lym/main_integration_test.go`'s dispatch flow.
-  `TestCLIForm_EveryCommand` stays apart with its `//lym:only` marker, and a test carrying a `//lym:` marker folds only into a test carrying the same markers,
+- A guard's failure-message test that asserts Go-filled values over the guard's own decision function stays as that guard's rule table, under its name and with no `//lym:` marker;
+  `TestFileLength_FailuresNameTheFix` is such a table and stays.
+  A failure-message test goes only when every assertion is static wording.
+- The root wiring tests of `cmd/lym/main_test.go`, `cmd/lym/exitcode_test.go`, `cmd/lym/jsonhelp_test.go`, `cmd/lym/shortcuts_test.go`, `cmd/lym/prerunlogging_test.go` and `cmd/lym/prerunseams_test.go`
+  fold into one `tier0` table over the command tree with no `//lym:` marker, beside `cmd/lym/main_integration_test.go`'s dispatch flow.
+  The keep-marked tests of that fold set are `TestRootHookSuppressedUnderTest`, `TestExitCode_HelpPaths`, `TestExitCode_UnknownModule`, `TestExitCode_HandlerFailure`, `TestJSONHelp_Schema`, `TestShortcuts_FileAndRootListing` and `TestPersistentPreRunE_NoInfoOrWarnLoggingAheadOfSeedStencils`;
+  the folded table carries one `//testtiming:keep` line whose reason names what each of them pins.
+  `TestCLITree_EveryCommand` stays a serial test in `cmd/lym/clitree_test.go`, since it calls `t.Chdir` and `pattern/PATTERN-cli-cobra.md` cites that file by path for the one walk of `newRoot()`.
+  `TestCLIForm_EveryCommand` stays apart with its `//lym:only` marker.
+  A test carrying a `//lym:` marker folds only into a test carrying exactly the same `//lym:` markers, and a test with none only into a test with none,
   so each case runs under the same gate keys as before.
 - The stand-in contract tests of `pattern/PATTERN-network-module.md` and `pattern/PATTERN-test-stand-ins.md` stay as they are.
 
 Bound: no guard loses a check, so a break each guard caught at the merge base still fails it.
-Rationale: a guard is the test of its PATTERN entry; folding the wiring and failure-text tests is the cut that is left.
+Rationale: a guard is the test of its PATTERN entry, and its rule table is how its rules are tested; folding the wiring tests and dropping wording pins is the cut that is left.
 
 ### D7 — The change description states each package's figures before and after
 
@@ -148,7 +168,10 @@ For each package the change description gives, before and after:
 the test lines (`wc -l` over the package's `*_test.go`), the count of top-level test functions other than `TestMain`,
 and the `tier1` git calls and processes in the `latest` entry of the package's `tier: 1` row of `lym gate report --slug test-cut-cli-misc`'s `package_costs`.
 The before costs are read right after a whole-package `tier1` gate call over the six packages, run with `--no-carry` before the run's first change to them; the after costs right after the run's last such call.
-Each call's test counts in the report's `calls` show that the tier ran each package.
+Each package's `tier: 1` row in `package_costs` carries a `latest` entry whose `measured` time falls at or after the measuring call's start, which shows that the call ran that package;
+`internal/orchengine` and `lymnet/farmserve` have no such row.
+`latest` is `internal/gatecli/report.go`'s `latestCost`: the cost, `host` and `measured` start of the newest kept record of a package and tier.
+At base `ffbdc9460`, `lym gate report --slug test-cut-cli-misc` shows only `tier: 2` baseline rows with no `latest` for these packages, until the run's first `tier1` call.
 The lines and counts before are those at the merge base.
 Two packages have no `tier1` cost, and the description says so instead of a figure:
 `internal/orchengine` holds no `tier1` test, so the call starts no binary of it;
@@ -157,8 +180,9 @@ Rationale: the entry's done-when; `PATTERN-test-speed` states a cheaper-test aim
 
 ### D8 — Text and guard lists follow the cut
 
-- A comment, `doc.go` paragraph or `pattern/*.md` background that names a test, helper or fixture the cut removes is updated to name what replaced it, or drops the name.
+- A comment, `doc.go` paragraph or `pattern/*.md` background that names a test, a test file, a helper or a fixture the cut removes, moves or merges is updated to name what replaced it, or drops the name.
   A background's edit changes no PATTERN entry line.
+- A background clause whose check moves into a D2 row is rewritten to name that row's test.
 - A production file a rule move shrinks has its entry in `cmd/lym/filelength_test.go` lowered to its new length, or removed once it is within the 1000-line cap.
 - A production file `cmd/lym/daemonwakeups_test.go` lists keeps its name, or the list follows its rename.
 - A guard's allowlist entry keyed on a test file of the six packages that the cut moves, merges or deletes follows it, so the entry stays true.
@@ -171,6 +195,12 @@ Rationale: a name left pointing at a deleted test or file misleads the next read
 Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
 
 Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+
+### Added after Discussion (arbiter, 2026-12-19): The redundancy-report deletion runs per tier range, off the tracked report, and is proved by the before-cut list
+
+Decision: This entry amends the parent's entry 'Deletion goes by the redundancy report, one card per package' and governs where they differ; one deletion card per package stays, and the planner still writes cards only for the new broad flows and the core rows. (1) The command each deletion card runs is: go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package> -out .scratch/test-redundancy-<package-base>.md, run from the repository root before the card deletes anything. -tags integration,tmux is never used, since tierSelection in cmd/testtiming/main.go reads it as tier0 alone. The tracked docs/benchmarks/test-redundancy.md is never written, as D8 keeps it. (2) lymnet/farmserve's deletion card runs no redundancy command, since lymnet/go.mod makes lymnet its own module and it holds no cmd/testtiming. The card deletes by D5's criteria and records each deleted test in the change description's per-package list. The same holds for any other package whose command fails or is refused: its card names the failure in its report and deletes by D5's criteria and that list alone. (3) A listed test is a candidate only. The coder deletes it only when D5's Deleted criteria hold for it. A test D5's Kept list keeps is never deleted, nor is a D6 guard, scanner self-test, guard rule table or stand-in contract test, whatever the list says. (4) The report run after the cut is not the proof. The proof that no deleted test was the only holder of a rule is the before-cut report, which names each candidate's covering tests, together with the change description's per-package list that the Review: D5 criterion checks. That list names, for each deleted test, the row or flow now holding its rule, or names it as a wording pin, a lower package's answer, or a past finding with no kept break.
+
+Rationale: The parent's entry holds the operator's call to delete per package by the redundancy report. As written it cannot carry that out. -tags integration,tmux selects tier0 alone (cmd/testtiming/main.go tierSelection), so tier1 tests are never judged. -pkg resolves only in the module the command runs in, and lymnet is a separate module (lymnet/go.mod). -out defaults to docs/benchmarks/test-redundancy.md (cmd/testtiming/redundancy.go defaultRedundancyOut), which D8 keeps unchanged. The candidate list excludes only keep-marked tests, so it can name tests that D5 and D6 keep under their names. A report run after the cut has no row for a deleted test. This entry keeps the operator's per-package method and restores what D5, D6 and D8 already settle; tier1 holds no tmux server (pattern/PATTERN-test-speed.md), so the range asks for no tmux-tier run. It settles round-2 Discussion review finding F1.
 
 ## Constraints
 
@@ -191,6 +221,9 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 - `PATTERN-test-stand-ins`: no new stand-in for a module's state; the standing fakes stay.
 - `PATTERN-test-only-code`: a pure function moved by D2 is called by production; an export-for-test nothing calls after the cut goes.
 - `PATTERN-file-length`: a new production file stays within 1000 lines; a ratchet-listed file does not grow.
+- `test-growth-guard`'s count baseline counts per package the top-level test functions and the `t.Run` call sites a static scan finds,
+  so a table-driven loop counts once however many rows it holds (the `TestCounts` doc comment of the testreach package in the `test-growth-guard` worktree, a file this worktree does not hold, read 2026-12-19).
+  Folding narrow tests into rows lowers it, and a D2 table that adds a top-level test or a `t.Run` site counts one each.
 
 ## Auto-mode assumptions
 
@@ -201,27 +234,26 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 - `test-cut-shuttle`, `test-cut-dobby-batten`, `test-cut-reed` and `test-cut-loom-plan` edit `cmd/lym/filelength_test.go`, `cmd/lym/tiersleep_test.go` and `cmd/lym/cwdmutation_test.go`;
   whichever run lands second resolves merge conflicts in those files.
 - `test-cut-dobby-batten` relies on `internal/beamcli/dobbydeps.go` leaving its new seam unset; D2's moves out of that file assign no deps field, and the later landing resolves any text conflict.
-- `test-growth-guard`, in Darn-Write, adds a test count baseline per package over top-level tests and subtests.
-  Its count is not yet defined; if it counts each table row as a subtest, a package whose narrow tests become rows may not fall, and a landing of it before this task's could fail this task's gate.
 - For the parent: `lymnet/farmserve`'s `tier1` git calls, which the entry's done-when asks for, have no source, since the network module's test main measures no cost; is stating them as not measured (D7) acceptable?
-- For the parent: should a test-cut note be filed for `internal/driftcli`, whose integration tests repeat engine cases and which lies outside this entry's touch path?
 
 ## Acceptance criteria
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each but `cmd/lym` has fewer test lines, and every gate passes.
-- D2: each family D2 names as moving ends as an unexported pure function called by the code that held it, with a `tier0` table whose rows hold the cases the deleted tests asserted, each row building the package's own fact struct.
+- D2: `internal/orchengine` and `cmd/lym` gain no moved rule; each family D2 names as moving ends as an unexported pure function called by the code that held it, with a `tier0` table whose rows hold the cases the deleted tests asserted, each row building the package's own fact struct.
 - Review: D2 — no change of behaviour; each moved rule's diff only extracts the decision and calls it, in a new file, and no moved function waits, sleeps, locks, spawns or assigns a deps field.
 - Review: D3 — each package's rig is one file set per tier, and no test file outside it declares a helper the rig holds; no new kind of stand-in appears in the diff.
 - D4: the flows D4 lists exist at their tiers and pass, each asserting exported outcomes or records; `internal/driftengine` gains no top-level producer test.
 - Review: D5 — for each deleted test, the change description's per-package list names the row or flow now holding its rule, or names it as a wording pin, a lower package's answer, or a past finding with no kept break.
-- D5: each test of the six packages that a `pattern/`, `PATTERN.md`, `contracts/` or `doc.go` citation names at the merge base remains under its name in its package and passes.
-- D6: every `//lym:guard` test of `cmd/lym` at the merge base still exists under its name with its markers and passes; `TestCLIForm_EveryCommand` keeps its `//lym:only` marker; the folded wiring table holds the cases its replaced tests asserted.
+- D5: each test of the six packages that a `pattern/`, `PATTERN.md`, `contracts/` or `doc.go` citation names at the merge base remains under its name in its package and passes;
+  each check D5's Kept list credits without a test name keeps the test or row it names, and each cited `lymnet/farmserve` substrate test keeps the cases D4 names for it.
+- D6: every `//lym:guard` test of `cmd/lym` at the merge base still exists under its name with its markers and passes; `TestCLIForm_EveryCommand` keeps its `//lym:only` marker; `TestFileLength_FailuresNameTheFix` still exists with no marker and passes; `TestCLITree_EveryCommand` stays a serial test in `cmd/lym/clitree_test.go`; the folded wiring table holds the cases its replaced tests asserted and carries one `//testtiming:keep` line.
 - Review: D7 — the change description holds, per package, test lines, top-level tests other than `TestMain`, and `tier1` git calls and processes before and after, measured as D7 says,
-  with each measuring call's test counts from `lym gate report`'s `calls`, and with `internal/orchengine` and `lymnet/farmserve` stated as having no `tier1` cost.
+  with each measuring call shown to have run each package by its `tier: 1` row's `latest.measured` falling at or after the call's start, and with `internal/orchengine` and `lymnet/farmserve` stated as having no `tier1` cost.
 - D8: `cmd/lym/filelength_test.go` and `cmd/lym/daemonwakeups_test.go` pass.
-- Review: D8 — no comment, `doc.go`, `pattern/*.md` background or guard allowlist names a test, helper or fixture the diff removes.
+- Review: D8 — no comment, `doc.go`, `pattern/*.md` background or guard allowlist names a test, a test file, a helper or a fixture the diff removes, moves or merges.
 
 ## Notes for the plan writer
 
 - In each package the rig card precedes its rule-move, flow and fold cards.
 - D7's before costs need a whole-package `tier1` gate call with `--no-carry` before the first card that changes the six packages.
+- The run files a board note in the `test-cut` project for `internal/driftcli`, whose integration tests repeat the engine's cases.
