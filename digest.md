@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:05:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:05:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
@@ -1583,12 +1583,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:18 landing by ly:DOBBY: farm-own-user-test-leftover: landed as cc2d0bfff4bb
 
-## burler-fix-no-accepted-review
-
-- 12-18 20:05 landing by ly:DOBBY: burler-fix-no-accepted-review: landed as d2661462a03f
-
 ## Events with no entry
 
+- 12-19 20:05 settle by ly:AUTONOMY: started the triage agent ly:triage over step-test-cut-gate-repo-f9c01ed5, because the note-to-task row gives the module the line's notes
 - 12-19 19:56 board-write by operator: changed F1 test-cut-rank-by-cost-decisions: depends_on; removed T13 test-cut-rank-by-cost
 - 12-19 19:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:48 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
