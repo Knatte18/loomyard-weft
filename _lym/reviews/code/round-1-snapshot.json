@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1027c1645f2aaec188c2969627a84edcf8a064af",
+  "added_decisions": [
+    {
+      "title": "Before from the farm baseline, after from one farm call",
+      "digest": "252428348bd017acca08adc403e513ae140e362a090f1af3a4ec58daf448950e"
+    }
+  ]
+}
