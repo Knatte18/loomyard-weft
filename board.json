@@ -589,6 +589,7 @@
       "isolated": false,
       "brief": "",
       "body": "Agent `ly:trial-step3-rer-c9a015-decisions:darn` of run `trial-step3-rer-c9a015-decisions` asked, in its question #9804, for a step only the operator can take.\n\nThe step: `In /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml set network.local_tcp: allow (line 466), keeping the hub's own additions, then run from a host shell: TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-trial-step3-rer-c9-531fcad3\",\"status\":\"done\"}'`.\n",
+      "status": "done",
       "created": "2026-12-19T09:44:10Z",
       "revised": "2026-12-19T09:44:10Z",
       "triage_skip": "triage agent 2026-12-19: a user note, never a task; the step it records (a grants edit and lym tenter approve from a host shell) is the operator's to take"
