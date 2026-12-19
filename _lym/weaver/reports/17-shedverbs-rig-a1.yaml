@@ -1,0 +1,9 @@
+status: OK
+head_sha: 56a97a23417c2eda6892721d4c56cd9c5ec95cf6
+journal: |
+  shedverbs' helpers, loop fixture and waiter world are now in internal/shedverbs/testsupport_test.go.
+  The package's test files total 8040 lines after this card (the plan's merge-base figure is 8034, the cut card's budget 7000).
+  The card gate's cold fixer rewrapped over-long doc comments carried in by the move: moved comments are linted as new lines.
+reads:
+  - path: internal/shedverbs/testsupport_test.go
+    holds: "the package's one rig: fake shed and status seeds, step-record and trace helpers, loop fixture, fake children and clock, waiter world"

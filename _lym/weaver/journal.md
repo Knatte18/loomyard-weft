@@ -122,3 +122,12 @@ A lym binary replacement mid-gate made one card gate call fail on the farm; runn
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver, shedrecipe and shedengine
+
+## Batch 17-shedverbs-rig, attempt 1
+
+shedverbs' helpers, loop fixture and waiter world are now in internal/shedverbs/testsupport_test.go.
+The package's test files total 8040 lines after this card (the plan's merge-base figure is 8034, the cut card's budget 7000).
+The card gate's cold fixer rewrapped over-long doc comments carried in by the move: moved comments are linted as new lines.
+
+Reads:
+- `internal/shedverbs/testsupport_test.go`: the package's one rig: fake shed and status seeds, step-record and trace helpers, loop fixture, fake children and clock, waiter world
