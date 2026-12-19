@@ -1,6 +1,6 @@
 # Rewrite internal/battencli tests as broad flow tests
 
-`battencli-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Expect
+`battencli-broad-flow-tests` · Task · enhancement, testkit · running · Darn-Write
 
 ## Aim
 
