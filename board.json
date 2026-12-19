@@ -696,6 +696,40 @@
       "created": "2026-12-19T09:51:34Z",
       "revised": "2026-12-19T09:51:34Z",
       "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a step only the operator can take (`lym peer start`), asked in question #9829."
+    },
+    {
+      "id": 3109,
+      "handle": "T10",
+      "slug": "farmlive-release-only",
+      "title": "Run internal/farmlive at release, not in every gate",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm",
+        "deploy"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "farmlive-test-sleep",
+        "gate-report-slowest-tests",
+        "gatecli-test-cost-cut",
+        "tent-policy-agent-cache"
+      ],
+      "touches": [
+        "internal/farmlive",
+        "internal/testkit/tiergate",
+        "internal/gatecli",
+        "docs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Goal\n\n`internal/farmlive` tests install, update, release probes and the peer service with a built `lym`.\nBecause its tests import `internal/testkit/lymbin`, `internal/impactset` puts it in nearly every gate's scope,\nand it is the costliest package in tier 1 (128 s CPU, 77 s of it sleep).\nIts tests matter when a release goes out, not on each change.\n\n## Change\n\n- Move farmlive's tier 1 and tier 2 tests to a tier of their own that no run's gate and no finalize runs,\n  and that the deploy step runs before it sends a release, refusing the release when it fails.\n- The tier also runs by hand with `lym gate test --tier \u003cn\u003e`.\n- A diff touching `internal/farmlive` itself, or the farm, release and peer code it tests, still runs it in that run's gate,\n  so a change to the farm is proved before it lands.\n\n## Limits\n\n- No test is dropped or replaced by recorded behaviour; they run at another time.\n- State the gate tier times before and after from `lym gate report`.\n",
+      "status": "draft",
+      "created": "2026-12-19T09:52:18Z",
+      "revised": "2026-12-19T09:52:18Z",
+      "project": "gate-speed"
     }
   ],
   "prime_owner": "neve",
