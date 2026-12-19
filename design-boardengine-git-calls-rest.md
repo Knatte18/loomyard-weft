@@ -17,3 +17,5 @@ Measure with `lym gate report`'s package_costs row.
 The broad-flow rewrites showed that fixtures are the smaller share: most git calls in these packages are run by the production code, so batching or moving those calls in process is what cuts gate time now.
 
 4. The pair builds of `internal/battencli`'s flows: after battencli-broad-flow-tests the package runs 5,464 tier1 git calls (from 8,476), most of them in per-flow pair builds, which the shared hub builder of item 1 would cut.
+
+The change is wide: keep the plan yourself and hand each area (hub builder, board engine, landing code) to its own subagent through the Agent tool (operator, 2026-12-19).
