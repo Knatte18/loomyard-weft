@@ -10208,3 +10208,4 @@
 {"time":"2026-12-19T13:45:26.984754277Z","id":"7af5dd0007316f1e","machine":"neve","actor":"ly:DOBBY","slug":"git-reads-in-process","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T13:45:28.961925781Z","id":"e4c008aac9fee448","machine":"neve","actor":"ly:orch","handle":"T4","slug":"loomcli-pair-beam-git-cut","kind":"board-write","what":"changed T4 loomcli-pair-beam-git-cut: released, status draft → none","why":"Gate speed first; operator wants the most done today."}
 {"time":"2026-12-19T13:45:33.787175798Z","id":"68d263539bc58f72","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-pair-beam-git-cut","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T13:47:10.213357224Z","id":"dfcb1445f0f9f0ae","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
