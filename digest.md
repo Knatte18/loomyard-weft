@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-pause-gate
 
+- 12-19 10:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 10:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches stays accepted as a gap, as ruling arbiter-r1-ed4690 already decided; board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690 carry the remaining calls. The ruling leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED, no refusal and no red live gate, so the segment is accepted.
 - 12-19 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
