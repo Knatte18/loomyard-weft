@@ -18,6 +18,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14h<br>14h | dobby |
 | T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | Describe | neve | `B [2]` | 11h<br>11h | burler, stencil |
 
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light |  | 1 |  | 11h<br>0m | gate, shed |
+
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -30,11 +36,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | T9<br>T13 |  |  | 12h<br>12h | dobby, batten |
 
-## Layer C (2)
+## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | T6 |  |  | 11h<br>11h | gate, shed |
 | T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | T6<br>T4<br>T5<br>T3 |  |  | 11h<br>11h | shuttle, creel |
 
 ## Research (1)
