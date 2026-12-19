@@ -1,6 +1,6 @@
 # Release gate deadlocks under gate_host farm after every landing
 
-`release-gate-farm-deadlock` · Task · bug, gate, farm · running · Drift-Baseline
+`release-gate-farm-deadlock` · Task · bug, gate, farm · running · Drift-Await
 
 ## Problem
 
