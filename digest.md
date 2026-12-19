@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:48:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:49:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:49 settle by ly:RELAY: held boardengine-broad-flow-tests: the halt Code-Bouncer/20261219T124853.134680388Z-5 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume boardengine-broad-flow-tests`, because the halt is stamped settle: operator, so the run waits for the operator
 - 12-19 12:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:48 settle by ly:orch: resume
 - 12-19 12:48 settle by ly:orch: circling accept: Code-Bouncer round 3
