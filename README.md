@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 17:48 UTC; every age below is as of then.
+Rendered 2026-12-19 17:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -9,7 +9,7 @@ As read on `neve`.
 
 | Beam | Autonomy | Triage cadence | Triage types | PR setting | Window | Max runs | Account | Tasks' account | Hub max runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | **full** · [table](AUTONOMY.md) | **immediate** | **bug,enhancement,research** | **off** | _next_ (machine) | **13** | **A** | **auto** | `13` |
+| P0 | **full** · [table](AUTONOMY.md) | **immediate** | **bug,enhancement,research** | **off** | _next_ (machine) | **10** | **A** | **auto** | `13` |
 
 | Hub setting | Value |
 | --- | --- |
@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 59m<br>58m | git |
+| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1h<br>59m | git |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -80,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light | T19 |  |  | 29m<br>17m | drift |
+| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light | T19 |  |  | 30m<br>19m | drift |
 
 ### Operator steps (1)
 
@@ -108,21 +108,21 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Darn-Write | neve | `A [1]` | 45m<br>44m | deploy, landing |
-| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | Darn-Write | neve |  | 5m<br>2m | tools, gate |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Darn-Write | neve | `A [1]` | 46m<br>45m | deploy, landing |
+| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | Darn-Write | neve | `A [1]` | 6m<br>4m | tools, gate |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 1m<br>1m | tools, gate |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 2h<br>2h | gate, farm |
+| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 2m<br>2m | tools, gate |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 3h<br>2h | gate, farm |
 
 ### Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Steps to measure first-restore sent bytes per sandbox hub against session_bytes | [`cold-restore-measure`](design-cold-restore-measure.md) |  | 51m<br>51m | shuttle |
+| R1 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Steps to measure first-restore sent bytes per sandbox hub against session_bytes | [`cold-restore-measure`](design-cold-restore-measure.md) |  | 53m<br>53m | shuttle |
 
 ### Enhancements (1)
 

@@ -1,11 +1,11 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 17:48 UTC; every age below is as of then.
+Rendered 2026-12-19 17:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
 
-Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancement,research** · PR setting **off** · Window _next_ (machine) · Max runs **13** · Account **A** · Tasks' account **auto**
+Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancement,research** · PR setting **off** · Window _next_ (machine) · Max runs **10** · Account **A** · Tasks' account **auto**
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -14,21 +14,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Darn-Write | neve | `A [1]` | 45m<br>44m | deploy, landing |
-| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | Darn-Write | neve |  | 5m<br>2m | tools, gate |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Darn-Write | neve | `A [1]` | 46m<br>45m | deploy, landing |
+| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | Darn-Write | neve | `A [1]` | 6m<br>4m | tools, gate |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 1m<br>1m | tools, gate |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 2h<br>2h | gate, farm |
+| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 2m<br>2m | tools, gate |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 3h<br>2h | gate, farm |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Steps to measure first-restore sent bytes per sandbox hub against session_bytes | [`cold-restore-measure`](design-cold-restore-measure.md) |  | 51m<br>51m | shuttle |
+| R1 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Steps to measure first-restore sent bytes per sandbox hub against session_bytes | [`cold-restore-measure`](design-cold-restore-measure.md) |  | 53m<br>53m | shuttle |
 
 ## Enhancements (1)
 
