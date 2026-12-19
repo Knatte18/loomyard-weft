@@ -1,6 +1,6 @@
 # Make every long-lived lym process a lightweight CLI process
 
-`lym-idle-process-memory` · Task · bug, loom, shed, dobby, creel, gate · halted · Darn-Write
+`lym-idle-process-memory` · Task · bug, loom, shed, dobby, creel, gate · running · Darn-Write
 
 ## Problem
 
