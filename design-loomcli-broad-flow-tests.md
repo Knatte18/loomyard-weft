@@ -1,6 +1,6 @@
 # Rewrite internal/loomcli tests as broad flow tests
 
-`loomcli-broad-flow-tests` · Task · enhancement, testkit · halted · Code-Bouncer
+`loomcli-broad-flow-tests` · Task · enhancement, testkit · running · Code-Bouncer
 
 ## Aim
 
