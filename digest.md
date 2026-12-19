@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:48:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:48:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T18 dobby-pass-wave-followup-004f87
 
+- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released
 - 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released, status draft → none, because Release now while the load is live
 - 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: profile none → research, recipe none → darn, because A measurement with a committed report
 - 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: handle R2 → T18, kind note → task, status none → draft
