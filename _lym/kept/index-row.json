@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-ideengine",
+  "handle": "T13",
+  "title": "Fold ideengine narrow tests into a few broad flows that build hubs once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a4c89e3b15782c07cb10ee0f48092cd8a3480a0a",
+  "landing_time": "2026-12-19T20:56:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
