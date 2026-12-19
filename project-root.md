@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 13:52 UTC; every age below is as of then.
+Rendered 2026-12-19 13:54 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,15 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 34m<br>4m | creel, dobby |
-| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | halted · Code-Burler-Fix | neve | `A [1]` | 4h<br>4h | dobby, tender, batten, board, landing |
+| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 36m<br>6m | creel, dobby |
+| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 4h<br>4h | dobby, tender, batten, board, landing |
 
 ## Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 18h<br>3h | shuttle |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T2<br>T3<br>T4 |  |  | 3h<br>4m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T2<br>T3<br>T4 |  |  | 3h<br>6m | dobby, batten, landing |
 
 ## Enhancements (1)
 
