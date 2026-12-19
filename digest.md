@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:27:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:35:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cold-restore-sent-bytes
+
+- 12-19 16:35 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
+- 12-19 16:23 settle by ly:RELAY: relayed ly:orch's answer to question #10157 to ly:cold-restore-sent-bytes:darn, because the orch answered the forward of the question
+- 12-19 16:23 settle by ly:orch: decision add: No live measurement from this run, because The operator steps (lym tenter approve on the host) and the tented sessions in other hubs are outside this run, and the operator is away until Wednesday.
+- 12-19 16:23 settle by ly:RELAY: handed question #10157 on to ly:orch, because the answerer escalated: The question needs a step only the operator can take, and a view across hubs. The entry's Work section (also the decision record's Goal) says: 'The orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.' The records show neither step as done, and give no events file paths. They also name no one to start the tented session in each sandbox hub (lyt, cs, sbone) from outside this run. The orch needs to: write the mode: log policy into each hub's _tenter/; have the operator approve it; arrange one tented session with an empty agent cache per hub to run the restore; and send the run each hub's events file path and the session_bytes in force. The tent-policy-agent-cache entry's 'Added by the orch (2026-12-19)' section gives session_bytes 1048576 in the lym-agent fixture of tenter v0.16.0; whether that is the value in force in each hub is not confirmed by these records. The asker makes no measurement call until answered.
+- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
+- 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
+- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## tent-policy-agent-cache
 
@@ -34,22 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## cold-restore-sent-bytes
-
-- 12-19 16:23 settle by ly:RELAY: relayed ly:orch's answer to question #10157 to ly:cold-restore-sent-bytes:darn, because the orch answered the forward of the question
-- 12-19 16:23 settle by ly:orch: decision add: No live measurement from this run, because The operator steps (lym tenter approve on the host) and the tented sessions in other hubs are outside this run, and the operator is away until Wednesday.
-- 12-19 16:23 settle by ly:RELAY: handed question #10157 on to ly:orch, because the answerer escalated: The question needs a step only the operator can take, and a view across hubs. The entry's Work section (also the decision record's Goal) says: 'The orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.' The records show neither step as done, and give no events file paths. They also name no one to start the tented session in each sandbox hub (lyt, cs, sbone) from outside this run. The orch needs to: write the mode: log policy into each hub's _tenter/; have the operator approve it; arrange one tented session with an empty agent cache per hub to run the restore; and send the run each hub's events file path and the session_bytes in force. The tent-policy-agent-cache entry's 'Added by the orch (2026-12-19)' section gives session_bytes 1048576 in the lym-agent fixture of tenter v0.16.0; whether that is the value in force in each hub is not confirmed by these records. The asker makes no measurement call until answered.
-- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
-- 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
-- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## U2 step-cold-restore-sent-32a623a0
 
@@ -1487,7 +1488,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
 - 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
-- 12-18 16:29 board-write by ly:triage: changed T12 battencli-code-share-restructure: handle E2 → T12, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because E2 alone: enhancement note, darn light task by lym board entry-types
 
 ## beam-stop-strands-runs
 
@@ -1810,6 +1810,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:45 settle by ly:AUTONOMY: started the triage agent ly:triage over finalize-parent-lock-rehalt-loop, burler-fix-no-review-on-resume, budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 16:43 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood
 - 12-18 16:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:30 settle by ly:triage: the triage agent settled its line: tasks made: `battencli-code-share-restructure` (`battencli-code-share-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 alone became draft darn task T12 (profile light, touches internal/battencli) by the enhancement rule; it stays in project gate-speed, so no release write applied and the draft offer releases it with its project.
-- 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
 
