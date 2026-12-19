@@ -2,87 +2,101 @@ slots: 2 # how many gate builds and test runs the hub executes at once; a lowere
 scoper: go
 refuse_raw: ["go test"]
 tiers:
-  tier0:
-    about: unit tests
-    command: "go test -json {test_targets} {args}"
-    all_targets: ./...
-    env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0", GOMAXPROCS: "4"}
-    counter: go-json
-    parallel: 4
-    timeout_min: 10
-    test_cache: true
-    farm: true
-  tier1:
-    about: integration tests with build and vet first
-    command: go vet {targets} && go test -json {test_targets} {args}
-    all_targets: ./...
-    env:
-      GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
-      LYM_TEST_TIER: 0-1
-      GOMAXPROCS: "4"
-    counter: go-json
-    parallel: 4
-    timeout_min: 30
-    prebuilt_lym: true
-    covers: [0]
-    farm: true
-  tier2:
-    about: tmux tests
-    command: go vet {targets} && go test -json {test_targets} {args}
-    all_targets: ./...
-    env: {GOFLAGS: '-trimpath -p={parallel} -timeout=20m -parallel=12', LYM_TEST_TIER: 0-2, GOMAXPROCS: "4"}
-    counter: go-json
-    parallel: 4
-    timeout_min: 30
-    prebuilt_lym: true
-    covers: [0, 1]
-    farm: true
-  tier3:
-    about: llm tests run by hand only
-    command: "go test -json {targets} {args}"
-    all_targets: ./...
-    env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "3"}
-    counter: go-json
-    parallel: 1
-    timeout_min: 60
-    prebuilt_lym: true
-    manual: true
-    farm: false
-  tier4:
-    about: "network tests against real GitHub"
-    command: "go test -json {test_targets} {args}"
-    all_targets: ./...
-    env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "4"}
-    counter: go-json
-    parallel: 1
-    timeout_min: 15
-    manual: true
-    farm: false
-    diff_only: true
+    tier0:
+        about: unit tests
+        command: "go test -json {test_targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "0", GOMAXPROCS: "4"}
+        counter: go-json
+        parallel: 4
+        timeout_min: 10
+        test_cache: true
+        farm: true
+    tier1:
+        about: integration tests with build and vet first
+        command: go vet {targets} && go test -json {test_targets} {args}
+        all_targets: ./...
+        env:
+            GOFLAGS: -trimpath -p={parallel} -timeout=20m -parallel=12
+            LYM_TEST_TIER: 0-1
+            GOMAXPROCS: "4"
+        counter: go-json
+        parallel: 4
+        timeout_min: 30
+        prebuilt_lym: true
+        covers: [0]
+        farm: true
+    tier2:
+        about: tmux tests
+        command: go vet {targets} && go test -json {test_targets} {args}
+        all_targets: ./...
+        env: {GOFLAGS: '-trimpath -p={parallel} -timeout=20m -parallel=12', LYM_TEST_TIER: 0-2, GOMAXPROCS: "4"}
+        counter: go-json
+        parallel: 4
+        timeout_min: 30
+        prebuilt_lym: true
+        covers: [0, 1]
+        farm: true
+    tier3:
+        about: llm tests run by hand only
+        command: "go test -json {targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "3"}
+        counter: go-json
+        parallel: 1
+        timeout_min: 60
+        prebuilt_lym: true
+        manual: true
+        farm: false
+    tier4:
+        about: "network tests against real GitHub"
+        command: "go test -json {test_targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel}", LYM_TEST_TIER: "4"}
+        counter: go-json
+        parallel: 1
+        timeout_min: 15
+        manual: true
+        farm: false
+        diff_only: true
+    tier5:
+        about: "release tests: a built lym installed, updated, probed and served to a peer"
+        command: "go test -json {test_targets} {args}"
+        all_targets: ./...
+        env: {GOFLAGS: "-trimpath -p={parallel} -timeout=20m -parallel=12", LYM_TEST_TIER: "5", GOMAXPROCS: "4"}
+        counter: go-json
+        parallel: 4
+        timeout_min: 30
+        prebuilt_lym: true
+        manual: true
+        watch_paths: ["internal/farmlive/*", "internal/farmlive/*/*", "lymnet/farm*/*", "lymnet/lymrelease/*", "lymnet/peer*/*", "lymnet/netdirs/*", "lymnet/testkit/farmkit/*", "lymnet/testkit/netkit/*", "internal/peercli/*", "internal/netstate/*", "internal/machinecli/*", "internal/testkit/lymbin/*", "tools/deploy/*"]
 gates:
-  batch: {tiers: [0, 1], scope: card, reports: []}
-  webster-fix: {tiers: [0, 1], scope: diff, reports: []}
-  webster: {tiers: [0, 1], scope: diff, reports: []}
-  finalize: {tiers: [0, 1, 2, 4], scope: all}
-  adopt: {tiers: [0, 1, 2], scope: all}
-  darn-write: {tiers: [0, 1], scope: own, reports: [], lints: [tiers]}
-  code-burler-fix: {tiers: [0, 1], scope: own, reports: [], lints: [tiers, comments]}
-  harden-live:
-    tiers: [1]
-    scope: diff
-  harden-burler-fix:
-    tiers: [0, 1]
-    scope: diff
-    reports: []
-  pr-review:
-    reports: []
-    tiers: [0]
-    scope: diff
-  darn-guards:
-    tiers: [0]
-    scope: marked
+    batch: {tiers: [0, 1, 5], scope: card, reports: []}
+    webster-fix: {tiers: [0, 1, 5], scope: diff, reports: []}
+    webster: {tiers: [0, 1], scope: diff, reports: []}
+    finalize: {tiers: [0, 1, 2, 4], scope: all}
+    adopt: {tiers: [0, 1, 2], scope: all}
+    darn-write: {tiers: [0, 1, 5], scope: own, reports: [], lints: [tiers]}
+    code-burler-fix: {tiers: [0, 1, 5], scope: own, reports: [], lints: [tiers, comments]}
+    harden-live:
+        tiers: [1]
+        scope: diff
+    harden-burler-fix:
+        tiers: [0, 1, 5]
+        scope: diff
+        reports: []
+    pr-review:
+        reports: []
+        tiers: [0]
+        scope: diff
+    darn-guards:
+        tiers: [0]
+        scope: marked
+    release:
+        tiers: [5]
+        scope: all
 memory_quit_mb: 4096
 package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/battencli, budget_sec: 90}]
 farm:
-  enabled: true
-  toolchains: [dotnet, python]
+    enabled: true
+    toolchains: [dotnet, python]
