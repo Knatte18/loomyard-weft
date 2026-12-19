@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Write",
+  "current_producer": "Discussion-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Write",
-    "last": "Motif → done",
+    "now": "Discussion-Bouncer",
+    "last": "Discussion-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,23 @@
       "output": "",
       "at": "2026-12-19T14:22:55Z",
       "started_at": "2026-12-19T14:22:55Z"
+    },
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/discussion/decision-record.md",
+      "at": "2026-12-19T14:31:58Z",
+      "started_at": "2026-12-19T14:22:59Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-12-19T14:31:56.445809434Z",
+          "end": "2026-12-19T14:31:57.485846115Z"
+        }
+      ],
+      "block": "Motif"
     }
   ],
   "product": {
