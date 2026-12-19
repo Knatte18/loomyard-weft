@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:59:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:59:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-shuttle
+## T1 test-cut-shuttle
 
+- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
 - 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
 - 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
 - 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
