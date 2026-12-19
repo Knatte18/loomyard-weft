@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 16:21 UTC; every age below is as of then.
+Rendered 2026-12-19 16:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,6 +21,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T8<br>T4<br>T10 |  |  | 1h<br>1h | gate, farm |
+
+## Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 0m<br>0m |  |
 
 ## Enhancements (1)
 
