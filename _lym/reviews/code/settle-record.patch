@@ -1,0 +1,485 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 1372c92e1..ed12b42e3 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -329,6 +329,7 @@ so a dev build or a hand deploy shares nothing.
+ A production deploy on a machine that holds the release key first runs the hub's `release` gate key,
+ `lym gate test --wait --gate release`, with the `lym` it installed.
+ It signs a release only when that call passes; when it fails, `lym` stays installed and no release is written.
++It also writes none, and succeeds, when the checkout's HEAD moved while it built and tested `lym`.
+ That release, or one the machine's peer service installs, so reaches the farm user's server within a minute.
+ A deploy on a machine without the key signs no release,
+ so the `lym` it installs is shared only when it matches a release the machine already holds.
+diff --git a/docs/overview.md b/docs/overview.md
+index b92f6038e..2d9ce0e36 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1421,6 +1421,8 @@ User-facing modules each get one `lym <module>` namespace:
+   gate key, `lym gate test --wait --gate release`, with the `lym` it installed.
+   Only when that call passes does it write a signed release and run `replace-listener` in each hub whose farm is on;
+   when it fails, `lym` stays installed and no release is written.
++  When the checkout's HEAD moved while the deploy built and tested `lym`,
++  a passing call writes no release either, runs no `replace-listener`, and the deploy succeeds.
+   A linked machine that trusts that key has its listener install the release its farm offers.
+   Each peer link carries releases both ways, so a deploy reaches a machine through any peer that holds its release.
+   The listener provisions the farm it holds for the hub's language, Go, .NET or Python as `gate.scoper` names it:
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index db3d0e288..6da09aba3 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -15,6 +15,12 @@
+ // On a machine holding a release key, a production deploy runs the hub's release gate key with the lym it installed.
+ // When that call passes, it signs a release:
+ // a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
++// The deploy reads that commit and those files before it builds lym,
++// and it signs only when HEAD still names the commit after that call passes.
++// When the build and that call pass but HEAD has moved, the deploy writes no release and succeeds.
++// The newer commit is then released by a deploy of its own.
++// A failed build or call fails the deploy, whether or not HEAD moved.
++// It refuses a lym whose stamp names another commit.
+ // The key is the release's authority.
+ // A linked machine that pinned its public half installs the release its farm listener is offered.
+ // The deploy then brings the farm listener of each hub whose farm is on onto the new lym.
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 31283995c..25312031d 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -5,6 +5,7 @@ package main
+ import (
+ 	"debug/buildinfo"
+ 	"encoding/json"
++	"errors"
+ 	"flag"
+ 	"fmt"
+ 	"os"
+@@ -39,6 +40,7 @@ func run(dev bool) error {
+ 	var releaseDirs lymrelease.Dirs
+ 	var signing bool
+ 	var hubs []hubFarm
++	var source releaseSource
+ 	if !dev {
+ 		porcelain, err := gitOut(root, "status", "--porcelain")
+ 		if err != nil {
+@@ -47,7 +49,8 @@ func run(dev bool) error {
+ 		if err := dirtyError(porcelain); err != nil {
+ 			return err
+ 		}
+-		if err := pushedGate(root); err != nil {
++		commit, err := pushedGate(root)
++		if err != nil {
+ 			return err
+ 		}
+ 		if err := syncPlugins(root); err != nil {
+@@ -65,6 +68,11 @@ func run(dev bool) error {
+ 			if hubs, err = readHubFarms(); err != nil {
+ 				return err
+ 			}
++			// The release is read before the build, and signed only while HEAD still names its commit after the release gate.
++			// A signed release then names a commit HEAD held both before the build and after the release gate.
++			if source, err = readReleaseSource(root, commit); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 
+@@ -128,7 +136,17 @@ func run(dev bool) error {
+ 			"declare it from the prime with `lym config gate`; if a test failed, fix it and land the fix; "+
+ 			"then deploy again", gateslot.ReleaseGateKey, err, gateslot.ReleaseGateKeyName())
+ 	}
+-	if err := writeRelease(root, releaseDirs, destDir, hubs); err != nil {
++	head, err := gitOut(root, "rev-parse", "HEAD")
++	if err != nil {
++		return fmt.Errorf("lym is installed and no release is written: git rev-parse HEAD: %w", err)
++	}
++	err = writeRelease(source, head, releaseDirs, destDir, hubs)
++	// A commit landed during the deploy, and failing would halt the caller over a release left to that commit's deploy.
++	if errors.Is(err, errCheckoutMoved) {
++		fmt.Printf("lym is installed and no release is written: %v\n", err)
++		return nil
++	}
++	if err != nil {
+ 		return fmt.Errorf("lym is installed and no release is written: %w", err)
+ 	}
+ 	startListeners(os.Stdout, hubs, func(dir string, argv []string) (string, error) {
+@@ -226,22 +244,22 @@ const workBranch = "main"
+ // it tells a copy of lym on PATH from a foreign program of the same name.
+ const lymMainPackage = "github.com/Knatte18/loomyard/cmd/lym"
+ 
+-// pushedGate fetches origin and refuses a HEAD that is not on origin's workBranch;
++// pushedGate fetches origin, refuses a HEAD that is not on origin's workBranch, and returns the HEAD it checked;
+ // production only ever runs pushed work.
+-func pushedGate(root string) error {
++func pushedGate(root string) (string, error) {
+ 	if _, err := gitOut(root, "fetch", "--quiet", "origin"); err != nil {
+-		return fmt.Errorf("git fetch origin: %w", err)
++		return "", fmt.Errorf("git fetch origin: %w", err)
+ 	}
+ 	head, err := gitOut(root, "rev-parse", "HEAD")
+ 	if err != nil {
+-		return fmt.Errorf("git rev-parse HEAD: %w", err)
++		return "", fmt.Errorf("git rev-parse HEAD: %w", err)
+ 	}
+ 	isAncestor := exec.Command("git", "merge-base", "--is-ancestor", head, "origin/"+workBranch)
+ 	isAncestor.Dir = root
+ 	if isAncestor.Run() != nil {
+-		return fmt.Errorf("HEAD %s is not on origin/%s; push it to %s before deploying to production", head, workBranch, workBranch)
++		return "", fmt.Errorf("HEAD %s is not on origin/%s; push it to %s before deploying to production", head, workBranch, workBranch)
+ 	}
+-	return nil
++	return head, nil
+ }
+ 
+ // resolveDest picks the install directory: .dev-bin for dev, the Go bin dir for production.
+diff --git a/tools/deploy/release.go b/tools/deploy/release.go
+index 7725fb459..76037bb42 100644
+--- a/tools/deploy/release.go
++++ b/tools/deploy/release.go
+@@ -88,10 +88,15 @@ func readHubFarm(hubPath string) (hubFarm, bool, error) {
+ 	return hubFarm{primeDir: prime.WorktreePath(), record: record, held: held}, true, nil
+ }
+ 
++// errCheckoutMoved marks a release left unsigned because the checkout's HEAD left the commit being released.
++var errCheckoutMoved = errors.New("the checkout's HEAD moved")
++
+ // releaseInput holds every fact a release is signed from.
+ type releaseInput struct {
+ 	key    ed25519.PrivateKey
+ 	commit string
++	// head is the commit the checkout's HEAD names once the release gate has passed.
++	head string
+ 	// builtRevision is the VCS revision stamped into the installed lym, empty when it carries none.
+ 	builtRevision  string
+ 	now            time.Time
+@@ -108,12 +113,22 @@ type releaseInput struct {
+ // The serial is above the release directory's.
+ // When the directory holds no release, it is above every serial a connected farm names.
+ // It refuses when the directory holds no release and no farm is connected, since no serial floor is then known.
++// A HEAD that no longer names the commit is refused with errCheckoutMoved.
++// lym may then have been built or tested from another commit's files.
+ // It refuses a lym that is not stamped with the commit, since every receiver's probe would refuse that release.
+ func signRelease(in releaseInput) (lymrelease.Signed, error) {
++	if in.head != in.commit {
++		return lymrelease.Signed{}, fmt.Errorf("%w from %s to %s while lym was built and tested; "+
++			"way forward: a deploy of the newer commit releases it", errCheckoutMoved, in.commit, in.head)
++	}
++	if in.builtRevision == "" {
++		return lymrelease.Signed{}, fmt.Errorf("the installed lym carries no revision stamp, so it is not known to be "+
++			"the commit %s being released; way forward: deploy from a checkout whose `.git` is a directory, "+
++			"without `-buildvcs=false` in GOFLAGS", in.commit)
++	}
+ 	if in.builtRevision != in.commit {
+ 		return lymrelease.Signed{}, fmt.Errorf("the installed lym is stamped with revision %q, not with the commit %s "+
+-			"being released; way forward: deploy from a checkout whose `.git` is a directory, "+
+-			"without `-buildvcs=false` in GOFLAGS", in.builtRevision, in.commit)
++			"being released; way forward: deploy again", in.builtRevision, in.commit)
+ 	}
+ 	floor := in.releaseSerial
+ 	if floor == 0 {
+@@ -143,36 +158,33 @@ func signRelease(in releaseInput) (lymrelease.Signed, error) {
+ 	}, in.key)
+ }
+ 
+-// writeRelease signs a release of the commit checked out at root and of the lym installed in destDir.
+-// It writes the release into the release directory of dirs.
+-func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubFarm) error {
+-	in := releaseInput{now: time.Now(), platform: lymrelease.ThisPlatform(), hubs: hubs}
+-	key, found, err := lymrelease.PrivateKey(dirs)
+-	if err != nil {
+-		return err
+-	}
+-	if !found {
+-		return errors.New("the release key is gone; way forward: deploy again")
+-	}
+-	in.key = key
+-	if in.commit, err = gitOut(root, "rev-parse", "HEAD"); err != nil {
+-		return fmt.Errorf("git rev-parse HEAD: %w", err)
+-	}
++// releaseSource is the part of a release read from the checkout: the commit and the plugin it carries.
++// The deploy reads it before it builds lym, so a commit that lands on the checkout afterwards changes none of it.
++type releaseSource struct {
++	commit         string
++	plugin         lymrelease.PluginRef
++	pluginTar      []byte
++	pluginTreeHash string
++}
+ 
++// readReleaseSource reads the release of commit from the checkout at root, whose HEAD is commit.
++// It tars the tracked files of the marketplace's release plugin as the working tree holds them.
++func readReleaseSource(root, commit string) (releaseSource, error) {
++	source := releaseSource{commit: commit}
+ 	m, err := readMarketplace(root)
+ 	if err != nil {
+-		return err
++		return releaseSource{}, err
+ 	}
+ 	at := slices.IndexFunc(m.Plugins, func(p marketplacePlugin) bool { return p.Name == releasePlugin })
+ 	if at < 0 {
+-		return fmt.Errorf("marketplace.json names no %s plugin", releasePlugin)
++		return releaseSource{}, fmt.Errorf("marketplace.json names no %s plugin", releasePlugin)
+ 	}
+-	in.plugin = lymrelease.PluginRef{Marketplace: m.Name, Name: releasePlugin, Version: m.Plugins[at].Version}
++	source.plugin = lymrelease.PluginRef{Marketplace: m.Name, Name: releasePlugin, Version: m.Plugins[at].Version}
+ 
+ 	sourceRel := filepath.ToSlash(filepath.Clean(m.Plugins[at].Source))
+ 	listing, err := gitOut(root, "ls-files", "-s", "-z", "--", sourceRel)
+ 	if err != nil {
+-		return fmt.Errorf("git ls-files %s: %w", sourceRel, err)
++		return releaseSource{}, fmt.Errorf("git ls-files %s: %w", sourceRel, err)
+ 	}
+ 	var tracked []lymrelease.PluginFile
+ 	for _, record := range strings.FieldsFunc(listing, func(r rune) bool { return r == 0 }) {
+@@ -183,10 +195,35 @@ func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubF
+ 	}
+ 	var pluginTar bytes.Buffer
+ 	files, err := lymrelease.WritePluginTar(&pluginTar, root, sourceRel, tracked)
++	if err != nil {
++		return releaseSource{}, err
++	}
++	source.pluginTar = pluginTar.Bytes()
++	source.pluginTreeHash = lymrelease.TreeHash(files)
++	return source, nil
++}
++
++// writeRelease signs a release of source and of the lym installed in destDir.
++// It writes the release into the release directory of dirs.
++// head is the commit the checkout's HEAD names now.
++func writeRelease(source releaseSource, head string, dirs lymrelease.Dirs, destDir string, hubs []hubFarm) error {
++	in := releaseInput{
++		commit:         source.commit,
++		head:           head,
++		now:            time.Now(),
++		platform:       lymrelease.ThisPlatform(),
++		plugin:         source.plugin,
++		pluginTreeHash: source.pluginTreeHash,
++		hubs:           hubs,
++	}
++	key, found, err := lymrelease.PrivateKey(dirs)
+ 	if err != nil {
+ 		return err
+ 	}
+-	in.pluginTreeHash = lymrelease.TreeHash(files)
++	if !found {
++		return errors.New("the release key is gone; way forward: deploy again")
++	}
++	in.key = key
+ 
+ 	lym := filepath.Join(destDir, binaryName())
+ 	stamp, err := buildvcs.OfFile(lym)
+@@ -205,7 +242,7 @@ func writeRelease(root string, dirs lymrelease.Dirs, destDir string, hubs []hubF
+ 	if err != nil {
+ 		return err
+ 	}
+-	if err := lymrelease.WriteRelease(dirs.ReleaseDir(), signed, &pluginTar); err != nil {
++	if err := lymrelease.WriteRelease(dirs.ReleaseDir(), signed, bytes.NewReader(source.pluginTar)); err != nil {
+ 		return err
+ 	}
+ 	fmt.Printf("Signed release of %s into %s\n", in.commit, dirs.ReleaseDir())
+diff --git a/tools/deploy/release_test.go b/tools/deploy/release_test.go
+index 08513f475..0bede03de 100644
+--- a/tools/deploy/release_test.go
++++ b/tools/deploy/release_test.go
+@@ -4,6 +4,7 @@
+ package main
+ 
+ import (
++	"cmp"
+ 	"crypto/ed25519"
+ 	"errors"
+ 	"slices"
+@@ -17,6 +18,7 @@ import (
+ )
+ 
+ // TestSignRelease holds that a release is signed above every known serial, and refused when none can be known.
++// A HEAD that left the released commit is refused as a moved checkout, whatever lym is stamped with.
+ func TestSignRelease(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -25,30 +27,50 @@ func TestSignRelease(t *testing.T) {
+ 		return []hubFarm{{held: true, record: farmlisten.State{Farms: []farmlisten.Farm{{ReleaseSerials: serials}}}}}
+ 	}
+ 	tests := []struct {
+-		name          string
+-		commit        string
++		name   string
++		commit string
++		// head is set only where HEAD left the commit.
++		head          string
+ 		builtRevision string
+ 		releaseSerial uint64
+ 		hubs          []hubFarm
+ 		wantSerial    uint64
+ 		wantRefusal   string
++		wantMoved     bool
+ 	}{
+ 		{
+-			name: "EmptyDirectoryWithNoConnectedFarm",
++			name: "EmptyDirectoryWithNoConnectedFarm", commit: "c0ffee", builtRevision: "c0ffee",
+ 			hubs: []hubFarm{
+ 				{held: true},
+ 				{record: farmlisten.State{Farms: []farmlisten.Farm{{ReleaseSerials: []uint64{9000}}}}},
+ 			},
+ 			wantRefusal: "lym gate farm pair",
+ 		},
+-		{name: "EmptyDirectorySignsAboveTheFarmsSerials", hubs: connected(5000, 9000, 7000), wantSerial: 9001},
+-		{name: "FarmNamingNoneSignsAtTheTime", hubs: connected(), wantSerial: 1000},
+-		{name: "HeldReleaseSignsAboveItsSerial", releaseSerial: 7000, wantSerial: 7001},
++		{
++			name: "EmptyDirectorySignsAboveTheFarmsSerials", commit: "c0ffee", builtRevision: "c0ffee",
++			hubs: connected(5000, 9000, 7000), wantSerial: 9001,
++		},
++		{
++			name: "FarmNamingNoneSignsAtTheTime", commit: "c0ffee", builtRevision: "c0ffee",
++			hubs: connected(), wantSerial: 1000,
++		},
++		{
++			name: "HeldReleaseSignsAboveItsSerial", commit: "c0ffee", builtRevision: "c0ffee",
++			releaseSerial: 7000, wantSerial: 7001,
++		},
+ 		{
+ 			name: "LymStampedWithAnotherCommit", commit: "c0ffee", builtRevision: "deadbeef", releaseSerial: 7000,
+-			wantRefusal: "-buildvcs=false",
++			wantRefusal: "way forward: deploy again",
+ 		},
+ 		{name: "LymWithNoStamp", commit: "c0ffee", releaseSerial: 7000, wantRefusal: "-buildvcs=false"},
++		{
++			name: "HeadMovedAfterTheStamp", commit: "c0ffee", head: "deadbeef", builtRevision: "c0ffee", releaseSerial: 7000,
++			wantRefusal: "from c0ffee to deadbeef", wantMoved: true,
++		},
++		{
++			name: "HeadMovedBeforeTheStamp", commit: "c0ffee", head: "deadbeef", builtRevision: "deadbeef", releaseSerial: 7000,
++			wantRefusal: "from c0ffee to deadbeef", wantMoved: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -56,6 +78,7 @@ func TestSignRelease(t *testing.T) {
+ 			signed, err := signRelease(releaseInput{
+ 				key:           key,
+ 				commit:        tt.commit,
++				head:          cmp.Or(tt.head, tt.commit),
+ 				builtRevision: tt.builtRevision,
+ 				now:           time.Unix(0, 1000),
+ 				platform:      "linux/amd64",
+@@ -66,6 +89,9 @@ func TestSignRelease(t *testing.T) {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantRefusal) {
+ 					t.Fatalf("signRelease() error = %v; want one naming %q", err, tt.wantRefusal)
+ 				}
++				if got := errors.Is(err, errCheckoutMoved); got != tt.wantMoved {
++					t.Errorf("errors.Is(%v, errCheckoutMoved) = %t; want %t", err, got, tt.wantMoved)
++				}
+ 				return
+ 			}
+ 			if err != nil {
+diff --git a/tools/deploy/releasesource_test.go b/tools/deploy/releasesource_test.go
+new file mode 100644
+index 000000000..20bce151c
+--- /dev/null
++++ b/tools/deploy/releasesource_test.go
+@@ -0,0 +1,82 @@
++// releasesource_test.go covers the read of a release's commit and plugin files from a real git checkout.
++
++package main
++
++import (
++	"archive/tar"
++	"bytes"
++	"errors"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/lymrelease"
++)
++
++// TestReadReleaseSource_TarsTheReleasePluginsTrackedFiles holds what a release read from a checkout carries.
++// That is the given commit, the marketplace's release plugin and a tar of that plugin's git-tracked files alone.
++func TestReadReleaseSource_TarsTheReleasePluginsTrackedFiles(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	root := t.TempDir()
++	git := func(args ...string) string {
++		t.Helper()
++		cmd := exec.Command("git", append([]string{"-c", "user.name=deploy", "-c", "user.email=deploy@example.com",
++			"-c", "commit.gpgsign=false"}, args...)...)
++		cmd.Dir = root
++		out, err := cmd.CombinedOutput()
++		if err != nil {
++			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
++		}
++		return strings.TrimSpace(string(out))
++	}
++	write := func(rel, content string) {
++		t.Helper()
++		path := filepath.Join(root, filepath.FromSlash(rel))
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
++	git("init", "--quiet", "--initial-branch", "main")
++	write(".claude-plugin/marketplace.json",
++		`{"name":"loomyard","plugins":[{"name":"ly","version":"1.0.0","source":"./plugins/ly"}]}`)
++	write("plugins/ly/skill.md", "tracked\n")
++	git("add", "--all")
++	git("commit", "--quiet", "--message", "plugin")
++	commit := git("rev-parse", "HEAD")
++	write("plugins/ly/untracked.md", "untracked\n")
++
++	source, err := readReleaseSource(root, commit)
++	if err != nil {
++		t.Fatalf("readReleaseSource() error: %v", err)
++	}
++
++	if source.commit != commit {
++		t.Errorf("readReleaseSource() commit = %s; want %s", source.commit, commit)
++	}
++	if want := (lymrelease.PluginRef{Marketplace: "loomyard", Name: "ly", Version: "1.0.0"}); source.plugin != want {
++		t.Errorf("readReleaseSource() plugin = %+v; want %+v", source.plugin, want)
++	}
++	archive := tar.NewReader(bytes.NewReader(source.pluginTar))
++	header, err := archive.Next()
++	if err != nil {
++		t.Fatalf("read the plugin tar: %v", err)
++	}
++	content, err := io.ReadAll(archive)
++	if err != nil {
++		t.Fatalf("read %s from the plugin tar: %v", header.Name, err)
++	}
++	if header.Name != "skill.md" || string(content) != "tracked\n" {
++		t.Errorf("plugin tar holds %s = %q; want skill.md = %q", header.Name, content, "tracked\n")
++	}
++	if next, err := archive.Next(); !errors.Is(err, io.EOF) {
++		t.Errorf("plugin tar holds a second entry %v (error %v); want the tracked file alone", next, err)
++	}
++}
+diff --git a/tools/deploy/testmain_test.go b/tools/deploy/testmain_test.go
+index 67664e59b..c09f589f0 100644
+--- a/tools/deploy/testmain_test.go
++++ b/tools/deploy/testmain_test.go
+@@ -1,5 +1,6 @@
+-// testmain_test.go runs the package's tests under testmain.Main.
+-// Their temp files live in the process run directory and go with it.
++// testmain_test.go runs the package's tests under testmain.Main and the hermetic git test environment.
++// Their temp files live in the process run directory and go with it,
++// and the git they spawn reads no operator gitconfig.
+ 
+ package main
+ 
+@@ -7,9 +8,11 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ )
+ 
+ func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
+ 	os.Exit(testmain.Main(m))
+ }
