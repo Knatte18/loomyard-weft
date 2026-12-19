@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Parts-Write
+`test-cut-reed` · Task · enhancement, testkit · running · Parts-Plan-Write
 
 Decision record: [Sketch](decision-test-cut-reed.md)
 
