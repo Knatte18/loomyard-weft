@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:30:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:30:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-panic-containment
+
+- 12-19 12:30 landing by ly:DOBBY: dobby-pass-panic-containment: landed as d14247705a6a
+- 12-19 11:33 settle by ly:RELAY: dropped the run-watch item of dobby-pass-panic-containment, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 11:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 11:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 11:32 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.
+- 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
+- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## dobby-pass-wave-followup-0ae4d0
 
@@ -140,18 +153,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
 - 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
-
-## dobby-pass-panic-containment
-
-- 12-19 11:33 settle by ly:RELAY: dropped the run-watch item of dobby-pass-panic-containment, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 11:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 11:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 11:32 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.
-- 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
-- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## battencli-broad-flow-tests
 
