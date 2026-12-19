@@ -325,7 +325,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-bouncer-ledger.md",
       "at": "2026-12-19T12:48:51Z",
       "started_at": "2026-12-19T12:48:51Z",
-      "by": "shed"
+      "by": "shed",
+      "class": "budget-escalation",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Code-Bouncer/20261219T124853.134680388Z-5"
     }
   ],
   "product": {
