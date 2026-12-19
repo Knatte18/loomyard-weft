@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:46:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:46:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 reedcli-ctrlc-smoke-flaky
+
+- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## fabriccli-broad-flow-tests
 
