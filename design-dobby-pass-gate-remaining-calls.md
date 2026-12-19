@@ -2,7 +2,7 @@
 
 `dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing
 
-Depends on: [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md), [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md)
+Depends on: [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md)
 
 ## Seen
 
