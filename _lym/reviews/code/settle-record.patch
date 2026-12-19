@@ -1,0 +1,238 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 46c0714de..0cafe050b 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -52,7 +52,8 @@ Bound: browsers send a cookie for `127.0.0.1` to every port of that host.
+ So a process of the same user that reads the state file, and a loopback listener the operator's browser visits,
+ can act as the operator.
+ A run's agent outside a tent is such a process.
+-Only tenting keeps a run's agent from the server, since a tented program reaches no loopback address
++Only tenting keeps a run's agent from the server, since a tented program reaches no host loopback address:
++its own `lo` lies in a network namespace of its own
+ (see [the tent's network](tenter-network.md)).
+ The token also reaches the browser's history through the `/auth` URL.
+ A web page of another site cannot act as the operator.
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index dd7fb654c..55e4ac3cc 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -38,7 +38,7 @@ env:
+ 
+ network:
+   access: proxy
+-  local_tcp: deny
++  local_tcp: allow
+   proxy:
+     port: <port>
+     events: ~/.local/state/tenter/<hub>-events.jsonl
+@@ -132,7 +132,9 @@ Server-side `web_fetch`, MCP servers and URL-sourced image and document blocks a
+ since each has Anthropic fetch a URL of the program's choosing, unbudgeted.
+ A nesting of image or document blocks that the Messages API adds later passes until this page lists it.
+ 
+-A tented program reaches no loopback, LAN or metadata address, since tenter's proxy vets every address.
++A tented program reaches no host loopback, LAN or metadata address through tenter's proxy, which vets every address.
++`local_tcp: allow` opens TCP on the program's own `lo` alone.
++That `lo` lies in its network namespace and holds none of the host's loopback services.
+ 
+ ## What tenting disables
+ 
+diff --git a/go.mod b/go.mod
+index 716d80a63..44c9bb385 100644
+--- a/go.mod
++++ b/go.mod
+@@ -6,7 +6,7 @@ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/lymnet v0.0.0
+ 	github.com/Knatte18/quarry v0.8.0
+-	github.com/Knatte18/tenter v0.13.0
++	github.com/Knatte18/tenter v0.13.1
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index d447896dd..7e8393c79 100644
+--- a/go.sum
++++ b/go.sum
+@@ -6,6 +6,8 @@ github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME
+ github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+ github.com/Knatte18/tenter v0.13.0 h1:g2cwRNCjoI84ROUgdw6DNqLWbdUclxGWYJfU4j/2zR8=
+ github.com/Knatte18/tenter v0.13.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.13.1 h1:8iwPohRT84yoJhkSBOPS5+tVvDkx179mBKOsU3fUJSg=
++github.com/Knatte18/tenter v0.13.1/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index 6abb9c06e..a3b322ea7 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -32,6 +32,8 @@
+ # - every hub's creel socket and Bolt's farm listener, and a creel post under another sender's name;
+ # - through its own hub's creel socket, the `lym sandbox` route: one row of a closed verb table,
+ #   run on the host on a hub its hub lists in creel.sandbox_hubs, for the strand its pane places;
++# - TCP on the session's own lo, which lies in its network namespace and holds none of the host's loopback services:
++#   every port a process of the start binds there;
+ # - the hub scratch under ${bolt}/.lym and the run dirs under ${lym_temp}, which processes outside every start read;
+ # - the sessions' own Go caches under ~/.cache/lym-agent, which every later start builds with,
+ #   so a session can plant a build-cache entry or an extracted module that a later session's build links;
+@@ -463,7 +465,11 @@ env:
+ 
+ network:
+   access: proxy
+-  local_tcp: deny
++  # vstest binds a TCP port on loopback to talk to its test host, which deny's Landlock TCP layer refuses,
++  # so under deny no .NET test runs in a session.
++  # The trade: the start loses the Landlock TCP layer, and its network namespace is its only network fence,
++  # which tenter keeps in every start: it refuses local_tcp: allow without the namespaces layer.
++  local_tcp: allow
+   proxy:
+     port: 3128
+     # Under ~/.local/state/tenter/, which no grant covers.
+diff --git a/internal/tenting/agentpolicy_test.go b/internal/tenting/agentpolicy_test.go
+index 193a1b1c5..632ea5505 100644
+--- a/internal/tenting/agentpolicy_test.go
++++ b/internal/tenting/agentpolicy_test.go
+@@ -35,6 +35,7 @@ var agentPolicyPath = filepath.Join("agentpolicy", tenting.GrantsFileName)
+ 
+ // TestAgentPolicy_MatchesTenterLymAgentTestData pins lym's agent policy to tenter's lym-agent test data.
+ // Comments do not count, and the data is read at the tenter version the build requires.
++// It also pins network.local_tcp to allow, since a .NET test host binds a loopback port to talk to its runner.
+ func TestAgentPolicy_MatchesTenterLymAgentTestData(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -42,6 +43,10 @@ func TestAgentPolicy_MatchesTenterLymAgentTestData(t *testing.T) {
+ 	ours := parsePolicyFile(t, agentPolicyPath)
+ 	theirs := parsePolicyFile(t, filepath.Join(moduleDir, tenterAgentPolicyPath))
+ 
++	if ours.Network.LocalTCP != tenter.LocalTCPAllow {
++		t.Errorf("network.local_tcp of %s = %q; want %q", agentPolicyPath, ours.Network.LocalTCP, tenter.LocalTCPAllow)
++	}
++
+ 	if reflect.DeepEqual(ours, theirs) {
+ 		return
+ 	}
+diff --git a/lymnet/peerservice/meeting_integration_test.go b/lymnet/peerservice/meeting_integration_test.go
+index 017b8eff2..d2f1f2575 100644
+--- a/lymnet/peerservice/meeting_integration_test.go
++++ b/lymnet/peerservice/meeting_integration_test.go
+@@ -160,20 +160,44 @@ func (p *pair) noExchange(t *testing.T) {
+ 	}
+ }
+ 
+-// recheck fires alpha's timer and returns once the exchange that read starts has ended on alpha's side.
+-func (p *pair) recheck(t *testing.T) {
++// fire ends alpha's outstanding wait.
++func (p *pair) fire(t *testing.T) {
+ 	t.Helper()
+ 	p.await(t).fire <- time.Time{}
+ 	p.waiting = nil
++}
++
++// recheck fires alpha's timer and returns once the exchange that read starts has ended on alpha's side.
++func (p *pair) recheck(t *testing.T) {
++	t.Helper()
++	fireUntil(t, "alpha dials", func() { p.fire(t) }, func() bool { return len(p.exchanges) > 0 })
+ 	select {
+-	case closed := <-p.exchanges:
+-		select {
+-		case <-closed:
+-		case <-time.After(waitBound):
+-			t.Fatal("the exchange did not end")
+-		}
++	case <-<-p.exchanges:
+ 	case <-time.After(waitBound):
+-		t.Fatal("alpha dialled no one after its timer fired")
++		t.Fatal("the exchange did not end")
++	}
++}
++
++// refireAfter is how long a fired read has to show its effect before the test fires the next one.
++const refireAfter = time.Second
++
++// fireUntil fires a timed read, and fires again until done holds.
++// A timed read starts no dials while an earlier round still runs, which can be so after its connections closed.
++func fireUntil(t *testing.T, step string, fire func(), done func() bool) {
++	t.Helper()
++	deadline := time.Now().Add(waitBound)
++	for {
++		fire()
++		refire := time.Now().Add(refireAfter)
++		for time.Now().Before(refire) {
++			if done() {
++				return
++			}
++			time.Sleep(5 * time.Millisecond)
++		}
++		if time.Now().After(deadline) {
++			t.Fatalf("%s: no fired read had its effect", step)
++		}
+ 	}
+ }
+ 
+@@ -266,10 +290,14 @@ func wantMeetings(t *testing.T, step string, dirs peerengine.Dirs, want map[stri
+ // awaitLinked waits until dirs records a meeting with machine whose link is open or not, as linked says.
+ func awaitLinked(t *testing.T, step string, dirs peerengine.Dirs, machine string, linked bool) {
+ 	t.Helper()
+-	waitFor(t, step, func() bool {
+-		state, met := meetingsOf(t, dirs)[machine]
+-		return met && state.linked == linked
+-	})
++	waitFor(t, step, func() bool { return hasLink(t, dirs, machine, linked) })
++}
++
++// hasLink reports whether dirs records a meeting with machine whose link is open or not, as linked says.
++func hasLink(t *testing.T, dirs peerengine.Dirs, machine string, linked bool) bool {
++	t.Helper()
++	state, met := meetingsOf(t, dirs)[machine]
++	return met && state.linked == linked
+ }
+ 
+ // waitFor polls done until it holds, since a link records nothing a test can wait on.
+@@ -421,16 +449,13 @@ func TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending(t *testing.T)
+ 		approvePending(t, alpha, "alpha", "beta", firstHub)
+ 		approvePending(t, beta, "beta", "alpha", firstHub)
+ 		// Both approve now, so this read opens a link, and alpha dials no more.
+-		p.await(t).fire <- time.Time{}
+-		p.waiting = nil
+-		awaitLinked(t, "beta approves alpha too", beta, "alpha", true)
++		fireUntil(t, "beta approves alpha too", func() { p.fire(t) }, func() bool { return hasLink(t, beta, "alpha", true) })
+ 		wantNoPending(t, "neither trusts a key", beta, "alpha")
+ 
+ 		if err := lymrelease.StoreKey(alpha.Release, netkit.Signer(trustedSeed)); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		p.await(t).fire <- time.Time{}
+-		p.waiting = nil
++		p.fire(t)
+ 		waitFor(t, "beta records alpha's fresh offer", func() bool { return len(pendingOf(t, beta, "alpha")) > 0 })
+ 
+ 		offers := pendingOf(t, beta, "alpha")
+@@ -509,8 +534,7 @@ func TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending(t *testing.T)
+ 		approvePending(t, alpha, "alpha", "beta", firstHub)
+ 		approvePending(t, beta, "beta", "alpha", firstHub)
+ 		approvePending(t, alpha, "alpha", "gamma", firstHub)
+-		fire()
+-		awaitLinked(t, "both approve", alpha, "beta", true)
++		fireUntil(t, "both approve", fire, func() bool { return hasLink(t, alpha, "beta", true) })
+ 		awaitLinked(t, "both approve", beta, "alpha", true)
+ 		// The first dial is beta's, whose link stays open.
+ 		<-dialled
+@@ -520,7 +544,7 @@ func TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending(t *testing.T)
+ 		})
+ 		wantMeetings(t, "only alpha approves gamma", gamma, map[string]meetingState{"alpha": {approves: true}})
+ 
+-		fire()
++		fireUntil(t, "a recheck while linked", fire, func() bool { return len(dialled) > 0 })
+ 		betaWait.fire <- time.Time{}
+ 		betaWait = betaAfter.next(t)
+ 		// Alpha holds beta's link, so it dials gamma alone.
+@@ -577,8 +601,7 @@ func TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending(t *testing.T)
+ 		})
+ 		approvePending(t, alpha, "alpha", "beta", firstHub)
+ 		approvePending(t, beta, "beta", "alpha", firstHub)
+-		fire()
+-		awaitLinked(t, "both approve", alpha, "beta", true)
++		fireUntil(t, "both approve", fire, func() bool { return hasLink(t, alpha, "beta", true) })
+ 		waitFor(t, "every letter is answered", func() bool { return len(alphaMail.Settled()) == 2 && len(betaMail.Settled()) == 1 })
+ 
+ 		if diff := cmp.Diff([]netkit.DeliveredLetter{{Peer: "alpha", Letter: toBeta}}, betaMail.Delivered()); diff != "" {
