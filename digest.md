@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:38:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:39:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-reexec-hol-followup-ef7bb3
 
+- 12-19 11:39 settle by ly:orch: decision add: Measure from the dobby log as it stands, because The operator forbids parking or waiting for a time span, and the log already holds more than the one morning the bound rests on: the earlier days' re-exec lines bound each hold just as the new lines do.
 - 12-19 11:38 settle by ly:RELAY: handed question #9931 on to ly:orch, because the answerer escalated: The records state the precondition but not what to do when it is unmet. The entry says "Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value", and the decision record repeats that in its Goal with empty Scope, Decisions and Acceptance criteria. The lines landed in 0809ebc34 at 12:21 on 2026-12-19 and the asker asked at about 12:37, so no day of landings can exist yet. Parking or requeueing the run touches the start queue, and dropping it or measuring a shorter span changes what the entry asks, so none of options (a), (b) or (c) follows from the records. Naming a dobby log the asker may read is not covered by the records either. The orch decides whether to park until a day of landings has passed, drop the task, or accept a shorter span.
 - 12-19 11:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -1716,5 +1717,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
