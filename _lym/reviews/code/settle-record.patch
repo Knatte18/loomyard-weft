@@ -1,0 +1,674 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 945449d7c..44a1995cb 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -31,7 +31,7 @@
+ - `PATTERN-bolt-squash` — Rewriting Bolt's board branch: only fabric's daily squash, root unowned and switch on, trees checked, a leased push; a Bolt realigns only from its last-held tip's twin or a folded day. (test) — [background](pattern/PATTERN-bolt-squash.md)
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tier0 tests; `fabricengine` runs the actions, one runner per kind, under the verb's locks. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — A one-repository hub: code and records stores of one origin, records and board under its `refs/lym/`; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+-- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
++- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: via gitexec/gitrepo; lym hooks only; only gitrepo/dotgit parse git output; fetch/pull/push under the remote-refs lock; a git-dir write in process only where git writes the same bytes, a ref or config write under git's lock file. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+ - `PATTERN-tent-git-writes` — A tent's code-store git writes: only a git shim op via the strand broker or a gated lym run; no tent write grant on either store. (test) — [background](pattern/PATTERN-tent-git-writes.md)
+ - `PATTERN-pair-remote` — Record pushes, pair teardown, tag deletion: one hub-round background push per repo on milestone or max age, records first; teardown only by locked `pairteardown`; archive tags expire only in housekeeping. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf`; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 51d9020bd..55723b735 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -41,7 +41,6 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"pushWithRebaseRetry",
+ 	"pushRequests",
+ 	"resolvePushDestination",
+-	"recordPush",
+ 	"moveTrackingRef",
+ 	"HasUnpushed",
+ 	"HasUnpulled",
+diff --git a/docs/research/README.md b/docs/research/README.md
+index dc59ec6d0..ad934b071 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -599,7 +599,7 @@ and leaves the rest of the report as it was.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+   Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; `battencli-code-share-restructure` folded the repeated create runs of `internal/battencli`'s three heaviest flows, a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`, from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group, with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree; `fabriccli-broad-flow-tests` cut `internal/fabriccli`'s code-under-test share by folding its scenarios into flows, sharing hub copies and dropping CLI re-tests of rules that core rows and the engine and teardown tests hold, a tier1 fall from 4,997 git processes to 3,971; `battencli-broad-flow-tests` then rewrote `internal/battencli`'s tier1 tests as a few broad flows, each over one copy of a shared template, which folds most per-test hub copies, pair creations and teardowns, a fall from 8,476 git processes to 5,464 in the package's tier1 run; `boardengine-broad-flow-tests` made `internal/boardengine`'s hub-scope reconcile cases share one hub of eight pairs in place of two hubs of thirteen, merged the failed-push case into the Bolt replay case's hub, replaced the one-repository Bolt replay case's second wired hub with a plain clone, built the owner write's fixture once per binary for each test to copy, put the run-scope reconcile case on a registered two-pair hub, and had `gitkit.CommitOnBare` write its commit with one `git fast-import`, a tier1 fall from 5,382 git processes to 4,090, a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test; `boardengine-git-calls-rest` had a template copy write its folded board commit into its records bare in process, so a copy runs one git process, its amend, in place of the amend, the push and the push's children; `loomcli-pair-beam-git-cut` made `internal/pairteardown` hand over from copies of one primed pair template and `internal/beamcli` read its dobby runs in one flow, a fall in integration-test git processes from 3,452 to 2,448 and from 2,598 to 1,855, the `internal/beamcli` after figure from before its owner archive test gained one `git tag -d` call; it also made the landing flows of `internal/loomcli`, outside this study, copy the queue hub template, a fall from 5,447 to 5,058; the rest of `internal/fabriccli`'s code-under-test share stays open.
+ - [git-call-census](git-call-census.md) — which git commands six git-heavy test packages run at tier1, by subcommand, argv shape and calling function, split into fixture and code, and the changes that let fewer git processes answer, ranked by calls saved.
+-  Outcome: open; ranks 1 to 5 and 7 and part of rank 9 were built (`boardengine-git-calls-rest`); ranks 6, 8, 10, 11 and 12 are still open.
++  Outcome: open; ranks 1 to 5 and 7 and part of rank 9 were built (`boardengine-git-calls-rest`); the push's tracking-ref write, left without a proposal, and a first push's upstream write run in process (`fixture-pair-add-followup-603b7a`); ranks 6, 8, 10, 11 and 12 are still open.
+ - [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
+   Outcome: open; the kernel counts are recorded and reported, and no call is judged against them yet.
+ - [bench-tier-times-neve-septim](bench-tier-times-neve-septim.md) — whole-tree tier 0 and tier 1 times on Neve and on Septim's farm and a tier 2 time on Neve, and what `lym gate report` lacks for Septim's tier 2 and for a comparison with earlier runs.
+diff --git a/docs/research/git-call-census.md b/docs/research/git-call-census.md
+index 147fdc5b3..fd01a8bc1 100644
+--- a/docs/research/git-call-census.md
++++ b/docs/research/git-call-census.md
+@@ -12,6 +12,8 @@ outcome: >-
+   and the auto-gc settings written only where a store lacks them;
+   of rank 9 it built only the in-process answer of `HasUnpushed` and `HasUnpulled` when HEAD is at the upstream,
+   and it replaced the template copy's push with in-process writes;
++  `fixture-pair-add-followup-603b7a` writes the push's tracking ref, its reflog entry and a first push's upstream in process,
++  the `update-ref -m "update by push"` the study left without a proposal;
+   ranks 6, 8, 10, 11 and 12 are still open.
+ ```
+ 
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 6fffeac91..e2d946fa7 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -9,8 +9,10 @@
+ //
+ // Reads of local objects and refs go through go-git (gogit.go) and spawn no git.
+ // Anything that authenticates to a remote or mutates the working tree runs the git CLI through internal/gitexec.
+-// One write in the git dir is made in process: the registration of a moved linked worktree.
+-// It is made only where git's repair would write the same one line.
++// A few writes in the git dir are made in process, each only where git would write the same bytes.
++// They are the registration of a moved linked worktree, a pushed branch's remote-tracking ref with its reflog entry,
++// and a branch's upstream section new to the repository's own config file.
++// The ref and config writes take git's own lock file for the file they change, so they and a git exclude each other.
+ // PATTERN-gitrepo-client-boundary states the enforced split and the review obligation of a new CLI call.
+ // gitexec stays a low-level package that imports no gitrepo or feature package.
+ //
+diff --git a/internal/gitrepo/ownbranch_integration_test.go b/internal/gitrepo/ownbranch_integration_test.go
+index d9071634b..b413a4aef 100644
+--- a/internal/gitrepo/ownbranch_integration_test.go
++++ b/internal/gitrepo/ownbranch_integration_test.go
+@@ -281,7 +281,7 @@ func TestOwnBranchPlumbing(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("GitDirHandleFetchesAndPushesUnderHeldLocks", func(t *testing.T) {
++	t.Run("GitDirAndWorktreeHandlesPushUnderHeldLocks", func(t *testing.T) {
+ 		t.Parallel()
+ 		root := t.TempDir()
+ 		bare := newBareRemote(t, root)
+@@ -289,7 +289,7 @@ func TestOwnBranchPlumbing(t *testing.T) {
+ 		writeFile(t, seed, "f", "one\n")
+ 		commitAll(t, seed, "one")
+ 		gitkit.MustRun(t, seed, "git", "push", "-q", "origin", "main")
+-		clone, _ := cloneFromBare(t, root, "clone", bare)
++		clone, cloneRepo := cloneFromBare(t, root, "clone", bare)
+ 		writeFile(t, seed, "f", "two\n")
+ 		commitAll(t, seed, "two")
+ 		tip := requireCurrentSHA(t, seedRepo)
+@@ -329,5 +329,17 @@ func TestOwnBranchPlumbing(t *testing.T) {
+ 		if !errors.Is(err, gitrepo.ErrLeaseRejected) {
+ 			t.Errorf("UpdateRemoteBranchLeasedUnderHeldLocks(stale lease) error = %v; want ErrLeaseRejected", err)
+ 		}
++
++		// The handle on the worktree writes a tracking ref in process, and an all-zero sha must delete it as git does.
++		const null = "0000000000000000000000000000000000000000"
++		for _, move := range [][2]string{{tip, ""}, {null, tip}} {
++			if err := cloneRepo.UpdateRemoteBranchLeasedUnderHeldLocks("origin", "doomed", move[0], move[1], gitrepo.RefNamespace{}); err != nil {
++				t.Fatalf("UpdateRemoteBranchLeasedUnderHeldLocks(doomed, %s) error = %v", move[0], err)
++			}
++		}
++		doomed := filepath.Join(gitDir, "refs", "remotes", "origin", "doomed")
++		if _, err := os.Stat(doomed); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("stat %s after a null push = %v; want the tracking ref deleted", doomed, err)
++		}
+ 	})
+ }
+diff --git a/internal/gitrepo/push_destination_integration_test.go b/internal/gitrepo/push_destination_integration_test.go
+index bc502f8b5..15b87ee5c 100644
+--- a/internal/gitrepo/push_destination_integration_test.go
++++ b/internal/gitrepo/push_destination_integration_test.go
+@@ -138,10 +138,12 @@ func TestPush_AFailedRecordAfterALandedTransferStillSucceeds(t *testing.T) {
+ 				t.Fatalf("CommonDir() error = %v", err)
+ 			}
+ 			// A leftover lock file makes git refuse to write the tracking ref, so the record step fails after the transfer landed.
+-			lockFile := filepath.Join(commonDir, "refs", "remotes", "origin", tt.branch+".lock")
++			trackingRef := "refs/remotes/origin/" + tt.branch
++			lockFile := filepath.Join(commonDir, filepath.FromSlash(trackingRef)+".lock")
+ 			if err := os.WriteFile(lockFile, nil, 0o644); err != nil {
+ 				t.Fatalf("write %s: %v", lockFile, err)
+ 			}
++			trackingBefore := branchSHA(t, clone, trackingRef)
+ 
+ 			if err := call(); err != nil {
+ 				t.Errorf("%s error = %v; want nil, since the transfer landed", tt.name, err)
+@@ -149,6 +151,13 @@ func TestPush_AFailedRecordAfterALandedTransferStillSucceeds(t *testing.T) {
+ 			if got := bareBranchSHA(t, origin, "refs/heads/"+tt.branch); got != want {
+ 				t.Errorf("origin's %s = %q; want %q", tt.branch, got, want)
+ 			}
++			// The held lock keeps the record off the ref, and the lock stays its holder's.
++			if got := branchSHA(t, clone, trackingRef); got != trackingBefore {
++				t.Errorf("%s after the push = %q; want it unmoved at %q", trackingRef, got, trackingBefore)
++			}
++			if _, err := os.Stat(lockFile); err != nil {
++				t.Errorf("stat %s after the push = %v; want the held lock file left in place", lockFile, err)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gitrepo/push_test.go b/internal/gitrepo/push_test.go
+index a79a636e9..a0c65d753 100644
+--- a/internal/gitrepo/push_test.go
++++ b/internal/gitrepo/push_test.go
+@@ -9,8 +9,10 @@ import (
+ 	"bufio"
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -307,6 +309,31 @@ func TestPush(t *testing.T) {
+ 			if got := remoteBranchSHA(t, bareRemote, branch); got != localHead {
+ 				t.Errorf("bare remote %s = %q; want it to match local HEAD %q", branch, got, localHead)
+ 			}
++
++			// The push's record is the bytes git's update-ref and two config calls write, and leaves no lock file.
++			gitDir := filepath.Join(repoPath, ".git")
++			config, err := os.ReadFile(filepath.Join(gitDir, "config"))
++			if err != nil {
++				t.Fatalf("read config: %v", err)
++			}
++			wantSection := "[branch \"" + branch + "\"]\n\tremote = origin\n\tmerge = refs/heads/" + branch + "\n"
++			if !strings.HasSuffix(string(config), wantSection) {
++				t.Errorf("config after the first push = %q; want it to end with %q", config, wantSection)
++			}
++			trackingRef := filepath.Join("refs", "remotes", "origin", branch)
++			reflog, err := os.ReadFile(filepath.Join(gitDir, "logs", trackingRef))
++			if err != nil {
++				t.Fatalf("read the tracking ref's reflog: %v", err)
++			}
++			wantEntry := regexp.MustCompile(`^0{40} ` + localHead + ` Test <test@test\.com> [0-9]+ [+-][0-9]{4}\tupdate by push\n$`)
++			if !wantEntry.Match(reflog) {
++				t.Errorf("tracking ref reflog = %q; want one entry matching %q", reflog, wantEntry)
++			}
++			for _, lock := range []string{filepath.Join(gitDir, "config.lock"), filepath.Join(gitDir, trackingRef+".lock")} {
++				if _, err := os.Stat(lock); !errors.Is(err, fs.ErrNotExist) {
++					t.Errorf("stat %s = %v; want no lock file left", lock, err)
++				}
++			}
+ 		}},
+ 		// The remote's pre-receive hook prints GitHub's 403 wording and declines.
+ 		// Its "rejected" line must not read as a divergence.
+diff --git a/internal/gitrepo/pushdestination.go b/internal/gitrepo/pushdestination.go
+index 5b0999e81..c125092da 100644
+--- a/internal/gitrepo/pushdestination.go
++++ b/internal/gitrepo/pushdestination.go
+@@ -1,6 +1,7 @@
+ // pushdestination.go resolves where a push lands.
+ // It yields the URL git sends to and the remote-tracking ref that records the branch locally.
+ // It also records a finished push in that ref and in the branch's upstream setting, under the remote-refs lock.
++// Both are written in process where they can be written as git writes them.
+ 
+ package gitrepo
+ 
+@@ -124,17 +125,13 @@ func (r *Repo) recordPush(dest pushDestination, sha string, keepNewer bool) erro
+ 		if !dest.setUpstream {
+ 			return nil
+ 		}
+-		for _, setting := range [][2]string{{"branch." + dest.branch + ".remote", dest.remote}, {"branch." + dest.branch + ".merge", dest.namespace.Branch(dest.branch)}} {
+-			if _, err := r.runChecked("config", setting[0], setting[1]); err != nil {
+-				return fmt.Errorf("gitrepo: set the upstream of %s: %w", dest.branch, err)
+-			}
+-		}
+-		return nil
++		return r.SetBranchUpstream(dest.branch, dest.remote, dest.namespace.Branch(dest.branch))
+ 	})
+ }
+ 
+ // moveTrackingRef moves trackingRef to sha, or deletes it when sha is empty; the caller holds the remote-refs lock.
+ // With keepNewer set, a ref already at a descendant of sha stays where it is.
++// A move is written in process where it can be written as git writes it, and a delete always runs git.
+ func (r *Repo) moveTrackingRef(trackingRef, sha string, keepNewer bool) error {
+ 	current, err := r.RefSHA(trackingRef)
+ 	absent := errors.Is(err, ErrRefNotFound)
+@@ -154,6 +151,9 @@ func (r *Repo) moveTrackingRef(trackingRef, sha string, keepNewer bool) error {
+ 			return err
+ 		}
+ 	}
++	if written, err := r.updateTrackingRefInProcess(trackingRef, sha); written || err != nil {
++		return err
++	}
+ 	_, err = r.runChecked("update-ref", "-m", PushReflogSubject, trackingRef, sha)
+ 	return err
+ }
+diff --git a/internal/gitrepo/refwrites.go b/internal/gitrepo/refwrites.go
+index d4b78f590..18c882e33 100644
+--- a/internal/gitrepo/refwrites.go
++++ b/internal/gitrepo/refwrites.go
+@@ -16,7 +16,12 @@ func (r *Repo) CreateTag(name, sha string) error {
+ // SetBranchUpstream sets the upstream of the local branch to mergeRef on remote.
+ // It writes branch.<branch>.remote and branch.<branch>.merge, so the remote-tracking ref need not exist yet.
+ // mergeRef is the branch's full ref name on remote.
++// A branch with no section in the repository's own config file gets one written in process, under git's lock on the file.
++// That holds where git would write the names as they are.
+ func (r *Repo) SetBranchUpstream(branch, remote, mergeRef string) error {
++	if r.setUpstreamInProcess(branch, remote, mergeRef) {
++		return nil
++	}
+ 	for _, setting := range [][2]string{{"branch." + branch + ".remote", remote}, {"branch." + branch + ".merge", mergeRef}} {
+ 		if _, err := r.runChecked("config", setting[0], setting[1]); err != nil {
+ 			return fmt.Errorf("gitrepo: set %s in %s: %w", setting[0], r.path, err)
+diff --git a/internal/gitrepo/trackingwrites.go b/internal/gitrepo/trackingwrites.go
+new file mode 100644
+index 000000000..0887fdb3c
+--- /dev/null
++++ b/internal/gitrepo/trackingwrites.go
+@@ -0,0 +1,384 @@
++// trackingwrites.go writes a recorded push into the repository in process, as git's own commands write it:
++// a remote-tracking ref with its reflog entry, and a branch's new upstream section in the repository's config file.
++// Each write takes git's own lock file for what it changes, so it and a git writing the same file exclude each other.
++// Each leaves the write to git wherever git could write otherwise.
++
++package gitrepo
++
++import (
++	"bytes"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/go-git/go-git/v5/plumbing"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++)
++
++// gitLockSuffix is the suffix of the lock file git creates beside a file it rewrites.
++// git renames the lock file over the file to commit the rewrite.
++const gitLockSuffix = ".lock"
++
++// packedRefsFileName names the file in the common git dir that holds the packed refs.
++const packedRefsFileName = "packed-refs"
++
++// localConfigFileName names the repository's own config file in the common git dir.
++const localConfigFileName = "config"
++
++// remoteTrackingRefPrefix begins the name of every remote-tracking ref, each a ref all worktrees share.
++const remoteTrackingRefPrefix = "refs/remotes/"
++
++// zeroSHA1 is the SHA-1 object name a reflog entry gives the old value of a ref that did not exist.
++const zeroSHA1 = "0000000000000000000000000000000000000000"
++
++// Config keys, spelt lower-cased as a config listing holds them, that change how git writes a ref and its reflog.
++const (
++	logAllRefUpdatesKey = "core.logallrefupdates"
++	sharedRepositoryKey = "core.sharedrepository"
++	bareRepositoryKey   = "core.bare"
++	objectFormatKey     = "extensions.objectformat"
++	userNameKey         = "user.name"
++	userEmailKey        = "user.email"
++	committerNameKey    = "committer.name"
++	committerEmailKey   = "committer.email"
++)
++
++// fsyncKeyPrefix begins every config key that makes git flush a file it writes to disk.
++const fsyncKeyPrefix = "core.fsync"
++
++// logAllRefUpdatesAlways is the core.logAllRefUpdates value that makes git create a reflog for every ref.
++const logAllRefUpdatesAlways = "always"
++
++// sha1ObjectFormat is the object format of a repository whose object names are SHA-1, git's default.
++const sha1ObjectFormat = "sha1"
++
++// Environment variables that decide the committer identity and time git writes into a reflog entry.
++const (
++	committerNameEnv  = "GIT_COMMITTER_NAME"
++	committerEmailEnv = "GIT_COMMITTER_EMAIL"
++	committerDateEnv  = "GIT_COMMITTER_DATE"
++	fallbackEmailEnv  = "EMAIL"
++)
++
++// refWriteSettings is what decides, in one repository, whether git logs a ref's update and under which identity.
++// logRefs is set where git creates a remote-tracking ref's missing reflog.
++// identity is the committer, as `Name <email>`.
++type refWriteSettings struct {
++	logRefs  bool
++	identity string
++}
++
++// refWriteSettingsInProcess reads, in process, how git would write a ref and its reflog in this repository.
++// answered is false wherever a ref write in process could differ from git's.
++// That covers a handle whose reads go through git or that names its git dir,
++// and a config that sets shared permissions, any fsync, a bare repository, or an object format other than SHA-1.
++// It also covers a committer time from the environment, and a committer identity git would make up or clean.
++func (r *Repo) refWriteSettingsInProcess() (settings refWriteSettings, answered bool) {
++	if len(r.gitDirArgs) > 0 || !r.readsInProcess() {
++		return refWriteSettings{}, false
++	}
++	if _, set := os.LookupEnv(committerDateEnv); set {
++		return refWriteSettings{}, false
++	}
++	listing, answered := r.configListingInProcess()
++	if !answered {
++		return refWriteSettings{}, false
++	}
++	entries := map[string]dotgit.ConfigEntry{}
++	for _, entry := range listing {
++		switch {
++		case entry.Key == sharedRepositoryKey, strings.HasPrefix(entry.Key, fsyncKeyPrefix):
++			return refWriteSettings{}, false
++		case entry.Key == objectFormatKey && !strings.EqualFold(entry.Value, sha1ObjectFormat):
++			return refWriteSettings{}, false
++		}
++		entries[entry.Key] = entry
++	}
++	if bare, set := entries[bareRepositoryKey]; set {
++		if isBare, err := dotgit.ParseConfigBool(bare.Value, bare.HasValue); err != nil || isBare {
++			return refWriteSettings{}, false
++		}
++	}
++
++	settings.logRefs = true
++	if logAll, set := entries[logAllRefUpdatesKey]; set && !strings.EqualFold(logAll.Value, logAllRefUpdatesAlways) {
++		logs, err := dotgit.ParseConfigBool(logAll.Value, logAll.HasValue)
++		if err != nil {
++			return refWriteSettings{}, false
++		}
++		settings.logRefs = logs
++	}
++
++	name, nameSet := identityPart(committerNameEnv, entries, committerNameKey, userNameKey)
++	email, emailSet := identityPart(committerEmailEnv, entries, committerEmailKey, userEmailKey)
++	if !emailSet {
++		email, emailSet = os.LookupEnv(fallbackEmailEnv)
++	}
++	if !nameSet || !emailSet || !cleanIdentityPart(name) || !cleanIdentityPart(email) {
++		return refWriteSettings{}, false
++	}
++	settings.identity = name + " <" + email + ">"
++	return settings, true
++}
++
++// identityPart returns the identity part git takes from the environment variable env, else from the first of keys set.
++// set is false when neither gives one, and for a key written with no value, which git refuses as an identity.
++func identityPart(env string, entries map[string]dotgit.ConfigEntry, keys ...string) (value string, set bool) {
++	if value, set := os.LookupEnv(env); set {
++		return value, true
++	}
++	for _, key := range keys {
++		if entry, found := entries[key]; found {
++			return entry.Value, entry.HasValue
++		}
++	}
++	return "", false
++}
++
++// cleanIdentityPart reports whether git writes part into an identity unchanged:
++// it is not empty, holds no angle bracket or newline, and neither starts nor ends with a byte git trims.
++func cleanIdentityPart(part string) bool {
++	if part == "" || strings.ContainsAny(part, "<>\n") {
++		return false
++	}
++	return !identityTrimmed(part[0]) && !identityTrimmed(part[len(part)-1])
++}
++
++// identityTrimmed reports whether git trims c from either end of an identity's name or email.
++func identityTrimmed(c byte) bool {
++	return c <= ' ' || strings.IndexByte(".,:;<>\"\\'", c) >= 0
++}
++
++// updateTrackingRefInProcess moves the remote-tracking ref trackingRef to sha in process.
++// It writes what `git update-ref -m` writes with PushReflogSubject as the message.
++// It takes the ref's lock file and writes sha into it.
++// It then appends the reflog entry where git logs the ref, and renames the lock file over the loose ref.
++// written is false, with the ref unchanged, wherever git could write otherwise, and while another process holds the lock;
++// the caller then runs git, which waits out or reports what stopped the write here.
++// The error reports a failure after the reflog entry was written, which leaves the ref unmoved:
++// the reflog failing to close, or the lock file failing to rename.
++func (r *Repo) updateTrackingRefInProcess(trackingRef, sha string) (written bool, err error) {
++	if !strings.HasPrefix(trackingRef, remoteTrackingRefPrefix) || !plainRefPath(trackingRef) ||
++		plumbing.ReferenceName(trackingRef).Validate() != nil || len(sha) != len(zeroSHA1) || !lowerHex(sha) || sha == zeroSHA1 {
++		return false, nil
++	}
++	settings, answered := r.refWriteSettingsInProcess()
++	if !answered {
++		return false, nil
++	}
++	commonDir, err := r.CommonDir()
++	if err != nil {
++		return false, nil
++	}
++	refPath := filepath.Join(commonDir, filepath.FromSlash(trackingRef))
++	// git makes the ref's leading directories before it takes the lock, and fails where a ref stands in their place.
++	if os.MkdirAll(filepath.Dir(refPath), 0o777) != nil {
++		return false, nil
++	}
++	lockPath := refPath + gitLockSuffix
++	lock, err := os.OpenFile(lockPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
++	if err != nil {
++		return false, nil
++	}
++	renamed := false
++	// The lock is removed only while this call still owns it: once renamed, the path may be another writer's lock.
++	defer func() {
++		if !renamed {
++			_ = os.Remove(lockPath)
++		}
++	}()
++
++	old, readable := lockedRefValue(commonDir, refPath, trackingRef)
++	_, writeErr := lock.WriteString(sha + "\n")
++	if closeErr := lock.Close(); !readable || writeErr != nil || closeErr != nil {
++		return false, nil
++	}
++	logged, err := appendReflogEntry(commonDir, trackingRef, old+" "+sha+" "+settings.identity, settings.logRefs, time.Now())
++	// Once the entry is written, git would log the move a second time, so the failure is returned instead.
++	if logged && err != nil {
++		return false, fmt.Errorf("gitrepo: close the reflog of %s after writing its entry: %w", trackingRef, err)
++	}
++	if err != nil {
++		return false, nil
++	}
++	if err := os.Rename(lockPath, refPath); err != nil {
++		return false, fmt.Errorf("gitrepo: commit the lock of %s after writing its reflog entry: %w", trackingRef, err)
++	}
++	renamed = true
++	return true, nil
++}
++
++// lockedRefValue reads the object name the ref at refPath holds, its lock held: the loose ref's, else the packed ref's.
++// A ref in neither place holds zeroSHA1.
++// readable is false where git would read or write otherwise.
++// That covers a loose ref that is no plain object name, as a symbolic ref, and a directory standing at refPath.
++// It also covers a packed-refs file that holds a ref a directory of trackingRef clashes with, or a line of another shape.
++func lockedRefValue(commonDir, refPath, trackingRef string) (old string, readable bool) {
++	old = zeroSHA1
++	loose, err := os.ReadFile(refPath)
++	looseFound := err == nil
++	switch {
++	case looseFound:
++		name, plain := strings.CutSuffix(string(loose), "\n")
++		if !plain || len(name) != len(zeroSHA1) || !lowerHex(name) {
++			return "", false
++		}
++		old = name
++	case !errors.Is(err, fs.ErrNotExist):
++		return "", false
++	}
++
++	packed, err := os.ReadFile(filepath.Join(commonDir, packedRefsFileName))
++	if errors.Is(err, fs.ErrNotExist) {
++		return old, true
++	}
++	if err != nil {
++		return "", false
++	}
++	for _, line := range strings.Split(strings.TrimSuffix(string(packed), "\n"), "\n") {
++		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "^") {
++			continue
++		}
++		name, ref, found := strings.Cut(line, " ")
++		if !found || len(name) != len(zeroSHA1) || !lowerHex(name) {
++			return "", false
++		}
++		switch {
++		case strings.HasPrefix(ref, trackingRef+"/"), strings.HasPrefix(trackingRef, ref+"/"):
++			return "", false
++		case ref == trackingRef && !looseFound:
++			old = name
++		}
++	}
++	return old, true
++}
++
++// appendReflogEntry appends to trackingRef's reflog the entry git writes for an update by push.
++// move is the entry's `<old> <new> <identity>` head, and now the time of the update.
++// With create unset, a missing reflog stays missing, as git leaves it under core.logAllRefUpdates=false.
++// logged reports that the whole entry was written, which holds with an error when the reflog then fails to close.
++func appendReflogEntry(commonDir, trackingRef, move string, create bool, now time.Time) (logged bool, err error) {
++	logPath := filepath.Join(commonDir, reflogDirName, filepath.FromSlash(trackingRef))
++	flags := os.O_WRONLY | os.O_APPEND
++	if create {
++		if err := os.MkdirAll(filepath.Dir(logPath), 0o777); err != nil {
++			return false, err
++		}
++		flags |= os.O_CREATE
++	}
++	file, err := os.OpenFile(logPath, flags, 0o666)
++	if !create && errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	_, writeErr := fmt.Fprintf(file, "%s %d %s\t%s\n", move, now.Unix(), now.Format("-0700"), PushReflogSubject)
++	closeErr := file.Close()
++	return writeErr == nil, errors.Join(writeErr, closeErr)
++}
++
++// setUpstreamInProcess writes branch's upstream into the repository's own config file, as two `git config` calls would.
++// The calls set branch.<branch>.remote to remote and branch.<branch>.merge to mergeRef.
++// The file holds no section for the branch before them.
++// It takes the config file's lock file and writes the file's content and the new section into it.
++// It then renames the lock file over the config file.
++// It reports false, with the file unchanged, wherever git could write otherwise.
++// It reports false too while another process holds the lock.
++// That covers a name or value git would quote or escape, and a file that may already hold a section for the branch.
++func (r *Repo) setUpstreamInProcess(branch, remote, mergeRef string) bool {
++	if r.wrapped != nil || len(r.gitDirArgs) > 0 || !plainConfigWord(branch) || !plainConfigWord(remote) || !plainConfigWord(mergeRef) {
++		return false
++	}
++	// A config that does not list in process may come from where the environment points git, so git writes it.
++	if _, answered := r.configListingInProcess(); !answered {
++		return false
++	}
++	commonDir, err := r.CommonDir()
++	if err != nil {
++		return false
++	}
++	configPath := filepath.Join(commonDir, localConfigFileName)
++	info, err := os.Lstat(configPath)
++	if err != nil || !info.Mode().IsRegular() {
++		return false
++	}
++	lockPath := configPath + gitLockSuffix
++	lock, err := os.OpenFile(lockPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
++	if err != nil {
++		return false
++	}
++	renamed := false
++	// The lock is removed only while this call still owns it: once renamed, the path may be another writer's lock.
++	defer func() {
++		if !renamed {
++			_ = os.Remove(lockPath)
++		}
++	}()
++
++	content, err := os.ReadFile(configPath)
++	if err != nil || mayHoldBranchSection(content, branch) {
++		lock.Close()
++		return false
++	}
++	var written bytes.Buffer
++	written.Write(content)
++	if len(content) > 0 && content[len(content)-1] != '\n' {
++		written.WriteByte('\n')
++	}
++	fmt.Fprintf(&written, "[branch \"%s\"]\n\tremote = %s\n\tmerge = %s\n", branch, remote, mergeRef)
++	// git gives the new file the old one's permission bits.
++	modeBits := info.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky)
++	_, writeErr := lock.Write(written.Bytes())
++	chmodErr := lock.Chmod(modeBits)
++	if closeErr := lock.Close(); writeErr != nil || chmodErr != nil || closeErr != nil {
++		return false
++	}
++	if os.Rename(lockPath, configPath) != nil {
++		return false
++	}
++	renamed = true
++	return true
++}
++
++// plainConfigWord reports whether git writes word into a config file as it is, as a subsection or a value:
++// it is not empty and holds only ASCII letters, digits, `-`, `_`, `.` and `/`.
++func plainConfigWord(word string) bool {
++	if word == "" {
++		return false
++	}
++	for _, c := range []byte(word) {
++		if !isASCIIAlnum(c) && strings.IndexByte("-_./", c) < 0 {
++			return false
++		}
++	}
++	return true
++}
++
++// isASCIIAlnum reports whether c is an ASCII letter or digit.
++func isASCIIAlnum(c byte) bool {
++	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9'
++}
++
++// mayHoldBranchSection reports whether the config file content may hold a section git reads as branch's.
++// It errs towards true.
++// It holds for content naming the branch, in any case, as a quoted subsection or after `branch.`.
++// It also holds for a section header holding a backslash, which may escape the branch's name into another spelling.
++func mayHoldBranchSection(content []byte, branch string) bool {
++	lower := bytes.ToLower(content)
++	name := strings.ToLower(branch)
++	if bytes.Contains(lower, []byte("\""+name+"\"")) || bytes.Contains(lower, []byte("branch."+name)) {
++		return true
++	}
++	for _, line := range bytes.Split(content, []byte("\n")) {
++		if trimmed := bytes.TrimLeft(line, " \t"); bytes.HasPrefix(trimmed, []byte("[")) && bytes.IndexByte(trimmed, '\\') >= 0 {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 7418a4117..59e3a5ea3 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -1,6 +1,6 @@
+ # PATTERN-gitrepo-client-boundary
+ 
+-Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child of lym's takes lym's own hooks and runs no program of the repository's, the program-running keys gitexec's package doc lists being overridden, while the agent's git shim passes the agent's own git calls through and runs the commit hooks in the session, inside its tent where it has one; a git child runs under tenter's freeze while a `git_check` start runs; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
++Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child of lym's takes lym's own hooks and runs no program of the repository's, the program-running keys gitexec's package doc lists being overridden, while the agent's git shim passes the agent's own git calls through and runs the commit hooks in the session, inside its tent where it has one; a git child runs under tenter's freeze while a `git_check` start runs; fabric parses no git output, `gitrepo` and `dotgit` do; a git-dir write runs in process only where git writes the same bytes, a ref or config write under git's lock file; fetch, pull and push run under the remote-refs lock.
+ 
+ ## Git client boundary
+ 
+@@ -25,6 +25,15 @@ Go-git and the `dotgit` geometry read own local reads;
+ 
+ Each such method is pinned in `cmd/lym/gitrepoboundary_test.go`, like every other CLI-bound method.
+ 
++- A write in the git dir runs git, bar the writes `internal/gitrepo` makes in process where git would write the same bytes.
++  They are a moved worktree's registration, a push's remote-tracking ref with its reflog entry,
++  and a branch's upstream section new to the repository's own config file.
++  Each runs git wherever git could write otherwise, as for a ref backend other than files or a name git would quote.
++- The ref and config writes take the lock file git takes for the file they change:
++  `<file>.lock`, created only where none exists and renamed over the file to commit.
++  So such a write and a git writing the same file exclude each other, and a held lock leaves the write to git.
++  A ref write appends the reflog entry git would, under git's committer identity and its `core.logAllRefUpdates` rule,
++  before the rename, as git does.
+ - The parity oracle `internal/gitrepo/internal/gitoracle` never imports `gitrepo`.
+   It imports only the standard library and `gitexec`, and its leaf test enforces it.
+ 
+@@ -135,7 +144,8 @@ It waits while another process holds the lock.
+ - A push sends to the remote's push URL, which writes no remote-tracking ref,
+   so its transfer, retries included, runs outside the lock.
+   Once the transfer succeeded, the push takes the lock.
+-  Under it, the push writes the branch's tracking ref and, on a first push, the upstream setting.
++  Under it, the push writes the branch's tracking ref and, on a first push, the upstream setting,
++  each in process where Git client boundary allows it.
+   A tracking ref a later fetch already moved past the pushed commit stays where it is.
+ - The one exception is `UpdateRemoteBranchLeasedUnderHeldLocks`:
+   it transfers under the remote-refs lock its caller holds, together with the push round lock.
