@@ -70,13 +70,21 @@ Every lens fork returned a report: interactions, existing-paths, bound-breaker, 
 - F6 (PATTERN headroom across concurrent runs): a decision for the run's parent.
 - Fixer self-check: the tier0 `--slug` check now names the whole-package tier0 call it reads after; D4's wrapper exemption narrowed to the probe tests; the scripted gate fixers classed as stand-ins; D11's follow-up note placed in the plan-writer notes.
 
+### Round 2
+
+- F1 (the record still added `PATTERN-webster-core`): fixed; D10 keeps only the `webstercore` leaf section, and `## PATTERN changes`, open risk 2 and Scope's, the criterion's and the auto-mode assumption's mentions go, Q5 follows.
+- F2 (D5's run-level flow cannot start without stand-ins or an LLM): a decision for the run's parent.
+- F3 (D3's no-new-use list left the CLI's and `shuttlefake`'s stand-ins open): fixed; D3 and the fifth criterion name them, and D6 takes fix-plan and fix-verify out of the bracket flow.
+- F4 (a carried gate call writes no costs): fixed; D3's tier0 and D9's tier1 calls take `--no-carry`, and D3 names the start-time evidence.
+- F5 (D4 missed `auditseverity_test.go`): fixed; D4 states a rule over every other tier1 test in `package websterengine`.
+
 ## Question ledger
 
 - Q1 Core package or in-package pure functions? Auto-pick: new leaf package `internal/webstercore` (D1). Rationale: matches `fabriccore` and `loomcore`, and its imports make "no I/O" checkable.
 - Q2 One core for both packages? Auto-pick: yes (D1). Rationale: one run-state vocabulary.
 - Q3 What happens to `fakeGit` and the `planindex` fakes? Auto-pick: deleted, their tests replaced by rows and flows (D3). Rationale: `PATTERN-test-stand-ins`.
 - Q4 Which tests stay above tier0? Auto-pick: the flows of D5 and D6, the verify-parity test, the parent-merge wedge, the tmux test and the smoke tests. Rationale: each proves wiring or a critical break no row can.
-- Q5 Add a PATTERN entry? Auto-pick: yes, `PATTERN-webster-core` (D10). Rationale: earlier one-run cuts regrew without one.
+- Q5 Add a PATTERN entry? Auto-pick: no; the parent's added entry rules out a PATTERN entry of this task's own (D10).
 - Q6 How are the figures measured? Auto-pick: test lines and top-level test counts by file, tier1 git calls from `lym gate report`'s `package_costs`, a rise stated with `lym gate baseline raise` (D9). Rationale: the board entry and `PATTERN-test-speed`.
 - Q8 Refresh the redundancy report's sections? Auto-pick: yes, with a `-pkg` run (D11). Rationale: the cut leaves it naming deleted tests; raised by the existing-paths lens.
 - Q7 Does the board entry say how much to cut? Resolved from the entry: no percentage; cut what the method allows.

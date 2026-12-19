@@ -16,7 +16,7 @@ In:
 - `internal/websterengine`: rule moves, one shared rig, broad flows, deletion of narrow tests, `fakeGit` and the `planindex` fakes.
 - `internal/webstercli`: rule moves into the same core, one shared rig, broad flows, deletion of narrow tests.
 - A builder-call cap test in each of the two packages.
-- A new PATTERN entry for the split, its background file, and a `webstercore` section in the leaf-packages background.
+- A `webstercore` section in the leaf-packages background.
 - The package docs (`doc.go`) of the touched packages, where they describe tests, rigs or fakes.
 - The sections of `docs/benchmarks/test-redundancy.md` for the touched packages.
 
@@ -70,11 +70,18 @@ a clock, a sleeper and an id source;
 The scripted master, starter and stopper behind `websterengine.MasterHandle` (`runFakeStarter`, `runFakeHandle`, `erroringStarter`, `recordingStopper`),
 the scripted gate fixers (`fakeFixer`, `fixerScript`)
 and `gateFake`'s `verify`, `readLog` and `changedPaths` seams are stand-ins for `shuttleengine`, for `gatefixer` and for `verifytree` and git.
+`shuttlefake.Reed` and `shuttlefake.Engine` are stand-ins for `reedengine` and `claudeengine`.
+The CLI's `verbsFakeMasterStarter` and `verbsDiedMaster`, its `failingInstructionFiles`, `reedUp` and `openFabric` error closures,
+its hand-written gate and fabric config text, and its hand-written report, `outcome.yaml` and fixer reply text
+are stand-ins for `shuttleengine`, for `websterengine`, `reedengine` and `fabricengine`, for `gateslot` and `fabricengine` config, and for agent output.
 The existing tests built on them stay as standing fakes only until a row or flow holds their rule, as `PATTERN-test-stand-ins`' Standing fakes section allows;
 no new test uses them.
 After the cut no tier0 test reaches a git read through the geometry:
-after a whole-package tier0 `lym gate test` call of each package on the final tree,
-that package's tier0 `git_calls` read right after it with `lym gate report --slug test-cut-webster` is 0.
+after a whole-package `lym gate test --no-carry --tier 0 <package>` call of each package on the final tree,
+that package's tier0 `git_calls` read right after it with `lym gate report --slug test-cut-webster` is 0,
+and that row's `latest.measured` equals, to the second, the `start` of the call's tier0 row in the report's `tier_runs`, found by its `call_id` and named beside the figure.
+`--no-carry` makes the call run the tier and record its costs, since a carried tier writes a record with no package costs,
+and the report's `latest` is then an older costed record of the slug, possibly from a tree before the cut.
 The report read without `--slug` shows 0 for both packages' tier0 rows today, from other tasks' runs.
 
 Rationale: `PATTERN-test-stand-ins` holds git real and forbids a hand-written stand-in for one repository module;
@@ -99,8 +106,8 @@ The wrapper's boundary tests are the tests of `gitwrap_test.go` and `gitwrap_uni
 that pin the module's own unexported `Git` implementation in `gitwrap.go` through its probes, such as `headSHA`, `dirty` and `otherWorktrees`;
 they keep one internal scratch-repository builder, `gitwrapNewScratchRepo`, since the wrapper is I/O no core row reaches.
 The tests in those files of rules D2 moves, such as report-head reconcile and the mid-merge refusal, follow D7 like any other narrow test.
-The other internal tier1 tests, `reset_integration_test.go`, `verifygate_integration_test.go`, `batchfail_integration_test.go` and `suspect_test.go`, all `package websterengine`,
-each either become a step of a D5 flow through the exported API or have their rule moved into a `webstercore` row before they are deleted, per D7;
+Every other tier1 test in `package websterengine`, outside `gitwrap_test.go` and `gitwrap_unix_test.go`,
+either becomes a step of a D5 flow through the exported API or have their rule moved into a `webstercore` row before they are deleted, per D7;
 once they are gone, no test but the wrapper's boundary tests calls `gitwrapNewScratchRepo` or the merge helpers of `gitwrap_test.go`.
 A helper nothing uses after the cut is deleted.
 
@@ -130,11 +137,14 @@ The parent-merge wedge stays because it broke before and a wedged run is a corru
 
 Decision: `internal/webstercli` keeps a few tier1 flow tests entering through the `lym webster` cobra verbs over its rig hub:
 
-- the bracket verbs: begin-batch, record-batch, recover-batch, accept-audit, fix-plan and fix-verify, with the secret-path guard;
+- the bracket verbs: begin-batch, record-batch, recover-batch and accept-audit, with the secret-path guard;
 - reset: host and tented, the pair's own branch only, planted links refused, the records push;
 - wiring and pre-run: standalone, a wrongly entered hub, a stale stamp, `fabricSync` at several path depths;
 - the `verify` verb against real shell processes, folded from its own scratch repository onto the rig.
 
+fix-plan and fix-verify are in no flow: each starts a fixer agent through the CLI's starter and reed (`internal/webstercli/fixplan.go`, `internal/webstercli/fixverify.go`),
+which their tests reach only through a hand-written reply and a scripted `shuttlefake.Reed`.
+Their existing tests stay as standing fakes until a `webstercore` row or a flow without an agent holds their rule, per D7's last-but-one sentence.
 The verify-parity test, which holds the three verify gates to one verdict, stays.
 The tier0 cobra and wiring tests fold into table tests over the verbs and modes.
 The tier3 smoke tests and the tier2 tmux test stay as they are.
@@ -164,7 +174,7 @@ Rationale: `PATTERN-loom-core` records that earlier one-run cuts regrew; the cap
 
 Decision: The change description gives, for `internal/websterengine` and `internal/webstercli`:
 the lines of the package's `_test.go` files and its top-level test functions, before on the merge base and after on the change;
-and its tier1 git calls, before and after, each from a whole-package tier1 `lym gate test` run,
+and its tier1 git calls, before and after, each from a whole-package `lym gate test --no-carry --tier 1 <package>` run,
 read as `git_calls` from `lym gate report --slug test-cut-webster`'s `package_costs` newest cost right after that call.
 The before run is made on the tree before the first card edits a test of the package, and the description names, beside each figure, the call's count of tests run and its start time,
 as evidence the figure is that whole-package run's.
@@ -180,15 +190,14 @@ the tier1 newest `git_calls` it showed then, 1936 and 2149, came from other task
 Other runs that touch `internal/webstercli` can write a newer cost between this task's call and an unscoped read.
 Both figures of a pair come from the same kind of run, so a landing between them shows in neither alone.
 
-### D10 — A PATTERN entry for the split
+### D10 — A `webstercore` leaf section, no PATTERN entry
 
-Decision: `PATTERN-webster-core` is added, with its background file `pattern/PATTERN-webster-core.md` (new) modelled on `pattern/PATTERN-loom-core.md`:
-the core's contract (D1), the packages' reads, effects and flows (D5, D6),
-no stand-in for git or a module, the master and verify scripts counted as stand-ins and kept only as standing fakes (D3), and the cap (D8).
-`pattern/PATTERN-leaf-packages.md` gains a `webstercore` section with its closed import set.
+Decision: `pattern/PATTERN-leaf-packages.md` gains a `webstercore` section with its closed import set, the standard library alone (D1).
 The leaf-packages entry line does not change.
+This task adds no PATTERN entry and no background file.
 
-Rationale: The fabric and loom splits each carry an entry so the next change keeps rules out of the git-reading packages.
+Rationale: The leaf-packages background gives each leaf package a section, so the new leaf takes one;
+the added entry "No PATTERN entry of its own for the webster cut" rules out an entry of this task's own.
 
 ### D11 — Refresh the redundancy report
 
@@ -229,6 +238,12 @@ Decision: F2: take the review's fix. D3 drops the exemptions for the scripted ma
 
 Rationale: PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
 
+### Added after Discussion (parent, 2026-12-19): Deletion goes by the redundancy report, one card per package
+
+Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
+
+Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
@@ -240,13 +255,12 @@ Rationale: PATTERN-test-stand-ins bars stand-ins for another repository module, 
 
 ## Auto-mode assumptions
 
-- The picks of D1, D3 and D10 were made without the operator; the support log's question ledger gives each rationale.
+- The picks of D1 and D3 were made without the operator; the support log's question ledger gives each rationale.
 - Real-git flows in place of `fakeGit` tests keep each package within its time budget; D9 handles a cost rise.
 
 ## Open risks
 
 - `baseline-stale-branch` changes `internal/webstercli/verify.go`; a rule move there may meet its change at merge.
-- Several `test-cut` tasks in Discussion may each add a PATTERN entry; together they may near the overview's headroom line, which the plan gate checks.
 
 ## Acceptance criteria
 
@@ -255,22 +269,18 @@ Rationale: PATTERN-test-stand-ins bars stand-ins for another repository module, 
 - The kept flows of D5 and D6 and the kept tests pass, and no kept test's expected value changes.
 - Review: each refusal and way forward moved into `webstercore` keeps its words, read from the diff (D1).
 - No test file of `internal/websterengine` or `internal/webstercli` declares a hand-written implementation of the engine's `Git` interface or a stand-in for `planindex`;
-  no new test uses the scripted master, starter or stopper, the scripted gate fixers or `gateFake`'s `verify`, `readLog` or `changedPaths` seams, and the only exemptions kept are the clock, sleeper and id source and `gateFake`'s `outcome`, `head`, `recordPreFix` and `commitLog` seams;
-  no tier0 test reaches a git read through the geometry, shown by each package's tier0 `git_calls` of 0 in `lym gate report --slug test-cut-webster`'s `package_costs`, read right after a whole-package tier0 call on the final tree (D3).
+  no new test uses the scripted master, starter or stopper, the scripted gate fixers, `gateFake`'s `verify`, `readLog` or `changedPaths` seams, `shuttlefake.Reed` or `shuttlefake.Engine`, or the CLI's stand-ins D3 names, and the only exemptions kept are the clock, sleeper and id source and `gateFake`'s `outcome`, `head`, `recordPreFix` and `commitLog` seams;
+  no tier0 test reaches a git read through the geometry, shown by each package's tier0 `git_calls` of 0 in `lym gate report --slug test-cut-webster`'s `package_costs`, read right after a whole-package `lym gate test --no-carry --tier 0 <package>` call on the final tree, with the row's `latest.measured` equal, to the second, to the `start` of that call's tier0 row in the report's `tier_runs`, named beside the figure (D3).
 - Each of the two packages has one rig file, and no other fixture builder of a hub or scratch repository bar those of the kept tier2 and tier3 tests and the git wrapper's boundary tests (D4).
 - The engine's tier1 flows of D5 pass, the parent-merge wedge among them; each flow enters through the exported API.
 - The CLI's tier1 flows of D6 pass through the cobra verbs; the verify-parity test, the tier2 tmux test and the tier3 smoke tests are kept.
 - Review: no rule is left untested: each rule a deleted test proved has a `webstercore` row or a kept flow step, checked per deleted test file (D7).
 - Each builder-call cap test of D8 is tier0 and passes at the post-cut count.
-- The change description states each package's test lines, top-level test functions and tier1 git calls before and after, each git-call figure read with `lym gate report --slug test-cut-webster` beside its call's test count and start time, as D9 sets, and any baseline rise with its reason.
+- The change description states each package's test lines, top-level test functions and tier1 git calls before and after, each git-call figure from a `--no-carry` tier1 call and read with `lym gate report --slug test-cut-webster` beside its call's test count and start time, as D9 sets, and any baseline rise with its reason.
 - Review: `docs/benchmarks/test-redundancy.md` holds sections for the three packages that name no deleted test, written by D11's command under the tags `integration,tmux`, and the change description quotes its `redundancy: <pkg> (<n> tests)` line for each (D11).
-- Review: `pattern/PATTERN-webster-core.md` (new) and the `webstercore` section of `pattern/PATTERN-leaf-packages.md` state what D10 names, and the `PATTERN.md` line matches the `## PATTERN changes` bullet.
+- Review: the `webstercore` section of `pattern/PATTERN-leaf-packages.md` states its closed import set (D10), and `PATTERN.md` gains no entry.
 - Review: the `doc.go` of each touched package describes its rig, flows and core rows, with no mention of the deleted fakes.
 - Every gate passes.
-
-## PATTERN changes
-
-- `PATTERN-webster-core` — adds: Deciding a webster verb: rules in `webstercore` over read facts, as tier0 rows; `websterengine` and `webstercli` keep reads and effects, tested by broad flows over real git. (test) — [background](pattern/PATTERN-webster-core.md)
 
 ## Notes for the plan writer
 
