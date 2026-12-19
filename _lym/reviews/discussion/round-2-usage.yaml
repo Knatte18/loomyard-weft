@@ -1,0 +1,24 @@
+round: 2
+fan: review-discussion
+fix_fan: fix-discussion
+fans_recorded: true
+lenses:
+    - interactions
+    - existing-paths
+    - bound-breaker
+    - walkthrough
+review:
+    engine: claude
+    model: opus
+    effort: medium
+    start: 2026-12-19T14:47:26Z
+    end: 2026-12-19T15:53:16.630948448+01:00
+    wall_seconds: 350.630948448
+    tokens_known: true
+    fresh_tokens: 245356
+    cache_read_tokens: 3251917
+    forks: 4
+    fork_fresh_tokens: 84830
+    fork_cache_read_tokens: 1484065
+    fork_fresh_share: 0.34574251292000197
+attempt: "2"
