@@ -717,24 +717,6 @@
       "profile": "light"
     },
     {
-      "id": 3161,
-      "handle": "F1",
-      "slug": "test-cut-rank-by-cost-decisions",
-      "title": "Decisions from the Go test package cost ranking",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Pilot internal/ideengine; decide on hubforge and the non-git heavy packages",
-      "body": "The ranking of Go test packages by gate cost is at `docs/benchmarks/test-package-cost-ranking.md`.\n\nFindings that ask for a decision:\n\n- Pilot: `internal/ideengine` (1073 processes, all git, from 35 hub and pair setup sites over 11 top-level tests). File its tapestry task in project test-cut, folding `TestFabricVerbsRegenerateHubWorkspace`, `TestRegenerateHubWorkspace_WritesTheBuiltFiles`, `TestCloneReset_CountsTheEditorFilesAsLyms`, `TestMenuScenario` and the per-step pairs of `TestSpawnScenario` and `TestSpawnAnchoredScenario` into a few flows over shared hubs.\n- `internal/hubforge` ranks first (1942 processes) but was not taken as pilot: its tests check the hub builder every other package's fixtures rest on. Decide whether it joins the further wave or stays out.\n- `internal/shellguard` and `internal/testkit/tmuxrec` spawn shells and tmux servers, not git, and `tools/machinecost`, `internal/unusedimports` and `internal/lymcwd` spend CPU in process: a hub fold sheds little there. Decide whether the further wave leaves them out.\n- The ranking leaves out every package the wave-one test-cut tasks touch, since none had landed; their costs need a fresh read after they land.\n",
-      "created": "2026-12-19T19:51:08Z",
-      "revised": "2026-12-19T19:51:10Z",
-      "filed_by": "test-cut-rank-by-cost"
-    },
-    {
       "id": 3162,
       "handle": "T13",
       "slug": "test-fold-ideengine",
