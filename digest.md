@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:45:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:46:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-idle-process-memory
+
+- 12-19 18:46 settle by ly:RELAY: relayed ly:orch's answer to question #10285 to ly:lym-idle-process-memory:code-burler-fix, because the orch answered the forward of the question
+- 12-19 18:43 settle by ly:RELAY: handed question #10285 on to ly:orch, because the answerer escalated: Neither the board entry of lym-idle-process-memory nor its decision record states anything about the farm host septim, its lym build or the gate host, and the run has no plan. The fix the asker names is either updating septim with the peer setup script from a shell outside lym (a step needing the operator's terminal) or setting the gate host to this machine (a config change the run's records do not grant, and it concerns the hub beyond this run). The asker reports that a tier0 verify step was refused because septim runs lym build 8989ffc8c7a7, the hub runs d99d7cde19f6 and this machine holds no verified release, with no test failing (.lym/verify/verify-5.log). The orch or operator needs to update septim or move the gate host, then reply to the asker so the gate is re-run. No operator_step is given because the question names no exact command; the peer setup script is the one `lym peer start` writes and prints on the peer (internal/langtable/langtable.go, the comment on SystemPackages).
+- 12-19 18:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 18:43 settle by ly:RELAY: started an answerer for question #10285 from ly:lym-idle-process-memory:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:11 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: profile light → solid, because Wide change across process kinds
+- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
+- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
+- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## testtiming-redundancy-capped
 
@@ -25,17 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
 - 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
 - 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
-
-## lym-idle-process-memory
-
-- 12-19 18:43 settle by ly:RELAY: handed question #10285 on to ly:orch, because the answerer escalated: Neither the board entry of lym-idle-process-memory nor its decision record states anything about the farm host septim, its lym build or the gate host, and the run has no plan. The fix the asker names is either updating septim with the peer setup script from a shell outside lym (a step needing the operator's terminal) or setting the gate host to this machine (a config change the run's records do not grant, and it concerns the hub beyond this run). The asker reports that a tier0 verify step was refused because septim runs lym build 8989ffc8c7a7, the hub runs d99d7cde19f6 and this machine holds no verified release, with no test failing (.lym/verify/verify-5.log). The orch or operator needs to update septim or move the gate host, then reply to the asker so the gate is re-run. No operator_step is given because the question names no exact command; the peer setup script is the one `lym peer start` writes and prints on the peer (internal/langtable/langtable.go, the comment on SystemPackages).
-- 12-19 18:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 18:43 settle by ly:RELAY: started an answerer for question #10285 from ly:lym-idle-process-memory:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-19 18:11 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: profile light → solid, because Wide change across process kinds
-- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
-- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
-- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## release-gate-farm-deadlock
 
@@ -1441,9 +1442,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-18 18:46 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: released, status draft → none, because Release of the bundle of B1 and B3; no open task overlaps its touches.
-- 12-18 18:46 board-write by ly:triage: changed T4 halt-note-flattens-stop-report: body, handle B1 → T4, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B3 validate-description-subdir into halt-note-flattens-stop-report, because B1 halt-note-flattens-stop-report and B3 validate-description-subdir bundled: both bugs touch internal/loomcli (bundling rule of entry-types); profile solid for a bundle.
 
 ## flaky-startcapture-wait-record
 
@@ -1613,10 +1611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## round-check-unpadded-card-names
 
 - 12-18 18:47 landing by ly:DOBBY: round-check-unpadded-card-names: landed as 670fd1b75213
-
-## B2 restore-recipe-missing-path
-
-- 12-18 18:46 board-write by ly:orch: removed B2 restore-recipe-missing-path, because No lym stencil or skill hands agents the base/head restore recipe: gitshim names git restore --source only to undo a commit, so the recipe was the agent own; a note is planned or deleted, never left idle.
 
 ## Events with no entry
 
@@ -1803,5 +1797,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 19:06 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T6 pattern-md-at-headroom
 - 12-18 18:46 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T16 round-check-unpadded-card-names
-- 12-18 18:46 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
