@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:27:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:27:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 test-fold-hubreconcile
+
+- 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T34 test-fold-verifytree
 
@@ -71,10 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 test-fold-machinecli
 
 - 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T7 test-fold-hubreconcile
-
-- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
