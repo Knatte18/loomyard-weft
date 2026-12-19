@@ -358,36 +358,6 @@
       "project": "gate-speed"
     },
     {
-      "id": 3107,
-      "handle": "T15",
-      "slug": "anchor-root-fallback",
-      "title": "Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "cwd",
-        "fabric"
-      ],
-      "issues": [
-        511
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/lymcwd",
-        "internal/fabricengine",
-        "internal/loomcli"
-      ],
-      "isolated": false,
-      "brief": "A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight",
-      "body": "Imported from [issue #511](https://github.com/Knatte18/loomyard/issues/511).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/shed/`, `.lym/`.\n\n## What happened\n\nOn a hub whose anchor is a subdirectory of the worktree (`src/csharp/\u003cSolution\u003e`), a newly created task worktree got an untracked `.lym/shed/\u003cslug\u003e/pre-push-rescue-notice` at the worktree **root** instead of under the anchor.\nThe run's Preflight then blocked on `worktree-clean: uncommitted code changes: ?? .lym/`.\nThe file was empty. Removing it by hand and resuming let the run continue.\n\nNothing should ever be written to `\u003cworktree root\u003e/.lym` on such a hub; every lym file belongs under the anchor.\n\n## Likely cause, read from the code\n\n- `shedrun.RescueNoticeFile` builds its path from `ScratchDir(l, runID)`, which joins `l.AnchorPath()`, so the path is correct whenever the location's anchor is.\n- The location's anchor comes from `lymcwd.ResolveWithin` → `anchorRelOrRoot` → `readRecordedAnchor`, which reads `\u003chub\u003e/\u003cname\u003e-weft/.lym-anchor`.\n- When that file does not exist, `readRecordedAnchor` returns `found=false` with no error, and `anchorRelOrRoot` silently returns `\".\"`, the worktree root.\n- File times of the new worktree, all at the same second:\n  - `.447` the task worktree directory is created\n  - `.623` its weft sibling is created\n  - `.671` `\u003cname\u003e-weft/.lym-anchor` is written\n- A location built for the worktree in those ~0.22 s, such as the pusher's (`newPusherPrePushCheck` → `announcedBefore(shedrun.RescueNoticeFile(...))`), takes the root as its anchor and writes there.\n  The stray file had been deleted before its exact second was read, so the race is inferred from the timestamps and the code, not observed.\n\n## Two defects\n\n1. The anchor record is written after the worktree exists and processes can already resolve a location in it.\n   It should be written before the worktree is usable, or the pusher and other background processes should not start until it is.\n2. A missing anchor record silently falls back to the root.\n   On a hub whose recorded anchors are subdirectories, a missing record should be an error, not the root.\n\n## Suggested checks\n\n- A test that creates a pair on a hub with a subdirectory anchor and resolves a location in the worktree before and after the anchor record is written: the first should fail, never return the root.\n- A guard in `announcedBefore` and other writers under `.lym/` refusing a path outside the recorded anchor.\n",
-      "status": "done",
-      "created": "2026-12-19T09:47:23Z",
-      "revised": "2026-12-19T10:56:06Z",
-      "released": "2026-12-19T09:48:16Z",
-      "profile": "solid"
-    },
-    {
       "id": 3109,
       "handle": "T10",
       "slug": "farmlive-release-only",
@@ -469,30 +439,6 @@
       "project": "closed-area",
       "triage_skip": "Waits for a tenter release with a caller-set start label, asked of ten:orch by creel on 2026-12-19; promote when the tag exists.",
       "filed_by": "tenter-bytes-notice-names-no-run"
-    },
-    {
-      "id": 3116,
-      "handle": "T19",
-      "slug": "dobby-reexec-hol-followup-ef7bb3",
-      "title": "Measure the re-exec hold over a day and retune its bound",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/dobbyengine"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The five-minute bound on how long a replaced lym binary holds every pass (reexecHoldBound in internal/dobbyengine/reexechold.go) rests on estimates from one morning's landing times, since the dobby's log had no line for a hold's start. The bound now logs a line when each hold starts and one naming how long it stood when it ends. Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value. The ruling on the run's F2 accepted the morning's estimate and leaves this measurement outside the run.\n\nThe arbiter of run dobby-reexec-hold-bound left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: the one-morning estimate stands as the measurement, since it shows holds of about 5 to 10 minutes that stop every run's next pass, which meets the Idea's condition that the hold costs runs real time. Keep reexecHoldBound at five minutes. The fixer adds one sentence to the summary's '## Why five minutes' section saying the figures cover one morning of 2026-12-19, not a day of landings.\n",
-      "status": "done",
-      "created": "2026-12-19T11:12:43Z",
-      "revised": "2026-12-19T11:25:54Z",
-      "released": "2026-12-19T11:25:59Z"
     },
     {
       "id": 3117,
