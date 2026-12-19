@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:49:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:49:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 answerer-records-decision
+## answerer-records-decision
 
+- 12-19 09:49 landing by ly:DOBBY: answerer-records-decision: landed as ede59689a073
 - 12-19 09:49 board-write by operator: removed T10 answerer-records-decision
 - 12-19 09:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:45 settle by ly:orch: resume, because Baseline raised for relayengine's one hub-backed decide test; rerun Finalize.
