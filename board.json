@@ -276,7 +276,7 @@
       "isolated": false,
       "brief": "No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process",
       "body": "## Seen\n\nWith passes running inside the dobby (`dobby-runs-in-process`), the dobby starts in the hub root, so `InstallNetworkGate` installs no gate.\nA hub-wide pause, a run's pause, an adopt's Bolt hold and a hibernate refuse a new pass, but a running pass's own git and GitHub calls go on, unmarked as in flight.\nA gate on the whole dobby process was tried and backed out: it holds the dobby's catch-up under a hibernate's own pause, which only the hibernate carrier, run after the catch-up, lifts.\n\n## Idea\n\nCarry the pass's slug and context on the call's context, and have `pauserecord.Network` and `Admit` read it before the installed gate's slug,\nthrough the `gitexec`, `githubclient`, `gitrepo` and `fabricengine` callers.\nThe gate wait ends when the pass's context ends, so a cancel frees a held pass, and the dobby's own loop stays ungated.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-18T19:52:24Z",
       "revised": "2026-12-18T19:53:10Z",
       "released": "2026-12-18T19:53:23Z",
