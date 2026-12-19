@@ -263,6 +263,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-19): TestTriageStart keeps its six refusals as rows over its one hub
+
+Decision: Option (b): card 13 keeps all six of boardcli's triage-start refusals (run agent's session, a note listed twice, worktree level, no note, agent-live and agent-ended, owner machine) as rows of the kept TestTriageStart over its one hub, and drops the claim that they are boardengine's guard.
+
+Rationale: Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
+
 ## Constraints
 
 - PATTERN-test-speed: each test names its tier through `tiergate.Require`, tier0 spawns nothing, and every run goes through `lym gate test`.
