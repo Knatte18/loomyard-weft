@@ -2,16 +2,16 @@
 
 **Create:**
 - `internal/webstercli/broadrig_test.go`
-- `plan:internal/webstercli#cliRigTemplate` -> `var cliRigTemplate *hubforge.Registration`
-- `plan:internal/webstercli#cliRig` -> `type cliRig struct`
-- `plan:internal/webstercli#newCLIRig` -> `func newCLIRig(t *testing.T) *cliRig`
-- `plan:internal/webstercli#cliRigSubpathTemplate` -> `var cliRigSubpathTemplate *hubforge.Registration`
-- `plan:internal/webstercli#newCLIRigAtSubpath` -> `func newCLIRigAtSubpath(t *testing.T) *cliRig`
-- `plan:internal/webstercli#cliRig.run` -> `func (r *cliRig) run(t *testing.T, args ...string) map[string]any`
-- `plan:internal/webstercli#cliRig.commit` -> `func (r *cliRig) commit(t *testing.T, path, content, subject string) string`
-- `plan:internal/webstercli#cliRig.seedRun` -> `func (r *cliRig) seedRun(t *testing.T, plan plankit.Plan) *websterengine.State`
-- `plan:internal/webstercli#cliRig.setConfig` -> `func (r *cliRig) setConfig(t *testing.T, module, key, value string)`
-- `plan:internal/webstercli#cliRig.failCorrespondenceRecord` -> `func (r *cliRig) failCorrespondenceRecord(t *testing.T)`
+- `internal/webstercli#cliRigTemplate`
+- `internal/webstercli#cliRig`
+- `internal/webstercli#newCLIRig`
+- `internal/webstercli#cliRigSubpathTemplate`
+- `internal/webstercli#newCLIRigAtSubpath`
+- `internal/webstercli#cliRig.run`
+- `internal/webstercli#cliRig.commit`
+- `internal/webstercli#cliRig.seedRun`
+- `internal/webstercli#cliRig.setConfig`
+- `internal/webstercli#cliRig.failCorrespondenceRecord`
 
 **Uses:**
 - `internal/webstercli/doc.go`

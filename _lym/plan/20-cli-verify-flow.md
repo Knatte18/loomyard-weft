@@ -9,10 +9,10 @@
 - `internal/webstercli#verifyGateConfig`
 
 **Uses:**
-- `plan:internal/webstercli#newCLIRig`
-- `plan:internal/webstercli#cliRig.run`
-- `plan:internal/webstercli#cliRig.commit`
-- `plan:internal/webstercli#cliRig.setConfig`
+- `internal/webstercli#newCLIRig`
+- `internal/webstercli#cliRig.run`
+- `internal/webstercli#cliRig.commit`
+- `internal/webstercli#cliRig.setConfig`
 - `internal/gateslot#LoadConfig`
 - `internal/webstercli#gateVerdict`
 - `internal/webstercli#verbVerdict`

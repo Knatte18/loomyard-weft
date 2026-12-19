@@ -1,0 +1,25 @@
+status: OK
+head_sha: 5fee9a1d51d0de67d1b0cfd2118101fd98a80a7d
+journal: |
+  Card 17's new flow tripped the webstercli test-count budget, so this batch ran `lym gate baseline raise` for
+  internal/webstercli. The narrow tests it covers still exist until card 21 deletes them.
+  cliRig helpers added in bracketflow_test.go: state, save, recordsSubject, and requireKeys; reset and wiring flows use them.
+  oneCardPlan (bracketflow_test.go) and newVerifyRig/verifyOnRig (verify_integration_test.go) are shared rig helpers too.
+  resetflow_test.go defines originTip and seedResetRun; runCommand (wiringflow_test.go) runs Command() with its pre-run.
+  hostreset_test.go's hostReset* helpers and reset_test.go's squatCorrespondenceIndex now have rig replacements.
+  Standalone wiring refuses every verb until the default plan directory holds a plan.
+  cli_integration_test.go's comment saying status needs no plan is wrong; that test is one card 21 deletes.
+  The farm host lacks the Landlock ABI, so the host-run reset steps rerun on this machine.
+  Card 20 removed verifyGateConfig from the webster-shed.md stand-in row.
+reads:
+  - path: internal/webstercli/broadrig_test.go
+    holds: "cliRig, newCLIRig, newCLIRigAtSubpath, run, commit, seedRun, setConfig, failCorrespondenceRecord"
+  - path: internal/webstercli/bracketflow_test.go
+    holds: "TestBracketVerbsFlow and the state, save, recordsSubject and requireKeys helpers"
+  - path: internal/webstercli/resetflow_test.go
+    holds: "TestResetVerbFlow, holding the reset and host-run rules of reset_test.go and hostreset_test.go"
+  - path: internal/webstercli/wiringflow_test.go
+    holds: "TestWiringFlow, holding the pre-run, sync and subpath rules"
+  - path: docs/research/no-fake-other-modules/webster-shed.md
+    lines: 35-49
+    holds: "stand-in rows of webstercli"

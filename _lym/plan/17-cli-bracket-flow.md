@@ -2,13 +2,13 @@
 
 **Create:**
 - `internal/webstercli/bracketflow_test.go`
-- `plan:internal/webstercli#TestBracketVerbsFlow` -> `func TestBracketVerbsFlow(t *testing.T)`
+- `internal/webstercli#TestBracketVerbsFlow`
 
 **Uses:**
-- `plan:internal/webstercli#newCLIRig`
-- `plan:internal/webstercli#cliRig.run`
-- `plan:internal/webstercli#cliRig.commit`
-- `plan:internal/webstercli#cliRig.seedRun`
+- `internal/webstercli#newCLIRig`
+- `internal/webstercli#cliRig.run`
+- `internal/webstercli#cliRig.commit`
+- `internal/webstercli#cliRig.seedRun`
 
 **After:**
 - `10-cli-outcome-rules`

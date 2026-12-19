@@ -2,14 +2,14 @@
 
 **Create:**
 - `internal/webstercli/resetflow_test.go`
-- `plan:internal/webstercli#TestResetVerbFlow` -> `func TestResetVerbFlow(t *testing.T)`
+- `internal/webstercli#TestResetVerbFlow`
 
 **Uses:**
-- `plan:internal/webstercli#newCLIRig`
-- `plan:internal/webstercli#cliRig.run`
-- `plan:internal/webstercli#cliRig.commit`
-- `plan:internal/webstercli#cliRig.seedRun`
-- `plan:internal/webstercli#cliRig.failCorrespondenceRecord`
+- `internal/webstercli#newCLIRig`
+- `internal/webstercli#cliRig.run`
+- `internal/webstercli#cliRig.commit`
+- `internal/webstercli#cliRig.seedRun`
+- `internal/webstercli#cliRig.failCorrespondenceRecord`
 - `internal/webstercli#ResetForTent`
 - `internal/testkit/lymbin#InstallTenter`
 - `internal/testkit/lymbin#ApproveTenter`

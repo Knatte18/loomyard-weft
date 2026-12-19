@@ -129,3 +129,23 @@ Reads:
 - `internal/websterengine/doc.go`: the Tests section naming the rig, the flows and the standing fixtures
 - `docs/research/no-fake-other-modules/webster-shed.md` lines 18-60: stand-in rows of websterengine and the start of webstercli's
 - `docs/research/README.md` lines 619-620: the stand-in inventory's index entry with its outcome line
+
+## Batch 16-cli-rig, attempt 1
+
+Card 17's new flow tripped the webstercli test-count budget, so this batch ran `lym gate baseline raise` for
+internal/webstercli. The narrow tests it covers still exist until card 21 deletes them.
+cliRig helpers added in bracketflow_test.go: state, save, recordsSubject, and requireKeys; reset and wiring flows use them.
+oneCardPlan (bracketflow_test.go) and newVerifyRig/verifyOnRig (verify_integration_test.go) are shared rig helpers too.
+resetflow_test.go defines originTip and seedResetRun; runCommand (wiringflow_test.go) runs Command() with its pre-run.
+hostreset_test.go's hostReset* helpers and reset_test.go's squatCorrespondenceIndex now have rig replacements.
+Standalone wiring refuses every verb until the default plan directory holds a plan.
+cli_integration_test.go's comment saying status needs no plan is wrong; that test is one card 21 deletes.
+The farm host lacks the Landlock ABI, so the host-run reset steps rerun on this machine.
+Card 20 removed verifyGateConfig from the webster-shed.md stand-in row.
+
+Reads:
+- `internal/webstercli/broadrig_test.go`: cliRig, newCLIRig, newCLIRigAtSubpath, run, commit, seedRun, setConfig, failCorrespondenceRecord
+- `internal/webstercli/bracketflow_test.go`: TestBracketVerbsFlow and the state, save, recordsSubject and requireKeys helpers
+- `internal/webstercli/resetflow_test.go`: TestResetVerbFlow, holding the reset and host-run rules of reset_test.go and hostreset_test.go
+- `internal/webstercli/wiringflow_test.go`: TestWiringFlow, holding the pre-run, sync and subpath rules
+- `docs/research/no-fake-other-modules/webster-shed.md` lines 35-49: stand-in rows of webstercli

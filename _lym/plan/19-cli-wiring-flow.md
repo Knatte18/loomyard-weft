@@ -2,16 +2,16 @@
 
 **Create:**
 - `internal/webstercli/wiringflow_test.go`
-- `plan:internal/webstercli#TestWiringFlow` -> `func TestWiringFlow(t *testing.T)`
+- `internal/webstercli#TestWiringFlow`
 
 **Uses:**
-- `plan:internal/webstercli#newCLIRig`
-- `plan:internal/webstercli#newCLIRigAtSubpath`
+- `internal/webstercli#newCLIRig`
+- `internal/webstercli#newCLIRigAtSubpath`
 - `internal/clihelp#ExecuteIn`
-- `plan:internal/webstercli#cliRig.run`
-- `plan:internal/webstercli#cliRig.commit`
-- `plan:internal/webstercli#cliRig.setConfig`
-- `plan:internal/webstercli#cliRig.failCorrespondenceRecord`
+- `internal/webstercli#cliRig.run`
+- `internal/webstercli#cliRig.commit`
+- `internal/webstercli#cliRig.setConfig`
+- `internal/webstercli#cliRig.failCorrespondenceRecord`
 - `internal/webstercli#Command`
 
 **After:**
