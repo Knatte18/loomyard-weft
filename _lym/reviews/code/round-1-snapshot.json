@@ -23,5 +23,6 @@
       "title": "Card 4's tests write the gate config through configengine.Set",
       "digest": "45b2c8a13b2c14173d017cf25befd372cc23162ebe7d8d38e27b8c20e22cbea3"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
