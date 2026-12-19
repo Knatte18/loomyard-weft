@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:57:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:59:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-pause-followup-ed4690
+
+- 12-19 16:59 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
+- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## T13 cold-restore-sent-bytes
 
@@ -410,16 +421,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 dobby-pass-wave-followup-004f87
 
 - 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
-
-## T18 dobby-pass-pause-followup-ed4690
-
-- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
-- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
@@ -1584,10 +1585,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## batten-fabric-test-restructure
 
 - 12-18 17:27 landing by ly:DOBBY: batten-fabric-test-restructure: landed as 6c43198413d1
-- 12-18 16:59 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 16:58 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Extra round granted for F9. Ruling on F9: the record's entry 'After run moves to the final tree' allows no further after runs, so the 9c7c8085e figures stand; the fixer rewords docs/research/test-git-call-sources.md, docs/research/README.md and _lym/landing/summary.md to say the after run measured tree 9c7c8085e and that the restored remove run in PushAndUnwireATaskPair and the dobby readings test's template copy came later and no run measured them. One round of text edits closes it.
 
 ## run-watch-stale-escalation
 
@@ -1600,10 +1597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## triage-line-undelivered
 
 - 12-18 17:08 landing by ly:DOBBY: triage-line-undelivered: landed as 100ec7dcd262
-- 12-18 16:59 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
 
 ## Events with no entry
 
