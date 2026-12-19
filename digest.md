@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:33:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:33:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-19 12:33 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at round 2 (hard cap) with F1 (git-calls-halving-bar-not-met) open and not deferred; the continue is open and the accept closed, so the budget rule continues. Extra round granted: the parent's ruling parent-1224e1 in the decision record's Rulings accepts 4,090 tier1 git calls in place of the halving, which answers F1 with no fixer work left, and the round-2 fixer's commits e1f4d9cc1 (gitkit.CommitOnBare via one git fast-import, shared by other packages) and 2346c0cec are not yet reviewed, since round 2 reviewed d8202fee2. Round 3 re-reviews HEAD against that ruling. No finding ruled in scope.
 - 12-19 12:32 settle by ly:orch: resume
 - 12-19 12:32 settle by ly:orch: circling accept: Code-Bouncer round 2
