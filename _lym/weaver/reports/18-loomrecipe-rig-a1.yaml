@@ -1,0 +1,11 @@
+status: OK
+head_sha: 0d95094202d31f45045f9bf71de0ba1042fa678e
+journal: |
+  Card 18 is committed (e67562a4b and one fix) and the batch gate passed.
+  loomrecipe's shared shape helpers and row tables are in fixture_test.go; the wantPawlRow type stays in pawlrecipe_test.go.
+  The gate farm refused this hub for a while after a release deploy (build ids differed); the parent restored it.
+  The ledger's loomrecipe section is still empty.
+reads:
+  - path: internal/loomrecipe/fixture_test.go
+    lines: 455-820
+    holds: "buildSequenceFixture, testEnv, producerDef, the producer row tables and the budget setters"

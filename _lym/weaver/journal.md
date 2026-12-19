@@ -91,3 +91,13 @@ A card gate was once refused because the gate farm was restarting after a releas
 Reads:
 - `internal/planparser/renumber_test.go` lines 140-230: fileChange, applyChanges and the rewriteRow shape of TestPlanRewrites
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 18-loomrecipe-rig, attempt 1
+
+Card 18 is committed (e67562a4b and one fix) and the batch gate passed.
+loomrecipe's shared shape helpers and row tables are in fixture_test.go; the wantPawlRow type stays in pawlrecipe_test.go.
+The gate farm refused this hub for a while after a release deploy (build ids differed); the parent restored it.
+The ledger's loomrecipe section is still empty.
+
+Reads:
+- `internal/loomrecipe/fixture_test.go` lines 455-820: buildSequenceFixture, testEnv, producerDef, the producer row tables and the budget setters
