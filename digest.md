@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:19:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:20:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 run-scripts-in-repo-language
+## run-scripts-in-repo-language
 
+- 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
 - 12-19 09:19 board-write by ly:orch: created T11 run-scripts-in-repo-language (task), because The operator found T12 writing and running a Python analysis script in a Go repository; the rule must hold for every lym repository, so it goes in shipped lym and its guard, not in this hub.
 
