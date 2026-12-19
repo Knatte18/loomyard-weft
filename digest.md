@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:26:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:26:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-slots-verb
+
+- 12-19 15:26 landing by ly:DOBBY: peer-slots-verb: landed as ce9b313ff86f
+- 12-19 14:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:45 board-write by ly:orch: changed T7 peer-slots-verb: released, status draft → none
+- 12-19 14:44 board-write by ly:orch: changed T7 peer-slots-verb: touches
+- 12-19 14:44 board-write by ly:orch: created T7 peer-slots-verb (task)
 
 ## test-growth-guard
 
@@ -288,13 +296,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
 - 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
 - 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
-
-## peer-slots-verb
-
-- 12-19 14:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:45 board-write by ly:orch: changed T7 peer-slots-verb: released, status draft → none
-- 12-19 14:44 board-write by ly:orch: changed T7 peer-slots-verb: touches
-- 12-19 14:44 board-write by ly:orch: created T7 peer-slots-verb (task)
 
 ## baseline-stale-branch
 
