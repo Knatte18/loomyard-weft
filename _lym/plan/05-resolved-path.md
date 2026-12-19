@@ -22,12 +22,12 @@
 - `internal/shuttleengine#codeRunVars`
 - `internal/shuttleengine#tentVars`
 - `docs/overview.md`
+- `internal/shuttleengine/doc.go`
 
 **Uses:**
 - `internal/tenting#outerPathTail`
 - `internal/tenting#StripGitShimDirs`
 - `internal/shuttleengine#TestRevivalLine`
-- `internal/shuttleengine/doc.go`
 
 **Intent:**
 Give a launch's and a code run's tent a `PATH` with every link resolved (D6), so fnm's Node, reached through `/run/user/<uid>/fnm_multishells/<id>/bin`, is found at its install beneath the granted `node-versions`.
@@ -35,6 +35,7 @@ Give a launch's and a code run's tent a `PATH` with every link resolved (D6), so
 - `tenting.ResolvedPath(path)` resolves each entry of the list `path` through `filepath.EvalSymlinks`.
   It keeps the resolved entry, drops an entry that resolves nowhere or is empty, and joins the rest with the list separator in order.
   It runs no tool and keeps duplicates.
+  It goes in a new file `internal/tenting/resolvedpath.go` with a file header, since `tenting.go` is near the file-length cap.
 - `Confinement` gains `OuterPath string`: the literal PATH a line's program gets after `PathPrefix`, in place of the outer shell's.
   `LineWithEnv` writes `PATH=<PathPrefix>:<OuterPath>` as one quoted word when both are set.
   It keeps today's `'PATH=<PathPrefix>':"$PATH"` when `OuterPath` is empty, so a revival's line is unchanged.
@@ -52,6 +53,8 @@ Give a launch's and a code run's tent a `PATH` with every link resolved (D6), so
   It keeps the PATH tenter's `env.keep` passes, unresolved, since D6 names only the code-run PATH and a launch's pane line.
 - `docs/overview.md`'s sentence that puts the shim directory first on a tented session's PATH gains the resolution.
   It says the rest of a launch's or code run's PATH is lym's own with every link resolved and missing entries dropped, and that a revival keeps the pane shell's.
+- `internal/shuttleengine/doc.go`'s sentences on the session's PATH and on the PATH of code lym runs say the same:
+  a launch's and a code run's PATH is lym's own with every link resolved, and a revival keeps the pane's.
 
 Tests:
 - `quietTentSockets`' default PATH becomes `/usr/bin`, a directory no Linux makes a link, so a resolved PATH equals the literal.

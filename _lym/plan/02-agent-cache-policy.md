@@ -41,20 +41,28 @@
 - `internal/claudecli#TestOperatorLaunchInTenter`
 - `internal/creelcli#brokerHub.confined`
 - `internal/creelcli#brokerHub.fittedAgentPolicy`
+- `internal/creelcli#brokerHub.approveTenter`
+- `internal/tenting_test#confineTaskStart`
+- `internal/tenting_test#TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree`
+- `internal/tenting_test#TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore`
+- `internal/tenting_test#TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount`
+- `internal/tenting_test#TestAgentPolicy_ATaskSessionRunsTheRmWrapperClaudeCodeWrites`
+- `internal/tenting_test#TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser`
 - `docs/overview.md`
+- `pattern/PATTERN-sole-parsers.md`
 
 **Delete:**
 - `internal/tenting#CreateGoCaches`
 - `internal/tenting#createGoCaches`
 - `internal/tenting#goBuildCacheEnv`
 - `internal/tenting#goModuleCacheEnv`
+- `internal/tenting_test#skipUnenforced`
 
 **Uses:**
 - `internal/claudecli/doc.go`
 - `internal/tenting#Confinement.OutdatedAgentPolicyWayForward`
 - `internal/tenting#Confinement.ApproveLine`
 - `internal/tenting_test#TestAgentPolicy_MatchesTenterLymAgentTestData`
-- `internal/tenting_test#confineTaskStart`
 - `internal/shuttleengine#boltWithPolicy`
 
 **After:**
@@ -63,6 +71,8 @@
 **Intent:**
 Bump lym to tenter v0.16.0, take that release's lym-agent fixture into the shipped policy, and give every tented start of a hub one agent cache (D1, D4, D7, D8, D10, D11, D13).
 The overview's Shared Decisions name the release and the decision record's entry that picks it.
+`AgentCacheDir`, `CreateAgentCache`, `ensureBeneath` and `ErrNeedsOperator` go in a new file `internal/tenting/agentcache.go` with a file header,
+since `tenting.go` is near the file-length cap.
 
 The bump and the policy:
 - `go.mod` requires `github.com/Knatte18/tenter v0.16.0` and `go.sum` takes its lines, through `go get github.com/Knatte18/tenter@v0.16.0`.
@@ -77,8 +87,9 @@ The bump and the policy:
   `TestAgentPolicy_MatchesTenterLymAgentTestData` then holds both copies equal, `network.local_tcp: allow` included, with no change to the test.
   The `claude-rm-guard` grant's four lines and the line `  local_tcp: allow` stay byte for byte as the fixture writes them at v0.16.0,
   since `TestAgentPolicyLag` edits the shipped text at those spans and stays unchanged.
-  The other tests that read the shipped policy, `internal/sandboxhub/judge_test.go`, `internal/autorunfiles/agentpolicy_test.go` and `internal/tenternetdoc/tenternetdoc_test.go`,
-  read its `read_only`, `network` and account placeholder sections, which v0.16.0 leaves as they are, so they stay valid unchanged.
+  `internal/sandboxhub/judge_test.go` reads the shipped `env.keep`, which v0.16.0 leaves as it is.
+  `internal/autorunfiles/agentpolicy_test.go` reads its `read_only` entries, also unchanged,
+  and `internal/tenternetdoc/tenternetdoc_test.go` reads `docs/tenter-network.md` alone, so all three stay valid unchanged.
   `internal/tenting/hostgitpolicy/grants.yaml` keeps its own git config grants, since D8 names the agent policy's two copies alone.
 
 The cache's path:
@@ -99,9 +110,11 @@ The start's resolution, `forAgent`:
 - A declared `agent_cache` takes `AgentCacheDir(boltDir, home)`.
   `ensureBeneath(root, dir)` first creates `AgentCacheRoot(home)` with `os.MkdirAll`.
   It then walks each component of `dir` beneath that root with `os.Lstat`, following no link, and creates each missing one with `os.Mkdir` at mode 0o755.
-  It refuses a `dir` that is not beneath the root, and a component that is a link or no directory, before it creates anything beneath it.
+  A `dir` that is not beneath the root is a wiring defect: it panics, naming the `dir` and the root.
+  No input reaches that panic, since `AgentCacheDir` lies beneath the root, and card 1's parse keeps every tent value beneath the cache.
+  It refuses a component that is a link or no directory, before it creates anything beneath it.
   A link above the root, such as a linked `/home`, is not checked (D4).
-  Its refusal names the link or the value and says: remove the link from a host shell, since a re-approval does not clear it.
+  Its refusal names the link or the component and says: remove it from a host shell, since a re-approval does not clear it.
   It matches `ErrNeedsOperator` too.
   No session can make the per-hub directory a link: the grant binds that directory itself, and no grant writes its parent, the root.
   So the input at the per-hub directory is a link a host process made there.
@@ -123,11 +136,14 @@ The early creation and the callers:
   `tentConfinement` takes `home` and passes it on.
   `codeRunConfinement`, `reviveLine` and `Runner.checkTenterStart` pass their seams' `userHome`.
   `operatorLaunchInTenter` and `brokerHub.confined` pass nil.
-- `internal/shuttleengine/doc.go` replaces its sentences on the Go caches made before a launch with the hub's agent cache.
+- `internal/shuttleengine/doc.go`'s list of the placeholders passed by `--set` gains `agent_cache`, the hub's agent cache,
+  and its sentences on the directories created before a start gain the agent cache.
+- `pattern/PATTERN-sole-parsers.md`'s grants-file entry names `CreateAgentCache` beside `ForAgent`.
 - `docs/overview.md`'s sentences on `GOCACHE`, `GOMODCACHE` and `~/.cache/lym-agent`, in the tenting paragraph, are replaced.
   The new text says lym fills `${agent_cache}` with one directory per hub under `~/.cache/lym-agent/` and creates it before each start.
   It says a policy without that placeholder, or a cache directory that is a link, is refused until the operator acts.
   It says the policy sets `required: true`, `except` on `/etc` and sizes on the private places.
+  The package tree's `internal/tenting/` entry names the creation of the hub's agent cache in place of the Go caches.
 
 Tests:
 - `TestForAgent` (tier0):
@@ -163,7 +179,13 @@ Tests:
   Its staged policy declares `agent_cache` beside `records`.
 - `brokerHub.fittedAgentPolicy` (tier2) matches the shipped private `/tmp` as `  tmp: {access: [read, write, exec, connect], size: 8GiB}\n`.
   It replaces it with the same line without `connect`, since the shipped line now carries the size.
-- The hub tests of `internal/tenting/agentpolicy_hub_linux_test.go` (tier1) run unchanged: `confineTaskStart` approves the shipped policy, and `ForAgentUnder` fills and creates the cache under the test's home.
+- The hub tests of `internal/tenting/agentpolicy_hub_linux_test.go` (tier1): `confineTaskStart` approves the shipped policy, and `ForAgentUnder` fills and creates the cache under the test's home.
+  Under `required: true` tenter refuses every start on a machine that lacks a layer.
+  So `confineTaskStart`, after its `ForAgentUnder` call, makes one `confinement.CheckLine(worktree, "true")`.
+  It calls `t.Skipf` when the error matches `tenting.ErrRefused` and holds `the grants file sets required: true, and a layer is missing`.
+  `skipUnenforced`, which skips a start that goes on without a layer, can no longer fire, so it and its calls go.
+- `brokerHub.approveTenter` (tier2) skips when `tenter approve` shows any layer as missing, not `landlock` alone,
+  since a start under the shipped policy now refuses on each of them.
 
 The changed tier0 tests add about 0.5 seconds to one `tier0` run.
 

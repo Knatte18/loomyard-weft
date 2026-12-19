@@ -22,6 +22,8 @@
 **Intent:**
 Each language row gains an optional tent block: the settings `internal/tenting` sets in every tented start of a hub of the row (D5).
 A later card applies them, so this card only adds the data and its parse.
+`Tent`, `tentFile`, `AgentCachePlaceholder` and `parseTent` go in a new file `internal/langtable/tent.go` with a file header,
+since `langtable.go` is near the file-length cap.
 
 - `Row` gains the field `Tent Tent`.
   `Tent` holds `Settings map[string]string`, each variable's name to its value, nil for a row with none.
@@ -61,9 +63,9 @@ Tests, all tier0:
 - `TestShipped_SessionSettingsOfEachRow` gains a `wantTent` column, which pins each shipped row's `Row.Tent.Settings` from the literals above, nil for `none`.
   Its doc comment names the tent settings too.
 - `TestParse_RefusesAMalformedTable` gains rows that set `tent: {settings: [...]}` on `validRow`:
-  `ATentSettingWithNoName` (`=1`), `ATentSettingNamedTwice` (`A=1, A=2`), `ATentSettingWithAnUnknownPlaceholder` (`A={home}/x`),
+  `ATentSettingWithAnUnknownPlaceholder` (`A={home}/x`),
   `ATentSettingWithTheCachePlaceholderInside` (`A=/x{agent_cache}`) and `ATentSettingLeavingTheCache` (`A={agent_cache}/../x`).
   Each asserts the refusal's text, as the session rows do.
-  These tests add about 0.1 seconds to one `tier0` run.
+  These tests add under 0.1 seconds to one `tier0` run.
 
 **ImpactSummary:** `Row` gains one field that only later cards read; the table parse refuses five new malformed shapes; no existing row or consumer changes.

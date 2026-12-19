@@ -8,11 +8,12 @@
 - `internal/shuttleengine#checkStart`
 - `internal/tenting_test#TestConfinement_CheckProbesReads`
 - `internal/shuttleengine#TestCheckStart_RefusesATentThatCanReadCredentials`
+- `internal/shuttleengine/doc.go`
+- `pattern/PATTERN-tent-exits.md`
 
 **Uses:**
 - `internal/shuttleengine#tenterSeams.userHome`
 - `internal/shuttleengine#tentCredentials.refusal`
-- `internal/shuttleengine/doc.go`
 
 **After:**
 - `2-agent-cache-policy`
@@ -23,6 +24,7 @@ Keep a registry token out of the Node toolchain read the shipped policy grants (
 - `tenting.NodeConfigFiles(home)` lists, for each install directory under `<home>/.local/share/fnm/node-versions/*/installation`, the paths `etc/npmrc` and `lib/node_modules/npm/npmrc` that `os.Lstat` finds.
   The pattern is the `fnm-node` grant's path joined with fnm's `installation` directory.
   The answer is sorted and absolute, and empty with no install.
+  It goes in `internal/tenting/readprobe.go`.
 - `checkStart` appends `NodeConfigFiles` of `seams.userHome()` to the paths it probes for reading, after the credential paths.
   A home that cannot be found is an error naming `HOME` as the way forward.
   It splits the readable paths the report names:
@@ -36,6 +38,8 @@ Keep a registry token out of the Node toolchain read the shipped policy grants (
   tenter's `exec` access includes read (tenter v0.16.0 `docs/grants-file.md`), so under the shipped `fnm-node` grant every such file the user can read is readable in the tent, and the probe refuses while one exists, as D6 says.
   A file whose mode denies the user a read holds no token a tent could reach, and refuses nothing.
   Its input is a check start on a machine whose fnm install holds `etc/npmrc` readable to the user.
+- `internal/shuttleengine/doc.go`'s list of the paths the check start probes gains the Node installs' npm config files and their refusal.
+  `pattern/PATTERN-tent-exits.md`'s bullet on what each start's check probes names them too.
 
 Tests, both tier1 since they run the real probe:
 - `TestConfinement_CheckProbesReads` builds `<base>/.local/share/fnm/node-versions/v22.24.0/installation/etc/npmrc` and `.../lib/node_modules/npm/npmrc`, both readable.

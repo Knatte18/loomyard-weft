@@ -12,7 +12,9 @@
 - `internal/tenting_test#TestConfinement_Line`
 - `internal/tenting_test#TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount`
 - `internal/shuttleengine#TestCodeRunConfinement`
-- `internal/shuttleengine#TestRunner_StartsSessionsInTenter`
+- `internal/tenting#ForAgent`
+- `internal/shuttleengine/doc.go`
+- `docs/typescript-hub.md`
 - `docs/overview.md`
 
 **Uses:**
@@ -30,7 +32,8 @@
 
 **Intent:**
 Apply the hub's language row's tent settings inside every tented start `internal/tenting` builds (D2, D5): a session's, a host-started code run's and a nested code run's.
-No untented process gets them, since only `forAgent` reads them.
+No untented process gets them, since only `forAgent` puts them in an environment.
+`tentSettings` goes in `internal/tenting/agentcache.go`.
 
 - `tentSettings(boltDir, cache, home)` loads the hub's gate config through `gateslot.LoadConfig(configengine.Dirs{Board: boltDir})`.
   The gate config is a hub-wide module (`HubWide: true` on its `internal/configreg` entry), so no worktree layer sets `gate.scoper`,
@@ -39,10 +42,11 @@ No untented process gets them, since only `forAgent` reads them.
   A hub whose gate config is absent, `gateslot.ErrConfigAbsent`, has no settings.
   A load that fails otherwise fails the start, wrapping the load error with `%w` and naming the gate config.
   Its way forward is the load error's own when that names one, and otherwise "fix the gate config file the error names from a host shell, then start again", as `TentingUnreadable` words it.
-  It fails rather than warns, as `hubgeom.sessionEnv` does, since a start without its cache variables would send every tool's cache into the private home.
+  It fails rather than warns, unlike `hubgeom.sessionEnv`, which warns and adds no setting, since a start without its cache variables would send every tool's cache into the private home.
   For each setting, in name order, the value is resolved:
   - A value opening with `langtable.AgentCachePlaceholder` takes `cache` in its place.
-    `ensureBeneath(lymdirs.AgentCacheRoot(home), value)` then checks and creates it, so the start's resolution refuses a link or a value outside the root before it creates anything (D4).
+    `ensureBeneath(lymdirs.AgentCacheRoot(home), value)` then checks and creates it, so the start's resolution refuses a link before it creates anything beneath it (D4).
+    The parse's refusals of `..` and of a misplaced placeholder keep every `{agent_cache}` value beneath the cache.
     `tentSettings` and `forAgent` return its refusal wrapped with `%w`, so it still matches `tenting.ErrNeedsOperator` and card 3's mark halts the run.
     Its input is a session that replaced a setting's directory, such as `{agent_cache}/go-build`, with a link inside the cache its grant writes.
   - A value opening with `~/` takes `home` in its place.
@@ -65,10 +69,15 @@ No untented process gets them, since only `forAgent` reads them.
 - `docs/overview.md`'s tenting paragraph gains the tent settings.
   It says a tented start sets the row's tent block beneath the hub's agent cache, and a host path only where it exists.
   It also says a nested start's tools write their temporary files beneath the `TMPDIR` tenter names and their caches beneath the agent cache.
+- `ForAgent`'s doc comment, which says `Env` holds the shell level, says it also holds the row's tent settings.
+- `internal/shuttleengine/doc.go`'s sentences on the variables the program inside tenter gets name the tent settings among them.
+- `docs/typescript-hub.md`'s passage on the sessions' npm cache says a tented session's cache lies beneath the hub's agent cache,
+  and that an `npm_config_cache` in `env.vars` does not move it there.
 
 Tests:
 - `TestForAgent` (tier0) gains a `gate` column that, when set, writes the hub's gate config under the row's Bolt checkout, as `gate.scoper: <row>`.
-  It is written to the file `gateslot.ConfigFiles` names for `configengine.Dirs{Board: bolt}`.
+  The row creates `<bolt>/_lym` and then calls
+  `configengine.Set(configengine.Dirs{Board: bolt}, gateslot.ConfigSpec(), configengine.LayerDefault, []yamlengine.KV{{Key: gateslot.ScoperKey, Value: tt.gate}})`.
   It also gains `wantEnv map[string]string`, which the row compares with the confinement's `Env` less `SHLVL`.
   - `SetsTheRowsTentSettingsBeneathTheAgentCache`: `gate` `dotnet` with no `~/.nuget/packages` under the home.
     It wants each `{agent_cache}` setting of the shipped `dotnet` row filled with the agent cache stand and each literal entry.
@@ -81,14 +90,10 @@ Tests:
 - `TestConfinement_Line` (tier0) gains `DropsAnEntryATentSettingSets`.
   Its confinement is `Tenter: /opt/bin/lym`, `Env: {GOCACHE: /c}`, `TentNames: [GOCACHE]`, and its env is `[GOCACHE=/host, A=1]`.
   It wants `'/opt/bin/lym' tenter run -- 'env' 'GOCACHE=/c' A="$A" 'sh' -c 'go test ./x'`.
-- `TestCodeRunConfinement` (tier0): `SwitchOnRunsUnderTheHubsOnePolicy`'s Bolt checkout gains a gate config naming `go`.
+- `TestCodeRunConfinement` (tier0): `SwitchOnRunsUnderTheHubsOnePolicy`'s Bolt checkout gains a gate config naming `go`,
+  written by the same `configengine.Set` call with the value `go`, after `<bolt>/_lym` is created.
   Its env want gains `GOCACHE` and `GOMODCACHE` beneath the agent cache, through `agentCacheOf` of the row's seams home, and `GOTOOLCHAIN=local`.
   This is the host-started tented code run (D5).
-- `TestRunner_StartsSessionsInTenter` (tier0) gains `SwitchOffInATypeScriptHubCarriesNoTentSetting` beside `SwitchOffStartsOutsideAnInstalledTenter`.
-  Its config is `inHub` with the switch off, and its Bolt checkout's gate config names `typescript`.
-  It wants the launch line `launch-cmd` unchanged, so no tent setting's value, `npm_config_cache` beneath the agent cache included, reaches an untented session.
-  The TypeScript session setting `npm_config_cache=~/.npm/agent-sessions` reaches the pane through `hubgeom`'s pane env, which no card changes,
-  and `TestShipped_SessionSettingsOfEachRow` still pins it on the row.
 - `TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount` (tier1) sets `gate.scoper` to `go` in the copied hub's default layer through `configengine.Set` before `confineTaskStart`, as `TestOperatorLaunchInTenter` sets the tenting switch.
   Its nested start then runs `case "$TMPDIR" in /tmp/?*) ;; *) exit 1;; esac && echo probe >"$GOCACHE/probe"` through the nested line.
   It asserts the line runs, so the nested code's `TMPDIR` is tenter's directory beneath `/tmp`.
