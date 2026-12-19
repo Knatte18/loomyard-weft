@@ -256,6 +256,12 @@ Decision: D9's redundancy runs go ahead as D9 states, one package at a time and 
 
 Rationale: The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
 
+### Added after Discussion (parent, 2026-12-19): F10: per-file accounting at run time
+
+Decision: Each cut card's per-file accounting comes at run time from the redundancy report, in the figures file's Deleted tests section, as D7 and D9 set; no card changes.
+
+Rationale: Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
+
 ## Constraints
 
 - `PATTERN-test-speed`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-test-stand-ins` and `PATTERN-refusal-way-forward` hold for every card.
