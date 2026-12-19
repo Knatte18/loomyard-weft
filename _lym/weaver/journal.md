@@ -126,3 +126,16 @@ The ledger's loomrecipe section holds card 20's lines.
 Reads:
 - `internal/loomrecipe/recipe_test.go`: TestRecipeVariants, TestShippedRecipeRules and its rule functions
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 21-loomrecipe-shed-flows, attempt 1
+
+Cards 21 and 22 are committed and the batch gate passed; loomrecipe's work in this plan is done and the ledger's loomrecipe section is filled.
+loomrecipe went from 6839 test lines and 82 top-level tests at the merge base to 5444 lines and 43 top-level tests.
+The shed flows are TestSequenceFlow, TestResumeFlow and TestEscalationAndReviewBudgetFlow; carry_over and role_prefix are rows of TestShippedRecipeRules.
+The result type of a shed run is shedengine.Result, not RunResult.
+One card gate call failed because the farm ran another lym build than this hub; the next call of the same command ran on the farm and passed.
+
+Reads:
+- `internal/loomrecipe/sequence_test.go`: TestSequenceFlow, wantSequenceOrder, runToPRReview, assertHistory and planSplitSetting
+- `internal/loomrecipe/escalation_test.go`: TestEscalationAndReviewBudgetFlow, its row functions, wireSegmentBounces and haltingProducer
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

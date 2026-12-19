@@ -1,9 +1,9 @@
 # Card 21 — loomrecipe-shed-flows
 
 **Create:**
-- `plan:internal/loomrecipe#TestSequenceFlow` -> `func TestSequenceFlow(t *testing.T)`
-- `plan:internal/loomrecipe#TestResumeFlow` -> `func TestResumeFlow(t *testing.T)`
-- `plan:internal/loomrecipe#TestEscalationAndReviewBudgetFlow` -> `func TestEscalationAndReviewBudgetFlow(t *testing.T)`
+- `internal/loomrecipe#TestSequenceFlow`
+- `internal/loomrecipe#TestResumeFlow`
+- `internal/loomrecipe#TestEscalationAndReviewBudgetFlow`
 
 **Delete:**
 - `internal/loomrecipe/reviewbudget_test.go`
