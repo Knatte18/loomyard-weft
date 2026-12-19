@@ -1,6 +1,6 @@
 # P3 Neve and Septim run full auto overnight with no one watching
 
-Rendered 2026-12-19 16:44 UTC; every age below is as of then.
+Rendered 2026-12-19 16:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `unattended-nights` · Age 2d · Lane `fast` · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | PR-Review | neve | `B [2]` | 2h<br>1h | gate, farm |
+| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>1h | gate, farm |
 
 ## Layer A (1)
 

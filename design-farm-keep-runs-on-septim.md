@@ -1,6 +1,6 @@
 # Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first
 
-`farm-keep-runs-on-septim` · Task · enhancement, gate, farm · running · PR-Review
+`farm-keep-runs-on-septim` · Task · enhancement, gate, farm · landing · Finalize
 
 ## Why
 
