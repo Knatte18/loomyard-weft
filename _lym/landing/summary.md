@@ -1,36 +1,50 @@
-# Drop a stored five-hour reading once the plan stops reporting it
+# Drop a stale usage window once a later reading lacks it
 
-When an account's plan lost its five-hour window, its usage record kept the last five-hour reading for good.
-`lym claude account show` went on listing it as stale, days past its reset, instead of `absent, the account's plan has no such window`.
-The pick order and the fallback cap went on weighing that figure.
-The cause is the usage merge in `internal/shuttleengine/claudeengine/accountstore.go`:
-`mergeUsage` kept every window that only the stored record held.
+An account whose plan lost its five-hour window kept the last reading of it for good.
+`lym claude account show` listed it as a stale figure, the forecast weighed it, and the window never read as absent.
+The cause is that `mergeUsage` kept every window that only the stored record held.
 
-`mergeUsage` now drops a stored window that the fresh reading lacks once the window's reset is at or before the reading's latest read time.
-The record then holds the seven-day window alone, so the forecast marks the five-hour window as one the plan lacks,
-the same as for an account whose plan never had it.
-A stored window whose reset is still ahead is kept, as before.
+Now a stored window that a reading lacks is dropped once its reset is at or before the reading's latest `ReadAt`.
+The account then shows the window as absent, and no five-hour forecast refuses or bounds its sessions.
+The rule covers every window name, not only `five_hour`.
 
 ## Design decisions
 
-- **A window is dropped only after its reset has passed.**
-  A reading can lack a window for more than one reason.
-  The usage endpoint's answer holds a window as null when it has not started yet, and the status line drops a window it cannot read.
-  A stored window that is still running still carries a real figure, so dropping it on one reading that lacks it would lose that figure.
-  Once its reset has passed, the stored figure no longer counts whatever the cause, so dropping it is always safe.
-  On a plan that has the window but has not started a new one yet, the window shows as absent until a reading carries it again.
-  It binds nothing in that time, just as a reset window that counts as 0% used would.
-- **The read time is the latest `ReadAt` across the reading's windows.**
-  A reading with no `ReadAt` drops nothing.
-  A reading with no windows at all is never merged, so it drops nothing either.
+- **The drop waits for the stored reset.**
+  A missing window has more than one cause: the plan dropped it, or the next window has not started.
+  A lacked window whose reset is still ahead therefore stays, and its figure is weighed until that reset.
+  From then on the forecast counts it as 0% used, and the next merged reading taken after the reset drops it.
+  A five-hour figure kept this way is at most five hours old.
+- **A dropped window does not behave like a reset one.**
+  While no rate is measured, the fallback cap holds the account as one with no five-hour reading,
+  where a window that had reset and read 0% used left room.
+- The doc comments on `Absent` and `lacking`, and `docs/reference/claude-accounts.md`, now describe the record as it
+  stands rather than what the account ever reported.
 
 ## Tests
 
-`TestMergeUsage` in `accountstore_test.go` gets a regression row, `AStoredWindowTheReadingLacksIsDroppedOnceItsResetPassed`.
-The existing row for a window only one side holds now gives the reading a read time before the stored reset,
-so it pins that a stored window whose reset is still ahead is kept.
+`TestMergeUsage` covers a lacked window kept while its reset is ahead, dropped after it,
+and dropped when the reset equals the read time.
+
+In the integration tests, `writeExecutable` now writes under `syscall.ForkLock`,
+and the stubs written after a test has gone parallel go through it.
+A child forked by another test could otherwise hold a stub open and fail its start with "text file busy".
+
+## To check by hand
+
+- In `mergeUsage` (`internal/shuttleengine/claudeengine/accountstore.go`), the drop waits for the lacked window's reset
+  instead of happening on the first reading that lacks it.
+  Check that weighing the kept figure until then is acceptable.
+- In `fallbackCapHolds` and the forecast (`internal/shuttleengine/claudeengine`), check the behaviour of an account
+  whose window was dropped only because its next window has not started:
+  it reads as absent, which is not the same as a reset window at 0% used.
+- `lym claude account show` was not run against an account holding a stale reading.
+  The record changes only when a new reading is merged into it.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** claudeengine
+
+A revert does not restore a window already removed from a usage record.
+What is lost is a cached reading past its reset, and a later reading stores the window again if it still exists.
