@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:42:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:43:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-session-bytes-overrun
 
+- 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:25 settle by ly:RELAY: batched the held-turn notice #9866 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
@@ -1458,7 +1459,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:49 settle by ly:AUTONOMY: handed question #9186 on to ly:orch, because the answerer escalated: The record leaves the mechanism open and the question asks a design choice; the answer would also widen the run's scope. D14 says gate.farm.slots leaves every layer, machine layers included, through hubreconcile's move table. The tier0 acceptance line says the move table drops it from a hub layer and a machine layer on reconcile. The Constraints line says it leaves through a move table entry, never by a silent drop. The record does not say how to reconcile this with PATTERN-config-layers' Machine layer clause, nor does it name a new drop form for CrossMoves. The Scope lists lymnet, internal/gateslot, internal/gatecli, internal/configreg, internal/configcli, internal/peercli and cmd/lym. It does not list configengine, configsync, yamlengine or hubreconcile. Either of the asker's options therefore widens Scope: a new drop form needs those packages, and the alternative changes a PATTERN entry. The orch decides between the two.
 - 12-18 10:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: started an answerer for question #9186 from ly:farm-slots-from-approval:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## drift-defer-parent-only
 
@@ -1497,7 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 11:09 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the three-reader reading; the board entry names exactly ReadRubric, the Bouncer and internal/shedarbiter as the readers moved to stencilstore.ReadForEngine, so moving other callers would widen scope. F2 and F3 are fixed by the round-1 fixer (5c8bca73e, 1d041eee7) with a green gate; no BLOCKING finding is open.
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-filed-line-false-park
 
