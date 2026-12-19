@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-wave-followup-004f87",
+  "handle": "T18",
+  "title": "Measure dobby pass process starts and CPU per hour after deploy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7198246b4f94dfa0690dd05aba1d55658f8367f9",
+  "landing_time": "2026-12-19T20:49:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
