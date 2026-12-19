@@ -35,3 +35,10 @@ A sample at 18:50, most runs held: 85 lym processes, 3.1 GB anonymous memory (PS
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-c79216 -->
+- Ruled by parent on 2026-12-19, on finding goal-waiting-process-fixes-unbuilt: Folding wait-only processes and per-verb loading are outside this change
+  Follow-up work outside the run, filed as the board note lym-wait-process-fold Fold lym wait-only processes and heap-profile each long-lived kind.
+<!-- /lym:ruling parent-c79216 -->
