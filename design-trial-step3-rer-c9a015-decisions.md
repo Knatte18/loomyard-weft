@@ -1,6 +1,6 @@
 # Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind
 
-`trial-step3-rer-c9a015-decisions` · Task · research, shuttle · running · Code-Burler-Review
+`trial-step3-rer-c9a015-decisions` · Task · research, shuttle · running · Code-Burler-Fix
 
 Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.
 The last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.
