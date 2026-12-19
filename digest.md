@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-18T21:44:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:46:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-local-tcp-blocks-vstest
@@ -288,12 +288,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 - 12-18 19:17 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 14:07 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on
-- 12-18 08:19 board-write by ly:orch: changed T20 gate-place-ignores-host-load: released
-- 12-18 07:31 board-write by ly:orch: changed T20 gate-place-ignores-host-load: body
-- 12-18 07:30 board-write by ly:triage: changed T20 gate-place-ignores-host-load: released, status draft → none, because Triage agent: release of the task made from B1; waits set.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: depends_on, because Triage agent: waits of note B1 carried onto its task.
-- 12-18 07:29 board-write by ly:triage: changed T20 gate-place-ignores-host-load: handle B1 → T20, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage agent: group of one note B1, a bug made a darn task; solid since two faults span estimate and trim.
-- 12-18 07:28 board-write by ly:orch: created B1 gate-place-ignores-host-load (note)
 
 ## E5 dobby-pass-wave-followup-ea1338
 
@@ -323,8 +317,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
 - 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
 - 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 08:15 board-write by ly:triage: changed T21 farm-release-swa-followup-73d2f5: handle E3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of note E3: a lone enhancement note becomes a darn task, profile solid since it changes a release-fetch protocol that must stay compatible with older farms.
-- 12-18 08:14 board-write by operator: created E3 farm-release-swa-followup-73d2f5 (note)
 
 ## trial-step3-rerun-cs-sbone
 
@@ -352,7 +344,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
-- 12-18 07:19 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: project none → closed-area
 
 ## burler-fix-no-review-on-resume
 
@@ -695,9 +686,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
 - 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: depends_on, because Waits of B2 and B4 as the triage line lists them.
-- 12-18 06:35 board-write by ly:triage: changed T45 weave-batch-skew-misclassed: body, handle B4 → T45, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B2 cold-fixer-uncommitted-edit into weave-batch-skew-misclassed, because Triage bundle of B2 and B4: both change websterengine, bundling rule of lym board entry-types.
 
 ## planparser-exten-followup-8869ec
 
@@ -726,18 +714,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T46 gates-skip-guards-and-new-tests: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: depends_on, because Waits of E3 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T46 gates-skip-guards-and-new-tests: body, handle E3 → T46, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage group of one, E3: darn solid, a design change across gate calls.
 
 ## abandon-held-run-hangs
 
 - 12-18 17:37 landing by ly:DOBBY: abandon-held-run-hangs: landed as 43271f832aac
-- 12-18 06:55 board-write by ly:orch: changed T5 abandon-held-run-hangs: body
-- 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: released, status draft → none, because Release of the draft made from B1 by triage; deps set.
-- 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: depends_on, because Waits the line names for the task made from B1; open released tasks sharing fabric or batten labels.
-- 12-18 06:51 board-write by ly:triage: changed T5 abandon-held-run-hangs: handle B1 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile solid since it spans fabric remove and batten cancel (entry-types rule).
-- 12-18 06:50 board-write by ly:orch: created B1 abandon-held-run-hangs (note)
 
 ## batten-fabric-test-restructure
 
@@ -765,9 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
-- 12-18 07:10 board-write by ly:orch: changed T2 batten-fabric-test-restructure: released, status draft → none
-- 12-18 06:57 board-write by ly:triage: changed T2 batten-fabric-test-restructure: handle E2 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Group of one note, batten-fabric-test-restructure; bug/enhancement rule makes it a darn task, solid for two packages restructured in steps.
-- 12-18 06:57 board-write by ly:orch: created E2 batten-fabric-test-restructure (note)
 
 ## run-watch-stale-escalation
 
@@ -817,11 +794,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
 - 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T51 answerer-swallows-operator-step: depends_on
-- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: released, status draft → none, because B1 task made by triage, no feature label or hold, deps set.
-- 12-18 07:45 board-write by ly:triage: changed T51 answerer-swallows-operator-step: depends_on, because B1 waits per the triage line; each is an open task sharing orch or tender.
-- 12-18 07:44 board-write by ly:triage: changed T51 answerer-swallows-operator-step: handle B1 → T51, kind note → task, profile none → solid, recipe none → darn, status none → draft, because B1 answerer-swallows-operator-step: a group of one bug note becomes a draft darn task, profile solid since it spans the answerer and the stall chase (entry-types By type).
-- 12-18 07:44 board-write by ly:orch: changed B1 answerer-swallows-operator-step: body
-- 12-18 07:43 board-write by ly:orch: created B1 answerer-swallows-operator-step (note)
 
 ## T13 circling-continue-ignores-grant
 
@@ -838,10 +810,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:44 landing by ly:DOBBY: intake-untrusted-flood: landed as be48b9a1441d
 - 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T33 intake-untrusted-flood: depends_on
-- 12-18 07:39 board-write by ly:triage: changed T33 intake-untrusted-flood: released, status draft → none, because B1 task released per triage release write; waits set.
-- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: depends_on, because B1 waits per the line plus open board-label tasks.
-- 12-18 07:38 board-write by ly:triage: changed T33 intake-untrusted-flood: handle B1 → T33, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note in board becomes a draft darn light task (entry-types bug rule).
-- 12-18 07:38 board-write by ly:orch: created B1 intake-untrusted-flood (note)
 
 ## tent-grants-by-tool-query
 
@@ -856,10 +824,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
 - 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: released, status draft → none, because Triage agent: release of the task made from B2; waits set.
-- 12-18 07:30 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: depends_on, because Triage agent: waits of note B2 carried onto its task, including the task made from B1.
-- 12-18 07:29 board-write by ly:triage: changed T32 farm-vcs-stamp-cost-split: handle B2 → T32, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage agent: group of one note B2, a bug made a darn task.
-- 12-18 07:28 board-write by ly:orch: created B2 farm-vcs-stamp-cost-split (note)
 
 ## stencil-shared-run-calls
 
@@ -943,9 +907,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:35 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: depends_on, because Waits of E2, B1 and B3 as the triage line lists them; waits on the tasks of E3 and B2 dropped, they would close a cycle.
-- 12-18 06:35 board-write by ly:triage: changed T23 scoper-none-silent-nested-module: body, handle E2 → T23, issues, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged B1 card-gate-extensionless-renames into scoper-none-silent-nested-module; merged B3 place-tier-farm-lost-race into scoper-none-silent-nested-module, because Triage bundle of E2, B1 and B3: same package internal/gatecli, bundling rule of lym board entry-types.
 
 ## trial-writer-task-profile
 
@@ -955,7 +916,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
-- 12-18 06:32 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 
 ## F2 tenting-dotnet-e100cd-decisions
 
@@ -1048,9 +1008,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
 - 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T47 fork-git-guard-heredoc-data: depends_on
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: released, status draft → none, because Triage release of a draft made from the listed notes, no feature label, no operator hold.
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: depends_on, because Waits of B5 as the triage line lists them.
-- 12-18 06:36 board-write by ly:triage: changed T47 fork-git-guard-heredoc-data: body, handle B5 → T47, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage group of one, B5: darn light, the fork command check.
 
 ## loomcli-core-records-await
 
@@ -1223,7 +1180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:32 board-write by ly:orch: changed T14 drift-defer-parent-only: depends_on
 
 ## tenting-approved-followup-6eea60
 
@@ -1241,7 +1197,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:19 board-write by ly:orch: changed T22 tenting-approved-followup-6eea60: project none → closed-area
 
 ## step-loop-idle-s-followup-bb9e53
 
@@ -1288,7 +1243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:36 run-start by ly:DOBBY: started the run's first pass
 
 ## shuttle-run-no-skill-flag
 
@@ -1296,7 +1250,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:50 run-start by ly:DOBBY: started the run's first pass
 
 ## hubforge-pair-templates
 
@@ -1314,13 +1267,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 - 12-18 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:53 board-write by ly:orch: changed T37 hubforge-pair-templates: handle S1 → T37, kind note → task, recipe none → raddle, released
-- 12-18 07:52 landing by ly:DOBBY: hubforge-pair-templates: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get hubforge-pair-templates shows it
-- 12-18 07:52 board-write by operator: changed S1 hubforge-pair-templates: handle T37 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 07:52 board-write by operator: changed T37 hubforge-pair-templates: discussed, record_body_sha256
-- 12-18 07:13 settle by tackler: driver restep at failed of Discussion-Burler-Review: tackler resume
-- 12-18 07:13 settle by tackler: driver spawn at failed of Discussion-Burler-Review: tackler spawned, to attempt-1
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-two-levels
 
@@ -1335,7 +1281,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
-- 12-18 07:45 run-start by ly:DOBBY: started the run's first pass
 
 ## unattended-nights
 
@@ -1347,12 +1292,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 08:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:19 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 08:19 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries round-1 F4): option (a), keep the link push for a caller that keeps no release yet, guarded by the farm-side probe and restore and described in docs/gate-farm.md, as ruling arbiter-r1-73d2f5 already reads; its premises hold (update.go report calls keepServed when the farm runs the caller's held serial; farmserve offerRelease offers only a release above the caller's held serial). The follow-up is already filed as board note farm-release-swa-followup-73d2f5. No fixer work, no open BLOCKING finding, live gate not red, round at the hard cap.
-- 12-18 08:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: accept the gap; a caller that keeps no release pushes over the link as docs/gate-farm.md says, since keepServed keeps the farm's running release whenever the caller holds it, and option (b) rests on an offer the farm never sends to a newer caller (farmserve/offer.go offerRelease). No fixer work from F4; the round continues because the judge's CONTINUE verdict stands on the gating design findings F2 and F3, whose fixes no reviewer has seen yet.
 
 ## costkit-kernel-counts
 
@@ -1360,38 +1299,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 08:13 settle by ly:AUTONOMY: batched the held-turn notice #9120 of ly:costkit-kernel-counts:darn, because its last question was answered at 2026-12-18T08:13:10Z and it has posted nothing since
-- 12-18 08:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9119 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
-- 12-18 08:12 settle by ly:AUTONOMY: started an answerer for question #9119 from ly:costkit-kernel-counts:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 07:15 settle by ly:AUTONOMY: relayed the answerer's answer to question #9074 to ly:costkit-kernel-counts:darn, because the answerer answered within the run's records
-- 12-18 07:15 settle by ly:AUTONOMY: batched the held-turn notice #9075 of ly:costkit-kernel-counts:darn, because an answerer works on its question #9074
-- 12-18 07:14 settle by ly:AUTONOMY: started an answerer for question #9074 from ly:costkit-kernel-counts:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:04 run-start by ly:DOBBY: started the run's first pass
 
 ## bench-never-waits-for-quiet
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 07:52 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:05 board-write by ly:orch: changed T50 bench-never-waits-for-quiet: released, status draft → none
-- 12-18 07:04 board-write by ly:orch: created T50 bench-never-waits-for-quiet (task)
 
 ## tmuxkit-closure-cut
 
 - 12-18 10:46 landing by ly:DOBBY: tmuxkit-closure-cut: landed as d135580de93d
 - 12-18 08:51 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 08:28 settle by ly:orch: resume, because round 1 settled: continue with F2 in scope
-- 12-18 08:28 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:28 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended, because F2 kept and to be described; F1's missing space after testmain: is a real gate break the next round fixes
-- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:28 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9088 to ly:tmuxkit-closure-cut:darn, because the orch answered the forward of the question
-- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:28 settle by ly:AUTONOMY: handed question #9088 on to ly:orch, because the answerer escalated: The entry and the decision record say nothing about the gate baseline, a baseline raise, or a host-dependent cost. The Bounds only forbid cutting or replacing tests and require the change description to report the reach of each closure package. The choice between raising the baseline from this worktree and fixing the baseline or septim's environment at hub level is a design choice the record leaves open. Option (b) edits hub-level state, and judging the claim needs a view across runs: the gate logs of other runs and both hosts. Option (a) changes the shared baseline file, which widens the run's scope. This is the hand-on case of an open design choice, widened scope and a cross-run view.
-- 12-18 07:28 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:27 settle by ly:AUTONOMY: started an answerer for question #9088 from ly:tmuxkit-closure-cut:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:53 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
 
 ## dobby-pass-wave-cpu
 
@@ -1402,156 +1320,20 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 08:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
-- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:52 board-write by ly:orch: changed T4 dobby-pass-wave-cpu: released, status draft → none
-- 12-18 07:51 board-write by ly:triage: changed T4 dobby-pass-wave-cpu: handle B1 → T4, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of B1 dobby-pass-wave-cpu: a lone bug note becomes a draft darn task, profile solid since it changes how the dobby schedules every run pass.
-- 12-18 07:50 board-write by ly:orch: created B1 dobby-pass-wave-cpu (note)
 
 ## farm-skipped-tes-followup-03762e
 
 - 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 08:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 07:10 board-write by ly:orch: changed T49 farm-skipped-tes-followup-03762e: released, status draft → none
-- 12-18 07:01 board-write by ly:triage: changed T49 farm-skipped-tes-followup-03762e: handle E2 → T49, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E2: lone enhancement note becomes a draft darn task, profile light, per lym board entry-types.
-- 12-18 07:00 board-write by operator: created E2 farm-skipped-tes-followup-03762e (note)
 
 ## E3 dobby-pass-wave-followup-004f87
 
 - 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
 - 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
 
-## farm-skipped-tests-run-local
-
-- 12-18 08:17 landing by ly:DOBBY: farm-skipped-tests-run-local: landed as 737bc5a44421
-- 12-18 08:08 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-18 08:08 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 07:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 07:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the Cost section's log-derived figure stands as the Measure, stated as a projection from call 1797452787313008557-815929 next to the lym gate report counts it quotes, since the report folds the local rerun into the farm record and a reading would need a whole-tree finalize call placed on a farm peer; the next round's fixer rewords the Cost section. F1, F2 and F4 were fixed in round 1 and round 2 reviews them.
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-
-## git-lookups-in-process
-
-- 12-18 08:16 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 08:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:16 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps the stamp-guarded process-wide parse cache, since one gitexec call reads one directory and only a keep across calls reaches across worktrees; the fixer names the one-tick bound where the worktree listing documents its read. F4 accepts the recorded baselines as the before figures; the fixer restates the Result section to say so and to give the excess over the 10,807 counted lookups its known cause, or name it as possible baseline drift. F1, F2, F5, F6 were fixed this round and go to round 2's re-review.
-- 12-18 07:35 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9098 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
-- 12-18 07:35 settle by ly:AUTONOMY: handed question #9098 on to ly:orch, because the answerer escalated: The entry's Measure section asks for the result in git calls and processes of the seven packages from `lym gate report`'s `package_costs`. It does not say how many gate calls the run may spend, which tier or flags to use, or whether a second call is allowed. The decision record has empty Scope, Decisions and Constraints sections, so it sets no limit either. The asker calls the first run "the allowed call", so a limit was granted somewhere outside these records. Whether that grant covers a second identical run is not stated, and I am in doubt. This falls under "You are in doubt".
-- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:35 settle by ly:AUTONOMY: started an answerer for question #9098 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:23 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9078 to ly:git-lookups-in-process:darn, because the orch answered the forward of the question
-- 12-18 07:22 settle by ly:AUTONOMY: handed question #9078 on to ly:orch, because the answerer escalated: The entry's Measure section (decision-record.md lines 18-20) requires the result stated in git calls and processes of the seven packages from `package_costs`, but names no measurement method and grants no gate calls. The record has no plan, and its Scope, Decisions and Constraints sections are empty. Whether to spend seven tier-2 gate runs, and with which flags (`--host local`, `--no-carry`), or to state only the before figures, is a design choice the record leaves open, and I am in doubt.
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:22 settle by ly:AUTONOMY: batched the held-turn notice #9079 of ly:git-lookups-in-process:darn, because an answerer works on its question #9078
-- 12-18 07:22 settle by ly:AUTONOMY: started an answerer for question #9078 from ly:git-lookups-in-process:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:54 run-start by ly:DOBBY: started the run's first pass
-
-## tenting-dotnet-nuget-denied
-
-- 12-18 07:57 landing by ly:DOBBY: tenting-dotnet-nuget-denied: landed as 4f95396a324c
-- 12-18 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 07:14 settle by ly:AUTONOMY: batched the held-turn notice #9073 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:13:40Z and it has posted nothing since
-- 12-18 07:13 settle by ly:AUTONOMY: relayed the answerer's answer to question #9071 to ly:tenting-dotnet-nuget-denied:darn, because the answerer answered within the run's records
-- 12-18 07:13 settle by ly:AUTONOMY: started an answerer for question #9071 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:12 settle by ly:AUTONOMY: batched the held-turn notice #9068 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T07:11:11Z and it has posted nothing since
-- 12-18 07:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9062 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
-- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:10 settle by ly:AUTONOMY: handed question #9062 on to ly:orch, because the answerer escalated: The question asks the operator to run `lym tenter approve` on a policy copy; no answerer can approve it or reach the operator, so I am handing it to the orch to relay. The entry's Caps section allows this request: a grant tried for the proof lives only in a policy copy in the run's own worktree, is removed after, and "When that copy needs `lym tenter approve`, the run asks the operator for it". The records do not say whether the grant the copy adds, `msbuild-node-pipes` (path /tmp, access [socket]), is acceptable to try. The entry says only that the run must change no shipped policy, tenter module or `cs` config. The decision record has no Added after Discussion entries, and the run has no plan. I could not check the policy copy, so the orch should confirm it differs from cs's policy by that one grant before the operator approves it. Without the approval, the same Caps section has the run report the cause from the refusal records alone.
-- 12-18 07:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:09 settle by ly:AUTONOMY: started an answerer for question #9062 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:47 settle by ly:AUTONOMY: batched the held-turn notice #9035 of ly:tenting-dotnet-nuget-denied:darn, because its last question was answered at 2026-12-18T06:47:00Z and it has posted nothing since
-- 12-18 06:47 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9032 to ly:tenting-dotnet-nuget-denied:darn, because the orch answered the forward of the question
-- 12-18 06:46 settle by ly:AUTONOMY: handed question #9032 on to ly:orch, because the answerer escalated: The entry and record state the trial's caps but not what the question asks. (a) The Caps lines "The trial runs on `cs`, which is a sandbox hub of this hub; the run's agent drives it from its own pane" and "At most two tented builds with diagnostic verbosity and one untented build to compare, and at most one repeat of each" allow the builds. They do not say that the trial's run overrides the asker's standing rule against starting processes from its shell, and the record has no Added after Discussion entry that does. Whether a run's body wins over such a rule is not for the records to settle. (b) The entry never mentions a fresh tree. The only worktree artifact it names is "a policy copy inside the run's own worktree". The plan extracts commit 93bbb45 of `cs` into the run's worktree and builds there, while the Caps say "The trial runs on `cs`". That is a checkout of another commit from another repository, a view across runs, and a choice of where the trial builds that the record leaves open. Cases: the question asks a design choice the record leaves open, it needs a checkout of another commit, and I am in doubt.
-- 12-18 06:46 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:46 settle by ly:AUTONOMY: started an answerer for question #9032 from ly:tenting-dotnet-nuget-denied:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-
-## run-machinery-core
-
-- 12-18 07:47 landing by ly:DOBBY: run-machinery-core: landed as 1cf49012a2a5
-- 12-18 07:29 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit, that the settlement table gives lym: re-run the landing once
-- 12-18 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-
-## U2 approve-t21-nuget-policy
-
-- 12-18 07:44 board-write by ly:orch: changed U2 approve-t21-nuget-policy: status none → done
-- 12-18 07:44 board-write by ly:orch: created U2 approve-t21-nuget-policy (note)
-
-## E2 tent-private-mounts
-
-- 12-18 07:44 board-write by ly:triage: changed E2 tent-private-mounts: triage_skip, because E2 tent-private-mounts: not for now, its own text waits on the C# tent trial result.
-- 12-18 07:19 board-write by ly:orch: created E2 tent-private-mounts (note)
-
-## neve-gate-parallelism-bench
-
-- 12-18 07:36 landing by ly:DOBBY: neve-gate-parallelism-bench: landed as a229e2ff43ab
-- 12-18 07:05 settle by ly:AUTONOMY: batched the held-turn notice #9059 of ly:neve-gate-parallelism-bench:darn, because its last question was answered at 2026-12-18T07:04:03Z and it has posted nothing since
-- 12-18 07:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9054 to ly:neve-gate-parallelism-bench:darn, because the orch answered the forward of the question
-- 12-18 07:03 settle by ly:AUTONOMY: handed question #9054 on to ly:orch, because the answerer escalated: The records allow the three measurement calls but cannot get them run. The entry's Caps section allows one whole-tree tier2 call per setting (-p=4, 6 and 8) with `--host local`, at most one repeat each, six calls at most, from the run's own worktree and one at a time. The asked calls fit those caps. Two things are not settled by the records. First, the entry's Caps say the calls run "when the hub runs at most two other runs". The asker says the operator lifted that wait in its pane, but no entry or record line states it, and I cannot grant it. Lifting a cap changes what the run is allowed to do, so the orch has to confirm it. Second, the gate refuses a run agent's whole-tree call and says to ask the parent. An answerer only reads and cannot run `lym gate test`, so it cannot make the calls. Only the orch can run them, or give the darn writer a way to run them. It also needs the `lym board list` view of the hub's other runs at each start, which is a view across runs. The hand-on cases that hold are a view across runs and a doubt about a cap the record does not lift.
-- 12-18 07:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:03 settle by ly:AUTONOMY: started an answerer for question #9054 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 07:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:52 settle by ly:AUTONOMY: started an answerer for question #9048 from ly:neve-gate-parallelism-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-- 12-18 06:50 run-start by ly:DOBBY: started the run's first pass
-
-## beam-to-root-driven
-
-- 12-18 07:18 landing by ly:DOBBY: beam-to-root-driven: landed as 3dc19770cc7d
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-
-## test-prune-heavy-followup-e53fa5
-
-- 12-18 07:17 landing by ly:DOBBY: test-prune-heavy-followup-e53fa5: landed as a946ced903d7
-- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9024 to ly:test-prune-heavy-followup-e53fa5:darn, because the orch answered the forward of the question
-- 12-18 06:40 settle by ly:AUTONOMY: handed question #9024 on to ly:orch, because the answerer escalated: The entry body and the decision record state no limit on measurement calls, so the asker's 4 allowed calls come from outside them. The record has no plan and no Added after Discussion entries. Its Goal line "State the aim and the result in git calls, processes and sleep seconds" asks for a result figure, but it grants no extra call. Allowing a fifth call would grant what the records do not state, and I am in doubt, so the orch decides.
-- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:40 settle by ly:AUTONOMY: started an answerer for question #9024 from ly:test-prune-heavy-followup-e53fa5:darn, because the answerer-start row gives lym the start at the run's level
-
-## F4 test-git-call-sources-decisions
-
-- 12-18 06:57 board-write by ly:orch: removed F4 test-git-call-sources-decisions
-
-## T2 gitshim-faster-c-followup-2ceaf8
-
-- 12-18 06:54 board-write by ly:orch: removed T2 gitshim-faster-c-followup-2ceaf8
-- 12-18 06:54 settle by ly:orch: cancel --remove
-- 12-18 06:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:54 board-write by operator: changed T2 gitshim-faster-c-followup-2ceaf8: status halted · Darn-Write → draft
-- 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-18 06:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-18 06:41 settle by ly:AUTONOMY: batched the held-turn notice #9030 of ly:gitshim-faster-c-followup-2ceaf8:darn, because its last question was answered at 2026-12-18T06:40:24Z and it has posted nothing since
-- 12-18 06:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9020 to ly:gitshim-faster-c-followup-2ceaf8:darn, because the orch answered the forward of the question
-- 12-18 06:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:39 settle by ly:AUTONOMY: handed question #9020 on to ly:orch, because the answerer escalated: The record requires the timings from the writer's own pane inside its tent ("The writer runs every timing from its own pane, inside its tent, in the task's own worktree"). It does not say how to get a tented pane when the session is untented, so choosing between relaunching tented, driving the gitshim binary by hand with broker env, or stopping is a design choice the record leaves open. Relaunching or a by-hand route could also widen the run's scope or the caps ("The run changes no code"). The record is also silent on whether the 13 timing commits stay on the task branch or are reset away; with amend refused, that is open too. Hand to the orch: you are in doubt, and the question touches run setup beyond the entry's text.
-- 12-18 06:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:39 settle by ly:AUTONOMY: started an answerer for question #9020 from ly:gitshim-faster-c-followup-2ceaf8:darn, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:36 run-start by ly:DOBBY: started the run's first pass
-
-## loomcli-test-restructure
-
-- 12-18 06:50 landing by ly:DOBBY: loomcli-test-restructure: landed, commit unknown
-- 12-18 06:50 board-write by operator: removed T5 loomcli-test-restructure
-- 12-18 06:50 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:50 board-write by operator: changed T5 loomcli-test-restructure: status running · Raddle-File → done
-- 12-18 06:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9039 to ly:loomcli-test-restructure:raddle, because the orch answered the forward of the question
-- 12-18 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:49 settle by ly:AUTONOMY: handed question #9039 on to ly:orch, because the answerer escalated: The question asks for approval of a raddle proposal, or for what to change in it. A raddle split's approval is the orch's alone, so the question goes to the orch without a check of the proposal against the record.
-- 12-18 06:49 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:48 settle by ly:AUTONOMY: started an answerer for question #9039 from ly:loomcli-test-restructure:raddle, because the answerer-start row gives lym the start at the run's level
-- 12-18 06:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-18 06:40 run-start by ly:DOBBY: started the run's first pass
-
-## intake-trusted-logins
-
-- 12-18 06:37 landing by ly:DOBBY: intake-trusted-logins: landed as b9ef024ac6c6
-
 ## Events with no entry
 
+- 12-19 08:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:40 settle by ly:triage: the triage agent settled its line: tasks made: `cost-baseline-gate-noise-floor` (`cost-baseline-gate-noise-floor`), `tenter-bytes-notice-names-no-run` (`tenter-bytes-notice-names-no-run`), `review-fix-login-file-rule` (`review-fix-login-file-rule`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `cost-baseline-gate-noise-floor`, `tenter-bytes-notice-names-no-run`, `review-fix-login-file-rule`, because Each note touches different packages, so each became its own darn task, and all three were released with their waits set. The waits of the first two are tasks, not notes.
 - 12-18 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:38 settle by ly:AUTONOMY: started the triage agent ly:triage over cost-baseline-gate-noise-floor, tenter-bytes-notice-names-no-run, review-fix-login-file-rule, because the note-to-task row gives the module the line's notes
@@ -1735,30 +1517,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:40 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 08:16 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; removed T9 farm-skipped-tests-run-local
-- 12-18 08:15 settle by ly:triage: the triage agent settled its line: tasks made: `farm-release-swa-followup-73d2f5` (`farm-release-swa-followup-73d2f5`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E3 a draft darn task of profile solid (T21), since it changes a release-fetch protocol that must stay compatible with older farms. It stays a draft with no depends_on because its project unattended-nights is neither a beam nor the bundled-fixes project, so the draft offer releases it with the project.
-- 12-18 07:57 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed E2 tent-private-mounts: depends_on; changed F2 tenting-dotnet-e100cd-decisions: depends_on; removed T21 tenting-dotnet-nuget-denied
-- 12-18 07:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 07:51 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-cpu` (`dobby-pass-wave-cpu`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 was a lone bug note with no outsider_text or park, so I made it a draft darn task of profile solid. It stays in the open project gate-speed, so I set no depends_on and released nothing; the draft offer releases it with its project.
-- 12-18 07:46 board-write by operator: changed T10 autonomy-two-levels: depends_on; changed T25 run-relay-split: depends_on; changed T12 raddle-filed-line-false-park: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T8 shuttle-run-no-skill-flag: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed P3 unattended-nights: order; changed T11 planparser-extensionless-targets: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T28 loomcli-core-landing-wiring: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T4 run-machinery-core; removed U2 approve-t21-nuget-policy
-- 12-18 07:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-18 07:45 settle by ly:triage: the triage agent settled its line: tasks made: `answerer-swallows-operator-step` (`answerer-swallows-operator-step`); notes skipped: `tent-private-mounts`; notes waiting: none; notes gone: none; tasks released: `answerer-swallows-operator-step`, because Made B1 a darn task of profile solid (T51), set its six waits and released it. Set triage_skip on E2 because the note says to weigh it only after the C# tent trial lands.
-- 12-18 07:39 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:39 settle by ly:AUTONOMY: dropped ly:git-lookups-in-process:darn's reply #9105, because its forward has no entry in the relay record
-- 12-18 07:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed F1 neve-gate-paral-150fed-decisions: depends_on; removed T33 neve-gate-parallelism-bench
-- 12-18 07:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-18 07:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-18 07:30 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:29 settle by ly:AUTONOMY: dropped ly:tmuxkit-closure-cut:darn's reply #9094, because its forward has no entry in the relay record
-- 12-18 07:20 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-18 07:17 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T32 test-prune-heavy-followup-e53fa5; removed T20 beam-to-root-driven
-- 12-18 07:04 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-18 07:01 settle by ly:triage: the triage agent settled its line: tasks made: `farm-skipped-tes-followup-03762e` (`farm-skipped-tes-followup-03762e`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 was a lone enhancement note, so it became draft darn task T49 with profile light. It stays a draft with no depends_on set, because it sits in the open project gate-speed, so the draft offer releases it with its project.
-- 12-18 06:58 settle by ly:triage: the triage agent settled its line: tasks made: `batten-fabric-test-restructure` (`batten-fabric-test-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone note a draft darn task of profile solid in its project gate-speed (two packages restructured in steps); left it a draft with no release, since it stays in a project the draft offer releases with.
-- 12-18 06:51 settle by ly:triage: the triage agent settled its line: tasks made: `abandon-held-run-hangs` (`abandon-held-run-hangs`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `abandon-held-run-hangs`, because B1 alone became the darn task abandon-held-run-hangs, profile solid since it spans fabric remove and batten cancel. It waits on autonomy-two-levels, board-triage-start-verb and hubforge-pair-templates, and it is released.
-- 12-18 06:49 board-write by operator: changed T11 planparser-extensionless-targets: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; created T28 loomcli-core-landing-wiring (task); created T48 loomcli-core-records-await (task)
-- 12-18 06:37 settle by ly:triage: the triage agent settled its line: tasks made: `scoper-none-silent-nested-module` (`scoper-none-silent-nested-module`, `card-gate-extensionless-renames`, `place-tier-farm-lost-race`), `gates-skip-guards-and-new-tests` (`gates-skip-guards-and-new-tests`), `weave-batch-skew-misclassed` (`cold-fixer-uncommitted-edit`, `weave-batch-skew-misclassed`), `fork-git-guard-heredoc-data` (`fork-git-guard-heredoc-data`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `scoper-none-silent-nested-module`, `gates-skip-guards-and-new-tests`, `weave-batch-skew-misclassed`, `fork-git-guard-heredoc-data`, because Grouped the seven notes by package into four darn tasks, each made in one create write and then released with its depends_on set. scoper-none-silent-nested-module bundles E2, B1 and B3 (gatecli), and weave-batch-skew-misclassed bundles B2 and B4 (websterengine). gates-skip-guards-and-new-tests and fork-git-guard-heredoc-data are single-note tasks. The tasks are chained in this order: the gatecli bundle, then gates-skip-guards-and-new-tests, then weave-batch-skew-misclassed. This breaks the cycles that the notes' mutual waits would have closed.
-- 12-18 06:37 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; removed T28 intake-trusted-logins
-- 12-18 06:34 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-18 06:32 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
