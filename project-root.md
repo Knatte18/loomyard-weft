@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn | landing · Finalize | neve | `A [1]` | 30m<br>30m | farm, cli |
+| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn | landing · Finalize | neve | `A [1]` | 31m<br>31m | farm, cli |
 
 ## Layer A (1)
 
