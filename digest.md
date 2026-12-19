@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lym-idle-process-memory
 
+- 12-19 18:51 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 18:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 18:50 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation, round 1, below the hard cap. Open BLOCKING ledger entries goal-waiting-process-fixes-unbuilt (F1) and goal-profiles-and-before-after-figures-missing (F2); only F1 is deferred, so the accept is closed and the continue is open; per the arbiter's budget rule the segment continues for one more round. No rulings: the cause is budget, not decision.
 - 12-19 18:46 settle by ly:RELAY: relayed ly:orch's answer to question #10285 to ly:lym-idle-process-memory:code-burler-fix, because the orch answered the forward of the question
