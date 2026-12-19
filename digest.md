@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:23:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:23:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
 
+- 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke runs after all, because The operator had run the revoke and pasted the wrong output first.
 - 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke dropped, because The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
 - 12-19 10:17 settle by ly:RELAY: batched the held-turn notice #9856 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T10:16:42Z and it has posted nothing since
 - 12-19 10:16 settle by ly:RELAY: relayed ly:orch's answer to question #9852 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
