@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Scope against the goal: compare each bullet under Change, Done-when and Also in the decision record with the diff (two pushes into one, ls-remote and repair on a just-made branch, first-parent history through the in-process reader, hub builder fixtures). For each departure, settle whether the landing summary's stated reason holds against the code, and whether the departure is recorded where the rubric expects it, commit messages included."
+  - "`repairMovedWorktreeInProcess` in internal/gitrepo/worktreewrites.go: does it write what `git worktree repair` would, and nothing where git would do otherwise (symlinked paths, locked or moved registrations, relative-path settings or extensions, a `.git` file naming another worktree's git dir, write atomicity and file mode)? Does an in-process git-dir write fit the repository's invariants, including PATTERN-gitrepo-client-boundary?"
+  - "`DropRemoteTracking`, `localConfigHolds`, `headLacksUpstreamInProcess` and `rangeEndsMeetInProcess`: does each early answer agree with git in every case? Check config key casing for mixed-case or dotted branch names, config scopes and includes, packed or symbolic refs, a read error other than ref-not-found, a merge ref set without a remote, and range forms or revision expressions."
+  - "`landingRunsDone` in internal/fabricengine/landing.go: does it decide each slug as the old per-slug read did (board file first, then history, duplicate entries in the ledger), and does its history read go through the in-process reader as the goal asks, with one walk for all slugs?"
+  - "post-checkout.sh now takes `$PWD` as the worktree root: does it match what `git rev-parse --show-toplevel` returned for every way the hook runs (worktree add, `git -C` from a subdirectory, symlinked paths, path form on Windows), given how WORKTREE_ROOT is used later in the script?"
+  - "Test economy and tests left unrun: the diff changes no test file. Which new branches (in-process repair and its fallbacks, the skipped drop, the no-upstream answer, the empty range, clone `Config`, batched landing reads, the hook) are covered by an existing test, and do any existing tests or their comments now check something other than what they say?"
+  - "Figures and claims in the landing summary: check the census table and the fabricengine totals against the measurement the goal asks for (`lym gate report` tier1 git calls before and after), whether hub build alone going from 55 to 56 is accounted for, and whether the claims about what still costs processes and about unchanged production behaviour hold."
+---
+
+Round 1 seed. The diff is two commits over gitrepo and fabricengine, with no test file changed.
+The landing summary states that the halving target was not reached and that the two pushes and the ls-remote probes stay.
