@@ -1,6 +1,6 @@
 # Rewrite internal/loomcli tests as broad flow tests
 
-`loomcli-broad-flow-tests` · Task · enhancement, testkit · starting · Worktree-Create
+`loomcli-broad-flow-tests` · Task · enhancement, testkit · starting · Seed-Child
 
 ## Aim
 
