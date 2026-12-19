@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:50:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:57:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 test-cut-dobby-batten
+
+- 12-19 14:57 board-write by operator: changed T12 test-cut-dobby-batten: discussed, record_body_sha256
+- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## tent-policy-agent-cache
 
@@ -186,15 +196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
 - 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
-
-## test-cut-dobby-batten
-
-- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## T16 test-cut-landing-fabric
 
@@ -1324,7 +1325,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:04 board-write by operator: replaced the decision record of T17 peer-service-pairing
 - 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
 - 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1471,7 +1471,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:53 board-write by ly:orch: changed T2 batten-fabric-test-restructure: body
 
 ## run-watch-stale-escalation
 
@@ -1592,12 +1591,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:57 settle by ly:RELAY: handed question #9353 on to ly:orch, because the answerer escalated: Doubt, and a call on the run's gate-call budget that the records do not settle. D7 (decision-record.md lines 75-78) names two runs of the gate command, a before run and an after run, and the after run is made "on the part's final change". Lines 100-104 name one census run per package that misses its target, taken "on the after tree". The record sets no cap on after runs or census runs and does not mention a third after run. The "third (the one you allowed for a failure)" the asker cites is an allowance that appears in no record I can read. Whether the three template moves committed after the second after run justify a rerun of the after command (D7 asks only for an after run on the final change), and whether that run counts as the failure allowance or a new one, is the orch's decision. The same applies to the three censuses on the new tree (beamcli, boardengine and fabriccli). Hand it to the orch. The records give two points the orch can rest on. D7 requires the after figures and the census to describe the final tree, so a stale after run is not enough. The Added after Discussion entry (lines 126-130) gives fabriccli no D7 target, so a fabriccli census is not required by D7, which asks for censuses only of packages that miss a target. If the orch allows the run, the timed-host rule gives `--host local`: the record's D7 command (line 77) names it, and the rule allows `--host local` when the record names local times. The call is `lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli`.
 - 12-18 14:57 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:53 settle by ly:RELAY: relayed ly:orch's answer to question #9348 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
-- 12-18 14:53 board-write by operator: replaced the decision record of T34 hubforge-batten-beam-board-fab
-- 12-18 14:53 settle by ly:orch: decision add: fabriccli's D7 target moves to batten-fabric-test-restructure, because Under D4's two-copy floor fabriccli cannot reach half its target, and reordering its scenarios here would widen the run into the task that already waits on it; holding the run to an unreachable target or widening it both cost more than moving the target to the restructure that owns the work.
-- 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
-- 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## scoper-none-silent-nested-module
 
@@ -1635,8 +1628,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
 - 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: released, status draft → none
-- 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
 
 ## E2 stencil-shared-c-followup-992085
 
@@ -1653,10 +1644,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-hint-lacks-motif-reason
 
 - 12-18 14:58 landing by ly:DOBBY: arras-hint-lacks-motif-reason: landed as 86808744318b
-
-## peer-start-root-steps
-
-- 12-18 14:52 landing by ly:DOBBY: peer-start-root-steps: landed as c24da7b619d2
 
 ## Events with no entry
 
@@ -1860,6 +1847,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed P3 unattended-nights: order; changed T51 answerer-swallows-operator-step: depends_on; changed T11 autonomy-two-lev-followup-a5f6b1: depends_on; changed T10 burler-fix-rerun-no-review: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T13 stall-watch-open-concerns; removed T54 burler-fork-audit-bare-repo-push
 - 12-18 14:58 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T18 arras-hint-lacks-motif-reason
-- 12-18 14:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:51 board-write by operator: changed T17 peer-service-pairing: ahead_of, depends_on; changed P3 unattended-nights: order; changed T23 scoper-none-silent-nested-module: depends_on; removed T16 peer-start-root-steps
 
