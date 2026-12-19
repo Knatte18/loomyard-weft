@@ -1,6 +1,6 @@
 # Farm gate calls are refused while a landing's release is on its way to the farm
 
-`farm-refuses-during-deploy-gap` · Note · bug, gate, farm, deploy
+`farm-refuses-during-deploy-gap` · Task · bug, gate, farm, deploy · draft
 
 ## Seen
 
