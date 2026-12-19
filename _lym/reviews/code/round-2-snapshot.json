@@ -4,5 +4,6 @@
   "target_id": "c59c32c7021acd0331cf0240c208336b7e994057",
   "ruling_digests": [
     "bb18d62a907edef23b2a05d7d7f41d4a7ec4066bc141d9d9269eb16e6e0afc8c"
-  ]
+  ],
+  "decisions_routed": true
 }
