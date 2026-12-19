@@ -17,5 +17,6 @@
       "title": "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included",
       "digest": "5595cecd9f273c7f816e618f56015dfd49df8b4c2d4fc76e83a7eb24fc61b93c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
