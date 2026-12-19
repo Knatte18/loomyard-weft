@@ -88,6 +88,14 @@ Every finding fixed; the fixer-report has each one's disposition. These fixes re
 - F6 replaces bound-breaker 7's resolution: the skip cases become rows of D5's writer flows, and `TestApplySkipEnv` stays.
 - F7 narrows walkthrough 3 and 4's resolution: `internal/creelcli` keeps its flows and rig in its internal test files.
 
+### Round 2
+
+Every finding fixed; the fixer-report has each one's disposition.
+
+- F1 replaces round 1's F1 resolution: a daemon also carries its start options, fake delivery, clocks and one journal id counter, so D5 states the rule for the shared hub and places each `TestCreelCLI` subtest itself; few steps share, and most keep a hub of their own.
+- F2 corrects round 1's F6 resolution: the `BOARD_SKIP_PUSH` row pins `Board.writePushed`'s branch, not `commitBoardWriteAndPush`'s, and each host flow's top level is not parallel.
+- F3 narrows round 1's F7 resolution: D4 names the `internal/creelcli` builders it replaces and the ones that stay.
+
 ## Question ledger
 
 - Q1 scope — resolved, auto-pick: touches list plus `boardtest`; `internal/slackcli` out. Rationale: the entry's touches list is its scope.
