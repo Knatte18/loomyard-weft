@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · running · Dependency-Await
+`test-cut-loom-plan` · Task · enhancement, testkit · running · Drift-Await
 
 Decision record: [Sketch](decision-test-cut-loom-plan.md)
 
