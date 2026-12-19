@@ -1,6 +1,6 @@
 # Relay answerer settles a decision the run's records already imply, and lym records it
 
-`answerer-records-decision` · Task · enhancement, dobby, loom · running · Describe
+`answerer-records-decision` · Task · enhancement, dobby, loom · running · PR-Review
 
 ## What is wrong
 
