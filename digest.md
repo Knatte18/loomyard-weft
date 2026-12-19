@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:39:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:39:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-dobby-batten
+## T12 test-cut-dobby-batten
 
+- 12-19 15:39 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
 - 12-19 15:39 settle by ly:orch: decision add: A wired tier0 test that alone holds a rule moves into the flow or a row, because Extending an existing table or flow before keeping or adding a test func is the cut's method and the rule test-growth-guard writes down.
 - 12-19 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:18 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
@@ -1645,7 +1646,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:08 landing by ly:DOBBY: hubforge-batten-beam-board-fab: landed as 2fe07ecf7551
 - 12-18 15:39 settle by ly:orch: resume
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by ly:orch: goto Finalize
 
 ## scoper-none-silent-nested-module
 
@@ -1662,11 +1662,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 neve-gate-paral-150fed-decisions
 
 - 12-18 15:53 board-write by ly:orch: removed F1 neve-gate-paral-150fed-decisions
-
-## raddle-approval-twice-to-orch
-
-- 12-18 15:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## Events with no entry
 
