@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:03:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:03:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 git-reads-in-pro-followup-da5076
+
+- 12-19 15:03 board-write by ly:triage: changed T22 git-reads-in-pro-followup-da5076: body, handle E4 → T22, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note git-reads-in-pro-followup-da5076: a lone enhancement note makes a darn task (board entry-types), profile solid as a wide change to the test rig
+- 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
 
 ## T15 test-cut-shed
 
@@ -35,10 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## E4 git-reads-in-pro-followup-da5076
-
-- 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
 
 ## test-cut-webster
 
