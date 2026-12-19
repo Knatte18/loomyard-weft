@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Code-Bouncer
+`test-cut-reed` · Task · enhancement, testkit · halted · Code-Bouncer
 
 Decision record: [Sketch](decision-test-cut-reed.md)
 
