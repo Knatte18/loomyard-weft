@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:47:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:47:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## P1 peer-machines
 
+- 12-19 14:47 board-write by ly:orch: changed P1 peer-machines: status done → none
 - 12-19 14:46 board-write by ly:orch: changed P1 peer-machines: status none → done
 - 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
