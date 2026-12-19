@@ -128,3 +128,15 @@ A card gate can start a cold fixer that edits and leaves the edit uncommitted: c
 
 Reads:
 - `internal/orchengine/watcher_test.go` lines 224-720: the watcher rig: watchEnv, its options and drive helpers
+
+## Batch 21-orchcli-rigs, attempt 1
+
+Card 21 is committed as 39793105c: internal/orchcli has harness_test.go (tier0 start harness and verb runner) and rig_integration_test.go (creel daemons, mail readers, writeBeamAutonomy, refusalCase).
+The parent merged main afterwards (dba83750a), which brought in the internal/orchcli cost baseline the card gate had failed on; the card gate then passed.
+main also changes internal/orchcli/watch.go in that merge.
+orchcli's before-cut redundancy report is the internal/orchcli section of .scratch/test-redundancy-test-cut-cli-misc.md (stderr: "redundancy: internal/orchcli (80 tests)"), taken before any test of the package changed and before the merge.
+A card gate can start a cold fixer that rewraps comments and leaves them uncommitted: check the diff before committing.
+
+Reads:
+- `internal/orchcli/harness_test.go`: newTestCLI, runVerb, fakeStrands, request helpers, startHarness with its fakes and envelope helpers
+- `internal/orchcli/rig_integration_test.go`: startCreelDaemon, startHubOrchDaemon, postedMails, undeliveredEntries, writeBeamAutonomy, refusalCase
