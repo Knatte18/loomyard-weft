@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:45:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:45:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-local-tcp-sandboxes
+
+- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
+- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
+- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## answerer-records-decision
 
@@ -38,11 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
-
-## U2 approve-local-tcp-sandboxes
-
-- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
-- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## U1 step-trial-step3-rer-c9-531fcad3
 
