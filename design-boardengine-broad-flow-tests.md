@@ -1,6 +1,6 @@
 # Rewrite internal/boardengine tests as broad flow tests
 
-`boardengine-broad-flow-tests` · Task · enhancement, testkit · running · PR-Review
+`boardengine-broad-flow-tests` · Task · enhancement, testkit · landing · Finalize
 
 ## Aim
 
