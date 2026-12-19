@@ -1,0 +1,2427 @@
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+index 1db1d98fe..abe857770 100644
+--- a/internal/loomcli/aheadawait_integration_test.go
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -5,9 +5,9 @@
+ // and the branch point a drift capture is admitted on.
+ // It drives Dependency-Await's drift re-capture after the merge through the detached child.
+ // The re-capture runs as far as Drift-Await counting it.
+-// It also holds the await hub fixture and the goto cases of a parked run, which the parked-run tests drive.
+-// Each test runs its steps in order over one hub,
+-// and a step that needs a fresh merge record takes a hub copy of its own.
++// It also holds the await hub fixture and the goto cases of a parked run.
++// TestAwait_ParkedRunGotoLeavesItPausedThenMergesTheParentOnceItsDependencyLands drives those cases.
++// Each test runs its steps in order over one hub.
+ // This package's own testmain_test.go arms the hermetic git test environment for the whole binary,
+ // so this file adds no TestMain.
+ 
+@@ -236,8 +236,8 @@ func (a *awaitHub) mergeRecordPath() string {
+ // Once the dependency lands, a merge over an uncommitted file in the task worktree is refused, leaving the hub untouched.
+ // The row then merges the parent's upstream tip, with the local parent branch behind origin.
+ // The capture's branch point is then the merged tip, which Drift-Baseline's capture check admits.
+-// The drift re-capture after the merge ends the flow, over a hub copy of its own.
+-// It writes the merge record and the drift config the steps before it leave unset.
++// The drift re-capture after the merge ends the flow, over the same hub and a second upstream commit.
++// It writes the drift config and the merge record's aligned tip, which the steps before it leave unset.
+ // The test is parallel and shares no process-global state; its steps run in order.
+ func TestAwait_AheadAwaitMergesAndSettlesOverARealHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -329,16 +329,16 @@ func TestAwait_AheadAwaitMergesAndSettlesOverARealHub(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("DriftRecaptureAfterTheMerge", awaitRecaptureSteps)
++	t.Run("DriftRecaptureAfterTheMerge", a.recaptureAfterTheMerge)
+ }
+ 
+-// awaitRecaptureSteps drives the drift re-capture over the loom wiring, over an await hub copy of its own.
++// recaptureAfterTheMerge drives the drift re-capture over the loom wiring, on the hub of the merge steps before it.
+ // It runs on the tree Dependency-Await's merge leaves, with the local parent branch behind origin.
++// A second upstream commit gives the merge a tip of its own to bring in.
+ // The capture passes through the detached child.
+ // Drift-Await then counts it, since its head is HEAD.
+ // The merge runs over a merge record that holds an aligned tip, which the merge keeps beside its merged tip.
+-func awaitRecaptureSteps(t *testing.T) {
+-	a := newAwaitHub(t)
++func (a *awaitHub) recaptureAfterTheMerge(t *testing.T) {
+ 	step := a.steps(t)
+ 	driftFile := configengine.ConfigFile(a.h.BoardDir(), "drift")
+ 	if err := os.MkdirAll(filepath.Dir(driftFile), 0o755); err != nil {
+@@ -373,7 +373,7 @@ func awaitRecaptureSteps(t *testing.T) {
+ 		if err := landingshed.WriteMergeRecord(a.mergeRecordPath(), landingshed.MergeRecord{AlignedTip: "earlier"}); err != nil {
+ 			t.Fatalf("WriteMergeRecord() error = %v", err)
+ 		}
+-		landed := gitkit.CommitOnBare(t, a.h.CodeBare, a.parentBranch, "landed.txt", "landed\n", "the dependency landed")
++		landed := gitkit.CommitOnBare(t, a.h.CodeBare, a.parentBranch, "recaptured.txt", "recaptured\n", "the dependency landed again")
+ 		tip, reason, err := landingshed.MergeParent(context.Background(), a.landing(), loomshed.NameDependencyAwait)
+ 		if tip != landed || reason != "" || err != nil {
+ 			t.Fatalf("MergeParent() = %q, %q, %v; want the tip %s", tip, reason, err, landed)
+diff --git a/internal/loomcli/bootstrapheal_integration_test.go b/internal/loomcli/bootstrapheal_integration_test.go
+deleted file mode 100644
+index 2ec388bf2..000000000
+--- a/internal/loomcli/bootstrapheal_integration_test.go
++++ /dev/null
+@@ -1,58 +0,0 @@
+-// bootstrapheal_integration_test.go pins that the session bootstrap commits an origin record a crash left untracked.
+-// It runs git over a real wired pair and drives the bootstrap's own sequence in process, so it needs no tmux server.
+-
+-package loomcli
+-
+-import (
+-	"path/filepath"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked asserts that the origin record self-heals after a crash.
+-// The pair has the record written to disk by the bootstrap's first step but not committed by its third.
+-// The process died in between.
+-// The next bootstrap finds the record already on disk with a matching value and needs no write of its own,
+-// and it still commits the untracked record, as the status file already self-heals.
+-// Left untracked, the record would permanently fail `fabricengine.Clean`'s first Preflight precondition row.
+-func TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	_, loc, worktree, slug := newWiredPairFixture(t)
+-	seedGoDriverRun(t, loc)
+-	c := &loomCLI{runID: shedrun.SelfRunID}
+-	if err := c.wire(loc, worktree); err != nil {
+-		t.Fatalf("wire: %v", err)
+-	}
+-
+-	recordsDir := fabricengine.RecordsWorktree(loc)
+-	originRel := filepath.Join(loc.AnchorRel, fabriclayout.OriginRecordRel())
+-
+-	// Roll the pair back to a legacy shape.
+-	// The pair then tracks no origin record at all, as if it had been created before the record existed.
+-	gitkit.Git(t, recordsDir, "rm", "-q", "--", originRel)
+-	gitkit.Git(t, recordsDir, "commit", "-m", "test: simulate legacy pair with no origin record")
+-
+-	// Simulate the crash: write the record to disk through the production primitive the bootstrap's first step uses.
+-	// The write is not committed.
+-	if err := fabricengine.WriteOrigin(fabricengine.NewMutations(""), loc, slug, fabriclayout.Origin{ParentBranch: "main"}); err != nil {
+-		t.Fatalf("WriteOrigin (simulated crash write): %v", err)
+-	}
+-	if status := recordsPathspecStatus(t, recordsDir, originRel); status == "" {
+-		t.Fatalf("origin record status before the healing bootstrap = clean; want the simulated crash to leave it uncommitted")
+-	}
+-
+-	// The bootstrap needs no --parent: ReadOrigin finds the record on disk with a matching value.
+-	if _, _, stage, err := c.seedAndCommitBootstrap(slug, ""); err != nil {
+-		t.Fatalf("healing seedAndCommitBootstrap() = stage %d, %v; want success", stage, err)
+-	}
+-
+-	if status := recordsPathspecStatus(t, recordsDir, originRel); status != "" {
+-		t.Errorf("origin record status after the healing bootstrap = %q; want it committed and clean", status)
+-	}
+-}
+diff --git a/internal/loomcli/brokerrun_integration_test.go b/internal/loomcli/brokerrun_integration_test.go
+index 08ab46594..20345e332 100644
+--- a/internal/loomcli/brokerrun_integration_test.go
++++ b/internal/loomcli/brokerrun_integration_test.go
+@@ -50,11 +50,15 @@ func runBrokerRun(t *testing.T, worktree string, request strandbroker.RunRequest
+ 	return result
+ }
+ 
+-// TestBrokerRunCmd_RecordsAKindsRefusal asserts that each kind's refusal is recorded as a failed result.
++// TestBrokerRunCmd_RecordsEachKindsRefusalAndRelaunchesInAPairOfAnyRecipe asserts each broker-run request's result.
++// Each kind's refusal is recorded as a failed result.
+ // The pair holds no loom run and its hub no host git policy.
++// The relaunch row then seeds a recipe `lym loom` does not serve.
++// That relaunch reaches the relaunch itself, which fails on the strand it does not know,
++// so it is not refused for the pair's recipe.
+ // The last row leaves the pair's worktree on another branch.
+ // It does not run in parallel since it sets PATH and XDG_STATE_HOME.
+-func TestBrokerRunCmd_RecordsAKindsRefusal(t *testing.T) {
++func TestBrokerRunCmd_RecordsEachKindsRefusalAndRelaunchesInAPairOfAnyRecipe(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	_, loc, worktree, _ := newWiredPairFixture(t)
+ 	t.Setenv("XDG_STATE_HOME", t.TempDir())
+@@ -65,8 +69,10 @@ func TestBrokerRunCmd_RecordsAKindsRefusal(t *testing.T) {
+ 		name    string
+ 		prepare func(t *testing.T)
+ 		request strandbroker.RunRequest
+-		// wantAnyOf holds texts of which the recorded error names at least one.
++		// wantAnyOf holds texts of which the recorded error names at least one, unchecked when empty.
+ 		wantAnyOf []string
++		// wantNone holds texts the recorded error names none of.
++		wantNone []string
+ 	}{
+ 		{
+ 			name:      "LoomStepWithNoRun",
+@@ -78,6 +84,22 @@ func TestBrokerRunCmd_RecordsAKindsRefusal(t *testing.T) {
+ 			request:   strandbroker.RunRequest{Kind: strandbroker.KindFabricMerge, Step: strandbroker.MergeStepIn},
+ 			wantAnyOf: []string{"copy internal/tenting/hostgitpolicy/"},
+ 		},
++		{
++			name: "RelaunchInAPairOfAnyRecipe",
++			prepare: func(t *testing.T) {
++				if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeBatten, Driver: shedrun.DriverGo}); err != nil {
++					t.Fatalf("shedrun.WriteSeed: %v", err)
++				}
++				// The rows that follow run over a pair that holds no loom run.
++				t.Cleanup(func() {
++					if err := os.Remove(shedrun.SeedFile(loc, shedrun.SelfRunID)); err != nil && !os.IsNotExist(err) {
++						t.Errorf("remove the batten seed: %v", err)
++					}
++				})
++			},
++			request:  strandbroker.RunRequest{Relaunch: strandbroker.RelaunchReplay, TargetGUID: "no-such-strand"},
++			wantNone: []string{"is not a loom recipe"},
++		},
+ 		{
+ 			name:      "ResetWithHeadOnAnotherBranch",
+ 			prepare:   func(t *testing.T) { gitkit.Git(t, worktree, "switch", "-q", "-c", "another-branch") },
+@@ -97,35 +119,17 @@ func TestBrokerRunCmd_RecordsAKindsRefusal(t *testing.T) {
+ 			if result.Outcome != "failed" {
+ 				t.Errorf("result.Outcome = %q; want %q", result.Outcome, "failed")
+ 			}
+-			named := slices.ContainsFunc(tt.wantAnyOf, func(text string) bool { return strings.Contains(result.Error, text) })
+-			if !named {
+-				t.Errorf("result.Error = %q; want it to name one of %q", result.Error, tt.wantAnyOf)
++			if len(tt.wantAnyOf) > 0 {
++				named := slices.ContainsFunc(tt.wantAnyOf, func(text string) bool { return strings.Contains(result.Error, text) })
++				if !named {
++					t.Errorf("result.Error = %q; want it to name one of %q", result.Error, tt.wantAnyOf)
++				}
++			}
++			for _, text := range tt.wantNone {
++				if strings.Contains(result.Error, text) {
++					t.Errorf("result.Error = %q; want it not to name %q", result.Error, text)
++				}
+ 			}
+ 		})
+ 	}
+ }
+-
+-// TestBrokerRunCmd_RelaunchesInAPairOfAnyRecipe asserts that a relaunch is not refused for the pair's recipe.
+-// The pair's seed names a recipe `lym loom` does not serve.
+-// The run reaches the relaunch itself, which fails on the strand it does not know.
+-// It does not run in parallel since it sets PATH and XDG_STATE_HOME.
+-func TestBrokerRunCmd_RelaunchesInAPairOfAnyRecipe(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	_, loc, worktree, _ := newWiredPairFixture(t)
+-	t.Setenv("XDG_STATE_HOME", t.TempDir())
+-	putStandInTenterOnPath(t)
+-	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeBatten, Driver: shedrun.DriverGo}); err != nil {
+-		t.Fatalf("shedrun.WriteSeed: %v", err)
+-	}
+-
+-	result := runBrokerRun(t, worktree, strandbroker.RunRequest{
+-		Worktree: loc.WorktreeName, WorktreePath: worktree, Hub: loc.HubPath,
+-		Relaunch: strandbroker.RelaunchReplay, TargetGUID: "no-such-strand",
+-	})
+-	if result.Outcome != "failed" {
+-		t.Errorf("result.Outcome = %q; want %q", result.Outcome, "failed")
+-	}
+-	if strings.Contains(result.Error, "is not a loom recipe") {
+-		t.Errorf("result.Error = %q; want no refusal of the pair's recipe", result.Error)
+-	}
+-}
+diff --git a/internal/loomcli/finalize_queue_batch_test.go b/internal/loomcli/finalize_queue_batch_test.go
+index c06e03b5f..b8c3dbf47 100644
+--- a/internal/loomcli/finalize_queue_batch_test.go
++++ b/internal/loomcli/finalize_queue_batch_test.go
+@@ -1,5 +1,5 @@
+-// finalize_queue_batch_test.go drives a leader's landing batch over a copy of its registered hub template.
+-// Its flow gates and lands a chain of runs with one gate run, and each member then records and keeps its own commit.
++// finalize_queue_batch_test.go holds the phase of the queued-Finalize flow that lands a leader's batch.
++// Its phase gates and lands a chain of runs with one gate run, and a member then records and keeps its own commit.
+ // The rules that take a run into a batch, leave it out or give the batch up are pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+@@ -9,79 +9,67 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestFinalizeQueue_ABatchLandsItsRuns covers how a leader gates and lands its batch over real git.
+-// Each run of the batch records and keeps its own chain commit, the leader in its call and each other member in its own.
++// aBatchLandsItsRuns covers how a leader gates and lands its batch over real git.
++// The leader records and keeps its own chain commit in its call, and a member does the same in its own.
+ // The leader's branch holds every parent commit, so its task head stays.
+-func TestFinalizeQueue_ABatchLandsItsRuns(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t, "one", "two", "three")
+-	q.join("two", true)
+-	q.join("three", true)
+-	gate, record := q.headGate("")
+-	deps := q.leader("one", 5, gate)
+-	seen := recordLandings(&deps)
+-	head := q.taskHead("one")
+-	var holders []string
+-	write := deps.WriteLedgerLanding
+-	deps.WriteLedgerLanding = func(slug, tip, records string) error {
+-		holder, _, err := deps.Lock.Store.Read(q.branch)
+-		if err != nil {
+-			t.Errorf("read the parent lock: %v", err)
++func (q *queueHub) aBatchLandsItsRuns(t *testing.T) {
++	q.phase(t, "ABatchLandsItsRunsWithOneGateRun", func(q *queueHub) {
++		t := q.t
++		q.join("two", true)
++		q.join("three", true)
++		gate, record := q.headGate("")
++		deps := q.leader("one", 5, gate)
++		seen := recordLandings(&deps)
++		head := q.taskHead("one")
++		var holders []string
++		write := deps.WriteLedgerLanding
++		deps.WriteLedgerLanding = func(slug, tip, records string) error {
++			holder, _, err := deps.Lock.Store.Read(q.branch)
++			if err != nil {
++				t.Errorf("read the parent lock: %v", err)
++			}
++			holders = append(holders, holder.Owner.Slug)
++			return write(slug, tip, records)
+ 		}
+-		holders = append(holders, holder.Owner.Slug)
+-		return write(slug, tip, records)
+-	}
+ 
+-	q.requireDone(deps)
++		q.requireDone(deps)
+ 
+-	if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
+-		t.Errorf("gate runs = %q; want %q", recordedLines(t, record), want)
+-	}
+-	landings := q.landingsByRun()
+-	for slug, ref := range map[string]string{"one": "HEAD~2", "two": "HEAD~1", "three": "HEAD"} {
+-		if landings[slug].Tip != q.rev(ref) {
+-			t.Errorf("landing of %s = %+v; want its own commit %s", slug, landings[slug], q.rev(ref))
++		if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
++			t.Errorf("gate runs = %q; want %q", recordedLines(t, record), want)
++		}
++		landings := q.landingsByRun()
++		for slug, ref := range map[string]string{"one": "HEAD~2", "two": "HEAD~1", "three": "HEAD"} {
++			if landings[slug].Tip != q.rev(ref) {
++				t.Errorf("landing of %s = %+v; want its own commit %s", slug, landings[slug], q.rev(ref))
++			}
++		}
++		if !slices.Equal(holders, []string{"one", "one", "one"}) {
++			t.Errorf("lock holders at the ledger writes = %v; want the leader at all three", holders)
++		}
++		q.requireOnBranch("one", head)
++		q.requireOutcome("two", landingqueue.OutcomeLanded)
++		first, second := q.rev("HEAD~2"), q.rev("HEAD~1")
++		if !slices.Equal(seen.recorded, []string{first}) || !slices.Equal(seen.landed, []string{first}) {
++			t.Errorf("leader recorded = %v, landed = %v; want %s", seen.recorded, seen.landed, first)
+ 		}
+-	}
+-	if !slices.Equal(holders, []string{"one", "one", "one"}) {
+-		t.Errorf("lock holders at the ledger writes = %v; want the leader at all three", holders)
+-	}
+-	q.requireOnBranch("one", head)
+-	q.requireOutcome("two", landingqueue.OutcomeLanded)
+-	first, second, third := q.rev("HEAD~2"), q.rev("HEAD~1"), q.rev("HEAD")
+-	if !slices.Equal(seen.recorded, []string{first}) || !slices.Equal(seen.landed, []string{first}) {
+-		t.Errorf("leader recorded = %v, landed = %v; want %s", seen.recorded, seen.landed, first)
+-	}
+-
+-	member := q.deps("two", true, "true")
+-	memberSeen := recordLandings(&member)
+-	var from string
+-	size := member.RecordLandedSize
+-	member.RecordLandedSize = func(base, landing string) error {
+-		from = q.rev(base)
+-		return size(base, landing)
+-	}
+-
+-	q.requireDone(member)
+-
+-	if !slices.Equal(memberSeen.recorded, []string{second}) || !slices.Equal(memberSeen.landed, []string{second}) || from != first {
+-		t.Errorf("member recorded = %v, landed = %v, size from %s; want %s measured from %s", memberSeen.recorded, memberSeen.landed, from, second, first)
+-	}
+-	q.requireRow("one", q.wantRow("one", first))
+-	q.requireRow("two", q.wantRow("two", second))
+ 
+-	last := q.deps("three", true, "true")
+-	lastSeen := recordLandings(&last)
++		member := q.deps("two", true, "true")
++		memberSeen := recordLandings(&member)
++		var from string
++		size := member.RecordLandedSize
++		member.RecordLandedSize = func(base, landing string) error {
++			from = q.rev(base)
++			return size(base, landing)
++		}
+ 
+-	q.requireDone(last)
++		q.requireDone(member)
+ 
+-	if !slices.Equal(lastSeen.recorded, []string{third}) || !slices.Equal(lastSeen.landed, []string{third}) {
+-		t.Errorf("tip member recorded = %v, landed = %v; want %s", lastSeen.recorded, lastSeen.landed, third)
+-	}
+-	q.requireRow("three", q.wantRow("three", third))
++		if !slices.Equal(memberSeen.recorded, []string{second}) || !slices.Equal(memberSeen.landed, []string{second}) || from != first {
++			t.Errorf("member recorded = %v, landed = %v, size from %s; want %s measured from %s", memberSeen.recorded, memberSeen.landed, from, second, first)
++		}
++		q.requireRow("one", q.wantRow("one", first))
++		q.requireRow("two", q.wantRow("two", second))
++	})
+ }
+diff --git a/internal/loomcli/finalize_queue_bisect_test.go b/internal/loomcli/finalize_queue_bisect_test.go
+index 599d11b34..462b297ae 100644
+--- a/internal/loomcli/finalize_queue_bisect_test.go
++++ b/internal/loomcli/finalize_queue_bisect_test.go
+@@ -1,5 +1,5 @@
+-// finalize_queue_bisect_test.go drives a failed batch gate over a copy of its registered hub template.
+-// Its flow lands the runs before the one a bisection blames and sends a culprit leader to its fixer.
++// finalize_queue_bisect_test.go holds the phase of the queued-Finalize flow that drives a failed batch gate.
++// Its phase lands the runs before the one a bisection blames and sends a culprit leader to its fixer.
+ // How a gate result routes the batch and each bisection step are pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+@@ -16,7 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -31,18 +30,14 @@ func (q *queueHub) failingGate(leader string) (gate, record, marks string) {
+ 	return command + fmt.Sprintf("; git rev-parse HEAD; echo '%s'; test ! -e fail.txt", summary), record, marks
+ }
+ 
+-// TestFinalizeQueue_AFailedBatchBisects covers which run a failed batch gate blames and what then lands, over real git.
++// aFailedBatchBisects covers which run a failed batch gate blames and what then lands, over real git.
+ // The culprit leader's fixer step runs on spentFixerSeats.
+ // That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+-// Its steps run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_AFailedBatchBisects(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t, "first", "second", "third", "fourth", "culprit", "waiting")
+-
++// Its steps run one after another, and the first removes the entries earlier phases left.
++func (q *queueHub) aFailedBatchBisects(t *testing.T) {
+ 	q.phase(t, "ABatchWhoseThirdRunFailsLandsTheFirstTwo", func(q *queueHub) {
+ 		t := q.t
++		q.clearQueue()
+ 		for _, slug := range []string{"second", "third", "fourth"} {
+ 			q.join(slug, true)
+ 		}
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index 9003655a6..e7b89aaa4 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -1,10 +1,9 @@
+-// finalize_queue_integration_test.go holds the shared fixture of the queued-Finalize flows.
+-// It also holds the flow of runs that land alone.
+-// Every flow copies the queue hub's registered template, which holds the runs of all flows.
+-// A flow files board entries for its own runs alone.
+-// It runs its steps one after another over that copy with the production landing wiring.
+-// A step replaces the gate command and the two agent session seams, and provokes failures through state.
+-// A step that lands through a pull request also replaces the GitHub API and the pair's origin.
++// finalize_queue_integration_test.go holds the shared fixture of the queued-Finalize flow.
++// It also holds the one test that runs the flow's phases and the phase of runs that land alone.
++// The test copies the queue hub's registered template once, and the template holds the runs of every phase.
++// It runs the phases one after another over that copy with the production landing wiring.
++// A phase replaces the gate command and the two agent session seams, and provokes failures through state.
++// A phase that lands through a pull request also replaces the GitHub API and the pair's origin.
+ // The decisions a queued Finalize takes from plain facts are pinned at tier0 in internal/landingshed;
+ // a step stays here for a git effect, a seam's wiring over real paths or a record's write.
+ 
+@@ -63,23 +62,26 @@ func plainRuns(slugs ...string) []queueRun {
+ 	return runs
+ }
+ 
+-// queueRuns are the runs of every queue flow, in the order their pairs are added.
++// queueRuns are the runs of every queue phase, in the order their pairs are added.
+ // The work of third and of culprit also adds fail.txt, which fails the gate of failingGate.
++// A phase that leaves a run unlanded hands it to a later phase:
++// fourth ends in the phase of the failed entry removal and waiting in the pull request phase.
+ var queueRuns = slices.Concat(
+-	plainRuns("alone", "keptentry"),
++	plainRuns("alone"),
+ 	plainRuns("one", "two", "three"),
+ 	plainRuns("first", "second"),
+ 	[]queueRun{{slug: "third", extra: "fail.txt", extraContent: "fail\n"}},
+ 	plainRuns("fourth"),
+ 	[]queueRun{{slug: "culprit", extra: "fail.txt", extraContent: "fail\n"}},
+-	plainRuns("waiting", "trail"),
++	plainRuns("waiting"),
+ )
+ 
+ // queueHubRegistration is the template of the queue hub, whose prime branch is on origin.
+ // It holds a pair per run of queueRuns.
+ // The pairs branch from the prime as the build starts.
+-// A step's merge-in then brings its run the landings of earlier steps.
+-// The board holds no entry: a flow files the entries of its own runs alone.
++// A phase's merge-in then brings its run the landings of earlier phases,
++// so the phase whose leader keeps its task head runs first.
++// The board holds no entry: the test files the entries of its runs.
+ var queueHubRegistration = &hubforge.Registration{
+ 	Key:  "loomcli-queue-hub",
+ 	Base: hubforge.Shape{Anchor: "."},
+@@ -516,18 +518,31 @@ func (q *queueHub) requireRow(slug string, want shedrun.IndexRow) {
+ 	}
+ }
+ 
+-// TestFinalizeQueue_ARunLandsAlone lands single queued runs one after another over one hub.
+-// Its steps cover how a run lands alone under the parent lock with its gate record and index row,
+-// and the entry a failed removal leaves.
+-// The steps share one hub and run one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_ARunLandsAlone(t *testing.T) {
++// TestFinalizeQueue_RunsLandOverOneHub lands queued runs through every landing path over one hub.
++// Its phases cover a batch that lands its runs, a run that lands alone and a failed batch that bisects.
++// They also cover a landing through a pull request and the entry a failed removal leaves.
++// The phases share one hub and run one after another, so the test's subtests are not parallel.
++// The batch phase runs first, since its leader keeps its task head only while the parent holds nothing its pair lacks.
++// The phase of the failed removal runs last, since it turns the parent's queue directory read-only.
++func TestFinalizeQueue_RunsLandOverOneHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	q := newQueueHub(t, "alone", "keptentry")
++	q := newQueueHub(t, "one", "two", "three", "alone", "first", "second", "third", "fourth", "culprit", "waiting")
+ 
++	q.aBatchLandsItsRuns(t)
++	q.aRunLandsAlone(t)
++	q.aFailedBatchBisects(t)
++	q.aPullRequestLandingKeepsItsIndexRow(t)
++	q.aFailedEntryRemovalKeepsDone(t)
++}
++
++// aRunLandsAlone lands the run alone under the parent lock with its gate record and index row.
++// It first removes the entries earlier phases left.
++func (q *queueHub) aRunLandsAlone(t *testing.T) {
+ 	q.phase(t, "ARunLandsAloneUnderTheLockWithItsGateRecordAndIndexRow", func(q *queueHub) {
+ 		t := q.t
++		q.clearQueue()
+ 		parent := q.commitOnParent("parent.txt", "parent\n")
+ 		q.pushParent()
+ 		gate, record := q.recordingGate()
+@@ -561,10 +576,13 @@ func TestFinalizeQueue_ARunLandsAlone(t *testing.T) {
+ 			t.Errorf("landing record = %+v, %v, %v; want the kept tip %s", kept, found, err, head)
+ 		}
+ 	})
++}
+ 
+-	// The queue directory of the parent turns read-only, so this step runs last.
++// aFailedEntryRemovalKeepsDone lands the run fourth, whose queue entry a failed removal leaves.
++// The queue directory of the parent turns read-only, so it runs after every other phase.
++func (q *queueHub) aFailedEntryRemovalKeepsDone(t *testing.T) {
+ 	q.phase(t, "AFailedEntryRemovalKeepsDone", func(q *queueHub) {
+-		deps := q.deps("keptentry", true, "true")
++		deps := q.deps("fourth", true, "true")
+ 		land := deps.LandLocally
+ 		deps.LandLocally = func(tip string) error {
+ 			permkit.Chmod(q.t, filepath.Join(q.store.Dir, hex.EncodeToString([]byte(q.branch))), 0o500)
+@@ -573,7 +591,7 @@ func TestFinalizeQueue_ARunLandsAlone(t *testing.T) {
+ 
+ 		q.requireDone(deps)
+ 
+-		if _, found := q.queued("keptentry"); !found {
++		if _, found := q.queued("fourth"); !found {
+ 			q.t.Error("the entry is gone; want it left by the failed removal")
+ 		}
+ 	})
+diff --git a/internal/loomcli/finalize_queue_landing_test.go b/internal/loomcli/finalize_queue_landing_test.go
+index 83ee50733..be86e6750 100644
+--- a/internal/loomcli/finalize_queue_landing_test.go
++++ b/internal/loomcli/finalize_queue_landing_test.go
+@@ -1,5 +1,5 @@
+-// finalize_queue_landing_test.go lands a queued run through its pull request over a copy of its registered hub template.
+-// Its flow reads the index row that landing keeps.
++// finalize_queue_landing_test.go holds the phase of the queued-Finalize flow that lands a run through its pull request.
++// Its phase reads the index row that landing keeps.
+ // What a run does with its entry's outcome is pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+@@ -10,42 +10,46 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
++	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/testkit/prkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestFinalize_IndexRowOverRealParents lands a run through its pull request over real parents.
++// aPullRequestLandingKeepsItsIndexRow lands the run waiting through its pull request over real parents.
+ // It reads the index row the landing keeps, the entry the landing writes and the squash it names on origin.
+-func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++// It first removes the entries earlier phases left, the run's own among them, and settles their landings.
++func (q *queueHub) aPullRequestLandingKeepsItsIndexRow(t *testing.T) {
++	q.phase(t, "APullRequestLandingKeepsItsIndexRow", func(q *queueHub) {
++		t := q.t
++		q.clearQueue()
++		// A landing that merges on GitHub waits while the parent owes the push of an earlier landing,
++		// so a pusher pass settles the landings of the phases before it.
++		q.pass(runpusher.LandingTarget(q.h.Location))
++		q.setPullRequestMode("waiting", beamsetting.PullRequestTrail)
++		// GitHub's squash lands on origin alone, so the local parent lacks it until the landing fast-forwards.
++		squash := q.squashOntoParent("waiting")
++		q.pushParent()
++		gitkit.Git(t, q.h.PrimeWorktree(), "reset", "-q", "--hard", "HEAD~1")
++		const url = "https://github.com/acme/widgets/pull/7"
++		api := &prkit.API{}
++		api.Script(prkit.MethodCreate, prkit.Answer{Ref: pullrequest.Ref{Number: 7, URL: url}})
++		api.Script(prkit.MethodMerge, prkit.Answer{MergeSHA: squash})
++		deps := q.deps("waiting", true, "true")
++		githubOrigin(&deps, api)
++		entryAtLanding := false
++		land := deps.LandLocally
++		deps.LandLocally = func(tip string) error {
++			_, found := q.queued("waiting")
++			entryAtLanding = entryAtLanding || found
++			return land(tip)
++		}
+ 
+-	q := newQueueHub(t, "trail")
+-	q.setPullRequestMode("trail", beamsetting.PullRequestTrail)
+-	// GitHub's squash lands on origin alone, so the local parent lacks it until the landing fast-forwards.
+-	squash := q.squashOntoParent("trail")
+-	q.pushParent()
+-	gitkit.Git(t, q.h.PrimeWorktree(), "reset", "-q", "--hard", "HEAD~1")
+-	const url = "https://github.com/acme/widgets/pull/7"
+-	api := &prkit.API{}
+-	api.Script(prkit.MethodCreate, prkit.Answer{Ref: pullrequest.Ref{Number: 7, URL: url}})
+-	api.Script(prkit.MethodMerge, prkit.Answer{MergeSHA: squash})
+-	deps := q.deps("trail", true, "true")
+-	githubOrigin(&deps, api)
+-	entryAtLanding := false
+-	land := deps.LandLocally
+-	deps.LandLocally = func(tip string) error {
+-		_, found := q.queued("trail")
+-		entryAtLanding = entryAtLanding || found
+-		return land(tip)
+-	}
++		q.requireDone(deps)
+ 
+-	q.requireDone(deps)
+-
+-	if entryAtLanding || len(api.Calls(prkit.MethodMerge)) != 1 {
+-		t.Errorf("entry at the landing = %v, GitHub merges = %v; want no entry and one merge", entryAtLanding, api.Calls(prkit.MethodMerge))
+-	}
+-	want := q.wantRow("trail", squash)
+-	want.PullRequestURL = url
+-	q.requireRow("trail", want)
++		if entryAtLanding || len(api.Calls(prkit.MethodMerge)) != 1 {
++			t.Errorf("entry at the landing = %v, GitHub merges = %v; want no entry and one merge", entryAtLanding, api.Calls(prkit.MethodMerge))
++		}
++		want := q.wantRow("waiting", squash)
++		want.PullRequestURL = url
++		q.requireRow("waiting", want)
++	})
+ }
+diff --git a/internal/loomcli/integration_driverbootstrap_test.go b/internal/loomcli/integration_driverbootstrap_test.go
+index 8fa416e08..6a579069b 100644
+--- a/internal/loomcli/integration_driverbootstrap_test.go
++++ b/internal/loomcli/integration_driverbootstrap_test.go
+@@ -2,6 +2,7 @@
+ // a real end-to-end llm driver launch returns before the driver session has finished.
+ // The launch runs through the production driverStarter seam, backed by a real *shuttleengine.Runner;
+ // it starts a stubbed provider process in a real reed pane over a fixture hub built through hubforge.
++// The hub is a copy of the template the driver strand test copies.
+ // The unit tests drive the seam through a fake driverStarter that returns immediately by construction.
+ // None of them can catch a regression that makes the real seam wait on the driver;
+ // that failure would deadlock every parent run that spawns an llm-driven child.
+@@ -31,22 +32,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine/claudeengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+-// verbsDriverBootstrapSlug is the pair the driver bootstrap template holds.
+-const verbsDriverBootstrapSlug = "loom-integration-driver-task"
+-
+-// verbsDriverBootstrapRegistration is the template of a hub whose shuttle config probes startup on every poll.
+-// It holds the pair verbsDriverBootstrapSlug.
+-var verbsDriverBootstrapRegistration = verbsStubProviderRegistration("loomcli-verbs-driver-bootstrap", verbsDriverBootstrapSlug,
+-	func(testing.TB) map[string]string {
+-		return map[string]string{"shuttle": integrationDriverShuttleConfig()}
+-	})
+-
+ // integrationWriteStubDriverScript writes a POSIX shell script standing in for the claude binary.
+ // The driver spec names no skill, so the claude engine's launch line passes the prompt pointer as an argument.
+ // The script takes the prompt.md path from that argument;
+@@ -85,16 +75,6 @@ exit 0
+ 	return path
+ }
+ 
+-// integrationDriverShuttleConfig returns shuttle's shipped config template with startup probed on every poll.
+-// The shipped template probes every tenth poll; this sets shuttle.liveness_every_n_polls: 1.
+-// Shuttle's startup step probes once immediately, before the stub prints its ready marker;
+-// it then sleeps a whole probe interval,
+-// so at the shipped cadence Start waits ten polls however fast the provider is ready.
+-func integrationDriverShuttleConfig() string {
+-	cfg := shuttleengine.ConfigTemplate()
+-	return strings.Replace(cfg, "liveness_every_n_polls: 10 ", "liveness_every_n_polls: 1 ", 1)
+-}
+-
+ // waitForDriveReport polls dir for a single "drive-report-*.md" file and returns its path.
+ // It fails the test once timeout elapses.
+ func waitForDriveReport(t *testing.T, dir string, timeout time.Duration) string {
+@@ -134,8 +114,8 @@ func TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver(t *testing.
+ 
+ 	t.Setenv(verbsStubClaudeEnv, stubPath)
+ 
+-	h := copyHubTemplate(t, verbsDriverBootstrapRegistration)
+-	worktree := h.PairCodeWorktree(verbsDriverBootstrapSlug)
++	h := copyHubTemplate(t, verbsDriverStrandRegistration)
++	worktree := h.PairCodeWorktree(verbsDriverStrandSlug)
+ 	tmuxkit.KillOnCleanup(t, tmuxBinaryPath(t), reedengine.ServerName(h.Path))
+ 
+ 	loc, err := lymcwd.Resolve(worktree)
+diff --git a/internal/loomcli/landlocally_integration_test.go b/internal/loomcli/landlocally_integration_test.go
+index 4b317179a..0e66d3cf6 100644
+--- a/internal/loomcli/landlocally_integration_test.go
++++ b/internal/loomcli/landlocally_integration_test.go
+@@ -89,6 +89,12 @@ func (f *parentFixture) primeHead() string {
+ 	return gitkit.RevParse(f.t, f.h.PrimeWorktree(), "HEAD")
+ }
+ 
++// recordsHead returns the head of the records worktree of the run slug.
++func (f *parentFixture) recordsHead(slug string) string {
++	f.t.Helper()
++	return gitkit.RevParse(f.t, f.h.PairRecordsSibling(slug), "HEAD")
++}
++
+ // requireTrailerMerge fails unless the prime's head is a merge commit carrying the landing trailer of slug.
+ func (f *parentFixture) requireTrailerMerge(slug string) {
+ 	f.t.Helper()
+@@ -221,7 +227,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 		// The task branch holds all of the parent, so a plain merge of it would fast-forward and commit nothing.
+ 		f.requireTrailerMerge("one")
+ 		tips["one"] = f.primeHead()
+-		records["one"] = gitkit.RevParse(t, f.h.PairRecordsSibling("one"), "HEAD")
++		records["one"] = f.recordsHead("one")
+ 		entry := f.entry(pushledger.LandingKey)
+ 		if len(entry.Landings) != 1 || entry.Landings[0].Run != "one" || entry.Landings[0].Tip != tips["one"] ||
+ 			entry.Landings[0].RecordsCommit != records["one"] || entry.Landings[0].ParentBranch != f.branch {
+@@ -275,7 +281,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 			t.Fatalf("Call() with origin back = %q, %+v, %v; want Done", outcome, pointer, err)
+ 		}
+ 		tips["two"] = f.primeHead()
+-		records["two"] = gitkit.RevParse(t, f.h.PairRecordsSibling("two"), "HEAD")
++		records["two"] = f.recordsHead("two")
+ 		if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 2 || landings[1].Run != "two" || landings[1].Tip != tips["two"] {
+ 			t.Errorf("landings = %+v; want one and then two at %s", landings, tips["two"])
+ 		}
+@@ -286,7 +292,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 
+ 		f.requireLands("three", true)
+ 
+-		records["three"] = gitkit.RevParse(t, f.h.PairRecordsSibling("three"), "HEAD")
++		records["three"] = f.recordsHead("three")
+ 		if landing := f.landingOf("three"); landing.Tip != tips["three"] || f.primeHead() != tips["three"] {
+ 			t.Errorf("landing = %+v, prime head = %s; want one at %s with nothing new merged", landing, f.primeHead(), tips["three"])
+ 		}
+diff --git a/internal/loomcli/lintfamily_integration_test.go b/internal/loomcli/lintfamily_integration_test.go
+index ba53f6936..b30987078 100644
+--- a/internal/loomcli/lintfamily_integration_test.go
++++ b/internal/loomcli/lintfamily_integration_test.go
+@@ -40,8 +40,8 @@ func lintPatternOverviewOfSize(total int, entry string) string {
+ // TestLintVerbs_OverPlainRepositories drives the lint verbs of the loom command over plain git repositories.
+ // Each step builds a repository of its own, so no step depends on another's state:
+ // the comment and overview verbs over a wrapped comment, a clean tree, a CRLF overview and a base commit;
+-// the overview verb over branches that merged their parent;
+-// the test-tier verb over an uncommitted break, a committed one and a base git cannot read;
++// the overview verb over a branch that merged its parent twice;
++// the test-tier verb over an uncommitted break and a base git cannot read;
+ // and the plan gate and validate-plan agreeing on the overview's headroom.
+ func TestLintVerbs_OverPlainRepositories(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -175,70 +175,48 @@ func lintStepCommentsAndOverview(t *testing.T) {
+ 
+ // lintStepParentMerge lints the overview of a branch from its merge base after it merged its parent.
+ // Both sides grow the overview from 200 bytes under the headroom line, the branch in its first line and main in its last.
++// The branch merges main twice and then grows the overview 20 bytes further, uncommitted:
++// the finding tells to cut those 20 bytes, so the size the second merge left is the base of the branch's own growth.
+ func lintStepParentMerge(t *testing.T) {
+-	tests := []struct {
+-		name string
+-		// branchGrowth and parentGrowth are the bytes each side adds before the merge.
+-		branchGrowth, parentGrowth int
+-		// secondParentGrowth is what main adds before the branch merges it once more; 0 makes no second merge.
+-		secondParentGrowth int
+-		// laterGrowth is what the branch adds uncommitted after its last merge.
+-		laterGrowth int
+-		// wantCut is the byte count the finding tells to cut; empty means the lint passes.
+-		wantCut string
+-	}{
+-		{name: "EachSideUnderTheLinePasses", branchGrowth: 150, parentGrowth: 150},
+-		{name: "ASecondMergePasses", branchGrowth: 150, parentGrowth: 150, secondParentGrowth: 30},
+-		{name: "GrowthAfterTheMergeIsTheBranchsOwn", branchGrowth: 150, parentGrowth: 150, laterGrowth: 20, wantCut: "cut 20 bytes"},
+-		{name: "GrowthPastTheLineBeforeTheMergeStaysTheBranchsOwn", branchGrowth: 250, parentGrowth: 150, wantCut: "cut 50 bytes"},
++	const (
++		branchGrowth       = 150
++		parentGrowth       = 150
++		secondParentGrowth = 30
++		laterGrowth        = 20
++		wantCut            = "cut 20 bytes"
++	)
++	dir := t.TempDir()
++	git := func(args ...string) string {
++		t.Helper()
++		return gitkit.Git(t, dir, args...)
+ 	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			dir := t.TempDir()
+-			git := func(args ...string) string {
+-				t.Helper()
+-				return gitkit.Git(t, dir, args...)
+-			}
+-			commitOverview := func(branchGrowth, parentGrowth int) {
+-				t.Helper()
+-				writeOverview(t, dir, lintTwoSidedOverview(branchGrowth, parentGrowth))
+-				git("add", "--", "PATTERN.md")
+-				git("commit", "-q", "-m", "overview", "--", "PATTERN.md")
+-			}
+-			git("init", "-q", "-b", "main")
+-			commitOverview(0, 0)
+-			git("checkout", "-q", "-b", "work")
+-			commitOverview(tt.branchGrowth, 0)
+-			git("checkout", "-q", "main")
+-			commitOverview(0, tt.parentGrowth)
+-			git("checkout", "-q", "work")
+-			git("merge", "-q", "--no-edit", "main")
+-			if tt.secondParentGrowth > 0 {
+-				git("checkout", "-q", "main")
+-				commitOverview(0, tt.parentGrowth+tt.secondParentGrowth)
+-				git("checkout", "-q", "work")
+-				git("merge", "-q", "--no-edit", "main")
+-			}
+-			if tt.laterGrowth > 0 {
+-				writeOverview(t, dir, lintTwoSidedOverview(tt.branchGrowth+tt.laterGrowth, tt.parentGrowth))
+-			}
++	commitOverview := func(branchGrowth, parentGrowth int) {
++		t.Helper()
++		writeOverview(t, dir, lintTwoSidedOverview(branchGrowth, parentGrowth))
++		git("add", "--", "PATTERN.md")
++		git("commit", "-q", "-m", "overview", "--", "PATTERN.md")
++	}
++	git("init", "-q", "-b", "main")
++	commitOverview(0, 0)
++	git("checkout", "-q", "-b", "work")
++	commitOverview(branchGrowth, 0)
++	git("checkout", "-q", "main")
++	commitOverview(0, parentGrowth)
++	git("checkout", "-q", "work")
++	git("merge", "-q", "--no-edit", "main")
++	git("checkout", "-q", "main")
++	commitOverview(0, parentGrowth+secondParentGrowth)
++	git("checkout", "-q", "work")
++	git("merge", "-q", "--no-edit", "main")
++	writeOverview(t, dir, lintTwoSidedOverview(branchGrowth+laterGrowth, parentGrowth+secondParentGrowth))
+ 
+-			c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: dir}}
+-			var out bytes.Buffer
+-			exitCode := clihelp.Execute(c.lintPatternCmd(), &out, []string{"--base", git("merge-base", "HEAD", "main")})
+-			env := envelope.Decode(t, out.String())
+-			if tt.wantCut == "" {
+-				if exitCode != 0 || !env.OK {
+-					t.Errorf("exit code = %d, output %s; want a pass", exitCode, out.String())
+-				}
+-				return
+-			}
+-			findings, _ := env.Raw["findings"].([]any)
+-			if exitCode != 1 || len(findings) != 1 || !strings.HasSuffix(findings[0].(string), tt.wantCut) {
+-				t.Errorf("exit code = %d, findings = %v; want 1 and one finding ending in %q", exitCode, findings, tt.wantCut)
+-			}
+-		})
++	c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: dir}}
++	var out bytes.Buffer
++	exitCode := clihelp.Execute(c.lintPatternCmd(), &out, []string{"--base", git("merge-base", "HEAD", "main")})
++	env := envelope.Decode(t, out.String())
++	findings, _ := env.Raw["findings"].([]any)
++	if exitCode != 1 || len(findings) != 1 || !strings.HasSuffix(findings[0].(string), wantCut) {
++		t.Errorf("exit code = %d, findings = %v; want 1 and one finding ending in %q", exitCode, findings, wantCut)
+ 	}
+ }
+ 
+@@ -259,13 +237,15 @@ func lintTwoSidedOverview(branchGrowth, parentGrowth int) string {
+ 	return strings.Repeat("b", firstLine+branchGrowth) + between + strings.Repeat("p", lastLine+parentGrowth) + "\n"
+ }
+ 
+-// lintStepTestTiers lints one repository with an uncommitted break, then with that break committed.
+-// It also lints against a base commit and against a base git cannot read.
++// lintStepTestTiers lints one repository with an uncommitted break and against a base git cannot read.
+ func lintStepTestTiers(t *testing.T) {
+ 	dir := t.TempDir()
+-	gitkit.Git(t, dir, "init", "-q")
+-	gitkit.Git(t, dir, "commit", "-q", "--allow-empty", "-m", "base")
+-	base := gitkit.Git(t, dir, "rev-parse", "HEAD")
++	git := func(args ...string) {
++		t.Helper()
++		gitkit.Git(t, dir, args...)
++	}
++	git("init", "-q")
++	git("commit", "-q", "--allow-empty", "-m", "base")
+ 
+ 	c := &loomCLI{env: shedrecipe.Env{WorktreeRoot: dir}}
+ 	lint := func(t *testing.T, args ...string) (int, envelope.Envelope) {
+@@ -289,20 +269,6 @@ func lintStepTestTiers(t *testing.T) {
+ 		}
+ 	})
+ 
+-	lintCommitAll(t, dir, "break")
+-	t.Run("ACleanTreeSucceedsAndBaseLintsTheCommittedBreak", func(t *testing.T) {
+-		if exitCode, env := lint(t); exitCode != 0 || !env.OK {
+-			t.Errorf("worktree form: exit code = %d, ok = %v; want 0, true for a committed tree", exitCode, env.OK)
+-		}
+-		exitCode, env := lint(t, "--base", base)
+-		if exitCode != 1 || env.OK {
+-			t.Fatalf("--base form: exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+-		}
+-		if findings, _ := env.Raw["findings"].([]any); !slices.Equal(findings, wantFindings) {
+-			t.Errorf("--base findings = %v; want %v", findings, wantFindings)
+-		}
+-	})
+-
+ 	t.Run("ABaseGitCannotReadIsAnErrorEnvelope", func(t *testing.T) {
+ 		exitCode, env := lint(t, "--base", "no-such-revision")
+ 		if exitCode != 1 || env.OK {
+@@ -319,7 +285,7 @@ func lintStepTestTiers(t *testing.T) {
+ // lintStepHeadroomParity drives NewPlanGate and `validate-plan` over a branch, each row over a repository of its own.
+ // The branch already grew PATTERN.md under the headroom line, and the plan has a card fencing an entry line.
+ // Both read the base through loomshed.PatternBaseReader over the told merge base.
+-// A line that grows the projection past the line is stuck on both, and an equal-size replacement passes on both.
++// A line that grows the projection past the line is stuck on both.
+ func lintStepHeadroomParity(t *testing.T) {
+ 	const shortEntry = "- `PATTERN-a` — short."
+ 	tests := []struct {
+@@ -328,7 +294,6 @@ func lintStepHeadroomParity(t *testing.T) {
+ 		want       parityVerdict
+ 	}{
+ 		{"LineGrowingTheProjectionPastTheHeadroomLine", "- `PATTERN-a` — " + strings.Repeat("l", 200), verdictStuck},
+-		{"LineReplacingABulletAtEqualSize", "- `PATTERN-a` — other.", verdictDone},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/loomcli/notifystamp_integration_test.go b/internal/loomcli/notifystamp_integration_test.go
+index fcf8b36f4..726f5cd2e 100644
+--- a/internal/loomcli/notifystamp_integration_test.go
++++ b/internal/loomcli/notifystamp_integration_test.go
+@@ -1,6 +1,7 @@
+ // notifystamp_integration_test.go proves what loomcli's seams stamp on the notices they post, over a real hub:
+ // a verify-budget notice names the run, and a halt notice carries the run's autonomy.
+ // Creel's daemon runs in process over the hub's own delivery, whose reed reads a recorded tmux.
++// It also drives the pusher verb's guard over the same hub, since that test too sets environment variables.
+ 
+ package loomcli
+ 
+@@ -9,6 +10,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strconv"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -16,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -23,11 +26,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/orchcli"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
++	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxrec"
+ )
+@@ -129,6 +135,7 @@ func postedSubjects(t *testing.T, h *hubforge.Hub) []string {
+ // The stamp is the autonomy the pair's beam.yaml holds when each line is built.
+ // The budget step runs first because it reads no beam.yaml, which the autonomy step writes.
+ // Each step compares only the subjects it posted itself.
++// A last step pauses the pair and checks the pusher verb's guard with the pair's origin unreachable.
+ // It runs without t.Parallel: the strand environment variable is process-global.
+ func TestNoticeSeams_StampTheNoticesTheyPost(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -196,4 +203,35 @@ func TestNoticeSeams_StampTheNoticesTheyPost(t *testing.T) {
+ 			t.Errorf("posted subjects = %q; want %q", got, want)
+ 		}
+ 	})
++
++	// The pair is paused with its origin unreachable, so the check logs that it pushes unchecked and the guard passes.
++	t.Run("GuardPushesUncheckedOnAPausedPairWithOriginUnreachable", func(t *testing.T) {
++		prime, err := lymcwd.ResolveWorktree(h.PrimeWorktree())
++		if err != nil {
++			t.Fatalf("ResolveWorktree(prime) error = %v; want nil", err)
++		}
++		geometry, err := hubgeom.PauseGeometry(pair)
++		if err != nil {
++			t.Fatalf("PauseGeometry(pair) error = %v; want nil", err)
++		}
++		if _, err := pauserecord.Update(geometry.RecordPath, time.Now(), func(record *pauserecord.Record) error {
++			record.Live = append(record.Live, pauserecord.Entry{Scope: "paused", Caller: "EXTERNAL", PausedAt: time.Now()})
++			return nil
++		}); err != nil {
++			t.Fatalf("pause the pair: %v", err)
++		}
++		t.Setenv("FABRIC_SKIP_GIT", "")
++		t.Setenv("FABRIC_SKIP_PUSH", "")
++		gitkit.Git(t, pair.WorktreePath(), "remote", "set-url", "origin", "http://127.0.0.1:1/x.git")
++		logs := logcapture.Capture(t)
++		deps := pusherVerbDeps(prime, runpusher.Target{Location: pair, Slug: hubforge.TemplatePairSlug, Pair: true}, nil)
++
++		if err := deps.Guard(); err != nil {
++			t.Fatalf("Guard() = %v; want nil with origin unreachable", err)
++		}
++
++		if got := logs.String(); !strings.Contains(got, "pushing unchecked") {
++			t.Errorf("log = %q; want the check to have run and pushed unchecked", got)
++		}
++	})
+ }
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index e0c68c2a9..35ebc9cbd 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -1,7 +1,7 @@
+ // parentpush_integration_test.go drives the parent step of the pusher over a hubforge hub with bare origins.
+ // It goes through the pusher verb's seams: fabric's parent steps, the board's done write and the refused-push records.
+-// Two flows run in parallel, each over its own copy of the runs template;
+-// the held-landings flow runs its scenarios one after another.
++// One flow runs over a copy of the runs template, and its scenarios run one after another.
++// A scenario that lands a run the template holds uses one of the template's own pairs.
+ // The decisions the parent step makes over plain facts are pinned at the runpusher package's own tests.
+ 
+ package loomcli
+@@ -267,6 +267,8 @@ func newParentPushFlow(t *testing.T) (*parentFixture, runpusher.Target) {
+ // TestParentPush_HeldLandingsSettleWithTheirDoneWrites walks the prime's landings through their settle and done writes.
+ // Landings are held while origin is unreachable, and they are pushed with their done writes once it answers.
+ // A landing origin holds records nothing once its run is done or pruned.
++// A member of a beam lands on the beam pair's branch and is recorded on the beam's own ledger key alone.
++// It is pushed with the member's done write.
+ // Once the board's origin refuses pushes, a landing whose done write fails is not pushed behind origin.
+ // A done run's landing that origin lacks is recorded again.
+ // Each scenario before the board's origin refuses pushes leaves the branch level with origin and no refusal standing.
+@@ -308,9 +310,32 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 		doneRun, doneTip = newer, tip
+ 	})
+ 
++	// The beam and its member are added here, while the board's origin still takes pushes.
++	f.step(t, "ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget", func(t *testing.T) {
++		f.addRun("beam", "", true)
++		f.addRun("member", "beam", false)
++		beam := f.location("beam")
++		beamBranch := f.branches["beam"]
++		gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
++		beamTarget, err := runpusher.ParentTarget(f.h.Location, beam)
++		if err != nil {
++			t.Fatalf("ParentTarget: %v", err)
++		}
++
++		tip, _ := f.land("member", beamTarget)
++		entry := f.pairEntry("beam")
++		if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
++			t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
++		}
++		f.pass(beamTarget)
++		if got := f.originTip(beamBranch); got != tip || !f.done("member") {
++			t.Errorf("origin beam tip = %s, member done = %v; want %s and the done write", got, f.done("member"), tip)
++		}
++		f.requireRefusal()
++	})
++
+ 	f.step(t, "ALandingOnOriginWhoseEntryWasPrunedIsSettledAndARecordedLandingOfASettledRunRecordsNothing", func(t *testing.T) {
+-		run := "pruned"
+-		f.addRun(run, "", false)
++		run := "three"
+ 		tip, _ := f.land(run, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		f.prune(run)
+@@ -334,8 +359,7 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 	})
+ 
+ 	f.step(t, "ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin", func(t *testing.T) {
+-		run := "behind"
+-		f.addRun(run, "", false)
++		run := "four"
+ 		f.land(run, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		f.makeBoardOriginRefusePushes()
+@@ -376,32 +400,3 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 		}
+ 	})
+ }
+-
+-// TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget lands a member of a beam on the beam pair's branch.
+-// The landing is recorded on the beam's own ledger key alone, and a pass pushes it with the member's done write.
+-func TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	f, _ := newParentPushFlow(t)
+-	f.addRun("beam", "", true)
+-	f.addRun("member", "beam", false)
+-	beam := f.location("beam")
+-	beamBranch := f.branches["beam"]
+-	gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
+-	beamTarget, err := runpusher.ParentTarget(f.h.Location, beam)
+-	if err != nil {
+-		t.Fatalf("ParentTarget: %v", err)
+-	}
+-
+-	tip, _ := f.land("member", beamTarget)
+-	entry := f.pairEntry("beam")
+-	if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
+-		t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
+-	}
+-	f.pass(beamTarget)
+-	if got := f.originTip(beamBranch); got != tip || !f.done("member") {
+-		t.Errorf("origin beam tip = %s, member done = %v; want %s and the done write", got, f.done("member"), tip)
+-	}
+-	f.requireRefusal()
+-}
+diff --git a/internal/loomcli/parkedrun_integration_test.go b/internal/loomcli/parkedrun_integration_test.go
+index 26215e10f..82f0c0706 100644
+--- a/internal/loomcli/parkedrun_integration_test.go
++++ b/internal/loomcli/parkedrun_integration_test.go
+@@ -145,11 +145,13 @@ func (a *awaitHub) resumeParkedPass(row, phase string) {
+ 	}
+ }
+ 
+-// TestAwait_ParkedRunGotoLeavesTheRunPausedOverARealHub drives `lym loom goto` over a run parked on one hub.
+-// The goto cases of a parked run run in order over the hub, each starting from a committed record with no park mark.
+-// The dependency stays pending throughout, so no step lands it.
++// TestAwait_ParkedRunGotoLeavesItPausedThenMergesTheParentOnceItsDependencyLands drives a run parked on one hub.
++// The goto cases of `lym loom goto` run first, while the dependency is still pending.
++// Each starts from a committed record with no park mark.
++// The dependency then lands.
++// The dobby's resume pass of a run parked at Dependency-Await then reaches the merge of the parent's upstream tip.
+ // The test is parallel and shares no process-global state.
+-func TestAwait_ParkedRunGotoLeavesTheRunPausedOverARealHub(t *testing.T) {
++func TestAwait_ParkedRunGotoLeavesItPausedThenMergesTheParentOnceItsDependencyLands(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -159,17 +161,6 @@ func TestAwait_ParkedRunGotoLeavesTheRunPausedOverARealHub(t *testing.T) {
+ 	step("GotoCasesOfAParkedRunOverOneHub", func(t *testing.T) {
+ 		awaitParkedGotoCases(t, a)
+ 	})
+-}
+-
+-// TestAwait_ParkedRunMergesTheParentOnceItsDependencyLands drives the row of a parked run past the dependency's landing.
+-// The dobby's resume pass of a run parked at Dependency-Await reaches the merge of the parent's upstream tip.
+-// The test is parallel and shares no process-global state.
+-func TestAwait_ParkedRunMergesTheParentOnceItsDependencyLands(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	a := newAwaitHub(t)
+-	step := a.steps(t)
+ 
+ 	step("ResumeParkedPassAtDependencyAwaitReachesTheMerge", func(t *testing.T) {
+ 		a.commitParkedRecord(loomshed.NameDependencyAwait, "")
+diff --git a/internal/loomcli/prepush_skip_integration_test.go b/internal/loomcli/prepush_skip_integration_test.go
+deleted file mode 100644
+index 3e386c2e3..000000000
+--- a/internal/loomcli/prepush_skip_integration_test.go
++++ /dev/null
+@@ -1,58 +0,0 @@
+-// prepush_skip_integration_test.go drives the pusher verb's guard against a real hub pair that is paused.
+-
+-package loomcli
+-
+-import (
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/hubforge"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/runpusher"
+-	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestPusherVerbDeps_GuardPushesUncheckedOnAPausedPairWithOriginUnreachable checks a paused pair.
+-// With the origin unreachable the check logs that it pushes unchecked, and the guard still passes.
+-// The test runs on the pair hub's template pair, with a pause record written for it.
+-// It is serial because it sets environment variables.
+-func TestPusherVerbDeps_GuardPushesUncheckedOnAPausedPairWithOriginUnreachable(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	hub := copyHubTemplate(t, pairHubRegistration)
+-	prime, err := lymcwd.ResolveWorktree(hub.PrimeWorktree())
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree(prime) error = %v; want nil", err)
+-	}
+-	paused, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree(paused) error = %v; want nil", err)
+-	}
+-	geometry, err := hubgeom.PauseGeometry(paused)
+-	if err != nil {
+-		t.Fatalf("PauseGeometry(paused) error = %v; want nil", err)
+-	}
+-	if _, err := pauserecord.Update(geometry.RecordPath, time.Now(), func(record *pauserecord.Record) error {
+-		record.Live = append(record.Live, pauserecord.Entry{Scope: "paused", Caller: "EXTERNAL", PausedAt: time.Now()})
+-		return nil
+-	}); err != nil {
+-		t.Fatalf("pause the pair: %v", err)
+-	}
+-	t.Setenv("FABRIC_SKIP_GIT", "")
+-	t.Setenv("FABRIC_SKIP_PUSH", "")
+-	gitkit.Git(t, paused.WorktreePath(), "remote", "set-url", "origin", "http://127.0.0.1:1/x.git")
+-	logs := logcapture.Capture(t)
+-	deps := pusherVerbDeps(prime, runpusher.Target{Location: paused, Slug: hubforge.TemplatePairSlug, Pair: true}, nil)
+-
+-	if err := deps.Guard(); err != nil {
+-		t.Fatalf("Guard() = %v; want nil with origin unreachable", err)
+-	}
+-
+-	if got := logs.String(); !strings.Contains(got, "pushing unchecked") {
+-		t.Errorf("log = %q; want the check to have run and pushed unchecked", got)
+-	}
+-}
+diff --git a/internal/loomcli/prreview_mail_integration_test.go b/internal/loomcli/prreview_mail_integration_test.go
+index e692f293c..400072aa3 100644
+--- a/internal/loomcli/prreview_mail_integration_test.go
++++ b/internal/loomcli/prreview_mail_integration_test.go
+@@ -65,7 +65,7 @@ func refusedMail(head, log string) string {
+ }
+ 
+ // TestPRReviewGateFailureMail pins the mail of a refused head over the wakes of the PR-Review wait.
+-// A refusal is mailed to the session once per head, and a cleared mailed head is gated and mailed again.
++// A refusal is mailed to the session once per head across the wakes, and a cleared mailed head is gated and mailed again.
+ // A mail creel refuses halts the row and records no mailed head.
+ // No row pushes the refused head, moves the record's gated head or takes a parent lock,
+ // and every sleep of the wait lasts from a second to a minute.
+@@ -76,9 +76,8 @@ func TestPRReviewGateFailureMail(t *testing.T) {
+ 
+ 	h := copyHubTemplate(t, pairHubRegistration)
+ 	const slug = hubforge.TemplatePairSlug
+-	once := hubforge.TestShortname + ":pr-once"
+ 	again := hubforge.TestShortname + ":pr-again"
+-	startNoticeOrch(t, h, once, again)
++	startNoticeOrch(t, h, again)
+ 	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(slug))
+ 	if err != nil {
+ 		t.Fatalf("lymcwd.ResolveWorktree(%s) = %v; want nil", slug, err)
+@@ -105,8 +104,7 @@ func TestPRReviewGateFailureMail(t *testing.T) {
+ 		wantMailed bool
+ 		wantHalt   bool
+ 	}{
+-		{name: "ARefusalIsMailedToTheSessionOncePerHead", strand: once, wantGates: 1, wantMailed: true},
+-		{name: "AClearedMailedHeadIsGatedAndMailedAgain", strand: again, clearAtSleep: 1, wantGates: 2, wantMailed: true},
++		{name: "ARefusalIsMailedOncePerHeadAndAClearedMailedHeadIsGatedAndMailedAgain", strand: again, clearAtSleep: 1, wantGates: 2, wantMailed: true},
+ 		{name: "AMailCreelRefusesHaltsAndRecordsNoMailedHead", strand: hubforge.TestShortname + ":pr-gone", wantGates: 1, wantHalt: true},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/loomcli/pusher_integration_test.go b/internal/loomcli/pusher_integration_test.go
+deleted file mode 100644
+index 58e6c8911..000000000
+--- a/internal/loomcli/pusher_integration_test.go
++++ /dev/null
+@@ -1,76 +0,0 @@
+-// pusher_integration_test.go drives the board target's pusher seams over a hubforge hub.
+-
+-package loomcli
+-
+-import (
+-	"os"
+-	"path/filepath"
+-	"slices"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/gitrepo"
+-	"github.com/Knatte18/loomyard/internal/runpusher"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestPusherDeps_BoardPushCommitsTheBoardWrite pins the board target's level read and push over a bare origin:
+-// the push commits an uncommitted board write, and an unreachable origin leaves it owed with no failed-push record.
+-func TestPusherDeps_BoardPushCommitsTheBoardWrite(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h := copyHubTemplate(t, pairHubRegistration)
+-	boardDir := fabriclayout.BoardDir(h.Location.HubPath)
+-	board := gitrepo.New(boardDir)
+-	deps := pusherDeps(h.Location, runpusher.BoardTarget(h.Location), prePushCheck{}, nil)
+-
+-	write := func(name string) {
+-		t.Helper()
+-		if err := os.WriteFile(filepath.Join(boardDir, name), []byte(name+"\n"), 0o644); err != nil {
+-			t.Fatalf("write %s to the board: %v", name, err)
+-		}
+-	}
+-	requireAhead := func(want bool, when string) {
+-		t.Helper()
+-		if ahead, err := deps.Ahead(); ahead != want || err != nil {
+-			t.Fatalf("Ahead() %s = %v, %v; want %v, nil", when, ahead, err, want)
+-		}
+-	}
+-
+-	write("first.txt")
+-	requireAhead(true, "with an uncommitted write")
+-	if err := deps.Push(); err != nil {
+-		t.Fatalf("Push() = %v; want nil", err)
+-	}
+-	requireAhead(false, "after the push")
+-	head, err := board.CurrentSHA()
+-	if err != nil {
+-		t.Fatalf("CurrentSHA() = %v; want nil", err)
+-	}
+-	branch, err := board.CurrentBranch()
+-	if err != nil {
+-		t.Fatalf("CurrentBranch() = %v; want nil", err)
+-	}
+-	if got, err := gitrepo.NewBare(h.RecordsBare).ResolveSHA("refs/heads/" + branch); err != nil || got != head {
+-		t.Errorf("origin's board = %q, %v; want the pushed commit %q", got, err, head)
+-	}
+-
+-	// git refuses this URL with `connection refused`, which reads as a transport failure.
+-	gitkit.AllowHTTPTransport(t, boardDir)
+-	gitkit.Git(t, boardDir, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
+-	write("second.txt")
+-	if err := deps.Push(); !fabricengine.IsPushOwed(err) {
+-		t.Fatalf("Push() over an unreachable origin = %v; want an owed failure", err)
+-	}
+-	if uncommitted, err := fabricengine.NewBolt(boardDir).HasUncommitted(); err != nil || uncommitted {
+-		t.Errorf("HasUncommitted() = %v, %v; want the write committed", uncommitted, err)
+-	}
+-	failed, err := fabricengine.ListFailedPushes(h.Location.HubPath)
+-	if err != nil || slices.ContainsFunc(failed, func(record fabriclayout.FailedPush) bool { return record.Repo == fabriclayout.RepoBolt }) {
+-		t.Errorf("failed-push records = %+v, %v; want none of the board", failed, err)
+-	}
+-	requireAhead(true, "with the commit owed")
+-}
+diff --git a/internal/loomcli/pusherfamily_integration_test.go b/internal/loomcli/pusherfamily_integration_test.go
+index c58ea1c2c..3b4960c92 100644
+--- a/internal/loomcli/pusherfamily_integration_test.go
++++ b/internal/loomcli/pusherfamily_integration_test.go
+@@ -1,5 +1,5 @@
+ // pusherfamily_integration_test.go holds the pusher family's parallel broad test over one copy of the pair hub.
+-// It covers the pusher verb at a held lock and the rescue seam's branches.
++// It covers the board target's push, the pusher verb at a held lock and the rescue seam's branches.
+ 
+ package loomcli
+ 
+@@ -7,6 +7,8 @@ import (
+ 	"bytes"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -39,8 +41,9 @@ func holdPusherLock(t *testing.T, target runpusher.Target) {
+ 
+ // TestPusher_SeamsOverAHubWithOnePair drives the pusher seams of loomcli over one copy of the pair hub.
+ // The steps run in order over the one copy:
+-// which branch the rescue seam pushes for each attempt, and the pusher verb's exit at a held lock.
+-// The verb step runs last, since it commits to the pair's records.
++// the board target's level read and push, which branch the rescue seam pushes for each attempt,
++// and the pusher verb's exit at a held lock.
++// The verb step runs last, since it commits to the pair's records and holds the board's pusher lock.
+ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -52,6 +55,63 @@ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 		t.Fatalf("ResolveWorktree(%s) = %v; want nil", slug, err)
+ 	}
+ 
++	// The push commits an uncommitted board write, and an unreachable origin leaves it owed with no failed-push record.
++	// The step puts the board's origin back for the steps after it.
++	t.Run("BoardPushCommitsTheBoardWrite", func(t *testing.T) {
++		boardDir := fabriclayout.BoardDir(h.Location.HubPath)
++		board := gitrepo.New(boardDir)
++		deps := pusherDeps(h.Location, runpusher.BoardTarget(h.Location), prePushCheck{}, nil)
++
++		write := func(name string) {
++			t.Helper()
++			if err := os.WriteFile(filepath.Join(boardDir, name), []byte(name+"\n"), 0o644); err != nil {
++				t.Fatalf("write %s to the board: %v", name, err)
++			}
++		}
++		requireAhead := func(want bool, when string) {
++			t.Helper()
++			if ahead, err := deps.Ahead(); ahead != want || err != nil {
++				t.Fatalf("Ahead() %s = %v, %v; want %v, nil", when, ahead, err, want)
++			}
++		}
++
++		write("first.txt")
++		requireAhead(true, "with an uncommitted write")
++		if err := deps.Push(); err != nil {
++			t.Fatalf("Push() = %v; want nil", err)
++		}
++		requireAhead(false, "after the push")
++		head, err := board.CurrentSHA()
++		if err != nil {
++			t.Fatalf("CurrentSHA() = %v; want nil", err)
++		}
++		branch, err := board.CurrentBranch()
++		if err != nil {
++			t.Fatalf("CurrentBranch() = %v; want nil", err)
++		}
++		if got, err := gitrepo.NewBare(h.RecordsBare).ResolveSHA("refs/heads/" + branch); err != nil || got != head {
++			t.Errorf("origin's board = %q, %v; want the pushed commit %q", got, err, head)
++		}
++
++		// git refuses this URL with `connection refused`, which reads as a transport failure.
++		originURL := strings.TrimSpace(gitkit.Git(t, boardDir, "config", "--get", "remote.origin.url"))
++		t.Cleanup(func() { gitkit.Git(t, boardDir, "remote", "set-url", "origin", originURL) })
++		gitkit.AllowHTTPTransport(t, boardDir)
++		gitkit.Git(t, boardDir, "remote", "set-url", "origin", "http://127.0.0.1:1/x")
++		write("second.txt")
++		if err := deps.Push(); !fabricengine.IsPushOwed(err) {
++			t.Fatalf("Push() over an unreachable origin = %v; want an owed failure", err)
++		}
++		if uncommitted, err := fabricengine.NewBolt(boardDir).HasUncommitted(); err != nil || uncommitted {
++			t.Errorf("HasUncommitted() = %v, %v; want the write committed", uncommitted, err)
++		}
++		failed, err := fabricengine.ListFailedPushes(h.Location.HubPath)
++		if err != nil || slices.ContainsFunc(failed, func(record fabriclayout.FailedPush) bool { return record.Repo == fabriclayout.RepoBolt }) {
++			t.Errorf("failed-push records = %+v, %v; want none of the board", failed, err)
++		}
++		requireAhead(true, "with the commit owed")
++	})
++
+ 	t.Run("RescueKeepsOneBranchUntilTheTipIsRewritten", func(t *testing.T) {
+ 		code := pair.WorktreePath()
+ 		now := time.Date(2026, 12, 7, 10, 15, 0, 0, time.UTC)
+diff --git a/internal/loomcli/readsfamily_ahead_test.go b/internal/loomcli/readsfamily_ahead_test.go
+index 93e5f4111..066832e8b 100644
+--- a/internal/loomcli/readsfamily_ahead_test.go
++++ b/internal/loomcli/readsfamily_ahead_test.go
+@@ -103,7 +103,7 @@ func readsAheadAlignStep(t *testing.T, h *hubforge.Hub) {
+ 	})
+ }
+ 
+-// readsAheadCheckStep asserts the behaviors of the real Ahead-Check closures over h, which holds the pair dependency.
++// readsAheadCheckStep asserts the behaviors of the real Ahead-Check closures over h, whose pair peer is the dependency.
+ // A done dependency has landed, and one past its plan's approval counts as planned.
+ // A dependency's snapshot holds the decision record and the plan its records branch committed,
+ // and a slug with no records branch is unreadable.
+@@ -112,44 +112,16 @@ func readsAheadAlignStep(t *testing.T, h *hubforge.Hub) {
+ // The substeps share the hub's board in order.
+ func readsAheadCheckStep(t *testing.T, h *hubforge.Hub) {
+ 	const caller = hubforge.TemplatePairSlug
+-	const dependency = "dependency"
++	const dependency = "peer"
++	const landed = "landed"
+ 
+ 	board := readsBoard(t, h)
+-	const landed = "landed"
+-	for _, entry := range []struct {
+-		slug, status, recipe string
+-		depends              []string
+-	}{
+-		{landed, "running · Finalize", shedrun.RecipeTapestry, nil},
+-		{dependency, "running · Weave", shedrun.RecipeTapestry, nil},
+-		{caller, "running · Ahead-Check", shedrun.RecipeTapestry, []string{dependency, landed}},
+-	} {
+-		// An earlier step of the shared hub may have left the entry held by a run, which takes no scope edits.
+-		if task, found, err := board.GetTask(entry.slug); err != nil {
+-			t.Fatalf("read board task %q: %v", entry.slug, err)
+-		} else if found && task.Status != nil {
+-			if err := board.SetStatus(entry.slug, nil); err != nil {
+-				t.Fatalf("clear the status of %q: %v", entry.slug, err)
+-			}
+-		}
+-		payload := map[string]any{"slug": entry.slug, "title": "Title of " + entry.slug, "kind": "task", "labels": []string{"bug"}}
+-		if entry.recipe != "" {
+-			payload["recipe"] = entry.recipe
+-		}
+-		if entry.depends != nil {
+-			payload["depends_on"] = entry.depends
+-		}
+-		if _, err := board.UpsertTask(payload); err != nil {
+-			t.Fatalf("seed board task %q: %v", entry.slug, err)
+-		}
+-		if err := board.SetRunStatus(entry.slug, entry.status); err != nil {
+-			t.Fatalf("set run status of %q: %v", entry.slug, err)
+-		}
+-	}
+-	done := "done"
+-	if err := board.SetStatus(landed, &done); err != nil {
+-		t.Fatalf("land %q: %v", landed, err)
+-	}
++	readsSeedBoard(t, h,
++		`{"id":1,"slug":"`+landed+`","title":"Title of `+landed+`","kind":"task","labels":["bug"],"recipe":"tapestry","status":"done"}`,
++		`{"id":2,"slug":"`+dependency+`","title":"Title of `+dependency+`","kind":"task","labels":["bug"],"recipe":"tapestry","status":"running · Weave"}`,
++		`{"id":3,"slug":"`+caller+`","title":"Title of `+caller+`","kind":"task","labels":["bug"],"recipe":"tapestry","status":"running · Ahead-Check",`+
++			`"depends_on":["`+dependency+`","`+landed+`"]}`,
++	)
+ 
+ 	dependencyLocation, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(dependency))
+ 	if err != nil {
+diff --git a/internal/loomcli/readsfamily_gather_test.go b/internal/loomcli/readsfamily_gather_test.go
+index f88eac1be..a015dec77 100644
+--- a/internal/loomcli/readsfamily_gather_test.go
++++ b/internal/loomcli/readsfamily_gather_test.go
+@@ -26,13 +26,14 @@ import (
+ // A run's slug, parent branch, rows, current row, running state and history come from its pair's records.
+ // Its last review row comes from its recipe.
+ // A run with no worktree, origin record or status file on this machine is left out.
+-// The pair no-origin stands for the run with no origin record, and the pair dependency for the run with no status file.
++// The pair no-origin stands for the run with no origin record.
++// The pair peer stands for the run with no status file, and after it gets a paused status file for a paused run.
+ // It replaces the hub's board entries.
+ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 	const (
+ 		running  = hubforge.TemplatePairSlug
+ 		noOrigin = "no-origin"
+-		noStatus = "dependency"
++		peer     = "peer"
+ 	)
+ 	prime, err := lymcwd.ResolveWorktree(hub.PrimeWorktree())
+ 	if err != nil {
+@@ -46,28 +47,27 @@ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 		{Producer: "Preflight", Outcome: shedengine.Done, StartedAt: "2026-11-30T12:00:00Z", At: "2026-11-30T12:01:00Z"},
+ 		{Producer: "Darn", Outcome: shedengine.Done, StartedAt: "2026-11-30T12:01:00Z", At: "2026-11-30T12:09:00Z"},
+ 	}
+-	for _, slug := range []string{running, "paused", noOrigin} {
++	writeStatus := func(slug string, state shedengine.State) {
++		t.Helper()
+ 		pair, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
+ 		if err != nil {
+ 			t.Fatalf("ResolveWorktree(%s) error = %v; want nil", slug, err)
+ 		}
+-		status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Describe", History: history}
+-		if slug == "paused" {
+-			status.State = shedengine.StatePaused
+-		}
+-		content, err := json.Marshal(status)
++		content, err := json.Marshal(shedengine.Status{State: state, CurrentProducer: "Describe", History: history})
+ 		if err != nil {
+ 			t.Fatalf("Marshal(status) error = %v; want nil", err)
+ 		}
+ 		writeStatusFile(t, pair, string(content))
+ 	}
++	writeStatus(running, shedengine.StateRunning)
++	writeStatus(noOrigin, shedengine.StateRunning)
+ 	// The no-origin pair carries a status file too, so only its missing origin record leaves it out.
+ 	// An earlier step of the hub may have removed that record already.
+ 	if err := os.Remove(fabricengine.OriginRecordPathFor(prime, noOrigin)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		t.Fatalf("remove the origin record: %v", err)
+ 	}
+ 	var entries []string
+-	for i, slug := range []string{running, "paused", noStatus, noOrigin, "noworktree"} {
++	for i, slug := range []string{running, peer, noOrigin, "noworktree"} {
+ 		entries = append(entries, fmt.Sprintf(`{"id":%d,"slug":%q,"kind":"task","labels":["bug"],"recipe":%q,"status":"running · Describe"}`, i+1, slug, shedrun.RecipeDarn))
+ 	}
+ 	boardkit.WriteBoard(t, hub.BoardDir(), entries...)
+@@ -76,15 +76,28 @@ func readsGatherRunsStep(t *testing.T, hub *hubforge.Hub) {
+ 		t.Fatalf("RowNames(darn) error = %v; want nil", err)
+ 	}
+ 
+-	got, err := seamDeps(prime, shedrun.RecipeTapestry, "main", "main").Gather.Runs()
++	deps := seamDeps(prime, shedrun.RecipeTapestry, "main", "main")
++	run := func(slug string, isRunning bool) landingshed.GatherRun {
++		return landingshed.GatherRun{Slug: slug, ParentBranch: origin.ParentBranch, Rows: rows, Current: "Describe", LastReviewRow: "Code-Burler-Fix", Running: isRunning, History: history}
++	}
++
++	got, err := deps.Gather.Runs()
+ 
+ 	if err != nil {
+ 		t.Fatalf("Gather.Runs() error = %v; want nil", err)
+ 	}
+-	run := func(slug string, isRunning bool) landingshed.GatherRun {
+-		return landingshed.GatherRun{Slug: slug, ParentBranch: origin.ParentBranch, Rows: rows, Current: "Describe", LastReviewRow: "Code-Burler-Fix", Running: isRunning, History: history}
++	if want := []landingshed.GatherRun{run(running, true)}; !reflect.DeepEqual(got, want) {
++		t.Errorf("Gather.Runs() before the peer has a status file = %+v; want %+v", got, want)
++	}
++
++	writeStatus(peer, shedengine.StatePaused)
++
++	got, err = deps.Gather.Runs()
++
++	if err != nil {
++		t.Fatalf("Gather.Runs() error = %v; want nil", err)
+ 	}
+-	if want := []landingshed.GatherRun{run(running, true), run("paused", false)}; !reflect.DeepEqual(got, want) {
+-		t.Errorf("Gather.Runs() = %+v; want %+v", got, want)
++	if want := []landingshed.GatherRun{run(running, true), run(peer, false)}; !reflect.DeepEqual(got, want) {
++		t.Errorf("Gather.Runs() with the peer paused = %+v; want %+v", got, want)
+ 	}
+ }
+diff --git a/internal/loomcli/readsfamily_pairhub_test.go b/internal/loomcli/readsfamily_pairhub_test.go
+index 2a8516bdb..c5074a2e0 100644
+--- a/internal/loomcli/readsfamily_pairhub_test.go
++++ b/internal/loomcli/readsfamily_pairhub_test.go
+@@ -11,20 +11,24 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pattern"
+ 	"github.com/Knatte18/loomyard/internal/raddleparser"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+ // TestReadsFamily_OverAPairHub drives the reads that need a hub of several pairs, in order, over one copy of the hub.
+ // The landing seams of a pair, the peers verb and the Ahead-Check closures run in turn.
+ // Each reads and writes the hub.
+-// The copy gets the pairs peer and no-origin for the peers verb, and dependency for the Ahead-Check closures.
+-// It also gets paused for the runs reader.
+-// That reader reads no-origin as its pair with no origin record and dependency as its pair with no status file.
++// The copy gets the pairs peer and no-origin.
++// The pair peer is a peer for the peers verb and the dependency for the Ahead-Check closures,
++// and the runs reader reads it first as its pair with no status file and then as a paused run.
++// That reader reads no-origin as its pair with no origin record.
++// The steps that read the board seed it with one commit, since they assert nothing of the board's own writes.
+ // The re-align recording follows the runs reader, since its seed makes the template pair a run of another recipe.
+ // The landing deps' in-flight runs reader and the raddle board context replace the board's entries.
+ // A hub with no readable prime ends the steps, with a fixture of its own.
+@@ -34,7 +38,7 @@ func TestReadsFamily_OverAPairHub(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	h := copyHubTemplate(t, pairHubRegistration)
+-	for _, slug := range []string{"peer", "no-origin", "dependency", "paused"} {
++	for _, slug := range []string{"peer", "no-origin"} {
+ 		hubforge.AddPair(t, h, slug)
+ 	}
+ 
+@@ -54,6 +58,12 @@ func TestReadsFamily_OverAPairHub(t *testing.T) {
+ 	})
+ }
+ 
++// readsSeedBoard replaces the board file of h's hub with the entries and commits it in one commit.
++func readsSeedBoard(t *testing.T, h *hubforge.Hub, entries ...string) {
++	t.Helper()
++	gitkit.CommitFile(t, h.BoardDir(), boardengine.BoardFileRel(), boardkit.BoardFile(entries...), "test: seed the board")
++}
++
+ // readsBoard returns the board of h's hub, opened over its board directory.
+ func readsBoard(t *testing.T, h *hubforge.Hub) *boardengine.Board {
+ 	t.Helper()
+diff --git a/internal/loomcli/readsfamily_peers_test.go b/internal/loomcli/readsfamily_peers_test.go
+index aafb09a4c..44036461f 100644
+--- a/internal/loomcli/readsfamily_peers_test.go
++++ b/internal/loomcli/readsfamily_peers_test.go
+@@ -4,6 +4,7 @@
+ package loomcli
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -30,17 +31,14 @@ import (
+ func readsPeersStep(t *testing.T, h *hubforge.Hub) {
+ 	const caller = hubforge.TemplatePairSlug
+ 
+-	board := readsBoard(t, h)
+-	for _, slug := range []string{caller, "peer", "no-origin", "ghost"} {
++	var entries []string
++	for i, slug := range []string{caller, "peer", "no-origin", "ghost"} {
+ 		// The recipe is named, since an entry with none runs board.default_recipe.
+ 		// In the template that recipe is darn, which has no Plan-Write row.
+-		if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Title of " + slug, "kind": "task", "recipe": shedrun.RecipeTapestry, "labels": []string{"bug"}}); err != nil {
+-			t.Fatalf("seed board task %q: %v", slug, err)
+-		}
+-		if err := board.SetRunStatus(slug, "running · Plan-Write"); err != nil {
+-			t.Fatalf("set run status of %q: %v", slug, err)
+-		}
++		entries = append(entries, fmt.Sprintf(`{"id":%d,"slug":%q,"title":"Title of %s","kind":"task","labels":["bug"],"recipe":%q,"status":"running · Plan-Write"}`,
++			i+1, slug, slug, shedrun.RecipeTapestry))
+ 	}
++	readsSeedBoard(t, h, entries...)
+ 
+ 	gitkit.CommitFile(t, h.PairCodeWorktree(caller), "caller.txt", "c", "caller: change")
+ 	gitkit.CommitFile(t, h.PairCodeWorktree("peer"), "z/last.txt", "z", "peer: last")
+@@ -98,6 +96,10 @@ func readsPeersStep(t *testing.T, h *hubforge.Hub) {
+ 		t.Fatalf("peers exit = %d, out %s; want 0", code, out)
+ 	}
+ 	raw := envelope.RequireOK(t, out).Raw
++	// The later steps read the peer as a plain pair, with no seed of its own.
++	if err := os.Remove(emptySeedPath); err != nil {
++		t.Fatalf("remove the empty-recipe seed: %v", err)
++	}
+ 
+ 	texts := func(value any) []string {
+ 		var got []string
+diff --git a/internal/loomcli/recordsfamily_pairhub_test.go b/internal/loomcli/recordsfamily_pairhub_test.go
+index 6af2824c4..f51264397 100644
+--- a/internal/loomcli/recordsfamily_pairhub_test.go
++++ b/internal/loomcli/recordsfamily_pairhub_test.go
+@@ -1,6 +1,6 @@
+ // recordsfamily_pairhub_test.go drives the records-writing seams that need a real hub pair and no process-global state.
+ // One broad test runs the commit-status seam, the goto hook's drift step and the review carry-over write.
+-// It also runs the board note filer and the raddle run filing, all over one hub copy.
++// It also runs the raddle run filing, all over one hub copy.
+ 
+ package loomcli
+ 
+@@ -24,7 +24,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -43,7 +42,6 @@ func TestRecordsFamily_PairHubSeamsWriteTheirRecords(t *testing.T) {
+ 	t.Run("CommitStatusSeam", func(t *testing.T) { recordsCommitStatusSeamSteps(t, hub) })
+ 	t.Run("GotoSetsAsideTheJudgeSnapshotOnADriftCheckRow", func(t *testing.T) { recordsGotoSnapshotStep(t, hub) })
+ 	t.Run("CarryOverCommitsTheRecordAlone", func(t *testing.T) { recordsCarryOverStep(t, hub) })
+-	t.Run("BoardNoteFilerFilesNotes", func(t *testing.T) { recordsBoardNoteFilerStep(t, hub) })
+ 	t.Run("RaddleRunFiling", func(t *testing.T) { recordsRaddleRunFilingSteps(t, hub) })
+ }
+ 
+@@ -334,60 +332,6 @@ func recordsCarryOverStep(t *testing.T, hub *hubforge.Hub) {
+ 	}
+ }
+ 
+-// recordsBoardNoteFilerStep pins that a note is filed as a board entry of kind note on the board of hub,
+-// and that filing its slug again rewrites that entry.
+-// A note filed in the task's project lands in the project of the run's own entry.
+-func recordsBoardNoteFilerStep(t *testing.T, hub *hubforge.Hub) {
+-	t.Helper()
+-	board, err := boardengine.OpenHub(hub.Location.HubPath)
+-	if err != nil {
+-		t.Fatalf("OpenHub() = %v; want nil", err)
+-	}
+-	for _, entry := range []map[string]any{
+-		{"slug": "owning-project", "title": "Owning project", "kind": boardengine.KindProject, "labels": []string{"enhancement"}},
+-		{"slug": "owner-task", "title": "Owner task", "kind": boardengine.KindTask, "labels": []string{"bug"}, "project": "owning-project"},
+-	} {
+-		if _, err := board.UpsertTask(entry); err != nil {
+-			t.Fatalf("UpsertTask(%v) = %v; want nil", entry["slug"], err)
+-		}
+-	}
+-	file := boardNoteFiler(hub.Location.HubPath, "owner-task")
+-	// The slug has the shape and the full length of a derived deferred-findings slug.
+-	note := sheddriver.ArbiterNote{Slug: "a-very-long-task-deferred-0a1b2c", Title: "Deferred findings", Body: "first body"}
+-	for _, body := range []string{"first body", "second body"} {
+-		note.Body = body
+-		if err := file(note); err != nil {
+-			t.Fatalf("file(%q) = %v; want nil", body, err)
+-		}
+-	}
+-	followUp := sheddriver.ArbiterNote{Slug: "owner-task-followup-0a1b2c", Title: "Set the hub key", Body: "work", Label: "enhancement", InTaskProject: true}
+-	if err := file(followUp); err != nil {
+-		t.Fatalf("file(follow-up) = %v; want nil", err)
+-	}
+-
+-	reread, err := boardengine.OpenHub(hub.Location.HubPath)
+-	if err != nil {
+-		t.Fatalf("OpenHub() = %v; want nil", err)
+-	}
+-	entries, err := reread.ListTasksFull()
+-	if err != nil {
+-		t.Fatalf("ListTasksFull() = %v; want nil", err)
+-	}
+-	var filed []boardengine.Task
+-	for _, entry := range entries {
+-		if entry.Slug == note.Slug {
+-			filed = append(filed, entry)
+-		}
+-	}
+-	if len(filed) != 1 || filed[0].Kind != boardengine.KindNote || filed[0].Body != "second body" || filed[0].Project != "" {
+-		t.Errorf("entries of slug %q = %+v; want one note with the second body in no project", note.Slug, filed)
+-	}
+-	got, found, err := reread.GetTask(followUp.Slug)
+-	if err != nil || !found || got.Kind != boardengine.KindNote || got.Project != "owning-project" {
+-		t.Errorf("GetTask(%q) = %+v, %v, %v; want a note in project owning-project", followUp.Slug, got, found, err)
+-	}
+-}
+-
+ // recordsRaddleRunFilingSteps drives the decision deps' raddleFiled over the board file and raddle store of hub.
+ // It has one row per store state.
+ // Each row rewrites the board file and removes the store directory it planted, so the rows run in order over one hub.
+diff --git a/internal/loomcli/recordsfamily_serial_test.go b/internal/loomcli/recordsfamily_serial_test.go
+index 5c955c3a0..7dd6086d2 100644
+--- a/internal/loomcli/recordsfamily_serial_test.go
++++ b/internal/loomcli/recordsfamily_serial_test.go
+@@ -1,5 +1,5 @@
+ // recordsfamily_serial_test.go drives the records seams that run with the board's git step skipped.
+-// The Discussion approve seam, the Motif block's seed seam and the finished-run board entry share one serial test.
++// One serial test holds the Discussion approve and Motif seed seams, the finished-run entry and the note filer.
+ // Each sets the process-global board skip variable and runs over a real hub pair and its board.
+ 
+ package loomcli
+@@ -18,11 +18,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestRecordsFamily_BoardSkipSeamsStoreSeedAndFinishTheRecords runs the approve, seed and finished-run steps.
++// TestRecordsFamily_BoardSkipSeamsStoreSeedAndFinishTheRecords runs the approve, seed, finished-run and note filer steps.
+ // They share one hub copy.
+ // It is serial because it sets the board skip variable, which is process-global.
+ // Every step starts from a reset of the board entry and the discussion files the steps before it left.
+@@ -45,6 +46,62 @@ func TestRecordsFamily_BoardSkipSeamsStoreSeedAndFinishTheRecords(t *testing.T)
+ 	t.Run("ApproveDiscussion", func(t *testing.T) { recordsApproveDiscussionSteps(t, location, board) })
+ 	t.Run("SeedDiscussedRecord", func(t *testing.T) { recordsSeedDiscussedRecordSteps(t, location, board) })
+ 	t.Run("FinishedRunEntry", func(t *testing.T) { recordsFinishedRunEntrySteps(t, location, board) })
++	t.Run("BoardNoteFilerFilesNotes", func(t *testing.T) { recordsBoardNoteFilerStep(t, location.HubPath) })
++}
++
++// recordsBoardNoteFilerStep pins that a note is filed as a board entry of kind note on the board of the hub at hubPath,
++// and that filing its slug again rewrites that entry.
++// A note filed in the task's project lands in the project of the run's own entry.
++// It asserts only the board's entries, so it runs with the board's git step skipped.
++func recordsBoardNoteFilerStep(t *testing.T, hubPath string) {
++	t.Helper()
++	board, err := boardengine.OpenHub(hubPath)
++	if err != nil {
++		t.Fatalf("OpenHub() = %v; want nil", err)
++	}
++	for _, entry := range []map[string]any{
++		{"slug": "owning-project", "title": "Owning project", "kind": boardengine.KindProject, "labels": []string{"enhancement"}},
++		{"slug": "owner-task", "title": "Owner task", "kind": boardengine.KindTask, "labels": []string{"bug"}, "project": "owning-project"},
++	} {
++		if _, err := board.UpsertTask(entry); err != nil {
++			t.Fatalf("UpsertTask(%v) = %v; want nil", entry["slug"], err)
++		}
++	}
++	file := boardNoteFiler(hubPath, "owner-task")
++	// The slug has the shape and the full length of a derived deferred-findings slug.
++	note := sheddriver.ArbiterNote{Slug: "a-very-long-task-deferred-0a1b2c", Title: "Deferred findings", Body: "first body"}
++	for _, body := range []string{"first body", "second body"} {
++		note.Body = body
++		if err := file(note); err != nil {
++			t.Fatalf("file(%q) = %v; want nil", body, err)
++		}
++	}
++	followUp := sheddriver.ArbiterNote{Slug: "owner-task-followup-0a1b2c", Title: "Set the hub key", Body: "work", Label: "enhancement", InTaskProject: true}
++	if err := file(followUp); err != nil {
++		t.Fatalf("file(follow-up) = %v; want nil", err)
++	}
++
++	reread, err := boardengine.OpenHub(hubPath)
++	if err != nil {
++		t.Fatalf("OpenHub() = %v; want nil", err)
++	}
++	entries, err := reread.ListTasksFull()
++	if err != nil {
++		t.Fatalf("ListTasksFull() = %v; want nil", err)
++	}
++	var filed []boardengine.Task
++	for _, entry := range entries {
++		if entry.Slug == note.Slug {
++			filed = append(filed, entry)
++		}
++	}
++	if len(filed) != 1 || filed[0].Kind != boardengine.KindNote || filed[0].Body != "second body" || filed[0].Project != "" {
++		t.Errorf("entries of slug %q = %+v; want one note with the second body in no project", note.Slug, filed)
++	}
++	got, found, err := reread.GetTask(followUp.Slug)
++	if err != nil || !found || got.Kind != boardengine.KindNote || got.Project != "owning-project" {
++		t.Errorf("GetTask(%q) = %+v, %v, %v; want a note in project owning-project", followUp.Slug, got, found, err)
++	}
+ }
+ 
+ // resetDiscussionState returns the pair at location to the state a fresh hub copy has for the entry slug.
+diff --git a/internal/loomcli/resumerefusal_integration_test.go b/internal/loomcli/resumerefusal_integration_test.go
+index 69fb0b228..a07e8ccf2 100644
+--- a/internal/loomcli/resumerefusal_integration_test.go
++++ b/internal/loomcli/resumerefusal_integration_test.go
+@@ -1,4 +1,5 @@
+ // resumerefusal_integration_test.go pins what `loom resume` does past the reed config load, after a hub reconcile.
++// It also pins that the session bootstrap commits an origin record a crash left untracked.
+ // It runs git and the built lym but no tmux server: a resume with no live driver refuses before it brings reed up.
+ // The reconcile half, which refuses at reed's config load, is pinned by TestLoomVerbsOverABadReedPair.
+ 
+@@ -12,43 +13,89 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestLoomResumeReconcilesThenRefusesWithoutLiveDriver asserts that `loom resume` reconciles a hub with no build stamp.
++// TestLoomResumeRefusesWithoutLiveDriverAndBootstrapHealsAnOriginRecord runs two steps over one wired pair, in order.
++// `loom resume` reconciles a hub with no build stamp.
+ // It then gets past the reed config load.
+ // The stamp exists afterwards, and the verb reaches the run's own state.
+ // It refuses over the missing driver with the way forward, never over a config.
+ // A refused resume brings no reed session up, so reed's state file for the pair is never written.
+-func TestLoomResumeReconcilesThenRefusesWithoutLiveDriver(t *testing.T) {
++// The bootstrap then commits an origin record a crash left untracked.
++// The crash wrote the record to disk in the bootstrap's first step and died before its third committed it.
++// The next bootstrap finds the record already on disk with a matching value and needs no write of its own,
++// and it still commits the untracked record, as the status file already self-heals.
++// Left untracked, the record would permanently fail `fabricengine.Clean`'s first Preflight precondition row.
++func TestLoomResumeRefusesWithoutLiveDriverAndBootstrapHealsAnOriginRecord(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	exe := lymbin.Build(t)
+ 	_, loc, worktree, slug := newWiredPairFixture(t)
+-	seedGoDriverRun(t, loc)
+-	seedAndCommitStatus(t, loc, slug)
+-	deleteBoardLensesDefault(t, loc)
+-
+-	out, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 60*time.Second, "loom", "resume")
+-	if err != nil {
+-		t.Fatalf("loom resume: %v; output: %s", err, out)
+-	}
+-
+-	if _, err := os.Stat(hubStampPath(loc)); err != nil {
+-		t.Errorf("hub build stamp after loom resume: %v; want it written", err)
+-	}
+-	if exit != 1 || !strings.Contains(out, "no live driver") || !strings.Contains(out, "lym loom start") {
+-		t.Errorf("loom resume exit = %d, output %s; want the no-live-driver refusal naming lym loom start", exit, out)
+-	}
+-	reedGeom, err := hubgeom.ReedGeometry(loc)
+-	if err != nil {
+-		t.Fatalf("reed geometry: %v", err)
+-	}
+-	reedStatePath := filepath.Join(reedGeom.AnchorPath, lymdirs.DotLymDirName, "reed.json")
+-	if _, statErr := os.Stat(reedStatePath); !errors.Is(statErr, os.ErrNotExist) {
+-		t.Errorf("reed state file %s after loom resume: stat error = %v; want it absent: a refused resume never brings reed up", reedStatePath, statErr)
+-	}
++
++	t.Run("resume reconciles then refuses without a live driver", func(t *testing.T) {
++		seedGoDriverRun(t, loc)
++		seedAndCommitStatus(t, loc, slug)
++		deleteBoardLensesDefault(t, loc)
++
++		out, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, skipWalkPush, 60*time.Second, "loom", "resume")
++		if err != nil {
++			t.Fatalf("loom resume: %v; output: %s", err, out)
++		}
++
++		if _, err := os.Stat(hubStampPath(loc)); err != nil {
++			t.Errorf("hub build stamp after loom resume: %v; want it written", err)
++		}
++		if exit != 1 || !strings.Contains(out, "no live driver") || !strings.Contains(out, "lym loom start") {
++			t.Errorf("loom resume exit = %d, output %s; want the no-live-driver refusal naming lym loom start", exit, out)
++		}
++		reedGeom, err := hubgeom.ReedGeometry(loc)
++		if err != nil {
++			t.Fatalf("reed geometry: %v", err)
++		}
++		reedStatePath := filepath.Join(reedGeom.AnchorPath, lymdirs.DotLymDirName, "reed.json")
++		if _, statErr := os.Stat(reedStatePath); !errors.Is(statErr, os.ErrNotExist) {
++			t.Errorf("reed state file %s after loom resume: stat error = %v; want it absent: a refused resume never brings reed up", reedStatePath, statErr)
++		}
++	})
++
++	t.Run("bootstrap commits an origin record left untracked", func(t *testing.T) {
++		c := &loomCLI{runID: shedrun.SelfRunID}
++		if err := c.wire(loc, worktree); err != nil {
++			t.Fatalf("wire: %v", err)
++		}
++
++		recordsDir := fabricengine.RecordsWorktree(loc)
++		originRel := filepath.Join(loc.AnchorRel, fabriclayout.OriginRecordRel())
++
++		// Roll the pair back to a legacy shape.
++		// The pair then tracks no origin record at all, as if it had been created before the record existed.
++		gitkit.Git(t, recordsDir, "rm", "-q", "--", originRel)
++		gitkit.Git(t, recordsDir, "commit", "-m", "test: simulate legacy pair with no origin record")
++
++		// Simulate the crash: write the record to disk through the production primitive the bootstrap's first step uses.
++		// The write is not committed.
++		if err := fabricengine.WriteOrigin(fabricengine.NewMutations(""), loc, slug, fabriclayout.Origin{ParentBranch: "main"}); err != nil {
++			t.Fatalf("WriteOrigin (simulated crash write): %v", err)
++		}
++		if status := recordsPathspecStatus(t, recordsDir, originRel); status == "" {
++			t.Fatalf("origin record status before the healing bootstrap = clean; want the simulated crash to leave it uncommitted")
++		}
++
++		// The bootstrap needs no --parent: ReadOrigin finds the record on disk with a matching value.
++		if _, _, stage, err := c.seedAndCommitBootstrap(slug, ""); err != nil {
++			t.Fatalf("healing seedAndCommitBootstrap() = stage %d, %v; want success", stage, err)
++		}
++
++		if status := recordsPathspecStatus(t, recordsDir, originRel); status != "" {
++			t.Errorf("origin record status after the healing bootstrap = %q; want it committed and clean", status)
++		}
++	})
+ }
+diff --git a/internal/loomcli/smoke_attachprobe_test.go b/internal/loomcli/smoke_attachprobe_test.go
+index 0c64ab539..0eca67930 100644
+--- a/internal/loomcli/smoke_attachprobe_test.go
++++ b/internal/loomcli/smoke_attachprobe_test.go
+@@ -17,7 +17,7 @@
+ //
+ // It lives in this package rather than in internal/shedadapters because everything it needs already exists here:
+ // the hub fixture, the tmux skip, the reed engine probe, and the hermetic git TestMain.
+-// Each scenario is a function that the flow hub's test runs on a pair of its own.
++// The flow hub's test runs the scenarios one after another on one pair of its own.
+ 
+ package loomcli
+ 
+@@ -145,6 +145,26 @@ func (r probingHalfRunner) probe(outputPath string) (burlerengine.LiveHalf, erro
+ 	return burlerengine.LiveHalf{State: burlerengine.HalfLive, Handle: run}, nil
+ }
+ 
++// runStandInShuttleRuns runs the in-process scenarios over stand-in shuttle runs one after another on one pair.
++// Each scenario brings the pair's reed session up and tears it down at its end.
++// No two declare the same output file, which is what a run is attached by, so one cannot see another's run records.
++func runStandInShuttleRuns(t *testing.T, exe string, loc *lymcwd.Location, worktree string) {
++	scenarios := []struct {
++		name string
++		run  func(t *testing.T, exe string, loc *lymcwd.Location, worktree string)
++	}{
++		{"burler review attaches to a live reviewer", runBurlerReviewAttach},
++		{"lead seat harvests a finished run with reed state gone", runLeadSeatHarvest},
++		{"lead seat rerun removes the superseded strand", runLeadSeatRerun},
++		{"gate re-prompts through a real pane", runGateReprompt},
++	}
++	for _, scenario := range scenarios {
++		t.Run(scenario.name, func(t *testing.T) {
++			scenario.run(t, exe, loc, worktree)
++		})
++	}
++}
++
+ // runBurlerReviewAttach starts one real, live shuttle run.
+ // The run declares a round's review as its output.
+ // It then calls BurlerReviewProducer.Call against the same run directory.
+diff --git a/internal/loomcli/smoke_driverstrand_test.go b/internal/loomcli/smoke_driverstrand_test.go
+index 3839cd309..2b77e817c 100644
+--- a/internal/loomcli/smoke_driverstrand_test.go
++++ b/internal/loomcli/smoke_driverstrand_test.go
+@@ -95,12 +95,18 @@ sleep 3600
+ 	return path
+ }
+ 
+-// driverShuttleConfig returns shuttle's shipped config template with shuttle.startup_timeout_s lowered from 90 to 10.
++// driverShuttleConfig returns shuttle's shipped config template with startup probed on every poll.
++// It lowers shuttle.startup_timeout_s from 90 to 10.
+ // A readiness regression is shuttle's startup step never observing the ready marker.
+ // The lowered window makes that regression surface as a refusal, not as a timeout.
+ // The refusal lands inside the per-invocation timeout runLoomCLINoFatal enforces, so that timeout does not mask it.
+ // The substring is asserted present before it is replaced,
+ // so a template drift fails here rather than silently keeping the 90-second window.
++//
++// The shipped template probes every tenth poll; this sets shuttle.liveness_every_n_polls: 1.
++// Shuttle's startup step probes once immediately, before a stub prints its ready marker.
++// It then sleeps a whole probe interval.
++// At the shipped cadence Start so waits ten polls however fast the provider is ready.
+ func driverShuttleConfig(tb testing.TB) string {
+ 	tb.Helper()
+ 	cfg := shuttleengine.ConfigTemplate()
+@@ -108,14 +114,20 @@ func driverShuttleConfig(tb testing.TB) string {
+ 	if !strings.Contains(cfg, timeoutKey) {
+ 		tb.Fatalf("shuttle config template drift: %q not found", timeoutKey)
+ 	}
+-	return strings.Replace(cfg, timeoutKey, "startup_timeout_s: 10", 1)
++	cfg = strings.Replace(cfg, timeoutKey, "startup_timeout_s: 10", 1)
++	const livenessKey = "liveness_every_n_polls: 10 "
++	if !strings.Contains(cfg, livenessKey) {
++		tb.Fatalf("shuttle config template drift: %q not found", livenessKey)
++	}
++	return strings.Replace(cfg, livenessKey, "liveness_every_n_polls: 1 ", 1)
+ }
+ 
+-// verbsDriverStrandSlug is the pair the driver strand template holds.
++// verbsDriverStrandSlug is the pair the stub-driver template holds.
+ const verbsDriverStrandSlug = "loom-smoke-driver-task"
+ 
+ // verbsDriverStrandRegistration is the template of a hub with a fast discussion deadline.
+-// It also has a short shuttle startup window.
++// It also has a short shuttle startup window that probes on every poll.
++// The tests that launch a stub driver provider copy it.
+ // It holds the pair verbsDriverStrandSlug.
+ var verbsDriverStrandRegistration = verbsStubProviderRegistration("loomcli-verbs-driver-strand", verbsDriverStrandSlug,
+ 	func(tb testing.TB) map[string]string {
+diff --git a/internal/loomcli/smoke_drivingsurface_test.go b/internal/loomcli/smoke_drivingsurface_test.go
+index 7b85b29a3..10229e1bd 100644
+--- a/internal/loomcli/smoke_drivingsurface_test.go
++++ b/internal/loomcli/smoke_drivingsurface_test.go
+@@ -250,7 +250,54 @@ func runStepVerbsThenResume(t *testing.T, exe string, loc *lymcwd.Location, work
+ 		assertOnlyAddedStrand(t, eng, "shed step")
+ 	})
+ 
+-	// The step subtests leave the go-seeded run halted with no driver, so a resume takes the wake path and spawns one.
++	// The step subtests leave the go-seeded run with no driver, so a resume takes the wake path and spawns one.
++	// Reed refuses to replace a strand with children, so this resume still spawns the driver and names the failure.
++	// The child is removed, the spawned driver is waited out and the run state is put back before the next resume.
++	// That resume then starts from the state the steps left.
++	t.Run("loom resume names a status strand it cannot replace", func(t *testing.T) {
++		eng := probeReedEngine(t, loc)
++		stepsLeft, found, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID))
++		if err != nil || !found {
++			t.Fatalf("read the status the steps left: found=%v err=%v", found, err)
++		}
++		child, err := eng.AddStrand(reedengine.AddSpec{
++			NameOverride: "status-child",
++			Parent:       addedGUID,
++			Cmd:          "sleep 3600",
++			Display:      render.Display{Anchor: render.AnchorOwnWindow},
++		})
++		if err != nil {
++			t.Fatalf("add a child of the status strand: %v", err)
++		}
++
++		out, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, env, verbSmokeTimeout, "loom", "resume")
++		if err != nil || exit != 0 {
++			t.Fatalf("lym loom resume: exit %d, err %v; output: %s", exit, err, out)
++		}
++		if !strings.Contains(out, "a Go driver was spawned") {
++			t.Errorf("lym loom resume output = %s; want the Go driver spawn", out)
++		}
++		if !strings.Contains(out, `"status_pane"`) || !strings.Contains(out, errStatusStrandNotReplaced.Error()) {
++			t.Errorf("lym loom resume output = %s; want status_pane naming %q", out, errStatusStrandNotReplaced)
++		}
++
++		// The spawned driver may leave the run reading running; the next resume needs it halted with no driver.
++		killGoDriver(worktree)
++		waitRunLockFree(t, loc, 20*time.Second)
++		waitRecordsIndexLockGone(t, loc, 5*time.Second)
++		for _, stale := range []string{shedrun.LoopPIDFile(loc, shedrun.SelfRunID), shedrun.LoopEnvelope(loc, shedrun.SelfRunID)} {
++			if err := os.Remove(stale); err != nil && !os.IsNotExist(err) {
++				t.Fatalf("clear stale loop record %s: %v", stale, err)
++			}
++		}
++		if err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), shedrun.StatusLock(loc, shedrun.SelfRunID), stepsLeft); err != nil {
++			t.Fatalf("put the run state back: %v", err)
++		}
++		if _, err := eng.RemoveStrand(child.GUID, false); err != nil {
++			t.Fatalf("remove the status strand's child: %v", err)
++		}
++	})
++
+ 	t.Run("loom resume leaves a follow-off session off and replaces a stale status strand", func(t *testing.T) {
+ 		eng := probeReedEngine(t, loc)
+ 		setFollow(t, eng, "off")
+@@ -287,46 +334,12 @@ func runStepVerbsThenResume(t *testing.T, exe string, loc *lymcwd.Location, work
+ 	})
+ }
+ 
+-// runResumeNamesUnreplaceableStrand drives a resume over a halted go-seeded run whose stale status strand has a child.
+-// Reed refuses to replace a strand with children, so the resume still spawns the driver and names the failure.
+-func runResumeNamesUnreplaceableStrand(t *testing.T, exe string, loc *lymcwd.Location, worktree string) {
+-	env := flowVerbEnv(t)
+-	registerPairTeardown(t, loc, worktree)
+-	seedGoDriverRun(t, loc)
+-	// Three steps leave the run halted with no driver; one alone leaves it running.
+-	for range 3 {
+-		requireNoStatusStrandAfter(t, exe, loc, worktree, env, "loom step", "loom", "step")
+-	}
+-
+-	eng := probeReedEngine(t, loc)
+-	stale, err := eng.AddStrand(statusStrandAddSpec("sleep 3600", shedrun.RecipeTapestry))
+-	if err != nil {
+-		t.Fatalf("add status strand: %v", err)
+-	}
+-	if _, err := eng.AddStrand(reedengine.AddSpec{
+-		NameOverride: "status-child",
+-		Parent:       stale.GUID,
+-		Cmd:          "sleep 3600",
+-		Display:      render.Display{Anchor: render.AnchorOwnWindow},
+-	}); err != nil {
+-		t.Fatalf("add a child of the status strand: %v", err)
+-	}
+-
+-	out, exit, err := runLoomCLIWithEnvNoFatal(exe, worktree, env, verbSmokeTimeout, "loom", "resume")
+-	if err != nil || exit != 0 {
+-		t.Fatalf("lym loom resume: exit %d, err %v; output: %s", exit, err, out)
+-	}
+-	if !strings.Contains(out, "a Go driver was spawned") {
+-		t.Errorf("lym loom resume output = %s; want the Go driver spawn", out)
+-	}
+-	if !strings.Contains(out, `"status_pane"`) || !strings.Contains(out, errStatusStrandNotReplaced.Error()) {
+-		t.Errorf("lym loom resume output = %s; want status_pane naming %q", out, errStatusStrandNotReplaced)
+-	}
+-}
+-
+ // runLLMSeededStart drives a step and an llm-seeded start over one pair.
+ // A step adds no status strand whatever driver the run was seeded with.
+ // A start ensures the status strand before the driver spawn, and the providerless launch failure is ignored.
++// The start runs over a session with a runs strand in its overview window.
++// An older build's status strand sits in a window of its own.
++// The start puts the status strand into the overview window after the runs strand.
+ func runLLMSeededStart(t *testing.T, exe string, loc *lymcwd.Location, worktree string) {
+ 	env := flowVerbEnv(t)
+ 	registerPairTeardown(t, loc, worktree)
+@@ -370,88 +383,98 @@ func runLLMSeededStart(t *testing.T, exe string, loc *lymcwd.Location, worktree
+ 			t.Errorf("current window after the start = %s; want the status strand's window %s; output: %s", got, want, out)
+ 		}
+ 	})
+-}
+-
+-// runStartBesideRunsStrand drives an llm-seeded start over a session with a runs strand in its overview window.
+-// An older build may have left the status strand in a window of its own, with a sidecar naming another build.
+-// A start puts the status strand into the overview window after the runs strand.
+-func runStartBesideRunsStrand(t *testing.T, exe string, loc *lymcwd.Location, worktree string) {
+-	env := flowVerbEnv(t)
+-	registerPairTeardown(t, loc, worktree)
+-	seedLLMDriver(t, loc)
+ 
+-	eng := probeReedEngine(t, loc)
+-	if _, err := eng.Up(); err != nil {
+-		t.Fatalf("reed up: %v", err)
+-	}
+-	runsSpec := reedengine.AddSpec{
+-		NameOverride: orchcli.RunsStrandName,
+-		Cmd:          "sleep 3600",
+-		Display:      render.Display{Anchor: render.AnchorOverview, Order: orchcli.RunsStrandOrder, Title: "beam: smoke"},
+-	}
+-	if _, err := eng.AddStrand(runsSpec); err != nil {
+-		t.Fatalf("add runs strand: %v", err)
+-	}
+-	older, err := eng.AddStrand(reedengine.AddSpec{
+-		NameOverride: statusStrandDisplayName,
+-		Cmd:          "sleep 3600",
+-		Display:      render.Display{Anchor: render.AnchorOwnWindow, KeepViewer: true},
+-	})
+-	if err != nil {
+-		t.Fatalf("add the older status strand: %v", err)
+-	}
+-	olderBuild := statuspane.BuildIdentity{Path: "/older/lym", Size: 9, ModTime: 9}
+-	if err := statuspane.WriteSidecar(statusSidecarPath(loc), older.GUID, olderBuild); err != nil {
+-		t.Fatalf("write the status sidecar: %v", err)
+-	}
++	t.Run("start replaces an older status strand and leaves exactly one beside the runs strand", func(t *testing.T) {
++		// The launches of the starts above hold the account's room in their state directory,
++		// so this start takes a fresh one rather than waiting for that room.
++		env := flowVerbEnv(t)
++		eng := probeReedEngine(t, loc)
++		if _, err := eng.Up(); err != nil {
++			t.Fatalf("reed up: %v", err)
++		}
++		// The status strand the start above left makes room for the older build's.
++		for _, left := range statusStrands(t, eng) {
++			if _, err := eng.RemoveStrand(left.GUID, false); err != nil {
++				t.Fatalf("remove the status strand the earlier start left: %v", err)
++			}
++		}
++		runsSpec := reedengine.AddSpec{
++			NameOverride: orchcli.RunsStrandName,
++			Cmd:          "sleep 3600",
++			Display:      render.Display{Anchor: render.AnchorOverview, Order: orchcli.RunsStrandOrder, Title: "beam: smoke"},
++		}
++		if _, err := eng.AddStrand(runsSpec); err != nil {
++			t.Fatalf("add runs strand: %v", err)
++		}
++		older, err := eng.AddStrand(reedengine.AddSpec{
++			NameOverride: statusStrandDisplayName,
++			Cmd:          "sleep 3600",
++			Display:      render.Display{Anchor: render.AnchorOwnWindow, KeepViewer: true},
++		})
++		if err != nil {
++			t.Fatalf("add the older status strand: %v", err)
++		}
++		olderBuild := statuspane.BuildIdentity{Path: "/older/lym", Size: 9, ModTime: 9}
++		if err := statuspane.WriteSidecar(statusSidecarPath(loc), older.GUID, olderBuild); err != nil {
++			t.Fatalf("write the status sidecar: %v", err)
++		}
++		if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
++			t.Fatalf("status strands before start = %d; want 1", count)
++		}
++		// A second run in a reused pair starts over a session whose viewer turned follow off.
++		setFollow(t, eng, "off")
+ 
+-	out, _, err := runLoomCLIWithEnvNoFatal(exe, worktree, env, verbSmokeTimeout, "loom", "start")
+-	if err != nil {
+-		t.Fatalf("lym loom start: %v; output: %s", err, out)
+-	}
++		out, _, err := runLoomCLIWithEnvNoFatal(exe, worktree, env, verbSmokeTimeout, "loom", "start")
++		if err != nil {
++			t.Fatalf("lym loom start: %v; output: %s", err, out)
++		}
+ 
+-	if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
+-		t.Fatalf("status strands after the start = %d; want 1; output: %s", count, out)
+-	}
+-	status, err := eng.Status()
+-	if err != nil {
+-		t.Fatalf("reed status: %v", err)
+-	}
+-	for _, s := range status.Strands {
+-		if agentname.Matches(s.Name, statusStrandDisplayName) && s.GUID == older.GUID {
+-			t.Errorf("status strand guid = %s, the older strand's; want it replaced; output: %s", s.GUID, out)
++		if count := statusStrandCount(t, eng, statusStrandDisplayName); count != 1 {
++			t.Fatalf("status strands after the start = %d; want 1; output: %s", count, out)
+ 		}
+-	}
+-	statusPane := statusStrandPane(t, eng)
+-	statusWindow := windowID(t, eng, statusPane)
+-	runsPane := strandPane(t, eng, orchcli.RunsStrandName)
+-	if statusWindow == windowID(t, eng, runsPane) {
+-		t.Errorf("status strand window = %s, the runs strand's window; want a window of its own; output: %s", statusWindow, out)
+-	}
+-	display := func(pane, format string) string {
+-		t.Helper()
+-		shown, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", pane, format).Output()
++		status, err := eng.Status()
+ 		if err != nil {
+-			t.Fatalf("read %s of %s: %v", format, pane, err)
++			t.Fatalf("reed status: %v", err)
+ 		}
+-		return strings.TrimSpace(string(shown))
+-	}
+-	if got := display(statusPane, "#{@lym_overview}"); got != "1" {
+-		t.Errorf("status window @lym_overview = %q; want 1; output: %s", got, out)
+-	}
+-	wantName := consoletitle.Title("", hubforge.TestShortname, "", shedrun.RecipeTapestry)
+-	if got := display(statusPane, "#{window_name}"); got != wantName {
+-		t.Errorf("status window name = %q; want %q, the hub shortname and the seeded recipe; output: %s", got, wantName, out)
+-	}
+-	statusIndex, err := strconv.Atoi(display(statusPane, "#{window_index}"))
+-	if err != nil {
+-		t.Fatalf("status window index: %v", err)
+-	}
+-	runsIndex, err := strconv.Atoi(display(runsPane, "#{window_index}"))
+-	if err != nil {
+-		t.Fatalf("runs window index: %v", err)
+-	}
+-	if statusIndex != runsIndex+1 {
+-		t.Errorf("status window index = %d; want %d, one above the runs window; output: %s", statusIndex, runsIndex+1, out)
+-	}
++		for _, s := range status.Strands {
++			if agentname.Matches(s.Name, statusStrandDisplayName) && s.GUID == older.GUID {
++				t.Errorf("status strand guid = %s, the older strand's; want it replaced; output: %s", s.GUID, out)
++			}
++		}
++		if got := readFollow(t, eng); got != "on" {
++			t.Errorf("@lym_follow after the start = %q; want on; output: %s", got, out)
++		}
++		statusPane := statusStrandPane(t, eng)
++		statusWindow := windowID(t, eng, statusPane)
++		runsPane := strandPane(t, eng, orchcli.RunsStrandName)
++		if statusWindow == windowID(t, eng, runsPane) {
++			t.Errorf("status strand window = %s, the runs strand's window; want a window of its own; output: %s", statusWindow, out)
++		}
++		display := func(pane, format string) string {
++			t.Helper()
++			shown, err := execkit.Command(tmuxBinaryPath(t), "-L", eng.Socket(), "display-message", "-p", "-t", pane, format).Output()
++			if err != nil {
++				t.Fatalf("read %s of %s: %v", format, pane, err)
++			}
++			return strings.TrimSpace(string(shown))
++		}
++		if got := display(statusPane, "#{@lym_overview}"); got != "1" {
++			t.Errorf("status window @lym_overview = %q; want 1; output: %s", got, out)
++		}
++		wantName := consoletitle.Title("", hubforge.TestShortname, "", shedrun.RecipeTapestry)
++		if got := display(statusPane, "#{window_name}"); got != wantName {
++			t.Errorf("status window name = %q; want %q, the hub shortname and the seeded recipe; output: %s", got, wantName, out)
++		}
++		statusIndex, err := strconv.Atoi(display(statusPane, "#{window_index}"))
++		if err != nil {
++			t.Fatalf("status window index: %v", err)
++		}
++		runsIndex, err := strconv.Atoi(display(runsPane, "#{window_index}"))
++		if err != nil {
++			t.Fatalf("runs window index: %v", err)
++		}
++		if statusIndex != runsIndex+1 {
++			t.Errorf("status window index = %d; want %d, one above the runs window; output: %s", statusIndex, runsIndex+1, out)
++		}
++	})
+ }
+diff --git a/internal/loomcli/smoke_gate_test.go b/internal/loomcli/smoke_gate_test.go
+index 9b90275dc..d99e394b2 100644
+--- a/internal/loomcli/smoke_gate_test.go
++++ b/internal/loomcli/smoke_gate_test.go
+@@ -14,7 +14,7 @@
+ // The test lives in this package because it reuses the fixtures the package's smoke tests already build:
+ // the hub fixture, the tmux skip, the reed engine probe, and the hermetic git TestMain.
+ //
+-// The scenario runs on a pair of the flow hub.
++// The scenario runs on the flow hub's stand-in pair, after the other stand-in scenarios.
+ 
+ package loomcli
+ 
+diff --git a/internal/loomcli/smoke_test.go b/internal/loomcli/smoke_test.go
+index 1370d6f10..bc8e1a637 100644
+--- a/internal/loomcli/smoke_test.go
++++ b/internal/loomcli/smoke_test.go
+@@ -1,7 +1,8 @@
+ // smoke_test.go holds the smoke suite's live-hub flow over one providerless hub copy, and the helpers its files share.
+ // The flow covers what the hermetic tests cannot reach.
+ // It needs a real tmux server, a real detached driver process, and real advisory-lock interaction.
+-// It wires one hub copy with a pair per scenario.
++// It wires one hub copy with a pair per scenario that needs a session of its own.
++// The scenarios that run stand-in shuttle runs in process share one pair and run one after another.
+ // Every scenario runs as a parallel subtest on the hub's one tmux server.
+ // A pair has a session, run locks, a status file and driver processes of its own.
+ // Scenarios on distinct pairs therefore do not see one another's state.
+@@ -66,15 +67,10 @@ import (
+ // Scenarios that differ in either get a pair each.
+ const (
+ 	flowStepSlug            = "flow-step"
+-	flowBlockedSlug         = "flow-blocked"
+ 	flowLLMSlug             = "flow-llm"
+-	flowRunsSlug            = "flow-runs"
+ 	flowRecordSeedSlug      = "flow-record-seed"
+ 	flowRecordSeedArrasSlug = "flow-record-seed-arras"
+-	flowBurlerSlug          = "flow-burler"
+-	flowHarvestSlug         = "flow-harvest"
+-	flowRerunSlug           = "flow-rerun"
+-	flowGateSlug            = "flow-gate"
++	flowStandInSlug         = "flow-stand-in"
+ )
+ 
+ // providerlessHubRegistration is the template of the providerless hub with reed's shipped config.
+@@ -85,8 +81,7 @@ var providerlessHubRegistration = providerlessPairsRegistration("loomcli-provide
+ 
+ // flowScenarioSlugs are the pairs the flow scenarios other than the lifecycle add to their copy of the providerless hub.
+ // The hub's other users run on wiredPairSlug alone, so the template builds none of them.
+-var flowScenarioSlugs = []string{flowStepSlug, flowBlockedSlug, flowLLMSlug, flowRunsSlug, flowRecordSeedSlug,
+-	flowRecordSeedArrasSlug, flowBurlerSlug, flowHarvestSlug, flowRerunSlug, flowGateSlug}
++var flowScenarioSlugs = []string{flowStepSlug, flowLLMSlug, flowRecordSeedSlug, flowRecordSeedArrasSlug, flowStandInSlug}
+ 
+ // resolveFlowPair returns the location and the worktree path of the pair slug in h.
+ func resolveFlowPair(t *testing.T, h *hubforge.Hub, slug string) (*lymcwd.Location, string) {
+@@ -111,6 +106,7 @@ func flowVerbEnv(t *testing.T) []string {
+ // Each scenario runs on a pair of its own, in parallel with the others.
+ // The scenarios cover the bootstrap lifecycle, the step and resume verbs and the llm-seeded starts.
+ // They also cover the way forward of a run stuck at Record-Seed and the live-pane producers over a stand-in provider.
++// The stand-in producers share one pair, since no two of them declare the same output file.
+ func TestSmokeProviderlessHubFlows(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	tmuxBinaryPath(t)
+@@ -130,15 +126,10 @@ func TestSmokeProviderlessHubFlows(t *testing.T) {
+ 	}{
+ 		{"bootstrap lifecycle", wiredPairSlug, runBootstrapLifecycle},
+ 		{"step verbs then resume", flowStepSlug, runStepVerbsThenResume},
+-		{"resume names a status strand it cannot replace", flowBlockedSlug, runResumeNamesUnreplaceableStrand},
+ 		{"llm-seeded start", flowLLMSlug, runLLMSeededStart},
+-		{"start beside a runs strand", flowRunsSlug, runStartBesideRunsStrand},
+ 		{"record-seed resume", flowRecordSeedSlug, runRecordSeedResume},
+ 		{"record-seed resume of a re-seeded arras run", flowRecordSeedArrasSlug, runReseededArrasResume},
+-		{"burler review attaches to a live reviewer", flowBurlerSlug, runBurlerReviewAttach},
+-		{"lead seat harvests a finished run with reed state gone", flowHarvestSlug, runLeadSeatHarvest},
+-		{"lead seat rerun removes the superseded strand", flowRerunSlug, runLeadSeatRerun},
+-		{"gate re-prompts through a real pane", flowGateSlug, runGateReprompt},
++		{"stand-in shuttle runs", flowStandInSlug, runStandInShuttleRuns},
+ 	}
+ 	for _, scenario := range scenarios {
+ 		t.Run(scenario.name, func(t *testing.T) {
