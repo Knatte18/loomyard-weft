@@ -34,3 +34,9 @@ Each proposal the operator takes becomes a task of its own.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-04eb28 -->
+- Ruled by arbiter on 2026-12-19, on finding F4, at round 1 at Code-Bouncer of run git-call-census: Keep 528fa1c38 (clihelp Execute and ExecuteIn run nil args as an empty list) and its test from 1dd1c3000. The fix is correct, no production caller reaches it, and the report's Method depends on it.
+<!-- /lym:ruling arbiter-r1-04eb28 -->
