@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:57:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:59:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bench-tier-times-neve-septim
+
+- 12-19 08:59 settle by ly:RELAY: started an answerer for question #9735 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
+- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## tent-local-tcp-blocks-vstest
 
@@ -28,13 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
 - 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
-
-## bench-tier-times-neve-septim
-
-- 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
-- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## red-first-prose-only-pass
 
@@ -233,7 +234,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 - 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
-- 12-18 08:57 board-write by operator: created E4 dobby-pass-wave-followup-5af1cb (note)
 
 ## T1 dobby-pass-wave-followup-0ae4d0
 
@@ -1350,9 +1350,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 09:01 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2, the hard cap: F1 (carried round-1 F2, the per-hour process and CPU figure) accepted as a gap, as ruling arbiter-r1-004f87 already does, measured after deploy under board note dobby-pass-wave-followup-004f87. F2 (carried round-1 F4, the skip covers only the go-driven running child) accepted as a narrowing, as ruling arbiter-r1-5af1cb already does, with the other states under board note dobby-pass-wave-followup-5af1cb. Neither ruling leaves fixer work; the review is APPROVED, the judge CONVERGED, no BLOCKING finding is open and the live gate is green.
-- 12-18 08:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 08:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 08:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap, since the per-hour process and CPU figure needs a deployed dobby with about ten runs, and it is filed as a follow-up to measure after deploy. F4 accepted as a gap: the skip covers the go-driven running child, go being the template default driver, and the llm-driven and spent-halted cases are filed as a follow-up. Neither ruling leaves fixer work. The segment continues without in-scope findings because the judge's CONTINUE verdict stands on gating F1, whose round-1 fix (with the F3, F5 and F6 fixes) still needs the round-2 re-review its focus file sets up.
 
 ## farm-skipped-tes-followup-03762e
 
@@ -1362,7 +1359,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 dobby-pass-wave-followup-004f87
 
 - 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
-- 12-18 08:57 board-write by operator: created E3 dobby-pass-wave-followup-004f87 (note)
 
 ## Events with no entry
 
