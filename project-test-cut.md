@@ -1,9 +1,9 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-19 14:31 UTC; every age below is as of then.
+Rendered 2026-12-19 14:32 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`test-cut`](design-test-cut.md) · Age 20m · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 21m · Owner `neve`
 
 Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.
 Each member task cuts one area the way the fabric engine was cut: rules moved into pure functions with table tests, a shared rig, a few broad flows, and the narrow tests deleted.
@@ -17,8 +17,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 20m<br>12m | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 12m<br>12m | testkit |
-| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Bouncer | neve | `A [1]` | 11m<br>11m | testkit |
-| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 11m<br>9m | testkit |
+| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 12m<br>12m | testkit |
+| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 12m<br>10m | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 11m<br>11m | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light | Discussion-Write | neve | `B [2]` | 11m<br>9m | testkit |
 
@@ -26,20 +26,20 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light |  | 1 |  | 10m<br>10m | testkit |
-| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light |  | 2 |  | 10m<br>10m | testkit |
+| T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light |  | 1 |  | 11m<br>11m | testkit |
+| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light |  | 2 |  | 11m<br>11m | testkit |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | T7 |  |  | 6m<br>6m | gate, testkit, pattern, heddle, docs |
+| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | T7 |  |  | 7m<br>7m | gate, testkit, pattern, heddle, docs |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T7<br>T20 |  |  | 11m<br>6m | testkit |
+| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T7<br>T20 |  |  | 12m<br>6m | testkit |
 
 ## Layer D (1)
 
