@@ -1,6 +1,6 @@
 # Rewrite internal/fabriccli tests as broad flow tests
 
-`fabriccli-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Baseline
+`fabriccli-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Await
 
 ## Aim
 
