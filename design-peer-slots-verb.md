@@ -1,6 +1,6 @@
 # Change an approved peer's slot cap with lym peer slots
 
-`peer-slots-verb` · Task · enhancement, farm, cli · running · Code-Burler-Review
+`peer-slots-verb` · Task · enhancement, farm, cli · running · Code-Burler-Fix
 
 ## Problem
 
