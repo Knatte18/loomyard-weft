@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:34:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:35:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-probe-wsl-only-on-wsl
+
+- 12-19 10:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.
+- 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
+- 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## T4 tent-policy-lag-claude-notice
 
@@ -136,12 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
 - 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
-
-## farm-probe-wsl-only-on-wsl
-
-- 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
-- 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## T10 farmlive-release-only
 
