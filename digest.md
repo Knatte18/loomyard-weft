@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:04:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:04:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T13 test-fold-ideengine
-
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## test-cut-loom-plan
 
+- 12-19 20:04 settle by ly:RELAY: batched the held-turn notice #10325 of ly:test-cut-loom-plan:weaver, because an answerer works on its question #10324
 - 12-19 20:03 settle by ly:RELAY: started an answerer for question #10324 from ly:test-cut-loom-plan:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:32 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
 - 12-19 17:47 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
@@ -33,6 +26,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
+
+## T13 test-fold-ideengine
+
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## cold-restore-bytes-in-lym
 
