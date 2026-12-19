@@ -1,0 +1,24 @@
+# Relevant files — test-cut-cli-misc
+
+- `pattern/PATTERN-test-speed.md` — tiers, cost baselines and the test-economy rules the cut follows
+- `pattern/PATTERN-network-module.md` — names the `cmd/lym` contract tests and the module counterparts `lymnet/farmserve` tests use
+- `pattern/PATTERN-test-stand-ins.md` — the network module's stand-ins and the systemctl contract test
+- `cmd/lym/filelength_test.go` — ratchet entries for production files of the six packages
+- `cmd/lym/daemonwakeups_test.go` — lists the wait-loop files of drift, orch and farmserve that rule moves must keep
+- `cmd/lym/networkmodule_test.go` — names a `lymnet/farmserve` test path
+- `internal/driftengine/verify_test.go` `TestDriftVerify` — the large verify flow whose subtests become rows
+- `internal/driftengine/capture_test.go` — `tier1` capture cases that repeat the compare file's
+- `internal/driftengine/compare_test.go` — `tier1` compare cases
+- `internal/driftengine/commitstore_test.go` — the store the drift fixtures share
+- `lymnet/farmserve/starthost_test.go` — the host helpers the rig grows from
+- `lymnet/farmserve/connection_test.go` — admission tests that re-check farmcore
+- `lymnet/farmserve/runsession_integration_linux_test.go` — run-session flow over a spawned server
+- `lymnet/farmserve/listenersocket_integration_linux_test.go` — listener socket flow that duplicates run-session setup
+- `internal/orchengine/watcher_test.go` — the watcher rig and the trigger matrix tests
+- `internal/orchengine/watcher_compact_test.go` — compaction phase one-case tests
+- `internal/orchengine/prompt_test.go` — stencil wording pins
+- `internal/orchcli/refusal_integration_test.go` — start refusal matrix through a real hub
+- `internal/orchcli/start_test.go` — the `tier0` start harness
+- `internal/beamcli/dobbydeps_integration_test.go` — dobby deps wiring through real hubs
+- `internal/beamcli/deps_integration_test.go` — land deps decisions through a real hub
+- `internal/beamcli/autonomytable_test.go` `TestOverviewAutonomyTable_MatchesTheRenderer` — named in a PATTERN background
