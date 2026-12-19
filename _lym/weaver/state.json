@@ -886,6 +886,25 @@
         "2deb2e15d46ece474dd6cca7c4cf03844398030d"
       ]
     },
+    "10": {
+      "slug": "farm-root-rules",
+      "cards": [
+        "10-farm-root-rules",
+        "11-farm-exit-codes",
+        "12-farm-serve-flow"
+      ],
+      "cardHashes": {
+        "10-farm-root-rules": "92664a19d3c6c523c096793f0d60417790493b94e9a29ba0480e4e9538721c3c",
+        "11-farm-exit-codes": "74dbcca3298f6df84acaf042db316c1f342ad745a278dabc9cd2be7694763683",
+        "12-farm-serve-flow": "4402a5c43403b381b9a58d3e7ee232bc92823f0545e38dc105f38d810647bccf"
+      },
+      "startSha": "0461aa3c91c723704f2b1585b447bd84bd1dfa10",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:33:50Z",
+      "begunAt": "2026-12-19T17:33:50Z",
+      "terminal": false,
+      "status": ""
+    },
     "2": {
       "slug": "drift-rig",
       "cards": [
@@ -1050,10 +1069,23 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:25:28Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/10-farm-root-rules-a1.yaml",
+      "strandGuid": "b42340e1fee1b38762b2f385315917c6",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:33:50Z"
     }
   ],
   "batchEnds": {
     "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
+    "10": "0461aa3c91c723704f2b1585b447bd84bd1dfa10",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
