@@ -1,0 +1,16 @@
+{
+  "slug": "tent-session-bytes-overrun",
+  "handle": "T5",
+  "title": "Tented sessions overrun the 16384 session_bytes budget",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "40d222bc36662f967792dd8f23241ad1673ac0be",
+  "landing_time": "2026-12-19T11:27:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
