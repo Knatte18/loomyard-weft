@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:21:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:23:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-cleanupcli
+
+- 12-19 21:23 settle by ly:RELAY: started an answerer for question #10406 from ly:test-fold-cleanupcli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-webster
 
@@ -264,12 +271,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T22 test-fold-cleanupcli
-
-- 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T21 farm-gate-drops-update-files
 
@@ -1649,11 +1650,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
 - 12-18 21:27 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:22 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:22 board-write by ly:orch: changed T8 creel-machine-ma-followup-2b2ddd: handle S1 → T8, kind note → task, recipe none → raddle, released, because Motif run landed its Sketch; promote it to its raddle task, which waits on nothing
-- 12-18 21:22 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get creel-machine-ma-followup-2b2ddd shows it
-- 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
 
 ## dobby-catchup-board-ahead
 
@@ -1832,5 +1828,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:27 board-write by operator: changed T9 beam-stop-strand-followup-637556: depends_on; changed T7 raddle-cross-hub-depends: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed F2 trial-step3-rer-c9a015-decisions: depends_on; removed T15 dobby-catchup-board-ahead; removed T3 trial-step3-rer-1b9c97-decisions
 - 12-18 21:24 board-write by ly:orch: changed T4 tent-local-tcp-blocks-vstest: released, status draft → none; changed T5 tent-session-bytes-overrun: released, status draft → none, because Draft offer closed-area: release T4 and T5; no operator hold, farm wait or disabled tool in their bodies
-- 12-18 21:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
