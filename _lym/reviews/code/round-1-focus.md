@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/gitrepo/merge.go MergeTree's process-wide kept answers: settle whether two commits plus the common directory fully determine git's answer across callers, including a tree computed inside a tent (private object directory, removed on return) and later handed to a caller outside one, environment redirects, and wrapped handles; check what each caller does with the returned tree."
+  - "internal/gitrepo/treereads.go changedPathsInProcess: settle whether it answers exactly as the git diff it replaces, for pathspec matching and the plain-pathspec test, ordering, submodule and type changes, replace refs, grafts, shallow or missing objects, linked worktrees and a handle below a checkout root; and whether the new parity step in internal/gitrepo/parity_test.go exercises the in-process side of each case its name claims."
+  - "internal/fabricengine/parenttips.go runParentTips and HeadHoldsCommitsNotIn: settle whether the two IsAncestor calls give the same facts and errors as the AheadBehind and CommitsNotIn reads they replace, for equal, diverged, unrelated and shallow histories and long histories, where IsAncestor runs git; check that the process count does not rise there."
+  - "Scope against the Goal in the decision record: the change asks that each Finalize's merge base, changed-path set and conflict check be computed once and passed down, with the remaining reads served in process. Trace Finalize's reads in internal/landingshed and the fabric engine and settle which are still repeated or still run git."
+  - "Done-when and claims: the record asks for the tier1 git census of internal/loomcli to fall by at least 1,000 from 5,058 with no test dropped. Settle whether the committed diff and commit messages show this was met or account for any shortfall."
+  - "internal/landingshed/finalize_reads.go changedPathsOnce and withSharedReads: settle whether the kept answers' lifetime matches one Finalize, whether every consumer goes through the shared seam, and whether the sharing and the MergeTree cache have tests that would fail if they broke."
+  - "Repository rules: settle whether pattern/PATTERN-gitrepo-client-boundary.md, its pinned list, internal/gitrepo/doc.go and the file headers still describe what the changed reads now do."
+---
+Seed pass over `01ccb3803..HEAD` (three commits). The risk lies mainly in in-process or cached reads standing in for git processes.
