@@ -1,0 +1,144 @@
+{
+  "session_id": "3c7da366-c1a1-468e-b2e9-0c4640cb5dc2",
+  "row": "Discussion-Write",
+  "role": "discussion",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 184,
+  "cache_write_tokens": 363864,
+  "cache_read_tokens": 8194070,
+  "output_tokens": 104189,
+  "cost_usd": 4.974819500000001,
+  "started": "2026-12-19T14:23:09Z",
+  "ended": "2026-12-19T14:33:30Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 140,
+      "cache_write_tokens": 213663,
+      "cache_read_tokens": 7778205,
+      "output_tokens": 84965,
+      "cost_usd": 4.323816000000001
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 44,
+      "cache_write_tokens": 150201,
+      "cache_read_tokens": 415865,
+      "output_tokens": 19224,
+      "cost_usd": 0.6510035000000001
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a2e425cd678000658.jsonl",
+      "role": "discussion-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 25036,
+      "cache_read_tokens": 88066,
+      "output_tokens": 4453,
+      "cost_usd": 0.1247532
+    },
+    {
+      "id": "agent-a33866520703b59dc.jsonl",
+      "role": "discussion-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 26194,
+      "cache_read_tokens": 69159,
+      "output_tokens": 3378,
+      "cost_usd": 0.11311280000000001
+    },
+    {
+      "id": "agent-a409e59d9fde497f7.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 10308,
+      "cache_read_tokens": 916558,
+      "output_tokens": 5723,
+      "cost_usd": 0.34936759999999994
+    },
+    {
+      "id": "agent-a6d663509a0e33453.jsonl",
+      "role": "discussion-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 38026,
+      "cache_read_tokens": 85579,
+      "output_tokens": 3693,
+      "cost_usd": 0.1491268
+    },
+    {
+      "id": "agent-a8f546190c1bb78f7.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 4416,
+      "cache_read_tokens": 448220,
+      "output_tokens": 4959,
+      "cost_usd": 0.210936
+    },
+    {
+      "id": "agent-a94bc8f5e8840f756.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 4623,
+      "cache_read_tokens": 446457,
+      "output_tokens": 4716,
+      "cost_usd": 0.2067584
+    },
+    {
+      "id": "agent-a94eee8cdd0eb7111.jsonl",
+      "role": "discussion-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 32825,
+      "cache_read_tokens": 102597,
+      "output_tokens": 4492,
+      "cost_usd": 0.14752189999999998
+    },
+    {
+      "id": "agent-a99d8c5d65d515c80.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 2600,
+      "cache_read_tokens": 296790,
+      "output_tokens": 3819,
+      "cost_usd": 0.148762
+    },
+    {
+      "id": "agent-adc613c3a883f3f37.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 5532,
+      "cache_read_tokens": 447515,
+      "output_tokens": 2288,
+      "cost_usd": 0.16295500000000002
+    },
+    {
+      "id": "agent-ade82ec9aeae57bfe.jsonl",
+      "role": "discussion-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 28120,
+      "cache_read_tokens": 70464,
+      "output_tokens": 3208,
+      "cost_usd": 0.1164888
+    },
+    {
+      "id": "agent-afe111ffcd9f68997.jsonl",
+      "role": "discussion-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 4,
+      "cache_write_tokens": 1366,
+      "cache_read_tokens": 147645,
+      "output_tokens": 1978,
+      "cost_usd": 0.075935
+    }
+  ]
+}
