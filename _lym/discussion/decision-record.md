@@ -31,3 +31,9 @@ Rationale: The board entry's Scope orders this pattern change and its recording 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r2-4c1482 -->
+- Ruled by arbiter on 2026-12-19, on finding F2, at round 2 at Code-Bouncer of run fixture-pair-add-followup-603b7a: Accept the 31 git processes of the pushing pair add, against the reused 37 of the same add, as the measurement the record entry orders; the summary's figures stay as they are, the 19 of the non-pushing first Add included.
+<!-- /lym:ruling arbiter-r2-4c1482 -->
