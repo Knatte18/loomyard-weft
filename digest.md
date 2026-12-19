@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:50:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 dobby-reexec-hold-bound
+
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
+- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
+- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## peer-approve-hubs-slots
 
@@ -767,11 +773,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U3 step-trial-step3-rerun-99d8c0f5
 
 - 12-18 19:54 board-write by ly:triage: changed U3 step-trial-step3-rerun-99d8c0f5: triage_skip, because U3 is a user note; entry-types makes no task of it, and it needs the operator.
-
-## E2 dobby-reexec-hold-bound
-
-- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
-- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## tenter-bump-v0-12-0
 
