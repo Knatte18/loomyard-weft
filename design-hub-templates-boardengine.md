@@ -1,6 +1,6 @@
 # Copy boardengine's test hubs from shared hubforge templates
 
-`hub-templates-boardengine` · Task · enhancement, gate, testkit · starting · Seed-Child
+`hub-templates-boardengine` · Task · enhancement, gate, testkit · starting · Open-Window
 
 ## Goal
 
