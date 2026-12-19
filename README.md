@@ -43,7 +43,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Count which git commands lym and its tests run, and which can batch** | [`git-call-census`](design-git-call-census.md) | darn | Code-Burler-Review | neve | `A [1]` | 24m<br>24m | gate, git |
+| T7 | **Count which git commands lym and its tests run, and which can batch** | [`git-call-census`](design-git-call-census.md) | darn | Code-Burler-Review | neve | `A [1]` | 25m<br>25m | gate, git |
 | T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | Describe | neve | `A [1]` | 34m<br>34m | gate, testkit |
 
 ### Layer B (2)
@@ -104,7 +104,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 46m<br>46m | loom, stencil |
+| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Code-Bouncer | neve | `A [1]` | 46m<br>46m | loom, stencil |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 14h<br>14h | dobby, tender |
 
 ### Layer A (1)
@@ -130,7 +130,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Operator step for peer-machines-live-trial, asked in question #9829** | [`step-peer-machines-live-e65dc38c`](design-step-peer-machines-live-e65dc38c.md) |  | 14m<br>14m |  |
+| U2 |  | **Operator step for peer-machines-live-trial, asked in question #9829** | [`step-peer-machines-live-e65dc38c`](design-step-peer-machines-live-e65dc38c.md) |  | 15m<br>15m |  |
 
 ### Research (1)
 
@@ -150,4 +150,4 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  | 16h<br>16h | board, selfreport, dobby |
-| F2 |  | **Decide on the findings of the whole-tree tier timing study**<br>• lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered | [`bench-tier-time-b4678b-decisions`](design-bench-tier-time-b4678b-decisions.md) |  | 44m<br>44m |  |
+| F2 |  | **Decide on the findings of the whole-tree tier timing study**<br>• lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered | [`bench-tier-time-b4678b-decisions`](design-bench-tier-time-b4678b-decisions.md) |  | 45m<br>45m |  |
