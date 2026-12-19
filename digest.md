@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:04:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:04:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 answerer-records-decision
+
+- 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
 
 ## bench-tier-times-neve-septim
 
