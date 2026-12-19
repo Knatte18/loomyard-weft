@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:25:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:26:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## baseline-stale-branch
+
+- 12-19 14:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: the hand-back form, in which the gate fails the package, names the lacked landing in its line and names the merge of the parent branch as the way forward that the sent-back run performs, builds the Change's merge-and-re-run branch. This is the narrower reading the entry admits; a gate that merges into the tree it tests would change the tree under test. The rulings leave no fixer work; F1, the one BLOCKING finding, is closed by the verifier, and the round's live gate is not red.
+- 12-19 13:54 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:54 board-write by ly:orch: changed T7 baseline-stale-branch: released, status draft → none, because Halted two runs today; full auto, gate speed first.
+- 12-19 13:54 board-write by ly:orch: created T7 baseline-stale-branch (task)
 
 ## T20 test-growth-guard
 
@@ -210,12 +217,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
 - 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
 - 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
-
-## baseline-stale-branch
-
-- 12-19 13:54 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:54 board-write by ly:orch: changed T7 baseline-stale-branch: released, status draft → none, because Halted two runs today; full auto, gate speed first.
-- 12-19 13:54 board-write by ly:orch: created T7 baseline-stale-branch (task)
 
 ## git-reads-in-process
 
@@ -1361,10 +1362,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:01 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: touches
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: released, status draft → none, because Triage of E4: release of the darn task made from it.
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: chained after weave-batch-skew-misclassed, which already waits on the other two named waits; the run it follows is kept.
-- 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
-- 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
 
 ## gates-skip-guards-and-new-tests
 
