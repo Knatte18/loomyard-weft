@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:05:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:05:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 step-test-cut-gate-repo-f9c01ed5
+
+- 12-19 20:05 board-write by ly:triage: changed U1 step-test-cut-gate-repo-f9c01ed5: triage_skip, because U1 is type user, which board entry-types never makes a task, and its step waits on the operator and the machine septim
 
 ## test-cut-gate-report
 
