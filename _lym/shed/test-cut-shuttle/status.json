@@ -71,9 +71,5 @@
       "reason": "child awaiting → running at Discussion-Bouncer",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "EXTERNAL",
-    "at": "2026-12-19T17:42:07+01:00"
-  }
+  ]
 }
