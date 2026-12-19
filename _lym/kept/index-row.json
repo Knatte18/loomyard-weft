@@ -1,0 +1,16 @@
+{
+  "slug": "baseline-stale-branch",
+  "handle": "T7",
+  "title": "Judge a branch that predates a baseline cut against its own base, or merge the parent first",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ffbdc9460d93841e1945c56361317252e236e5a4",
+  "landing_time": "2026-12-19T14:33:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
