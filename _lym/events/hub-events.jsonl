@@ -10962,3 +10962,4 @@
 {"time":"2026-12-19T19:48:57.976042705Z","id":"7869720c2dcc87cf","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 13 → 14 in the default layer","why":"Start the live-load measurement now, while about twelve runs drive"}
 {"time":"2026-12-19T19:49:02.521524655Z","id":"eb6b20742b37bc6a","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-wave-followup-004f87","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T19:49:08.981088342Z","id":"09512d57b505af50","machine":"neve","actor":"ly:orch","handle":"P2","slug":"gate-speed","kind":"board-write","what":"removed P2 gate-speed","why":"Operator: P2 gate-speed is done; it has no open or done members"}
+{"time":"2026-12-19T19:49:31.363254616Z","id":"eb2ea79160dd4fb3","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}

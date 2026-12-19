@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:49:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:49:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## P2 gate-speed
@@ -1503,7 +1503,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
 - 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-place-ignores-host-load
 
@@ -1605,6 +1604,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:48 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 19:43 settle by ly:triage: the triage agent settled its line: tasks made: `stale-five-hour-window-shown` (`stale-five-hour-window-shown`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stale-five-hour-window-shown`, because Made the bug note B1 a darn task of profile light (now T3), with touches internal/shuttleengine/claudeengine, and released it with no depends_on, as it names no wait and no open task overlaps it.
@@ -1787,5 +1787,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-gate` (`dobby-pass-pause-gate`), `dobby-pass-panic-containment` (`dobby-pass-panic-containment`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-gate`, `dobby-pass-panic-containment`, because Each note touches different packages, so each became its own darn task with profile solid, then both were released. The panic-containment task also waits on the pause-gate task because both change internal/fabricengine.
 - 12-18 19:52 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-gate, dobby-pass-panic-containment, because the note-to-task row gives the module the line's notes
 - 12-18 19:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-sandbox-agent-policy`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, which `lym board entry-types` never makes a task, and it needs the operator to run `lym tenter approve` from a host shell, so I set a `triage_skip` on it.
-- 12-18 19:49 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
