@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "5d35f4e40659eaa8746a64e83865a2cb4c675975a7ebd522abf02073be55bdf9",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy-report deletion runs per tier range, off the tracked report, and is proved by the before-cut list",
+      "digest": "33bf6f9f7022a52e062b16bc99865decd6abc6cec8a1386bae2bc095b35865ec"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    },
+    {
+      "title": "D2 moves no function for the configured-dir, parent-orch and root-hold families",
+      "digest": "0fb74607fd228638228c40d56c006e5afb7392359f377225835fcb3c8dd00cd2"
+    }
+  ]
+}
