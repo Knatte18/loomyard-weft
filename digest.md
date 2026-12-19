@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-machines-live-trial
 
+- 12-19 10:16 settle by ly:RELAY: handed question #9852 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: revoking the peer on Septim. The run's board entry says "The operator runs the steps on Septim from a host shell", and its step 4 is "Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward." The asker (darn) reports step 3 done and waits for mail when the revoke is done, then makes the one refused --host farm call from Neve.
 - 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
