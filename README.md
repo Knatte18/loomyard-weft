@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 16:18 UTC; every age below is as of then.
+Rendered 2026-12-19 16:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -115,11 +115,11 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn |  | 1 |  | 20h<br>5h | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | starting · Worktree-Create | neve |  | 20h<br>5h | shuttle |
 
 ### Layer A (1)
 
