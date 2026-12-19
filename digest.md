@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:23:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:23:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 git-call-census
+## git-call-census
 
+- 12-19 10:23 landing by ly:DOBBY: git-call-census: landed as 86bc945a08a9
 - 12-19 10:23 board-write by operator: removed T7 git-call-census
 - 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
