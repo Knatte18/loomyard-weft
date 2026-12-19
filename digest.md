@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:47:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:47:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 dobby-pass-pause-followup-ed4690
+
+- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## answerer-verdict-seq-field
 
@@ -508,13 +516,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U3 step-peer-machines-live-77bf6d4b
 
 - 12-19 10:15 board-write by ly:triage: changed U3 step-peer-machines-live-77bf6d4b: triage_skip, because board entry-types: type user is never a task; triage rules: skip a note that needs the operator.
-
-## T18 dobby-pass-pause-followup-ed4690
-
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## U2 step-peer-machines-live-e65dc38c
 
