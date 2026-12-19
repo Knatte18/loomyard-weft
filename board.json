@@ -214,33 +214,6 @@
       "released": "2026-12-19T10:50:33Z"
     },
     {
-      "id": 3077,
-      "handle": "T14",
-      "slug": "dobby-pass-panic-containment",
-      "title": "Contain a panic in a goroutine an in-process pass starts",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby",
-        "batten"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battencli",
-        "internal/fabricengine"
-      ],
-      "isolated": false,
-      "brief": "A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held",
-      "body": "## Seen\n\n`RunPassInProcess` recovers a panic only on the pass's own goroutine, so a panic in a goroutine the pass starts, such as `stopOnCancel`'s watcher in `internal/battencli/inprocess.go`, ends the dobby and every run it drives.\nA recovered panic leaves every file lock the pass held without a defer, such as the board write lock `fabricengine.Bolt.runPull` takes inside `runRule`, held by the long-lived dobby; a process exit used to free it.\nThe dobby gives a panicking run another pass on each probe tick, so it is retried, not halted.\n\n## Idea\n\nAdd a deferred recover to every goroutine the batten and shed pass path starts.\nAfter a recovered pass panic, halt that run with a mark the probe tick does not re-pass, and re-exec the dobby once no other pass is in flight, so the panicked pass's locks are freed.\n",
-      "status": "done",
-      "created": "2026-12-18T19:52:28Z",
-      "revised": "2026-12-18T19:53:18Z",
-      "released": "2026-12-18T19:53:28Z",
-      "profile": "solid"
-    },
-    {
       "id": 3083,
       "handle": "T1",
       "slug": "dobby-pass-wave-followup-0ae4d0",
@@ -253,9 +226,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-panic-containment"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/battenshed",
         "internal/battencli",
@@ -288,7 +259,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-panic-containment",
         "dobby-pass-wave-followup-0ae4d0"
       ],
       "touches": [
@@ -377,7 +347,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-panic-containment",
         "dobby-pass-wave-followup-0ae4d0",
         "dobby-pass-gate-remaining-calls"
       ],
