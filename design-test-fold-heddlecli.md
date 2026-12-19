@@ -1,6 +1,6 @@
 # Fold heddlecli tests into a few broad flows that build fixtures once
 
-`test-fold-heddlecli` · Task · enhancement, testkit · draft
+`test-fold-heddlecli` · Task · enhancement, testkit
 
 ## Why
 
