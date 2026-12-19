@@ -10331,3 +10331,5 @@
 {"time":"2026-12-19T14:35:36.052290114Z","id":"f1d7068971eb261d","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-keep-runs-on-septim","kind":"board-write","what":"created T4 farm-keep-runs-on-septim (task)","why":""}
 {"time":"2026-12-19T14:35:39.300202308Z","id":"89f31b685fd0e6de","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-keep-runs-on-septim","kind":"board-write","what":"changed T4 farm-keep-runs-on-septim: depends_on","why":""}
 {"time":"2026-12-19T14:35:42.269435574Z","id":"842bf3b3e5e23b62","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-keep-runs-on-septim","kind":"board-write","what":"changed T4 farm-keep-runs-on-septim: released, status draft → none","why":"Operator: everything that can should run on Septim."}
+{"time":"2026-12-19T14:40:09.647879898Z","id":"0349a769577e961b","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 9 → 12 in the default layer","why":""}
+{"time":"2026-12-19T14:40:09.647879899Z","id":"bbbdaf4dedff1a8f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 9 → 12 in the default layer","why":""}
