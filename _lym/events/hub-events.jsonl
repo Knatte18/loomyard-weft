@@ -10791,3 +10791,4 @@
 {"time":"2026-12-19T18:04:49.045810658Z","id":"e75d9d684766f1e4","machine":"neve","actor":"ly:board-tidy","handle":"E2","slug":"tenter-start-label-attribution","kind":"board-write","what":"changed E2 tenter-start-label-attribution: body","why":""}
 {"time":"2026-12-19T18:07:00.273040156Z","id":"a15e85e0915ef000","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-19T18:07:10.915162001Z","id":"fe73e3bdb193f6a5","machine":"neve","actor":"ly:DOBBY","slug":"testtiming-redundancy-capped","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T18:08:33.044747959Z","id":"2f3e568c12340bb2","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory","why":""}
