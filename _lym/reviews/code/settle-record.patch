@@ -1,0 +1,59 @@
+diff --git a/internal/shuttleengine/claudeengine/session.go b/internal/shuttleengine/claudeengine/session.go
+index e54ef2e6e..02617931e 100644
+--- a/internal/shuttleengine/claudeengine/session.go
++++ b/internal/shuttleengine/claudeengine/session.go
+@@ -397,20 +397,24 @@ func isBoxRule(line string) bool {
+ 	return true
+ }
+ 
+-// apiErrorRetryPrompt is the text Claude Code leaves in its input box after an API error ends a turn.
+-// It is Claude Code's own prompt, never input anyone typed.
+-const apiErrorRetryPrompt = "Resend your message to try again"
++// apiErrorRetryPrompts are the texts Claude Code leaves in its input box after an API error ends a turn.
++// Its releases have used each of these wordings.
++// Each is Claude Code's own prompt, never input anyone typed.
++var apiErrorRetryPrompts = []string{
++	"Resend your message to try again",
++	"Send a message to try again",
++}
+ 
+-// holdsOnlyAPIErrorPrompt reports whether interior holds nothing but apiErrorRetryPrompt.
++// holdsOnlyAPIErrorPrompt reports whether interior holds nothing but one of apiErrorRetryPrompts.
+ // The caret and side bars are stripped, and the words of every line are joined by single spaces,
+-// so the prompt wrapped over lines still matches.
++// so a prompt wrapped over lines still matches.
+ func holdsOnlyAPIErrorPrompt(interior []string) bool {
+ 	stripper := strings.NewReplacer(gateCaretMarker, "", "│", "")
+ 	var words []string
+ 	for _, line := range interior {
+ 		words = append(words, strings.Fields(stripper.Replace(line))...)
+ 	}
+-	return strings.Join(words, " ") == apiErrorRetryPrompt
++	return slices.Contains(apiErrorRetryPrompts, strings.Join(words, " "))
+ }
+ 
+ // holdsOnlyEOLMark reports whether interior holds nothing but the shell's end-of-line mark.
+diff --git a/internal/shuttleengine/claudeengine/session_test.go b/internal/shuttleengine/claudeengine/session_test.go
+index 522c5e2ec..1161f2c6b 100644
+--- a/internal/shuttleengine/claudeengine/session_test.go
++++ b/internal/shuttleengine/claudeengine/session_test.go
+@@ -63,6 +63,11 @@ func TestIdleSession(t *testing.T) {
+ 			capture: "● API Error: Connection refused (ECONNREFUSED)\n\n" + rule + "\n❯ Resend your message to try again\n" + rule + "\n  ? for shortcuts\n",
+ 			want:    true,
+ 		},
++		{
++			name:    "the newer wording of the prompt Claude Code leaves after an API error",
++			capture: "● API Error: Connection refused (ECONNREFUSED)\n\n" + rule + "\n❯ Send a message to try again\n" + rule + "\n  ? for shortcuts\n",
++			want:    true,
++		},
+ 		{
+ 			name:    "draft line shaped like a labelled rule below the caret",
+ 			capture: rule + "\n❯ \n  ─── note ─\n  more text\n" + rule + "\n  ? for shortcuts\n",
+@@ -239,6 +244,7 @@ func TestInputBoxText(t *testing.T) {
+ 		{"styled empty box under a done reply and the bypass-permissions footer", plainBox(styledDoneReplyLayout), "", true},
+ 		{"draft in box", readPaneFixture(t, "pane-idle-draft.txt"), "please also run the linter", true},
+ 		{"the prompt Claude Code leaves after an API error", rule + "\n❯ Resend your message to try again\n" + rule + "\n  ? for shortcuts\n", "", true},
++		{"the newer wording of the API error prompt", rule + "\n❯ Send a message to try again\n" + rule + "\n  ? for shortcuts\n", "", true},
+ 		{"the API error prompt wrapped over two box lines", rule + "\n❯ Resend your message\n  to try again\n" + rule + "\n  ? for shortcuts\n", "", true},
+ 		{"a draft that only opens with the API error prompt", rule + "\n❯ Resend your message to try again later\n" + rule + "\n  ? for shortcuts\n", "Resend your message to try again later", true},
+ 		{"wrapped two-line draft", rule + "\n❯ first half of the draft\n  second half of the draft\n" + rule + "\n  ? for shortcuts\n", "first half of the draft second half of the draft", true},
