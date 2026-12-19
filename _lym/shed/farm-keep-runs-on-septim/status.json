@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T15:42:10Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-keep-runs-on-septim/_lym/landing/summary.md",
+      "at": "2026-12-19T15:55:45Z",
+      "started_at": "2026-12-19T15:42:11Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T15:51:42.052847594Z",
+          "end": "2026-12-19T15:51:42.082447568Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T15:51:42.215810644Z",
+          "end": "2026-12-19T15:55:43.666349385Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T15:55:43.796317421Z",
+          "end": "2026-12-19T15:55:43.808560601Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T15:55:43.916967899Z",
+          "end": "2026-12-19T15:55:44.139657133Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T15:55:44.22653932Z",
+          "end": "2026-12-19T15:55:44.228128172Z"
+        }
+      ]
     }
   ],
   "product": {
