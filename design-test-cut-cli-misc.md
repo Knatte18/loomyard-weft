@@ -2,8 +2,6 @@
 
 `test-cut-cli-misc` · Task · enhancement, testkit
 
-Depends on: [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md)
-
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
