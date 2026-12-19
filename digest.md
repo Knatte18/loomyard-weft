@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:50:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 recurring-friction-one-entry
+
+- 12-19 10:50 board-write by ly:orch: removed F1 recurring-friction-one-entry, because Operator: the board is a list of tasks and notes, never a friction log
+- 12-18 17:15 board-write by ly:orch: created F1 recurring-friction-one-entry (note), because Operator asked for this as an F note to think over (2026-12-18).
 
 ## F2 bench-tier-time-b4678b-decisions
 
@@ -1063,10 +1068,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
 - 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
-
-## F1 recurring-friction-one-entry
-
-- 12-18 17:15 board-write by ly:orch: created F1 recurring-friction-one-entry (note), because Operator asked for this as an F note to think over (2026-12-18).
 
 ## landing-cpu-baseline-noise-stops
 
