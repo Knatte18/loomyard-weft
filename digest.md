@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:25:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:29:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-0ae4d0
+
+- 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
+- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
+- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
+- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## gatecli-test-cost-cut
 
@@ -664,13 +672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
 - 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
 
-## T1 dobby-pass-wave-followup-0ae4d0
-
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
-- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
-- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
-
 ## gate-speed
 
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
@@ -1002,7 +1003,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
 - 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:26 run-start by ly:DOBBY: started the run's first pass
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1321,7 +1321,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 15:54 board-write by ly:orch: removed F2 tenting-dotnet-e100cd-decisions
 - 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
-- 12-18 12:28 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: body, project none → closed-area; merged E2 tent-private-mounts into tenting-dotnet-e100cd-decisions
 
 ## F1 neve-gate-paral-150fed-decisions
 
@@ -1481,11 +1480,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-
-## U2 tenter-release-probe-fix
-
-- 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
 
 ## Events with no entry
 
@@ -1686,5 +1680,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:54 settle by ly:AUTONOMY: dropped ly:peer-service-pairing:plan's reply #9306, because its forward has no entry in the relay record
 - 12-18 12:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
