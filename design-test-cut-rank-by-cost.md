@@ -1,6 +1,6 @@
 # Rank Go test packages by gate cost for a second test-cut wave
 
-`test-cut-rank-by-cost` · Task · research, testkit, gate · starting · Open-Window
+`test-cut-rank-by-cost` · Task · research, testkit, gate · starting · Seed-IDE
 
 ## Why
 
