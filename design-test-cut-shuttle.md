@@ -1,6 +1,6 @@
 # Replace the shuttle engine's narrow tests with broad flows
 
-`test-cut-shuttle` · Task · enhancement, testkit
+`test-cut-shuttle` · Task · enhancement, testkit · starting · Worktree-Create
 
 ## Goal
 
