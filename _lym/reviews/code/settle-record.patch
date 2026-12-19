@@ -1,0 +1,1621 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index f38ff43f4..945449d7c 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -77,7 +77,7 @@
+ 
+ ## Testing
+ 
+-- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; the lowest fitting `tiergate.Require` tier (`lymnet`: its tier check); a package within its time budget and cost baseline. (test) — [background](pattern/PATTERN-test-speed.md)
++- `PATTERN-test-speed` — Writing or running a test: via `lym gate test` by key; the lowest fitting `tiergate.Require` tier (`lymnet`: its tier check); a package within its time budget, cost baseline and merge base's test count; a new case a row, not a new test. (test) — [background](pattern/PATTERN-test-speed.md)
+ - `PATTERN-test-stand-ins` — A stand-in: none for a repository module's state, records, config or output, bar `lymnet`'s contract-tested ones; an outside one is a recording, one per boundary, held by a contract test. — [background](pattern/PATTERN-test-stand-ins.md)
+ - `PATTERN-test-isolation` — Test packages: hermetic git and `testmain.Main`; tmux via `tmuxkit`; shared support in one `internal/testkit/<kit>/`; hub fixtures via `hubforge`; `lymnet` uses its counterparts. (test) — [background](pattern/PATTERN-test-isolation.md)
+ - `PATTERN-test-only-code` — A function only tests call lives in a `_test.go` file or test-support package; every other is reachable from a `main` package. (test) — [background](pattern/PATTERN-test-only-code.md)
+diff --git a/contracts/stencils/darn/darn-fragment-bug-entry.md b/contracts/stencils/darn/darn-fragment-bug-entry.md
+index 41dda039d..faee0b791 100644
+--- a/contracts/stencils/darn/darn-fragment-bug-entry.md
++++ b/contracts/stencils/darn/darn-fragment-bug-entry.md
+@@ -7,8 +7,11 @@
+ The task's board entry is labelled `bug`, so a fix that changes code needs a test that fails before the fix.
+ For such a fix, write a test that reaches the bug through code the merge base already has,
+ so it fails on the merge base and passes with the fix.
+-Where an existing test covers the behaviour the bug breaks, the failing case goes into that test, as a row or an assertion;
+-a new test function is written only as `## Test economy` below allows.
++The failing case goes into an existing table-driven test or flow of the package, as a row or an assertion.
++A new top-level test function is written only when no test of that package covers the area,
++and the change description names it; `## Test economy` below holds the rule.
++Where the gate counts tests, it fails a package whose tests outnumber the merge base's,
++until `lym gate baseline raise <package> --reason <why>` states why.
+ Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
+ It fails when every one of them passes there.
+ The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
+diff --git a/contracts/stencils/harden/harden-rubric-review.md b/contracts/stencils/harden/harden-rubric-review.md
+index 7eae9145f..8fef31b77 100644
+--- a/contracts/stencils/harden/harden-rubric-review.md
++++ b/contracts/stencils/harden/harden-rubric-review.md
+@@ -115,6 +115,7 @@ and the paths of the round's focus file, the charter, and of the decision record
+   A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
+   Where that test goes, which other tests a fix adds or merges and what a finding about tests names is the test-economy rule,
+   `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging tests.
++  A finding that asks for a regression test names the table-driven test or flow it extends.
+ 
+ ## The judge
+ 
+diff --git a/contracts/stencils/loom/loom-fragment-test-economy.md b/contracts/stencils/loom/loom-fragment-test-economy.md
+index bec91cbe6..2e9708f4c 100644
+--- a/contracts/stencils/loom/loom-fragment-test-economy.md
++++ b/contracts/stencils/loom/loom-fragment-test-economy.md
+@@ -12,8 +12,13 @@ A test exists for a behaviour, not for a symbol, and no two tests cover the same
+ - A broad test drives a module's public surface, its exported API, a CLI verb or a file contract,
+   through many behaviours, branches and refusals, and asserts what each one produces.
+   An unexported helper is tested through the surface that uses it.
+-- A new test function or file covers a behaviour no existing test covers.
+-  Otherwise the case becomes a row in an existing table-driven test, or an assertion in an existing test of that behaviour.
++- A fix or a new case becomes a row in an existing table-driven test or flow,
++  or an assertion in an existing test of that behaviour.
++  A new top-level test function or test file comes only when no test of its package covers the area,
++  and the change description names it and that area.
++- Where the gate counts tests, a package whose top-level test functions and subtests outnumber the merge base's fails it.
++  A row added to a table counts nothing.
++  A new test the rule above admits passes once `lym gate baseline raise <package> --reason <why>` states why.
+ - Many items of one kind, such as refusals, rows, verbs or keys, share one table-driven or contract-level test, never one test each,
+   and that test need not hold a row for every item.
+ - A case gets a test or a row of its own only when it broke before or guards something critical.
+@@ -35,5 +40,7 @@ A review raises these, each naming what grounds it:
+ - Narrow tests one broad test could hold are a finding that names the broad test to merge them into,
+   or the test that already catches what one to drop pins.
+ - A test the rule above does not admit is a finding that names the rule it breaks.
++- A finding that asks for a test names the table-driven test or flow it extends;
++  one that asks for a new top-level test function names why no test of its package covers the area.
+ - A missing test for a single case, branch, refusal or key is no finding, unless that case broke before or guards something critical;
+   the finding it then raises is never BLOCKING.
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index e0dc35dc6..49c469554 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -168,6 +168,7 @@ Do not flag any of the following as a finding:
+   The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging the diff's tests.
+   A test the diff adds or changes that the rule does not admit is a finding, raised and grounded as that rule's review list says.
+   On top of that list:
++  - a new top-level test function where a test of its package covers the area names that test;
+   - a per-helper test names the public-surface test that already covers the helper;
+   - a review-fix test added for a finding that was not a coverage gap names that finding;
+   - a tautological test names the independent value it should assert;
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 510f84666..67e5b1d18 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -86,6 +86,7 @@ Do not flag any of the following as a finding:
+   The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging a card's tests.
+   A card that plans a test the rule does not admit is a finding, raised and grounded as that rule's review list says;
+   a per-symbol test's finding names the public-surface test that covers the symbol.
++  A finding that asks a card for a test names the table-driven test or flow it extends.
+   An acceptance criterion about wording in such text, whether or not its bullet opens with `Review:`, is met by the code review reading the text:
+   a card plans no test for it, a card that does is a finding whose fix cuts the test, and a criterion of that kind with no planned test is never a finding.
+   Before a finding relies on a claim, the plan's or the reviewer's own, that an existing scan or test already covers a wording, the reviewer reads that scan or test in the code and confirms it checks that wording;
+diff --git a/docs/overview.md b/docs/overview.md
+index 871452cbd..6cc6a8c17 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -343,7 +343,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/buildcache/          the trim of the hub scoper's shared build cache, such as the go command's GOCACHE, of entries unused for a day, run by `lym cleanup --apply` and by the prime's dobby daily and after a landing
+ ├── internal/fabriccli/           the fabric CLI command (git coordination of code and records)
+ ├── internal/fabricengine/        the fabric domain kernel
+-├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes and each test package's cost baseline; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code; `lym gate baseline raise`, the stated rise of test packages' cost; `lym gate timed-host-rule`, the rule on the host of timed gate calls)
++├── internal/gatecli/             the gate CLI command (`lym gate test`, the tier runner: the hub's test tiers over a scope, slotted, bounded, counted and logged; `lym gate status`, the holders of the hub's gate slots, the worktree's waits and the farm; `lym gate farm`, the hub's gate farm; `lym gate report`, the machine's run records totalled per slug, gate key and host, beside each slug's gate fixer episodes and each test package's cost baseline; `lym gate red-first`, the tests the worktree's diff adds or changes, run once on the merge base's code; `lym gate baseline raise`, the stated rise of test packages' cost or test count; `lym gate timed-host-rule`, the rule on the host of timed gate calls)
+ ├── internal/gaterun/             the machinery of one tier attempt that `lym gate test` and the farm server share: the tied child shell, the CPU watchdog, the memory guard, the process cap, the memory cap lines, the prebuilt `lym` and the stray-file check
+ ├── internal/farmlive/            tests alone: the farm tests that need a built `lym`, those that install or push a release and those of what a run does around its commands
+ ├── internal/gatecore/            `lym gate test`'s decisions outside the farm as functions from plain facts, with no I/O, tested as table rows at tier0: a call's scope shares and diff bases, the tests a gate key holds, whether a tier starts its tests or reuses a green pass, the shared build, and how a detached call's front and runner answer and exit
+@@ -445,7 +445,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/lock/                shared file locking, refusing a lock file in a tracked tree
+ ├── internal/lock/oslock/         the plain OS file locks `internal/lock` builds on, for a lock file that never sits in a checkout
+ ├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a session directory for a process that outlives its starter, swept once the owner path it names is gone, a leaf over the standard library and `internal/lock/oslock`
+-├── internal/gateslot/            the hub-wide pool of gate slots: file-lock slots, holder records, the inherited-slot environment and wait records, and the test packages' cost baselines
++├── internal/gateslot/            the hub-wide pool of gate slots: file-lock slots, holder records, the inherited-slot environment and wait records, the test packages' cost baselines and the run record's test count findings
+ ├── internal/cardverify/          the runner of a plan card's `**Verify:**` lines, shared by webster's record-batch re-run and `lym gate card-verify`: a gate call runs unslotted, any other line takes one slot under a timeout
+ ├── internal/parentlock/          the per-branch parent lock: one record valid while its owner process lives, a ticket queue and compare-and-release
+ ├── internal/tendercli/           the `lym tender` commands (`pause`, `resume`, `revive`, `status` and `reap`) and the network gate every lym process in a hub runs under
+@@ -481,7 +481,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/impactset/          the impacted-set command a gate key's `diff` scope runs: the packages a diff reaches over the import graph, plus the `//lym:guard` tests, or a fallback reason to run the full verify
+ ├── internal/testcost/           the cost line a test binary prints once its tests have run, and its sole parser: counts of the costly operations its tests made and its CPU time
+ ├── internal/testcover/          the per-test coverage engine of `cmd/testtiming -redundancy`: runs each test of a package alone under a coverage binary and judges contained and removable tests
+-├── internal/testreach/          the tests a diff adds or changes, found from the file contents of both sides; runs no git
++├── internal/testreach/          the tests a diff adds or changes, and each package's count of tests and subtests, found from the file contents of both sides; runs no git
+ ├── internal/dotnetimpact/       the `dotnet` scoper's derivation: the test projects and test classes a C# diff or a card's targets reach, by type-name closure over the source, or a fallback reason to run the tier whole
+ ├── internal/importimpact/       the import closure every import-reading scope kind shares: a diff's or seeds' test files by the hub's row and a language's import reader, the drops of tool output and the whole fallbacks
+ ├── internal/pythonimpact/       the `python` scoper's import reader over `internal/importimpact`: the modules a Python file imports, read with its own lexer, and the pytest test functions a diff changes
+diff --git a/internal/gatecli/baselineraise.go b/internal/gatecli/baselineraise.go
+index e9a3a0ede..1b8730a9d 100644
+--- a/internal/gatecli/baselineraise.go
++++ b/internal/gatecli/baselineraise.go
+@@ -1,4 +1,4 @@
+-// baselineraise.go implements `lym gate baseline raise`, the stated step that lifts Go test packages' cost baselines.
++// baselineraise.go implements `lym gate baseline raise`, the stated step that lifts Go test packages' baselines.
+ 
+ package gatecli
+ 
+@@ -25,18 +25,20 @@ import (
+ func baselineCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:   "baseline",
+-		Short: "the cost baselines of the hub's Go test packages",
++		Short: "the cost and test count baselines of the hub's Go test packages",
+ 		Args:  cobra.ArbitraryArgs,
+ 		RunE:  clihelp.GroupRunE,
+ 	}
+ 	var reason string
+ 	raise := &cobra.Command{
+ 		Use:         "raise <package>... --reason <why>",
+-		Short:       "state why a change makes Go test packages costlier, so their cost baselines are set again",
++		Short:       "state why a change makes Go test packages costlier or adds tests to them, so their baselines are set again",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
+-		Long: fmt.Sprintf(`raise states a rise of each named Go test package's cost, named as go test -json names it, and --reason says why, such as the broad test the change adds.
++		Long: fmt.Sprintf(`raise states a rise of each named Go test package's cost or test count, named as go test -json names it, and --reason says why, such as the broad test the change adds.
+ It drops the packages' cost baselines on this machine in every tier and keeps them open for the worktree's task.
+-Until that task's work lands, with what its passing %s call measured, a call judges them by %s alone.
++Until that task's work lands, with what its passing %s call measured, a call judges their cost by %s alone.
++That task's own calls, and a batch's gate on its chain commit, also pass them holding more tests
++than at the merge base with the parent branch.
+ A package two tasks raised stays open until both land. A rise whose task never lands lapses after %d days.
+ lym gate report shows each rise with its task and reason.`,
+ 			gateslot.FinalizeGateKey, keyName(gateslot.PackageBudgetSecKey), int(gateslot.BaselineRaiseHold.Hours()/24)),
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 6b2f474f9..5582b21f9 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -1,6 +1,6 @@
+ // budget.go holds the package time budget of a tier run.
+ // It reads the policy from the call's gate config and judges each Go test package's measured time against it.
+-// The cost ratchet judges the costs after it.
++// The test count check and the cost ratchet judge the packages after it.
+ // It also re-runs the touched packages over their budget once and renders the budget line that closes a call.
+ 
+ package gatecli
+@@ -244,8 +244,9 @@ func (p budgetPolicy) noticeLine(run string, notice gateslot.BudgetNotice) strin
+ // A result with buildFailed set beside a cause says the build the re-run needed failed.
+ type budgetRerunner func(run tierRun) (tierResult, string)
+ 
+-// checkBudget judges the package times and costs of result, the run of run whose verdict stands.
++// checkBudget judges the package times, test counts and costs of result, the run of run whose verdict stands.
+ // It judges the times against the call's time budget, and the costs against the cost baselines.
++// It judges the test counts against the merge base's.
+ // It runs the touched packages past either once more through rerunner, both kinds in one run.
+ // A result that judged no code, a vet run and a run that measured no package are left as they are.
+ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetRerunner) tierResult {
+@@ -280,7 +281,7 @@ func (e *execution) checkBudget(run tierRun, result tierResult, rerunner budgetR
+ 	if !e.budget.off {
+ 		result = e.checkTimes(run, result, first, slow, rerun)
+ 	}
+-	return e.checkCosts(run, result, judged, rerun)
++	return e.checkCosts(run, e.checkTestCounts(run, result), judged, rerun)
+ }
+ 
+ // checkTimes judges first, the package times of result, the run of run whose verdict stands, against the call's budget.
+@@ -614,12 +615,15 @@ func (b budgetRuns) printLine(stderr io.Writer) {
+ 	printLine(stderr, gateslot.BudgetLine(b.packages, b.testsChanged, b.baselinesBehind, b.othersStand))
+ }
+ 
+-// findingPackages returns the packages record's time and cost findings name, in that order,
++// findingPackages returns the packages record's time, test count and cost findings name, in that order,
+ // and those of its cost findings judged against a baseline whose landing the tree under test lacks.
+ func findingPackages(record gateslot.RunRecord) (budget, behind []string) {
+ 	for _, finding := range record.BudgetFindings {
+ 		budget = append(budget, finding.Package)
+ 	}
++	for _, rise := range record.TestCountFindings {
++		budget = append(budget, rise.Package)
++	}
+ 	for _, overrun := range record.CostFindings {
+ 		budget = append(budget, overrun.Package)
+ 		if overrun.LackedCommit != "" {
+diff --git a/internal/gatecli/budget_integration_test.go b/internal/gatecli/budget_integration_test.go
+index ceb303138..ae65b1bbd 100644
+--- a/internal/gatecli/budget_integration_test.go
++++ b/internal/gatecli/budget_integration_test.go
+@@ -1,7 +1,8 @@
+ // budget_integration_test.go drives `lym gate test` with a real go test tier over a hubforge hub with a task pair.
+ // It covers the package time budget:
+ // the re-run of a touched package over its budget, its finding and the notice of an untouched one.
+-// It also covers which cost findings name a landing the branch lacks, over a hub's real branches.
++// It also covers which cost findings name a landing the branch lacks, over a hub's real branches,
++// and the test count finding of a branch that adds a test, which a stated rise lifts.
+ // It spawns git, `go list` and `go test`.
+ 
+ package gatecli
+@@ -19,6 +20,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -28,7 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestCostFinding_NamesALandingTheParentHoldsAndTheBranchLacks(t *testing.T) {
++func TestBudgetFindings_OverAHubsBranches(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	// The rows share the one hub, whose pair the last step merges.
+ 	t.Parallel()
+@@ -127,10 +129,75 @@ func TestCostFinding_NamesALandingTheParentHoldsAndTheBranchLacks(t *testing.T)
+ 		})
+ 	}
+ 
++	// The parent branch gains the package with one test that runs a table, which the merge takes into the branch.
++	const oneTest = "package a\n\nimport \"testing\"\n\nfunc TestOne(t *testing.T) {\n" +
++		"\tfor _, row := range []string{\"x\", \"y\"} {\n\t\tt.Run(row, func(t *testing.T) {})\n\t}\n}\n"
++	gitkit.CommitFile(t, prime, "go.mod", "module example.com/m\n", "a Go module")
++	gitkit.CommitFile(t, prime, "a/a_test.go", oneTest, "a package with one table test")
+ 	gitkit.Git(t, pair, "merge", "-q", "--no-edit", parent)
+ 	if lacked, _ := judge(t, landed, held, 40, 4); lacked != "" {
+ 		t.Errorf("LackedCommit after the merge of the parent branch = %q; want none", lacked)
+ 	}
++
++	gateDir := t.TempDir()
++	countFindings := func(t *testing.T, pkg string) ([]gateslot.TestCountRise, int) {
++		t.Helper()
++		request := testRequest{root: pair, stderr: io.Discard, hostLoad: func(context.Context) float64 { return 0 }}
++		e := &execution{
++			ctx: t.Context(), request: request, cfg: cfg, budget: newBudgetPolicy(cfg, request),
++			ratchet: newRatchetPolicy(cfg, request, gateDir, time.Now()), inHub: true, touched: map[string]bool{},
++			host: "neve", runLogDir: t.TempDir(), location: location, slug: hubforge.TemplatePairSlug,
++		}
++		times := measuredTimes(t, goPackageEvent(pkg, "start", "", 0, 0), goPackageEvent(pkg, "pass", "", 0, 0.5))
++		got := e.checkBudget(run, tierResult{packageTimes: times}, func(tierRun) (tierResult, string) {
++			return tierResult{packageTimes: times}, ""
++		})
++		return got.record.TestCountFindings, got.record.ExitCode
++	}
++	if err := os.Mkdir(filepath.Join(pair, "b"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	gitkit.Git(t, pair, "mv", "a/a_test.go", "b/a_test.go")
++	if findings, code := countFindings(t, "example.com/m/b"); len(findings) != 0 || code != 0 {
++		t.Errorf("a branch moving a package's tests: exit %d, TestCountFindings %+v; want exit 0 and none", code, findings)
++	}
++	gitkit.Git(t, pair, "mv", "b/a_test.go", "a/a_test.go")
++
++	if err := os.WriteFile(filepath.Join(pair, "a", "a_test.go"), []byte(oneTest+"\nfunc TestTwo(t *testing.T) {}\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	wantRise := []gateslot.TestCountRise{{Package: pkg, Baseline: 2, Counted: 3}}
++	findings, code := countFindings(t, pkg)
++	if diff := cmp.Diff(wantRise, findings); diff != "" || code != 1 {
++		t.Errorf("a branch adding a test: exit %d; want 1; TestCountFindings mismatch (-want +got):\n%s", code, diff)
++	}
++	raise := func(slug string) {
++		t.Helper()
++		if err := gateslot.RaiseBaselines(gateslot.BaselinesPath(gateDir), []string{pkg}, slug, "a broad test of a new area", time.Now()); err != nil {
++			t.Fatal(err)
++		}
++	}
++	raise("another-task")
++	findings, code = countFindings(t, pkg)
++	if diff := cmp.Diff(wantRise, findings); diff != "" || code != 1 {
++		t.Errorf("a branch adding a test after another task's rise: exit %d; want 1; TestCountFindings mismatch (-want +got):\n%s", code, diff)
++	}
++	branch := gitkit.CurrentBranch(t, pair)
++	gitkit.Git(t, pair, "checkout", "-q", "--detach")
++	if err := fabricengine.WriteDetachMarker(location, branch); err != nil {
++		t.Fatal(err)
++	}
++	if findings, code := countFindings(t, pkg); len(findings) != 0 || code != 0 {
++		t.Errorf("a batch's chain commit after another task's rise: exit %d, TestCountFindings %+v; want exit 0 and none", code, findings)
++	}
++	gitkit.Git(t, pair, "checkout", "-q", branch)
++	if err := fabricengine.RemoveDetachMarker(location); err != nil {
++		t.Fatal(err)
++	}
++	raise(hubforge.TemplatePairSlug)
++	if findings, code := countFindings(t, pkg); len(findings) != 0 || code != 0 {
++		t.Errorf("a branch adding a test after its stated rise: exit %d, TestCountFindings %+v; want exit 0 and none", code, findings)
++	}
+ }
+ 
+ func TestGateTest_PackageBudget(t *testing.T) {
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index f964313cd..cb92341f1 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -1,5 +1,6 @@
+ // budgetdoc.go holds the package documentation's sections on what a Go test package may spend:
+-// the package time budget and its re-run, and the cost ratchet that holds a package to its baseline.
++// the package time budget and its re-run, the test count check that holds a package to its merge base's tests,
++// and the cost ratchet that holds a package to its baseline.
+ 
+ // # Package time budget
+ //
+@@ -43,6 +44,27 @@
+ // The budget is an upper bound in wall seconds on every machine, for a test that hangs;
+ // the cost ratchet below holds a package to what it cost.
+ //
++// # Test count check
++//
++// A package's test count is the top-level test functions and subtest calls its `_test.go` files declare.
++// A subtest call is a `Run` call with two arguments that reads as one:
++// its second is a function literal over `*testing.T` or `*testing.B`, or its receiver is a parameter of such a type.
++// `internal/testreach` counts both from the files' text.
++// A table-driven test's loop counts once, so a row added to it raises no count.
++// The check judges the calls and runs the cost ratchet judges, bar a guard run, after the time budget.
++// It counts, once per call, the packages whose test files the change touches.
++// The change is the diff from the merge base with the parent branch, and a package is counted in both trees.
++// A call with no parent branch counts none, and a count that does not read is logged and judges none.
++// A package with no test file at the merge base is judged against the tests of the files renamed into it,
++// so a moved or renamed package keeps its source's count.
++// A package of a tier run that declares more tests than at the merge base is a test count finding.
++// A rise of the package that the call's own task stated passes it while it holds; another task's rise does not.
++// A batch's chain commit carries other tasks' tests, so there any task's holding rise passes it.
++// Its line, `gateslot.TestCountFindingLine`, names both counts and joins the run's causes;
++// its way forward is a row or an assertion in an existing test, or a stated rise.
++// It fails the run as a budget finding does, and the closing budget line names its package too.
++// The baseline is the merge base's tree, so a landing that cuts tests lowers it for every branch that holds the landing.
++//
+ // # Cost ratchet
+ //
+ // A package's test binary that runs through `testmain.Main` prints the cost line `internal/testcost` declares,
+@@ -90,4 +112,5 @@
+ // A run that skipped watched tests keeps nothing.
+ // `lym gate baseline raise <package>... --reason <why>` is the one way up: it records the rise for the worktree's task.
+ // That task's landing sets the packages' baselines again, once no other task's rise of them is left.
++// While the rise holds, the test count check passes the packages too, in that task's calls and on a batch's chain commit.
+ package gatecli
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 8e3e05cfd..c8a2d4f58 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -107,7 +107,7 @@ func (d detachRun) watchPhase(ctx context.Context, leaseRead time.Duration) (con
+ // A refusal leaves such an exit.
+ // It also ends the call for a red verdict in which no failed run judged the code:
+ // each crashed its test runner, was stopped by the memory guard or lost its prebuilt lym binary.
+-// It ends the call for one whose only failures are test packages over their time budget or cost baseline too.
++// It ends the call for one whose only failures are test packages over their time budget, cost baseline or test count too.
+ // It also ends the call for a request that is not `test`, and for a request the seam turns down or errors on.
+ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gateTree func() *cobra.Command, seams detachSeams) detachExit {
+ 	if request.Verb != verbTest {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 3ed2a7f23..edcab24da 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -4,7 +4,8 @@
+ // Its verb `card-verify` runs a plan card's `**Verify:**` line.
+ // Its verb `red-first` runs the tests the worktree's diff adds or changes on the base's code.
+ // It reports whether any of them failed there.
+-// Its verb `baseline raise` states a rise of Go test packages' cost, the one way their cost baselines go up.
++// Its verb `baseline raise` states a rise of Go test packages' cost or test count.
++// It is the one way up for their cost baselines and for the tests a package holds past its merge base's.
+ // Its verb `timed-host-rule` prints the rule on the `--host` value of the gate calls whose times a run compares.
+ //
+ // The module is not standalone-capable and does not go through internal/cliwire.
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index f1bd704ca..d32f4d6d3 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -60,6 +60,9 @@ type ratchetPolicy struct {
+ 	now time.Time
+ 	// baselines is the record as the call read it, nil until a judgment reads it.
+ 	baselines *gateslot.PackageBaselines
++	// testCounts maps the import path of each package whose test files the change touches to its test counts.
++	// It is nil until the test count check reads them.
++	testCounts map[string]testCount
+ }
+ 
+ // newRatchetPolicy returns the cost ratchet of a call of request under cfg at now.
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 0da47511d..591cde4b3 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -463,13 +463,32 @@ func judgeRedFirst(exitCode int, captured string, tests []testreach.ChangedTest)
+ 
+ // changedTestsAt returns the tests the working tree head adds or changes against the tree base.
+ // changed are the worktree-relative slash paths that differ between the two.
+-// It reads the `_test.go` files of each package of module that holds a changed one, in both trees.
+-// The packages of the modules nested in module count, each test under its own module's import path.
++// It reads the test files testFileSets reads, each test under its own module's import path.
+ func changedTestsAt(base, head sourceTree, module goModule, changed []string) ([]testreach.ChangedTest, error) {
+-	modules, err := goModulesWithNested(module)
++	modules, baseFiles, headFiles, err := testFileSets(base, head, module, changed)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	var tests []testreach.ChangedTest
++	for i, holder := range modules {
++		changedTests, err := testreach.ChangedTests(testreachModule(holder), baseFiles[i], headFiles[i])
++		if err != nil {
++			return nil, err
++		}
++		tests = append(tests, changedTests...)
++	}
++	return tests, nil
++}
++
++// testFileSets reads the `_test.go` files of each package of module that holds a changed one, in the trees base and head.
++// changed are the worktree-relative slash paths that differ between the two.
++// It returns module and the modules nested in it, and per module the files of each tree that lie in its packages,
++// so a package of a nested module counts under that module.
++func testFileSets(base, head sourceTree, module goModule, changed []string) ([]goModule, []testreach.FileSet, []testreach.FileSet, error) {
++	modules, err := goModulesWithNested(module)
++	if err != nil {
++		return nil, nil, nil, err
++	}
+ 	dirs := map[string]bool{}
+ 	for _, rel := range changed {
+ 		if dir := path.Dir(rel); strings.HasSuffix(rel, "_test.go") && isModulePackage(module.rel, dir) {
+@@ -494,7 +513,7 @@ func changedTestsAt(base, head sourceTree, module goModule, changed []string) ([
+ 		}{{base, baseFiles[holder]}, {head, headFiles[holder]}} {
+ 			names, err := side.tree.goFiles(dir)
+ 			if err != nil {
+-				return nil, fmt.Errorf("list the Go files of %s: %w", dir, err)
++				return nil, nil, nil, fmt.Errorf("list the Go files of %s: %w", dir, err)
+ 			}
+ 			for _, name := range names {
+ 				if !strings.HasSuffix(name, "_test.go") {
+@@ -502,7 +521,7 @@ func changedTestsAt(base, head sourceTree, module goModule, changed []string) ([
+ 				}
+ 				data, found, err := side.tree.file(path.Join(dir, name))
+ 				if err != nil {
+-					return nil, fmt.Errorf("read %s: %w", path.Join(dir, name), err)
++					return nil, nil, nil, fmt.Errorf("read %s: %w", path.Join(dir, name), err)
+ 				}
+ 				if found {
+ 					side.files[path.Join(dir, name)] = data
+@@ -510,15 +529,7 @@ func changedTestsAt(base, head sourceTree, module goModule, changed []string) ([
+ 			}
+ 		}
+ 	}
+-	var tests []testreach.ChangedTest
+-	for i, holder := range modules {
+-		changedTests, err := testreach.ChangedTests(testreachModule(holder), baseFiles[i], headFiles[i])
+-		if err != nil {
+-			return nil, err
+-		}
+-		tests = append(tests, changedTests...)
+-	}
+-	return tests, nil
++	return modules, baseFiles, headFiles, nil
+ }
+ 
+ // baseOverlay writes into dir the base's text of each changed file of module that the base's build reads.
+diff --git a/internal/gatecli/testcounts.go b/internal/gatecli/testcounts.go
+new file mode 100644
+index 000000000..e794bcf61
+--- /dev/null
++++ b/internal/gatecli/testcounts.go
+@@ -0,0 +1,149 @@
++// testcounts.go holds the test count check of a tier run.
++// It fails a Go test package whose test files declare more tests than at the merge base with the parent branch.
++
++package gatecli
++
++import (
++	"maps"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/testreach"
++)
++
++// testCount is one Go test package's count of tests at the merge base and in the tree under test.
++type testCount struct {
++	base, head int
++}
++
++// checkTestCounts judges the test counts of result, the run of run whose verdict stands.
++// Each package of it that declares more tests than at the merge base is a finding.
++// A package whose rise the call's own task stated, and which still holds, is none.
++// On a batch's chain commit, whose tree carries other tasks' tests, any task's holding rise passes its package.
++// It judges what the cost ratchet judges, bar a guard run, and writes the findings into the result's record.
++// The result then fails as a budget-only result when nothing else failed it, and each finding's line joins its causes.
++func (e *execution) checkTestCounts(run tierRun, result tierResult) tierResult {
++	if !e.ratchet.on || run.guardStep {
++		return result
++	}
++	counts := e.packageTestCounts()
++	label := runLabel(run)
++	onChain := len(counts) > 0 && e.onChainCommit()
++	for _, pkg := range slices.Sorted(maps.Keys(result.packageTimes)) {
++		count, found := counts[pkg]
++		if !found || count.head <= count.base {
++			continue
++		}
++		baselines := e.costBaselines()
++		if baselines.RaisedBy(pkg, e.slug, e.ratchet.now) || (onChain && baselines.Holds(pkg, e.ratchet.now)) {
++			continue
++		}
++		rise := gateslot.TestCountRise{Package: pkg, Baseline: count.base, Counted: count.head}
++		result.record.TestCountFindings = append(result.record.TestCountFindings, rise)
++		line := gateslot.TestCountFindingLine(label, rise)
++		result.log = append(result.log, line+"\n"...)
++		result.causes = append(result.causes, line)
++	}
++	if len(result.record.TestCountFindings) > 0 && result.record.ExitCode == 0 {
++		result.record.ExitCode, result.record.Outcome = 1, "failed"
++		result.budgetOnly = true
++	}
++	return result
++}
++
++// onChainCommit reports whether the worktree holds a batch's chain commit:
++// a detached HEAD that the detach marker says lym made.
++// A state that cannot be read is logged and reports false.
++func (e *execution) onChainCommit() bool {
++	detached, marked, err := fabricengine.ReadHeadDetached(e.location)
++	if err != nil {
++		logger.Warn("gate test: could not read whether the worktree holds a batch's chain commit, so only the task's own rise passes a test count", "cause", err)
++		return false
++	}
++	return detached && marked
++}
++
++// packageTestCounts returns, by import path, the test counts of the packages whose test files the change touches.
++// It reads them once per call.
++// The change is the diff from the merge base with the parent branch, so a call with no parent branch counts none.
++// A count that cannot be read is logged and counts none, so no package is judged.
++func (e *execution) packageTestCounts() map[string]testCount {
++	if e.ratchet.testCounts != nil {
++		return e.ratchet.testCounts
++	}
++	e.ratchet.testCounts = map[string]testCount{}
++	if !e.inHub {
++		return e.ratchet.testCounts
++	}
++	counts, err := e.readTestCounts()
++	if err != nil {
++		logger.Warn("gate test: could not count the tests the change touches, so no package's test count is judged", "cause", err)
++		return e.ratchet.testCounts
++	}
++	e.ratchet.testCounts = counts
++	return counts
++}
++
++// readTestCounts reads what packageTestCounts returns, none when the worktree has no parent branch.
++func (e *execution) readTestCounts() (map[string]testCount, error) {
++	counts := map[string]testCount{}
++	base, found, err := parentMergeBase(e.location)
++	if err != nil || !found {
++		return counts, err
++	}
++	changed, err := impactset.ChangedPaths(e.ctx, e.request.root, base)
++	if err != nil {
++		return nil, err
++	}
++	module, err := goModuleOf(e.cfg, e.request.root)
++	if err != nil {
++		return nil, err
++	}
++	fabric, err := fabricengine.Open(e.location)
++	if err != nil {
++		return nil, err
++	}
++	modules, baseFiles, headFiles, err := testFileSets(commitTree{fabric: fabric, rev: base}, workingTree{root: e.request.root}, module, changed)
++	if err != nil {
++		return nil, err
++	}
++	renames, err := impactset.RenamedPaths(e.ctx, e.request.root, base)
++	if err != nil {
++		return nil, err
++	}
++	// Each renamed test file, with its text at the merge base, under its new path.
++	moved := testreach.FileSet{}
++	for newPath, oldPath := range renames {
++		for _, files := range baseFiles {
++			if data, found := files[oldPath]; found {
++				moved[newPath] = data
++			}
++		}
++	}
++	for i, holder := range modules {
++		baseCounts, err := testreach.TestCounts(testreachModule(holder), baseFiles[i])
++		if err != nil {
++			return nil, err
++		}
++		headCounts, err := testreach.TestCounts(testreachModule(holder), headFiles[i])
++		if err != nil {
++			return nil, err
++		}
++		movedCounts, err := testreach.TestCounts(testreachModule(holder), moved)
++		if err != nil {
++			return nil, err
++		}
++		for _, pkg := range slices.Sorted(maps.Keys(headCounts)) {
++			count := testCount{base: baseCounts[pkg], head: headCounts[pkg]}
++			// A package new at this import path holds no test at the merge base beyond the files renamed into it.
++			if _, existed := baseCounts[pkg]; !existed {
++				count.base = movedCounts[pkg]
++			}
++			counts[pkg] = count
++		}
++	}
++	return counts, nil
++}
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index 74361b19b..67b21d3fb 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -113,6 +113,11 @@ func (b PackageBaselines) Holds(pkg string, now time.Time) bool {
+ 	return slices.ContainsFunc(b.Packages[pkg].Raise, func(raise BaselineRaise) bool { return raise.holds(now) })
+ }
+ 
++// RaisedBy reports whether a rise the task slug stated keeps pkg's baselines open at now.
++func (b PackageBaselines) RaisedBy(pkg, slug string, now time.Time) bool {
++	return slices.ContainsFunc(b.Packages[pkg].Raise, func(raise BaselineRaise) bool { return raise.Slug == slug && raise.holds(now) })
++}
++
+ // Of returns pkg's baseline in tier, and false when it has none there or a stated rise keeps it open at now.
+ func (b PackageBaselines) Of(pkg string, tier int, now time.Time) (TierBaseline, bool) {
+ 	if b.Holds(pkg, now) {
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 618b6ac70..5c00c5900 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -1,5 +1,6 @@
+-// budgetrecord.go holds what a tier run record keeps of the package budget and the cost ratchet:
++// budgetrecord.go holds what a tier run record keeps of the package budget, the cost ratchet and the test count check:
+ // the time budget's findings and notices, the packages' measured costs and the rises past their cost baselines.
++// It holds the rises of the packages' test counts too.
+ // It also holds the shape of the slowest tests a record keeps per package.
+ // It renders and finds the budget line, and renders the line of one package's finding.
+ 
+@@ -108,6 +109,15 @@ type CostOverrun struct {
+ 	LackedCommit string `json:"lacked_commit,omitempty"`
+ }
+ 
++// TestCountRise is one Go test package whose test files declare more tests than they did at the merge base.
++// A count is the package's top-level test functions and subtest calls, so a row added to a table counts nothing.
++type TestCountRise struct {
++	Package string `json:"package"`
++	// Baseline is the package's count at the merge base with the parent branch, and Counted its count in the tree under test.
++	Baseline int `json:"baseline"`
++	Counted  int `json:"counted"`
++}
++
+ const (
+ 	// CPUMeasure is the Measure of a CostRise in CPU time.
+ 	CPUMeasure = "CPU seconds"
+@@ -143,7 +153,7 @@ const (
+ 	// budgetBehindClause opens the budget line's optional fourth clause.
+ 	// It names the packages whose cost finding was judged against a baseline a landing set that the tree under test lacks.
+ 	budgetBehindClause = " baselines behind: "
+-	// budgetFindingPrefix opens the line of one package's budget finding, of its time or of its cost.
++	// budgetFindingPrefix opens the line of one package's budget finding, of its time, its cost or its test count.
+ 	budgetFindingPrefix = "gate test: budget finding: "
+ 	// budgetWayForward is the way forward of a time budget finding.
+ 	// It names no exemption, since a run's agent cannot write one.
+@@ -155,14 +165,27 @@ const (
+ 	costMergeWayForward = "merge the parent branch, which holds that landing, into this branch and commit the merge, " +
+ 		"then re-run the same command; " +
+ 		"cut its tests or state a rise only when the finding still stands after the merge"
+-	// budgetLineWayForward is the way forward of the budget line, which may name packages of both kinds of finding.
++	// testCountWayForward is the way forward of a test count finding.
++	testCountWayForward = "make each new test a row or an assertion of an existing table-driven test or flow of the package, " +
++		"as the test-economy rule asks; when no test of the package covers the new test's area, " +
++		"state why with lym gate baseline raise <package> --reason <why>, name the new test in the change description, " +
++		"then re-run the same command"
++	// budgetLineWayForward is the way forward of the budget line, which may name packages of every kind of finding.
+ 	budgetLineWayForward = "act on each named package's budget finding line: " +
+ 		"merge the parent branch first where the line says this branch lacks the landing that set its baseline, " +
+ 		"else cut its tests to fewer, broader ones, as PATTERN-test-speed asks, " +
+-		"or, for a cost the change must raise, state why with lym gate baseline raise <package> --reason <why>"
++		"or, for a cost or a test count the change must raise, state why with lym gate baseline raise <package> --reason <why>"
+ )
+ 
+-// BudgetLine renders the budget line a gate call prints for a result holding a budget finding, of time or of cost.
++// TestCountFindingLine renders the line of rise, a test count finding in the tier run labelled run.
++// It opens as a time budget finding's line does, so every reader that drops or finds those lines treats it alike.
++func TestCountFindingLine(run string, rise TestCountRise) string {
++	return fmt.Sprintf("%s%s %s declares %d tests, past the %d it declares at the merge base with the parent branch, "+
++		"counting top-level test functions and subtest calls; way forward: %s",
++		budgetFindingPrefix, run, rise.Package, rise.Counted, rise.Baseline, testCountWayForward)
++}
++
++// BudgetLine renders the budget line a gate call prints for a result holding a finding of time, cost or test count.
+ // packages are the import paths of the packages the findings name, which the line names sorted and once each.
+ // testsChanged are those of packages whose test or fixture files the change edits, which the line names likewise.
+ // behind are those of packages whose cost finding was judged against a baseline whose landing the tree lacks.
+@@ -306,7 +329,7 @@ func budgetSource(exempt bool) string {
+ }
+ 
+ // FindBudgetFindings reads the first budget line in log.
+-// A gate call prints it for every result holding a test package over its time budget or its cost baseline.
++// A gate call prints it for every result holding a test package over its time budget, cost baseline or test count.
+ // It prints it with or without other failures.
+ // The line opens with budgetFindingsPrefix and names the packages' import paths joined by ", ".
+ // It goes on with `; other failures: none` or `; other failures: stand`.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 14e6c00f6..706aaedf5 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -261,13 +261,14 @@
+ // Each such line has one renderer.
+ // It also has one finder.
+ // A site therefore tells a runtime's crash, or a memory limit other load filled, from a failing test.
+-// BudgetLine renders the budget line, which names the test packages over their time budget or their cost baseline.
++// BudgetLine renders the budget line, which names the test packages over their time budget, cost baseline or test count.
+ // FindBudgetFindings finds it.
+ // The line says whether another failure stands beside them, so a site tells a result whose only failures they are.
+ // It also names those of them whose test or fixture files the change under test edits,
+ // and those whose cost was judged against a baseline set by a landing the tree under test lacks.
+-// BudgetFindingLine renders the line of one package's time finding and CostFindingLine of its cost finding;
+-// both open alike, and WithoutBudgetLines drops them and the budget line.
++// BudgetFindingLine renders the line of one package's time finding and CostFindingLine of its cost finding.
++// TestCountFindingLine renders the line of its test count finding.
++// All open alike, and WithoutBudgetLines drops them and the budget line.
+ //
+ // # Cost baselines
+ //
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 0d8db2dc8..9a793ce36 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -173,6 +173,8 @@ type RunRecord struct {
+ 	SlowestTests []PackageTests `json:"slowest_tests,omitempty"`
+ 	// CostFindings lists the packages the run fails for rising past their cost baseline, sorted by package.
+ 	CostFindings []CostOverrun `json:"cost_findings,omitempty"`
++	// TestCountFindings lists the packages the run fails for holding more tests than at the merge base, sorted by package.
++	TestCountFindings []TestCountRise `json:"test_count_findings,omitempty"`
+ 	// CostNotices lists the packages past their cost baseline that the change under test does not touch, sorted by package.
+ 	CostNotices []CostOverrun `json:"cost_notices,omitempty"`
+ 	// CostUnconfirmed lists, sorted by package, the CPU rises of touched packages that the re-run repeated on a loaded host.
+diff --git a/internal/impactset/derive.go b/internal/impactset/derive.go
+index d51486229..475553cda 100644
+--- a/internal/impactset/derive.go
++++ b/internal/impactset/derive.go
+@@ -32,25 +32,52 @@ func AncestorBase(worktree, base string) (string, bool) {
+ 	return resolved, true
+ }
+ 
+-// parseChangedPaths reads `git diff --name-status -z` output: a status, then one path, or two for a rename or copy.
+-func parseChangedPaths(output string) []string {
++// diffEntry is one entry of a name-status diff: its status letter and its path, or both paths of a rename or copy.
++type diffEntry struct {
++	status byte
++	paths  []string
++}
++
++// parseDiffEntries reads `git diff --name-status -z` output: a status, then one path, or two for a rename or copy.
++func parseDiffEntries(output string) []diffEntry {
+ 	fields := strings.Split(output, "\x00")
+-	var paths []string
++	var entries []diffEntry
+ 	for i := 0; i < len(fields) && fields[i] != ""; {
++		status := fields[i][0]
+ 		pathCount := 1
+-		if status := fields[i][0]; status == 'R' || status == 'C' {
++		if status == 'R' || status == 'C' {
+ 			pathCount = 2
+ 		}
+ 		end := i + 1 + pathCount
+ 		if end > len(fields) {
+ 			break
+ 		}
+-		paths = append(paths, fields[i+1:end]...)
++		entries = append(entries, diffEntry{status: status, paths: fields[i+1 : end]})
+ 		i = end
+ 	}
++	return entries
++}
++
++// parseChangedPaths returns every path the entries of a name-status diff name.
++func parseChangedPaths(output string) []string {
++	var paths []string
++	for _, entry := range parseDiffEntries(output) {
++		paths = append(paths, entry.paths...)
++	}
+ 	return paths
+ }
+ 
++// parseRenames maps the new path of each rename in a name-status diff to its old path.
++func parseRenames(output string) map[string]string {
++	renames := map[string]string{}
++	for _, entry := range parseDiffEntries(output) {
++		if entry.status == 'R' {
++			renames[entry.paths[1]] = entry.paths[0]
++		}
++	}
++	return renames
++}
++
+ // listPackages runs `go list` under every tag over one module of the worktree and returns its packages.
+ // Every directory it returns is relative to the worktree.
+ // module is the module's slash-separated directory relative to the worktree, `.` for the root.
+diff --git a/internal/impactset/targets.go b/internal/impactset/targets.go
+index 27aa421ae..677439669 100644
+--- a/internal/impactset/targets.go
++++ b/internal/impactset/targets.go
+@@ -142,16 +142,35 @@ func wholeTargets(base, fallback string) Targets {
+ 	return Targets{Whole: true, Fallback: fallback, Base: base}
+ }
+ 
++// RenamedPaths maps the new path of each file renamed between base and the working tree to its old path.
++// A rename counts only once git tracks the new path, staged or committed.
++func RenamedPaths(ctx context.Context, worktree, base string) (map[string]string, error) {
++	output, err := nameStatusDiff(ctx, worktree, base)
++	if err != nil {
++		return nil, err
++	}
++	return parseRenames(output), nil
++}
++
++// nameStatusDiff returns the NUL-separated name-status diff from base to the working tree, renames detected.
++func nameStatusDiff(ctx context.Context, worktree, base string) (string, error) {
++	if err := ctx.Err(); err != nil {
++		return "", err
++	}
++	output, err := gitexec.Run([]string{"diff", "--name-status", "-z", "--find-renames", base}, worktree)
++	if err != nil {
++		return "", fmt.Errorf("impactset: list the files changed since %s: %w", base, err)
++	}
++	return output, nil
++}
++
+ // ChangedPaths returns every path that differs between base and the working tree:
+ // tracked changes, staged or not, a renamed file by both its old and new path, and untracked files that are not ignored.
+ // ctx is checked before each git read.
+ func ChangedPaths(ctx context.Context, worktree, base string) ([]string, error) {
+-	if err := ctx.Err(); err != nil {
+-		return nil, err
+-	}
+-	output, err := gitexec.Run([]string{"diff", "--name-status", "-z", "--find-renames", base}, worktree)
++	output, err := nameStatusDiff(ctx, worktree, base)
+ 	if err != nil {
+-		return nil, fmt.Errorf("impactset: list the files changed since %s: %w", base, err)
++		return nil, err
+ 	}
+ 	paths := parseChangedPaths(output)
+ 
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 8e441df64..4846d67ad 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -158,7 +158,7 @@
+ // A newer build may have reconciled the config during the first call.
+ // A gate call that lost its prebuilt binary runs once more first too, since its tests failed on the missing binary.
+ // A rerun that refuses or loses its binary again halts the same way.
+-// A gate whose only failures are test packages over their time budget or cost baseline halts the same way, with no rerun:
++// A gate whose only failures are test packages over time, cost or test count halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
+ // Its way forward names that call or a stated cost rise, then the goto to the halted row and the resume.
+ // A run whose `beam.autonomy` is `full` takes one re-run of such a halt, as of a memory pressure stop, before that:
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index e33344d56..c2511d354 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1088,7 +1088,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // The attempts are read from the attempt record under the row's entry.
+ // A gate whose result is a runner crash, a lost prebuilt binary or another stop that judged no code;
+ // it halts with the gate's LandingStopPrefix reason, spawning no fixer and spending no attempt.
+-// So does a gate whose only failures are test packages over their time budget or cost baseline.
++// So does a gate whose only failures are test packages over their time budget, cost baseline or test count.
+ // A pass after the lock was taken again spends from the same attempts,
+ // so a second failed verify never grants a fresh cap.
+ // The fixer's whole change is judged against the size and kind caps from the entry's Baseline.
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index ec009f26b..10fc72c70 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -162,7 +162,7 @@ const (
+ 	batchGatePassed batchGateVerdict = iota
+ 	// batchGateUnjudged judged no code, so no run is to blame and the row halts.
+ 	batchGateUnjudged
+-	// batchGateBudgetOnly fails only on test packages over their time budget or cost baseline.
++	// batchGateBudgetOnly fails only on test packages over their time budget, cost baseline or test count.
+ 	// A budget is judged over one run's own touched set, so it gives up the batch.
+ 	batchGateBudgetOnly
+ 	// batchGateBlames fails on some run's work, which a bisection finds.
+@@ -417,7 +417,7 @@ func (fz *Finalize) freeLeaderLock(ctx context.Context) *ending {
+ // A run whose work does not merge onto the chain gets the conflict outcome, and one whose work it holds is left out.
+ // A run left out later, or a parent that moved, rebuilds and gates again, at most landing.batch_max times.
+ // A failed gate is bisected to the run that fails it.
+-// A gate failing only on test packages over their time budget or cost baseline gives up the batch.
++// A gate failing only on test packages over their time budget, cost baseline or test count gives up the batch.
+ // That holds at the chain and in the bisection.
+ // Each run then lands alone, and its own Finalize judges its own touched set.
+ // A run that joins while the chain's gate is young stops it; the pass's join state says so, with a false answer.
+@@ -515,7 +515,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ // A failing run that is the caller's own lands nothing, and goes on to its fixer.
+ // A nil ending with no lock freed is a prefix that was not landed, whose chain must be built again.
+ // The runs from the failing one on are marked left out.
+-// A prefix failing only on test packages over their time budget or cost baseline gives up the batch with nothing landed.
++// A prefix failing only on test packages over time budget, cost baseline or test count gives up the batch, landing none.
+ // givenUp reports that.
+ // A leader that holds a fixer change is the first suspect, so its own commit is gated alone first.
+ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, chainFailures gateFailures, notice string) (end *ending, givenUp bool) {
+@@ -565,10 +565,10 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 	return end, false
+ }
+ 
+-// logBatchGivenUp logs that the batch gate gives up the batch on a result whose only failures are over a time budget.
++// logBatchGivenUp logs that the batch gate gives up the batch on a budget-only result.
+ // A budget is judged over one run's own touched set, so the chain's result blames no run.
+ func logBatchGivenUp(result verifytree.Result) {
+-	logger.Info("landingshed: the batch gate's only failures are test packages over their time budget or their cost baseline, so the batch is given up and each run lands alone", "producer", finalizeName, "packages", result.BudgetFindings, "log", result.Log)
++	logger.Info("landingshed: the batch gate's only failures are test packages over their time budget, cost baseline or test count,so the batch is given up and each run lands alone", "producer", finalizeName, "packages", result.BudgetFindings, "log", result.Log)
+ }
+ 
+ // failAsCulprit takes a run whose own work fails the batch gate on base to its fixer, without gating again.
+diff --git a/internal/landingshed/fixerrun_test.go b/internal/landingshed/fixerrun_test.go
+index 8763161ee..77a4908d2 100644
+--- a/internal/landingshed/fixerrun_test.go
++++ b/internal/landingshed/fixerrun_test.go
+@@ -442,7 +442,7 @@ func TestFixerRun_Outcomes(t *testing.T) {
+ 				fx.seats.turns = []func(){report, report}
+ 			},
+ 			wantEnd: fixerEndGateHalt, wantSpent: 1, wantTurns: 1,
+-			wantReason: []string{LandingStopPrefix, "over their time budget or their cost baseline: example.com/m/slow", "cut each named package's tests"},
++			wantReason: []string{LandingStopPrefix, "over their time budget, their cost baseline or their merge base's test count: example.com/m/slow", "cut each named package's tests"},
+ 		},
+ 		{
+ 			name: "a remote tip that moved during the session to a commit the task head lacks is the pushed end",
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index 8e4b80500..d26168927 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -39,7 +39,7 @@ const (
+ 	HaltConfigRefused HaltKind = "config-refused"
+ 	// HaltPrebuiltLost is a landing gate run whose prebuilt lym binary vanished while its tests used it, as in its one rerun.
+ 	HaltPrebuiltLost HaltKind = "prebuilt-lost"
+-	// HaltBudgetOnly is a landing gate whose only failures are test packages over their time budget or cost baseline.
++	// HaltBudgetOnly is a landing gate whose only failures are test packages over time budget, cost baseline or test count.
+ 	HaltBudgetOnly HaltKind = "budget-only"
+ 	// HaltFixerSpent is a landing gate that still fails once the fixer spent every attempt.
+ 	HaltFixerSpent HaltKind = "fixer-spent"
+@@ -79,7 +79,8 @@ const (
+ )
+ 
+ // Transient reports whether a landing halt of kind k can pass when the landing gate runs again, with nothing changed.
+-// It is true for a gate whose only failures are test packages over their time budget or cost baseline.
++// It is true for a gate whose only failures are test packages over their time budget, cost baseline or test count.
++// A test count finding shares that kind, and a second run finds it again.
+ // It is true for a memory pressure stop too:
+ // load on the machine causes both, and neither judges the code.
+ // It is true too for a lost prebuilt binary, which judges no code and which another gate's store prune causes.
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index 010584aaf..c5cff5725 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -738,7 +738,7 @@ func gateRefusalReason(number int, head, reason string) string {
+ // A runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary judges no code.
+ // It halts the row naming it and mails nothing;
+ // the resume gates the head again.
+-// A result whose only failures are test packages over their time budget or cost baseline halts the same way.
++// A result whose only failures are test packages over their time budget, cost baseline or test count halts the same way.
+ // Its reason names the packages.
+ // A head moved or a tree dirtied during the gate discards the verdict.
+ // It returns nil when the wait goes on.
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 4eda2f3a9..3ca9e61d1 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -62,7 +62,7 @@ type verifyGate struct {
+ type gateFailures struct {
+ 	// tests are the failed tests of the first run's report, a package to run whole included.
+ 	tests []gateslot.FailedTest
+-	// overBudget reports whether that run also found test packages over their time budget or cost baseline.
++	// overBudget reports whether that run also found test packages over their time budget, cost baseline or test count.
+ 	overBudget bool
+ }
+ 
+@@ -332,7 +332,7 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // It returns ("", false, nil) when the producer may proceed.
+ // halting is set when the failed call's result is unjudged.
+ // That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+-// It is also set for a budget-only result, whose only failures are test packages over time budget or cost baseline.
++// It is also set for a budget-only result, whose only failures are test packages over time budget, cost or test count.
+ // The reason is then a halt reason opening with `LandingStopPrefix`,
+ // and the producer halts with it instead of spawning a fixer.
+ // A pass, and a skip over a tree already recorded as passed, remove a landing failure record an earlier failed call left.
+@@ -515,7 +515,7 @@ func (g verifyGate) repeatsFailure(ctx context.Context, producer string, probe t
+ // A dirty result returns the dirty reason.
+ // halting is set when the failed call's result is unjudged.
+ // That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+-// It is also set for a budget-only result, whose only failures are test packages over time budget or cost baseline.
++// It is also set for a budget-only result, whose only failures are test packages over time budget, cost or test count.
+ // No commit of a fix mends any of them, so the reason is a halt reason opening with `LandingStopPrefix`.
+ // The caller halts the row with that reason as it stands.
+ func (g verifyGate) checkHead(ctx context.Context, producer string) (reason string, halting bool, err error) {
+@@ -551,7 +551,7 @@ func (g verifyGate) checkHead(ctx context.Context, producer string) (reason stri
+ // no change to the code mends it, and there is no commit to make.
+ // A budget-only run is one too, naming the packages and the way forward.
+ // That is a merge of the parent branch for a package whose baseline's landing the branch lacks.
+-// Otherwise it is cutting their tests or stating a cost rise.
++// Otherwise it is cutting their tests or stating a rise.
+ func (g verifyGate) headFailureReason(result verifytree.Result) string {
+ 	switch {
+ 	case result.TimedOut:
+@@ -607,7 +607,7 @@ func watchdogClause(logPath string) string {
+ // A budget-only run is a halt reason opening with `LandingStopPrefix` too.
+ // It names the over-budget packages and the way forward.
+ // That is a merge of the parent branch for a package whose baseline's landing the branch lacks.
+-// Otherwise it is cutting their tests or stating a cost rise.
++// Otherwise it is cutting their tests or stating a rise.
+ // That way forward closes with the goto to producer's row and the resume, which run the row's gate again.
+ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBranch string) (string, error) {
+ 	switch result.Status {
+@@ -649,7 +649,7 @@ func gotoResumeStep(row string) string {
+ 
+ // gateHaltKind returns the landing-halt kind of a failed verify result the row halts on with no fixer.
+ // Such a result judged no code, by a memory pressure stop, a gate config refusal, a runner crash or a lost binary.
+-// Or its only failures are test packages over their time budget or cost baseline.
++// Or its only failures are test packages over their time budget, cost baseline or test count.
+ // It returns none for any other result.
+ func gateHaltKind(result verifytree.Result) HaltKind {
+ 	switch {
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 64b4e76b9..e95c7368a 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -297,7 +297,7 @@ func TestVerifyGate_CheckMapsVerifyResult(t *testing.T) {
+ 		{
+ 			name: "a budget-only result is a halt reason naming the packages and the way forward", command: "true", site: "Finalize",
+ 			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", Log: failedLog},
+-			wantReasonHas: []string{LandingStopPrefix, "over their time budget or their cost baseline: example.com/m/slow", "no rerun or fixer runs", "cut each named package's tests",
++			wantReasonHas: []string{LandingStopPrefix, "over their time budget, their cost baseline or their merge base's test count: example.com/m/slow", "no rerun or fixer runs", "cut each named package's tests",
+ 				`"lym gate baseline raise <package> --reason <why>", then run "lym loom goto --to Finalize" and "lym loom resume" in the task worktree`},
+ 			wantHalting: true,
+ 		},
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 2895358a7..247023f0d 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -105,7 +105,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // That fails terminally and names those runs.
+ // No change the writer makes mends it, so no fixer gets it.
+ // A `StatusFailed` result fails terminally too when its only failures are test packages over budget.
+-// That is the time budget or the cost baseline.
++// That is the time budget, the cost baseline or the test count.
+ // It names the packages with each finding's measured counts from the log.
+ // Cutting tests to a time is a call for the run's parent to send back.
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
+diff --git a/internal/loomshed/verifygate_test.go b/internal/loomshed/verifygate_test.go
+index 4e8aafeb8..479365bfc 100644
+--- a/internal/loomshed/verifygate_test.go
++++ b/internal/loomshed/verifygate_test.go
+@@ -77,14 +77,14 @@ func TestVerifyFailureFindings(t *testing.T) {
+ 		{
+ 			name:    "a budget-only result names the packages and the way forward of cutting their tests",
+ 			result:  verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/slow"},
+-			want:    []string{"over their time budget or their cost baseline: example.com/mod/slow", "the run stops here", "cut each named package's tests"},
++			want:    []string{"over their time budget, their cost baseline or their merge base's test count: example.com/mod/slow", "the run stops here", "cut each named package's tests"},
+ 			wantNot: []string{"failed with exit code", "crashed", "timed out"},
+ 		},
+ 		{
+ 			name:   "a budget-only result with finding lines names each package's measured counts before the way forward",
+ 			result: verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/slow"},
+ 			log:    "ok  \texample.com/mod/a\t0.1s\n  gate test: budget finding: tier0 example.com/mod/slow rose past its cost baseline on host-a: git calls 2845 over a baseline of 2194 and 2400 allowed; way forward: cut its tests\n  gate test: budget finding: tier0 example.com/mod/slow rose past its cost baseline on host-a: git calls 2845 over a baseline of 2194 and 2400 allowed; way forward: cut its tests\nlast line\n",
+-			want:   []string{"cost baseline: example.com/mod/slow; tier0 example.com/mod/slow rose past its cost baseline on host-a: git calls 2845 over a baseline of 2194 and 2400 allowed. No rerun or fixer mends it"},
++			want:   []string{"test count: example.com/mod/slow; tier0 example.com/mod/slow rose past its cost baseline on host-a: git calls 2845 over a baseline of 2194 and 2400 allowed. No rerun or fixer mends it"},
+ 		},
+ 		{
+ 			name:    "budget findings beside another failure name its exit code as before",
+diff --git a/internal/shedadapters/burlerfix_test.go b/internal/shedadapters/burlerfix_test.go
+index f526db1a5..a80c29906 100644
+--- a/internal/shedadapters/burlerfix_test.go
++++ b/internal/shedadapters/burlerfix_test.go
+@@ -409,11 +409,12 @@ func TestBurlerFixProducer_Call_SendsDecisionFindingsToTheParent(t *testing.T) {
+ func TestBurlerFixProducer_Call_GateFailedAndChangedReviewArchiveTheWholeRound(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const budgetStopClause = "The verify command's only failures are test packages over their time budget or their cost baseline: " +
++	const budgetStopClause = "The verify command's only failures are test packages over their time budget, their cost baseline or their merge base's test count: " +
+ 		"github.com/Knatte18/loomyard/internal/landingshed; tier0 github.com/Knatte18/loomyard/internal/landingshed rose past its cost baseline on host-a: " +
+ 		"git calls 2845 over a baseline of 2194 and 2400 allowed. No rerun or fixer mends it, so the run stops here; " +
+ 		"way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, " +
+-		"or, for a cost the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", " +
++		"to make a new test a row or an assertion of an existing table-driven test or flow, " +
++		"or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", " +
+ 		"then resume it; each package's budget finding line in the output names what rose"
+ 	const unjudgedStopClause = "The verify command's test runner crashed in its run and its one rerun, so no test judged the code: tier1 (exit 134, SIGABRT). " +
+ 		"No change to the code mends it, so the run stops here; resuming it runs the gate again, " +
+diff --git a/internal/testreach/changedtests_test.go b/internal/testreach/changedtests_test.go
+index 9698ca7a9..bd3dd74ba 100644
+--- a/internal/testreach/changedtests_test.go
++++ b/internal/testreach/changedtests_test.go
+@@ -1,4 +1,5 @@
+-// changedtests_test.go tests the finder of a diff's changed test functions over in-memory file sets.
++// changedtests_test.go tests the finder of a diff's changed test functions over in-memory file sets,
++// and the count of the tests the head's files declare per package.
+ 
+ package testreach_test
+ 
+@@ -17,11 +18,13 @@ func TestChangedTests(t *testing.T) {
+ 
+ 	module := testreach.Module{Dir: "/w/mod", Rel: "mod", Path: "ex.com/m"}
+ 	tests := []struct {
+-		name    string
+-		base    testreach.FileSet
+-		head    testreach.FileSet
+-		want    []testreach.ChangedTest
+-		wantErr string
++		name string
++		base testreach.FileSet
++		head testreach.FileSet
++		want []testreach.ChangedTest
++		// wantCounts is what TestCounts returns for head.
++		wantCounts map[string]int
++		wantErr    string
+ 	}{
+ 		{
+ 			name: "NewTestAndChangedTestAreFoundSortedByPackageAndName",
+@@ -30,27 +33,41 @@ func TestChangedTests(t *testing.T) {
+ 			},
+ 			head: testreach.FileSet{
+ 				"mod/sub/s_test.go": []byte("package sub\n\nfunc TestKeep(t *testing.T) {}\n\nfunc TestBody(t *testing.T) { _ = 2 }\n"),
+-				"mod/a_test.go":     []byte("package p_test\n\nfunc TestFresh(t *testing.T) {}\n"),
++				"mod/a_test.go": []byte("package p_test\n\nfunc TestFresh(t *testing.T) {\n" +
++					"\tfor _, row := range []string{\"a\", \"b\", \"c\"} {\n\t\tt.Run(row, func(t *testing.T) {})\n\t}\n}\n"),
+ 			},
+ 			want: []testreach.ChangedTest{
+ 				{Package: "ex.com/m", File: "a_test.go", Name: "TestFresh", New: true},
+ 				{Package: "ex.com/m/sub", File: "s_test.go", Name: "TestBody"},
+ 			},
++			wantCounts: map[string]int{"ex.com/m": 2, "ex.com/m/sub": 2},
+ 		},
+ 		{
+ 			name: "HelpersMethodsTestMainAndLowerCaseSuffixesAreNoTests",
+ 			base: testreach.FileSet{},
+-			head: testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc helper() {}\n\nfunc TestMain(m *testing.M) {}\n\n" +
++			head: testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc helper(t *testing.T) { t.Run(\"named\", check); _ = cmd.Run() }\n\n" +
++				"func TestMain(m *testing.M) {}\n\n" +
+ 				"func Testify(t *testing.T) {}\n\nfunc (s suite) TestOnSuite(t *testing.T) {}\n\nfunc Test(t *testing.T) {}\n\nfunc Test_x(t *testing.T) {}\n")},
+ 			want: []testreach.ChangedTest{
+ 				{Package: "ex.com/m", File: "a_test.go", Name: "Test", New: true},
+ 				{Package: "ex.com/m", File: "a_test.go", Name: "Test_x", New: true},
+ 			},
++			wantCounts: map[string]int{"ex.com/m": 3},
+ 		},
+ 		{
+-			name: "TestMovedVerbatimToAnotherFileIsNotFound",
++			name: "ATwoArgumentRunCountsOnlyWhenItStartsASubtest",
+ 			base: testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
+-			head: testreach.FileSet{"mod/b_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
++			head: testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {\n" +
++				"\trunner.Run(args, dir)\n\ts.Run(\"literal\", func(t *testing.T) {})\n\tt.Run(\"named\", check)\n}\n\n" +
++				"func bench(b *testing.B) { func() { b.Run(\"enclosed\", body) }() }\n")},
++			want:       []testreach.ChangedTest{{Package: "ex.com/m", File: "a_test.go", Name: "TestA"}},
++			wantCounts: map[string]int{"ex.com/m": 4},
++		},
++		{
++			name:       "TestMovedVerbatimToAnotherFileIsNotFound",
++			base:       testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
++			head:       testreach.FileSet{"mod/b_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
++			wantCounts: map[string]int{"ex.com/m": 1},
+ 		},
+ 		{
+ 			name: "SameNameInTwoFilesIsMatchedPerFile",
+@@ -62,12 +79,14 @@ func TestChangedTests(t *testing.T) {
+ 				"mod/x_linux_test.go": []byte("package p\n\nfunc TestPlat(t *testing.T) { _ = 10 }\n"),
+ 				"mod/x_other_test.go": []byte("package p\n\nfunc TestPlat(t *testing.T) { _ = 2 }\n"),
+ 			},
+-			want: []testreach.ChangedTest{{Package: "ex.com/m", File: "x_linux_test.go", Name: "TestPlat"}},
++			want:       []testreach.ChangedTest{{Package: "ex.com/m", File: "x_linux_test.go", Name: "TestPlat"}},
++			wantCounts: map[string]int{"ex.com/m": 2},
+ 		},
+ 		{
+-			name: "DeletedTestIsNotFound",
+-			base: testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
+-			head: testreach.FileSet{"mod/a_test.go": []byte("package p\n")},
++			name:       "DeletedTestIsNotFound",
++			base:       testreach.FileSet{"mod/a_test.go": []byte("package p\n\nfunc TestA(t *testing.T) {}\n")},
++			head:       testreach.FileSet{"mod/a_test.go": []byte("package p\n")},
++			wantCounts: map[string]int{"ex.com/m": 0},
+ 		},
+ 		{
+ 			name: "ProductionFilesAndFilesOutsideTheModuleArePassedOver",
+@@ -79,6 +98,7 @@ func TestChangedTests(t *testing.T) {
+ 				"mod/_hidden/h_test.go":   []byte("package h\n\nfunc TestH(t *testing.T) {}\n"),
+ 				"mod/.dotted/dot_test.go": []byte("package dot\n\nfunc TestDot(t *testing.T) {}\n"),
+ 			},
++			wantCounts: map[string]int{},
+ 		},
+ 		{
+ 			name:    "UnparsableTestFileIsAnErrorNamingIt",
+@@ -91,18 +111,25 @@ func TestChangedTests(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			got, err := testreach.ChangedTests(module, tt.base, tt.head)
++			counts, countErr := testreach.TestCounts(module, tt.head)
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+-					t.Fatalf("ChangedTests() error = %v; want one naming %q", err, tt.wantErr)
++					t.Errorf("ChangedTests() error = %v; want one naming %q", err, tt.wantErr)
++				}
++				if countErr == nil || !strings.Contains(countErr.Error(), tt.wantErr) {
++					t.Errorf("TestCounts() error = %v; want one naming %q", countErr, tt.wantErr)
+ 				}
+ 				return
+ 			}
+-			if err != nil {
+-				t.Fatalf("ChangedTests() error = %v; want nil", err)
++			if err != nil || countErr != nil {
++				t.Fatalf("ChangedTests() error = %v, TestCounts() error = %v; want nil", err, countErr)
+ 			}
+ 			if !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("ChangedTests() = %+v; want %+v", got, tt.want)
+ 			}
++			if !reflect.DeepEqual(counts, tt.wantCounts) {
++				t.Errorf("TestCounts() = %v; want %v", counts, tt.wantCounts)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/testreach/doc.go b/internal/testreach/doc.go
+index d63ffcf34..4a7d878b7 100644
+--- a/internal/testreach/doc.go
++++ b/internal/testreach/doc.go
+@@ -1,4 +1,4 @@
+-// Package testreach finds the test functions a diff adds or changes.
++// Package testreach finds the test functions a diff adds or changes, and counts the tests of each side's packages.
+ // It runs no git: a caller hands it the file contents of each side it compares.
+ //
+ // Module names the Go module the files belong to, and a FileSet maps a worktree-relative slash path to a file's contents.
+@@ -13,4 +13,10 @@
+ // A test is changed when it is new or its declaration text differs;
+ // a test only the base holds is no changed test.
+ // A file that does not parse is an error naming the file.
++//
++// TestCounts counts, per package of one set, its top-level test functions and its subtest calls.
++// A subtest call is a `Run` method call with two arguments that reads as one:
++// its second is a function literal over `*testing.T` or `*testing.B`, or its receiver is a parameter of such a type.
++// Each counts once,
++// so a row added to a table-driven test leaves the count as it was, and a new test function or literal subtest raises it.
+ package testreach
+diff --git a/internal/testreach/testcounts.go b/internal/testreach/testcounts.go
+new file mode 100644
+index 000000000..6f20f7055
+--- /dev/null
++++ b/internal/testreach/testcounts.go
+@@ -0,0 +1,116 @@
++// testcounts.go counts the tests a set of test files declares per package: top-level test functions and subtests.
++
++package testreach
++
++import (
++	"fmt"
++	"go/ast"
++	"go/parser"
++	"go/token"
++	"maps"
++	"slices"
++)
++
++// subtestCallName is the method name of the call that starts a subtest, as in `t.Run(name, body)`.
++const subtestCallName = "Run"
++
++// TestCounts returns, per import path, how many tests the test files of files declare.
++// A package's count is its top-level test functions, as ChangedTests names them, and its subtest calls.
++// A subtest call is a `Run` method call with two arguments that reads as one:
++// its second is a function literal over `*testing.T` or `*testing.B`, or its receiver is a parameter of such a type.
++// A table-driven test's loop therefore counts once however many rows its table holds.
++// Every package with a test file in files has a count, 0 when it declares none.
++// A file outside the module, or under testdata or a directory opening with "." or "_", is passed over;
++// a file that does not parse is an error naming it.
++func TestCounts(module Module, files FileSet) (map[string]int, error) {
++	counts := map[string]int{}
++	for _, name := range slices.Sorted(maps.Keys(files)) {
++		pkg, ok := testFileImportPath(module, name)
++		if !ok {
++			continue
++		}
++		parsed, err := parser.ParseFile(token.NewFileSet(), name, files[name], parser.SkipObjectResolution)
++		if err != nil {
++			return nil, fmt.Errorf("parse %s: %w", name, err)
++		}
++		counts[pkg] += countTests(parsed)
++	}
++	return counts, nil
++}
++
++// countTests returns the top-level test functions and subtest calls file declares.
++func countTests(file *ast.File) int {
++	count := 0
++	for _, decl := range file.Decls {
++		if fn, isFunc := decl.(*ast.FuncDecl); isFunc && isTestFunc(fn) {
++			count++
++		}
++	}
++	return count + countSubtestCalls(file, nil)
++}
++
++// countSubtestCalls returns the subtest calls under root.
++// testers names the `*testing.T` and `*testing.B` parameters of the functions that enclose root.
++func countSubtestCalls(root ast.Node, testers []string) int {
++	count := 0
++	ast.Inspect(root, func(node ast.Node) bool {
++		switch node := node.(type) {
++		case *ast.FuncDecl:
++			if node.Body != nil {
++				count += countSubtestCalls(node.Body, slices.Concat(testers, testingParams(node.Type)))
++			}
++			return false
++		case *ast.FuncLit:
++			count += countSubtestCalls(node.Body, slices.Concat(testers, testingParams(node.Type)))
++			return false
++		case *ast.CallExpr:
++			if isSubtestCall(node, testers) {
++				count++
++			}
++		}
++		return true
++	})
++	return count
++}
++
++// isSubtestCall reports whether call starts a subtest, testers being the testing parameters in scope.
++func isSubtestCall(call *ast.CallExpr, testers []string) bool {
++	selector, isSelector := call.Fun.(*ast.SelectorExpr)
++	if !isSelector || selector.Sel.Name != subtestCallName || len(call.Args) != 2 {
++		return false
++	}
++	if body, isLiteral := call.Args[1].(*ast.FuncLit); isLiteral {
++		params := body.Type.Params.List
++		return len(params) == 1 && isTestingType(params[0].Type)
++	}
++	receiver, isIdent := selector.X.(*ast.Ident)
++	return isIdent && slices.Contains(testers, receiver.Name)
++}
++
++// testingParams returns the names of funcType's parameters of type `*testing.T` or `*testing.B`.
++func testingParams(funcType *ast.FuncType) []string {
++	var names []string
++	for _, field := range funcType.Params.List {
++		if !isTestingType(field.Type) {
++			continue
++		}
++		for _, name := range field.Names {
++			names = append(names, name.Name)
++		}
++	}
++	return names
++}
++
++// isTestingType reports whether expr spells `*testing.T` or `*testing.B`.
++func isTestingType(expr ast.Expr) bool {
++	pointer, isPointer := expr.(*ast.StarExpr)
++	if !isPointer {
++		return false
++	}
++	selector, isSelector := pointer.X.(*ast.SelectorExpr)
++	if !isSelector || (selector.Sel.Name != "T" && selector.Sel.Name != "B") {
++		return false
++	}
++	qualifier, isIdent := selector.X.(*ast.Ident)
++	return isIdent && qualifier.Name == "testing"
++}
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 1367d51bb..cc407700b 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -120,7 +120,7 @@ type Result struct {
+ 	// It means a failed run's prebuilt lym binary vanished while its tests used it, so they failed whatever the code.
+ 	PrebuiltLost bool
+ 	// BudgetFindings names, joined by ", ", the test packages over budget that the failed command's log finds.
+-	// Those are over their time budget or their cost baseline.
++	// Those are over their time budget, cost baseline or test count.
+ 	// It is empty when the log holds no budget line.
+ 	BudgetFindings string
+ 	// OtherFailuresStand is set when the budget line states that a test, build or other failure stands beside the findings.
+@@ -170,13 +170,14 @@ func (r Result) UnjudgedAdvice() string {
+ 	return "when the runner crashes again, find the runtime's own fault in the output"
+ }
+ 
+-// BudgetOnly reports whether the failed command's only failures are test packages over time budget or cost baseline.
++// BudgetOnly reports whether the failed command's only failures are test packages over a budget:
++// their time budget, cost baseline or test count.
+ // No rerun mends such a result and no fixer gets it:
+-// cutting a package's tests, or raising its cost, is a design call for the writer, never a cold fix.
++// cutting a package's tests, or raising its cost or test count, is a design call for the writer, never a cold fix.
+ func (r Result) BudgetOnly() bool { return r.BudgetFindings != "" && !r.OtherFailuresStand }
+ 
+ // BudgetStopLead opens the words BudgetStop says, ahead of the packages it names.
+-const BudgetStopLead = "only failures are test packages over their time budget or their cost baseline: "
++const BudgetStopLead = "only failures are test packages over their time budget, their cost baseline or their merge base's test count: "
+ 
+ // BudgetStop says what stopped a budget-only result, as words that follow a possessive such as "the verify command's".
+ // When the budget line states it, the words also say which of the packages' test or fixture files the change edits.
+@@ -203,7 +204,7 @@ func (r Result) BudgetAdvice() string {
+ }
+ 
+ // BudgetAdviceReturning is the way forward of a budget-only result, closed by returnStep.
+-// returnStep, such as "resume it", returns the run to the stopped row once the tests are cut or the cost rise is stated.
++// returnStep, such as "resume it", returns the run to the stopped row once the tests are cut or the rise is stated.
+ // When the branch lacks the landing that set a named package's cost baseline, the way forward is a merge of the parent:
+ // the branch may still run the costlier tests that landing replaced.
+ func (r Result) BudgetAdviceReturning(returnStep string) string {
+@@ -211,7 +212,7 @@ func (r Result) BudgetAdviceReturning(returnStep string) string {
+ 		return "send the run back to merge its parent branch, which holds the landings that set the cost baselines of " + r.BudgetBaselinesBehind + ", then " + returnStep +
+ 			"; cut a package's tests or state its rise only for a finding that still stands after the merge; each package's budget finding line in the output names what rose"
+ 	}
+-	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", then " + returnStep + "; each package's budget finding line in the output names what rose"
++	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, to make a new test a row or an assertion of an existing table-driven test or flow, or, for a cost or a test count the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", then " + returnStep + "; each package's budget finding line in the output names what rose"
+ }
+ 
+ // CarriedBudget returns the budget-only result a site judges in place of a rerun's pass.
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 0fc08eb7e..8328b8a6c 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -55,7 +55,7 @@
+ //
+ // After the last batch, the plan-level verify runs the hub's verify gate call through `verifytree.Verify`.
+ // A failure is rerun once, and a pass on the rerun is flaky.
+-// A run is never rerun when it judged no code or its only failures are test packages over time budget or cost baseline:
++// A run is never rerun when it judged no code or its only failures are test packages over time, cost or test count:
+ // it stops the row with no fixer, and so does the batch gate.
+ // A rerun that passes a failure beside budget findings stops the row on those findings alone.
+ // It first drops the call's verified-tree entry, so the verify runs again after the stop.
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 0b2e298b6..59178c5d5 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -890,7 +890,7 @@ func TestRun(t *testing.T) {
+ 			fx := newRunFixture(t, 1, "one")
+ 			fx.verify.scripts = []verifyScript{tt.script}
+ 
+-			requireStuck(t, mustRun(t, fx), "over their time budget or their cost baseline: example.test/slow")
++			requireStuck(t, mustRun(t, fx), "over their time budget, their cost baseline or their merge base's test count: example.test/slow")
+ 
+ 			if len(fx.verify.calls) != tt.wantCalls {
+ 				t.Errorf("verify calls = %d; want %d", len(fx.verify.calls), tt.wantCalls)
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index c7b04c865..902704011 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -171,7 +171,7 @@ func driftGateHandedToParent(gate shuttleengine.Gate, reportPath string) shuttle
+ // batchGateClosure returns the gate that runs call through verifytree.Verify at each arrival.
+ // A dirty tree and a failed run fail with findings the agent reads.
+ // A run that judged no code fails terminally.
+-// So does one whose only failures are test packages over their time budget or cost baseline.
++// So does one whose only failures are test packages over their time budget, cost baseline or test count.
+ func batchGateClosure(geom Geometry, name, call string) shuttleengine.Gate {
+ 	paths := verifytree.NewPaths(geom.PaneCwd, geom.VerifyDir)
+ 	attempt := 0
+@@ -208,7 +208,7 @@ func unjudgedFindings(res verifytree.Result) string {
+ 	return fmt.Sprintf("The verify command's %s, so no test judged the code: %s. No change to the code mends it; before it runs again, note that %s; output: %s.", res.UnjudgedStop(), res.Detail, res.UnjudgedAdvice(), res.Log)
+ }
+ 
+-// budgetFindings words a verify whose only failures are test packages over time budget or cost baseline.
++// budgetFindings words a verify whose only failures are test packages over time budget, cost baseline or test count.
+ // No fixer gets such a verify.
+ func budgetFindings(res verifytree.Result) string {
+ 	return fmt.Sprintf("The verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s; output: %s.", res.BudgetStop(), res.BudgetAdvice(), res.Log)
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 312db5d01..47da70a80 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -160,7 +160,7 @@ type verifyOutcome struct {
+ 	Report runplan.VerifyGateReport
+ 	// Halts reports that no fixer can mend the verify, so the row stops on Findings:
+ 	// it judged no code, by a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary,
+-	// or its only failures are test packages over their time budget or cost baseline.
++	// or its only failures are test packages over their time budget, cost baseline or test count.
+ 	Halts bool
+ }
+ 
+diff --git a/internal/webstercli/verify.go b/internal/webstercli/verify.go
+index e1ee1a8c0..47fc92061 100644
+--- a/internal/webstercli/verify.go
++++ b/internal/webstercli/verify.go
+@@ -7,10 +7,10 @@
+ // A command that judged no code is an error envelope too.
+ // That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+ // The envelope names those runs and says to run the verb again rather than fix the code.
+-// A command whose only failures are test packages over their time budget or their cost baseline is an error envelope too;
+-// it names those packages under `findings.budget_findings`.
++// A command whose only failures are test packages over time, cost or test count is an error envelope too.
++// It names those packages under `findings.budget_findings`.
+ // Where the branch lacks the landing that set a baseline, the way forward is to merge the parent branch.
+-// Otherwise it is to cut their tests or state a cost rise.
++// Otherwise it is to cut their tests, fold new tests into existing ones or state a rise.
+ 
+ package webstercli
+ 
+@@ -50,11 +50,12 @@ whose prebuilt lym binary vanished while its tests used it, judged no code: it
+ is refused naming those runs under "findings", and the way forward is to run
+ the verb again.
+ 
+-A command whose only failures are test packages over their time budget or
+-cost baseline is refused naming them under "findings.budget_findings"; the way
+-forward is to cut their tests or to run "lym gate baseline raise", or, when
+-the branch lacks the landing that set a cost baseline, to merge the parent
+-branch first.
++A command whose only failures are test packages over their time budget, cost
++baseline or test count is refused naming them under
++"findings.budget_findings"; the way forward is to cut their tests, to make a
++new test a row or an assertion of an existing one, or to run "lym gate baseline
++raise", or, when the branch lacks the landing that set a cost baseline, to merge
++the parent branch first.
+ 
+ A pause covering the worktree holds the run until the resume: the verify waits
+ before its command, and stops a running command at the pause's grace end.
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index 3cc6a2b30..f22435dac 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -287,7 +287,7 @@
+ // accept-audit accepts the fix commits in that range.
+ // A failure is rerun once and only a failure that survives the rerun goes to a fixer;
+ // a hang (classifyHang) or a run that judged no code is never rerun, since neither is flakiness.
+-// Nor is a run whose only failures are test packages over their time budget or cost baseline.
++// Nor is a run whose only failures are test packages over their time budget, cost baseline or test count.
+ // It stops the run with no fixer, since cutting tests to a time is the writer's design call.
+ // A rerun that passes a failure beside budget findings stops the run on those findings alone.
+ // It first drops the command's verified-tree entry, so the reentry runs the gate again.
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index 287dc5818..2e0d56d21 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -227,7 +227,7 @@ type verifyGateSeams struct {
+ // A run judged no code when its result is a crash, a pressure stop, a config refusal or a lost prebuilt binary:
+ // it fails `Terminal` at once, on the first run or the rerun, naming those runs,
+ // and no fixer gets it, no attempt is spent and no report is written.
+-// A run whose only failures are test packages over time budget or cost baseline fails `Terminal` the same way.
++// A run whose only failures are test packages over time, cost or test count fails `Terminal` the same way.
+ // Its findings name them.
+ // A failure whose budget findings stand beside other failures is rerun.
+ // When the rerun passes, the gate fails `Terminal` on the first run's budget findings alone.
+@@ -531,7 +531,7 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 	// failBudget fails the gate terminally for res, a verify with no failure but test packages over budget.
+ 	// Cutting tests to meet a time is the writer's design call, so no fixer gets it and it is never rerun.
+ 	failBudget := func(res verifytree.Result) shuttleengine.GateResult {
+-		logger.Warn("websterengine: verify gate's only failures are test packages over their time budget or cost baseline, so no fixer runs", "attempt", attempt, "packages", res.BudgetFindings, "log", res.Log)
++		logger.Warn("websterengine: verify gate's only failures are test packages over their time budget, cost baseline or test count, so no fixer runs", "attempt", attempt, "packages", res.BudgetFindings, "log", res.Log)
+ 		findings := fmt.Sprintf("%s: the verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s; output: %s.", verifyGateBudgetFindingsPrefix, res.BudgetStop(), res.BudgetAdvice(), res.Log)
+ 		return shuttleengine.GateResult{Passed: false, Terminal: true, Findings: findings}
+ 	}
+diff --git a/internal/websterengine/verifygate_test.go b/internal/websterengine/verifygate_test.go
+index 61a7e172a..6a090190d 100644
+--- a/internal/websterengine/verifygate_test.go
++++ b/internal/websterengine/verifygate_test.go
+@@ -384,7 +384,7 @@ func TestVerifyGate_CrashOrBudgetFailsTerminalWithoutFixer(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	const crashDetail = "gate test runner crashed with no failing test: tier1 (exit 134, SIGABRT)"
+-	const budgetDetail = "over their time budget or their cost baseline: example.com/mod/internal/slow"
++	const budgetDetail = "over their time budget, their cost baseline or their merge base's test count: example.com/mod/internal/slow"
+ 	const budgetNoFixer = "No rerun or fixer mends it"
+ 	crashed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: crashDetail}
+ 	budgetOnly := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/mod/internal/slow"}
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index dad1627a7..3db5baa38 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -407,12 +407,34 @@ and the CPU time of the binary and the children it waited for, which depends on
+   read from `lym gate report`'s `package_costs`.
+   It never states a target in wall seconds, which depend on the machine and its load.
+ 
++## A package holds to its test count
++
++As [Test economy](#test-economy) says, a fix or a new case is a row or an assertion of an existing table-driven test or flow.
++A new top-level test function comes only when no test of its package covers the area.
++The gate holds each Go test package to that by its count of tests.
++
++- A package's count is the top-level test functions and subtest calls of its `_test.go` files.
++  A subtest call is a two-argument `Run` call whose second argument is a function literal
++  taking one `*testing.T` or `*testing.B`, or whose receiver is such a parameter of an enclosing function.
++  `internal/testreach` counts both from the files' text.
++  So a table-driven test's loop counts once, however many rows it holds.
++- The baseline is the package's count at the merge base with the parent branch,
++  so a landing that cuts tests lowers it for every branch that holds the landing.
++  A moved or renamed package keeps the count of the test files renamed into it.
++- A package the change raises past its baseline fails the tier run with a test count finding,
++  in the calls the cost ratchet judges, and the finding names both counts.
++- A change that needs a new top-level test states why with `lym gate baseline raise <package>... --reason <why>`,
++  and its change description names the test.
++  The rise passes the count in that task's own calls, and on a batch's chain commit, until the task lands.
++  The rise also drops the package's cost baselines until the landing sets them again.
++
+ ## Test economy
+ 
+ The rule on which tests a change adds, keeps or merges, and what a review raises about them,
+ holds for every repository and stands once, in the shipped stencil `contracts/stencils/loom/loom-fragment-test-economy.md`.
+ A brief includes it by name, and a review rubric points at it, so neither restates it.
+-Enforcement is review discipline, not a test.
++Review enforces it, and the gate holds its rows-over-new-tests part,
++as [A package holds to its test count](#a-package-holds-to-its-test-count) says.
+ That rule wins where `scribe:testing` and `scribe:golang-testing` differ from it:
+ no rule asks to cover every path, case or edge.
+ This section keeps only this repository's own parts.
