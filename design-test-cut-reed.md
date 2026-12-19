@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Code-Burler-Review
+`test-cut-reed` · Task · enhancement, testkit · running · Code-Burler-Fix
 
 Decision record: [Sketch](decision-test-cut-reed.md)
 
