@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:15:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:15:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-gate-report
+## T10 test-cut-gate-report
 
+- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
 - 12-19 17:15 settle by ly:orch: decision add: F5: one Compute table test, because D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
 - 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
