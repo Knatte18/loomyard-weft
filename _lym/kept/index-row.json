@@ -1,0 +1,17 @@
+{
+  "slug": "tent-policy-agent-cache",
+  "handle": "T6",
+  "title": "One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "7817994d61d0cea84151aeb1c591784903e210de",
+  "landing_time": "2026-12-19T16:17:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
