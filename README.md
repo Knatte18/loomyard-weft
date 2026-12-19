@@ -39,22 +39,22 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 2h<br>25m | gate |
 | T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 24m<br>24m | testkit |
-| T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Darn-Write | neve | `A [1]` | 23m<br>23m | testkit |
-| T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `A [1]` | 23m<br>23m | testkit |
-| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 23m<br>23m | testkit |
+| T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Darn-Write | neve | `A [1]` | 24m<br>24m | testkit |
+| T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 24m<br>24m | testkit |
+| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 24m<br>24m | testkit |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T14 |  |  | 14h<br>14h | dobby, batten |
+| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T14 |  |  | 15h<br>14h | dobby, batten |
 | T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T3 |  |  | 2h<br>25m | gate, testkit |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 1h<br>24m | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 1h<br>25m | gate, farm, deploy |
 
 ### Enhancements (1)
 
@@ -78,13 +78,13 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T10 |  |  | 16h<br>24m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T10 |  |  | 16h<br>25m | shuttle, cwd, gate, codex, docs |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 44m<br>44m |  |
+| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 45m<br>45m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
@@ -97,7 +97,7 @@ Owner `neve`
 | T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | landing · Finalize | neve | `A [1]` | 14h<br>52m | shuttle, creel |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 15h<br>15h | dobby, batten |
 | T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>52m | cwd, fabric |
-| T19 | **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn | Code-Burler-Fix | neve | `A [1]` | 35m<br>22m | dobby |
+| T19 | **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn | Code-Burler-Fix | neve | `B [2]` | 36m<br>23m | dobby |
 
 ### Layer B (1)
 
