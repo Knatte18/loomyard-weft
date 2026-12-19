@@ -1,0 +1,23 @@
+verdict: hand-on
+reason: |-
+  The stop is a tier1 cost-baseline failure in nine packages at the Code-Burler-Fix round 2 gate (.lym/verify/verify-10.log). This change did not cause it. The branch is missing a cost cut that landed on main after the branch was cut. The tackler's two options both rest on the premise that the change raised the costs, and that premise is false.
+
+  Facts I checked:
+  - The measured counts did not change across the run. Build's tier1 gate (verify-4.log, 13:23Z, farm:septim, exit 0) measured cmd/lym 761, adoptcli 1110, boardengine 4090, fabriccli 4110, hubreconcile 1559, runpusher 743 and tendercli 1006 processes. verify-9 and verify-10 measured the same figures. No fix round moved them.
+  - tier1 has no baselines of its own. internal/gatecli/ratchet.go baselineOf therefore judges tier1 against the tier2 baselines. `lym gate report` shows those were all updated at 2026-12-19T14:43:35+01:00, from a tier2 measurement of another task taken at 14:38:28.
+  - 14:43:35 is when main's 100899c56 was committed, right after 7e73f8e3d ("Cut git processes in hub template copies and the git layer"). That commit cuts git calls in internal/hubforge template copies and in gitrepo/gitexec/fabricengine. Its message says every package that builds hubs or goes through gitrepo benefits. The branch is based on 88e7148e8 and has neither commit: `git log 88e7148e8..origin/main` lists 14742590d, 7e73f8e3d and 100899c56.
+  - The change's production edits in adoptcli, hardencli, hubreconcile, runpusher and tendercli only pass context.Background() to a changed signature. In boardengine and fabricengine the edits pass a context and admit a pause gate, and neither adds a git call. Yet tendercli reads 1006 against a 544 baseline and hardencli 778 against 561. This change cannot produce rises like that.
+  - `git merge-tree --write-tree HEAD origin/main` merges cleanly. The only file both sides touch is docs/overview.md.
+
+  Why I hand on: the fix is to bring main into the task branch, or to state a baseline rise. My allowed actions here are git add and git commit, plus the circling and decision verbs, which do not apply at this error stop. I may not merge or run `lym gate baseline raise`. A plain resume or goto would fail the same gate against the same baselines. I recorded no decision, because the scope is closed and the call is not a design call. I made no commit.
+verbs: []
+question: |-
+  Code-Burler-Fix round 2's gate failed only on tier1 cost baselines in nine packages: cmd/lym, adoptcli, battencli, boardengine, fabriccli, hardencli, hubreconcile, runpusher and tendercli.
+
+  This change did not raise those costs. The branch (base 88e7148e8) lacks main's 7e73f8e3d, "Cut git processes in hub template copies and the git layer". When that work landed at 14:43:35, the tier2 baselines these tier1 runs are judged against dropped to its post-cut figures. The branch's counts are the same as at Build's passing tier1 gate (verify-4.log), and `git merge-tree` shows main merges cleanly; the only shared file is docs/overview.md.
+
+  Options, recommended first:
+  (1) Merge origin/main into the dobby-pass-gate-remaining-calls branch in its worktree, then run `lym loom resume dobby-pass-gate-remaining-calls`. The accepted review is kept, and the re-run gate measures the tree with the git cut, so the costs should come back under the baselines. Finalize would merge main anyway, so this only brings that merge forward. It also keeps the hub's baselines closed for other tasks.
+  (2) If merging now is not wanted, run `lym gate baseline raise` on the nine packages, with a reason saying the branch predates 7e73f8e3d's git-call cut and the change adds no git calls, then resume. This leaves those nine packages' baselines open hub-wide until this task lands.
+
+  Do not take the tackler's option of cutting the nine packages' tests. It answers a cost rise this change did not make, and it would take the run far outside its board entry.

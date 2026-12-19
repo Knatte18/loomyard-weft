@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "Code-Burler-Fix round 2's verify gate (lym gate test --wait --gate code-burler-fix, verify log .lym/verify/verify-10.log) failed only on tier1 cost and time budget findings. Nine test packages (cmd/lym, internal/adoptcli, battencli, boardengine, fabriccli, hardencli, hubreconcile, runpusher, tendercli) rose past their cost baselines on re-run too: for example battencli processes 5462 against a 4320 baseline plus 278 over its allowance, and boardengine processes 4090 against 3259 plus 179.2 over. The gate's own failure report says the tests were changed in cmd/lym, battencli and boardengine, and the rises reach packages the change only touches indirectly, so the change itself probably raised process and git-call counts. The reviewer and fixer rounds cannot mend a cost number, and a plain resume would fail the same gate again. Both ways forward need a scope or design choice from the run's parent: cut the tests back, or record a deliberate cost raise. Neither is a goto to Code-Burler-Fix.",
+  "question": "The verify gate stopped on cost-baseline and time-budget findings in nine test packages after the Code-Burler-Fix round 2 fix, and no fix round can mend it. Options: (1) recommended first: send the run back to cut the named packages' tests to a few broad ones under PATTERN-test-speed, so the rises are removed rather than accepted; the change did not need to add process or git-call cost, and a raised baseline stays on record. (2) run `lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e` for each named package, then resume with `lym loom resume`; choose this only if the added cost is intended. Which option do you want? Once you answer, the run can resume.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

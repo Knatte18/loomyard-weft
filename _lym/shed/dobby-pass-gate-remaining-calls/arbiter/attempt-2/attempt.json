@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Burler-Fix",
+    "history_length": 15,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T14:50:55.632201463+01:00",
+  "deadline": "2026-12-19T15:20:55.632201463+01:00",
+  "strand_guid": "9e5789a8a82cfb10c002d27e50b3f897",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/drive-reports/drive-envelope-20261219-145030-ad67.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/drive-reports/drive-report-20261219-145055-a51a.md",
+  "snapshot": {
+    "head": "80aaa8e4c3f778d93862ac162faeef4941890476",
+    "branch": "dobby-pass-gate-remaining-calls",
+    "dirty": {}
+  }
+}
