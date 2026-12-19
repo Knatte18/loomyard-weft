@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:41:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:41:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-broad-flow-tests
 
+- 12-19 11:41 settle by ly:RELAY: batched the held-turn notice #9941 of ly:loomcli-broad-flow-tests:darn, because an answerer works on its question #9940
 - 12-19 11:41 settle by ly:RELAY: started an answerer for question #9940 from ly:loomcli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
@@ -1056,8 +1057,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
 - 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
 - 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
-- 12-18 11:41 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: handle B2 → T9, kind note → task, status none → draft, because B2+B3 bundle (gatecli gate output) by the same-package rule, full auto
-- 12-18 11:41 board-write by ly:orch: changed B2 farm-skipped-tests-hide-failures: body, issues; merged B3 gate-tier-spelling-carried-pass into farm-skipped-tests-hide-failures, because B2 and B3 both change internal/gatecli gate output: one bundle by the same-package rule
 
 ## burler-fix-rerun-no-review
 
@@ -1166,7 +1165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 - 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
 
 ## triage-line-undelivered
 
