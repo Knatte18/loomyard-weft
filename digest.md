@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:11:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:19:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 test-cut-shuttle
 
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## P4 test-cut
@@ -1547,10 +1548,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
 
-## loomcli-core-records-await
-
-- 12-18 14:18 landing by ly:DOBBY: loomcli-core-records-await: landed as c4702a68c8fe
-
 ## Events with no entry
 
 - 12-19 14:02 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T2 dobby-pass-gate-remaining-calls
@@ -1756,5 +1753,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
 - 12-18 14:26 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-exten-followup-8869ec` (`planparser-exten-followup-8869ec`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-exten-followup-8869ec`, because E4 alone became the darn task planparser-exten-followup-8869ec with profile light, since it is an enhancement note in one package. Its waits were chained after weave-batch-skew-misclassed, which already waits on the others, and it was released.
-- 12-18 14:18 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T6 pattern-md-at-headroom: depends_on; removed T48 loomcli-core-records-await
 
