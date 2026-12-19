@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:46:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:46:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 reedcli-ctrlc-smoke-flaky
@@ -1503,6 +1503,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:46 settle by ly:triage: the triage agent settled its line: tasks made: `reedcli-ctrlc-smoke-flaky` (`reedcli-ctrlc-smoke-flaky`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made reedcli-ctrlc-smoke-flaky (T4) a draft darn task, profile light, as a lone bug note, and added label reed. Left it a draft with no depends_on, since gate-speed is neither done, a beam nor a bundled-fixes project; the line's waits for it are gatecli-test-cost-cut, battencli-broad-flow-tests and boardengine-broad-flow-tests.
 - 12-19 12:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:46 settle by ly:AUTONOMY: started the triage agent ly:triage over reedcli-ctrlc-smoke-flaky, because the note-to-task row gives the module the line's notes
 - 12-19 12:46 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
