@@ -22,3 +22,9 @@ The hand-back's way forward should name the merge, not cutting tests or raising 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-75842d -->
+- Ruled by arbiter on 2026-12-19, on finding F2, at round 1 at Code-Bouncer of run baseline-stale-branch: The gate keeps failing the package, names the landing the branch lacks in its line and names the merge of the parent branch as the hand-back's way forward, which the sent-back run carries out. This form builds the Change's merge-and-re-run branch, so the gate does not merge and does not judge against the merge base's baseline.
+<!-- /lym:ruling arbiter-r1-75842d -->
