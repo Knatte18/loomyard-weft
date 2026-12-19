@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 12:46 UTC; every age below is as of then.
+Rendered 2026-12-19 12:47 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -41,17 +41,22 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | gate, testkit |
 | T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | testkit |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  | 1 |  | 14m<br>0m | testkit, board |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 2h<br>1h | gate, farm, deploy |
 
-### Draft (2)
+### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  |  |  | 14m<br>0m | testkit, board |
 | T4 | `draft` **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light |  |  |  | 0m<br>0m | testkit, reed |
 
 ### Enhancements (1)
