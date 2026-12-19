@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T09:39:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 hub-templates-battencli
+## hub-templates-battencli
 
+- 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9762 to ly:hub-templates-battencli:darn, because the orch answered the forward of the question
 - 12-19 09:39 board-write by operator: changed T7 hub-templates-battencli: status running · Darn-Write → draft
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
