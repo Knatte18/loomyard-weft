@@ -1,6 +1,6 @@
 # Measure the re-exec hold over a day and retune its bound
 
-`dobby-reexec-hol-followup-ef7bb3` · Task · enhancement, dobby · starting · Open-IDE
+`dobby-reexec-hol-followup-ef7bb3` · Task · enhancement, dobby · running · Preflight
 
 The five-minute bound on how long a replaced lym binary holds every pass (reexecHoldBound in internal/dobbyengine/reexechold.go) rests on estimates from one morning's landing times, since the dobby's log had no line for a hold's start. The bound now logs a line when each hold starts and one naming how long it stood when it ends. Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value. The ruling on the run's F2 accepted the morning's estimate and leaves this measurement outside the run.
 
