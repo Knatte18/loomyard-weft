@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:14:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:14:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## anchor-root-fallback
+
+- 12-19 12:14 landing by ly:DOBBY: anchor-root-fallback: landed as 85482dfca3f3
+- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:56 board-write by ly:orch: changed T15 anchor-root-fallback: depends_on, because deps audit: its lymcwd, fabricengine and loomcli paths share none with tent-policy-agent-cache
+- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
+- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
+- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: handle B1 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note anchor-root-fallback alone: a bug note becomes a darn task, solid for a change to anchor resolution and pair creation
 
 ## tenter-bytes-notice-names-no-run
 
@@ -193,14 +202,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
 - 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
 - 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
-
-## anchor-root-fallback
-
-- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:56 board-write by ly:orch: changed T15 anchor-root-fallback: depends_on, because deps audit: its lymcwd, fabricengine and loomcli paths share none with tent-policy-agent-cache
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: handle B1 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note anchor-root-fallback alone: a bug note becomes a darn task, solid for a change to anchor resolution and pair creation
 
 ## T13 cold-restore-sent-bytes
 
