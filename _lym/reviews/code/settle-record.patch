@@ -1,0 +1,220 @@
+diff --git a/internal/gatecli/dotnetfixture_integration_test.go b/internal/gatecli/dotnetfixture_integration_test.go
+index 009f3088e..1c8b77e3b 100644
+--- a/internal/gatecli/dotnetfixture_integration_test.go
++++ b/internal/gatecli/dotnetfixture_integration_test.go
+@@ -4,16 +4,19 @@
+ package gatecli
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
++	"sync"
+ 	"testing"
+ 
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -175,33 +178,61 @@ func dotnetFixtureFiles(t *testing.T, dotnet string) (files map[string]string, p
+ 	}, packages
+ }
+ 
++// dotnetProbe is this test binary's one probe of the .NET SDK and its NuGet global-packages folder.
++// Each probe starts dotnet more than once, a restore among them, so the binary's .NET tests share one.
++var dotnetProbe struct {
++	once                sync.Once
++	framework, packages string
++	// failure, when not empty, is why the probe failed, which fails every test that asks for it.
++	failure string
++}
++
+ // requireDotnetTestPackages returns the target framework of this machine's .NET SDK and its NuGet global-packages folder.
+ // It fails the test when dotnet has no SDK, the folder lacks the test packages dotnetPackageReferences names,
+ // or any probe's `dotnet` errors: a skip covers only a missing program, which the caller checks for.
++// The test binary probes once, with the dotnet of its first call.
+ func requireDotnetTestPackages(t *testing.T, dotnet string) (framework, packages string) {
+ 	t.Helper()
+-	versionOut, err := runDotnetProbe(dotnet, t.TempDir(), "--version")
++	dotnetProbe.once.Do(func() {
++		dotnetProbe.framework, dotnetProbe.packages, dotnetProbe.failure = probeDotnetTestPackages(dotnet)
++	})
++	if dotnetProbe.failure != "" {
++		t.Fatal(dotnetProbe.failure)
++	}
++	return dotnetProbe.framework, dotnetProbe.packages
++}
++
++// probeDotnetTestPackages returns the target framework of the .NET SDK dotnet runs and its NuGet global-packages folder.
++// It returns a failure instead when dotnet has no SDK, the folder lacks the test packages dotnetPackageReferences names,
++// or any probe's `dotnet` errors.
++func probeDotnetTestPackages(dotnet string) (framework, packages, failure string) {
++	probeDir, err := lymtemp.MkdirTemp("dotnet-probe-")
+ 	if err != nil {
+-		t.Fatalf("dotnet --version failed, so no .NET SDK runs: %v\n%s", err, versionOut)
++		return "", "", fmt.Sprintf("make the dotnet probe's directory: %v", err)
++	}
++	defer os.RemoveAll(probeDir)
++
++	versionOut, err := runDotnetProbe(dotnet, probeDir, "--version")
++	if err != nil {
++		return "", "", fmt.Sprintf("dotnet --version failed, so no .NET SDK runs: %v\n%s", err, versionOut)
+ 	}
+ 	major, _, found := strings.Cut(strings.TrimSpace(string(versionOut)), ".")
+ 	if !found || major == "" {
+-		t.Fatalf("dotnet --version printed %q; want a dotted SDK version", versionOut)
++		return "", "", fmt.Sprintf("dotnet --version printed %q; want a dotted SDK version", versionOut)
+ 	}
+ 	framework = "net" + major + ".0"
+ 
+-	listing, err := runDotnetProbe(dotnet, t.TempDir(), "nuget", "locals", "global-packages", "--list")
++	listing, err := runDotnetProbe(dotnet, probeDir, "nuget", "locals", "global-packages", "--list")
+ 	if err != nil {
+-		t.Fatalf("dotnet nuget locals failed: %v\n%s", err, listing)
++		return "", "", fmt.Sprintf("dotnet nuget locals failed: %v\n%s", err, listing)
+ 	}
+ 	_, packages, found = strings.Cut(strings.TrimSpace(string(listing)), "global-packages:")
+ 	if packages = strings.TrimSpace(packages); !found || packages == "" {
+-		t.Fatalf("dotnet nuget locals printed %q; want the global-packages folder", listing)
++		return "", "", fmt.Sprintf("dotnet nuget locals printed %q; want the global-packages folder", listing)
+ 	}
+ 
+ 	// The probe restores a copy of the test packages outside every fixture.
+ 	// A missing package then fails the test before it leaves an obj/ in a tree the gate diffs.
+-	probeDir := t.TempDir()
+ 	probeProject := `<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+     <TargetFramework>` + framework + `</TargetFramework>
+@@ -211,12 +242,12 @@ func requireDotnetTestPackages(t *testing.T, dotnet string) (framework, packages
+ </Project>
+ `
+ 	if err := os.WriteFile(filepath.Join(probeDir, "Probe.csproj"), []byte(probeProject), 0o644); err != nil {
+-		t.Fatal(err)
++		return "", "", fmt.Sprintf("write the probe project: %v", err)
+ 	}
+ 	if out, err := runDotnetProbe(dotnet, probeDir, "restore", "Probe.csproj", "--source", packages); err != nil {
+-		t.Fatalf("the global-packages folder %s lacks the test packages: %v\n%s", packages, err, out)
++		return "", "", fmt.Sprintf("the global-packages folder %s lacks the test packages: %v\n%s", packages, err, out)
+ 	}
+-	return framework, packages
++	return framework, packages, ""
+ }
+ 
+ // dotnetSolution is the classic solution file of the fixture's three projects.
+diff --git a/internal/gatecli/farmdotnet_integration_linux_test.go b/internal/gatecli/farmdotnet_integration_linux_test.go
+index d7d97285b..e5a740b1c 100644
+--- a/internal/gatecli/farmdotnet_integration_linux_test.go
++++ b/internal/gatecli/farmdotnet_integration_linux_test.go
+@@ -1,4 +1,4 @@
+-// farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm.
++// farmdotnet_integration_linux_test.go runs a vstest tier of a C# fixture on a farm started under umask 077.
+ // The fixture's own NuGet packages come from the folder feed under testdata/nugetfeed,
+ // and its test packages from this machine's global packages folder.
+ 
+@@ -263,6 +263,12 @@ func (r *farmRig) awaitProvisioned(t *testing.T) {
+ 	}
+ }
+ 
++// TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks runs the fixture's tier on a farm whose caches are its own.
++// A call refuses a package this machine lacks, and the farm is sent the packages it lacks once.
++// The farm server starts under umask 077, which a server started over SSH inherits from its start program,
++// and the .NET toolchain it keeps must still run.
++// Only the farm server starts under the umask, so the test process keeps its own and the test runs in parallel.
++//
+ //lym:only upkeep
+ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -270,6 +276,7 @@ func TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks(t *testing.T) {
+ 	rig := newDotnetFarmRig(t)
+ 	// The test reads what the farm lacks, which packages another server's run left in shared caches would hide.
+ 	rig.ownCaches = true
++	rig.serverUmask = "077"
+ 	rig.restore(t)
+ 	rig.startFarm(t)
+ 	rig.awaitProvisioned(t)
+diff --git a/internal/gatecli/farmdotnetumask_integration_linux_test.go b/internal/gatecli/farmdotnetumask_integration_linux_test.go
+deleted file mode 100644
+index 463c81752..000000000
+--- a/internal/gatecli/farmdotnetumask_integration_linux_test.go
++++ /dev/null
+@@ -1,34 +0,0 @@
+-// farmdotnetumask_integration_linux_test.go runs a vstest tier of a C# fixture on a farm started under umask 077.
+-
+-package gatecli
+-
+-import (
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests runs the fixture's tier on a farm started under umask 077.
+-// A farm server started over SSH inherits that umask from its start program,
+-// and the .NET toolchain it keeps must still run.
+-// Only the farm server starts under the umask, so the test process keeps its own and the test runs in parallel.
+-// A test farm runs commands as the test's own uid, so the test pins that the run passes under the umask.
+-//
+-//lym:only upkeep
+-func TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests(t *testing.T) {
+-	tiergate.Require(t, 2)
+-	t.Parallel()
+-	rig := newDotnetFarmRig(t)
+-	rig.serverUmask = "077"
+-	rig.restore(t)
+-	rig.startFarm(t)
+-	rig.awaitProvisioned(t)
+-
+-	out, call := rig.gate(t, 0, "--host", beamsetting.GateHostFarm)
+-	_, verdict := rig.farmRunOf(t, call, out)
+-
+-	if verdict.Passed != 2 || verdict.Failed != 0 {
+-		t.Errorf("verdict record = %+v; want both tests passed; the gate call printed:\n%s", verdict, out)
+-	}
+-}
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index 9a75a5f2b..d0424d6fd 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -855,13 +855,10 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 	f.greenCarrySteps(t)
+ }
+ 
+-// TestGateTest_DotnetBuildStep runs the shared build of a dotnet scope in tier0's slots and fails the call with its exit.
++// dotnetBuildSteps runs the shared build of a dotnet scope in tier0's slots and fails the call with its exit.
+ // An inert or empty diff runs none, and a carry: false tier that opts into it runs it first.
+-func TestGateTest_DotnetBuildStep(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	f := newScopesHub(t)
++func (f *scopesHub) dotnetBuildSteps(t *testing.T) {
++	t.Helper()
+ 	f.step(t, "a dotnet scope that selected no test class runs the build once in tier0's slots, runs no tier0 command and runs tier1 whole", func(t *testing.T) {
+ 		f.writeDotnet(t, scopesSharedBuild)
+ 		f.edit(t, "cs/Lib/Unused.cs", "namespace Lib;\n\npublic class Unused { public int Edge; }\n")
+@@ -997,8 +994,9 @@ func (f *scopesHub) greenCarrySteps(t *testing.T) {
+ 	})
+ }
+ 
+-// TestGateTest_FailureAndObserverFlows runs the live failures of a call and the in-process gate over one hub:
+-// a card tier that times out, a vet run that fails, and the observer an in-process gate tells of each tier.
++// TestGateTest_FailureAndObserverFlows runs a call's live failures, its shared build and the in-process gate.
++// They share one hub: a card tier that times out, a vet run that fails, a dotnet scope's shared build,
++// and the observer an in-process gate tells of each tier.
+ func TestGateTest_FailureAndObserverFlows(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -1150,4 +1148,6 @@ func TestGateTest_FailureAndObserverFlows(t *testing.T) {
+ 			t.Errorf("ended records = %+v; want tier0's blocked record, failed with the build's exit 1", ended)
+ 		}
+ 	})
++
++	f.dotnetBuildSteps(t)
+ }
