@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:50:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:50:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## api-retry-prompt-new-wording
+## T11 api-retry-prompt-new-wording
 
+- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, because Every API error otherwise stalls a run by hand
 - 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
 - 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
