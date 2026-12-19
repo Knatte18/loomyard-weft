@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-pass-gate-remaining-calls",
+  "handle": "T2",
+  "title": "Carry an in-process pass's gate to its board sync, records push, owner pull and registration",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0640d281d74f543268d13555cdb622080be62e0c",
+  "landing_time": "2026-12-19T14:00:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
