@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:23:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:24:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-wait-process-fold
@@ -1601,7 +1601,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
-- 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
 
 ## skills-only-load-sources
 
@@ -1613,6 +1612,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 19:23 settle by ly:AUTONOMY: started the triage agent ly:triage over wait-process-live-after-figures, because the note-to-task row gives the module the line's notes
 - 12-19 19:04 board-write by operator: changed T2 land-notice-missing-on-landing: depends_on; changed T6 stale-branch-baseline-halt: depends_on; changed T7 lym-wait-process-fold: depends_on; removed T8 lym-idle-process-memory
 - 12-19 18:51 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
