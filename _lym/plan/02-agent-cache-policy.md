@@ -1,15 +1,15 @@
 # Card 2 — agent-cache-policy
 
 **Create:**
-- `plan:internal/lymdirs#AgentCacheDirName` -> `const AgentCacheDirName = "lym-agent"`
-- `plan:internal/lymdirs#AgentCacheRoot` -> `func AgentCacheRoot(home string) string`
-- `plan:internal/tenting#PlaceholderAgentCache` -> `const PlaceholderAgentCache = "agent_cache"`
-- `plan:internal/tenting#ErrNeedsOperator` -> `var ErrNeedsOperator = errors.New("the start waits on the operator")`
-- `plan:internal/tenting#AgentCacheDir` -> `func AgentCacheDir(boltDir, home string) (string, error)`
-- `plan:internal/tenting#CreateAgentCache` -> `func CreateAgentCache(boltDir string, home func() (string, error)) error`
-- `plan:internal/tenting#ensureBeneath` -> `func ensureBeneath(root, dir string) error`
-- `plan:internal/shuttleengine#tenterSeams.userHome` -> `func (s tenterSeams) userHome() (string, error)`
-- `plan:internal/shuttleengine#agentCacheOf` -> `func agentCacheOf(t *testing.T, home string) string`
+- `internal/lymdirs#AgentCacheDirName`
+- `internal/lymdirs#AgentCacheRoot`
+- `internal/tenting#PlaceholderAgentCache`
+- `internal/tenting#ErrNeedsOperator`
+- `internal/tenting#AgentCacheDir`
+- `internal/tenting#CreateAgentCache`
+- `internal/tenting#ensureBeneath`
+- `internal/shuttleengine#tenterSeams.userHome`
+- `internal/shuttleengine#agentCacheOf`
 
 **Edit:**
 - `go.mod`

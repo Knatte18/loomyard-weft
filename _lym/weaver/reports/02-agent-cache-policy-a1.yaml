@@ -1,0 +1,21 @@
+status: OK
+head_sha: 8825d49aec44f87b53d7e0c52dd48b853f0eacfd
+journal: |
+  `ensureBeneath` in `internal/tenting/agentcache.go` is the link-checking creation; `createHubAgentCache` there names and makes a hub's cache.
+  `grantsSections` no longer reads `env.set`.
+  Every policy a test stages for a tented start that resolves must declare `agent_cache`.
+  `quietTentSockets` fills `tenterSeams.home`; `tenter_test.go` has `cacheOnly`, `agentCacheToken`, `fillAgentCache` and `agentCacheOf`.
+  The farm machine septim lacks the Landlock ABI tenter needs:
+  the edited tier2 broker test skips there, and passed with `lym gate test --tier 2 --host local`.
+reads:
+  - path: internal/tenting/agentcache.go
+    holds: "PlaceholderAgentCache, ErrNeedsOperator, AgentCacheDir, CreateAgentCache, ensureBeneath"
+  - path: internal/tenting/tenting.go
+    lines: 345-485
+    holds: "ForAgent and forAgent: the order of refusals and placeholder filling"
+  - path: internal/shuttleengine/tenter.go
+    lines: 85-185
+    holds: "AgentConfinement and codeRunConfinement"
+  - path: internal/shuttleengine/tenter.go
+    lines: 640-685
+    holds: "createGoCachesAhead"

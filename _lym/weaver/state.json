@@ -1,11 +1,11 @@
 {
   "runGuid": "5d61d52fcc4b9bd3cf95ed8a053b3951",
   "planRecordsCommit": "06d3885aabf3d26c1cb01b3d35fe4b8bd647a454",
-  "planFingerprint": "77b3b26512423fc9a5832fcd3d0469e05a5d2b720b9de29988211adc11e1087b",
+  "planFingerprint": "8c1bbd52f1544244e8a3c61e71156fbf82dc74b3ce3a2b0ca5e8a7baa0ad34af",
   "planFileHashes": {
     "00-overview.md": "361ecb8baf396dec306027dab049ae6552153b3ab26b9630558d9bd21c951912",
     "01-langtable-tent-block.md": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47",
-    "02-agent-cache-policy.md": "45ac8146d0af5509cc7a7e64e4d33cb82bb6918f06ab94a15ba358f0cdaebcf8",
+    "02-agent-cache-policy.md": "07a33f2568f0e8fd84c9401ebbfcf10c4ccf486d6a4786cd6f818cc2973dfc91",
     "03-operator-refusals.md": "67dc772e3dd6eb1599252ee70cfbf11128fd774fc4296aba1ab8861c2626ec98",
     "04-tent-settings.md": "77bace13e0b38a72567941f725bf420f757fe0639ec01339481bcf33e98ad59e",
     "05-resolved-path.md": "be0868471622b762fdb05c938aa5095252f9afd5300dd455ee10820f35a6157c",
@@ -370,6 +370,35 @@
       "cardShas": [
         "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
       ]
+    },
+    "2": {
+      "slug": "agent-cache-policy",
+      "cards": [
+        "02-agent-cache-policy"
+      ],
+      "cardHashes": {
+        "02-agent-cache-policy": "07a33f2568f0e8fd84c9401ebbfcf10c4ccf486d6a4786cd6f818cc2973dfc91"
+      },
+      "startSha": "b6aedf4f700ef2b527066a20b40cff2ff25ae837",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:01:09Z",
+      "begunAt": "2026-12-19T15:01:09Z",
+      "endedAt": "2026-12-19T15:16:37Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-agent-cache-policy",
+        "status": "done",
+        "head_sha": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd",
+        "deviations": [
+          "internal/shuttleengine/tenter_test.go",
+          "internal/tenting/agentcache.go",
+          "internal/tenting/tenting_test.go"
+        ]
+      },
+      "cardShas": [
+        "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
+      ]
     }
   },
   "attempts": [
@@ -382,10 +411,21 @@
       "strandName": "ly:tent-policy-agent-cache:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T14:56:12Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/02-agent-cache-policy-a1.yaml",
+      "strandGuid": "af13368c932e7013c729844c72cffe88",
+      "strandName": "ly:tent-policy-agent-cache:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:01:09Z"
     }
   ],
   "batchEnds": {
-    "1": "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
+    "1": "b6aedf4f700ef2b527066a20b40cff2ff25ae837",
+    "2": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
   },
-  "lastEnd": "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
+  "lastEnd": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
 }
