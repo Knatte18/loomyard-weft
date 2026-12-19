@@ -1,23 +1,20 @@
-# Have a review fix check where a moved file may lie
+# Check where a review fix places a new file or directory
 
-A review finding's proposed fix put the file that stands in for a login file under the per-user temp root.
-tenter refuses that place, since the agent policy grants the root and tenter refuses a start whose grants reach a login file.
-The fixer found the refusal only by reading tenter's protected-file check.
+A code review of a tenter version bump proposed a fix that put a stand-in login file under a temp root the agent policy grants.
+tenter refuses to start in that case,
+and the agent applying the fix found this out only by reading tenter's protected-file check.
 
-The review-file format (`contracts/stencils/burler/burler-review-format.md`) lists the facts a reviewer reads in the code before writing a `fix`.
-It now adds one more: for a fix that puts a file or directory in a new place,
-every check that refuses a place for it and the `PATTERN` entry that places it.
-The bullet gives the login-file rule as its example.
-Fixers read the same format, so the rule reaches both halves of a review round.
+The burler review format now lists one more fact to verify before a review writes a `fix`.
+When the fix puts a file or directory in a new place,
+the reviewer checks every rule that could refuse that place, and the `PATTERN` entry that places it.
+The login-file rule is given as the example:
+tenter refuses a start whose policy grants reach a login file, so a stand-in for one never goes under a granted root.
+
+The change is reviewer guidance only.
+tenter itself enforces the rule, `internal/tenting` already places its stand-in file accordingly,
+and no test pins the added wording.
 
 Closes #509
-
-## Design decisions
-
-- The rule is stated as a fact the reviewer checks before proposing a placement, not as a tenter section of its own,
-  so it covers any check that refuses a place for a file, not the login file alone.
-- The change is stencil prose only, so no test pins it: a test of a stencil's static wording would pin text, not behaviour.
-  The login-file placement itself stays enforced in `internal/tenting`'s `emptyLoginFile`.
 
 ## Merge danger
 
