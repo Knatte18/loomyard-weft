@@ -1,0 +1,992 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 5beee3989..51d9020bd 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -54,7 +54,6 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"mergeWithoutCommit",
+ 	"MergeConclude",
+ 	"ConflictedFiles",
+-	"MergeHeadPresent",
+ 	"MergeTree",
+ 	"WriteCommitTree",
+ 	"MergeFFOnly",
+diff --git a/cmd/lym/main_integration_test.go b/cmd/lym/main_integration_test.go
+index cab282ff4..f017bacc7 100644
+--- a/cmd/lym/main_integration_test.go
++++ b/cmd/lym/main_integration_test.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -334,13 +335,14 @@ func TestExitSweep_QuietZeroExitNeitherArmsNorSweeps(t *testing.T) {
+ // Only the binary installs the seams, since the root skips the installs in a test process.
+ // A pull refuses a process with no run-records paths,
+ // and a reconcile writes the workspace file only through an installed builder, which alone adds its tasks.
+-// The hub has no pair, so neither verb starts a detached push.
++// A verb's stencil seed pass can commit to the board and start its detached pusher, so the test kills any it leaves.
+ func TestBinary_RunsFabricVerbsWithTheSeamsInstalled(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	lymExe := lymbin.Build(t)
+ 	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	testmain.KillPushersOnCleanup(t, hub.Path)
+ 	runFabric := func(verb string) string {
+ 		t.Helper()
+ 		// A strand's name would make the binary refuse the verb as an agent's own.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 8c3da9aa6..003668687 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -597,9 +597,9 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+-  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; `battencli-code-share-restructure` folded the repeated create runs of `internal/battencli`'s three heaviest flows, a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`, from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group, with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree; `fabriccli-broad-flow-tests` cut `internal/fabriccli`'s code-under-test share by folding its scenarios into flows, sharing hub copies and dropping CLI re-tests of rules that core rows and the engine and teardown tests hold, a tier1 fall from 4,997 git processes to 3,971; `battencli-broad-flow-tests` then rewrote `internal/battencli`'s tier1 tests as a few broad flows, each over one copy of a shared template, which folds most per-test hub copies, pair creations and teardowns, a fall from 8,476 git processes to 5,464 in the package's tier1 run; `boardengine-broad-flow-tests` made `internal/boardengine`'s hub-scope reconcile cases share one hub of eight pairs in place of two hubs of thirteen, merged the failed-push case into the Bolt replay case's hub, replaced the one-repository Bolt replay case's second wired hub with a plain clone, built the owner write's fixture once per binary for each test to copy, put the run-scope reconcile case on a registered two-pair hub, and had `gitkit.CommitOnBare` write its commit with one `git fast-import`, a tier1 fall from 5,382 git processes to 4,090, a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test; the rest of `internal/fabriccli`'s code-under-test share stays open.
++  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; `battencli-code-share-restructure` folded the repeated create runs of `internal/battencli`'s three heaviest flows, a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`, from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group, with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree; `fabriccli-broad-flow-tests` cut `internal/fabriccli`'s code-under-test share by folding its scenarios into flows, sharing hub copies and dropping CLI re-tests of rules that core rows and the engine and teardown tests hold, a tier1 fall from 4,997 git processes to 3,971; `battencli-broad-flow-tests` then rewrote `internal/battencli`'s tier1 tests as a few broad flows, each over one copy of a shared template, which folds most per-test hub copies, pair creations and teardowns, a fall from 8,476 git processes to 5,464 in the package's tier1 run; `boardengine-broad-flow-tests` made `internal/boardengine`'s hub-scope reconcile cases share one hub of eight pairs in place of two hubs of thirteen, merged the failed-push case into the Bolt replay case's hub, replaced the one-repository Bolt replay case's second wired hub with a plain clone, built the owner write's fixture once per binary for each test to copy, put the run-scope reconcile case on a registered two-pair hub, and had `gitkit.CommitOnBare` write its commit with one `git fast-import`, a tier1 fall from 5,382 git processes to 4,090, a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test; `boardengine-git-calls-rest` had a template copy write its folded board commit into its records bare in process, so a copy runs one git process, its amend, in place of the amend, the push and the push's children; the rest of `internal/fabriccli`'s code-under-test share stays open.
+ - [git-call-census](git-call-census.md) — which git commands six git-heavy test packages run at tier1, by subcommand, argv shape and calling function, split into fixture and code, and the changes that let fewer git processes answer, ranked by calls saved.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; ranks 1 to 5 and 7 and part of rank 9 were built (`boardengine-git-calls-rest`); ranks 6, 8, 10, 11 and 12 are still open.
+ - [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
+   Outcome: open; the kernel counts are recorded and reported, and no call is judged against them yet.
+ - [bench-tier-times-neve-septim](bench-tier-times-neve-septim.md) — whole-tree tier 0 and tier 1 times on Neve and on Septim's farm and a tier 2 time on Neve, and what `lym gate report` lacks for Septim's tier 2 and for a comparison with earlier runs.
+diff --git a/docs/research/git-call-census.md b/docs/research/git-call-census.md
+index b99e745ad..147fdc5b3 100644
+--- a/docs/research/git-call-census.md
++++ b/docs/research/git-call-census.md
+@@ -6,7 +6,13 @@ commit: 0bcba8d75
+ by: git-call-census, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; `boardengine-git-calls-rest` acted on ranks 1 to 5 and 7:
++  one fetch where one does, commit first in `StageAndCommit`, `ConfigEntries` read in process,
++  equal-end ancestry answered in process, `MERGE_HEAD` read from its file
++  and the auto-gc settings written only where a store lacks them;
++  of rank 9 it built only the in-process answer of `HasUnpushed` and `HasUnpulled` when HEAD is at the upstream,
++  and it replaced the template copy's push with in-process writes;
++  ranks 6, 8, 10, 11 and 12 are still open.
+ ```
+ 
+ `lym gate report`'s `package_costs` shows 2,300 to 9,500 git processes per tier for six packages:
+diff --git a/docs/research/test-git-call-sources.md b/docs/research/test-git-call-sources.md
+index 8dff1880d..f19e3742f 100644
+--- a/docs/research/test-git-call-sources.md
++++ b/docs/research/test-git-call-sources.md
+@@ -39,6 +39,8 @@ outcome: >-
+   and had `gitkit.CommitOnBare` write its commit with one `git fast-import`,
+   a tier1 fall from 5,382 git processes to 4,090,
+   a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test;
++  `boardengine-git-calls-rest` had a template copy write its folded board commit into its records bare in process,
++  so a copy runs one git process, its amend, in place of the amend, the push and the push's children;
+   the rest of `internal/fabriccli`'s code-under-test share stays open.
+ ```
+ 
+diff --git a/internal/fabricengine/housekeeping.go b/internal/fabricengine/housekeeping.go
+index 2b72ffa6a..e7e985e83 100644
+--- a/internal/fabricengine/housekeeping.go
++++ b/internal/fabricengine/housekeeping.go
+@@ -25,6 +25,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -56,9 +57,13 @@ func hubStores(l *lymcwd.Location) ([]namedStore, error) {
+ // recordsStoreName names the records store among the hub's stores.
+ const recordsStoreName = "records"
+ 
+-// disableStoreAutoGC sets gc.auto=0 and maintenance.auto=false in the shared config of both stores.
++// autoGCOffSettings are the keys, lower-cased as git lists them, and values that switch off a store's automatic gc.
+ // maintenance.auto=false is needed as well.
+ // gc.auto does not govern the repack tasks of `git maintenance run --auto`.
++var autoGCOffSettings = [][2]string{{"gc.auto", "0"}, {"maintenance.auto", "false"}}
++
++// disableStoreAutoGC sets gc.auto=0 and maintenance.auto=false in the shared config of both stores.
++// A store whose own config already holds a setting's value gets no write of it, so a repeated call starts no git.
+ // It attempts both stores whatever one returns, and its error joins every failure.
+ func disableStoreAutoGC(l *lymcwd.Location) error {
+ 	stores, err := hubStores(l)
+@@ -67,7 +72,11 @@ func disableStoreAutoGC(l *lymcwd.Location) error {
+ 	}
+ 	var failures []error
+ 	for _, store := range stores {
+-		for _, setting := range [][2]string{{"gc.auto", "0"}, {"maintenance.auto", "false"}} {
++		held := localConfigValues(store.path)
++		for _, setting := range autoGCOffSettings {
++			if held[setting[0]] == setting[1] {
++				continue
++			}
+ 			if _, err := gitexec.Run([]string{"config", setting[0], setting[1]}, store.path); err != nil {
+ 				failures = append(failures, fmt.Errorf("set %s in the %s store: %w", setting[0], store.name, err))
+ 			}
+@@ -76,6 +85,24 @@ func disableStoreAutoGC(l *lymcwd.Location) error {
+ 	return errors.Join(failures...)
+ }
+ 
++// localConfigValues maps each key the repository config of the checkout at dir sets to the value git reads for it.
++// Only the repository's own file counts, the one `git config <key> <value>` writes.
++// A config that cannot be read yields an empty map, so the caller writes every setting.
++func localConfigValues(dir string) map[string]string {
++	entries, err := gitexec.RepositoryConfig(nil, dir)
++	if err != nil {
++		logger.Debug("fabricengine: read the store config before switching off auto gc", "dir", dir, "err", err)
++		return map[string]string{}
++	}
++	values := map[string]string{}
++	for _, entry := range entries {
++		if entry.Scope == dotgit.ConfigScopeLocal {
++			values[entry.Key] = entry.Value
++		}
++	}
++	return values
++}
++
+ // gcPruneExpire is the age past which gc prunes an unreachable loose object.
+ const gcPruneExpire = "1.day.ago"
+ 
+diff --git a/internal/fabricengine/seedlocalbares.go b/internal/fabricengine/seedlocalbares.go
+index f02597233..7ab6cfde9 100644
+--- a/internal/fabricengine/seedlocalbares.go
++++ b/internal/fabricengine/seedlocalbares.go
+@@ -62,7 +62,7 @@ func initQuietBare(reader *snapshotReader, cwd, bare string) error {
+ 		return fmt.Errorf("init bare repository %s: %w", bare, err)
+ 	}
+ 	repo := gitrepo.NewBare(bare)
+-	for _, setting := range [][2]string{{"gc.auto", "0"}, {"maintenance.auto", "false"}} {
++	for _, setting := range autoGCOffSettings {
+ 		if err := repo.SetConfig(setting[0], setting[1]); err != nil {
+ 			return fmt.Errorf("configure bare repository %s: %w", bare, err)
+ 		}
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 6d7e12016..45397ab57 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -114,6 +114,8 @@
+ // git lists the config instead wherever its answer could differ from the read:
+ // under an environment variable that adds config or changes how git finds a repository;
+ // and for a hasconfig condition, a file git refuses or a repository format the read does not know.
++// RepositoryConfig returns the config's entries of every scope in the order git lists them.
++// It fails where the read cannot follow the global options a call names its repository with.
+ // RemoteURL reads a remote's URL from the same config, as `git remote get-url` prints it.
+ // It runs that command for a name no config entry configures, a remote with no URL, or a URL rewrite git refuses.
+ // ConfiguredRemoteURL is the in-process half alone: it starts no git.
+diff --git a/internal/gitexec/repoconfig.go b/internal/gitexec/repoconfig.go
+index d315db650..6a4ea7572 100644
+--- a/internal/gitexec/repoconfig.go
++++ b/internal/gitexec/repoconfig.go
+@@ -7,6 +7,7 @@ package gitexec
+ import (
+ 	"bytes"
+ 	"errors"
++	"fmt"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -193,6 +194,27 @@ func configStoreKey(gitDir, cwd string) string {
+ 	return strings.Join(key, "\x00")
+ }
+ 
++// RepositoryConfig returns the config entries of every scope that a git child in cwd sees.
++// They come in the order `git config --list` lists them.
++// gitDirArgs are the global options a call names the repository's git directory with, as `--git-dir=<path>`;
++// with none, the repository is found from cwd.
++// It reads the config in process and keeps the answer until a file it depends on changes.
++// It lists the config with git only where the in-process read cannot answer as git would.
++// It fails for global options other than one `--git-dir=<path>`, and when git cannot list the config;
++// a caller then asks git itself.
++// The returned slice is the caller's own.
++func RepositoryConfig(gitDirArgs []string, cwd string) ([]dotgit.ConfigEntry, error) {
++	gitDir, named := gitDirOf(gitDirArgs)
++	if !named {
++		return nil, fmt.Errorf("gitexec: global options %q name more than a git directory", gitDirArgs)
++	}
++	kept, err := repoConfigs.configFor(gitDir, cwd, true)
++	if err != nil {
++		return nil, err
++	}
++	return slices.Clone(kept.entries), nil
++}
++
+ // candidateConfigFiles returns the repository files the config of a worktree of geometry depends on, present or not:
+ // the common directory's config, the worktree's own, and HEAD, which decides an include on a branch.
+ func candidateConfigFiles(geometry dotgit.Geometry) []string {
+diff --git a/internal/gitrepo/ancestry.go b/internal/gitrepo/ancestry.go
+index 3525bdf63..a5f3f3c39 100644
+--- a/internal/gitrepo/ancestry.go
++++ b/internal/gitrepo/ancestry.go
+@@ -15,9 +15,28 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
++// sameFullSHA reports whether a and b are one full-length hex object name, compared without regard to case.
++func sameFullSHA(a, b string) bool {
++	return (len(a) == 40 || len(a) == 64) && strings.EqualFold(a, b)
++}
++
++// requireCommit returns an error naming sha when the object store holds no commit for it.
++// It reads the store through go-git and never runs git.
++func (r *Repo) requireCommit(sha string) error {
++	_, err := readGoGit(r, func(repo *git.Repository) (struct{}, error) {
++		_, err := commitByHash(repo, sha)
++		return struct{}{}, err
++	})
++	if err != nil {
++		return fmt.Errorf("gitrepo: resolve commit %s in %s: %w", sha, r.path, err)
++	}
++	return nil
++}
++
+ // IsAncestor reports whether sha is an ancestor of ref, using `git merge-base --is-ancestor`.
+ // A commit that is not an ancestor gives false with a nil error; any other git failure is an error.
+ // sha and ref are validated before reaching git, returning ErrInvalidSHA.
++// A ref that is the full hex name of sha itself answers true without running git when that commit exists.
+ func (r *Repo) IsAncestor(sha, ref string) (bool, error) {
+ 	if !validSHA(sha) {
+ 		return false, ErrInvalidSHA
+@@ -25,6 +44,9 @@ func (r *Repo) IsAncestor(sha, ref string) (bool, error) {
+ 	if strings.HasPrefix(ref, "-") {
+ 		return false, ErrInvalidSHA
+ 	}
++	if sameFullSHA(sha, ref) && r.requireCommit(sha) == nil {
++		return true, nil
++	}
+ 
+ 	_, err := r.runChecked("merge-base", "--is-ancestor", sha, ref)
+ 	var gitErr *gitexec.GitError
+@@ -114,10 +136,17 @@ func (r *Repo) AheadBehind(a, b string) (AheadBehind, error) {
+ // FirstParentsNotIn maps each commit reachable from tip and not from base to its first parent, empty for a root commit.
+ // One git run reads them all, however many there are.
+ // tip and base are validated before reaching git, returning ErrInvalidSHA.
++// When they are one full hex name, the map is empty and no git runs; a commit the store does not know is an error.
+ func (r *Repo) FirstParentsNotIn(tip, base string) (map[string]string, error) {
+ 	if !validSHA(tip) || !validSHA(base) {
+ 		return nil, ErrInvalidSHA
+ 	}
++	if sameFullSHA(tip, base) {
++		if err := r.requireCommit(tip); err != nil {
++			return nil, err
++		}
++		return map[string]string{}, nil
++	}
+ 
+ 	stdout, err := r.runChecked("rev-list", "--parents", base+".."+tip)
+ 	if err != nil {
+@@ -141,10 +170,17 @@ func (r *Repo) FirstParentsNotIn(tip, base string) (map[string]string, error) {
+ // An empty slice means tip adds nothing over base.
+ // tip and base are validated before reaching git, returning ErrInvalidSHA;
+ // an object git does not know is an error naming it.
++// When tip and base are one full hex name, the answer is empty and no git runs.
+ func (r *Repo) CommitsNotIn(tip, base string) ([]string, error) {
+ 	if !validSHA(tip) || !validSHA(base) {
+ 		return nil, ErrInvalidSHA
+ 	}
++	if sameFullSHA(tip, base) {
++		if err := r.requireCommit(tip); err != nil {
++			return nil, err
++		}
++		return []string{}, nil
++	}
+ 
+ 	stdout, err := r.runChecked("rev-list", base+".."+tip)
+ 	if err != nil {
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index a3de4ffda..0c4f337b6 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -25,7 +25,10 @@
+ // go-git decodes every commit and diffs whole trees, which grows to tens of seconds on a long history.
+ // So do the reads whose answer is git's own judgment or listing.
+ // These are the porcelain status and the ref, reflog, config and remote listings.
++// The config listing reads in process.
++// It runs git for a wrapped handle, a pattern Go may read apart from git, or a config only git can answer.
+ // They also include commit walks and counts and the ahead-and-behind count of a pair of commits.
++// The counts of unpushed and unpulled commits run git only when HEAD and the upstream do not resolve to one commit.
+ // The tree and diff listings, line counts, the index, the ignore rules and the worktree list run git too.
+ // So does the fast-import chain writer, which writes commits over existing trees and touches no working tree.
+ // So does the reflog expiry, which drops the entries a ref's tip no longer reaches.
+@@ -66,6 +69,9 @@
+ //
+ //   - Fetch refreshes remote-tracking refs without merging, so it never moves the local branch.
+ //     It prunes the tracking ref of every branch the remote deleted, and never a local tag.
++//     It runs one `git fetch --prune origin` where origin's fetch refspecs all land under refs/remotes/,
++//     the checked-out branch's remote is origin or unset, and fetch.all and every pruneTags setting are off;
++//     otherwise it runs two fetches.
+ //   - HoldRemoteRefs takes the remote-refs lock, a file in the common git dir that every worktree shares.
+ //     Fetch, FetchWithArgs, Pull, DropRemoteTracking and DeleteRemoteTrackingRef run under it and wait while it is held.
+ //     Push methods transfer outside the lock and take it only to write the tracking ref or upstream afterwards.
+diff --git a/internal/gitrepo/fetch_integration_test.go b/internal/gitrepo/fetch_integration_test.go
+index 314de0d15..ab74bc3a8 100644
+--- a/internal/gitrepo/fetch_integration_test.go
++++ b/internal/gitrepo/fetch_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ // TestFetch_RemoteAdvanced_UpdatesTrackingRefWithoutMovingHEAD checks that Fetch advances the remote-tracking ref.
+ // After a second clone pushes a commit the first clone lacks, Fetch moves the first clone's `@{u}` ref to the new tip.
+ // Fetch leaves local HEAD unchanged.
++// With fetch.all on, it fetches a second remote too.
+ func TestFetch_RemoteAdvanced_UpdatesTrackingRefWithoutMovingHEAD(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -48,10 +49,15 @@ func TestFetch_RemoteAdvanced_UpdatesTrackingRefWithoutMovingHEAD(t *testing.T)
+ 		t.Fatalf("git rev-parse main (bare) exited %d: %s", code, stderr)
+ 	}
+ 	wantTrackingRef := strings.TrimSpace(remoteHead)
++	gitkit.MustRun(t, cloneAPath, "git", "remote", "add", "second", bareRemote)
++	gitkit.MustRun(t, cloneAPath, "git", "config", "fetch.all", "true")
+ 
+ 	if err := repoA.Fetch(); err != nil {
+ 		t.Fatalf("Fetch() error = %v; want nil", err)
+ 	}
++	if got, err := repoA.RefSHA("refs/remotes/second/main"); err != nil || got != wantTrackingRef {
++		t.Errorf("RefSHA(refs/remotes/second/main) after Fetch() = %q, %v; want %q", got, err, wantTrackingRef)
++	}
+ 
+ 	trackingRef, stderr, code, err := runGit(t, cloneAPath, "rev-parse", "@{u}")
+ 	if err != nil {
+diff --git a/internal/gitrepo/gitreads_integration_test.go b/internal/gitrepo/gitreads_integration_test.go
+index 59e7f5d87..3b89df8e5 100644
+--- a/internal/gitrepo/gitreads_integration_test.go
++++ b/internal/gitrepo/gitreads_integration_test.go
+@@ -64,6 +64,7 @@ func TestGitReads(t *testing.T) {
+ 		t.Fatalf("RemoveAll(%s): %v", gone, err)
+ 	}
+ 	gitkit.Git(t, clone, "config", "readtest.key", "value")
++	gitkit.Git(t, clone, "config", "readtest.Sub.Key", "sub value")
+ 	writeFile(t, clone, ".git/info/exclude", "cache/\n")
+ 	if err := os.Mkdir(filepath.Join(clone, "cache"), 0o755); err != nil {
+ 		t.Fatalf("Mkdir: %v", err)
+@@ -185,7 +186,8 @@ func TestGitReads(t *testing.T) {
+ 			t.Errorf("Config(readtest.unset) found = %v, err = %v; want false, nil", found, err)
+ 		}
+ 		entries, err := repo.ConfigEntries(`^readtest\.`)
+-		if want := []gitrepo.ConfigEntry{{Key: "readtest.key", Value: "value"}}; err != nil || !slices.Equal(entries, want) {
++		want := []gitrepo.ConfigEntry{{Key: "readtest.key", Value: "value"}, {Key: "readtest.Sub.key", Value: "sub value"}}
++		if err != nil || !slices.Equal(entries, want) {
+ 			t.Errorf("ConfigEntries(^readtest.) = (%+v, %v); want (%+v, nil)", entries, err, want)
+ 		}
+ 		if entries, err := repo.ConfigEntries(`^readtest\.none`); err != nil || entries != nil {
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index dfd579ed9..068a25b1b 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -225,8 +225,9 @@ func (r *Repo) CurrentSHA() (string, error) {
+ }
+ 
+ // StageAndCommit stages the given files and commits them with msg.
+-// It returns ("", false, nil) when no staged changes exist (not an error).
++// It returns ("", false, nil) when the files hold no change to commit (not an error).
+ // Returns the new HEAD SHA with committed=true on a successful commit.
++// It commits first and checks the index only when the commit fails.
+ // Files must be plain relative paths;
+ // files is never wildcard-staged.
+ func (r *Repo) StageAndCommit(msg string, files []string) (sha string, committed bool, err error) {
+@@ -240,20 +241,13 @@ func (r *Repo) StageAndCommit(msg string, files []string) (sha string, committed
+ 		return "", false, fmt.Errorf("gitrepo: git add: %w", err)
+ 	}
+ 
+-	diffArgs := append([]string{"diff", "--cached", "--quiet", "--ignore-submodules=none", "--"}, files...)
+-	_, diffErr := r.runChecked(diffArgs...)
+-	var gitErr *gitexec.GitError
+-	switch {
+-	case diffErr == nil:
+-		return "", false, nil
+-	case errors.As(diffErr, &gitErr) && gitErr.ExitCode == 1:
+-	default:
+-		return "", false, fmt.Errorf("gitrepo: git diff --cached --quiet: %w", diffErr)
+-	}
+-
+ 	commitArgs := append([]string{"commit", "-m", msg, "--"}, files...)
+-	if _, err := r.runChecked(commitArgs...); err != nil {
+-		return "", false, fmt.Errorf("gitrepo: git commit: %w", err)
++	if _, commitErr := r.runChecked(commitArgs...); commitErr != nil {
++		diffArgs := append([]string{"diff", "--cached", "--quiet", "--ignore-submodules=none", "--"}, files...)
++		if _, diffErr := r.runChecked(diffArgs...); diffErr == nil {
++			return "", false, nil
++		}
++		return "", false, fmt.Errorf("gitrepo: git commit: %w", commitErr)
+ 	}
+ 
+ 	sha, err = r.CurrentSHA()
+diff --git a/internal/gitrepo/merge.go b/internal/gitrepo/merge.go
+index 8ab6a0184..0b5e5a2e7 100644
+--- a/internal/gitrepo/merge.go
++++ b/internal/gitrepo/merge.go
+@@ -232,19 +232,14 @@ func (r *Repo) MergeHeads() ([]string, error) {
+ 	return heads, nil
+ }
+ 
+-// MergeHeadPresent reports whether MERGE_HEAD exists, via
+-// `git rev-parse --verify --quiet MERGE_HEAD`.
++// MergeHeadPresent reports whether a merge is live: the MERGE_HEAD file in the per-worktree git directory holds an entry.
++// It reads the file and never runs git; an unreadable file is an error.
+ func (r *Repo) MergeHeadPresent() (bool, error) {
+-	_, err := r.runChecked("rev-parse", "--verify", "--quiet", "MERGE_HEAD")
+-	var gitErr *gitexec.GitError
+-	switch {
+-	case err == nil:
+-		return true, nil
+-	case errors.As(err, &gitErr) && gitErr.ExitCode == 1:
+-		return false, nil
+-	default:
+-		return false, fmt.Errorf("gitrepo: rev-parse --verify --quiet MERGE_HEAD in %s: %w", r.path, err)
++	heads, err := r.MergeHeads()
++	if err != nil {
++		return false, err
+ 	}
++	return len(heads) > 0, nil
+ }
+ 
+ // HeadDetached reports whether HEAD points straight at a commit instead of at a branch.
+diff --git a/internal/gitrepo/pull.go b/internal/gitrepo/pull.go
+index b9117e7e7..ad228ab77 100644
+--- a/internal/gitrepo/pull.go
++++ b/internal/gitrepo/pull.go
+@@ -2,6 +2,9 @@
+ // Pull runs `git pull --ff-only` against this checkout.
+ // It refuses to create a merge commit when the local branch has diverged from its upstream.
+ // Fetch refreshes the remote-tracking refs and drops those of branches the remote deleted.
++// It runs one fetch where origin's refspecs all land under refs/remotes/.
++// That also needs fetch.all and the settings that widen a prune to be off.
++// Otherwise it runs a plain fetch plus a prune of the remote-tracking refspecs alone.
+ // It prunes remote-tracking refs only and never a local tag.
+ // It never touches the local branch.
+ // A caller uses it to inspect what changed upstream before it reconciles.
+@@ -14,6 +17,7 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+@@ -50,10 +54,13 @@ func (r *Repo) Pull() error {
+ }
+ 
+ // Fetch refreshes remote-tracking refs via `git fetch` and leaves the local branch where it is.
+-// It then drops the tracking ref of every branch the remote no longer holds,
++// It also drops the tracking ref of every branch the remote no longer holds,
+ // so a reader of the fetched refs never sees a branch deleted on the remote as present.
+ // The prune covers only the remote's fetch refspecs whose destination is under refs/remotes/,
+ // so a local tag is never pruned, even one a configured refspec fetches into refs/tags/.
++// One `git fetch --prune origin` fetches and prunes when every fetch refspec of origin lands under refs/remotes/.
++// It also needs the checked-out branch's remote to be origin or unset, and fetch.all and every pruneTags setting off.
++// Anywhere else a plain `git fetch` runs, then a prune of origin's remote-tracking refspecs alone.
+ // Errors name the repo path and git's exit code, and give the command that reproduces git's own diagnosis.
+ // Raw stderr stays out of the error.
+ // An exit whose stderr names a failure in transit also wraps ErrFetchTransport.
+@@ -62,10 +69,15 @@ func (r *Repo) Fetch() error {
+ 	var stderr, failedCommand string
+ 	err := r.withRemoteRefs(func() error {
+ 		var runErr error
+-		failedCommand = "fetch"
++		first := []string{"fetch"}
++		oneRun := r.fetchesInOneRun()
++		if oneRun {
++			first = append(first, "--prune", fetchRemote)
++		}
++		failedCommand = strings.Join(first, " ")
+ 		//gitexec:raw — a non-zero exit here IS a failure, but folding git's stderr into the message would break fetch_integration_test.go's test-enforced no-`fatal:`-leak surface; the reproduction pointer stands in for the stderr.
+-		_, stderr, code, runErr = r.run("fetch")
+-		if runErr != nil || code != 0 {
++		_, stderr, code, runErr = r.run(first...)
++		if runErr != nil || code != 0 || oneRun {
+ 			return runErr
+ 		}
+ 		refspecs, runErr := r.RemoteFetchRefspecs(fetchRemote)
+@@ -102,6 +114,46 @@ func (r *Repo) Fetch() error {
+ 	return nil
+ }
+ 
++// fetchesInOneRun reports whether one `git fetch --prune origin` does what two fetches would:
++// a plain fetch, then a prune of origin's remote-tracking refspecs.
++// That holds when origin has fetch refspecs and each has a destination under refs/remotes/.
++// The checked-out branch's remote must be origin or unset.
++// fetch.all, fetch.pruneTags and remote.origin.pruneTags must be off.
++// It reads the config in process, and answers false wherever it cannot read it.
++func (r *Repo) fetchesInOneRun() bool {
++	refspecs, err := r.RemoteFetchRefspecs(fetchRemote)
++	if err != nil || len(refspecs) == 0 || len(remoteTrackingRefspecs(refspecs)) != len(refspecs) {
++		return false
++	}
++	branch, _, err := r.HeadRef()
++	if err != nil {
++		return false
++	}
++	entries, err := gitexec.RepositoryConfig(r.gitDirArgs, r.path)
++	if err != nil {
++		return false
++	}
++	branchRemoteKey := "branch." + branch + ".remote"
++	remoteIsOrigin := true
++	// widens holds the last value of each setting that makes a plain fetch or a prune reach further.
++	widens := map[string]bool{}
++	for _, entry := range entries {
++		switch entry.Key {
++		case branchRemoteKey:
++			if branch != "" {
++				remoteIsOrigin = entry.HasValue && entry.Value == fetchRemote
++			}
++		case "fetch.all", "fetch.prunetags", "remote." + fetchRemote + ".prunetags":
++			enabled, parseErr := dotgit.ParseConfigBool(entry.Value, entry.HasValue)
++			if parseErr != nil {
++				return false
++			}
++			widens[entry.Key] = enabled
++		}
++	}
++	return remoteIsOrigin && !widens["fetch.all"] && !widens["fetch.prunetags"] && !widens["remote."+fetchRemote+".prunetags"]
++}
++
+ // remoteTrackingRefspecs returns the refspecs whose destination lies under refs/remotes/.
+ // A refspec with no destination, such as a negative one, never qualifies.
+ func remoteTrackingRefspecs(refspecs []string) []string {
+diff --git a/internal/gitrepo/push.go b/internal/gitrepo/push.go
+index e5a2add0c..704a2c513 100644
+--- a/internal/gitrepo/push.go
++++ b/internal/gitrepo/push.go
+@@ -491,11 +491,26 @@ func (r *Repo) PushCoalesced(ns RefNamespace) error {
+ 	return r.pushWithRebaseRetry(ns)
+ }
+ 
++// headAtUpstream reports whether HEAD and its upstream's remote-tracking ref resolve in process to one commit.
++// It is false whenever either does not resolve.
++func (r *Repo) headAtUpstream() bool {
++	upstream, err := r.UpstreamSHA()
++	if err != nil {
++		return false
++	}
++	head, err := r.CurrentSHA()
++	return err == nil && head == upstream
++}
++
+ // HasUnpushed reports whether HEAD is ahead of its upstream.
+ // No upstream configured is treated as unpushed (true), so the first push still happens.
++// A HEAD and an upstream that resolve in process to one commit answer false with no git.
+ // A spawn failure returns (false, err);
+ // a non-zero git exit folds into (true, nil).
+ func (r *Repo) HasUnpushed() (bool, error) {
++	if r.headAtUpstream() {
++		return false, nil
++	}
+ 	stdout, err := r.runChecked("rev-list", "--count", "@{u}..HEAD")
+ 	if err == nil {
+ 		return strings.TrimSpace(stdout) != "0", nil
+@@ -512,9 +527,13 @@ func (r *Repo) HasUnpushed() (bool, error) {
+ // so a caller wanting the remote's current state fetches first.
+ // No upstream configured is treated as unpulled (true).
+ // That is the conservative answer for a caller deciding whether a rejection is safe to retry.
++// A HEAD and an upstream that resolve in process to one commit answer false with no git.
+ // A spawn failure returns (false, err);
+ // a non-zero git exit folds into (true, nil).
+ func (r *Repo) HasUnpulled() (bool, error) {
++	if r.headAtUpstream() {
++		return false, nil
++	}
+ 	stdout, err := r.runChecked("rev-list", "--count", "HEAD..@{u}")
+ 	if err == nil {
+ 		return strings.TrimSpace(stdout) != "0", nil
+diff --git a/internal/gitrepo/refscan.go b/internal/gitrepo/refscan.go
+index 6661d87f2..3f92a3474 100644
+--- a/internal/gitrepo/refscan.go
++++ b/internal/gitrepo/refscan.go
+@@ -1,12 +1,14 @@
+ // refscan.go holds the ref, reflog and config reads that run git.
+ // They are ForEachRef, RefTips, RefObject, BranchCheckouts, and the upstream and symbolic-ref reads.
+ // They also cover the reflog, the config reads, the remote names and the commit-object probes.
++// The config listing reads in process and runs git only where that read cannot answer as git would.
+ 
+ package gitrepo
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"regexp"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -238,8 +240,16 @@ type ConfigEntry struct {
+ }
+ 
+ // ConfigEntries returns every config setting whose key matches the regular expression pattern, in git's order.
++// A setting written with no value has an empty value.
+ // A pattern that matches no key yields none.
++// The settings are read in process, from every scope.
++// `git config --get-regexp` answers instead for a handle that runs git through a wrapper.
++// It also answers a pattern that is no Go regular expression, or that has a leading `!` or an upper-case letter.
++// It also answers where the in-process read cannot answer as git would.
+ func (r *Repo) ConfigEntries(pattern string) ([]ConfigEntry, error) {
++	if entries, answered := r.configEntriesInProcess(pattern); answered {
++		return entries, nil
++	}
+ 	stdout, err := r.runChecked("config", "-z", "--get-regexp", pattern)
+ 	var gitErr *gitexec.GitError
+ 	switch {
+@@ -259,6 +269,28 @@ func (r *Repo) ConfigEntries(pattern string) ([]ConfigEntry, error) {
+ 	return entries, nil
+ }
+ 
++// configEntriesInProcess returns the settings whose key matches pattern, read in process, and answered set.
++// answered is unset when the read cannot answer as git would, and no settings are returned then.
++func (r *Repo) configEntriesInProcess(pattern string) (entries []ConfigEntry, answered bool) {
++	if r.wrapped != nil || strings.HasPrefix(pattern, "!") || pattern != strings.ToLower(pattern) {
++		return nil, false
++	}
++	matcher, err := regexp.Compile(pattern)
++	if err != nil {
++		return nil, false
++	}
++	listing, err := gitexec.RepositoryConfig(r.gitDirArgs, r.path)
++	if err != nil {
++		return nil, false
++	}
++	for _, entry := range listing {
++		if matcher.MatchString(entry.Key) {
++			entries = append(entries, ConfigEntry{Key: entry.Key, Value: entry.Value})
++		}
++	}
++	return entries, true
++}
++
+ // RemoteNames returns the names of the checkout's remotes, sorted.
+ func (r *Repo) RemoteNames() ([]string, error) {
+ 	stdout, err := r.runChecked("remote")
+diff --git a/internal/hubforge/doc.go b/internal/hubforge/doc.go
+index 75fec059a..0457a9d76 100644
+--- a/internal/hubforge/doc.go
++++ b/internal/hubforge/doc.go
+@@ -14,11 +14,14 @@
+ // The first CopyHub, CopyRegistered or SharedHub of a key builds its template once per test binary.
+ // A build that fails fails its caller and every later caller naming the key, without a rebuild.
+ // CopyHub and CopyRegistered relocate the template into the test's own tb.TempDir.
++// A copy then runs one git process, an amend that folds the relocated binding into the board's HEAD.
++// It writes that commit into the copy's own records bare with file writes in process:
++// the board's loose objects, then the bare's upstream ref and the board's tracking ref.
+ //
+ // A Registration whose Base carries Shape's OneRepository mark builds its template as a one-repository hub:
+ // one origin, copied from the code bare, holds the code, and the records and board the clone seeds under it.
+ // The build checks the board against the ref its branch merges from in that origin,
+-// and a copy force-pushes its folded board commit to that ref, never to origin's code branch.
++// and a copy writes its folded board commit to that ref in origin, never to origin's code branch.
+ // The mark is part of the shape's name, so CopyHub and SharedHub refuse a one-repository shape,
+ // and a one-repository template takes a registration of its own.
+ // NewOneRepoHub stays for a one-off hub and for one on a code branch other than main.
+diff --git a/internal/hubforge/template.go b/internal/hubforge/template.go
+index 5dd1dfca9..1ab036ed3 100644
+--- a/internal/hubforge/template.go
++++ b/internal/hubforge/template.go
+@@ -4,6 +4,8 @@
+ // CopyHub and CopyRegistered relocate a template into a test's own temp directory.
+ // SharedHub returns a shape's template itself for a test that only reads it.
+ // The build packs every repository of the template, so a copy copies a few pack files.
++// A copy runs one git process, the amend that folds the relocated binding into the board's HEAD;
++// it then writes that commit into the copy's records bare with file writes in process.
+ // SharedHub compares the fingerprint taken at build time to catch a write to a shared template;
+ // a copy checks only whether such a write was already seen.
+ 
+@@ -13,6 +15,7 @@ import (
+ 	"bytes"
+ 	"crypto/sha256"
+ 	"encoding/hex"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -22,11 +25,14 @@ import (
+ 	"sync"
+ 	"sync/atomic"
+ 	"testing"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ )
+@@ -115,16 +121,26 @@ func shapeRegistration(tb testing.TB, shape Shape) *Registration {
+ 
+ // hubTemplate is one built template: the root that holds the bares and the hub, and the Hub built there.
+ // primeCwd is the directory the Hub's Location resolves from, and fingerprint is the digest of the tree at build time.
+-// boardPushRefspec is the refspec a copy force-pushes the board's folded HEAD with.
++// boardRefs names the refs a copy writes the board's folded HEAD to.
+ // poisoned is set once a write to the shared tree is seen.
+ type hubTemplate struct {
+-	name             string
+-	root             string
+-	hub              *Hub
+-	primeCwd         string
+-	fingerprint      string
+-	boardPushRefspec string
+-	poisoned         atomic.Bool
++	name        string
++	root        string
++	hub         *Hub
++	primeCwd    string
++	fingerprint string
++	boardRefs   boardRefs
++	poisoned    atomic.Bool
++}
++
++// boardRefs holds the full names of the three refs that carry the board's HEAD commit.
++// branch is the board's local branch ref.
++// upstream is the ref the board's branch merges from, in the records bare.
++// tracking is the board's remote-tracking ref for upstream.
++type boardRefs struct {
++	branch   string
++	upstream string
++	tracking string
+ }
+ 
+ // templateSlot is the cache entry of one key: the registration that owns the key and the template built for it.
+@@ -255,42 +271,42 @@ func buildTemplateIn(tb testing.TB, registration *Registration) *hubTemplate {
+ 	if registration.Build != nil {
+ 		registration.Build(tb, hub)
+ 	}
+-	boardPushRefspec := requireBoardAtUpstreamTip(tb, hub, oneRepository)
++	refs := requireBoardAtUpstreamTip(tb, hub, oneRepository)
+ 	packRepositories(tb, root)
+ 
+ 	built, err := fingerprint(root)
+ 	if err != nil {
+ 		tb.Fatalf("fingerprint: %v", err)
+ 	}
+-	return &hubTemplate{name: registration.Key, root: root, hub: hub, primeCwd: primeCwd, fingerprint: built, boardPushRefspec: boardPushRefspec}
++	return &hubTemplate{name: registration.Key, root: root, hub: hub, primeCwd: primeCwd, fingerprint: built, boardRefs: refs}
+ }
+ 
+ // requireBoardAtUpstreamTip fails tb unless the board's HEAD is the tip of the board's upstream in the records bare.
+ // The tip is read from the bare, never from the board's tracking ref,
+ // so a commit pushed into the bare from elsewhere counts.
+-// A copy folds its relocated binding into the board's HEAD and force-pushes it.
++// A copy folds its relocated binding into the board's HEAD and overwrites the upstream ref with that commit.
+ // That would drop any commit the bare holds beyond that HEAD.
+-// It returns the refspec that force-push names.
+-// A two-origin board's upstream is its branch under refs/heads/, which pushing HEAD reaches.
+-// A one-repository board's upstream is the ref its branch merges from, outside refs/heads/.
+-// A refspec of HEAD alone would force the board onto origin's code branch, so the push names that ref.
+-func requireBoardAtUpstreamTip(tb testing.TB, h *Hub, oneRepository bool) string {
++// It returns the refs that commit is written to.
++// A two-origin board's upstream is its branch under refs/heads/.
++// A one-repository board's upstream is the ref its branch merges from, outside refs/heads/,
++// and the copy never touches origin's code branch.
++// The tracking ref is the one the board's @{upstream} names, which origin's fetch refspec maps from the upstream.
++func requireBoardAtUpstreamTip(tb testing.TB, h *Hub, oneRepository bool) boardRefs {
+ 	tb.Helper()
+ 
+ 	board := h.BoardDir()
+ 	branch := gitkit.CurrentBranch(tb, board)
+ 	head := gitkit.RevParse(tb, board, "HEAD")
+ 	upstream := "refs/heads/" + branch
+-	pushRefspec := "HEAD"
+ 	if oneRepository {
+ 		upstream = gitkit.Git(tb, board, "config", "--get", "branch."+branch+".merge")
+-		pushRefspec = "HEAD:" + upstream
+ 	}
+ 	tip := gitkit.RevParse(tb, h.RecordsBare, upstream)
+ 	if head != tip {
+ 		tb.Fatalf("the board's HEAD %s is not the tip %s of %s in the records bare; push every board commit, and push nothing else to it", head, tip, upstream)
+ 	}
+-	return pushRefspec
++	tracking := gitkit.Git(tb, board, "rev-parse", "--symbolic-full-name", "@{upstream}")
++	return boardRefs{branch: "refs/heads/" + branch, upstream: upstream, tracking: tracking}
+ }
+ 
+ // packRepositories packs every repository under root, so it holds no loose object and no loose branch ref.
+@@ -498,23 +514,140 @@ func copyTemplate(tb testing.TB, template *hubTemplate) *Hub {
+ 		tb.Fatalf("hubforge: copy of %q: %v", template.name, err)
+ 	}
+ 	hub := hubAt(tb, template, root)
+-	commitRelocatedBinding(tb, fabriclayout.BoltDir(hub.Path), template.boardPushRefspec)
++	foldRelocatedBinding(tb, fabriclayout.BoltDir(hub.Path), hub.RecordsBare, template.boardRefs)
+ 	return hub
+ }
+ 
+-// commitRelocatedBinding amends the board's HEAD commit to fold in the relocated `.lym-warp` binding.
+-// It then force-pushes that commit to the board's upstream in the copy's own records bare, through pushRefspec.
++// foldRelocatedBinding amends the board's HEAD commit to fold in the relocated `.lym-warp` binding.
++// It then writes that commit into the copy's own records bare with no git process, as a push would leave both.
+ // The relocation rewrites the binding's working-tree file.
+ // The committed blob, compressed in the object store, still names the template's warp bare.
+-// Amending the commit leaves the board clean against its HEAD and upstream.
+-// It keeps the board's history as long as the template's.
++// The result leaves the board clean against its HEAD and upstream, and keeps its history as long as the template's.
+ // The amend names the binding file, so it stages the file itself.
+-// Git writes the reflog entries of HEAD, the branch and the tracking ref as for any commit and push.
+-func commitRelocatedBinding(tb testing.TB, boardDir, pushRefspec string) {
++// It requires a template packed at build time, so every loose object and the board's loose branch ref are the amend's.
++// Git writes the reflog entries of HEAD and the branch for the amend.
++func foldRelocatedBinding(tb testing.TB, boardDir, recordsBare string, refs boardRefs) {
+ 	tb.Helper()
+ 
+ 	gitkit.Git(tb, boardDir, "commit", "--amend", "--no-edit", "--quiet", "--", fabriclayout.WarpBindingFileName)
+-	gitkit.Git(tb, boardDir, "push", "--force", "--quiet", "origin", pushRefspec)
++	if err := publishAmendedHead(boardDir, recordsBare, refs); err != nil {
++		tb.Fatalf("hubforge: publish the amended board commit: %v", err)
++	}
++}
++
++// publishAmendedHead copies the board's loose objects byte for byte into recordsBare's object store.
++// It then points refs.upstream in recordsBare and refs.tracking in the board's common git dir at the board's HEAD commit.
++// The tracking ref's reflog gains the entry a push writes, which a reader of pushed history goes by.
++// The objects land before the refs, so no ref names a commit its store lacks.
++// The HEAD commit is read from the board's loose branch ref file.
++func publishAmendedHead(boardDir, recordsBare string, refs boardRefs) error {
++	geometry, err := dotgit.Read(boardDir)
++	if err != nil {
++		return err
++	}
++	branchRef, err := os.ReadFile(filepath.Join(geometry.CommonDir, filepath.FromSlash(refs.branch)))
++	if err != nil {
++		return fmt.Errorf("read the board's loose branch ref: %w", err)
++	}
++	head := strings.TrimSpace(string(branchRef))
++
++	if err := copyLooseObjects(filepath.Join(geometry.CommonDir, "objects"), filepath.Join(recordsBare, "objects")); err != nil {
++		return err
++	}
++	content := []byte(head + "\n")
++	if err := writeFileAtomically(filepath.Join(recordsBare, filepath.FromSlash(refs.upstream)), content, 0o644); err != nil {
++		return err
++	}
++	if err := writeFileAtomically(filepath.Join(geometry.CommonDir, filepath.FromSlash(refs.tracking)), content, 0o644); err != nil {
++		return err
++	}
++	return appendPushReflogEntry(geometry.CommonDir, refs.tracking, head)
++}
++
++// appendPushReflogEntry appends to ref's reflog in the git dir commonDir the entry a push moving ref to head writes.
++// The entry's old value is the newest entry's new value, and its identity is the newest entry's.
++// It fails when ref has no reflog entry to take them from.
++func appendPushReflogEntry(commonDir, ref, head string) error {
++	logPath := filepath.Join(commonDir, "logs", filepath.FromSlash(ref))
++	data, err := os.ReadFile(logPath)
++	if err != nil {
++		return fmt.Errorf("read the reflog of %s: %w", ref, err)
++	}
++	lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
++	newest, _, _ := strings.Cut(lines[len(lines)-1], "\t")
++	// An entry reads `<old> <new> <name> <<email>> <seconds> <zone>` before its tab.
++	fields := strings.Fields(newest)
++	if len(fields) < 5 {
++		return fmt.Errorf("the newest reflog entry of %s is malformed: %q", ref, newest)
++	}
++	identity := strings.Join(fields[2:len(fields)-2], " ")
++	entry := fmt.Sprintf("%s %s %s %d +0000\t%s\n", fields[1], head, identity, time.Now().Unix(), gitrepo.PushReflogSubject)
++	log, err := os.OpenFile(logPath, os.O_APPEND|os.O_WRONLY, 0)
++	if err != nil {
++		return fmt.Errorf("open the reflog of %s: %w", ref, err)
++	}
++	_, writeErr := log.WriteString(entry)
++	if err := errors.Join(writeErr, log.Close()); err != nil {
++		return fmt.Errorf("append to the reflog of %s: %w", ref, err)
++	}
++	return nil
++}
++
++// copyLooseObjects copies every loose object file of the object store src into the object store dst, byte for byte.
++// An object dst already holds is skipped.
++// The pack and info directories are not loose objects and stay out.
++func copyLooseObjects(src, dst string) error {
++	fanouts, err := os.ReadDir(src)
++	if err != nil {
++		return err
++	}
++	for _, fanout := range fanouts {
++		if !fanout.IsDir() || len(fanout.Name()) != 2 {
++			continue
++		}
++		objects, err := os.ReadDir(filepath.Join(src, fanout.Name()))
++		if err != nil {
++			return err
++		}
++		for _, object := range objects {
++			target := filepath.Join(dst, fanout.Name(), object.Name())
++			if _, err := os.Stat(target); err == nil {
++				continue
++			}
++			data, err := os.ReadFile(filepath.Join(src, fanout.Name(), object.Name()))
++			if err != nil {
++				return err
++			}
++			if err := writeFileAtomically(target, data, 0o444); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
++// writeFileAtomically writes data to path through a temporary file in the same directory and a rename.
++// It creates the directory as needed, and a reader sees the old file or the whole new one.
++func writeFileAtomically(path string, data []byte, perm os.FileMode) error {
++	dir := filepath.Dir(path)
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return err
++	}
++	temp, err := os.CreateTemp(dir, "tmp_write_*")
++	if err != nil {
++		return err
++	}
++	_, writeErr := temp.Write(data)
++	closeErr := temp.Close()
++	if err := errors.Join(writeErr, closeErr, os.Chmod(temp.Name(), perm)); err != nil {
++		_ = os.Remove(temp.Name())
++		return err
++	}
++	if err := os.Rename(temp.Name(), path); err != nil {
++		_ = os.Remove(temp.Name())
++		return err
++	}
++	return nil
+ }
+ 
+ // SharedHub returns the template's own hub for a test that only reads it:
+diff --git a/internal/hubforge/template_test.go b/internal/hubforge/template_test.go
+index 2a0734bfd..9012e7233 100644
+--- a/internal/hubforge/template_test.go
++++ b/internal/hubforge/template_test.go
+@@ -224,8 +224,8 @@ func assertBindingFoldedAndPushed(t *testing.T, h *Hub) {
+ 		t.Errorf("the tip of %s in the copy's records bare = %s; want the board's HEAD %s", upstreamRef, tip, head)
+ 	}
+ 	trackingRef := gitkit.Git(t, board, "rev-parse", "--symbolic-full-name", "@{upstream}")
+-	if newest := gitkit.Git(t, board, "reflog", "show", "-n", "1", "--format=%H", trackingRef); newest != head {
+-		t.Errorf("the newest reflog entry of %s = %q; want the board's HEAD %s", trackingRef, newest, head)
++	if newest := gitkit.Git(t, board, "reflog", "show", "-n", "1", "--format=%H %gs", trackingRef); newest != head+" update by push" {
++		t.Errorf("the newest reflog entry of %s = %q; want the board's HEAD %s, written by a push", trackingRef, newest, head)
+ 	}
+ }
+ 
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 1b165a81e..dc97231ab 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -15,6 +15,7 @@ Go-git and the `dotgit` geometry read own local reads;
+   Go-git decodes each commit and diffs whole trees, so a long history costs it tens of seconds.
+ - A local read runs git too where its answer is git's own judgment or listing,
+   as a porcelain status, the ignore rules, a ref, config or worktree listing, or a commit count.
++  The config listing reads in process through `gitexec` and runs git only where that read cannot answer as git would.
+   It parses git's output in `internal/gitrepo` and returns typed values, so no caller parses git's text.
+ - Fabric parses no git output.
+   Its reads are typed `gitrepo` methods and `dotgit` geometry, which parse git's text and on-disk formats for it.
+diff --git a/pattern/PATTERN-test-isolation.md b/pattern/PATTERN-test-isolation.md
+index cfa704441..0dca44f83 100644
+--- a/pattern/PATTERN-test-isolation.md
++++ b/pattern/PATTERN-test-isolation.md
+@@ -275,7 +275,7 @@ No hub is hand-assembled.
+ - A base shape with `OneRepository` set builds a one-repository hub: one origin, copied from the code bare,
+   that the clone seeds with the records and the board under the namespace `PATTERN-single-repo-hub` sets.
+   Its board's upstream is the ref its branch merges from there,
+-  and a copy force-pushes its folded board commit to that ref, so origin's code branch keeps the code commit.
++  and a copy writes its folded board commit to that ref in origin, so origin's code branch keeps the code commit.
+   The mark is part of the shape's name: `CopyHub` and `SharedHub` refuse such a shape, and it takes a registration of its own.
+ - A build function makes no process-wide change its TB cannot see:
+   no `os.Setenv`, `os.MkdirTemp`, global git config, package-global seam setter or once-only registration,
