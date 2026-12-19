@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 12:37 UTC; every age below is as of then.
+Rendered 2026-12-19 12:38 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -54,7 +54,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  |  |  | 5m<br>2m | testkit, board |
+| T3 | `draft` **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  |  |  | 6m<br>0m | testkit, board |
 
 ### Enhancements (1)
 
