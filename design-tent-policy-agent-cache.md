@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: [`farmlive-release-only`](design-farmlive-release-only.md)
-
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
 Takes: tenter's release after v0.13.0 carrying D1's fixture changes (the ${agent_cache} placeholder and grant, the removed agent Go cache grants, GOCACHE and GOMODCACHE out of env.set, the toolchain exec grants, the etc except list, the removed git grants, required: true) and D11's size key with 8 GiB on /tmp and 1 GiB on the home; lym at tenter v0.13.0 as tenter-bump-v0-12-0 lands it; per the record's added decision on one landing change, the plan names that release once tenter has cut it, and the run does not start before it exists: that release is tenter's v0.14.0, which the tenter hub's task ten:release-v0-14-0 tags, and the orch adds that cross-hub edge with lym board set-deps after filing.
