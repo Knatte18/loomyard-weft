@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "3b5d4229a2e7afb446e586b0bd28a2da",
+    "sessionId": "d079187d-5db4-4cff-90f7-5f2b0ae963f1",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T18:54:05Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/.lym/shuttle/6a42ade107e97d0edd8cbed7ea1a1d6d",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/.lym/shuttle/6a42ade107e97d0edd8cbed7ea1a1d6d/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/kept/gatefix/Plan-Write-19-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/kept/gatefix/Plan-Write-19-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T18:55:51Z",
+    "verdict": "passed"
+  }
+]
