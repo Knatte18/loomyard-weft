@@ -772,6 +772,24 @@
       "released": "2026-12-19T19:24:26Z",
       "profile": "research",
       "filed_by": "lym-wait-process-fold"
+    },
+    {
+      "id": 3159,
+      "handle": "B1",
+      "slug": "stale-five-hour-window-shown",
+      "title": "An account keeps a stale five-hour reading after its plan dropped the window",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now",
+      "body": "## What happened\n\nOn 2026-12-19, `lym claude account show` listed for account B: `five_hour: 0% used, resets 2026-12-10T22:20:00Z, read 8d23h ago, stale, forecast 1.3%`.\nB plan no longer has a five-hour window, as A plan has none; A shows `five_hour: absent, the account plan has no such window`.\nThe usage reading stopped carrying the window, and the stored reading stood.\n\n## Scope\n\nWhen a fresh usage reading carries no five-hour window, drop the stored one and treat the window as absent, as for A, so the pick and the fallback cap never weigh a stale five-hour figure.",
+      "created": "2026-12-19T19:43:03Z",
+      "revised": "2026-12-19T19:43:03Z"
     }
   ],
   "prime_owner": "neve",
