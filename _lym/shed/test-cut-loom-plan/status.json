@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -40,6 +40,31 @@
       "at": "2026-12-19T14:43:34Z",
       "started_at": "2026-12-19T14:43:11Z",
       "routed_to": "Discussion-Burler-Review",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/reviews/discussion/round-1-review.md",
+      "at": "2026-12-19T14:49:36Z",
+      "started_at": "2026-12-19T14:43:36Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T14:49:35.762898995Z",
+          "end": "2026-12-19T14:49:35.763455495Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T14:49:35.828087906Z",
+          "end": "2026-12-19T14:49:35.828474429Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
       "block": "Motif"
     }
   ],
