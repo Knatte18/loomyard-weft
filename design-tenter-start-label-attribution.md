@@ -4,7 +4,7 @@
 
 A tenter budget alert names the start id, the events file and the hub whose dobby read it, and says the start may be another hub's. It cannot name the program, run or hub of the start itself.
 
-Tenter v0.13.1 stamps each event with a random start id (`rand.Text` in its `internal/proxy/events.go`) and no label the caller sets. The policy's `network.proxy.events` path takes no placeholder, and every hub on the shipped agent policy shares `~/.local/state/tenter/lym-agent-events.jsonl`, so every hub's prime dobby alerts its own orch on every hub's starts.
+Tenter v0.16.0, the release lym pins, stamps each event with a random start id (`rand.Text` in its `internal/proxy/events.go`) and no label the caller sets. The policy's `network.proxy.events` path takes no placeholder, and every hub on the shipped agent policy shares `~/.local/state/tenter/lym-agent-events.jsonl`, so every hub's prime dobby alerts its own orch on every hub's starts.
 
 Work:
 
