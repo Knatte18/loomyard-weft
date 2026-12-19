@@ -20,6 +20,12 @@ Measure the peak RSS of a loomcli redundancy run before and after, and state bot
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Peak RSS left unmeasured
+
+Decision: Run no redundancy measurement from the run. Hand off with both peak RSS figures named as unmeasured in the change description, with a Check by hand step that names the command.
+
+Rationale: A loomcli redundancy run is what hung Neve; the agent shell refuses go run ./cmd/testtiming, and a before checkout outside the worktree needs a cross-run view the run lacks.
+
 ## Constraints
 
 ## Auto-mode assumptions
