@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:59:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:00:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-followup-603b7a
+
+- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## dobby-pass-pause-followup-ed4690
 
@@ -46,14 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R1 cold-restore-measure
 
 - 12-19 16:56 board-write by ly:orch: created R1 cold-restore-measure (note)
-
-## T2 fixture-pair-add-followup-603b7a
-
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## fixture-pair-add-cheap
 
@@ -1576,7 +1577,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:00 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 17:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 16:59 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep the darn-guards marker and leave the template's default gates without darn-guards (option b would turn the guard pass on for every new hub, wider than the entry's goal); the fixer takes option (a), stating in pattern/PATTERN-test-only-code.md after the marker line that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate. Continue also re-reviews the round-1 fix of the gating F1.
 
 ## abandon-held-run-hangs
 
