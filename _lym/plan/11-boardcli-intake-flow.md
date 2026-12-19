@@ -1,7 +1,7 @@
 # Card 11 — boardcli-intake-flow
 
 **Create:**
-- `plan:internal/boardcli#TestIntakeFlow` -> `func TestIntakeFlow(t *testing.T)`
+- `internal/boardcli#TestIntakeFlow`
 
 **Delete:**
 - `internal/boardcli#TestIntakeList_ExcludesPullRequestsRecordedAndClosedAcrossPages`

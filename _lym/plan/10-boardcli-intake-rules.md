@@ -1,11 +1,11 @@
 # Card 10 — boardcli-intake-rules
 
 **Create:**
-- `plan:internal/boardcli#splitStrandListing` -> `func splitStrandListing(open []hubissues.IssueRead, listed func(number int) bool, recorded map[int][]string, seenUntrusted map[int]bool) (reads []hubissues.IssueRead, waiting []int, verdicts map[int]bool)`
-- `plan:internal/boardcli#importStep` -> `type importStep int`
-- `plan:internal/boardcli#importNextStep` -> `func importNextStep(recorded int, tented bool) importStep`
-- `plan:internal/boardcli#closeRefusal` -> `func closeRefusal(number int, issue hubissues.Issue) string`
-- `plan:internal/boardcli#TestIntakeRules` -> `func TestIntakeRules(t *testing.T)`
+- `internal/boardcli#splitStrandListing`
+- `internal/boardcli#importStep`
+- `internal/boardcli#importNextStep`
+- `internal/boardcli#closeRefusal`
+- `internal/boardcli#TestIntakeRules`
 
 **Edit:**
 - `internal/boardcli#strandListing`

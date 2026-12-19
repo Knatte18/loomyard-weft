@@ -49,3 +49,13 @@ Reads:
 - `internal/boardcli/runsettings.go`: prepareEntrySettings, the read loop refuseRunSettingsCaller and the pure judgeRunSettingsCaller
 - `internal/boardcli/runsettingsrule_test.go`: the tier0 caller table with every refusal's words
 - `internal/boardengine/broadrig_test.go` lines 20-37: newTestBoard and withSketchVocabulary
+
+## Batch 10-boardcli-intake-rules, attempt 2
+
+Cards 10 to 12 committed; the batch gate passed. The intake, board CLI cut and run settings lines of the rule map are in .scratch/test-cut-figures.md.
+Intake's verbs are one tier0 table, TestIntakeFlow in internal/boardcli/intake_test.go, with its strand helpers in intakestrand_test.go.
+The redundancy report's one removable test in internal/boardcli, TestPayloadUse_MatchesDeclaredKeys, stays.
+docs/benchmarks/test-redundancy.md still names deleted intake tests; it is a recorded measurement and is not regenerated.
+
+Reads:
+- `internal/boardcli/intake_test.go` lines 360-658: TestIntakeFlow, the intake verb rows and their assertions

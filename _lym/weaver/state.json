@@ -1,7 +1,7 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "f38d3d43bf3ba83023ac4d33c063b8a48ed94117baacef42ea695aa4a53ffb2d",
+  "planFingerprint": "3cc6bcd47b8993bb33d0d76bd888fe141144e5e138e5e7cdac86aea5ffb68114",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
@@ -13,8 +13,8 @@
     "07-boardengine-verb-families.md": "7711ce1c8c644a4cf04ad63a8c43737bd878ebe49eb8ffb123310090064f1a7a",
     "08-boardengine-cut.md": "64d61f57b50e76a16405a2193446825eeffe1bae1361ea3c4fc903c687434d57",
     "09-boardcli-run-settings-rule.md": "7626256b3c35a2859067c1d422af59c8ec9d3ba6c902ed90ae69c7efe7ac1088",
-    "10-boardcli-intake-rules.md": "49c6279c84626b33fc14ba99baed13fc0975ea0d7172cbbc8be82383b4222d4c",
-    "11-boardcli-intake-flow.md": "b5f50235aae75b32757b6cc56ec118508a359b0ff60b752305977068469ae3cc",
+    "10-boardcli-intake-rules.md": "1616f07be8b1b475027da12ed897d28ea06b2c6c86a89cb8f81d3ff1562eaef8",
+    "11-boardcli-intake-flow.md": "e4080309d08bfeddc1a6f3c7c749d4c09e076b077fafefa3341699f3456d717e",
     "12-boardcli-cut.md": "fd2ef20d1d7f96b996229435037f57e21e2f38409ceab3d5f623468749f0aea9",
     "13-creelengine-tenting-rules.md": "b174a1c3d7931bb6d1ac27877d9dbc88e23aee45dfeed9bbd1f898b1e350c7d3",
     "14-creelengine-delivery-action.md": "bdca9be66c4e011920f0b820325e907c7d2ab717cf4a3afc7472a8adc6f86dff",
@@ -407,7 +407,7 @@
         "18-creelcli-shared-hub"
       ],
       "profile": "dag",
-      "estimate": 199608,
+      "estimate": 199656,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -423,7 +423,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 15216,
+        "read_union": 15264,
         "cards": [
           {
             "card": 16,
@@ -439,7 +439,7 @@
             "card": 17,
             "card_text": 408,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 276,
+              "file:.scratch/test-cut-figures.md": 324,
               "package:.scratch": 2000,
               "package:internal/creelengine": 2000,
               "tests:.scratch": 2000,
@@ -468,7 +468,7 @@
         "22-slackengine-relay-rules"
       ],
       "profile": "dag",
-      "estimate": 130812,
+      "estimate": 130860,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -484,13 +484,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 14064,
+        "read_union": 14112,
         "cards": [
           {
             "card": 19,
             "card_text": 384,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 276,
+              "file:.scratch/test-cut-figures.md": 324,
               "package:.scratch": 2000,
               "package:internal/creelcli": 2000,
               "tests:.scratch": 2000,
@@ -519,7 +519,7 @@
         "24-slackengine-cut"
       ],
       "profile": "dag",
-      "estimate": 185672,
+      "estimate": 185720,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -535,7 +535,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 9236,
+        "read_union": 9284,
         "cards": [
           {
             "card": 23,
@@ -551,7 +551,7 @@
             "card": 24,
             "card_text": 420,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 276,
+              "file:.scratch/test-cut-figures.md": 324,
               "package:.scratch": 2000,
               "package:internal/slackengine": 2000,
               "tests:.scratch": 2000,
@@ -568,7 +568,7 @@
         "25-builder-caps"
       ],
       "profile": "dag",
-      "estimate": 103194,
+      "estimate": 103242,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -584,13 +584,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 12996,
+        "read_union": 13044,
         "cards": [
           {
             "card": 25,
             "card_text": 420,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 276,
+              "file:.scratch/test-cut-figures.md": 324,
               "file:internal/fabricengine/builderbudget_test.go": 300,
               "package:internal/boardcli": 2000,
               "package:internal/boardengine": 2000,
@@ -648,16 +648,25 @@
         "12-boardcli-cut"
       ],
       "cardHashes": {
-        "10-boardcli-intake-rules": "49c6279c84626b33fc14ba99baed13fc0975ea0d7172cbbc8be82383b4222d4c",
-        "11-boardcli-intake-flow": "b5f50235aae75b32757b6cc56ec118508a359b0ff60b752305977068469ae3cc",
+        "10-boardcli-intake-rules": "1616f07be8b1b475027da12ed897d28ea06b2c6c86a89cb8f81d3ff1562eaef8",
+        "11-boardcli-intake-flow": "e4080309d08bfeddc1a6f3c7c749d4c09e076b077fafefa3341699f3456d717e",
         "12-boardcli-cut": "fd2ef20d1d7f96b996229435037f57e21e2f38409ceab3d5f623468749f0aea9"
       },
       "startSha": "d1da252e61a0b7ea95a86076bbff2789a1c720a6",
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:16:31Z",
       "begunAt": "2026-12-19T17:16:31Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T17:41:11Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-boardcli-intake-rules",
+        "status": "done",
+        "head_sha": "25aa7c2be51dc20e4866375014f093089ed40806"
+      },
+      "cardShas": [
+        "25aa7c2be51dc20e4866375014f093089ed40806"
+      ]
     },
     "4": {
       "slug": "boardengine-writer-flow",
@@ -769,10 +778,19 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/10-boardcli-intake-rules-a1.yaml",
       "strandGuid": "c156f7d96c5cb06a860be7679254f093",
       "strandName": "ly:test-cut-board-creel-slack:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:16:31Z"
+    },
+    {
+      "batch": 10,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/10-boardcli-intake-rules-a2.yaml",
+      "strandGuid": "544f5e04784cba0cb663a1b40c423b63",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:40:00Z"
     }
   ],
   "batchEnds": {
