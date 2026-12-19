@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## battencli-broad-flow-tests
 
+- 12-19 12:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 12:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 12:31 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 is settled by the board entry: its Done when asks the package's tier1 git calls to fall by at least half (at or below 4238 against the 8476 baseline), and the decision record drops no part of that bar. 5464 does not meet it, so the next round's fixer folds further per-test fixtures (landpull's remaining copies, the four teardownflow tests, pairflow/runshedflow/readoptflow taskHub copies first) and takes the after figure from the verify gate's record. F2 is closed by f5bde201f.
 - 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
