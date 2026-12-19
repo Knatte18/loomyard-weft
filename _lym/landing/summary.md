@@ -12,6 +12,9 @@ When the release fires, the store clears its cache and calls `debug.FreeOSMemory
 The pack index stays, since rebuilding it costs seconds of CPU on a large repository.
 A read after the release decodes its objects again and is otherwise unchanged.
 
+The standalone-repository flow in `internal/gitrepo/gogit_test.go` checks the release on a fake clock:
+a read caches its commit, the commit is gone from the cache once the idle period passes, and a later read still resolves it.
+
 ## Measured before the change
 
 Anonymous memory (`/proc/<pid>/smaps_rollup`) of the lym processes on one machine with eleven runs in flight, from the installed binary:
@@ -25,7 +28,8 @@ Anonymous memory (`/proc/<pid>/smaps_rollup`) of the lym processes on one machin
 | `loom drive`, `loom checklist` | 12–13 MB each |
 | `creel hook-wait` | 9 MB |
 
-The step that drove this change's own session held a 216 MB heap arena. Its transcript was 0.56 MB and the repository's pack indexes 3.7 MB, which leaves the object cache and the collector's headroom over it as what filled the heap.
+One waiting `loom step` held a 216 MB heap arena.
+Its transcript was 0.56 MB and the repository's pack indexes 3.7 MB, which leaves the object cache and the collector's headroom over it as what filled the heap.
 Each of these processes also maps about 40 MB of the binary as shared file pages.
 That memory is counted in RSS but not in the anonymous figures.
 
@@ -40,9 +44,9 @@ That memory is counted in RSS but not in the anonymous figures.
 ## Not covered
 
 - After figures: the processes measured above all run the installed binary.
-  Once this change is installed, compare the anonymous memory of a waiting `loom step`, the dobby and the pusher with the table above.
+  Once this change is installed, measure the anonymous memory of a waiting `loom step`, the dobby and the pusher again and compare it with the table above.
   The target is a few tens of MB each.
-- The three processes each run keeps alive only to wait (`loom drive`, the `--until-stop` keeper and its detached waiter) still hold 12–15 MB each.
+- The processes each run keeps alive only to wait (`loom drive`, the `--until-stop` keeper and its detached waiter) still hold 12–15 MB each.
   That is close to what this binary needs just to start.
   Shrinking it means folding those waits into fewer processes, and this change does not do that.
 - `loom checklist` and `creel hook-wait` are unchanged.
