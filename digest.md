@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:56:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:57:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 reedcli-ctrlc-smoke-flaky
@@ -1506,11 +1506,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 13:05 landing by ly:DOBBY: tenter-bump-probe-fix: landed as 7da13a60355a
 - 12-18 13:05 board-write by operator: removed T12 tenter-bump-probe-fix
-- 12-18 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
+- 12-19 12:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:56 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:56 board-write by operator: changed T10 farmlive-release-only: depends_on; changed T3 boardengine-git-calls-rest: depends_on; removed T9 gatecli-test-cost-cut; removed T16 boardengine-broad-flow-tests
 - 12-19 12:46 settle by ly:triage: the triage agent settled its line: tasks made: `reedcli-ctrlc-smoke-flaky` (`reedcli-ctrlc-smoke-flaky`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made reedcli-ctrlc-smoke-flaky (T4) a draft darn task, profile light, as a lone bug note, and added label reed. Left it a draft with no depends_on, since gate-speed is neither done, a beam nor a bundled-fixes project; the line's waits for it are gatecli-test-cost-cut, battencli-broad-flow-tests and boardengine-broad-flow-tests.
