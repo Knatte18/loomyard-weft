@@ -2,6 +2,8 @@
 
 `fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit · draft
 
+Depends on: [`git-reads-in-process`](design-git-reads-in-process.md), [`finalize-read-sharing`](design-finalize-read-sharing.md)
+
 ## Why
 
 The run loomcli-pair-beam-git-cut measured on 2026-12-19 that each `hubforge.AddPair` costs about 46 git processes in `fabricengine.Add`:
