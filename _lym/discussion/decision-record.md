@@ -26,6 +26,12 @@ Decision: Replaces the v0.15.0 entry. tenter tags v0.13.1 from v0.13.0 with only
 
 Rationale: v0.15.0's fixture also carries T6's agent_cache and private-size work, which lym at this base cannot run, so every tented start would be refused; a patch tag keeps this task narrow and lets it land ahead of T6, which is the record's reason for it.
 
+### Added after Discussion (parent, 2026-12-19): No test seam: the fault is in policy data the red-first overlay never swaps
+
+Decision: Land with the new local_tcp assertion in TestAgentPolicy_MatchesTenterLymAgentTestData, without a red-first pass of the gate; embed nothing to make a seam.
+
+Rationale: The defect is network.local_tcp: deny in grants.yaml plus go.mod's tenter version; the red-first overlay swaps only a base's non-test Go files and embedded files, so the base run reads the fixed file. The assertion does fail on the base's real tree, and embedding the policy only for the gate adds production code with no other use.
+
 ## Constraints
 
 ## Auto-mode assumptions
