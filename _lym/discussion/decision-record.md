@@ -289,3 +289,9 @@ Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier
 - The root package, about two thirds of the test lines, splits by the families of D2 over several cards, with its rig card first;
   in each package the rig card precedes its flow and fold cards.
 - D7's before costs need a whole-package `tier1` gate call with `--no-carry` and `--host local` before the first card that changes the four packages.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-38a096 -->
+- Ruled by arbiter on 2026-12-19, on finding F4, at round 1 at Code-Bouncer of run test-cut-shuttle: Keep the !windows constraint on claudeengine/hookcmd_integration_test.go and accept that the package's tier1 hook table no longer compiles on Windows; every rule it replaced still sits in a row that runs on every other host, the Windows-rendered env-file rows included.
+<!-- /lym:ruling arbiter-r1-38a096 -->
