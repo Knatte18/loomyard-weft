@@ -32,6 +32,12 @@ naming the records it compares and saying where the load makes the comparison we
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Whole-tree calls take --all, one extra repeat per farm fallback
+
+Decision: The four calls take --all: lym gate test --tier 0|1 --all --no-carry --host local|farm, one at a time. A --host farm call that falls back to local or comes back farm-throttled may be repeated once; no other repeats.
+
+Rationale: Without --all a tier call runs only the diff scope, not the whole tree the Question asks for; a farm fallback measures the wrong host, so one repeat keeps the comparison valid.
+
 ## Constraints
 
 ## Auto-mode assumptions
