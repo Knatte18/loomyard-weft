@@ -2,6 +2,8 @@
 
 `land-notice-missing-on-landing` · Task · bug, dobby, creel · draft
 
+Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md), [`lym-idle-process-memory`](design-lym-idle-process-memory.md)
+
 ## What happened
 
 On 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56.
