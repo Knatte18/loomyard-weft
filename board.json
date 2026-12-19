@@ -645,7 +645,7 @@
       "isolated": false,
       "brief": "The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike",
       "body": "## Problem\n\n`testtiming -redundancy` hung Neve on 2026-12-19: its parent process grew to 6.8 GB and filled the user slice's swap.\n`testtiming-redundancy-memory` bounds the growth and lets one measurement run at a time.\nThe parent still runs outside every memory cap: the cap in `cmd/testtiming/resources.go` bounds only the child test binary.\n\n## Scope\n\n1. Run the redundancy measurement's own process in a memory-capped scope, as the child test already is,\n   so a runaway is killed inside its cap instead of pushing the user slice into swap.\n2. The cap and the one-at-a-time rule hold on whichever machine runs the measurement, a farm host such as Septim included.\n\nMeasure the peak RSS of a loomcli redundancy run before and after, and state both in the change description.\n",
-      "status": "running · Drift-Verify",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-19T17:47:08Z",
       "revised": "2026-12-19T17:47:11Z",
       "released": "2026-12-19T17:47:13Z",
