@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 12:13 UTC; every age below is as of then.
+Rendered 2026-12-19 12:14 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -41,7 +41,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `B [2]` | 49m<br>49m | testkit |
 | T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `B [2]` | 49m<br>49m | testkit |
 | T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 49m<br>49m | testkit |
-| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `B [2]` | 48m<br>48m | testkit |
+| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `B [2]` | 49m<br>49m | testkit |
 
 ### Layer A (2)
 
