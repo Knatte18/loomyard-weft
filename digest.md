@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:50:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:56:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R1 cold-restore-measure
+
+- 12-19 16:56 board-write by ly:orch: created R1 cold-restore-measure (note)
 
 ## T2 fixture-pair-add-followup-603b7a
 
@@ -1552,7 +1556,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:23 settle by ly:orch: hold: Operator: no time on webster now; awaiting word on cancel or finish., because Operator said no work on webster today.
 - 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
-- 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
 
 ## planparser-exten-followup-8869ec
 
@@ -1578,12 +1581,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 16:58 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Extra round granted for F9. Ruling on F9: the record's entry 'After run moves to the final tree' allows no further after runs, so the 9c7c8085e figures stand; the fixer rewords docs/research/test-git-call-sources.md, docs/research/README.md and _lym/landing/summary.md to say the after run measured tree 9c7c8085e and that the restored remove run in PushAndUnwireATaskPair and the dobby readings test's template copy came later and no run measured them. One round of text edits closes it.
-- 12-18 16:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 16:54 settle by ly:RELAY: dropped the run-post item of batten-fabric-test-restructure, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 16:54 settle by ly:orch: resume
-- 12-18 16:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 16:54 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended
 
 ## run-watch-stale-escalation
 
@@ -1600,11 +1597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
-
-## answerer-swallows-operator-step
-
-- 12-18 16:54 landing by ly:DOBBY: answerer-swallows-operator-step: landed as 020debf4ae01
-- 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
 
 ## Events with no entry
 
