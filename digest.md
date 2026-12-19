@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:43:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:43:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 stale-five-hour-window-shown
+## T3 stale-five-hour-window-shown
 
+- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: a bug note becomes a darn task of profile light (lym board entry-types)
 - 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## U1 test-cut-second-wave
