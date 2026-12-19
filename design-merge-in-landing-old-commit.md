@@ -1,6 +1,6 @@
 # A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent
 
-`merge-in-landing-old-commit` · Task · bug, landing, dobby · draft
+`merge-in-landing-old-commit` · Task · bug, landing, dobby
 
 Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md), [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md)
 
