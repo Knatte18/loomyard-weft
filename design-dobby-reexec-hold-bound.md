@@ -1,6 +1,6 @@
 # Bound how long a replaced binary holds every pass
 
-`dobby-reexec-hold-bound` · Task · enhancement, dobby · draft
+`dobby-reexec-hold-bound` · Task · enhancement, dobby
 
 ## Seen
 
