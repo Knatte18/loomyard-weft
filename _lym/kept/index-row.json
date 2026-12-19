@@ -1,0 +1,18 @@
+{
+  "slug": "dobby-pass-panic-containment",
+  "handle": "T14",
+  "title": "Contain a panic in a goroutine an in-process pass starts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d14247705a6a74a595da94839fb3dd1c40f7535e",
+  "landing_time": "2026-12-19T12:29:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
