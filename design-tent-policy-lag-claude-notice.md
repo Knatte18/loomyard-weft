@@ -1,6 +1,6 @@
 # Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant
 
-`tent-policy-lag-claude-notice` · Task · enhancement · starting · Open-IDE
+`tent-policy-lag-claude-notice` · Task · enhancement · running · Preflight
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
