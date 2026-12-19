@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:46:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:46:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-local-tcp-sandboxes
+
+- 12-19 09:46 board-write by ly:orch: removed U2 approve-local-tcp-sandboxes, because The operator approved all three.
+- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
+- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
+- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## trial-step3-rer-c9a015-decisions
 
@@ -33,12 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
 - 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
-
-## U2 approve-local-tcp-sandboxes
-
-- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
-- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
-- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## git-call-census
 
