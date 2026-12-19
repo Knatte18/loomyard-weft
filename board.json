@@ -402,7 +402,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nRewrite the tests of `internal/loomcli` the way 42172d7c2 rewrote `internal/fabricengine`: replace the narrow tests with a few broad flow tests that each build one fixture and walk a whole flow through it, asserting at each step.\n\n## Why\n\n`lym gate report` (2026-12-19) puts this package among the costliest in the gate: about 9543 git calls and 69 CPU seconds per tier run. Git process starts from per-test fixtures are the cost, as `docs/research/test-git-call-sources.md` found. The fabricengine rewrite is the one gate-speed change that cut a package by a large factor.\n\n## Done when\n\n- Every behaviour the old tests asserted is asserted by a flow test, or the change description names why it is dropped.\n- The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-19T11:24:39Z",
       "revised": "2026-12-19T11:24:39Z",
       "released": "2026-12-19T11:25:03Z",
