@@ -1,13 +1,13 @@
 {
   "current_producer": "Weave",
-  "state": "blocked",
-  "error": "batch 10-shedengine-rig (cards 10-shedengine-rig) stopped: run `lym fabric merge-in main` in the test-cut-shed worktree (it lacks 09fd48822, which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card 10-shedengine-rig`; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
     "last": "Weave → stuck",
-    "wait": "batch 10-shedengine-rig (cards 10-shedengine-rig) stopped: run `lym fabric merge-in main` in the test-cut-shed worktree (it lacks 09fd48822, which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card 10-shedengine-rig`; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
+    "wait": ""
   },
   "history": [
     {
