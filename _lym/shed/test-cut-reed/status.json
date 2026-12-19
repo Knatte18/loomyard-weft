@@ -1,12 +1,13 @@
 {
   "current_producer": "Plan-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Plan-Bouncer: round 2 escalated to the parent (cause: hard-cap); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/reviews/plan/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept test-cut-reed`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `test-cut-reed` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/reviews/plan/round-2-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept test-cut-reed\".",
   "pause_requested": false,
   "activity": {
     "now": "Plan-Bouncer",
-    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
-    "wait": ""
+    "last": "Plan-Bouncer → awaiting",
+    "wait": "bouncer Plan-Bouncer: round 2 escalated to the parent (cause: hard-cap); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/reviews/plan/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept test-cut-reed`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -390,6 +391,14 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Bouncer",
+      "block": "Arras"
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/reviews/plan/round-2-bouncer-ledger.md",
+      "at": "2026-12-19T15:57:08Z",
+      "started_at": "2026-12-19T15:56:18Z",
       "block": "Arras"
     }
   ],
