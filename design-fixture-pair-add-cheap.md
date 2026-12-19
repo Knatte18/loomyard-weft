@@ -2,7 +2,7 @@
 
 `fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit
 
-Depends on: [`git-reads-in-process`](design-git-reads-in-process.md), [`finalize-read-sharing`](design-finalize-read-sharing.md)
+Depends on: [`finalize-read-sharing`](design-finalize-read-sharing.md)
 
 ## Why
 

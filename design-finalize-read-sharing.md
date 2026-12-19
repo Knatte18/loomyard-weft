@@ -2,8 +2,6 @@
 
 `finalize-read-sharing` · Task · enhancement, git, gate, landing · running · Darn-Write
 
-Depends on: [`git-reads-in-process`](design-git-reads-in-process.md)
-
 ## Why
 
 The run loomcli-pair-beam-git-cut measured on 2026-12-19 that `TestFinalizeQueue_RunsLandOverOneHub` alone starts 1,174 git processes inside `landingshed.Finalize` and the fabric engine reads it calls.
