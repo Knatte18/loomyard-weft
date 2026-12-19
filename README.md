@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **lym peer approve always asks for hubs and slots, and shows the pairing code**<br>• An approve with no --hubs or --slots asks for them, or refuses, instead of approving a peer for no hub at a default of 1 or 2 slots; every approve shows the pairing code; add lym version | [`peer-approve-hubs-slots`](design-peer-approve-hubs-slots.md) | darn | Darn-Write | neve | `A [1]` | 19m<br>18m | farm |
+| T7 | **lym peer approve always asks for hubs and slots, and shows the pairing code**<br>• An approve with no --hubs or --slots asks for them, or refuses, instead of approving a peer for no hub at a default of 1 or 2 slots; every approve shows the pairing code; add lym version | [`peer-approve-hubs-slots`](design-peer-approve-hubs-slots.md) | darn | Darn-Write | neve | `A [1]` | 19m<br>19m | farm |
 
 ## [P2 Make the gates fast again](project-gate-speed.md) (5)
 
@@ -101,10 +101,10 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | landing · Finalize | neve | `B [2]` | 27m<br>26m |  |
+| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | landing · Finalize | neve | `B [2]` | 27m<br>27m |  |
 | T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>5m | shuttle, creel |
 | T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | Code-Burler-Review | neve | `B [2]` | 15h<br>11m | dobby |
-| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 15h<br>15h | dobby, batten |
+| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 15h<br>15h | dobby, batten |
 | T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>5m | cwd, fabric |
 
 ### Layer B (2)
@@ -118,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 49m<br>48m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 49m<br>49m | dobby, batten, landing |
 
 ### Enhancements (1)
 
