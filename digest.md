@@ -1629,6 +1629,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 17:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 17:45 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T16 test-cut-landing-fabric: depends_on; changed T3 deploy-race-two-landings: depends_on; removed T18 dobby-pass-pause-followup-ed4690
 - 12-19 17:20 settle by ly:triage: the triage agent settled its line: tasks made: `driftcli-repeats-engine-cases` (`driftcli-repeats-engine-cases`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made E4 (now T4) a draft darn task, profile light, touches internal/driftcli, left unreleased because it stays in project test-cut. For its release: it should wait on test-cut-cli-misc, which filed the note and whose touches include internal/driftengine, the engine tests this cut relies on; the two share no path, so no overlap notice will ask for that wait. The task keeps the note's brief, since a triage create write may not change it.
 - 12-19 17:19 settle by ly:AUTONOMY: started the triage agent ly:triage over driftcli-repeats-engine-cases, because the note-to-task row gives the module the line's notes
