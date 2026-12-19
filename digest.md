@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:39:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:41:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-broad-flow-tests
+
+- 12-19 11:41 settle by ly:RELAY: started an answerer for question #9940 from ly:loomcli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## dobby-reexec-hol-followup-ef7bb3
 
@@ -105,11 +111,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 11:25 board-write by ly:orch: changed T16 boardengine-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T16 boardengine-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
-
-## T4 loomcli-broad-flow-tests
-
-- 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T6 tent-policy-agent-cache
 
@@ -1715,7 +1716,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-release-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, a step only the operator can take, and the rule set makes a user note never a task, so I set a triage_skip on it.
 - 12-18 11:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:44 board-write by operator: changed T34 hubforge-batten-beam-board-fab: depends_on; removed T10 hubforge-onerepo-fabric-teardown
-- 12-18 11:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
