@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:19:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:20:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-read-sharing
 
+- 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
 - 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
 - 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
