@@ -1,0 +1,52 @@
+# Plan: cut the tests of dobbyengine, battencli and battenshed
+
+## Batches
+
+- `01-dobby-chase-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/chaserules.go`, `internal/dobbyengine/stallrules.go`
+  - Pattern departures: none
+- `03-dobby-start-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/startrules.go`
+  - Pattern departures: none
+- `04-dobby-cadence-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/intakerules.go`, `internal/dobbyengine/module.go`
+  - Pattern departures: none
+- `06-dobby-lock-wait`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battencli/beamcatchuprules.go`
+  - Pattern departures: none
+- `07-dobby-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/rig_test.go`
+  - Pattern departures: none
+- `08-dobby-pass-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/loopflow_test.go`
+  - Pattern departures: none
+- `10-dobby-cut`: done after 2 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/cadencerules_test.go`, `internal/dobbyengine/loopflow_test.go`, `internal/dobbyengine/startrules_test.go`
+  - Pattern departures: none
+- `13-batten-arm-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battencli/armrules.go`
+  - Pattern departures: none
+- `14-batten-tier0-rig-wiring`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battencli/rig_test.go`
+  - Pattern departures: none
+- `15-batten-flowrig-outliers`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battencli/teardownflow_integration_test.go`
+  - Pattern departures: none
+- `17-batten-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `18-shed-innerrun-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battenshed/innerrun_rules.go`, `internal/battenshed/producer_rules.go`
+  - Pattern departures: none
+- `20-shed-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battenshed/rig_test.go`
+  - Pattern departures: none
+- `21-shed-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battenshed/produceroutcomes_test.go`, `internal/battenshed/rig_test.go`
+  - Pattern departures: none
+- `22-shed-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/battenshed/innerrunflow_test.go`
+  - Pattern departures: none
+- `23-research-preamble`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
