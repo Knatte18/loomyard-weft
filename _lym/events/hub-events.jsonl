@@ -10441,3 +10441,4 @@
 {"time":"2026-12-19T15:14:08.744848029Z","id":"38ea9b9add6c3d86","machine":"neve","actor":"arbiter","slug":"test-cut-loom-plan","kind":"settle","what":"circling accept: Discussion-Bouncer round 2","why":"","class":"lym-settle"}
 {"time":"2026-12-19T15:14:26.409968614Z","id":"d76d36e64c99bc09","machine":"neve","actor":"arbiter","slug":"test-cut-loom-plan","kind":"settle","what":"driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-19T15:14:26.649925126Z","id":"e668a7e65686c635","machine":"neve","actor":"arbiter","slug":"test-cut-loom-plan","kind":"settle","what":"driver restep at awaiting of Discussion-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-19T15:14:30.900551586Z","id":"2a412eb331518329","machine":"neve","actor":"operator","handle":"T17","slug":"test-cut-loom-plan","kind":"board-write","what":"changed T17 test-cut-loom-plan: discussed, record_body_sha256","why":""}
