@@ -1,31 +1,39 @@
-# Research: peer machines live trial on Neve and Septim
+# Research: live trial of peer machines on Neve and Septim under WSL2
 
-Adds `docs/research/peer-machines-live-trial.md` and its entry in the research index's gate section.
-The report records the first run of the peer-machines code on two real machines:
-Neve, a native Kubuntu laptop, sends a gate tier run to Septim, which runs under WSL2.
-It covers `lym peer start` on each machine, approval both ways, one tier 1 `--host farm` call and a revoke.
+Adds a research report, `docs/research/peer-machines-live-trial.md`, and its index entry.
+It records the first run of the peer-machines code on two real machines:
+Neve (Kubuntu, sending) and Septim (Windows 11, serving from WSL2).
+The fake-based tests prove the code paths; the trial checks the OS pieces they stand in for.
+No code changes.
 
-Results:
+What the trial found:
 
-- `lym gate test --host farm --tier tier1 --no-carry ./internal/agentname` ran on `farm:septim` and passed 47 of 47, exit 0, in 1.5 s of wall after a 1.3 s wait.
-- The peer link came up over SSH with mail on both sides.
-- An approve that names no hub is accepted silently.
-  The gate call that follows is refused, and only that refusal names the missing hub.
-- Neither approve asked for a pairing code.
-- On native Linux, the own-user farm server's start probe fails two WSL-only checks: `/proc/swaps` and `/etc/wsl.conf`.
-- There is no `lym version` verb, so the WSL2 check used `uname -r` and `lym machine`.
-- After the revoke on Septim, the next `--host farm` call was refused for a release deploy to Septim, not for the revoke.
-  A revoke's own refusal is still unproved on real machines.
+- One tier 1 test run sent from Neve passed 47 of 47 tests on Septim, once Septim's approval of Neve named the hub.
+  The first call was refused before it ran any test, so the call was made twice, past the planned one.
+- A re-approve of a peer that names no hub prints a plain approval and warns of nothing.
+  That Septim's first approval was such a re-approve is inferred from its output, not observed.
+- The own-user start probe fails a native Linux machine:
+  one of its two failing checks is WSL-only, and the other's way forward names only WSL settings.
+  This is filed as a follow-up.
+- There is no `lym version` verb.
+- After a revoke on Septim, Neve's next call was refused, but for a release deploy, not for the revoke.
+  A revoked peer's own refusal is still unproved on real machines.
 
-Design decisions:
+Not exercised or not captured:
 
-- The report is a new study at `status: open`, with each fault named as open in its outcome.
-- The subordinate ids and the own-user tmpfs and home mask were not exercised.
-  Septim serves in farm-user mode, and Neve's own-user server stopped at its start probe.
-  The report says so instead of claiming them proved.
-- OSL46, the planned second sender, was not tried, since the trial covered one pair of machines.
+- Subordinate ids and the own-user tmpfs and home mask: Septim serves in farm-user mode,
+  and Neve's own-user runner stopped at its start probe.
+- The own-user start probe on Septim: not run, for the same farm-user reason, so none of its named checks is recorded.
+- The restrictions of the forced commands and `permitlisten` lines in `authorized_keys`.
+- OSL46, the planned second sender.
+- Some command output, such as the names of the root steps taken; the report says which is missing.
 
-To check by hand: the operator's `lym peer` output quoted in steps 1, 2 and 4 was relayed by mail, not captured by the session that wrote the report.
+To check by hand:
+
+- Which machines the sshd drop-in claim covers, in the report's "Result" section:
+  only a farm-user machine, here Septim, writes one.
+- What the link coming up proves about the forced commands and `permitlisten` lines,
+  in the report's "Result" section and step 1: it shows that the lines admit the link, not that they restrict it.
 
 ## Merge danger
 
