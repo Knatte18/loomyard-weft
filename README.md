@@ -45,7 +45,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Code-Bouncer | neve | `A [1]` | 8m<br>8m | gate, testkit |
 | T9 | **Copy boardengine's test hubs from shared hubforge templates** | [`hub-templates-boardengine`](design-hub-templates-boardengine.md) | darn | Darn-Write | neve | `A [1]` | 8m<br>8m | gate, testkit |
-| T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | starting · Open-IDE | neve |  | 7m<br>7m | gate, testkit |
+| T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | starting · Open-IDE | neve |  | 8m<br>8m | gate, testkit |
 
 ### Layer B (1)
 
@@ -76,7 +76,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | Describe | neve | `A [1]` | 34m<br>34m | dobby, loom |
+| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | PR-Review | neve | `A [1]` | 35m<br>35m | dobby, loom |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (3)
 
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `A [1]` | 19m<br>19m | loom, stencil |
+| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `A [1]` | 20m<br>20m | loom, stencil |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, tender |
 
 ### Layer A (1)
