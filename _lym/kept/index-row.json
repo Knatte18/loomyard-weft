@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-board-creel-slack",
+  "handle": "T14",
+  "title": "Replace board, creel and Slack narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "3b0b54f7f3efea810cae338aa7b67d0d3466779e",
+  "landing_time": "2026-12-19T21:18:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
