@@ -1,6 +1,6 @@
 # lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint
 
-`gate-test-output-hint` · Note · enhancement, gate, dotnet
+`gate-test-output-hint` · Task · enhancement, gate, dotnet · draft
 
 Imported from [issue #516](https://github.com/Knatte18/loomyard/issues/516).
 
