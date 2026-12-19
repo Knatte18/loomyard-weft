@@ -632,7 +632,8 @@
       "brief": "",
       "body": "The orch set `network.local_tcp: allow` in the `_tenter/grants.yaml` of cs, lyt and sbone and committed it.\nA tented start reads the approved file, so run these from a host shell, each showing the diff to approve:\n\n```\nenv -C /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve\nenv -C /home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter TENTER_CONFIG_DIR=/home/knatte/Code/lym-test-LYMHUB/_bolt/_tenter lym tenter approve\nenv -C /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter TENTER_CONFIG_DIR=/home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt/_tenter lym tenter approve\n```\n\nThen tell the orch: it resumes T4 `trial-step3-rer-c9a015-decisions`, which is held until then.\n",
       "created": "2026-12-19T09:44:54Z",
-      "revised": "2026-12-19T09:44:54Z"
+      "revised": "2026-12-19T09:44:54Z",
+      "triage_skip": "triage agent 2026-12-19: a user note, never a task; the lym tenter approve runs it records, from a host shell, are the operator's to take"
     }
   ],
   "prime_owner": "neve",
