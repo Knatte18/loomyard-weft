@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## finalize-read-sharing
 
+- 12-19 15:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
 - 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
