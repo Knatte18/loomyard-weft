@@ -2,8 +2,6 @@
 
 `wait-process-live-after-figures` · Task · research, loom, shed, gate · running · Darn-Write
 
-Depends on: [`lym-wait-process-fold`](design-lym-wait-process-fold.md)
-
 ## Problem
 
 The fold of wait-only processes and the start heap cut (lym-wait-process-fold) were measured from a test at each waiting command's start only.
