@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:45:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:45:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-004f87
@@ -1622,7 +1622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:51 settle by ly:RELAY: handed question #9644 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded with lym loom decision add under a title opening 'No test seam'. The answerer never records a decision or grants what the entry or the record does not state. The entry's body and the decision record (whose Scope, Decisions and Constraints sections are empty) say nothing about waiving a red-first test. The run has no plan. Whether a fix with no failing-first test is acceptable is a design choice the record leaves open, so the orch decides it.
 - 12-18 20:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 
 ## U1 septim-unattended-setup
 
