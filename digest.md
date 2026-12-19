@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-19T11:01:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-approve-hubs-slots
+
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
+- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
+
 ## tenter-bytes-notice-names-no-run
 
 - 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9884 to ly:tenter-bytes-notice-names-no-run:darn, because the orch answered the forward of the question
@@ -17,13 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
-
-## peer-approve-hubs-slots
-
-- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
-- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## farm-probe-wsl-o-followup-c9700c
 
