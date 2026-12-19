@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:37:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:39:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 cold-restore-measure-setup
 
+- 12-19 16:39 board-write by ly:orch: removed U3 cold-restore-measure-setup
 - 12-19 16:37 board-write by ly:triage: changed U3 cold-restore-measure-setup: triage_skip, because cold-restore-measure-setup: lym board entry-types says a user note never becomes a task, and it needs operator input
 - 12-19 16:36 board-write by ly:orch: created U3 cold-restore-measure-setup (note)
 
@@ -1434,8 +1435,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:14 settle by arbiter: decision add: D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12), because The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
 - 12-18 18:14 settle by arbiter: decision add: One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13), because D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
 - 12-18 17:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:39 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: motif_reason, profile none → solid, recipe none → motif, touches
-- 12-18 16:38 board-write by ly:orch: changed T26 tent-grants-by-c0d30c-decisions: handle F1 → T26, kind note → task, status none → draft
 
 ## skills-only-load-sources
 
@@ -1820,5 +1819,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:45 settle by ly:AUTONOMY: started the triage agent ly:triage over finalize-parent-lock-rehalt-loop, burler-fix-no-review-on-resume, budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 16:43 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood
-- 12-18 16:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
