@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Code-Burler-Fix | neve | `B [2]` | 34m<br>34m | git, gate, testkit |
+| T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Code-Burler-Fix | neve | `A [1]` | 34m<br>34m | git, gate, testkit |
 | T4 | **Cut the git processes of loomcli, pairteardown and beamcli in production code and tests** | [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md) | darn | Code-Burler-Fix | neve | `A [1]` | 34m<br>34m | git, gate, testkit |
 | T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Burler-Fix | neve | `B [2]` | 25m<br>25m | gate |
 
@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Cut the shuttle engine's tests by 60%** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | darn |  |  |  | 8m<br>8m | testkit |
+| T1 | `draft` **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry |  |  |  | 8m<br>0m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
