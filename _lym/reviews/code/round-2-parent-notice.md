@@ -1,0 +1,1 @@
+Review segment of task `battencli-broad-flow-tests` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/battencli-broad-flow-tests/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept battencli-broad-flow-tests".
