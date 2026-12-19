@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:11:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:12:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E4 dobby-pass-pause-followup-ed4690
-
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## dobby-pass-pause-gate
 
+- 12-19 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches is accepted as a gap; the board task dobby-pass-gate-remaining-calls already carries the remaining calls, and a follow-up note takes the other unheld calls the change description lists. The ruling leaves no fixer work. Continue because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6) whose round-1 fixes are still unreviewed, which round 2's focus targets.
 - 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: depends_on, because Triage release: waits the line lists for dobby-pass-pause-gate.
 - 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
 - 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
+
+## E4 dobby-pass-pause-followup-ed4690
+
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## farm-probe-wsl-only-on-wsl
 
