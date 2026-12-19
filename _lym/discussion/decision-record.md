@@ -33,3 +33,8 @@ Rewrite the tests of `internal/boardengine` the way 42172d7c2 rewrote `internal/
 - Ruled by parent on 2026-12-19, on finding F1: Accept 4,090 tier1 git calls (24% under 5,382) with no check dropped in place of the halving; the census puts 3,128 in the code under test and shared hub builds, beyond a test rewrite.
   Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
 <!-- /lym:ruling parent-1224e1 -->
+
+<!-- lym:ruling parent-b674ad -->
+- Ruled by parent on 2026-12-19, on finding F2: Accept at the hard cap; the move of InstallReplay into each subtest after its copy goes to the follow-up task, which rewrites these fixtures next.
+  Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
+<!-- /lym:ruling parent-b674ad -->
