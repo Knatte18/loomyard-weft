@@ -1,11 +1,11 @@
 {
-  "current_producer": "Record-Seed",
+  "current_producer": "Ahead-Check",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Record-Seed",
-    "last": "Preflight → done",
+    "now": "Ahead-Check",
+    "last": "Record-Seed → done",
     "wait": ""
   },
   "history": [
@@ -255,6 +255,14 @@
       "output": "",
       "at": "2026-12-19T15:10:32Z",
       "started_at": "2026-12-19T15:10:32Z",
+      "block": "Arras"
+    },
+    {
+      "producer": "Record-Seed",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/discussion/decision-record.md",
+      "at": "2026-12-19T15:10:38Z",
+      "started_at": "2026-12-19T15:10:38Z",
       "block": "Arras"
     }
   ],
