@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T19:27:45.077490847+01:00",
+  "deadline": "2026-12-19T19:57:45.077490847+01:00",
+  "strand_guid": "1ef86360a39ef4aad17c2f189e0717fe",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/testtiming-redundancy-capped/_lym/shed/testtiming-redundancy-capped/drive-reports/drive-envelope-20261219-192744-aaa1.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/testtiming-redundancy-capped/_lym/shed/testtiming-redundancy-capped/drive-reports/drive-report-20261219-192744-d57b.md",
+  "snapshot": {
+    "head": "89d09b8c063817070ee24b89ea7cdba0489fd76b",
+    "branch": "testtiming-redundancy-capped",
+    "dirty": {}
+  }
+}
