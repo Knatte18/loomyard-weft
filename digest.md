@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:30:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:30:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 test-cut-shed
+## test-cut-shed
 
+- 12-19 15:30 settle by ly:RELAY: relayed ly:orch's answer to question #10101 to ly:test-cut-shed:plan, because the orch answered the forward of the question
 - 12-19 15:30 board-write by operator: replaced the decision record of T15 test-cut-shed
 - 12-19 15:30 settle by ly:orch: decision add: Shedengine tier1 rows share a hub only when they touch their own pair alone, because Rows whose asserted state keys on the one prime cannot share it; resetting the prime between rows is untested and would add code to save a few hubs, while D6's cap still bounds the cost.
 - 12-19 15:30 settle by ly:RELAY: handed question #10101 on to ly:orch, because the answerer escalated: The records do not settle this: it relaxes D4's words "the three takeover tests D5 keeps, over one shared real hub" (the shedengine bullet), and no contradiction forces that, so it is a choice the record leaves open and I am in doubt. Checked in internal/shedengine/takeoverrun_integration_test.go: the asker is right that the rows do not share a hub as written, since each primeAhead row pushes the prime's records and leaves its takeover and commits there. A shared hub still looks possible if each sequential prime row first resets the prime's records worktree and its origin branch to a base tip and uses run slugs of its own; that is untested. So the orch chooses between that reset and a hub per prime row, within D6 ("each package's tier1 git calls and processes after the cut are at most its figures before"). Two faults in the proposed wording, if it is recorded: TestTakeOverRun_KeepsTheStatusFileBytes has no subtests and does commit and push the prime's records (lines 682-706), so it belongs with the rows that move them; and D4 asks only for "one replay-finalize flow", so a hub per TestReplayFinalizeCheck row departs from plan card 15 (15-shedengine-hub-flows.md, "TestReplayFinalizeCheck builds one hub"), not from D4. Card 15 also already reads "one shared real hub each", one hub per kept test rather than D4's one hub.
