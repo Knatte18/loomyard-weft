@@ -1,0 +1,15 @@
+{
+  "stop": {
+    "id": "20261219T151303.209159248Z-1",
+    "stop_key": {
+      "current_producer": "Discussion-Bouncer",
+      "history_length": 9,
+      "state": "awaiting"
+    },
+    "history_index": 8,
+    "class": "review-escalation",
+    "facts": {}
+  },
+  "open": true,
+  "opened": 1
+}

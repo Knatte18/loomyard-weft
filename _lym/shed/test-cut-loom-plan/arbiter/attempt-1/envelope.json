@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Discussion-Bouncer round 2 escalated with cause decision, at the hard cap, with no refusal named.\nThe only open BLOCKING ledger entry is F11 (parent-entry-redundancy-report-tags-proof-and-cards), class decision.\nF10 (d4-single-case-flows-have-no-home) is resolved in the ledger, and D4 as it stands names a home for each single-case loomcli flow.\nThe scope is still open (Discussion), so the record and the code settle F11's three questions:\n(1) tierSelection ignores tags that name no tier and falls back to tier0 (cmd/testtiming/main.go), and a given -tags replaces the default tier0,tier1,tier2 (redundancy.go).\nSo the command becomes -tags tier0,tier1. tier2 is left out because D4 keeps loomcli's tier2 flows and the report lists a test in a tier2 file under no coverage.\n(2) D5 and PATTERN-test-speed's Test economy section say the report is evidence, not a verdict.\nSo the proof claim becomes a hand check of each candidate, deletion only within the removable set, and D5's review criterion as the proof.\n(3) The Notes for the plan writer already ask for rig cards before the flow and fold cards.\nSo the decision names the rig, D2, flow and fold cards, the per-package deletion card last, D8's updates on the card that moves or removes a name, and builderCallCap on loomcli's deletion card.\nI recorded the answer as an arbiter decision that amends the parent's added entry and keeps its core: report-driven deletion with one card per package.\nD5's evidence line stays true, and the support log's rejected alternative (the stale doc's lists used without a hand check) still holds.\nSo no writer round is needed, and an extra round would buy nothing.\nThe CONTINUE verdict's only open BLOCKING entry is of the decision class, so the accept passes the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add test-cut-loom-plan --by arbiter --title \"The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named\" --decision \"...\" --rationale \"...\"",
+    "lym loom circling accept test-cut-loom-plan"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/shed/test-cut-loom-plan/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/shed/test-cut-loom-plan/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step test-cut-loom-plan --until-stop --arbiter-attempt 1"
+}
