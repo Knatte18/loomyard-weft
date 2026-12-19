@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:35:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:40:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 farm-keep-runs-on-septim
@@ -1619,14 +1619,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 14:42 landing by ly:DOBBY: autonomy-board-module: landed as e9d3b762221b
 
-## planparser-extensionless-targets
-
-- 12-18 14:36 landing by ly:DOBBY: planparser-extensionless-targets: landed as 9fbeb3d064f9
-
-## fork-git-guard-heredoc-data
-
-- 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
-
 ## Events with no entry
 
 - 12-19 14:35 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T20 test-growth-guard: depends_on; removed T7 baseline-stale-branch
@@ -1832,6 +1824,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:41 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:40 settle by ly:triage: the triage agent settled its line: tasks made: `autonomy-two-lev-followup-a5f6b1` (`autonomy-two-lev-followup-a5f6b1`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn light task, since it changes one notice in one package. It stays a draft in the open project unattended-nights, so the draft offer releases it with its project.
 - 12-18 14:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
 
