@@ -177,3 +177,16 @@ driverStrandScript, configureResumeStop, loopRecord, progressModTime and writePr
 
 Reads:
 - `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes
+
+## Batch 21-shed-flows, attempt 1
+
+The flows are in innerrunflow_test.go and the four producer outcome tables in produceroutcomes_test.go.
+landFixture now records pulledWithoutPrime, which TestLand_Outcomes asserts.
+TestSeedChild_Outcomes also holds the run-settings rows and the two interrupted-call subtests (fakeLay).
+The narrow per-case tests the flows and tables cover are still in place for the package's cut card.
+TestRecordAbandonedSession is not covered by the teardown table.
+
+Reads:
+- `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes
+- `internal/battenshed/innerrunflow_test.go`: inner-run, failure and notice flows
+- `internal/battenshed/produceroutcomes_test.go`: create, teardown, land and seed-child outcome tables

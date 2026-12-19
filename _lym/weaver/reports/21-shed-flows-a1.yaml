@@ -1,0 +1,15 @@
+status: OK
+head_sha: 9e456565262138a4f29a0136d0771785ee707926
+journal: |
+  The flows are in innerrunflow_test.go and the four producer outcome tables in produceroutcomes_test.go.
+  landFixture now records pulledWithoutPrime, which TestLand_Outcomes asserts.
+  TestSeedChild_Outcomes also holds the run-settings rows and the two interrupted-call subtests (fakeLay).
+  The narrow per-case tests the flows and tables cover are still in place for the package's cut card.
+  TestRecordAbandonedSession is not covered by the teardown table.
+reads:
+  - path: internal/battenshed/rig_test.go
+    holds: "the package's shared fake clock, per-row harnesses and seam fakes"
+  - path: internal/battenshed/innerrunflow_test.go
+    holds: "inner-run, failure and notice flows"
+  - path: internal/battenshed/produceroutcomes_test.go
+    holds: "create, teardown, land and seed-child outcome tables"

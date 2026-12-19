@@ -1,13 +1,13 @@
 # Card 21 — shed-flows
 
 **Create:**
-- `plan:internal/battenshed#TestInnerRunFlow_SpawnsRunsHaltsAwaitsAndEnds` -> `func TestInnerRunFlow_SpawnsRunsHaltsAwaitsAndEnds(t *testing.T)`
-- `plan:internal/battenshed#TestInnerRunFailureFlow_SeamErrorsCancelsAndTheRespawnCap` -> `func TestInnerRunFailureFlow_SeamErrorsCancelsAndTheRespawnCap(t *testing.T)`
-- `plan:internal/battenshed#TestNoticeFlow_StateChangesHandBacksAndHolds` -> `func TestNoticeFlow_StateChangesHandBacksAndHolds(t *testing.T)`
-- `plan:internal/battenshed#TestWorktreeCreate_Outcomes` -> `func TestWorktreeCreate_Outcomes(t *testing.T)`
-- `plan:internal/battenshed#TestWorktreeTeardown_Outcomes` -> `func TestWorktreeTeardown_Outcomes(t *testing.T)`
-- `plan:internal/battenshed#TestLand_Outcomes` -> `func TestLand_Outcomes(t *testing.T)`
-- `plan:internal/battenshed#TestSeedChild_Outcomes` -> `func TestSeedChild_Outcomes(t *testing.T)`
+- `internal/battenshed#TestInnerRunFlow_SpawnsRunsHaltsAwaitsAndEnds`
+- `internal/battenshed#TestInnerRunFailureFlow_SeamErrorsCancelsAndTheRespawnCap`
+- `internal/battenshed#TestNoticeFlow_StateChangesHandBacksAndHolds`
+- `internal/battenshed#TestWorktreeCreate_Outcomes`
+- `internal/battenshed#TestWorktreeTeardown_Outcomes`
+- `internal/battenshed#TestLand_Outcomes`
+- `internal/battenshed#TestSeedChild_Outcomes`
 
 **Uses:**
 - `internal/battenshed#newInnerRunDeps`

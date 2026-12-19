@@ -1,7 +1,7 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "4e47e5c3021c4ab6945bf7ed85df2d3641db7a2fba1ddf0f40e75d9a5bf71e20",
+  "planFingerprint": "cc6d05188f066e0387524fd3d67340e6528458712816fa0f598521d700dadb53",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
@@ -24,7 +24,7 @@
     "18-shed-innerrun-rules.md": "6cd5907e2d210966fa6a4c9508298898fc1a3170b64d0de3c257e0a63063136f",
     "19-shed-producer-rules.md": "a12aff4b3a0391c0a8d8ba0e28db3f4aeffa943975d1aeae9aee69182c0dbd4f",
     "20-shed-rig.md": "2971ac9ca77975caa62725169f226d5ee8526968dd799d1ce5a97910027215f6",
-    "21-shed-flows.md": "eb9af4f68e7bab7fa275ef2a35e29f5d1bc7e552cf239ddad2ebae3f113bc19a",
+    "21-shed-flows.md": "2b77c64100162efe20ab0240c7b5a86731d6019217d9da165b20b913b8ca393d",
     "22-shed-cut.md": "5240ce5058cf7ca243205019498035e0c02fe2b98e61864e9dd0db5fc0ebafc3",
     "23-research-preamble.md": "63b164770ef681e249feee1eb3df9cb9713d15a9a05e811483167bfa7498b2bf"
   },
@@ -761,7 +761,7 @@
         "22-shed-cut"
       ],
       "profile": "dag",
-      "estimate": 281062,
+      "estimate": 281182,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -777,7 +777,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 108604,
+        "read_union": 108724,
         "cards": [
           {
             "card": 22,
@@ -786,27 +786,28 @@
               "file:internal/battenshed/approvalacted_test.go": 408,
               "file:internal/battenshed/classify_test.go": 2328,
               "file:internal/battenshed/config_test.go": 1548,
-              "file:internal/battenshed/create_test.go": 5604,
+              "file:internal/battenshed/create_test.go": 4692,
               "file:internal/battenshed/ctx_test.go": 660,
               "file:internal/battenshed/handbacknotice_test.go": 2040,
-              "file:internal/battenshed/innerrun_awaiting_test.go": 9300,
+              "file:internal/battenshed/innerrun_awaiting_test.go": 8736,
               "file:internal/battenshed/innerrun_failures_test.go": 4008,
-              "file:internal/battenshed/innerrun_halted_test.go": 10800,
+              "file:internal/battenshed/innerrun_halted_test.go": 9156,
               "file:internal/battenshed/innerrun_memory_test.go": 2388,
               "file:internal/battenshed/innerrun_owner_test.go": 4560,
-              "file:internal/battenshed/innerrun_parentlock_test.go": 2616,
-              "file:internal/battenshed/innerrun_respawncap_test.go": 4176,
-              "file:internal/battenshed/innerrun_test.go": 8544,
+              "file:internal/battenshed/innerrun_parentlock_test.go": 1032,
+              "file:internal/battenshed/innerrun_respawncap_test.go": 3444,
+              "file:internal/battenshed/innerrun_test.go": 6300,
               "file:internal/battenshed/innerrun_wait_test.go": 3900,
-              "file:internal/battenshed/land_test.go": 7116,
-              "file:internal/battenshed/landfriction_test.go": 2736,
-              "file:internal/battenshed/notice_test.go": 10464,
+              "file:internal/battenshed/land_test.go": 5124,
+              "file:internal/battenshed/landfriction_test.go": 1920,
+              "file:internal/battenshed/notice_test.go": 7404,
+              "file:internal/battenshed/rig_test.go": 15132,
               "file:internal/battenshed/rownotice_test.go": 1380,
               "file:internal/battenshed/seam_enforcement_test.go": 684,
-              "file:internal/battenshed/seamchild_test.go": 7584,
+              "file:internal/battenshed/seamchild_test.go": 6756,
               "file:internal/battenshed/stophold_test.go": 3720,
               "file:internal/battenshed/stuck_test.go": 2256,
-              "file:internal/battenshed/teardown_test.go": 5076,
+              "file:internal/battenshed/teardown_test.go": 4440,
               "package:internal/battenshed": 2000,
               "tests:internal/battenshed": 2000
             },
@@ -1077,6 +1078,34 @@
       },
       "cardShas": [
         "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4"
+      ]
+    },
+    "21": {
+      "slug": "shed-flows",
+      "cards": [
+        "21-shed-flows"
+      ],
+      "cardHashes": {
+        "21-shed-flows": "2b77c64100162efe20ab0240c7b5a86731d6019217d9da165b20b913b8ca393d"
+      },
+      "startSha": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:13:43Z",
+      "begunAt": "2026-12-19T20:13:43Z",
+      "endedAt": "2026-12-19T20:21:52Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "21-shed-flows",
+        "status": "done",
+        "head_sha": "9e456565262138a4f29a0136d0771785ee707926",
+        "deviations": [
+          "internal/battenshed/produceroutcomes_test.go",
+          "internal/battenshed/rig_test.go"
+        ]
+      },
+      "cardShas": [
+        "9e456565262138a4f29a0136d0771785ee707926"
       ]
     },
     "3": {
@@ -1365,6 +1394,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:03:36Z"
+    },
+    {
+      "batch": 21,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/21-shed-flows-a1.yaml",
+      "strandGuid": "27b9df9ada2e6bca8d86d6d8a6dff106",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:13:43Z"
     }
   ],
   "batchEnds": {
@@ -1376,11 +1415,12 @@
     "17": "1543a855f97b54aa1229f4d72f73547f53c5bd9e",
     "18": "ef403c09b723588633fda95c7ac3b80bdecf7377",
     "20": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4",
+    "21": "9e456565262138a4f29a0136d0771785ee707926",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4"
+  "lastEnd": "9e456565262138a4f29a0136d0771785ee707926"
 }
