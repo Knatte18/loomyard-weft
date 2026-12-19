@@ -1,21 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:07:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:07:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## answerer-verdict-seq-field
+## T6 tent-policy-agent-cache
 
-- 12-19 14:07 landing by ly:DOBBY: answerer-verdict-seq-field: landed as 215fa5d7bb3c
-- 12-19 14:07 board-write by operator: removed T1 answerer-verdict-seq-field
-- 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
-- 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
-
-## tent-policy-agent-cache
-
+- 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
 - 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
@@ -27,6 +17,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
+
+## answerer-verdict-seq-field
+
+- 12-19 14:07 landing by ly:DOBBY: answerer-verdict-seq-field: landed as 215fa5d7bb3c
+- 12-19 14:07 board-write by operator: removed T1 answerer-verdict-seq-field
+- 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
+- 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
 
 ## T18 dobby-pass-pause-followup-ed4690
 
@@ -934,7 +935,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 - 12-18 19:17 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on
 
 ## E5 dobby-pass-wave-followup-ea1338
 
