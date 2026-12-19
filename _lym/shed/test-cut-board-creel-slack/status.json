@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -417,6 +416,23 @@
       "output": "",
       "at": "2026-12-19T16:05:43Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/summary.md",
+      "at": "2026-12-19T20:21:07Z",
+      "started_at": "2026-12-19T17:39:57Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:16:30.217700478Z",
+          "end": "2026-12-19T20:18:52.558282647Z"
+        }
+      ],
+      "by": "shed",
       "block": "Arras"
     }
   ],
