@@ -71,9 +71,15 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings
 
-## [P4 Delete about two thirds of the test code](project-test-cut.md) (0)
+## [P4 Delete about two thirds of the test code](project-test-cut.md) (1)
 
 [`test-cut`](design-test-cut.md) · Age 0m · Owner `neve`
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Cut the shuttle engine's tests by 60%** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | darn |  |  |  | 0m<br>0m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
