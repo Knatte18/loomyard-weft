@@ -10419,3 +10419,4 @@
 {"time":"2026-12-19T15:02:47.655067505Z","id":"27d2e95fa74b085d","machine":"neve","actor":"arbiter","slug":"test-cut-shed","kind":"settle","what":"circling accept: Discussion-Bouncer round 2","why":"","class":"lym-settle"}
 {"time":"2026-12-19T15:02:51.722816485Z","id":"79d11f9f61b259db","machine":"neve","actor":"arbiter","slug":"git-reads-in-process","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-19T15:02:53.524699937Z","id":"73211bfd300d91a4","machine":"neve","actor":"operator","handle":"E4","slug":"git-reads-in-pro-followup-da5076","kind":"board-write","what":"created E4 git-reads-in-pro-followup-da5076 (note)","why":""}
+{"time":"2026-12-19T15:02:53.691335631Z","id":"5e174bb5346ae537","machine":"neve","actor":"arbiter","slug":"git-reads-in-process","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
