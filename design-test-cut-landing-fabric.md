@@ -1,6 +1,6 @@
 # Replace landing, fabric and git layer narrow tests with broad flows
 
-`test-cut-landing-fabric` · Task · enhancement, testkit · halted · Discussion-Bouncer
+`test-cut-landing-fabric` · Task · enhancement, testkit · running · Discussion-Bouncer
 
 ## Goal
 
