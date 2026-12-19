@@ -32,7 +32,7 @@ Every pick below is an auto-pick and is recorded in the question ledger.
 4. Which past-fault tests survive?
    Recommended: only the critical ones, by the test-economy rule, as rows or subtests (D7).
 5. What happens to the tier3 tests?
-   Recommended: keep the codeword-recall test, and fold crash recovery into the recovery flow when it needs no LLM (D6).
+   Recommended: keep the codeword-recall test, and fold crash recovery into the recovery flow, since it needs no LLM (D6).
 
 ### Turn 3 — lens review
 
@@ -83,7 +83,12 @@ Duplicates across lenses are merged into one line.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review's findings are fixed in the record; the round's fixer-report holds each disposition.
+They supersede two Turn 3 lines:
+the sole-strand removal is a family-1 subtest that also adds a strand after the removal,
+and the check on unchanged call sequences is D2's per-extraction sequence tests, with the `tmuxrec` replay narrowed to the path its scenarios reach.
 
 ## Question ledger
 
@@ -91,7 +96,7 @@ _No rounds yet._
 - Auto-pick: tier2 flows per family, plus one tier1 window flow in reedcli (D5, D6). Reason: the real modules run there, and tmuxrec growth is out of scope.
 - Auto-pick: report tier2 counts beside test lines and tier1 git calls (D8). Reason: reed's cost is tier2.
 - Auto-pick: keep only the critical past-fault tests, each as a row or subtest (D7). Reason: the test-economy rule's definition of critical.
-- Auto-pick: keep the tier3 codeword test, and fold crash recovery when it needs no LLM (D6).
+- Auto-pick: keep the tier3 codeword test, and fold crash recovery into the recovery flow (D6). Reason: crash recovery holds no `llmkit` call, so it needs no LLM.
 - Auto-pick: leave `internal/reedengine/render` unchanged and only report its figures. Reason: one small tier0 file.
 - Auto-pick: delete `TestSmokeSwitchDeclinesStencilSeedPass` (D7). Reason: it asserts only an empty stderr, a non-critical past-fault pin.
 - Auto-pick: leave `docs/benchmarks/test-redundancy.md` as a dated generated report, not regenerated. Reason: a measurement report goes stale by design.
