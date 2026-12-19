@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:49:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:49:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 cost-baseline-gate-noise-floor
+
+- 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
+- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## T6 tent-policy-agent-cache
 
@@ -12,13 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## T2 cost-baseline-gate-noise-floor
-
-- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## tent-local-tcp-blocks-vstest
 
