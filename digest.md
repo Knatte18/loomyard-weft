@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:01:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:01:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 test-fold-hubgeom
+
+- 12-19 21:01 board-write by ly:orch: changed T24 test-fold-hubgeom: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T24 test-fold-hubgeom: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-machinecli
 
@@ -253,11 +259,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 20:27 board-write by ly:orch: changed T25 test-fold-viewcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T25 test-fold-viewcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T24 test-fold-hubgeom
-
-- 12-19 20:27 board-write by ly:orch: changed T24 test-fold-hubgeom: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-gate-report
 
