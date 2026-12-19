@@ -1,0 +1,14 @@
+status: OK
+head_sha: 3723acf01f514ff0bca0e1cfd55277a8a23dec6c
+journal: |
+  The queue choices are in internal/landingcore/queue.go; landingshed asks them and keeps every read and effect.
+  Besides the planned names, queue.go exports HeldLandingBase (a held landing's diff base), tested in TestHeldLandingCommit.
+  The batch wait's poll constants moved into the core.
+  internal/landingshed/finalize_batch.go is at 998 lines of the 1000 cap: add nothing to it without moving something out.
+  The card gate output can end with a fixer reply that contradicts the tier lines; the tier lines and the exit code held.
+reads:
+  - path: internal/landingcore/queue.go
+    holds: "the queue's facts types, steps and choice functions"
+  - path: internal/landingshed/finalize_batch.go
+    lines: 415-600
+    holds: "leadBatch, bisectBatch and failAsCulprit asking the core"

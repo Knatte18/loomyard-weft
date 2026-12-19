@@ -3,33 +3,33 @@
 **Create:**
 - `internal/landingcore/queue.go`
 - `internal/landingcore/queue_test.go`
-- `plan:internal/landingcore#JoinFacts` -> `type JoinFacts struct`
-- `plan:internal/landingcore#JoinAnswer` -> `type JoinAnswer struct`
-- `plan:internal/landingcore#JoinChoice` -> `func JoinChoice(f JoinFacts) JoinAnswer`
-- `plan:internal/landingcore#HeldLandingFacts` -> `type HeldLandingFacts struct`
-- `plan:internal/landingcore#HeldLandingCommit` -> `func HeldLandingCommit(f HeldLandingFacts) (string, bool)`
-- `plan:internal/landingcore#LeadFacts` -> `type LeadFacts struct`
-- `plan:internal/landingcore#LeadStep` -> `type LeadStep int`
-- `plan:internal/landingcore#NextLeadStep` -> `func NextLeadStep(f LeadFacts) LeadStep`
-- `plan:internal/landingcore#GateWatchFacts` -> `type GateWatchFacts struct`
-- `plan:internal/landingcore#GateWatchAnswer` -> `type GateWatchAnswer struct`
-- `plan:internal/landingcore#GateWatch` -> `func GateWatch(f GateWatchFacts) GateWatchAnswer`
-- `plan:internal/landingcore#BisectionFacts` -> `type BisectionFacts struct`
-- `plan:internal/landingcore#BisectionAnswer` -> `type BisectionAnswer struct`
-- `plan:internal/landingcore#BisectionStep` -> `func BisectionStep(f BisectionFacts) BisectionAnswer`
-- `plan:internal/landingcore#PrefixFacts` -> `type PrefixFacts struct`
-- `plan:internal/landingcore#PrefixAnswer` -> `type PrefixAnswer struct`
-- `plan:internal/landingcore#PrefixLanding` -> `func PrefixLanding(f PrefixFacts) PrefixAnswer`
-- `plan:internal/landingcore#GatherFacts` -> `type GatherFacts struct`
-- `plan:internal/landingcore#GatherAnswer` -> `type GatherAnswer struct`
-- `plan:internal/landingcore#GatherStep` -> `func GatherStep(f GatherFacts) GatherAnswer`
-- `plan:internal/landingcore_test#TestJoinChoice` -> `func TestJoinChoice(t *testing.T)`
-- `plan:internal/landingcore_test#TestHeldLandingCommit` -> `func TestHeldLandingCommit(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextLeadStep` -> `func TestNextLeadStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestGateWatch` -> `func TestGateWatch(t *testing.T)`
-- `plan:internal/landingcore_test#TestBisectionStep` -> `func TestBisectionStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestPrefixLanding` -> `func TestPrefixLanding(t *testing.T)`
-- `plan:internal/landingcore_test#TestGatherStep` -> `func TestGatherStep(t *testing.T)`
+- `internal/landingcore#JoinFacts`
+- `internal/landingcore#JoinAnswer`
+- `internal/landingcore#JoinChoice`
+- `internal/landingcore#HeldLandingFacts`
+- `internal/landingcore#HeldLandingCommit`
+- `internal/landingcore#LeadFacts`
+- `internal/landingcore#LeadStep`
+- `internal/landingcore#NextLeadStep`
+- `internal/landingcore#GateWatchFacts`
+- `internal/landingcore#GateWatchAnswer`
+- `internal/landingcore#GateWatch`
+- `internal/landingcore#BisectionFacts`
+- `internal/landingcore#BisectionAnswer`
+- `internal/landingcore#BisectionStep`
+- `internal/landingcore#PrefixFacts`
+- `internal/landingcore#PrefixAnswer`
+- `internal/landingcore#PrefixLanding`
+- `internal/landingcore#GatherFacts`
+- `internal/landingcore#GatherAnswer`
+- `internal/landingcore#GatherStep`
+- `internal/landingcore_test#TestJoinChoice`
+- `internal/landingcore_test#TestHeldLandingCommit`
+- `internal/landingcore_test#TestNextLeadStep`
+- `internal/landingcore_test#TestGateWatch`
+- `internal/landingcore_test#TestBisectionStep`
+- `internal/landingcore_test#TestPrefixLanding`
+- `internal/landingcore_test#TestGatherStep`
 
 **Edit:**
 - `internal/landingshed#Finalize.joinQueue`

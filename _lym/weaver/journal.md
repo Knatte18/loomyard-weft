@@ -25,3 +25,15 @@ Reads:
 - `internal/landingshed/stuck.go`: ending, its helpers, stopEnding and the reconcile reads
 - `internal/landingshed/finalize.go` lines 321-760: Call, detachedStop, mergeUnlocked and landUnderLock asking the core
 - `internal/landingshed/seam_enforcement_test.go`: landingshed's import allowlist, which already holds landingcore
+
+## Batch 03-landingcore-queue-choices, attempt 1
+
+The queue choices are in internal/landingcore/queue.go; landingshed asks them and keeps every read and effect.
+Besides the planned names, queue.go exports HeldLandingBase (a held landing's diff base), tested in TestHeldLandingCommit.
+The batch wait's poll constants moved into the core.
+internal/landingshed/finalize_batch.go is at 998 lines of the 1000 cap: add nothing to it without moving something out.
+The card gate output can end with a fixer reply that contradicts the tier lines; the tier lines and the exit code held.
+
+Reads:
+- `internal/landingcore/queue.go`: the queue's facts types, steps and choice functions
+- `internal/landingshed/finalize_batch.go` lines 415-600: leadBatch, bisectBatch and failAsCulprit asking the core
