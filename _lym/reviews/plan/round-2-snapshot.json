@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "ea138aba4d6e8c4afe3f5af5fa5e4305b1c8f7f47402f1e0de2a9b28138b967a",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    },
+    {
+      "title": "Reedengine's rig may span three files for the Linux-only pty harness",
+      "digest": "a679165c7aa2f0aa48cbeb33f9d49244f9d003929bce209faa8da853afdaa87d"
+    }
+  ]
+}
