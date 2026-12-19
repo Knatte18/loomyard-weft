@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Darn-Write | neve | `B [2]` | 15m<br>13m | git |
+| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Darn-Write | neve | `B [2]` | 15m<br>14m | git |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (3)
 
@@ -109,17 +109,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Layer A (1)
+### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | T18 |  |  | 1m<br>0m | deploy, landing |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 2h<br>2h | gate, farm |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | T18 |  |  | 0m<br>0m | deploy, landing |
 
 ### Research (1)
 
