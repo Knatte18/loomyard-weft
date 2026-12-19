@@ -1,6 +1,6 @@
 # Operator step for trial-step3-rer-c9a015-decisions, asked in question #9804
 
-`step-trial-step3-rer-c9-531fcad3` · Note · user
+`step-trial-step3-rer-c9-531fcad3` · Note · user · done
 
 Agent `ly:trial-step3-rer-c9a015-decisions:darn` of run `trial-step3-rer-c9a015-decisions` asked, in its question #9804, for a step only the operator can take.
 
