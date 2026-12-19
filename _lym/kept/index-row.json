@@ -1,0 +1,16 @@
+{
+  "slug": "lym-wait-process-fold",
+  "handle": "T7",
+  "title": "Fold lym wait-only processes and heap-profile each long-lived kind",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2cf93d863a04809ac1ebd8290112d48e65154036",
+  "landing_time": "2026-12-19T20:12:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
