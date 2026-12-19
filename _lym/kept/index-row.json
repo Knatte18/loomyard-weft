@@ -1,0 +1,16 @@
+{
+  "slug": "red-first-prose-only-pass",
+  "handle": "T7",
+  "title": "Red-first gate passes a bug fix whose diff changes only prose",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ef6531132e538a32c23d50ca938295003b53a473",
+  "landing_time": "2026-12-19T09:19:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
