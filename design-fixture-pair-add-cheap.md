@@ -24,3 +24,7 @@ A pair add costs at most half its git processes today, measured with the git cen
 ## How to run it
 
 Split the work by area and hand each to its own subagent.
+
+## Also
+
+`internal/fabricengine`'s own test rig spends about 1,725 git processes on fixture setup and about 2,163 on transport children (census of run git-reads-in-process, 2026-12-19); the same cheaper add and push path covers them, so measure `internal/fabricengine` tier1 git calls in `lym gate report` before and after as well.
