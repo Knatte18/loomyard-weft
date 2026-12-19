@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:46:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:46:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 reedcli-ctrlc-smoke-flaky
@@ -1503,6 +1503,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:46 settle by ly:AUTONOMY: started the triage agent ly:triage over reedcli-ctrlc-smoke-flaky, because the note-to-task row gives the module the line's notes
 - 12-19 12:46 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 12:41 board-write by operator: removed T4 loomcli-broad-flow-tests; removed T17 fabriccli-broad-flow-tests
