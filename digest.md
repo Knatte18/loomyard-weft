@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:32:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:32:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-landing-fabric
+## T16 test-cut-landing-fabric
 
+- 12-19 19:32 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:32 settle by arbiter: decision add: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule, because The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
 - 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:09 settle by ly:orch: decision add: F11: no second redundancy run, because Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
