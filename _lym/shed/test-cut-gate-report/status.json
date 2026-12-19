@@ -99,7 +99,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-19T16:04:06Z",
       "started_at": "2026-12-19T16:03:11Z",
-      "block": "Motif"
+      "block": "Motif",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261219T160408.181878827Z-1"
     }
   ],
   "product": {
