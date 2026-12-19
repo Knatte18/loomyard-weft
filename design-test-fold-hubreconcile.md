@@ -1,6 +1,6 @@
 # Fold hubreconcile tests into a few broad flows that build fixtures once
 
-`test-fold-hubreconcile` · Task · enhancement, testkit
+`test-fold-hubreconcile` · Task · enhancement, testkit · starting · Worktree-Create
 
 ## Why
 
