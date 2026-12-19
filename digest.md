@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-growth-guard
 
+- 12-19 15:32 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:32 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-2
 - 12-19 15:31 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-19 15:21 settle by ly:RELAY: dropped the run-watch item of test-growth-guard, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
