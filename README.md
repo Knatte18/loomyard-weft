@@ -93,10 +93,11 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | starting · Worktree-Create | neve |  | 0m<br>0m |  |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Describe | neve | `B [2]` | 14h<br>14h | dobby, tender |
 
 ### Layer A (1)
@@ -105,11 +106,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | T13 |  |  | 14h<br>14h | dobby, batten |
 
-### Layer B (3)
+### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | T6 |  |  | 0m<br>0m |  |
 | T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | T6<br>T5 |  |  | 12h<br>12h | shuttle, creel |
 | T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | T6 |  |  | 47m<br>46m | cwd, fabric |
 
