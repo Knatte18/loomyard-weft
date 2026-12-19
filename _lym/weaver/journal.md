@@ -101,3 +101,16 @@ The ledger's loomrecipe section is still empty.
 
 Reads:
 - `internal/loomrecipe/fixture_test.go` lines 455-820: buildSequenceFixture, testEnv, producerDef, the producer row tables and the budget setters
+
+## Batch 19-loomrecipe-variants-table, attempt 1
+
+Card 19 is committed and the batch gate passed.
+loomrecipe's per-recipe shape tests are the rows of TestRecipeVariants in recipe_test.go; a new variant case is a recipeVariant row.
+chainEdges, ringEdges, mergedEdges, rowNamesOf and parsedRows are in recipe_test.go.
+A card gate can start a cold fixer that edits without committing, or replies that the farm listener is draining; read git status before the card commit.
+The ledger's loomrecipe section holds card 19's lines.
+
+Reads:
+- `internal/loomrecipe/recipe_test.go`: TestRecipeVariants, its variant rows and assertion helpers, and the recipe-level tests after it
+- `internal/loomrecipe/fixture_test.go` lines 640-820: testEnv, producerDef, the producer row tables and the budget setters
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

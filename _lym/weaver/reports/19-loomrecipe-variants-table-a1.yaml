@@ -1,0 +1,16 @@
+status: OK
+head_sha: 28afc7b5d2b178b00b00778d30038227c18023a7
+journal: |
+  Card 19 is committed and the batch gate passed.
+  loomrecipe's per-recipe shape tests are the rows of TestRecipeVariants in recipe_test.go; a new variant case is a recipeVariant row.
+  chainEdges, ringEdges, mergedEdges, rowNamesOf and parsedRows are in recipe_test.go.
+  A card gate can start a cold fixer that edits without committing, or replies that the farm listener is draining; read git status before the card commit.
+  The ledger's loomrecipe section holds card 19's lines.
+reads:
+  - path: internal/loomrecipe/recipe_test.go
+    holds: "TestRecipeVariants, its variant rows and assertion helpers, and the recipe-level tests after it"
+  - path: internal/loomrecipe/fixture_test.go
+    lines: 640-820
+    holds: "testEnv, producerDef, the producer row tables and the budget setters"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

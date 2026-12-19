@@ -1,7 +1,7 @@
 # Card 19 — loomrecipe-variants-table
 
 **Create:**
-- `plan:internal/loomrecipe#TestRecipeVariants` -> `func TestRecipeVariants(t *testing.T)`
+- `internal/loomrecipe#TestRecipeVariants`
 
 **Delete:**
 - `internal/loomrecipe/hardenerrecipe_test.go`

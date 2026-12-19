@@ -1,7 +1,7 @@
 {
   "runGuid": "4dfe5f1d4f8445bd891a4113aa0093b3",
   "planRecordsCommit": "af67109a8d001f5f72ec900f0ef89b513660542e",
-  "planFingerprint": "078df1589424b68b958db98b5e8ba160853c8f4f006f600acfa81f41fefc3103",
+  "planFingerprint": "3bce4a5c32ef2ac330b5361cc6e4f21d4fcd8a02a7f11f1cfb697b3a6272e4c6",
   "planFileHashes": {
     "00-overview.md": "9ede8e6bc612118db48acf39307fb3b6ff4e676932d6824a334a2fd367bad45a",
     "01-loomcli-rig.md": "c18f8bd1f0d5f4014c938ff2267d57bc84a97e6d1b495abed3bee11b8e4e9b6e",
@@ -22,7 +22,7 @@
     "16-planparser-rewrites-table.md": "dda83a690f168c9708107eb924676cda5e14a581c7e800e51ac9d04f2db2ad57",
     "17-planparser-deletion.md": "00298e034eb3c99e2354e69a0dc330de735661bfb5d665e527640cd2d92d135c",
     "18-loomrecipe-rig.md": "8f87448f677e007211174a91a1502c80ff5f8e3d3617066b35cd712045f2cc4c",
-    "19-loomrecipe-variants-table.md": "3fc588e9ff7d51c09108ed2a15725b2be3dc13001d9a0e7e6b86882be1d3115d",
+    "19-loomrecipe-variants-table.md": "5d65ccb262a01a88f92e78925a1d0dd2093397ab164fa9e6577609eb4fd7201f",
     "20-loomrecipe-rules-table.md": "402a4da3dbc6ff372acb0813a0df3fa54ddfd42e85c4fb5daf468c2e825b681a",
     "21-loomrecipe-shed-flows.md": "84d032b15f4cf75081c2596a66718af495063f6039e9c973afc0fb12c02ab2fb",
     "22-loomrecipe-deletion.md": "f8d038a819a8e06e0bcabdc7a165cd290d05752451e840c12f89191c3365f7e7",
@@ -518,7 +518,7 @@
         "19-loomrecipe-variants-table"
       ],
       "profile": "dag",
-      "estimate": 141144,
+      "estimate": 141072,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -534,7 +534,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 24684,
+        "read_union": 24612,
         "cards": [
           {
             "card": 19,
@@ -542,8 +542,8 @@
             "reads": {
               "file:.scratch/test-cut-loom-plan-ledger.md": 2724,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
-              "file:internal/loomrecipe/blockrecipes_test.go": 2868,
-              "file:internal/loomrecipe/hardenerrecipe_test.go": 1476,
+              "file:internal/loomrecipe/blockrecipes_test.go": 2832,
+              "file:internal/loomrecipe/hardenerrecipe_test.go": 1440,
               "file:internal/loomrecipe/raddlerecipe_test.go": 960,
               "file:internal/loomrecipe/samplerrecipe_test.go": 1308,
               "package:.scratch": 2000,
@@ -608,7 +608,7 @@
         "22-loomrecipe-deletion"
       ],
       "profile": "dag",
-      "estimate": 175860,
+      "estimate": 175560,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -624,7 +624,7 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 21612,
+        "read_union": 21312,
         "cards": [
           {
             "card": 21,
@@ -632,7 +632,7 @@
             "reads": {
               "file:.scratch/test-cut-loom-plan-ledger.md": 2724,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
-              "file:internal/loomrecipe/reviewbudget_test.go": 3012,
+              "file:internal/loomrecipe/reviewbudget_test.go": 2712,
               "package:.scratch": 2000,
               "package:docs/research/no-fake-other-modules": 2000,
               "package:internal/loomrecipe": 2000,
@@ -1085,6 +1085,33 @@
         "0d95094202d31f45045f9bf71de0ba1042fa678e"
       ]
     },
+    "19": {
+      "slug": "loomrecipe-variants-table",
+      "cards": [
+        "19-loomrecipe-variants-table"
+      ],
+      "cardHashes": {
+        "19-loomrecipe-variants-table": "5d65ccb262a01a88f92e78925a1d0dd2093397ab164fa9e6577609eb4fd7201f"
+      },
+      "startSha": "0d95094202d31f45045f9bf71de0ba1042fa678e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:16:38Z",
+      "begunAt": "2026-12-19T20:16:38Z",
+      "endedAt": "2026-12-19T20:26:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "19-loomrecipe-variants-table",
+        "status": "done",
+        "head_sha": "28afc7b5d2b178b00b00778d30038227c18023a7",
+        "deviations": [
+          "internal/loomrecipe/recipe_test.go"
+        ]
+      },
+      "cardShas": [
+        "28afc7b5d2b178b00b00778d30038227c18023a7"
+      ]
+    },
     "7": {
       "slug": "loomcli-badreed-steps",
       "cards": [
@@ -1201,6 +1228,16 @@
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:00:41Z"
+    },
+    {
+      "batch": 19,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/weaver/reports/19-loomrecipe-variants-table-a1.yaml",
+      "strandGuid": "4cae830d60c196f1e7263fb8f04f4f96",
+      "strandName": "ly:test-cut-loom-plan:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:16:38Z"
     }
   ],
   "batchEnds": {
@@ -1210,7 +1247,8 @@
     "15": "3e0901dcfa6c72bb5b26d84b90349d1fd7868094",
     "16": "3ec727f7e5f4bdd385a9f5689798df1315b23728",
     "18": "0d95094202d31f45045f9bf71de0ba1042fa678e",
+    "19": "28afc7b5d2b178b00b00778d30038227c18023a7",
     "7": "b50d33e51f5935453cab872e7c5b4b4b9a493754"
   },
-  "lastEnd": "0d95094202d31f45045f9bf71de0ba1042fa678e"
+  "lastEnd": "28afc7b5d2b178b00b00778d30038227c18023a7"
 }
