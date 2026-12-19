@@ -2,8 +2,6 @@
 
 `cold-restore-sent-bytes` · Task · research, shuttle · running · Darn-Write
 
-Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
-
 ## Why
 
 Once each hub has one agent cache, a hub's first restore with a cold cache fetches every package.
