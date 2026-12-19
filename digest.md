@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:47:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:10:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-bytes-notice-names-no-run
+
+- 12-19 12:10 board-write by operator: removed T8 tenter-bytes-notice-names-no-run
+- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9884 to ly:tenter-bytes-notice-names-no-run:darn, because the orch answered the forward of the question
+- 12-19 11:01 settle by ly:orch: decision add: Scope: sender, start id and shared file; no daily cap, because Tenter already writes one session_bytes event per start, which is what the entry asked for, so a per-day cap goes beyond the entry and changes a stated behaviour; per-start attribution needs a tenter release, so it waits for its own note rather than this run.
+- 12-19 11:01 settle by ly:RELAY: handed question #9884 on to ly:orch, because the answerer escalated: The records do not settle the scope darn asks to have recorded. Three of the cases for handing on apply. 1. Design choice left open. The decision record's Scope and Decisions sections are empty. The entry's Idea says "send one notice per start rather than one per overrun". Darn reports that tenter already writes one session_bytes event per start, so its item 3, one line per destination per UTC day for session_bytes and daily_bytes, goes further than the entry. It also changes a stated behaviour: internal/dobbyengine/doc.go says "A destination gets one line for each session_bytes and daily_bytes event", and tenterbudget_test.go asserts that a second start's session_bytes event that day sends its own line. 2. Scope change. The entry's Idea asks for the strand or run slug and hub in the notice, sent only to the orch of the hub whose start it is. Darn says that needs a tenter release plus a lym bump, and proposes to deliver only the reading dobby's hub, the start id and the events file, moving attribution and routing to a board note. Neither the entry nor the record allows that split. 3. View across repositories and accounts. The claim about what tenter v0.13.1 stamps on events and what its policy path accepts, and the need for a tenter release, lie outside this run's records. I did not verify them. Darn's plan for the orch to decide on: (1) name the dobby's program as sender on relay forwards of lines the dobby hands in process, which have no Item.Sender; (2) the budget line names the hub whose dobby read it, the tenter start id and the events file, and says every hub on the policy shares that file; (3) cap session_bytes and daily_bytes lines at one per destination per UTC day, counting later events in the dobby's log and naming the count in the next day's line; (4) a board note for a tenter caller-set label and lym-side attribution and routing, with no dependency on this run.
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
+- 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
+- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## fabriccli-broad-flow-tests
 
@@ -163,21 +179,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 tenter-start-label-attribution
 
 - 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
-
-## tenter-bytes-notice-names-no-run
-
-- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9884 to ly:tenter-bytes-notice-names-no-run:darn, because the orch answered the forward of the question
-- 12-19 11:01 settle by ly:orch: decision add: Scope: sender, start id and shared file; no daily cap, because Tenter already writes one session_bytes event per start, which is what the entry asked for, so a per-day cap goes beyond the entry and changes a stated behaviour; per-start attribution needs a tenter release, so it waits for its own note rather than this run.
-- 12-19 11:01 settle by ly:RELAY: handed question #9884 on to ly:orch, because the answerer escalated: The records do not settle the scope darn asks to have recorded. Three of the cases for handing on apply. 1. Design choice left open. The decision record's Scope and Decisions sections are empty. The entry's Idea says "send one notice per start rather than one per overrun". Darn reports that tenter already writes one session_bytes event per start, so its item 3, one line per destination per UTC day for session_bytes and daily_bytes, goes further than the entry. It also changes a stated behaviour: internal/dobbyengine/doc.go says "A destination gets one line for each session_bytes and daily_bytes event", and tenterbudget_test.go asserts that a second start's session_bytes event that day sends its own line. 2. Scope change. The entry's Idea asks for the strand or run slug and hub in the notice, sent only to the orch of the hub whose start it is. Darn says that needs a tenter release plus a lym bump, and proposes to deliver only the reading dobby's hub, the start id and the events file, moving attribution and routing to a board note. Neither the entry nor the record allows that split. 3. View across repositories and accounts. The claim about what tenter v0.13.1 stamps on events and what its policy path accepts, and the need for a tenter release, lie outside this run's records. I did not verify them. Darn's plan for the orch to decide on: (1) name the dobby's program as sender on relay forwards of lines the dobby hands in process, which have no Item.Sender; (2) the budget line names the hub whose dobby read it, the tenter start id and the events file, and says every hub on the policy shares that file; (3) cap session_bytes and daily_bytes lines at one per destination per UTC day, counting later events in the dobby's log and naming the count in the next day's line; (4) a board note for a tenter caller-set label and lym-side attribution and routing, with no dependency on this run.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
-- 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
-- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## farm-probe-wsl-o-followup-c9700c
 
@@ -1424,7 +1425,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 13:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 13:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation. F1: keep the four shortened entries (PATTERN-code-conventions, PATTERN-fabric-core, PATTERN-run-fsm, PATTERN-hub-events); the declared entries forced ~269 bytes past the headroom line, the pattern-headroom check's own way forward is to shorten other entries and, with the scope closed, only the shortening is left, and every dropped clause stands as a Rule line in its background. F4: accept runLymVerbAs's children unregistered; PATTERN-child-processes registers only detached or long-lived processes of a run, the record's Constraints name only logging, waiting and selfexec.LymBinary for them, and runproc's End already signals every process below the dobby's own record. No fixer work is left, no BLOCKING finding stays open and the live gate is green.
-- 12-18 12:03 run-start by ly:DOBBY: started the run's first pass
 
 ## stencil-shared-code-rules
 
@@ -1479,33 +1479,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 
 ## U2 tenter-release-probe-fix
 
 - 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
-- 12-18 11:49 board-write by ly:triage: changed U2 tenter-release-probe-fix: triage_skip, because U2 is a user-type note; entry-types makes a user note never a task.
-- 12-18 11:48 board-write by ly:orch: created U2 tenter-release-probe-fix (note)
 
 ## guards-refused-scoper-none
 
 - 12-18 12:20 landing by ly:DOBBY: guards-refused-scoper-none: landed as 46dab74f33b1
-
-## board-triage-start-verb
-
-- 12-18 12:04 landing by ly:DOBBY: board-triage-start-verb: landed as 63427a5e6cd7
-- 12-18 11:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 11:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 11:57 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (carries F6, unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree of a worktree that is neither the prime nor a beam, as ruling arbiter-r1-493d46 did; D8 has the dobby conclude the agent from the triage record and only the prime's or a beam's dobby does, which the code bears out. It leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and a green live gate, and the judge's verdict is CONVERGED, so accept.
-- 12-18 11:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 11:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 11:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6 (unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree, since D8 has the dobby conclude the agent from the record and only the prime's or a beam's dobby does, and D8 reads notes under the worktree's beam; it leaves no fixer work. Continue rather than accept: the judge's verdict is CONTINUE and the fixer answered F3, F4 and F7 differently and F2 and F5 with new code, so round 2 re-reviews them under its focus.
-
-## timed-calls-on-farm
-
-- 12-18 11:51 landing by ly:DOBBY: timed-calls-on-farm: landed as 74bfbf2e2736
 
 ## Events with no entry
 
@@ -1707,10 +1688,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:20 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T47 fork-git-guard-heredoc-data: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T30 guards-refused-scoper-none
 - 12-18 12:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:13 board-write by operator: changed T43 stencil-shared-code-rules: depends_on; removed T42 stencil-shared-review-rules
-- 12-18 12:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:03 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T25 run-relay-split: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T5 abandon-held-run-hangs: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T55 triage-line-undelivered: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T24 board-triage-start-verb
-- 12-18 12:03 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:51 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T8 dobby-runs-in-process: depends_on; changed T31 run-watch-stale-escalation: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T56 dobby-death-unnoticed; removed T12 timed-calls-on-farm
-- 12-18 11:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-release-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, a step only the operator can take, and the rule set makes a user note never a task, so I set a triage_skip on it.
-- 12-18 11:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
