@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:33:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:33:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-cli-misc
+## T19 test-cut-cli-misc
 
+- 12-19 18:33 board-write by operator: replaced the decision record of T19 test-cut-cli-misc
 - 12-19 18:33 settle by ly:RELAY: batched the held-turn notice #10278 of ly:test-cut-cli-misc:weaver, because an answerer works on its question #10277
 - 12-19 18:33 settle by ly:RELAY: started an answerer for question #10277 from ly:test-cut-cli-misc:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:32 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
