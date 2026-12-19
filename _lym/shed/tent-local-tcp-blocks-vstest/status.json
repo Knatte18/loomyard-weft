@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,76 @@
       "output": "",
       "at": "2026-12-18T21:26:05Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-local-tcp-blocks-vstest/_lym/landing/summary.md",
+      "at": "2026-12-19T08:57:10Z",
+      "started_at": "2026-12-18T21:26:07Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-18T21:28:59.922865033Z",
+          "end": "2026-12-18T21:28:59.939580166Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T08:57:07.890385616Z",
+          "end": "2026-12-19T08:57:07.915248999Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-18T21:29:00.009534808Z",
+          "end": "2026-12-18T21:29:28.556328487Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T08:57:08.012436756Z",
+          "end": "2026-12-19T08:57:08.384616111Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-18T21:29:28.624653145Z",
+          "end": "2026-12-18T21:29:28.720152198Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "held",
+          "start": "2026-12-18T21:29:28.746543197Z",
+          "end": "2026-12-19T08:55:54.01320294Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "rework",
+          "start": "2026-12-19T08:55:54.464525144Z",
+          "end": "2026-12-19T08:56:15.541939071Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T08:57:08.462109818Z",
+          "end": "2026-12-19T08:57:08.467463534Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T08:57:08.54047326Z",
+          "end": "2026-12-19T08:57:08.81706592Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T08:57:08.881803203Z",
+          "end": "2026-12-19T08:57:08.882091562Z"
+        }
+      ]
     }
   ],
   "product": {
