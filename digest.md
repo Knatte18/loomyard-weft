@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:04:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:04:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-ideengine
+
+- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## test-cut-loom-plan
 
@@ -29,14 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## T13 test-fold-ideengine
-
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## cold-restore-bytes-in-lym
 
