@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:50:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 bench-tier-time-b4678b-decisions
+
+- 12-19 10:50 board-write by ly:orch: removed F2 bench-tier-time-b4678b-decisions, because Operator: F2 can be taken. Finding 1 folded into T3 gate-report-slowest-tests; 2 dropped, since no run waits for a quiet machine; 3 is covered by T9 gatecli-test-cost-cut, T10 farmlive-release-only and the landed farmlive-test-sleep, and the gate baseline check catches cmd/lym; 4 dropped as not needed for gate speed
 
 ## T3 gate-report-slowest-tests
 
