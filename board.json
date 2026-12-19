@@ -753,7 +753,7 @@
       "isolated": false,
       "brief": "Pilot of the second test-cut wave: cut ideengine processes and git setups by folding per-subtest hub builds into a few broad flows",
       "body": "## Why\n\n`docs/benchmarks/test-package-cost-ranking.md` ranks `internal/ideengine` as the pilot of the second test-cut wave:\n1073 processes, all git, from 35 setup sites across 11 top-level tests, with test code about four times its production code.\nThe first wave cut test count but not processes; this pilot must cut processes and git calls.\n\n## Scope\n\n- Fold `TestFabricVerbsRegenerateHubWorkspace`, `TestRegenerateHubWorkspace_WritesTheBuiltFiles`, `TestCloneReset_CountsTheEditorFilesAsLyms` and `TestMenuScenario`,\n  which build hubs or repositories per subtest, into a few broad flows that build each hub once and check many outcomes on it.\n- Fold the per-step pairs of `TestSpawnScenario` and `TestSpawnAnchoredScenario` the same way.\n- Keep every rule the deleted tests checked, as a row of a kept table or a step of a kept flow.\n- Lower the package's cost baseline to what the folded tests start.\n\n## Measure\n\nState the package's processes, git calls and top-level tests before and after in the change description,\nfrom the gate's cost figures.\nThe aim is a clear drop in processes and git calls, not in lines.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-19T19:58:42Z",
       "revised": "2026-12-19T19:58:42Z",
       "released": "2026-12-19T13:13:44Z",
