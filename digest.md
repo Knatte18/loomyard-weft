@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:14:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:14:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-gate-report
+
+- 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
+- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
+- 12-19 16:05 settle by ly:orch: resume
+- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## farm-keep-runs-on-septim
 
@@ -152,28 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-cold-restore-sent-32a623a0
 
 - 12-19 16:23 board-write by ly:triage: changed U2 step-cold-restore-sent-32a623a0: triage_skip, because note step-cold-restore-sent-32a623a0 is of type user, which lym board entry-types makes never a task, and it needs the operator
-
-## T10 test-cut-gate-report
-
-- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
-- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
-- 12-19 16:05 settle by ly:orch: resume
-- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-webster
 
