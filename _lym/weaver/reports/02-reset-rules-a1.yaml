@@ -1,0 +1,14 @@
+status: OK
+head_sha: 746e4a94163b64dd347d9a54d445a8501eb79040
+journal: |
+  The reset rules are in internal/webstercore/reset.go; engine refusals are now *webstercore.ResetRefusal errors.
+  The CLI cut's reset-mode cards can extend that file; its target-name constants are unexported.
+  The raise of webstercore's count baseline covers TestResetRules only, so a later card adding a top-level test there raises it again.
+  `lym loom lint-comments` rejects a doc.go sentence broken before "and" when no independent clause follows.
+reads:
+  - path: internal/websterengine/reset.go
+    holds: "PlanReset and the wrappers that build facts for webstercore's reset rules"
+  - path: internal/webstercore/reset.go
+    holds: "ResetRefusal, the reset facts types and their rules"
+  - path: internal/webstercore/reset_test.go
+    holds: "TestResetRules, the tier0 rule table pattern"

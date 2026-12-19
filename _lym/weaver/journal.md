@@ -10,3 +10,15 @@ Reads:
 - `internal/webstercore/doc.go`: the core's package doc, where each family paragraph is added
 - `internal/webstercore/wayforward.go`: WayForwardSteps, the renderer every core refusal's way forward goes through
 - `internal/websterengine/reset.go` lines 87-122: noStartToMoveTo, the wayForwardSteps delegate and resetRefusal
+
+## Batch 02-reset-rules, attempt 1
+
+The reset rules are in internal/webstercore/reset.go; engine refusals are now *webstercore.ResetRefusal errors.
+The CLI cut's reset-mode cards can extend that file; its target-name constants are unexported.
+The raise of webstercore's count baseline covers TestResetRules only, so a later card adding a top-level test there raises it again.
+`lym loom lint-comments` rejects a doc.go sentence broken before "and" when no independent clause follows.
+
+Reads:
+- `internal/websterengine/reset.go`: PlanReset and the wrappers that build facts for webstercore's reset rules
+- `internal/webstercore/reset.go`: ResetRefusal, the reset facts types and their rules
+- `internal/webstercore/reset_test.go`: TestResetRules, the tier0 rule table pattern

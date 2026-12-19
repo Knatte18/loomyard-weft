@@ -3,27 +3,27 @@
 **Create:**
 - `internal/webstercore/reset.go`
 - `internal/webstercore/reset_test.go`
-- `plan:internal/webstercore#ResetRefusal` -> `type ResetRefusal struct`
-- `plan:internal/webstercore#ResetRefusalKind` -> `type ResetRefusalKind string`
-- `plan:internal/webstercore#ResetRefusal.Error` -> `func (r *ResetRefusal) Error() string`
-- `plan:internal/webstercore#RefuseResetBatchPairing` -> `func RefuseResetBatchPairing(to string, batch int) *ResetRefusal`
-- `plan:internal/webstercore#ResetBranchFacts` -> `type ResetBranchFacts struct`
-- `plan:internal/webstercore#RefuseResetBranch` -> `func RefuseResetBranch(f ResetBranchFacts) *ResetRefusal`
-- `plan:internal/webstercore#ResetBatch` -> `type ResetBatch struct`
-- `plan:internal/webstercore#ResetRecordFacts` -> `type ResetRecordFacts struct`
-- `plan:internal/webstercore#ResetRecordStep` -> `type ResetRecordStep struct`
-- `plan:internal/webstercore#RefuseResetRecordedTarget` -> `func RefuseResetRecordedTarget(f ResetRecordFacts) ResetRecordStep`
-- `plan:internal/webstercore#ResetTargetFacts` -> `type ResetTargetFacts struct`
-- `plan:internal/webstercore#ResetTargetChoice` -> `type ResetTargetChoice struct`
-- `plan:internal/webstercore#ChooseResetTarget` -> `func ChooseResetTarget(f ResetTargetFacts) ResetTargetChoice`
-- `plan:internal/webstercore#ResetReach` -> `func ResetReach(to, sha, head string, reachable bool) ResetTargetChoice`
-- `plan:internal/webstercore#ReportHeadFacts` -> `type ReportHeadFacts struct`
-- `plan:internal/webstercore#RefuseReportHead` -> `func RefuseReportHead(f ReportHeadFacts) *ResetRefusal`
-- `plan:internal/webstercore#ForeignDirt` -> `func ForeignDirt(to string, dirty, own []string, rerun string) *ResetRefusal`
-- `plan:internal/webstercore#ResetVerb` -> `func ResetVerb(to string, batch int) string`
-- `plan:internal/webstercore#OwnWrite` -> `type OwnWrite struct`
-- `plan:internal/webstercore#OwnTrackedPaths` -> `func OwnTrackedPaths(writes []OwnWrite) []string`
-- `plan:internal/webstercore#TestResetRules` -> `func TestResetRules(t *testing.T)`
+- `internal/webstercore#ResetRefusal`
+- `internal/webstercore#ResetRefusalKind`
+- `internal/webstercore#ResetRefusal.Error`
+- `internal/webstercore#RefuseResetBatchPairing`
+- `internal/webstercore#ResetBranchFacts`
+- `internal/webstercore#RefuseResetBranch`
+- `internal/webstercore#ResetBatch`
+- `internal/webstercore#ResetRecordFacts`
+- `internal/webstercore#ResetRecordStep`
+- `internal/webstercore#RefuseResetRecordedTarget`
+- `internal/webstercore#ResetTargetFacts`
+- `internal/webstercore#ResetTargetChoice`
+- `internal/webstercore#ChooseResetTarget`
+- `internal/webstercore#ResetReach`
+- `internal/webstercore#ReportHeadFacts`
+- `internal/webstercore#RefuseReportHead`
+- `internal/webstercore#ForeignDirt`
+- `internal/webstercore#ResetVerb`
+- `internal/webstercore#OwnWrite`
+- `internal/webstercore#OwnTrackedPaths`
+- `internal/webstercore_test#TestResetRules`
 
 **Edit:**
 - `internal/websterengine#PlanReset`
