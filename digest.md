@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:00:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:01:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-0ae4d0
 
+- 12-19 13:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 13:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: the waiter-written driver beat stands as the board entry's live-or-dead record (the entry's 'such as a heartbeat the driver writes'). childDriving only skips passes for a child whose shed state is running, and every halting stop leaves that state, so the beat's stale window matters only while a driver handles a yield or an error stop, and in the halt only for a strand that dies before its first waiter; that gap is accepted and filed as a follow-up note. F2 and F3 were fixed in round 1 (d739d90f8, 0da6a7b2a); no fixer work is left and the live gate is not red.
 - 12-19 12:58 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-19 12:58 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
