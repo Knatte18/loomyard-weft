@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:51:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:51:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shuttle
@@ -1549,7 +1549,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:54 settle by ly:RELAY: started an answerer for question #9595 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: handed question #9568 on to ly:orch, because the answerer escalated: The entry and the decision record leave all three questions open, and two of them reach beyond this run. 1) Who runs the trial and from where: the entry's Idea says only "Turn `shuttle.tenting` on in `cs` and `sbone` again and rerun step 3 of the trial on both, one run each and at most one repeat." It names no runner, no way into the other hubs, and no task shapes. Running `lym config shuttle --layer default` and filing tasks inside two other hubs is a view and action across runs, and the proposed C# and Go changes are a design choice the record leaves open. The record has no plan and its Scope, Decisions and Constraints sections are empty. 2) Approval of the new agent policy: the entry's Built section says "each machine needs the new agent policy installed and approved before the rerun", but no record states that this machine has done it. Approval needs the operator's terminal, so this is the operator-only case. The question gives no approval command with arguments, so none is named here. 3) The halted run sb-closed-reach in sbone is another run's state, outside this entry and record. The orch decides whether it is cancelled.
 
 ## burler-fix-no-review-on-resume
 
