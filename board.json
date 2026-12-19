@@ -438,6 +438,24 @@
       "revised": "2026-12-19T14:05:17Z",
       "released": "2026-12-19T14:05:26Z",
       "project": "gate-speed"
+    },
+    {
+      "id": 3130,
+      "handle": "P4",
+      "slug": "test-cut",
+      "title": "Delete about two thirds of the test code",
+      "kind": "project",
+      "labels": [
+        "enhancement",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.\nThe operator asked to delete most of it: about two thirds, keeping a few broad flows per package.\nEach member task covers one area; the motif member settles the policy that stops the regrowth.",
+      "created": "2026-12-19T14:11:18Z",
+      "revised": "2026-12-19T14:11:18Z"
     }
   ],
   "prime_owner": "neve",
