@@ -1,38 +1,50 @@
-# Refuse a worktree with no anchor record on a subdirectory-anchored hub
+# Refuse a missing anchor record on subdirectory-anchored hubs
+
+On a hub anchored at a subdirectory, a new task worktree got a stray `.lym/` at its root,
+and the run's `worktree-clean` check blocked on it.
+The cause is inferred from the code and file timestamps, not observed:
+a process, likely the pusher, resolved the worktree before its `.lym-anchor` marker was written,
+took the root as the anchor and wrote there.
+
+`Resolve`, `ResolveWorktree`, `ResolveWithin` and `ResolveInside` now return `ErrAnchorNotRecorded` for such a worktree,
+with a message that gives the way forward.
+This covers the pusher's resolve.
 
 Closes #511
 
-On a hub whose anchor is a subdirectory, a new worktree exists on disk for a moment before its records sibling holds `.lym-anchor`.
-A process that resolved a location in that moment, such as a pusher, got the worktree root as its anchor and wrote `.lym/` there,
-so the next clean-tree check refused the worktree until someone deleted the stray directory by hand.
-
-`lymcwd`'s path resolvers (`Resolve`, `ResolveWorktree`, `ResolveWithin`, `ResolveInside`) now refuse such a worktree with the new `ErrAnchorNotRecorded`.
-They refuse when the worktree records no anchor and the hub's prime records one below its root.
-The error names the missing marker, the prime's anchor and the way forward:
-run the command again once the worktree is made, or write and commit the marker for a worktree that lacks one for good.
-Every lym file a caller would place through the refused location is never written, so the root stays clean.
-
 ## Design decisions
 
-- The check keys on the prime's own marker: the prime's name is the hub name without its suffix, which `lymcwd` already derives.
-  A hub mid-clone, whose prime records nothing yet, a prime resolving itself, and a repository that is no hub keep the `"."` fallback.
-- `NamedWorktree` keeps the `"."` fallback.
-  Worktree creation calls it for a worktree whose marker is not written yet, as when an adopted branch gets its anchor derived.
-  Refusing there would break pair creation on subdirectory-anchored hubs.
-- The order of worktree creation is unchanged:
-  the code worktree is still checked out before the records worktree that carries the marker.
-  With the refusal, a location resolved in that window fails instead of pointing at the root, so the window no longer misplaces files.
-  Writing the marker first would reorder creation and its rollback.
-- No guard was added to the pre-push notice writer.
-  The location it is handed can no longer point at the root of such a worktree.
-- A hub-wide scan that resolves every worktree, such as the code-worktree listing, can now fail during the short creation window of another worktree on a subdirectory-anchored hub.
-  Before, it returned that worktree with a wrong anchor.
+- The order in which a pair is created is unchanged; a resolve in the window before the marker is written fails.
+- The refusal applies only when the hub's prime records a subdirectory anchor.
+  The prime, the Bolt checkout and a records sibling still resolve to `"."`.
+- `NamedWorktree` still answers `"."` for an unrecorded worktree.
+  The new `NamedWorktreeForWrite` refuses one that is on disk,
+  and `DobbyGeometry`, the dobby beam directory and the driven describer use it.
+- A pair with no records sibling wraps `ErrRecordsSiblingMissing` as well.
+  `CodeWorktrees` leaves it out with a warning, and `PairCompleteAt` and task worktree creation report it incomplete.
+- The new `ResolveForCleanup` resolves such a pair at its root, so that teardown and orphan listing can still reach it.
+- `taskWorktreePresent` still reads such a pair as absent, so that the verbs behind it do not fail on the refusal.
 
-## Check by hand
+## Limits
 
-- On a hub anchored at a subdirectory, create a pair and confirm no `.lym/` appears at the new worktree's root and Preflight passes.
+- A plain `lym fabric remove` of a half-made pair writes `.lym/` into the code worktree and then refuses it as dirty.
+  `lym fabric remove --force` removes it.
+- On a hub that still carries the older `-HUB` suffix, the refusal never fires.
+- There is no separate guard in the writers under `.lym/`; they rely on the location they are given.
+
+## To check by hand
+
+- `NamedWorktree` writers, `internal/lymcwd/lymcwd.go`: its remaining callers still get the root
+  for an unrecorded worktree on disk, so the root is not guaranteed to stay clean.
+  Only the dobby paths and the driven describer were moved to `NamedWorktreeForWrite`,
+  and the other callers were not all checked for writes under `.lym/`.
+- Refusal message, `madeWorktreeAnchorRel` in `internal/lymcwd/lymcwd.go`: check that the way forward it gives is right
+  for a missing records sibling, a blank marker and an absent marker.
+  No test covers the blank-marker wording.
+- No test covers the changed branches in `taskWorktreeComplete`, the orphan-pair listing, the bench-pair loop,
+  the run reader, `namedDobbyBeamDir` or `drivenDescriber`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** cwd
+**Blast radius:** `lymcwd`
