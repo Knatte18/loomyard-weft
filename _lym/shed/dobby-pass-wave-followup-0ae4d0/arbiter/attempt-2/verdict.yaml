@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  Code-Bouncer round 1 escalated with cause decision over one finding, F1 (BLOCKING, class decision): the driver beat shows a live --until-stop waiter, not a live llm driver strand. The task's scope is closed, the round is below its hard cap, the brief names no refusal and reads live_red false, and the ledger holds no BLOCKING entry of another class.
+
+  The board entry leaves the record's writer open ("such as a heartbeat the driver writes"), so F1 is a ruling. I ruled for option (a), keeping the waiter's beat and accepting its gap. Each fact below I checked in the code.
+  - The probe-pass half is narrower than the review says. childDriving (internal/battencli/dobbyreads.go) returns false unless the child's shed state is running. Every halting stop (blocked, awaiting, failed, paused, done) leaves that state, so while a driver handles one, the beat is never read for the skip. The only phases with state running, no run lock and no waiter are a driver handling a yielded step (step.go: a yield reports state running and continue false) or a loop error stop. There the beat goes stale after its window, and the dobby runs passes as it did before this change.
+  - The halt half covers a late strand that runs its waiter: strandSeenSinceNone reads a beat newer than the none marker. The one case left out is a strand that dies before it runs any waiter.
+  - The round's fixer already reworded the comments to what the beat shows, which settles F2. F3, the future-dated beat, is fixed in DriverBeatLive (commits d739d90f8 and 0da6a7b2a).
+  - Option (b) needs a writer for the driver session's whole life that neither the board entry nor the record names, and the review could not confirm that any per-event hook exists to write it. That work is filed as a follow-up note, not run here.
+  The ruling leaves the fixer no work, so I closed the segment with accept instead of spending a round. I made no commit, and the worktree is clean.
+verbs:
+  - |-
+    lym loom circling accept dobby-pass-wave-followup-0ae4d0 --why "Arbiter ruling F1: the waiter-written driver beat stands as the board entry's live-or-dead record (the entry's 'such as a heartbeat the driver writes'). childDriving only skips passes for a child whose shed state is running, and every halting stop leaves that state, so the beat's stale window matters only while a driver handles a yield or an error stop, and in the halt only for a strand that dies before its first waiter; that gap is accepted and filed as a follow-up note. F2 and F3 were fixed in round 1 (d739d90f8, 0da6a7b2a); no fixer work is left and the live gate is not red."
+rulings:
+  - finding: F1
+    call: "Option (a): the --until-stop waiter's beat stands as the board entry's record of a live llm driver. It skips passes for a running child while a waiter runs and for DriverBeatStale after it, and lets HaltQuiet revive a late strand once that strand has run a waiter. Two gaps are accepted: a driver handling a yield or error stop with state running, and a strand that dies before its first waiter."
+    follow_up:
+      title: "Driver liveness record for the whole life of an llm driver session"
+      body: "The driver beat is written only by the --until-stop waiter (internal/shedverbs/loopwait.go writeBeat). Two cases are left out. First, while an llm driver handles a yielded step or a loop error stop, the child's shed state stays running and no waiter runs, so after DriverBeatStale childDriving reads the driver as not driving and the dobby gives a probe pass at every tick. Second, a driver strand that comes up in a halt and dies before it runs a waiter writes no beat, so HaltQuiet still reads the none revived marker as spent and never revives it. Closing both needs a record the driver session writes for its whole life, for example from a per-event hook of the driver session if one runs there, read by DriverBeatLive and strandSeenSinceNone in place of the waiter's beat. The arbiter of run dobby-pass-wave-followup-0ae4d0 accepted this gap when it ruled finding F1 of round 1 at Code-Bouncer."
+      labels:
+        - dobby
+        - batten
