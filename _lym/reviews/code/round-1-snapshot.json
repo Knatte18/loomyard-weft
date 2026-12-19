@@ -11,5 +11,6 @@
       "title": "Step 4 revoke runs after all",
       "digest": "81db358f45afa2e254fbdb04717dfdfe3f21505a5bb349648555ffda3542cc29"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
