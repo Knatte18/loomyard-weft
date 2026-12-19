@@ -1,0 +1,17 @@
+{
+  "slug": "creel-machine-mail-link-gate",
+  "handle": "T3",
+  "title": "Creel machine mail passes the send gate over a mail-carrying peer link without Slack",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "775fbf87df4ff594e0f5ccd53bf9062611b7a259",
+  "landing_time": "2026-12-19T09:19:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
