@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:58:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:05:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-gate-report
+
+- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-webster
 
@@ -201,17 +213,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
 - 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
-## test-cut-gate-report
-
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
-
 ## farm-keep-runs-on-septim
 
 - 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
@@ -304,7 +305,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## git-reads-in-process
 
@@ -1146,7 +1146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
 - 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: depends_on
 
 ## U1 septim-unattended-setup
 
@@ -1623,7 +1622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## intake-untrusted-flood
 
 - 12-18 16:44 landing by ly:DOBBY: intake-untrusted-flood: landed as be48b9a1441d
-- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-grants-by-tool-query
 
@@ -1636,7 +1634,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:24 landing by ly:DOBBY: farm-vcs-stamp-cost-split: landed as 3d75211f530a
 - 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
-- 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
 
 ## stencil-shared-run-calls
 
@@ -1659,14 +1656,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hubforge-batten-beam-board-fab
 
 - 12-18 16:08 landing by ly:DOBBY: hubforge-batten-beam-board-fab: landed as 2fe07ecf7551
-
-## scoper-none-silent-nested-module
-
-- 12-18 16:03 landing by ly:DOBBY: scoper-none-silent-nested-module: landed as f61f47d219b0
-
-## trial-writer-task-profile
-
-- 12-18 16:02 landing by ly:DOBBY: trial-writer-task-profile: landed as a53fa1c3a004
 
 ## Events with no entry
 
@@ -1871,6 +1860,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:08 board-write by operator: changed P3 unattended-nights: order; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T55 triage-line-undelivered: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T27 raddle-approval-twice-to-orch; removed T29 account-cap-after-quota-reset; removed T34 hubforge-batten-beam-board-fab
-- 12-18 16:04 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:02 board-write by operator: changed T3 farm-own-user-test-leftover: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T36 trial-writer-task-profile; removed T23 scoper-none-silent-nested-module; removed T12 deps-by-touched-paths
 
