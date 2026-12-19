@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:14:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:15:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-ideengine
+
+- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10347 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## wait-process-live-after-figures
 
@@ -94,20 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
 - 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
-
-## test-fold-ideengine
-
-- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## U1 step-test-cut-gate-repo-f9c01ed5
 
@@ -1452,7 +1453,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
-- 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
 
 ## dobby-catchup-board-ahead
 
@@ -1519,7 +1519,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 20:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red.
 - 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## gitrepo-empty-ref-race
 
