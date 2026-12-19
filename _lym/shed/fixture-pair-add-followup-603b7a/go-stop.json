@@ -1,13 +1,15 @@
 {
   "stop": {
-    "id": "20261219T173951.802558886Z-1",
+    "id": "20261219T174716.896272622Z-2",
     "stop_key": {
-      "current_producer": "Code-Burler-Fix",
-      "history_length": 9,
-      "state": "failed"
+      "current_producer": "Code-Bouncer",
+      "history_length": 11,
+      "state": "awaiting"
     },
+    "history_index": 10,
+    "class": "budget-escalation",
     "facts": {}
   },
-  "open": false,
-  "opened": 1
+  "open": true,
+  "opened": 2
 }

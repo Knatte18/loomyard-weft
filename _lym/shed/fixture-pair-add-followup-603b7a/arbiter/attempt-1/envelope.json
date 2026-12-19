@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at round 1. Every input reads and the live gate is green. The one open BLOCKING ledger entry, inprocess-ref-write-uppercase-sha (review finding F1, upper-case sha written verbatim by the in-process ref write), is not a deferred finding: the round's fixer report marks F1 fixed (the in-process ref write now declines a sha that is not 40 lower-case hex). Since the accept is closed and the continue is open, the call-rules budget rule says to continue, so the next round's review can check the fix. The decision finding F3 (measured add against the record entry's order) gets no ruling here: rulings are allowed only at a decision escalation or at a round whose extra round was granted, so it stays with the review segment.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue fixture-pair-add-followup-603b7a"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/shed/fixture-pair-add-followup-603b7a/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/shed/fixture-pair-add-followup-603b7a/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step fixture-pair-add-followup-603b7a --until-stop --arbiter-attempt 1"
+}

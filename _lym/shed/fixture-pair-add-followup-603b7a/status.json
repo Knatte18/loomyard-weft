@@ -1,14 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept fixture-pair-add-followup-603b7a` or `lym loom circling continue fixture-pair-add-followup-603b7a`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `fixture-pair-add-followup-603b7a` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept fixture-pair-add-followup-603b7a\" or \"lym loom circling continue fixture-pair-add-followup-603b7a\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept fixture-pair-add-followup-603b7a` or `lym loom circling continue fixture-pair-add-followup-603b7a`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {
