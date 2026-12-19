@@ -10296,3 +10296,4 @@
 {"time":"2026-12-19T14:21:41.661537803Z","id":"3f9b3c24161f83b1","machine":"neve","actor":"ly:orch","handle":"T9","slug":"test-cut-webster","kind":"board-write","what":"changed T9 test-cut-webster: profile none → light","why":""}
 {"time":"2026-12-19T14:21:47.018102317Z","id":"4b2019da6793ac66","machine":"neve","actor":"ly:orch","handle":"T10","slug":"test-cut-gate-report","kind":"board-write","what":"changed T10 test-cut-gate-report: profile none → light","why":""}
 {"time":"2026-12-19T14:21:52.928240831Z","id":"16e4e31031493e5b","machine":"neve","actor":"ly:orch","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"changed T11 test-cut-reed: profile none → light","why":""}
+{"time":"2026-12-19T14:22:03.848751702Z","id":"98bbac7a6a3a9b39","machine":"neve","actor":"ly:orch","handle":"T12","slug":"test-cut-dobby-batten","kind":"board-write","what":"changed T12 test-cut-dobby-batten: profile none → light","why":""}
