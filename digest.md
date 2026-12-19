@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:45:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:45:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## dobby-pass-pause-followup-ed4690
-
-- 12-19 17:45 landing by ly:DOBBY: dobby-pass-pause-followup-ed4690: landed as 255c945f4864
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:59 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
-- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## test-cut-webster
 
+- 12-19 17:45 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
 - 12-19 17:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797695941457279212 with respawn, because The dobby reported run test-cut-webster running at Weave with its driver strand dead since 2026-12-19T15:59:01Z; the run was not paused or halted. I ran `lym loom start`, which returned ok with driver go, and the status then showed a new trace (91d7b687e580027a) and a new vcs revision at Weave, so the run moved on under a live driver.
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -56,6 +44,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## dobby-pass-pause-followup-ed4690
+
+- 12-19 17:45 landing by ly:DOBBY: dobby-pass-pause-followup-ed4690: landed as 255c945f4864
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:59 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
+- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## test-cut-shuttle
 
@@ -1806,5 +1807,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:59 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 17:57 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T10 burler-fix-rerun-no-review
 - 12-18 17:45 settle by ly:triage: the triage agent settled its line: tasks made: `budget-findings-halt-landing` (`budget-findings-halt-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `budget-findings-halt-landing`, because B3 is a lone bug note, made a draft darn task with profile solid and touches, then released with its listed waits set. The waits' tasks record no touches (notices from set-deps), so the orch may fill them in and drop label-only waits.
-- 12-18 17:45 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T45 weave-batch-skew-misclassed; removed T14 planparser-exten-followup-8869ec
 
