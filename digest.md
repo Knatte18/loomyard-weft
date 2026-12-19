@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:13:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:13:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 tent-policy-agent-cache
@@ -1523,6 +1523,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 11:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hol-followup-ef7bb3`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on E4 as not for now and made no task: it measures a day of hold log lines that dobby-reexec-hold-bound has not landed yet, so a darn run started on landing would find no data. Clear the skip once a day of those lines exists.
 - 12-19 11:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hol-followup-ef7bb3, because the note-to-task row gives the module the line's notes
 - 12-19 11:08 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
