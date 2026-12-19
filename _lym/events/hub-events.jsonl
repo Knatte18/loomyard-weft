@@ -10261,3 +10261,4 @@
 {"time":"2026-12-19T14:11:19.654582187Z","id":"a0871b78732dd5f7","machine":"neve","actor":"ly:orch","handle":"P4","slug":"test-cut","kind":"board-write","what":"created P4 test-cut (project)","why":""}
 {"time":"2026-12-19T14:11:33.84220825Z","id":"161644852514f768","machine":"neve","actor":"ly:orch","handle":"T1","slug":"test-cut-shuttle","kind":"board-write","what":"created T1 test-cut-shuttle (task)","why":""}
 {"time":"2026-12-19T14:19:48.30229871Z","id":"02fcc0eaba7abc60","machine":"neve","actor":"ly:orch","handle":"T1","slug":"test-cut-shuttle","kind":"board-write","what":"changed T1 test-cut-shuttle: body, recipe darn → tapestry, title","why":""}
+{"time":"2026-12-19T14:19:53.352902247Z","id":"8e05edd6f1075b86","machine":"neve","actor":"ly:orch","handle":"T1","slug":"test-cut-shuttle","kind":"board-write","what":"changed T1 test-cut-shuttle: released, status draft → none","why":"Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts."}
