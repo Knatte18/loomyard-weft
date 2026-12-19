@@ -843,9 +843,9 @@
       "isolated": false,
       "brief": "Second test-cut wave: cut internal/adoptcli processes and git setups by folding per-test fixture builds into a few flows",
       "body": "## Why\n\n`docs/benchmarks/test-package-cost-ranking.md` ranks `internal/adoptcli` among the costliest Go test packages by processes and git calls its tests start.\nThe pilot test-fold-ideengine cut `internal/ideengine` from 1073 to 597 processes and git calls by folding per-subtest hub, pair and repository builds into a few ordered flows that build each once.\nThis task does the same for this package.\n\n## Scope\n\n- In `internal/adoptcli`, find the tests that build a hub, pair, repository or worktree per test or subtest, and fold them into a few ordered flows that build each once and check many outcomes on it.\n- Reuse one fixture across steps where a step resets only the state it asserts on; a failed step ends its flow.\n- Keep every rule the deleted tests checked, as a row of a kept table or a step of a kept flow.\n- Change no production code beyond what a shared fixture needs.\n- If the package starts few setups per test and a fold sheds little, say so in the change description and land only what clearly cuts cost.\n\n## Measure\n\nState the package's processes, git calls and top-level tests before and after in the change description, from the gate's cost figures, measured on the same host.\nThe aim is a clear drop in processes and git calls, not in lines.\n",
-      "status": "draft",
       "created": "2026-12-19T20:26:19Z",
       "revised": "2026-12-19T20:26:19Z",
+      "released": "2026-12-19T20:27:29Z",
       "run_settings": {
         "beam": {
           "land_notice": "off"
