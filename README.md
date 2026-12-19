@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 17:57 UTC; every age below is as of then.
+Rendered 2026-12-19 17:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Describe | neve | `B [2]` | 1h<br>1h | git |
+| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | PR-Review | neve | `B [2]` | 1h<br>1h | git |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -80,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light | T19 |  |  | 37m<br>26m | drift |
+| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light | T19 |  |  | 39m<br>27m | drift |
 
 ### Operator steps (1)
 
@@ -108,20 +108,20 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 53m<br>52m | deploy, landing |
-| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | landing · Finalize | neve | `A [1]` | 13m<br>11m | tools, gate |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 54m<br>54m | deploy, landing |
+| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | landing · Finalize | neve | `B [2]` | 14m<br>12m | tools, gate |
 
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid |  | 1 |  | 6m<br>5m | loom, shed, dobby, creel, gate |
+| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid |  | 1 |  | 8m<br>6m | loom, shed, dobby, creel, gate |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 9m<br>9m | tools, gate |
+| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 11m<br>11m | tools, gate |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 3h<br>3h | gate, farm |
 
 ### Research (1)
