@@ -1,7 +1,31 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:56:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:58:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 test-fold-ideengine
+
+- 12-19 20:58 board-write by operator: removed T13 test-fold-ideengine
+- 12-19 20:48 settle by ly:RELAY: relayed the answerer's answer to question #10383 to ly:test-fold-ideengine:describe, because the answerer answered within the run's records
+- 12-19 20:48 settle by ly:RELAY: started an answerer for question #10383 from ly:test-fold-ideengine:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:17 settle by ly:RELAY: relayed ly:orch's answer to question #10355 to ly:test-fold-ideengine:darn, because the orch answered the forward of the question
+- 12-19 20:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:16 settle by ly:orch: decision add: One more tier2 run for the after figures, because The failed run ended the Spawn scenario early, so its cost figures are no after figure; the pilot's whole point is that comparison.
+- 12-19 20:16 settle by ly:RELAY: handed question #10355 on to ly:orch, because the answerer escalated: I am in doubt, and a second tier2 run would exceed what the records I can read grant. The entry asks for before and after figures "from the gate's cost figures" but states no number of calls, and the decision record has no Added after Discussion entry allowing any. The writer's instructions say to run only the measurement calls the parent's answer allows, within its limits. The question speaks of "the allowed tier2 run", a limit set outside the entry and the record, and the timed host rule (lym gate timed-host-rule) counts a repeat among the allowed calls, one past the limit being reported to the parent. So the orch decides whether to allow one more `lym gate test --tier tier2 ./internal/ideengine` after the fix in b519421ae. Note for that answer: the question's call passes no --host, and the timed host rule asks every compared timed call to pass one, --host farm when a farm peer's scoper serves Go, else --host local, the same as the before figures.
+- 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:16 settle by ly:RELAY: started an answerer for question #10355 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10347 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## test-fold-machinecli
 
@@ -73,29 +97,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
-
-## test-fold-ideengine
-
-- 12-19 20:48 settle by ly:RELAY: relayed the answerer's answer to question #10383 to ly:test-fold-ideengine:describe, because the answerer answered within the run's records
-- 12-19 20:48 settle by ly:RELAY: started an answerer for question #10383 from ly:test-fold-ideengine:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:17 settle by ly:RELAY: relayed ly:orch's answer to question #10355 to ly:test-fold-ideengine:darn, because the orch answered the forward of the question
-- 12-19 20:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:16 settle by ly:orch: decision add: One more tier2 run for the after figures, because The failed run ended the Spawn scenario early, so its cost figures are no after figure; the pilot's whole point is that comparison.
-- 12-19 20:16 settle by ly:RELAY: handed question #10355 on to ly:orch, because the answerer escalated: I am in doubt, and a second tier2 run would exceed what the records I can read grant. The entry asks for before and after figures "from the gate's cost figures" but states no number of calls, and the decision record has no Added after Discussion entry allowing any. The writer's instructions say to run only the measurement calls the parent's answer allows, within its limits. The question speaks of "the allowed tier2 run", a limit set outside the entry and the record, and the timed host rule (lym gate timed-host-rule) counts a repeat among the allowed calls, one past the limit being reported to the parent. So the orch decides whether to allow one more `lym gate test --tier tier2 ./internal/ideengine` after the fix in b519421ae. Note for that answer: the question's call passes no --host, and the timed host rule asks every compared timed call to pass one, --host farm when a farm peer's scoper serves Go, else --host local, the same as the before figures.
-- 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:16 settle by ly:RELAY: started an answerer for question #10355 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10347 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## U1 septim-wsl-memory-48gb
 
