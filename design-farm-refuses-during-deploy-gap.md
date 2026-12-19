@@ -2,6 +2,8 @@
 
 `farm-refuses-during-deploy-gap` · Task · bug, gate, farm, deploy · draft
 
+Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`wait-process-live-after-figures`](design-wait-process-live-after-figures.md)
+
 ## Seen
 
 Each landing deploys a new lym build on the hub at once, while the release reaches septim a few minutes later.
