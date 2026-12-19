@@ -1,12 +1,11 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Plan-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Bouncer → awaiting",
+    "now": "Plan-Burler-Review",
+    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -246,6 +245,16 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/reviews/plan/round-3-bouncer-ledger.md",
       "at": "2026-12-19T14:49:44Z",
       "started_at": "2026-12-19T14:49:00Z"
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/reviews/plan/round-3-bouncer-ledger.md",
+      "at": "2026-12-19T14:50:58Z",
+      "started_at": "2026-12-19T14:50:58Z",
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Review",
+      "by": "shed"
     }
   ],
   "product": {
