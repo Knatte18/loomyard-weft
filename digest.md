@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:46:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fabriccli-broad-flow-tests
 
+- 12-19 11:46 settle by ly:RELAY: handed question #9943 on to ly:orch, because the answerer escalated: The records do not settle the scope call: it is a design choice they leave open, and option 1 may miss a stated bar. "Done when" in the board entry, repeated under Goal in the decision record, asks two things: "Every behaviour the old tests asserted is asserted by a flow test, or the change description names why it is dropped" and "The package's git calls per tier run, as `lym gate report` gives them, fall by at least half." The first line allows a drop that the change description explains. Neither line says which drops are acceptable, or that a fall under half passes. The asker estimates 35-50% for option 1 (recommended) and 10-20% for option 2, so choosing means deciding how much coverage to trade for the bar, or relaxing the bar. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and no plan exists. Option 3 changes production git calls, outside the entry's Aim ("Rewrite the tests of `internal/fabriccli`") and its `touches: internal/fabriccli`. Lines 9-10 of docs/research/test-git-call-sources.md say `git-lookups-in-process` already acted on the lookup cut, so the orch may want to check that option's premise (the 20% remote get-url and config --list share) before filing a task. The per-test call figures are the asker's own measurements, which I did not verify.
 - 12-19 11:46 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:46 settle by ly:RELAY: started an answerer for question #9943 from ly:fabriccli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 board-write by ly:orch: changed T17 fabriccli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
