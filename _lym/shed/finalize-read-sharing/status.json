@@ -159,7 +159,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/finalize-read-sharing/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-19T15:39:08Z",
-      "started_at": "2026-12-19T15:38:43Z"
+      "started_at": "2026-12-19T15:38:43Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261219T153917.109729070Z-1"
     }
   ],
   "product": {
