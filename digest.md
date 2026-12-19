@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:50:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:50:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-branch-baseline-halt
@@ -1667,12 +1667,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:50 landing by ly:DOBBY: flaky-startcapture-wait-record: landed as 46428239e77d
 
-## gate-place-ignores-host-load
-
-- 12-18 20:50 landing by ly:DOBBY: gate-place-ignores-host-load: landed as 5ff455a1b3d3
-
 ## Events with no entry
 
+- 12-19 20:50 settle by ly:AUTONOMY: started the intake agent ly:intake over #517, #516, #515, because the intake row gives the module the timed intake
 - 12-19 20:47 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-wsl-memory-48gb`; notes waiting: none; notes gone: none; tasks released: none, because Set a triage_skip on the one listed note: it is type user, which the rule set never makes a task, and it is a step on another machine (Septim).
 - 12-19 20:46 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-wsl-memory-48gb, because the note-to-task row gives the module the line's notes
 - 12-19 20:38 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
@@ -1840,5 +1837,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:00 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T6 tent-policy-agent-cache: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed R1 trial-step3-rer-1b9c97-decisions: depends_on; removed T52 dobby-pass-wave-followup-5af1cb; removed T16 tent-probe-private-home
 - 12-18 20:56 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:55 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 20:50 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T20 gate-place-ignores-host-load
 
