@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T15:02:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 git-reads-in-pro-followup-da5076
-
-- 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
-
 ## git-reads-in-process
 
+- 12-19 15:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 15:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 15:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: accept 5,404 tier1 git calls for internal/fabricengine as the outcome, per the parent's recorded ruling parent-4c461b; no fixer work, follow-up note for the test-rig git. Round 2 is at the hard cap with no BLOCKING finding and no red gate.
 - 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -24,6 +21,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
+
+## E4 git-reads-in-pro-followup-da5076
+
+- 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
 
 ## test-cut-shed
 
