@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/reedengine/strandflow_integration_test.go`
-- `plan:internal/reedengine#TestStrandLifecycle_RealTmux` -> `func TestStrandLifecycle_RealTmux(t *testing.T)`
-- `plan:internal/reedengine#TestStrandLifecycleSerial_RealTmux` -> `func TestStrandLifecycleSerial_RealTmux(t *testing.T)`
+- `internal/reedengine#TestStrandLifecycle_RealTmux`
+- `internal/reedengine#TestStrandLifecycleSerial_RealTmux`
 
 **Delete:**
 - `internal/reedengine/strand_integration_test.go`

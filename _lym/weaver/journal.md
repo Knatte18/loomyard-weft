@@ -39,3 +39,14 @@ The gate's rewrap fix is committed as "fix: rewrap startInPTY comments at senten
 Reads:
 - `internal/reedengine/realtmux_helper_test.go`: the shared tier2 rig, with the server starts, pane and window probes, config seeding and the tmux call recorder
 - `internal/reedengine/realtmux_pty_linux_test.go`: the pty harness and the client attach helpers, with skipping counterparts in realtmux_pty_other_test.go
+
+## Batch 07-reedengine-strand-lifecycle-flow, attempt 1
+
+Card 7 is committed; the card gate and a full tier2 run of internal/reedengine (1422 passed, 0 skipped, local) passed.
+Family 1's subtests are named functions in strandflow_integration_test.go, which also holds the moved helpers (openPane, launchableEngine, strandStatusOf, newRepairEngine, newReviveHub, waitForCapture).
+The gate's comment lint rejects an over-long comment line, fixed in a follow-up commit.
+internal/reedengine/windoworder_test.go carries a trailing blank line that gofmt reports; no gate flagged it.
+
+Reads:
+- `internal/reedengine/strandflow_integration_test.go` lines 25-70: the family 1 flow, its serial companion and the subtest list
+- `internal/reedengine/realtmux_helper_test.go`: the shared tier2 rig, unchanged by card 7
