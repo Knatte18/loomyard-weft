@@ -1,6 +1,6 @@
 # Rewrite internal/loomcli tests as broad flow tests
 
-`loomcli-broad-flow-tests` · Task · enhancement, testkit · running · Describe
+`loomcli-broad-flow-tests` · Task · enhancement, testkit · running · PR-Review
 
 ## Aim
 
