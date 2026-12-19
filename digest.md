@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:31:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:31:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-battencli
+
+- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T9 hub-templates-boardengine
 
 - 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T7 hub-templates-battencli
-
-- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-loomcli
 
