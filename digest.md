@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:59:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:00:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 review-fix-login-file-rule
+
+- 12-19 09:00 board-write by operator: removed T10 review-fix-login-file-rule
+- 12-18 21:43 settle by ly:RELAY: relayed ly:orch's answer to question #9696 to ly:review-fix-login-file-rule:darn, because the orch answered the forward of the question
+- 12-18 21:43 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
+- 12-18 21:42 settle by ly:RELAY: handed question #9696 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam'. An answerer never records a decision. The board entry and the decision record state no test-seam finding: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's body only restates issue #509 and its two options. The claim that the repo's test rules bar a test of a stencil's static prose rests on nothing the run's records state. The records leave this choice open, so it goes to the orch (case: a design choice the record leaves open, and in doubt).
+- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
+- 12-18 21:42 settle by ly:RELAY: started an answerer for question #9696 from ly:review-fix-login-file-rule:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-18 21:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
 
 ## bench-tier-times-neve-septim
 
@@ -89,19 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## review-fix-login-file-rule
-
-- 12-18 21:43 settle by ly:RELAY: relayed ly:orch's answer to question #9696 to ly:review-fix-login-file-rule:darn, because the orch answered the forward of the question
-- 12-18 21:43 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
-- 12-18 21:42 settle by ly:RELAY: handed question #9696 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam'. An answerer never records a decision. The board entry and the decision record state no test-seam finding: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's body only restates issue #509 and its two options. The claim that the repo's test rules bar a test of a stencil's static prose rests on nothing the run's records state. The records leave this choice open, so it goes to the orch (case: a design choice the record leaves open, and in doubt).
-- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
-- 12-18 21:42 settle by ly:RELAY: started an answerer for question #9696 from ly:review-fix-login-file-rule:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
 
 ## T8 tenter-bytes-notice-names-no-run
 
