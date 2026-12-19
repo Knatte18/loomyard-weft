@@ -41,3 +41,8 @@ The change is wide: split the work by area and hand each to its own subagent, th
 <!-- lym:ruling parent-4c461b -->
 - Ruled by parent on 2026-12-19, on finding F1: Accept about 5,400 tier1 git calls for internal/fabricengine, a fall of about 36% from 8,418, as the outcome; the run moves no more reads to chase the 4,209 bar.
 <!-- /lym:ruling parent-4c461b -->
+
+<!-- lym:ruling arbiter-r2-da5076 -->
+- Ruled by arbiter on 2026-12-19, on finding F1, at round 2 at Code-Bouncer of run git-reads-in-process: Accept 5,404 tier1 git calls for internal/fabricengine (a fall of about 36% from 8,418) as the outcome, applying the parent's ruling parent-4c461b; the run moves no more reads to chase the 4,209 bar, and the fixer has no work for F1.
+  Follow-up work outside the run, filed as the board note git-reads-in-pro-followup-da5076 (Cut fixture-setup and transport git in the fabricengine test rig).
+<!-- /lym:ruling arbiter-r2-da5076 -->
