@@ -705,7 +705,7 @@
       "isolated": false,
       "brief": "lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process",
       "body": "## Problem\n\nOn 2026-12-19 lym held about 10 GB on Neve with 11-12 runs, 130-160 processes, and the user slice sat at its memory limit all afternoon.\nlym is a CLI without graphics; that much memory is a bug.\n\nA sample at 18:50, most runs held: 85 lym processes, 3.1 GB anonymous memory (PSS).\n\n- 33 `lym loom step`, three per run (two plain, one `--until-stop --loop-keeper`), about 55 MB anonymous each.\n- One `loom drive`, `loom checklist` and `creel hook-wait` per run, 50-60 MB RSS each.\n- `beam dobby`, `gate run-detached`, `gate farm` and `gate test` at 50-320 MB RSS each.\n\n## Scope\n\n1. Heap-profile each long-lived lym process kind above and find what it keeps live:\n   loaded config, stencils, board state, parsed records, caches, or the Go runtime's own headroom.\n2. Fix each at its cause: free what a waiting process holds before it waits,\n   load only what a verb needs instead of the whole hub, and stop keeping a process alive that only waits for another.\n3. Where the Go runtime keeps headroom it does not need, bound it for lym's waiting processes.\n4. Goal: a process that only waits holds a few MB, and one run's lym processes together hold tens of MB, not hundreds.\n5. Measure the anonymous memory of every lym process kind and of one run's processes before and after,\n   and state both in the change description.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-19T17:50:08Z",
       "revised": "2026-12-19T17:51:40Z",
       "released": "2026-12-19T17:50:10Z",
