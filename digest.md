@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:23:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:23:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 step-cold-restore-sent-32a623a0
+
+- 12-19 16:23 board-write by ly:triage: changed U2 step-cold-restore-sent-32a623a0: triage_skip, because note step-cold-restore-sent-32a623a0 is of type user, which lym board entry-types makes never a task, and it needs the operator
 
 ## cold-restore-sent-bytes
 
