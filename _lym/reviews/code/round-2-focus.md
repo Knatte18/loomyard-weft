@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "docs/research/git-call-census.md, every proposal that keeps or caches a git answer (among them HasUnpushed in internal/gitrepo/push.go, the ls-remote listing in internal/gitrepo/remotelisting.go, and headIdentity in internal/gatecli, read again by stillOnTree in internal/gatecli/green.go): does the stated effect on behaviour hold when another process, hook, operator or machine writes between the two reads, and does any saving or total that depends on it still match?"
+  - "docs/research/git-call-census.md, every proposal that reorders or merges git calls (commit before the index check for StageAndCommit, StageAllAndCommit and CommitEmpty in internal/gitrepo/gitrepo.go, and the single fetch replacing the two in internal/gitrepo/pull.go): are the same commits made and refused and the same refs fetched, including with a dirty index and a branch that tracks a remote other than origin, and do the call counts given belong to the forms named?"
+  - "docs/research/git-call-census.md, the busiest-calls table against the proposals: does each row (including push, for-each-ref, merge-base --is-ancestor, the push's update-ref and status --porcelain -z) have either a cheaper form or a stated reason that none applies, and is each such form or reason correct against the calling code?"
+  - "docs/research/git-call-census.md, the counts in the tables, notes and headline total: do they agree with each other, and do ranks that count the same calls (the rev-list a..b proposals in particular) say so where their savings would be summed?"
+  - "internal/clihelp/exec.go Execute and ExecuteIn with nil args, and internal/clihelp/exec_test.go: if the change is present, is it correct and does a test fail without it; if it was removed, does the report's Method still describe a way of taking the census that can be repeated?"
+---
