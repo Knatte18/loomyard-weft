@@ -682,6 +682,25 @@
       "revised": "2026-12-19T17:04:13Z",
       "released": "2026-12-19T17:04:21Z",
       "profile": "solid"
+    },
+    {
+      "id": 3150,
+      "handle": "E4",
+      "slug": "driftcli-repeats-engine-cases",
+      "title": "driftcli integration tests repeat the engine capture and compare cases",
+      "kind": "note",
+      "labels": [
+        "enhancement"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold",
+      "body": "The integration tests of internal/driftcli repeat the capture and compare cases of the engine. TestRunCapture and TestRunCompare in internal/driftengine now hold those cases, so the driftcli tests are candidates for a cut down to their wiring.",
+      "created": "2026-12-19T17:19:17Z",
+      "revised": "2026-12-19T17:19:17Z",
+      "project": "test-cut",
+      "filed_by": "test-cut-cli-misc"
     }
   ],
   "prime_owner": "neve",
