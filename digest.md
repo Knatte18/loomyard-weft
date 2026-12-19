@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:00:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:00:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 review-fix-login-file-rule
+## review-fix-login-file-rule
 
+- 12-19 09:00 landing by ly:DOBBY: review-fix-login-file-rule: landed as da9a118ef42f
 - 12-19 09:00 board-write by operator: removed T10 review-fix-login-file-rule
 - 12-18 21:43 settle by ly:RELAY: relayed ly:orch's answer to question #9696 to ly:review-fix-login-file-rule:darn, because the orch answered the forward of the question
 - 12-18 21:43 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
