@@ -1,0 +1,24 @@
+status: OK
+head_sha: 1fd76c1e65a7bf803342705dde28151e167cb9ce
+journal: |
+  Cards 8 and 12 are committed; the batch gate and a tier2 run of internal/reedengine after card 8 passed.
+  Comment lint also covers new test files: keep one sentence per line and under the length limit.
+  Card 12 ran `lym gate baseline raise` for internal/reedcli (test count) for this task.
+  The per-task window key renders as `beam.window_placement`, not `dobby.window_placement`, and a guard test refuses the Bolt directory name spelled in a test literal.
+  TestWindowPlacementDecisions (tier0) is in internal/reedcli/window_test.go and holds the cases of TestPlacementRequestAndRetileWindowMode and TestTerminalWindowTitle that card 12 names.
+  TestSmokeRemoveLastStrandThenAddRunsTheNewCommand, which the gate lists as changed on this branch, was not run by this batch.
+reads:
+  - path: internal/reedengine/windowflow_integration_test.go
+    lines: 20-55
+    holds: the family 2 flow and its subtest list
+  - path: internal/reedengine/realtmux_helper_test.go
+    holds: the shared tier2 rig, unchanged by cards 8 and 12
+  - path: internal/reedcli/placewindowchild_integration_test.go
+    lines: 162-250
+    holds: TestPlacementRequestAndRetileWindowMode
+  - path: internal/reedcli/terminalwindowtitle_integration_test.go
+    holds: TestTerminalWindowTitle
+  - path: internal/reedcli/window_test.go
+    holds: TestWindowPlacementDecisions and the window verb's tier0 table
+  - path: internal/reedcli/window.go
+    holds: windowWorktree, windowHubOf, windowTitleFallback, terminalWindowTitle and the window verb

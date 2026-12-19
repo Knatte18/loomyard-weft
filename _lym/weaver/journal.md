@@ -50,3 +50,20 @@ internal/reedengine/windoworder_test.go carries a trailing blank line that gofmt
 Reads:
 - `internal/reedengine/strandflow_integration_test.go` lines 25-70: the family 1 flow, its serial companion and the subtest list
 - `internal/reedengine/realtmux_helper_test.go`: the shared tier2 rig, unchanged by card 7
+
+## Batch 08-reedengine-windows-layout-flow, attempt 1
+
+Cards 8 and 12 are committed; the batch gate and a tier2 run of internal/reedengine after card 8 passed.
+Comment lint also covers new test files: keep one sentence per line and under the length limit.
+Card 12 ran `lym gate baseline raise` for internal/reedcli (test count) for this task.
+The per-task window key renders as `beam.window_placement`, not `dobby.window_placement`, and a guard test refuses the Bolt directory name spelled in a test literal.
+TestWindowPlacementDecisions (tier0) is in internal/reedcli/window_test.go and holds the cases of TestPlacementRequestAndRetileWindowMode and TestTerminalWindowTitle that card 12 names.
+TestSmokeRemoveLastStrandThenAddRunsTheNewCommand, which the gate lists as changed on this branch, was not run by this batch.
+
+Reads:
+- `internal/reedengine/windowflow_integration_test.go` lines 20-55: the family 2 flow and its subtest list
+- `internal/reedengine/realtmux_helper_test.go`: the shared tier2 rig, unchanged by cards 8 and 12
+- `internal/reedcli/placewindowchild_integration_test.go` lines 162-250: TestPlacementRequestAndRetileWindowMode
+- `internal/reedcli/terminalwindowtitle_integration_test.go`: TestTerminalWindowTitle
+- `internal/reedcli/window_test.go`: TestWindowPlacementDecisions and the window verb's tier0 table
+- `internal/reedcli/window.go`: windowWorktree, windowHubOf, windowTitleFallback, terminalWindowTitle and the window verb

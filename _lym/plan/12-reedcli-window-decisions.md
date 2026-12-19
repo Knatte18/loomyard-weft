@@ -1,11 +1,11 @@
 # Card 12 — reedcli-window-decisions
 
 **Create:**
-- `plan:internal/reedcli#placementModeFrom` -> `func placementModeFrom(perTask, placeName, machineMode string) (mode, modeFrom string)`
-- `plan:internal/reedcli#windowHubOf` -> `func windowHubOf(l *lymcwd.Location, resolveErr error, board string) (*lymcwd.Location, error)`
-- `plan:internal/reedcli#windowTitleFallback` -> `func windowTitleFallback(dir string, resolveErr error) (string, bool)`
-- `plan:internal/reedcli#retileSlug` -> `func retileSlug(worktree, primeName string) string`
-- `plan:internal/reedcli#TestWindowPlacementDecisions` -> `func TestWindowPlacementDecisions(t *testing.T)`
+- `internal/reedcli#placementModeFrom`
+- `internal/reedcli#windowHubOf`
+- `internal/reedcli#windowTitleFallback`
+- `internal/reedcli#retileSlug`
+- `internal/reedcli#TestWindowPlacementDecisions`
 
 **Edit:**
 - `internal/reedcli#windowPlacementMode`

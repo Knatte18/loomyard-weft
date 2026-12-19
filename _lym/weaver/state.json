@@ -1,7 +1,7 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "76ee44d4324b69d8521129dbdd7f31ec5588ee8549e5374c1026b83e3e947bed",
+  "planFingerprint": "3f69be6528899e8030c6c3d0690a8f35a09d878ba9493bc16a757855c74eb29b",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
     "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
@@ -11,11 +11,11 @@
     "05-reedengine-pure-rule-rows.md": "4603a615e22a39d7c83a464988d7622ed2452f7bb6387c5b9b5528a8fff9a1a4",
     "06-reedengine-tier2-rig.md": "0901ef72839f58f1c1d60476d1ea3fe1d79798921225cbabe2378765a6eb37e6",
     "07-reedengine-strand-lifecycle-flow.md": "5044b198b3c62bf6f4344dbe3c0f11a3dbfeefb6c40424266d7bb1608b0a1c3e",
-    "08-reedengine-windows-layout-flow.md": "d9d487f2811e3aaef62022b71a652f191012dd68e0107a1761c86aa10926f13b",
+    "08-reedengine-windows-layout-flow.md": "0da39172864ce44d5a46b5331d891ab717fd075ca04efc1370c2175298510193",
     "09-reedengine-attached-client-flow.md": "c74a7356dab54727483f31b7357cf37cee6a4572a3976a0ab5461da51d8053b7",
     "10-reedengine-server-flow.md": "165c964fb2b224f19eaad756042bd0e957c639e55c98e9ecdb56ad9436b86a7b",
     "11-reedengine-redundancy-cut.md": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
-    "12-reedcli-window-decisions.md": "470ee85f772076ac8f8faaf78c9367e11f14af7c157640be5086aa1176029087",
+    "12-reedcli-window-decisions.md": "43c3a9d74c9e894bc10d3666ad9b0d1a5d8311ede5791d82fcb14d8c96aa3d41",
     "13-reedcli-tented-and-validator-tables.md": "44d942441474e8e501dcf727af71badffe1402a47b8b692eb3de5008e6d671e8",
     "14-reedcli-rig.md": "69ea36867e5abbd349c7725745fdbe89fab2b7956a340ab6258854e0ab63416b",
     "15-reedcli-window-flow.md": "355449d97c24c2276a088726b92f44101b5e9abb40703e1259d8084858af7fd9",
@@ -302,7 +302,7 @@
         "13-reedcli-tented-and-validator-tables"
       ],
       "profile": "dag",
-      "estimate": 190940,
+      "estimate": 189944,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -318,7 +318,7 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 27680,
+        "read_union": 26684,
         "cards": [
           {
             "card": 10,
@@ -327,7 +327,7 @@
               "file:internal/reedengine/attachgeometry_integration_test.go": 12,
               "file:internal/reedengine/downforcekill_integration_test.go": 1272,
               "file:internal/reedengine/generation_integration_test.go": 1152,
-              "file:internal/reedengine/lifecycle_integration_test.go": 3084,
+              "file:internal/reedengine/lifecycle_integration_test.go": 2088,
               "file:internal/reedengine/listreconcile_integration_test.go": 1332,
               "file:internal/reedengine/reconcile_integration_test.go": 840,
               "file:internal/reedengine/serverconfig_integration_test.go": 1608,
@@ -666,6 +666,36 @@
       "cardShas": [
         "219163d2f56817f0566b7c4f1fbbc93cd485c6d7"
       ]
+    },
+    "8": {
+      "slug": "reedengine-windows-layout-flow",
+      "cards": [
+        "08-reedengine-windows-layout-flow",
+        "12-reedcli-window-decisions"
+      ],
+      "cardHashes": {
+        "08-reedengine-windows-layout-flow": "0da39172864ce44d5a46b5331d891ab717fd075ca04efc1370c2175298510193",
+        "12-reedcli-window-decisions": "43c3a9d74c9e894bc10d3666ad9b0d1a5d8311ede5791d82fcb14d8c96aa3d41"
+      },
+      "startSha": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:01:39Z",
+      "begunAt": "2026-12-19T17:01:39Z",
+      "endedAt": "2026-12-19T17:13:27Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-reedengine-windows-layout-flow",
+        "status": "done",
+        "head_sha": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
+        "deviations": [
+          "internal/reedengine/ownwindow_test.go",
+          "internal/reedengine/windowflow_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "1fd76c1e65a7bf803342705dde28151e167cb9ce"
+      ]
     }
   },
   "attempts": [
@@ -709,12 +739,23 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:40:21Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/08-reedengine-windows-layout-flow-a1.yaml",
+      "strandGuid": "4b3952a23c1f40351ea9126b2324805e",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:01:39Z"
     }
   ],
   "batchEnds": {
     "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
-    "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7"
+    "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
+    "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce"
   },
-  "lastEnd": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7"
+  "lastEnd": "1fd76c1e65a7bf803342705dde28151e167cb9ce"
 }

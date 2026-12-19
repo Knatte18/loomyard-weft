@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/reedengine/windowflow_integration_test.go`
-- `plan:internal/reedengine#TestWindowsAndLayout_RealTmux` -> `func TestWindowsAndLayout_RealTmux(t *testing.T)`
+- `internal/reedengine#TestWindowsAndLayout_RealTmux`
 
 **Delete:**
 - `internal/reedengine/ownwindow_integration_test.go`
