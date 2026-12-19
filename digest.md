@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:48:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:48:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 anchor-root-fallback
 
+- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: handle B1 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note anchor-root-fallback alone: a bug note becomes a darn task, solid for a change to anchor resolution and pair creation
 
