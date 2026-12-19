@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:21:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:26:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-growth-guard
@@ -1605,7 +1605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:50 settle by ly:orch: goto Finalize
 - 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:21 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 
 ## account-cap-after-quota-reset
 
@@ -1672,6 +1671,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:26 board-write by operator: changed T21 farm-gate-drops-update-files: depends_on; removed T7 peer-slots-verb
 - 12-19 15:18 settle by ly:RELAY: dropped ly:orch's reply #10097, because its forward has no entry in the relay record
 - 12-19 15:11 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T2 finalize-read-sharing: depends_on; changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T3 git-reads-in-process
 - 12-19 15:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
