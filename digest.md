@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:47:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:47:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 test-cut-rank-by-cost
+
+- 12-19 19:47 board-write by ly:orch: changed T13 test-cut-rank-by-cost: run_settings, because Its landing starts the pilot, so it must wake the orch
+- 12-19 19:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
 
 ## T2 land-notice-missing-on-landing
 
@@ -11,14 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
 - 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
-
-## test-cut-rank-by-cost
-
-- 12-19 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released
-- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
-- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
-- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
 
 ## stale-five-hour-window-shown
 
