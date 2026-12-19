@@ -208,6 +208,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-19): Shedengine tier1 rows share a hub only when they touch their own pair alone
+
+Decision: D4's shedengine tier1 bullet: the rows that touch only their own pair share one hub: the diverged-pair rows of TestRejectedRecordsPush_ReadsTheTakeover, the folded TestUpstreamRunUnfinished rows and the subtests of TestReturnToPreviousTransition that touch no prime records. Each row that moves the prime's records keeps a hub of its own: the primeAhead rows, the folded TestOriginParentRunStatus case and TestTakeOverRun_KeepsTheStatusFileBytes, which commits and pushes the prime's records. TestReplayFinalizeCheck stays one flow whose rows each build their own hub, since every row commits the same endedRun entry and asserts the hub-wide Pull mutations. The tests D4 names keep their names and fold as D4 says, and D6's cap on tier1 git calls and processes still holds.
+
+Rationale: Rows whose asserted state keys on the one prime cannot share it; resetting the prime between rows is untested and would add code to save a few hubs, while D6's cap still bounds the cost.
+
 ## Constraints
 
 - Discussion-time snapshot at base `1775c4d8e`, 2026-12-19, for scale; D7's measurements are the figures the change states:
