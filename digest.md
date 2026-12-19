@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:36:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:36:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 farm-probe-wsl-o-followup-c9700c
+
+- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
+- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## farm-probe-wsl-only-on-wsl
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
 - 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
-
-## E4 farm-probe-wsl-o-followup-c9700c
-
-- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## T4 tent-policy-lag-claude-notice
 
