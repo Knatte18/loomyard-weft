@@ -1,6 +1,6 @@
 # lym gate test -update on the farm reports a pass and drops the written files
 
-`farm-gate-drops-update-files` · Task · bug, gate, farm · draft
+`farm-gate-drops-update-files` · Task · bug, gate, farm
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`git-reads-in-process`](design-git-reads-in-process.md), [`finalize-read-sharing`](design-finalize-read-sharing.md), [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`test-growth-guard`](design-test-growth-guard.md), [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md), [`peer-slots-verb`](design-peer-slots-verb.md), [`test-cut-gate-report`](design-test-cut-gate-report.md)
 
