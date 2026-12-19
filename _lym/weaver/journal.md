@@ -83,3 +83,15 @@ cost_test.go and runs_test.go, which are in the commit.
 Reads:
 - `internal/reportengine/report_test.go`: computeCase and TestCompute, which concatenates the per-concern row functions
 - `internal/reportengine/runs_test.go`: selectionCases, readCase, TestReportReads and battenReadCases
+
+## Batch 14-reportengine-deletions, attempt 1
+
+Card 14 is committed and the batch gate passed. Every line and count bar is met; D7's before and after figures are in
+.scratch/test-cut-gate-report-figures.md (not committed), for the change description.
+Test lines: gatecli 25301 -> 24719, reportengine 6294 -> 6254. Top-level tests: gatecli 205 -> 169, reportengine 29 -> 15.
+gatecli tier1 on neve: git calls 2846 -> 2774, processes 3140 -> 3062; skipped 3 both times. No parent commit was merged.
+The after run printed a tier1 time-budget notice for gatecli (60s budget) that it marked unconfirmed and no finding.
+TestRenderTimingMarkdown still addresses cells by column name, since that is the only way to read each filled value.
+
+Reads:
+- `.scratch/test-cut-gate-report-figures.md`: before and after figures for the change description, and the redundancy run's result

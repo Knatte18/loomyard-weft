@@ -449,6 +449,30 @@
         "dbea00fd995ffa6daf088ab88d063a97b0e1dba6"
       ]
     },
+    "14": {
+      "slug": "reportengine-deletions",
+      "cards": [
+        "14-reportengine-deletions"
+      ],
+      "cardHashes": {
+        "14-reportengine-deletions": "c6e18f4bfc60e9d16eae55788d31f2fbf7d98a82a840fff89c9b455185e22e6c"
+      },
+      "startSha": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:13:03Z",
+      "begunAt": "2026-12-19T21:13:03Z",
+      "endedAt": "2026-12-19T21:38:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "14-reportengine-deletions",
+        "status": "done",
+        "head_sha": "29175124861556f0d3baab3ca61a381765e9aa5f"
+      },
+      "cardShas": [
+        "29175124861556f0d3baab3ca61a381765e9aa5f"
+      ]
+    },
     "2": {
       "slug": "tier-share-rules",
       "cards": [
@@ -609,15 +633,26 @@
       "strandName": "ly:test-cut-gate-report:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:05:53Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/14-reportengine-deletions-a1.yaml",
+      "strandGuid": "890792fd438ad055fe8c5cd5edf77ebe",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:13:03Z"
     }
   ],
   "batchEnds": {
     "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
     "11": "3095bc7bebf4190c3d2b7dc08d7c519ef1dd8fd8",
     "13": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6",
+    "14": "29175124861556f0d3baab3ca61a381765e9aa5f",
     "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59",
     "5": "176a96bab1c7b596087e1ad48c26d5f9c0993640",
     "9": "31acab23f32a8f8610107c1cdc4e5a2bf4db9734"
   },
-  "lastEnd": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6"
+  "lastEnd": "29175124861556f0d3baab3ca61a381765e9aa5f"
 }
