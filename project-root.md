@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 9m<br>9m | loom, stencil |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>14h | dobby |
 | T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | landing · Finalize | neve | `A [1]` | 15m<br>15m | shuttle, tender |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 8m<br>8m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 9m<br>8m | gate, farm |
 
 ## Layer A (1)
 
