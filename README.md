@@ -42,7 +42,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | Darn-Write | neve | `A [1]` | 2h<br>1h | gate, testkit |
 | T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit |
 | T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 1h<br>1h | testkit |
-| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | testkit |
+| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Bouncer | neve | `A [1]` | 1h<br>1h | testkit |
 
 ### Layer A (1)
 
