@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Review round 1 of Code-Bouncer escalated with cause decision, no refusal, below the hard cap and with the task's scope closed.
+  The verification closed both BLOCKING findings: F1 moved the unrowed interpreters into languages.yaml in d199eff59 and 0a7ec6122, and F2 passed the language table into shellguard.Rows in d199eff59.
+  F6 is the one open decision finding. The board entry settles it: shellguard refuses an interpreter only for a language the repository does not use, and it reads the repository's language from what lym already knows (its scoper row).
+  A hub on the none row tells lym no language. Refusing that hub every interpreter, perl, ruby and php included, goes beyond the entry, and the steer's claim about the repository's language is false there. So option (b) is the one the entry asks for.
+  I ruled F6 in scope with option (b) and continued the segment so the next round's fixer makes the change.
+  The remaining MEDIUM and LOW findings were fixed or disputed by the round's fixer. The next round's fresh reviewers will check them again.
+verbs:
+  - |-
+    lym loom circling continue run-scripts-in-repo-language --in-scope F6 --why "Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed."
+rulings:
+  - finding: F6
+    call: |-
+      Option (b): add no foreign-script row when the hub's language row lists no source extension (the none row). Such a hub keeps every interpreter, perl, ruby and php included. Add a TestRows_PatternsDenyAndAllow row that pins this. Hubs whose row lists source extensions keep the refusal and its steer unchanged.
