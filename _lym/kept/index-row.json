@@ -1,0 +1,16 @@
+{
+  "slug": "fixture-pair-add-cheap",
+  "handle": "T8",
+  "title": "Cut the git processes of a pair add in the fabric engine and the hub builder",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "09fd488225b5645b1082b7b8abfb2ebe2caa2c27",
+  "landing_time": "2026-12-19T16:59:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
