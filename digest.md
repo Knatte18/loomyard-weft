@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:52:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:52:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T39 merge-in-landing-old-commit
+
+- 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: depends_on, because triage agent: the waits the line names for merge-in-landing-old-commit
+- 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
 
 ## T41 gate-test-output-hint
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T40 preflight-untracked-dot-lym
 
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
-
-## T39 merge-in-landing-old-commit
-
-- 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
 
 ## stale-branch-baseline-halt
 
@@ -1640,7 +1641,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## creel-broker-smoke-load-flake
 
 - 12-18 21:10 landing by ly:DOBBY: creel-broker-smoke-load-flake: landed as 9654aab095f2
-- 12-18 20:52 settle by ly:RELAY: relayed ly:orch's answer to question #9644 to ly:creel-broker-smoke-load-flake:darn, because the orch answered the forward of the question
 
 ## U1 septim-unattended-setup
 
