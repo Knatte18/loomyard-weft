@@ -1,0 +1,14 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "001d8dda77ccfb22da41040b89658e931480ef69",
+  "added_decisions": [
+    {
+      "title": "Peak RSS left unmeasured",
+      "digest": "528aa42ab5de6d3aad848647babf4af75aaae93cb3749522c344b18a97290eb4"
+    }
+  ],
+  "ruling_digests": [
+    "ebd93506ba88c0af64e1d5a9302d9e5b37c86af9923caa5875f4c9960e1ef326"
+  ]
+}
