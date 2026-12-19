@@ -172,3 +172,14 @@ Reads:
 - `internal/beamcli/hubtemplates_integration_test.go`: the tier1 rig: hub templates, creel daemon, prime orch, mail readers and hub file helpers
 - `internal/orchcli/harness_test.go`: the tier0 start harness, verb runner and fakes
 - `internal/orchcli/rig_integration_test.go`: creel daemons, mail readers, writeBeamAutonomy, refusalCase
+
+## Batch 27-beam-dobby-rules, attempt 1
+
+The pure rules are in internal/beamcli/dobbyrules.go and their one tier0 table is TestDobbyRules in dobbyrules_test.go.
+TestDobbyRules put internal/beamcli past its test count (124 against 122), and the baseline was raised; card 33's cut should bring it down.
+internal/beamcli/dobbydeps.go is now 1123 lines, the value in fileLengthRatchet.
+A card gate can start a cold fixer that rewrites a comment and raises a baseline, leaving the edit uncommitted: check the diff before committing.
+
+Reads:
+- `internal/beamcli/dobbyrules.go`: noteTriaged, filingRunInFlight, ownerArchiveSlug, landedPairReason, leftoverRequest, isTaskPair, statusWorktrees and their fact structs
+- `internal/beamcli/dobbyrules_test.go`: TestDobbyRules: one row per case of each rule, for judging what a tier1 test still has to hold

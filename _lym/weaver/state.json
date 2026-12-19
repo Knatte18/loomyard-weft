@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "d76c26662cd77e9d8a67d7e53b22a2961628d6391c38387d79c6ac277584e0ce",
+  "planFingerprint": "0e60438f288e23ebe4ea4e33dc549f9c5176d689f94262e20a57da5965ae151b",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -30,7 +30,7 @@
     "24-orchcli-beam-flows.md": "b1686e89adf04a90b19941104f80bb54fed6a54b1431d109305b68e4917215a1",
     "25-orchcli-cut.md": "391d503c875a0b770c4facb57c2ff2be89e0cef5d93251996c895295190aa116",
     "26-beam-rig.md": "da38a9a8f387d92c5fb315efe087afd3e1bd37bc04dac1075333f9a88274ad1b",
-    "27-beam-dobby-rules.md": "bf88c7d2672e044780f2d7cfd566cdaf7cf2b8f249208e03d3fc69ae0c6d2ce1",
+    "27-beam-dobby-rules.md": "869f92bb5ce20d0fb8b38fc2a139f6d58600ee3985e7d5b59b8cca2c413fe7ac",
     "28-beam-land-rules.md": "9a3a8912284374edccea5d1b704f1034c102592f695a70003f7377efa7d8b3b6",
     "29-beam-cli-flow.md": "f52b787c4c8e7f8fb2a954fe7ecc30215faa89cd431c45be481c2c955436d01e",
     "30-beam-tick-flow.md": "c5a40c9fedcd009f876ad331b0e43e181dc529c42677b2dafb9d7564cd836b09",
@@ -767,7 +767,7 @@
         "31-beam-deps-flow"
       ],
       "profile": "dag",
-      "estimate": 140596,
+      "estimate": 138940,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -783,13 +783,13 @@
         },
         "position": 16,
         "startup": 78600,
-        "read_union": 8968,
+        "read_union": 7312,
         "cards": [
           {
             "card": 30,
             "card_text": 468,
             "reads": {
-              "file:internal/beamcli/dobbynoticestamp_integration_test.go": 4104,
+              "file:internal/beamcli/dobbynoticestamp_integration_test.go": 2448,
               "package:internal/beamcli": 2000,
               "tests:internal/beamcli": 2000
             },
@@ -815,7 +815,7 @@
         "33-beam-cut"
       ],
       "profile": "dag",
-      "estimate": 108388,
+      "estimate": 108220,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -831,13 +831,13 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 6412,
+        "read_union": 6244,
         "cards": [
           {
             "card": 32,
             "card_text": 396,
             "reads": {
-              "file:internal/beamcli/ownerarchive_integration_test.go": 1392,
+              "file:internal/beamcli/ownerarchive_integration_test.go": 1224,
               "package:internal/beamcli": 2000,
               "tests:internal/beamcli": 2000
             },
@@ -1328,6 +1328,30 @@
         "c5c8929d3c7bd65455009469ca28cfafce7c4d60"
       ]
     },
+    "27": {
+      "slug": "beam-dobby-rules",
+      "cards": [
+        "27-beam-dobby-rules"
+      ],
+      "cardHashes": {
+        "27-beam-dobby-rules": "869f92bb5ce20d0fb8b38fc2a139f6d58600ee3985e7d5b59b8cca2c413fe7ac"
+      },
+      "startSha": "c5c8929d3c7bd65455009469ca28cfafce7c4d60",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:08:44Z",
+      "begunAt": "2026-12-19T21:08:44Z",
+      "endedAt": "2026-12-19T21:17:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "27-beam-dobby-rules",
+        "status": "done",
+        "head_sha": "5931a6bb4630637d08c8a5163480eaaf6770f685"
+      },
+      "cardShas": [
+        "5931a6bb4630637d08c8a5163480eaaf6770f685"
+      ]
+    },
     "3": {
       "slug": "drift-step-rules",
       "cards": [
@@ -1566,6 +1590,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:21:21Z"
+    },
+    {
+      "batch": 27,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/27-beam-dobby-rules-a1.yaml",
+      "strandGuid": "ebc805eb10de8fbb851b53719261a196",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:08:44Z"
     }
   ],
   "batchEnds": {
@@ -1578,9 +1612,10 @@
     "21": "dba83750abef62fb7930c9926ff403f6bf0128a3",
     "22": "4be9e8be6ab5204a891bc6487fd1099460febd2f",
     "24": "c5c8929d3c7bd65455009469ca28cfafce7c4d60",
+    "27": "5931a6bb4630637d08c8a5163480eaaf6770f685",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "c5c8929d3c7bd65455009469ca28cfafce7c4d60"
+  "lastEnd": "5931a6bb4630637d08c8a5163480eaaf6770f685"
 }

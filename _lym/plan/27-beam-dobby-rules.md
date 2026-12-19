@@ -3,21 +3,21 @@
 **Create:**
 - `internal/beamcli/dobbyrules.go`
 - `internal/beamcli/dobbyrules_test.go`
-- `plan:internal/beamcli#noteFacts` -> `type noteFacts struct`
-- `plan:internal/beamcli#noteTriaged` -> `func noteTriaged(f noteFacts) bool`
-- `plan:internal/beamcli#filingRunFacts` -> `type filingRunFacts struct`
-- `plan:internal/beamcli#filingRunInFlight` -> `func filingRunInFlight(f filingRunFacts) bool`
-- `plan:internal/beamcli#ownerArchiveFacts` -> `type ownerArchiveFacts struct`
-- `plan:internal/beamcli#ownerArchiveSlug` -> `func ownerArchiveSlug(f ownerArchiveFacts) string`
-- `plan:internal/beamcli#landedPairFacts` -> `type landedPairFacts struct`
-- `plan:internal/beamcli#landedPairReason` -> `func landedPairReason(f landedPairFacts) string`
-- `plan:internal/beamcli#leftoverFacts` -> `type leftoverFacts struct`
-- `plan:internal/beamcli#leftoverRequest` -> `func leftoverRequest(f leftoverFacts) pairteardown.Request`
-- `plan:internal/beamcli#taskPairFacts` -> `type taskPairFacts struct`
-- `plan:internal/beamcli#isTaskPair` -> `func isTaskPair(f taskPairFacts) bool`
-- `plan:internal/beamcli#statusFacts` -> `type statusFacts struct`
-- `plan:internal/beamcli#statusWorktrees` -> `func statusWorktrees(f statusFacts) []string`
-- `plan:internal/beamcli#TestDobbyRules` -> `func TestDobbyRules(t *testing.T)`
+- `internal/beamcli#noteFacts`
+- `internal/beamcli#noteTriaged`
+- `internal/beamcli#filingRunFacts`
+- `internal/beamcli#filingRunInFlight`
+- `internal/beamcli#ownerArchiveFacts`
+- `internal/beamcli#ownerArchiveSlug`
+- `internal/beamcli#landedPairFacts`
+- `internal/beamcli#landedPairReason`
+- `internal/beamcli#leftoverFacts`
+- `internal/beamcli#leftoverRequest`
+- `internal/beamcli#taskPairFacts`
+- `internal/beamcli#isTaskPair`
+- `internal/beamcli#statusFacts`
+- `internal/beamcli#statusWorktrees`
+- `internal/beamcli#TestDobbyRules`
 
 **Edit:**
 - `internal/beamcli#triageNotes`

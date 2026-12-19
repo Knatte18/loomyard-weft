@@ -1,0 +1,13 @@
+status: OK
+head_sha: 5931a6bb4630637d08c8a5163480eaaf6770f685
+
+journal: |
+  The pure rules are in internal/beamcli/dobbyrules.go and their one tier0 table is TestDobbyRules in dobbyrules_test.go.
+  TestDobbyRules put internal/beamcli past its test count (124 against 122), and the baseline was raised; card 33's cut should bring it down.
+  internal/beamcli/dobbydeps.go is now 1123 lines, the value in fileLengthRatchet.
+  A card gate can start a cold fixer that rewrites a comment and raises a baseline, leaving the edit uncommitted: check the diff before committing.
+reads:
+  - path: internal/beamcli/dobbyrules.go
+    holds: "noteTriaged, filingRunInFlight, ownerArchiveSlug, landedPairReason, leftoverRequest, isTaskPair, statusWorktrees and their fact structs"
+  - path: internal/beamcli/dobbyrules_test.go
+    holds: "TestDobbyRules: one row per case of each rule, for judging what a tier1 test still has to hold"
