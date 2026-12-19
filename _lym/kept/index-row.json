@@ -1,0 +1,16 @@
+{
+  "slug": "wait-process-live-after-figures",
+  "handle": "T8",
+  "title": "Measure the grown heap of waiting loom step, dobby and pusher once installed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "71d50341ef0fc4cfabaa50c8c260c88b08502f7f",
+  "landing_time": "2026-12-19T20:21:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
