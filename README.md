@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 19:48 UTC; every age below is as of then.
+Rendered 2026-12-19 19:49 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,12 +26,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (0)
 
 [`peer-machines`](design-peer-machines.md) · Age 4d · Owner `neve`
-
-## [P2 Make the gates fast again](project-gate-speed.md) (0)
-
-[`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
-
-Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -97,7 +91,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light | Darn-Write | neve | `B [2]` | 5m<br>5m | shuttle, claude |
+| T3 | **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light | Darn-Write | neve | `B [2]` | 6m<br>5m | shuttle, claude |
 | T7 | **Fold lym wait-only processes and heap-profile each long-lived kind**<br>• Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after | [`lym-wait-process-fold`](design-lym-wait-process-fold.md) | darn | Code-Burler-Fix | neve | `A [1]` | 52m<br>52m | loom, shed, gate |
 
 ### Layer A (2)
@@ -105,7 +99,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Measure the grown heap of waiting loom step, dobby and pusher once installed**<br>• Live after figures of the processes whose heap grows while they wait | [`wait-process-live-after-figures`](design-wait-process-live-after-figures.md) | darn · research | T7 |  |  | 25m<br>24m | loom, shed, gate |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 4h<br>57m | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 5h<br>57m | gate, farm |
 
 ### Layer B (2)
 

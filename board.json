@@ -88,25 +88,6 @@
       "record_body_sha256": "24bfea2dc403145e6f570a8bb2767880a2d4d21119afad1c8ba20f5888598586"
     },
     {
-      "id": 2976,
-      "handle": "P2",
-      "slug": "gate-speed",
-      "title": "Make the gates fast again",
-      "kind": "project",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Find what makes the gates heavy, cut it, and keep the test rule in one place",
-      "body": "The gates have grown heavy again; `internal/fabricengine` went from under 20 s back over 60 s.\nThe project measures where gate time goes, states the few-broad-tests rule once for every reader, and prunes the heaviest packages.",
-      "created": "2026-12-17T09:08:58Z",
-      "revised": "2026-12-17T09:09:17Z",
-      "lane": "fast"
-    },
-    {
       "id": 2982,
       "handle": "P3",
       "slug": "unattended-nights",
