@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:34:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:34:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 tent-policy-lag-claude-notice
+## tent-policy-lag-claude-notice
 
+- 12-19 10:34 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:34 board-write by ly:orch: changed T4 tent-policy-lag-claude-notice: released, status draft → none, because Full auto: settled findings with a narrow change, released at once
 - 12-19 10:34 board-write by ly:orch: created T4 tent-policy-lag-claude-notice (task), because Open findings of trial-step3-rer-c9a015-decisions (515d574d5), settled at full auto: the orch writes sandbox policy and the operator approves, so the orch must learn a lag; a notice on every call is noise
 
