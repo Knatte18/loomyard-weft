@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "0e60438f288e23ebe4ea4e33dc549f9c5176d689f94262e20a57da5965ae151b",
+  "planFingerprint": "3971ebf044fb4130a2e82fea01e25cab3448f899ed6a3f2e03fe5d21087dee3d",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -31,7 +31,7 @@
     "25-orchcli-cut.md": "391d503c875a0b770c4facb57c2ff2be89e0cef5d93251996c895295190aa116",
     "26-beam-rig.md": "da38a9a8f387d92c5fb315efe087afd3e1bd37bc04dac1075333f9a88274ad1b",
     "27-beam-dobby-rules.md": "869f92bb5ce20d0fb8b38fc2a139f6d58600ee3985e7d5b59b8cca2c413fe7ac",
-    "28-beam-land-rules.md": "9a3a8912284374edccea5d1b704f1034c102592f695a70003f7377efa7d8b3b6",
+    "28-beam-land-rules.md": "1b25f81fe39ae3aff47e6092ce0a93051b24da495f95ed6a1cf237489e6ebda8",
     "29-beam-cli-flow.md": "f52b787c4c8e7f8fb2a954fe7ecc30215faa89cd431c45be481c2c955436d01e",
     "30-beam-tick-flow.md": "c5a40c9fedcd009f876ad331b0e43e181dc529c42677b2dafb9d7564cd836b09",
     "31-beam-deps-flow.md": "1529724df4030182cbb0ce6eefedd4f8546865fceb11bd9fe5fedfc3b4cd7673",
@@ -1352,6 +1352,30 @@
         "5931a6bb4630637d08c8a5163480eaaf6770f685"
       ]
     },
+    "28": {
+      "slug": "beam-land-rules",
+      "cards": [
+        "28-beam-land-rules"
+      ],
+      "cardHashes": {
+        "28-beam-land-rules": "1b25f81fe39ae3aff47e6092ce0a93051b24da495f95ed6a1cf237489e6ebda8"
+      },
+      "startSha": "5931a6bb4630637d08c8a5163480eaaf6770f685",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:17:23Z",
+      "begunAt": "2026-12-19T21:17:23Z",
+      "endedAt": "2026-12-19T21:25:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "28-beam-land-rules",
+        "status": "done",
+        "head_sha": "2690ef980be15b1e03851419616515c074a4df9b"
+      },
+      "cardShas": [
+        "2690ef980be15b1e03851419616515c074a4df9b"
+      ]
+    },
     "3": {
       "slug": "drift-step-rules",
       "cards": [
@@ -1600,6 +1624,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:08:44Z"
+    },
+    {
+      "batch": 28,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/28-beam-land-rules-a1.yaml",
+      "strandGuid": "cc7056243d9312be36aa1559f3bd4134",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:17:23Z"
     }
   ],
   "batchEnds": {
@@ -1613,9 +1647,10 @@
     "22": "4be9e8be6ab5204a891bc6487fd1099460febd2f",
     "24": "c5c8929d3c7bd65455009469ca28cfafce7c4d60",
     "27": "5931a6bb4630637d08c8a5163480eaaf6770f685",
+    "28": "2690ef980be15b1e03851419616515c074a4df9b",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "5931a6bb4630637d08c8a5163480eaaf6770f685"
+  "lastEnd": "2690ef980be15b1e03851419616515c074a4df9b"
 }

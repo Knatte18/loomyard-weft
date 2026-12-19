@@ -183,3 +183,14 @@ A card gate can start a cold fixer that rewrites a comment and raises a baseline
 Reads:
 - `internal/beamcli/dobbyrules.go`: noteTriaged, filingRunInFlight, ownerArchiveSlug, landedPairReason, leftoverRequest, isTaskPair, statusWorktrees and their fact structs
 - `internal/beamcli/dobbyrules_test.go`: TestDobbyRules: one row per case of each rule, for judging what a tier1 test still has to hold
+
+## Batch 28-beam-land-rules, attempt 1
+
+The pure landing rules are in internal/beamcli/landrules.go (heldSlugsOf, parentUnmergedOf, pushBeamRefusal); their one tier0 table is TestLandRules in landrules_test.go.
+The closures in hubLandDeps only call them, so card 31's landing deps flow still needs one wiring row per seam.
+The farm on septim refuses this hub's lym build, so the batch gate passed with --host local.
+The refused farm call started a cold fixer, which changed nothing.
+
+Reads:
+- `internal/beamcli/deps.go` lines 131-520: hubLandDeps: its beam helpers and the HeldSlugs, PushBeam and ParentUnmerged closures
+- `internal/beamcli/landrules.go`: heldSlugFacts, parentTipFacts, pushBeamFacts and the three pure landing rules

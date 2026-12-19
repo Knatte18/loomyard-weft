@@ -3,13 +3,13 @@
 **Create:**
 - `internal/beamcli/landrules.go`
 - `internal/beamcli/landrules_test.go`
-- `plan:internal/beamcli#heldSlugFacts` -> `type heldSlugFacts struct`
-- `plan:internal/beamcli#heldSlugsOf` -> `func heldSlugsOf(f heldSlugFacts) []string`
-- `plan:internal/beamcli#parentTipFacts` -> `type parentTipFacts struct`
-- `plan:internal/beamcli#parentUnmergedOf` -> `func parentUnmergedOf(f parentTipFacts) bool`
-- `plan:internal/beamcli#pushBeamFacts` -> `type pushBeamFacts struct`
-- `plan:internal/beamcli#pushBeamRefusal` -> `func pushBeamRefusal(f pushBeamFacts) error`
-- `plan:internal/beamcli#TestLandRules` -> `func TestLandRules(t *testing.T)`
+- `internal/beamcli#heldSlugFacts`
+- `internal/beamcli#heldSlugsOf`
+- `internal/beamcli#parentTipFacts`
+- `internal/beamcli#parentUnmergedOf`
+- `internal/beamcli#pushBeamFacts`
+- `internal/beamcli#pushBeamRefusal`
+- `internal/beamcli#TestLandRules`
 
 **Edit:**
 - `internal/beamcli#hubLandDeps`

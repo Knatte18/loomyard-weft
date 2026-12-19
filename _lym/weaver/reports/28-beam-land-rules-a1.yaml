@@ -1,0 +1,14 @@
+status: OK
+head_sha: 2690ef980be15b1e03851419616515c074a4df9b
+
+journal: |
+  The pure landing rules are in internal/beamcli/landrules.go (heldSlugsOf, parentUnmergedOf, pushBeamRefusal); their one tier0 table is TestLandRules in landrules_test.go.
+  The closures in hubLandDeps only call them, so card 31's landing deps flow still needs one wiring row per seam.
+  The farm on septim refuses this hub's lym build, so the batch gate passed with --host local.
+  The refused farm call started a cold fixer, which changed nothing.
+reads:
+  - path: internal/beamcli/deps.go
+    lines: 131-520
+    holds: "hubLandDeps: its beam helpers and the HeldSlugs, PushBeam and ParentUnmerged closures"
+  - path: internal/beamcli/landrules.go
+    holds: "heldSlugFacts, parentTipFacts, pushBeamFacts and the three pure landing rules"
