@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:43:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:43:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-idle-process-memory
+
+- 12-19 18:43 settle by ly:RELAY: started an answerer for question #10285 from ly:lym-idle-process-memory:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:11 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: profile light → solid, because Wide change across process kinds
+- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
+- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
+- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## T3 release-gate-farm-deadlock
 
@@ -334,14 +343,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
 - 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
-
-## lym-idle-process-memory
-
-- 12-19 18:11 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: profile light → solid, because Wide change across process kinds
-- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
-- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
-- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## testtiming-redundancy-memory
 
