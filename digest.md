@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:31:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:31:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 hub-templates-fabriccli
 
+- 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T9 hub-templates-boardengine
