@@ -1,56 +1,46 @@
-# Send a branch that predates a baseline cut to merge its parent first
+# gate: send a branch that lacks a baseline's landing to merge its parent
 
-A package's cost baseline is lowered when its cheaper tests land.
-Any branch forked before that landing still runs the older, costlier tests.
-If such a branch touches the package, the cost ratchet failed it with "rose past its cost baseline".
-That finding's way forward could only say to cut tests or to raise the baseline.
-Merging the parent branch fixes it, but people only found that out by hand.
+A landing that lowers a package's cost baseline left older branches running the costlier tests it replaced.
+Their verify step then failed with "rose past its cost baseline",
+and the way forward told them to cut tests or raise the baseline, when merging the parent branch was what mended it.
 
-## What changes
+The gate still fails such a package, but now names the merge:
 
-- **The baseline names its landing.**
-  A `TierBaseline` in the cost baseline record gains `lowered_by`.
-  This is the landing commit whose measurement last set or lowered one of its judged counts or a CPU time.
-  `gateslot.SettleMeasurement` takes the landing commit.
-  Finalize passes in the landing commit it already reads, or an empty commit when that read failed.
-  Kernel counts are not judged, so lowering one of them leaves `lowered_by` unchanged.
-- **The ratchet checks the branch against that commit.**
-  When a touched package's cost finding stands, `internal/gatecli/ratchet.go` reads whether HEAD of the worktree holds the baseline's `lowered_by` commit.
-  It reads this in-process through `fabricengine.CommitExistsAt` and `fabricengine.HeadContains`, once per commit per call.
-  If the repository lacks the commit, the branch lacks it too.
-  If the ancestry read fails, the failure is logged and the commit counts as held, so the finding keeps its usual way forward.
-- **The finding names the merge.**
-  `CostOverrun` gains `lacked_commit`.
-  The finding line names the commit ("this branch lacks <commit>, the landing that set that baseline").
-  Its way forward is to merge the parent branch and run the same command again.
-  Cutting tests or stating a rise is only for a finding that still stands after the merge.
-  The finding still fails the run, so a genuine rise cannot pass unjudged.
-- **The budget line and the hand-back carry it.**
-  `gateslot.BudgetLine` adds an optional `; baselines behind: <packages>` clause before the way forward.
-  `FindBudgetFindings` reads that clause into `BudgetLineFacts.BaselinesBehind`.
-  `verifytree.Result.BudgetBaselinesBehind` carries it.
-  `BudgetStop` names those packages.
-  `BudgetAdviceReturning` then sends the run back to merge its parent branch, not to cut tests or raise the baseline.
-  The budget line's own way forward also names the merge before cutting tests.
+- Each tier's baseline records which landing last lowered its counts (`counts_lowered_by`)
+  and, per machine, its CPU time (`cpu_lowered_by`).
+- A cost finding names that landing when the figure that rose was lowered by it,
+  the parent branch holds it and the branch's `HEAD` lacks it.
+- The finding line's way forward is then to merge the parent branch, commit the merge and run again.
+  Tests are cut or a rise stated only if the finding still stands.
+- The budget line gains a `baselines behind:` clause.
+  The verify hand-back reads it and sends the run back to merge its parent branch.
 
 ## Design decisions
 
-- The change merges the parent branch rather than judging against the baseline the merge base held.
-  The record keeps only the current baseline per tier, so the merge base's baseline is not known.
-  After the merge, the package is judged against the current baseline as before.
-- The new clause is left out when no package is behind, so budget lines without it read exactly as they did.
-  A parser that predates the clause still reads the clauses before it, since each clause ends at a semicolon.
-- Baselines recorded before this change have no `lowered_by`.
-  They are judged as before until a landing sets or lowers them.
+- The gate does not merge, since that would change the tree under test; the run that gets the finding back does.
+- It does not judge against the baseline the merge base held either: the record keeps only the current one.
+- A figure set where there was none, such as after a stated rise, names no landing, since it replaced no costlier tests.
+- A failed read, or a worktree with no parent branch, counts the landing as held, so the usual way forward stands.
+- Baselines lowered before this change name no landing,
+  so a branch behind one of those gets the old way forward until a later landing lowers the figure again.
 
 ## To check by hand
 
-- On a hub, land a change that lowers a package's baseline.
-  Then run the verify gate on an older branch that touches that package and runs its costlier tests.
-  The cost finding line should name the landing commit.
-  The hand-back should send the run to merge its parent branch.
+- `internal/gatecli/budget_integration_test.go` `TestCostFinding_NamesALandingTheParentHoldsAndTheBranchLacks`:
+  check that the ancestry cases run over real branches, with no hand-written answer from git.
+- `internal/gatecli/ratchet.go` `checkCosts`:
+  a package whose branch lacks the landing still fails, without a merge and re-run
+  or a judgment against the merge base's baseline.
+  Check that this meets the need.
+- `internal/gateslot/budgetrecord.go` `CostFindingLine`:
+  the line names a merge the gate never performs.
+  Check that it reads as a step for the run to take.
+- `internal/gatecli/ratchet.go` `lacksCommit`:
+  check that a landing on another parent branch never sends a run to merge.
+- `internal/gateslot/baseline.go` `foldPackage`:
+  check that a finding only names a landing that lowered the figure that rose.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** gate
