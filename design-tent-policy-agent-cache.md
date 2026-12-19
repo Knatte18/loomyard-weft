@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md), [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md)
+Depends on: [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md), [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md), [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md)
 
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
