@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Fix",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Fix",
-    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
     "wait": ""
   },
   "history": [
@@ -281,6 +281,31 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Burler-Fix",
+      "block": "Arras"
+    },
+    {
+      "producer": "Plan-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/reviews/plan/round-1-review.md",
+      "at": "2026-12-19T15:54:46Z",
+      "started_at": "2026-12-19T15:48:24Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-19T15:54:28.566872238Z",
+          "end": "2026-12-19T15:54:45.200532767Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-19T15:54:45.378373205Z",
+          "end": "2026-12-19T15:54:45.381858735Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Bouncer",
       "block": "Arras"
     }
   ],

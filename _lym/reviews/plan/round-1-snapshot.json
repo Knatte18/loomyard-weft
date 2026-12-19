@@ -17,5 +17,6 @@
       "title": "Shedengine tier1 rows share a hub only when they touch their own pair alone",
       "digest": "fcdbfafd749efe078a291c67c1d33a0be123a7b5321031c381b78700be359d84"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
