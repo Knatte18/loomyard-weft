@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:48:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:48:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-ideengine
 
+- 12-19 20:48 settle by ly:RELAY: relayed the answerer's answer to question #10383 to ly:test-fold-ideengine:describe, because the answerer answered within the run's records
 - 12-19 20:48 settle by ly:RELAY: started an answerer for question #10383 from ly:test-fold-ideengine:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:17 settle by ly:RELAY: relayed ly:orch's answer to question #10355 to ly:test-fold-ideengine:darn, because the orch answered the forward of the question
 - 12-19 20:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
