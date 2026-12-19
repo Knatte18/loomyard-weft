@@ -1,6 +1,6 @@
 # Fold shedcli tests into a few broad flows that build fixtures once
 
-`test-fold-shedcli` · Task · enhancement, testkit · draft
+`test-fold-shedcli` · Task · enhancement, testkit
 
 ## Why
 
