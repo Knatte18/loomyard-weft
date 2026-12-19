@@ -1,31 +1,35 @@
-# Count the git commands of six heavy test packages, and which can batch
+# Report which git commands six test packages run, and which can batch
 
-Adds `docs/research/git-call-census.md`, a census of every git process the tier1 tests of six packages start:
-`internal/loomcli`, `internal/battencli`, `internal/boardengine`, `internal/fabricengine`, `internal/fabriccli` and `internal/gatecli`.
-It tallies the 38,451 processes by subcommand, argv shape and calling function,
-splits fixture setup from the code under test, and ranks thirteen changes to the git layer and its callers by calls saved,
-about 6,600 in all.
-Each proposal notes how it changes production behaviour, since every call it removes also runs in production verbs.
-The research index lists the report.
+Adds `docs/research/git-call-census.md`, with its entry in `docs/research/README.md`.
+It counts the git processes that the fast, git-using tests of `loomcli`, `battencli`, `boardengine`, `fabricengine`,
+`fabriccli` and `gatecli` start, by command, argument shape and calling function, split into fixture setup and code under test.
 
-The census comes from the cost kit's census flags (`-costkit.git-census`), which write git's own trace2 events per process.
-The study planned a `GIT_TRACE` file instead, and the report says so.
-trace2 carries no Go stack, so each argv shape was matched to its call site in the source.
+The six packages started 38,451 git processes.
+The report ranks twelve changes to the production git layer and its callers that would save about 6,300 of them.
+The largest drops the second `git fetch` that every fetch runs, at up to 1,500 processes.
+A long-lived `git cat-file --batch` would serve little, since the busy reads ask about ancestry, refs, config and worktree state.
+None of the proposals is implemented here, so the savings are counts from the trace, not measured results.
 
-It also changes `clihelp.Execute` and `clihelp.ExecuteIn`:
-a nil argument list now runs the command with no arguments.
-cobra reads a nil list as the process's own `os.Args`, which in a test binary hold the test flags,
-so any flag passed to the test binary, such as the census flags, failed every in-process run that passed nil.
-Production callers already pass explicit lists, so only tests see the change.
+The one code change is in `internal/clihelp`: `Execute` and `ExecuteIn` given nil args now run the command with no arguments.
+Cobra read a nil list as the process's own `os.Args`,
+so in a test binary the flags that record the git trace failed such runs.
+A new test pins this.
 
-## Design decisions
+The calling functions were matched to argument shapes by reading the source, since git's trace carries no Go stack.
+The git of three subtests of `TestValidatePlanCmd_NamesItsStagesOnStderrPastTheQuietPeriod` is missing from the counts:
+they reach cobra by another path and still failed under the trace flags.
 
-- The six packages ran once each at tier1 with `-parallel 1`, so the fixture marker splits fixture from code exactly.
-  Each census matched its run's own cost line.
-- The run times are not compared, since `-parallel 1` and the census slow the runs.
-- Three subtests of `internal/loomcli`'s `TestValidatePlanCmd_NamesItsStagesOnStderrPastTheQuietPeriod` still fail under the census flags.
-  They reach cobra by a path other than `clihelp`, so their git is missing from the census.
-  The report names the gap; the test itself is unchanged.
+## To check by hand
+
+- `internal/clihelp/exec.go`: a production code change in an otherwise research-only diff.
+  It is kept because the report's method depends on it, and no production caller passes nil args.
+- `docs/research/git-call-census.md`, the proposals that keep an answer between reads:
+  another process can make a kept answer stale.
+  Check that the `HasUnpushed` proposal, keyed on the HEAD and upstream commits, is safe,
+  as is keeping `CommitsNotIn`'s answer for a pair of commits.
+- Same file, the commit-first proposal: it must stay limited to `StageAndCommit`,
+  since committing first in `CommitEmpty` would commit a dirty index that it has to refuse.
+- Same file, the busiest calls: check that each has either a proposed cheaper form or a sound reason for none.
 
 ## Merge danger
 
