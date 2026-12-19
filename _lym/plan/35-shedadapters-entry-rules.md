@@ -46,7 +46,8 @@ otherwise it narrows to CONTINUE, with the reason, below `CirclingCheckpoint`; a
 
 The three tests are `tier0` tables, `t.Parallel`, about 0.1 seconds each in one `tier0` run; each row builds its fact struct and asserts the step, one row per step.
 
-`internal/shedadapters/bouncer.go` shrinks: the branch conditions and the ordered rule lists of the doc comments of `settledEntry` and `unearnedCircling` move to the decide functions, more lines than the ask-and-act loops add.
-Its entry in `fileLengthRatchet` is set to the file's new `wc -l`, which stays above the 1000-line cap.
+`internal/shedadapters/bouncer.go` ends at or under its `fileLengthRatchet` entry as card 33 leaves it, at most 2272:
+the ordered rule lists of the doc comments of `settledEntry` and `unearnedCircling` move to the decide functions, and those lines, with the branch conditions, pay for the ask-and-act loops.
+The entry is lowered to the file's new `wc -l` only when the file shrank.
 
-**ImpactSummary:** Two Bouncer methods call new pure functions between unchanged reads; entry actions and judge outcomes are unchanged; one ratchet entry drops again.
+**ImpactSummary:** Bouncer methods call new pure functions between unchanged reads; entry actions and judge outcomes are unchanged; no ratchet entry rises.

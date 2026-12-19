@@ -9,7 +9,6 @@
 **Edit:**
 - `internal/sheddriver#goDriver.facts`
 - `internal/sheddriver#TestDecideDrive`
-- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `internal/sheddriver/doc.go`
@@ -45,6 +44,7 @@ and through its `records` field the repair-count cases: the third reinvoke, the 
 A row whose stop class and facts an existing row already holds is not added again.
 Its doc comment stays true.
 
-`internal/sheddriver/drive.go` shrinks; its entry in `fileLengthRatchet` is lowered to the file's new `wc -l`, which stays above the 1000-line cap.
+The wake block in `goDriver.facts` keeps its line count, with the warning and the `wakeRestarts` call in one `if`/`else if` chain.
+`internal/sheddriver/drive.go` stays at 1035 lines, so its `fileLengthRatchet` entry stands.
 
-**ImpactSummary:** One method of the driver loop calls a new pure function; behaviour, seam order and the wait-file guard's view of `drive.go` are unchanged; one ratchet entry drops.
+**ImpactSummary:** One method of the driver loop calls a new pure function; behaviour, seam order, the wait-file guard's view of `drive.go` and its line count are unchanged.

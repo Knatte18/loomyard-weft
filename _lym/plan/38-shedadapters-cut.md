@@ -68,7 +68,6 @@ a wording pin such as a prompt or notice text test, a lower package's own answer
 
 Kept whatever the report says: the failed-write test of `internal/shedadapters/circling_linux_test.go`;
 `TestBouncer_Stalemate` and `TestBouncer_CarriedFindingDeferredAgain`, which hold the stalemate rule no row holds, since its reads walk earlier rounds one by one and cannot be staged ahead;
-`TestBouncer_DecisionEscalation`, which holds `settleDecisionContinue`'s branches;
 `TestBouncer_Reentry`, which holds `reenterUnchanged`'s re-entry over an unchanged subject; and the new tables and flows.
 A test carrying `//testtiming:keep` is judged like any other; its marker goes with it.
 

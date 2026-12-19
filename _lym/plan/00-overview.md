@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -34,7 +34,7 @@ The first card records each package's before figures and the last its after figu
 18 — shedverbs-step-rules — move the step envelope's kind, busy and transient mapping into pure functions
 19 — shedverbs-waiter-rules — move the waiter's exit judgement into a pure function and give the snapshot judgement its table
 20 — shedverbs-verb-flow — add the verb flow over run, step, status, pause and goto
-21 — shedverbs-loop-flows — widen the loop flow and add the waiter flow with the driver-beat case
+21 — shedverbs-loop-flows — widen the loop flow and add the waiter flow with the driver-beat rows
 22 — shedverbs-process-tree — fold the loop's process-tree tests into one tier1 table
 23 — shedverbs-cut — delete shedverbs' covered narrow tests by the redundancy report
 24 — loomshed-rig — gather loomshed's helpers into fixture_test.go with one scratch-repo builder
@@ -97,7 +97,6 @@ The first card records each package's before figures and the last its after figu
   `internal/shedrecipe` has none, as D2 says.
   Goto admission's `gotoAdmitted` and the waiter's `judgeSnapshot` are already pure and gain tables only (cards 13 and 19).
   The Bouncer's stalemate rule walks earlier rounds' records one by one and cannot be staged ahead of those reads, so `TestBouncer_Stalemate` and `TestBouncer_CarriedFindingDeferredAgain` keep proving it.
-  `settleDecisionContinue`'s three branches stay inline and `TestBouncer_DecisionEscalation` keeps proving them.
   The Bouncer's re-entry over an unchanged subject, `reenterUnchanged`, and the settled-generation check of `settledGeneration` and `standsAsRecorded` are short read chains, each read gating the next;
   they stay inline, `TestBouncer_Reentry` keeps proving the re-entry, and `TestBouncer_Flow`'s clear on re-entry passes over both.
   `BurlerFixProducer.errorExit`'s two sentinel errors are a mapping the producer flow reaches.
@@ -105,7 +104,7 @@ The first card records each package's before figures and the last its after figu
   The loop's status-file read branch in `stepUntilStop` is no part of the envelope mapping and keeps its tests.
   The step verb's refusals before any step are single conditions over flags, and `TestLoop_RefusalsBeforeAnyStep` keeps proving them.
 - **Rationale:** D2's rule that a rule whose branches cannot be staged keeps the test that proves it.
-- **Applies to:** cards 13, 18, 19, 27, 34, 35, 36, 38
+- **Applies to:** cards 13, 18, 19, 27, 35, 36, 38
 
 ### Decision: shared hubs in shedengine's tier1 tests
 
@@ -137,7 +136,7 @@ The first card records each package's before figures and the last its after figu
   | `shedengine` | 9289 | 8000 | 169 | +3 | 16 |
   | `shedverbs` | 8034 | 7000 | 98 | +2 | 23 |
   | `loomshed` | 12046 | 10500 | 97 | +4 | 31 |
-  | `shedadapters` | 18051 | 15000 | 191 | +13 | 38 |
+  | `shedadapters` | 18051 | 15000 | 191 | +14 | 38 |
 
   Each cut card names the tests it keeps whatever the report says: D5's kept tests, the seam and allowlist tests, the failed-write tests under a file size limit, and the new tables and flows.
   Each cut card holds its package to the before figures before it ends; a package card 39 still finds past one goes to a follow-up card inserted after it, never to `lym gate baseline raise`.
@@ -148,15 +147,16 @@ The first card records each package's before figures and the last its after figu
 
 - **Decision:** The new and widened `tier0` tests add about 16 seconds to one `tier0` run, inside the 60-second budget:
   card 3 0.1, card 4 0.5, card 7 2, card 8 0.3, card 11 0.1, card 12 0.1, card 13 0.05, card 14 1, card 18 0.1, card 19 0.1, card 20 1, card 21 1.5,
-  card 25 0.1, card 26 0.05, card 27 0.05, card 28 0.1, card 29 3.5, card 33 0.3, card 34 0.2, card 35 0.3, card 36 0.3, card 37 3.5.
+  card 25 0.1, card 26 0.05, card 27 0.05, card 28 0.1, card 29 3.5, card 33 0.3, card 34 0.3, card 35 0.3, card 36 0.3, card 37 3.5.
   The tests the cut cards delete take back more than that.
 - **Rationale:** the hub's plan tier0 budget.
 - **Applies to:** the cards named
 
 ### Decision: the file-length ratchet
 
-- **Decision:** A card that shrinks a ratchet-listed file lowers its entry in `cmd/lym/filelength_test.go`'s `fileLengthRatchet` to the file's new `wc -l`:
-  card 3 for `internal/sheddriver/drive.go`, and cards 33 and 35 for `internal/shedadapters/bouncer.go`.
+- **Decision:** No card grows a ratchet-listed file past its entry in `cmd/lym/filelength_test.go`'s `fileLengthRatchet`.
+  A card that shrinks one lowers its entry to the file's new `wc -l`, as cards 33 and 35 do for `internal/shedadapters/bouncer.go`.
+  Card 3 keeps the line count of `internal/sheddriver/drive.go`.
   Both files stay above the 1000-line cap, so their entries stay.
 - **Rationale:** D2 and `PATTERN-file-length`.
 - **Applies to:** cards 3, 33, 35

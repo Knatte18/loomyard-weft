@@ -56,7 +56,8 @@ The three tests are `tier0` tables, `t.Parallel`, about 0.1 seconds each in one 
 Each row builds its fact struct and asserts the step: one row per step, plus the window opened by the hard cap alone, a harvest against a replay at the soft cap, the hard-cap retire path,
 and an unreadable escalation record, which reaches neither the automatic accept nor the redeferred escalation.
 
-`internal/shedadapters/bouncer.go` shrinks: the ordered rule lists in the doc comments of `settleUndecided` and `softCapRule` move to the decide functions' doc comments, and the branch conditions leave with them, more lines than the ask-and-act loops add.
-Its entry in `fileLengthRatchet` is set to the file's new `wc -l`, which stays above the 1000-line cap.
+`internal/shedadapters/bouncer.go` ends at or under its `fileLengthRatchet` entry of 2272:
+the ordered rule lists in the doc comments of `settleUndecided` and `softCapRule` move to the decide functions' doc comments, and those lines, with the branch conditions, pay for the ask-and-act loops.
+The entry is lowered to the file's new `wc -l` only when the file shrank.
 
-**ImpactSummary:** Three Bouncer methods call new pure functions between unchanged reads; settle outcomes, records and seam order are unchanged; one ratchet entry drops.
+**ImpactSummary:** Three Bouncer methods call new pure functions between unchanged reads; settle outcomes, records and seam order are unchanged; no ratchet entry rises.

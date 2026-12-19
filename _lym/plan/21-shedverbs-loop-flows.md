@@ -25,10 +25,13 @@ a transient failure re-stepped once and then stepped on, and a failure that stop
 Its doc comment says it is the package's loop flow.
 
 `TestWaiterFlow`, in `internal/shedverbs/loopwait_test.go`, about 1 second in one `tier0` run: rows run the waiter over the world and assert its envelope, its sleeps and the spawned loop ids:
-a waiter that spawns a loop and returns its stop; a second waiter that adopts the live loop;
-the driver-beat case, which sets `LoopSpec.BeatPath`, removes the beat file on each sleep and asserts one beat per sleep;
+a waiter that spawns a loop and returns its stop;
+a second waiter that adopts the live loop, where waits double while nothing changes (sleeps 1s, 2s, 4s);
+a second waiter whose wait returns to the floor on a change (sleeps 1s, 2s, 1s);
 and a dead loop that stops as loop-exited.
-The driver-beat case moves here out of `TestUntilStop_SecondWaiterAdoptsTheLiveLoop`, which loses that subtest and keeps its others for the cut card to judge;
-`dobby-pass-wave-followup-a0c69b` extends it here.
+The two second-waiter rows are the subtest "a second waiter spawns nothing and prints the loop's envelope" of `TestUntilStop_SecondWaiterAdoptsTheLiveLoop`, moved here whole.
+Each keeps its no-spawn check, its envelope and its assertion of one beat per sleep, over a set `LoopSpec.BeatPath` whose file is removed on each sleep.
+They are also the driver-beat rows, which `dobby-pass-wave-followup-a0c69b` extends here.
+`TestUntilStop_SecondWaiterAdoptsTheLiveLoop` keeps its other two subtests for the cut card to judge.
 
 **ImpactSummary:** One loop flow test gains two rows and one subtest moves into a new waiter flow; no production code changes.

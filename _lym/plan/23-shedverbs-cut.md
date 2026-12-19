@@ -35,7 +35,7 @@ Kept whatever the report says: the three tests of `internal/shedverbs/seam_enfor
 and `TestStepCmd_ShortEnvelopeOnStdoutFullEnvelopeInRecord` in `internal/shedverbs/steprecord_test.go`, which holds the short ones', as `pattern/PATTERN-shed-driver.md` names those files;
 the failed-write test of `internal/shedverbs/steprecord_linux_test.go`; `TestLoopIntegration_ArmingRefusalStopsAsBootstrap`; `TestLoopIntegration_ProcessTree`;
 `TestLoop_RunsUntilStopAndPrintsOneEnvelope`, the loop flow; `TestLoop_RefusalsBeforeAnyStep`, which holds the step verb's refusals before any step;
-and the new tables and flows, the driver-beat row of `TestWaiterFlow` among them.
+and the new tables and flows, the driver-beat rows of `TestWaiterFlow` among them.
 `internal/shedverbs/export_integration_test.go` keeps each export the arming test still calls and loses the rest.
 
 The rig's clones fold: the status seeds become one, and so do the pollers `waitFor` and `waitUntil`, with their callers moved to the one that stays.

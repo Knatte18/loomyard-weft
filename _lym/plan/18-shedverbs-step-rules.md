@@ -12,10 +12,10 @@
 **Edit:**
 - `internal/shedverbs#stepCmd`
 - `internal/shedverbs#stepUntilStop`
+- `internal/shedverbs#isConditionReason`
 
 **Uses:**
 - `internal/shedverbs/doc.go`
-- `internal/shedverbs#isConditionReason`
 
 **After:**
 - `17-shedverbs-rig`
@@ -34,9 +34,12 @@ its kind and transient class, whether the loop already re-stepped, and, once rea
 It answers: continue, halted, stopped on a condition, busy, check the driver's class, re-step, error, or interrupted.
 It answers to check the driver's class for every full error envelope that is not busy, whatever its transient class and whether the loop re-stepped, since `stepUntilStop` calls `LoopSpec.LeavesToDriver` there today.
 `stepUntilStop` asks it after each child, calls `LoopSpec.LeavesToDriver` when it answers to check the driver's class, and asks again;
+a nil `LoopSpec.LeavesToDriver` reads as not left to the driver, so the closure is called only when it is set, as today;
 the pid writes, the `loopRestep` record on `obj` and the warnings stay in `stepUntilStop` at their places.
 The status-file read branch at the top of the loop is no part of this mapping and stays as it is.
 `loop.go` stays on `cmd/lym/daemonwakeups_test.go`'s wait-file list and loses no wait.
+`internal/shedverbs/loop.go` ends at or under 1000 lines (985 at the merge base):
+the judgement leaving `stepUntilStop`, and `isConditionReason`, which serves only the judgement's facts and moves to `steprules.go`, pay for the ask-and-act loop and the facts fill.
 
 Both tests are `tier0` tables, `t.Parallel`, about 0.05 seconds each in one `tier0` run.
 `TestStepRefusal` rows: a locked-check refusal, a busy shed with and without a busy message, and a producer error.

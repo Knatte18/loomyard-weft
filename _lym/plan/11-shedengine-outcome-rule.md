@@ -32,7 +32,7 @@ It makes no file call.
 the context's `Err` is read only when the call failed, as now;
 `routedState`'s fresh read stays inside the routed arms, after the decision, as now; every persist keeps its arguments.
 `rerouteStuck` takes the arm as a new last parameter and runs the matching reroute effects, with no decision of its own; its one caller is `stepLocked`.
-Its doc comment and the file comment of `internal/shedengine/reroute.go`, which say it decides the cap and the missing `OnReroute`, are rewritten to say it carries out the arm `decideOutcome` chose.
+Its doc comment, which says it decides the cap and the missing `OnReroute`, is rewritten to say it carries out the arm `decideOutcome` chose.
 
 `TestDecideOutcome` is a `tier0` table, `t.Parallel`, adding about 0.1 seconds to one `tier0` run.
 Each row builds `outcomeFacts` and asserts the arm: one row per arm, the budget boundary at the budget and one below,

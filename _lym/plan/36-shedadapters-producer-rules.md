@@ -42,12 +42,25 @@ died or timed out never started fails with or without its start error; died fail
 `decideHalf`, for the spawn loops of `BurlerReviewProducer.Call` and `BurlerFixProducer.Call` and their resume probes `probeLiveReview` and `probeLiveFix`:
 facts are the ending, with the stall read as died by the caller, the attempt number, whether this attempt's run failed on a fork-count mismatch, whether an earlier attempt failed to fork, and whether the call is a resume probe;
 the fork-count facts are the review half's alone, since only `BurlerReviewProducer.Call` and `probeLiveReview` raise a fork mismatch, and the fix half's callers leave them false;
-done accepts; a first attempt that died, timed out or failed on a fork-count mismatch retries; a died or timed-out later attempt fails as a fork mismatch after a failed fork, else as two consecutive failures;
-a resume probe's died or timed-out ending respawns; anything else is unrecognised.
+`decideHalf` reads the fork-count mismatch before the ending,
+so an attempt or a resumed review whose ending is done and whose run failed on a fork-count mismatch is never accepted:
+`internal/burlerengine`'s `concludeReview` returns that error only from `acceptReview`, after the outcome is done.
+The arms, read in this order:
+a resume probe whose resume failed on a fork-count mismatch respawns, as `probeLiveReview` returns handled false on `ErrClusterForksMissing` today;
+a first attempt that failed on a fork-count mismatch retries;
+a later attempt that failed on a fork-count mismatch fails as a fork mismatch, the `forkMismatchError` arm `BurlerReviewProducer.Call` reaches today with `priorErr` and the run's error;
+done accepts;
+a resume probe's died or timed-out ending respawns;
+a died or timed-out first attempt retries;
+a died or timed-out later attempt fails as a fork mismatch after a failed fork, else as two consecutive failures;
+anything else is unrecognised.
+`ErrHalfNotStopped` and any other run or resume error stay in the callers, handled as today.
 `errorExit`'s two sentinel errors stay where they are: a pure mapping no test reaches only through a flow.
 
 Every caller keeps its logs, `cancelErr` calls, archive calls, records and errors on the arms they run on today.
 
-The three tests are `tier0` tables, `t.Parallel`, about 0.1 seconds each in one `tier0` run; each row builds its fact struct and asserts the step, one row per step.
+The three tests are `tier0` tables, `t.Parallel`, about 0.1 seconds each in one `tier0` run; each row builds its fact struct and asserts the step, one row per step;
+`TestDecideHalf` also has a row for the first attempt's, the later attempt's and the resume probe's fork-count mismatch,
+each with the ending set to done.
 
 **ImpactSummary:** Six producer methods call three new pure functions; every outcome, pointer and error they return is unchanged.

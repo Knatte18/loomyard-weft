@@ -34,7 +34,7 @@ It is not parallel, since the round steps put a built `lym` first on the path an
 
 `TestRedFirstGate_GitCases`, `tier1`, in `internal/loomshed/redfirstgate_test.go`, holds only the cases that need real git, each with the assertions of the test it comes from:
 the hold that runs nothing until a commit or the record lands; the final on the held tree, which fails from the hold without running the check;
-a prose-only diff from the merge base that passes and runs nothing; and a code-beside-prose diff that runs the check and holds.
+a prose-only diff from the merge base that passes and runs nothing; and a code-beside-prose diff that runs the check and holds, whose line to the writer names the title `No test seam`.
 The per-label, record and exit-code cases of `TestRedFirstGate_VerdictPerLabelRecordAndExitCode` are rows of card 28's `tier0` tables, so that test goes whole.
 
 The repos the deleted tests built per row and per step become one per flow and one per table row, so the package's `tier1` git calls and processes fall well under its before figures.
