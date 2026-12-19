@@ -3,7 +3,7 @@
 Rendered 2026-12-19 09:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`gate-speed`](design-gate-speed.md) · Age 1d · Lane `fast` · Owner `neve`
+[`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
