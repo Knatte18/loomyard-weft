@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:43:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:44:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-004f87
 
+- 12-19 20:44 settle by ly:orch: hold lift, because The leave request never reached the orch; the orch answers it now
 - 12-19 20:43 settle by piecer: the piecer settled the chase idle-Darn-Write-1797709909 with hold, because Run dobby-pass-wave-followup-004f87 stood at Darn-Write with every agent idle since 19:51:49Z and had not moved by 20:42Z; the dobby nudge (creel 10377, 20:32:29Z) got no reply, so a second nudge would repeat it. Darn's last post was a leave request (creel 10375, 20:30:35Z) for four measured gate calls, a design or resource call the piecer does not take, so I held the run with `lym tender pause --hold` (paused 21:43:06 local, Darn interrupted) so it does not go on unasked; the orch should answer that leave request before resuming.
 - 12-19 20:43 settle by ly:piecer: hold: Piecer stop: run dobby-pass-wave-followup-004f87 idle at Darn-Write since 19:51:49Z; the dobby nudge (creel 10377, 20:32:29Z) got no reply, and a further nudge would repeat it. Darn's last post was a leave request (creel 10375, 20:30:35Z) that asks for four measured gate calls, a call on run design the piecer does not take; the run has not moved since. Holding so the run does not go on unasked; the orch decides the leave question.
 - 12-19 20:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
