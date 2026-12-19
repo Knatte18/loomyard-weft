@@ -21,3 +21,8 @@ The broad-flow rewrites showed that fixtures are the smaller share: most git cal
 4. The pair builds of `internal/battencli`'s flows: after battencli-broad-flow-tests the package runs 5,464 tier1 git calls (from 8,476), most of them in per-flow pair builds, which the shared hub builder of item 1 would cut.
 
 The change is wide: keep the plan yourself and hand each area (hub builder, board engine, landing code) to its own subagent through the Agent tool (operator, 2026-12-19).
+
+## Carried from boardengine-broad-flow-tests (round 3, accepted at the hard cap)
+
+- `internal/boardengine/originreconcile_integration_test.go`: move `boardkit.InstallReplay(t)` from the top of TestReconcileOrigin_EndedRuns into each of its three subtests, right after each takes its hub, as TestReconcileOrigin_OwnedElsewhere does (PATTERN-test-isolation: take copies before installing a process-global seam).
+- `internal/boardengine/ownerset_integration_test.go`: have buildOwnerFixture return its *ownerFixture, keep it on ownerTemplate, and derive the copy's bare, boardDir and otherDir in newOwnerFixture through filepath.Rel from the template root, dropping the repeated "side", "hub", "other" and "remote.git" literals (PATTERN-code-conventions, named constants).
