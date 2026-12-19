@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/loomshed/implementerrules.go`
-- `plan:internal/loomshed#implementerBlocks` -> `func implementerBlocks(this, active weaverengine.Implementer, begunBatches int) bool`
-- `plan:internal/loomshed#TestImplementerBlocks` -> `func TestImplementerBlocks(t *testing.T)`
+- `internal/loomshed#implementerBlocks`
+- `internal/loomshed#TestImplementerBlocks`
 
 **Edit:**
 - `internal/loomshed#implementerGuard`

@@ -182,3 +182,16 @@ Reads:
 - `internal/loomshed/dependencyrules.go`: awaitFacts, the await steps and decideAwait
 - `internal/loomshed/dependencyawait.go` lines 155-250: dependencyAwait.Call's step loop and the before-plan settle
 - `internal/loomshed/dependencyawait_test.go` lines 786-840: the TestDecideAwait table
+
+## Batch 26-loomshed-rework-rule, attempt 1
+
+Cards 26-29 are committed and the batch gate passed, every passing gate on this machine with `--host local`:
+the farm on septim refused this hub's lym build, so a card gate without the flag failed before running any test.
+New rule files: reworkrules.go (liveRound), implementerrules.go (implementerBlocks), redfirstrules.go (decideRedFirstExempt, decideRedFirstRun).
+New tables and flows for the cut card to keep: TestLiveRound, TestImplementerBlocks, TestDecideRedFirstExempt, TestDecideRedFirstRun,
+TestWriteRows (discussionwrite_test.go), TestDependencyAwait_Flow and TestRaddle_Flow.
+The package's test files total 12406 lines after card 29 (the plan's merge-base figure is 12046, the cut card's budget 10500).
+
+Reads:
+- `internal/loomshed/fixture_test.go`: the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo
+- `internal/loomshed/redfirstgate_test.go` lines 18-300: the tier1 red-first verdict table, whose no-git cases now also stand as rows in redfirstrules_test.go

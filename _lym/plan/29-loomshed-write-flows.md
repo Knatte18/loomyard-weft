@@ -1,9 +1,9 @@
 # Card 29 — loomshed-write-flows
 
 **Create:**
-- `plan:internal/loomshed#TestWriteRows` -> `func TestWriteRows(t *testing.T)`
-- `plan:internal/loomshed#TestDependencyAwait_Flow` -> `func TestDependencyAwait_Flow(t *testing.T)`
-- `plan:internal/loomshed_test#TestRaddle_Flow` -> `func TestRaddle_Flow(t *testing.T)`
+- `internal/loomshed#TestWriteRows`
+- `internal/loomshed#TestDependencyAwait_Flow`
+- `internal/loomshed_test#TestRaddle_Flow`
 
 **Uses:**
 - `internal/loomshed#writeDiscussionFixture`

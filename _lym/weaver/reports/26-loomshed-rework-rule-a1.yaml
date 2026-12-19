@@ -1,0 +1,15 @@
+status: OK
+head_sha: 39ebfefa0afd3c5640f5ce47ef3f17109b6ae722
+journal: |
+  Cards 26-29 are committed and the batch gate passed, every passing gate on this machine with `--host local`:
+  the farm on septim refused this hub's lym build, so a card gate without the flag failed before running any test.
+  New rule files: reworkrules.go (liveRound), implementerrules.go (implementerBlocks), redfirstrules.go (decideRedFirstExempt, decideRedFirstRun).
+  New tables and flows for the cut card to keep: TestLiveRound, TestImplementerBlocks, TestDecideRedFirstExempt, TestDecideRedFirstRun,
+  TestWriteRows (discussionwrite_test.go), TestDependencyAwait_Flow and TestRaddle_Flow.
+  The package's test files total 12406 lines after card 29 (the plan's merge-base figure is 12046, the cut card's budget 10500).
+reads:
+  - path: internal/loomshed/fixture_test.go
+    holds: "the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo"
+  - path: internal/loomshed/redfirstgate_test.go
+    lines: 18-300
+    holds: "the tier1 red-first verdict table, whose no-git cases now also stand as rows in redfirstrules_test.go"

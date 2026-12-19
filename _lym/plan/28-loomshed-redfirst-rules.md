@@ -2,16 +2,16 @@
 
 **Create:**
 - `internal/loomshed/redfirstrules.go`
-- `plan:internal/loomshed#redFirstExemptFacts` -> `type redFirstExemptFacts struct`
-- `plan:internal/loomshed#redFirstExemptStep` -> `type redFirstExemptStep int`
-- `plan:internal/loomshed#decideRedFirstExempt` -> `func decideRedFirstExempt(facts redFirstExemptFacts) redFirstExemptStep`
-- `plan:internal/loomshed#redFirstRunFacts` -> `type redFirstRunFacts struct`
-- `plan:internal/loomshed#redFirstRunVerdict` -> `type redFirstRunVerdict int`
-- `plan:internal/loomshed#decideRedFirstRun` -> `func decideRedFirstRun(facts redFirstRunFacts) redFirstRunVerdict`
-- `plan:internal/loomshed#redFirstRunFactsOf` -> `func redFirstRunFactsOf(res verifytree.Result) redFirstRunFacts`
-- `plan:internal/loomshed#redFirstRunVerdict.terminal` -> `func (v redFirstRunVerdict) terminal() bool`
-- `plan:internal/loomshed#TestDecideRedFirstExempt` -> `func TestDecideRedFirstExempt(t *testing.T)`
-- `plan:internal/loomshed#TestDecideRedFirstRun` -> `func TestDecideRedFirstRun(t *testing.T)`
+- `internal/loomshed#redFirstExemptFacts`
+- `internal/loomshed#redFirstExemptStep`
+- `internal/loomshed#decideRedFirstExempt`
+- `internal/loomshed#redFirstRunFacts`
+- `internal/loomshed#redFirstRunVerdict`
+- `internal/loomshed#decideRedFirstRun`
+- `internal/loomshed#redFirstRunFactsOf`
+- `internal/loomshed#redFirstRunVerdict.terminal`
+- `internal/loomshed#TestDecideRedFirstExempt`
+- `internal/loomshed#TestDecideRedFirstRun`
 
 **Edit:**
 - `internal/loomshed#redFirstGate.exempt`

@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "56b80d2b7fc4c9bc560f93ccd95a79639c1435155684b21222fbb6fcf841db12",
+  "planFingerprint": "3d6df30747a2fcc6e0d5e19c2c1fa6934feaa825e75d92879f2754cd96236a13",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -29,10 +29,10 @@
     "23-shedverbs-cut.md": "1005f16db66c86226f4d2eec78e76cffd516c86921ba1d1c1a076366ed18083a",
     "24-loomshed-rig.md": "2110833a3a72cf2909c718d832e2d9712d27134a6d11bd41d0db7e7c00d7d211",
     "25-loomshed-await-rule.md": "54eb0ae1c062c4fddba2aef11e4776d0c335918756db9a7626c91a1d87c9c95d",
-    "26-loomshed-rework-rule.md": "ea2a85cb3ae16994698160154d3b975cdfa487633d01460d80e8d25c56c3b658",
-    "27-loomshed-implementer-rule.md": "d85868698c258248603b76a39d4aca55ff6889dbc788d0a263f99990d51426a1",
-    "28-loomshed-redfirst-rules.md": "81ddba47153983e11163a9c6a34d80bdb3de36a02522a4763cbc24f8214f7885",
-    "29-loomshed-write-flows.md": "51f5981b19e26be400893fa5cf7c263ced7838c43d9f102c1fb58c06f9b34652",
+    "26-loomshed-rework-rule.md": "8e95f362a39822c1efb80aea389763ef4f341fa39805bd964c7674104faf0b60",
+    "27-loomshed-implementer-rule.md": "bc91d201cf4d84322464291bc92608a0d12f3e8fd8ee14840d2a91e13ee05959",
+    "28-loomshed-redfirst-rules.md": "6dd55f9be3cefd6c84a0bb3a1abf7db7ca580e7476d0e1c4a3105eb894e7d747",
+    "29-loomshed-write-flows.md": "80d02948a034a98f4ede60076c3cf7c5150145c96139b860a08e296af90ee82a",
     "30-loomshed-gate-flows.md": "29878a739e36189d9d6b7f10ded0a307c998c2904133db31f523bbbfe6bd9c95",
     "31-loomshed-cut.md": "de1200142600a904ecc62ebb6c989de1457e8bc2176b046e0fd372fc1d01e4c6",
     "32-shedadapters-rig.md": "a8a24baf770ea61047f270d8e475875e3808eca6f676d1e6497cde183f303e89",
@@ -849,7 +849,7 @@
         "31-loomshed-cut"
       ],
       "profile": "dag",
-      "estimate": 391940,
+      "estimate": 392264,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -865,7 +865,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 155852,
+        "read_union": 156176,
         "cards": [
           {
             "card": 31,
@@ -876,13 +876,13 @@
               "file:internal/loomshed/aheadscope_test.go": 3816,
               "file:internal/loomshed/amendment_test.go": 1536,
               "file:internal/loomshed/cancellation_test.go": 744,
-              "file:internal/loomshed/citations_integration_test.go": 2520,
-              "file:internal/loomshed/cleangate_integration_test.go": 1368,
+              "file:internal/loomshed/citations_integration_test.go": 2328,
+              "file:internal/loomshed/cleangate_integration_test.go": 1176,
               "file:internal/loomshed/ctx_test.go": 720,
               "file:internal/loomshed/darnwrite_test.go": 7812,
-              "file:internal/loomshed/dependencyawait_test.go": 10608,
+              "file:internal/loomshed/dependencyawait_test.go": 11088,
               "file:internal/loomshed/discussionwrite_test.go": 2640,
-              "file:internal/loomshed/fixture_test.go": 2136,
+              "file:internal/loomshed/fixture_test.go": 4332,
               "file:internal/loomshed/formatstep_test.go": 996,
               "file:internal/loomshed/gatefindings_test.go": 1920,
               "file:internal/loomshed/gates_test.go": 19476,
@@ -891,28 +891,28 @@
               "file:internal/loomshed/interruptpolicy_test.go": 684,
               "file:internal/loomshed/partcheck_test.go": 5232,
               "file:internal/loomshed/partsrotate_test.go": 2040,
-              "file:internal/loomshed/patternbase_integration_test.go": 792,
-              "file:internal/loomshed/planwrite_test.go": 7512,
+              "file:internal/loomshed/patternbase_integration_test.go": 756,
+              "file:internal/loomshed/planwrite_test.go": 7212,
               "file:internal/loomshed/prrework_test.go": 1584,
               "file:internal/loomshed/publishfailure_test.go": 960,
               "file:internal/loomshed/raddlecheck_test.go": 3096,
               "file:internal/loomshed/raddlefile_test.go": 8532,
               "file:internal/loomshed/raddlestate_test.go": 1356,
-              "file:internal/loomshed/raddlewrite_test.go": 3528,
+              "file:internal/loomshed/raddlewrite_test.go": 3468,
               "file:internal/loomshed/recordseed_test.go": 2724,
-              "file:internal/loomshed/recordwrite_test.go": 3864,
+              "file:internal/loomshed/recordwrite_test.go": 3744,
               "file:internal/loomshed/redfirstgate_test.go": 5208,
               "file:internal/loomshed/samplersession_test.go": 8052,
               "file:internal/loomshed/seed_test.go": 2244,
               "file:internal/loomshed/stub_test.go": 492,
               "file:internal/loomshed/verifybudget_test.go": 1884,
-              "file:internal/loomshed/verifygate_budget_integration_test.go": 852,
-              "file:internal/loomshed/verifygate_crash_integration_test.go": 684,
-              "file:internal/loomshed/verifygate_integration_test.go": 6660,
-              "file:internal/loomshed/verifygate_rerun_integration_test.go": 2604,
+              "file:internal/loomshed/verifygate_budget_integration_test.go": 792,
+              "file:internal/loomshed/verifygate_crash_integration_test.go": 624,
+              "file:internal/loomshed/verifygate_integration_test.go": 6540,
+              "file:internal/loomshed/verifygate_rerun_integration_test.go": 2556,
               "file:internal/loomshed/verifygate_test.go": 2292,
-              "file:internal/loomshed/weaver_test.go": 3108,
-              "file:internal/loomshed/webster_test.go": 2436,
+              "file:internal/loomshed/weaver_test.go": 2304,
+              "file:internal/loomshed/webster_test.go": 2076,
               "package:_lym/landing": 2000,
               "package:internal/loomshed": 2000,
               "tests:_lym/landing": 2000,
@@ -1637,6 +1637,39 @@
         "491604bc4b95eaec01139f52a1c3a036cbf28dae"
       ]
     },
+    "26": {
+      "slug": "loomshed-rework-rule",
+      "cards": [
+        "26-loomshed-rework-rule",
+        "27-loomshed-implementer-rule",
+        "28-loomshed-redfirst-rules",
+        "29-loomshed-write-flows"
+      ],
+      "cardHashes": {
+        "26-loomshed-rework-rule": "8e95f362a39822c1efb80aea389763ef4f341fa39805bd964c7674104faf0b60",
+        "27-loomshed-implementer-rule": "bc91d201cf4d84322464291bc92608a0d12f3e8fd8ee14840d2a91e13ee05959",
+        "28-loomshed-redfirst-rules": "6dd55f9be3cefd6c84a0bb3a1abf7db7ca580e7476d0e1c4a3105eb894e7d747",
+        "29-loomshed-write-flows": "80d02948a034a98f4ede60076c3cf7c5150145c96139b860a08e296af90ee82a"
+      },
+      "startSha": "491604bc4b95eaec01139f52a1c3a036cbf28dae",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:06:32Z",
+      "begunAt": "2026-12-19T21:06:32Z",
+      "endedAt": "2026-12-19T21:21:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "26-loomshed-rework-rule",
+        "status": "done",
+        "head_sha": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
+        "deviations": [
+          "internal/loomshed/discussionwrite_test.go"
+        ]
+      },
+      "cardShas": [
+        "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1895,6 +1928,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:46:46Z"
+    },
+    {
+      "batch": 26,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/26-loomshed-rework-rule-a1.yaml",
+      "strandGuid": "6d6859606f0fea77b377d13a7607f5f0",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:06:32Z"
     }
   ],
   "batchEnds": {
@@ -1906,10 +1949,11 @@
     "18": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c",
     "23": "d8360b92a27a179d8cfec157ca69782cfe13d2fd",
     "24": "491604bc4b95eaec01139f52a1c3a036cbf28dae",
+    "26": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "491604bc4b95eaec01139f52a1c3a036cbf28dae"
+  "lastEnd": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722"
 }

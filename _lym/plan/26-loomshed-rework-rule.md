@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/loomshed/reworkrules.go`
-- `plan:internal/loomshed#liveRound` -> `func liveRound(rounds []committedRound, firstCard int) (roundRecord, bool)`
-- `plan:internal/loomshed#TestLiveRound` -> `func TestLiveRound(t *testing.T)`
+- `internal/loomshed#liveRound`
+- `internal/loomshed#TestLiveRound`
 
 **Edit:**
 - `internal/loomshed#PlanReviewSkippable`
