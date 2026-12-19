@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:23:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:23:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 gatecli-test-cost-cut
+
+- 12-19 11:23 board-write by ly:orch: changed T9 gatecli-test-cost-cut: depends_on, because Gate speed first: drop the wait on tent-policy-agent-cache; it shares internal/gatecli with gate-report-slowest-tests.
+- 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
+- 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
 
 ## gate-report-slowest-tests
 
@@ -299,11 +305,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
 - 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
-
-## T9 gatecli-test-cost-cut
-
-- 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
-- 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
 
 ## U2 approve-local-tcp-sandboxes
 
