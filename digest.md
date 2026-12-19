@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:44:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:44:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trial-step3-rer-c9a015-decisions
 
+- 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
