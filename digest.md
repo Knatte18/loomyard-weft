@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:14:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:14:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-keep-runs-on-septim
+
+- 12-19 17:14 landing by ly:DOBBY: farm-keep-runs-on-septim: landed as 2ac5ac4ff951
+- 12-19 17:12 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
+- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## fixture-pair-add-followup-603b7a
 
@@ -14,18 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
 - 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
 - 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
-
-## farm-keep-runs-on-septim
-
-- 12-19 17:12 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
-- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## fixture-pair-add-cheap
 
