@@ -745,7 +745,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "test-cut-gate-report",
+        "farm-gate-drops-update-files",
+        "wait-process-live-after-figures"
+      ],
       "touches": [
         "internal/gatecli",
         "lymnet/farmlisten",
@@ -756,7 +760,7 @@
       "body": "## Seen\n\nEach landing deploys a new lym build on the hub at once, while the release reaches septim a few minutes later.\nIn that gap every farm-hosted gate call of a running run is refused with \"the farm on septim takes no run of this hub: the farm runs lym build X and this hub's is build Y, and this machine holds no verified release\".\nThe refusal reaches the weaver as a failed card or verify gate with no failing test; it holds and asks the orch, and the run stalls until someone tells it to rerun.\nOn 2026-12-19 this hit test-cut-loom-plan and test-cut-gate-report twice in ten minutes, after e22526669 and 2cf93d863 landed.\n\n## Idea\n\nWhen the only mismatch is a release the deploy is carrying to the farm, the gate call waits for that release to arrive and then runs, instead of refusing.\nIt refuses only when no deploy is in flight, or the wait passes a bound, naming the stuck deploy.\nefe698cce did the same for the release gate itself; this widens it to every farm-hosted call.\n",
       "status": "draft",
       "created": "2026-12-19T20:16:03Z",
-      "revised": "2026-12-19T20:16:57Z",
+      "revised": "2026-12-19T20:17:03Z",
       "profile": "solid"
     }
   ],
