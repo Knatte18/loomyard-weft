@@ -1,10 +1,10 @@
 # Card 4 — reedengine-recorded-session-stages
 
 **Create:**
-- `plan:internal/reedengine#recordedSessionToProbe` -> `func recordedSessionToProbe(recorded PaneGeneration, ownSession string) bool`
-- `plan:internal/reedengine#recordedSessionListedOn` -> `func recordedSessionListedOn(listed string, listErr error, recorded PaneGeneration) bool`
-- `plan:internal/reedengine#classifyProbedSession` -> `func classifyProbedSession(recorded, probed PaneGeneration, probeErr error) recordedSessionVerdict`
-- `plan:internal/reedengine#TestClassifyRecordedSession` -> `func TestClassifyRecordedSession(t *testing.T)`
+- `internal/reedengine#recordedSessionToProbe`
+- `internal/reedengine#recordedSessionListedOn`
+- `internal/reedengine#classifyProbedSession`
+- `internal/reedengine#TestClassifyRecordedSession`
 
 **Edit:**
 - `internal/reedengine#Engine.classifyRecordedSessionLocked`

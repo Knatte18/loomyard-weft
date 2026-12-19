@@ -1,8 +1,8 @@
 # Card 5 — reedengine-pure-rule-rows
 
 **Create:**
-- `plan:internal/reedengine#TestPruneWindowGroups` -> `func TestPruneWindowGroups(t *testing.T)`
-- `plan:internal/reedengine#TestPinArgvs` -> `func TestPinArgvs(t *testing.T)`
+- `internal/reedengine#TestPruneWindowGroups`
+- `internal/reedengine#TestPinArgvs`
 
 **Delete:**
 - `internal/reedengine#TestStatusFormats_RunNoJob`

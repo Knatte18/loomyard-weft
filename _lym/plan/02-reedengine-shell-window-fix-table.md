@@ -1,9 +1,9 @@
 # Card 2 — reedengine-shell-window-fix-table
 
 **Create:**
-- `plan:internal/reedengine#shellEpisode` -> `type shellEpisode struct`
-- `plan:internal/reedengine#planShellEpisode` -> `func planShellEpisode(failed, episodeOpen, windows bool) shellEpisode`
-- `plan:internal/reedengine#TestPlanShellWindowFix` -> `func TestPlanShellWindowFix(t *testing.T)`
+- `internal/reedengine#shellEpisode`
+- `internal/reedengine#planShellEpisode`
+- `internal/reedengine#TestPlanShellWindowFix`
 
 **Edit:**
 - `internal/reedengine#Engine.ensureShellWindowLocked`

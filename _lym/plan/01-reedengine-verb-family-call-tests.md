@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/reedengine/verbfamilies_test.go`
-- `plan:internal/reedengine#TestStrandVerbs_TmuxCalls` -> `func TestStrandVerbs_TmuxCalls(t *testing.T)`
-- `plan:internal/reedengine#TestWindowVerbs_TmuxCalls` -> `func TestWindowVerbs_TmuxCalls(t *testing.T)`
-- `plan:internal/reedengine#TestClientVerbs_TmuxCalls` -> `func TestClientVerbs_TmuxCalls(t *testing.T)`
-- `plan:internal/reedengine#TestServerVerbs_TmuxCalls` -> `func TestServerVerbs_TmuxCalls(t *testing.T)`
+- `internal/reedengine#TestStrandVerbs_TmuxCalls`
+- `internal/reedengine#TestWindowVerbs_TmuxCalls`
+- `internal/reedengine#TestClientVerbs_TmuxCalls`
+- `internal/reedengine#TestServerVerbs_TmuxCalls`
 
 **Delete:**
 - `internal/reedengine#TestPasteSubmit`

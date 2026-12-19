@@ -1,14 +1,14 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "a1049c894b1cc1e33f0edd7b4d61f8a300ec5fbea2bddcfb0e95ce9cbaf7f86f",
+  "planFingerprint": "1d9787be1d117c104659ce64dee68bc6037105c25605a8d9d7f491028104fcd9",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
-    "01-reedengine-verb-family-call-tests.md": "d63e06360a7b810aac3b81d8fe8c910c725ee7282125c80550f510c4fe8ef4e8",
-    "02-reedengine-shell-window-fix-table.md": "68fbac5d2638e0970570796147165c69c519dd077aa27589d28db1001eb8c189",
-    "03-reedengine-strands-window-table.md": "011e2e82b4ec61c1c211870dfac998b75d37dc590110a13a9bab47d2077106ed",
-    "04-reedengine-recorded-session-stages.md": "81daf2aa5591b6b7ae23b13127c7443ff8d203f3792960051df9a20a2261aa1b",
-    "05-reedengine-pure-rule-rows.md": "5623776ec5262112bb88790e53ec895814681a54e82f33e9eb39353c1ff0fdd5",
+    "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
+    "02-reedengine-shell-window-fix-table.md": "4298439651ab8e03b3d1e12c2ad517dc5a4ac4933e8540bc821b6fcce5468832",
+    "03-reedengine-strands-window-table.md": "4cc762cf2e7719f7d650bf4e65f6a42ac837d541c5e780030a67aece53a6d208",
+    "04-reedengine-recorded-session-stages.md": "5fbeea982402107415fe5ca474572fb422fbeb9396f40f2ff13637d711e91d54",
+    "05-reedengine-pure-rule-rows.md": "4603a615e22a39d7c83a464988d7622ed2452f7bb6387c5b9b5528a8fff9a1a4",
     "06-reedengine-tier2-rig.md": "0901ef72839f58f1c1d60476d1ea3fe1d79798921225cbabe2378765a6eb37e6",
     "07-reedengine-strand-lifecycle-flow.md": "aec37d899f3f9e8ef79d8d1a4ef7d924ae24e1e79c494933507b32f2a12c9e3f",
     "08-reedengine-windows-layout-flow.md": "d9d487f2811e3aaef62022b71a652f191012dd68e0107a1761c86aa10926f13b",
@@ -591,18 +591,27 @@
         "05-reedengine-pure-rule-rows"
       ],
       "cardHashes": {
-        "01-reedengine-verb-family-call-tests": "d63e06360a7b810aac3b81d8fe8c910c725ee7282125c80550f510c4fe8ef4e8",
-        "02-reedengine-shell-window-fix-table": "68fbac5d2638e0970570796147165c69c519dd077aa27589d28db1001eb8c189",
-        "03-reedengine-strands-window-table": "011e2e82b4ec61c1c211870dfac998b75d37dc590110a13a9bab47d2077106ed",
-        "04-reedengine-recorded-session-stages": "81daf2aa5591b6b7ae23b13127c7443ff8d203f3792960051df9a20a2261aa1b",
-        "05-reedengine-pure-rule-rows": "5623776ec5262112bb88790e53ec895814681a54e82f33e9eb39353c1ff0fdd5"
+        "01-reedengine-verb-family-call-tests": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
+        "02-reedengine-shell-window-fix-table": "4298439651ab8e03b3d1e12c2ad517dc5a4ac4933e8540bc821b6fcce5468832",
+        "03-reedengine-strands-window-table": "4cc762cf2e7719f7d650bf4e65f6a42ac837d541c5e780030a67aece53a6d208",
+        "04-reedengine-recorded-session-stages": "5fbeea982402107415fe5ca474572fb422fbeb9396f40f2ff13637d711e91d54",
+        "05-reedengine-pure-rule-rows": "4603a615e22a39d7c83a464988d7622ed2452f7bb6387c5b9b5528a8fff9a1a4"
       },
       "startSha": "215fa5d7bb3c40d0eec76610a05363b03fe1457d",
       "kind": "strand",
       "spawnedAt": "2026-12-19T15:58:42Z",
       "begunAt": "2026-12-19T15:58:42Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T16:32:26Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-reedengine-verb-family-call-tests",
+        "status": "done",
+        "head_sha": "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
+      },
+      "cardShas": [
+        "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
+      ]
     }
   },
   "attempts": [
@@ -613,14 +622,23 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/01-reedengine-verb-family-call-tests-a1.yaml",
       "strandGuid": "2850f6c1804686c91624381061244f49",
       "strandName": "ly:test-cut-reed:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/1-reedengine-verb-family-call-tests[blocking]: Delete target \"internal/reedengine/windowtarget_test.go#\" still resolves: looked up \"internal/reedengine/windowtarget_test.go#\", quarry answered found",
       "beganAt": "2026-12-19T15:58:43Z"
+    },
+    {
+      "batch": 1,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/01-reedengine-verb-family-call-tests-a2.yaml",
+      "strandGuid": "4329b760a3fb10f0045cfba4d475f189",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:27:13Z"
     }
   ],
   "batchEnds": {
-    "1": "cd391aaf35abdc67bd9f2553a804147578f16d75"
+    "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
   },
-  "lastEnd": "cd391aaf35abdc67bd9f2553a804147578f16d75"
+  "lastEnd": "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
 }

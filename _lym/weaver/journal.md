@@ -15,3 +15,12 @@ Reads:
 - `internal/reedengine/enginefixture_helper_test.go` lines 15-62: newTestEngine
 - `internal/reedengine/strand_test.go` lines 550-566: installIfAbsentTmux
 - `internal/reedengine/generation_test.go`: answerGenerations, unprobeableSession and the classification table
+
+## Batch 01-reedengine-verb-family-call-tests, attempt 2
+
+Attempt 1 committed all five cards, but card 3 recreated internal/reedengine/windowtarget_test.go, which card 1 deletes, so the delete done-check failed.
+Attempt 2 moved TestStrandsWindowChoice into windoworder_test.go beside TestPlanShellWindowFix and deleted windowtarget_test.go in a "(fix)" commit of card 1.
+Never put a test back into a file an earlier card deletes; place it in an existing file of the same concern.
+
+Reads:
+- `internal/reedengine/windoworder_test.go`: TestWindowOrder, TestPlanShellWindowFix and TestStrandsWindowChoice, the tier0 window-choice tables

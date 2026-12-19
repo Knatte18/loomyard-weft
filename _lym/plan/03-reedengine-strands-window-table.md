@@ -1,7 +1,7 @@
 # Card 3 — reedengine-strands-window-table
 
 **Create:**
-- `plan:internal/reedengine#TestStrandsWindowChoice` -> `func TestStrandsWindowChoice(t *testing.T)`
+- `internal/reedengine#TestStrandsWindowChoice`
 
 **Edit:**
 - `internal/reedengine#TmuxCmd.shellWindow`
