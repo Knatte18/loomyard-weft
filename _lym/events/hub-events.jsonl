@@ -10304,3 +10304,4 @@
 {"time":"2026-12-19T14:22:25.346850352Z","id":"37c3a90ced512976","machine":"neve","actor":"ly:orch","handle":"T19","slug":"test-cut-cli-misc","kind":"board-write","what":"changed T19 test-cut-cli-misc: profile none → light","why":""}
 {"time":"2026-12-19T14:22:28.524728025Z","id":"d2f8b8d5b47a3f90","machine":"neve","actor":"ly:orch","handle":"T12","slug":"test-cut-dobby-batten","kind":"board-write","what":"changed T12 test-cut-dobby-batten: depends_on","why":""}
 {"time":"2026-12-19T14:22:29.58679914Z","id":"95adffa22f4d2610","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-dobby-batten","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T14:22:33.548861662Z","id":"a90365bdfb9d2a15","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"changed T15 test-cut-shed: depends_on","why":""}
