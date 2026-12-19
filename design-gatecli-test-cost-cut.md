@@ -1,6 +1,6 @@
 # Cut internal/gatecli test time to the 60 s package budget
 
-`gatecli-test-cost-cut` · Task · enhancement, gate, testkit · running · Record-Write
+`gatecli-test-cost-cut` · Task · enhancement, gate, testkit · running · Drift-Baseline
 
 ## Goal
 
