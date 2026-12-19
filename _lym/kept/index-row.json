@@ -1,0 +1,17 @@
+{
+  "slug": "fixture-pair-add-followup-603b7a",
+  "handle": "T2",
+  "title": "Make a first push's tracking-ref and upstream-config writes in process",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7fb00112a45d67d14eb501672272095c7ae67417",
+  "landing_time": "2026-12-19T18:02:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
