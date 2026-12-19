@@ -1,6 +1,6 @@
 # Rewrite internal/boardengine tests as broad flow tests
 
-`boardengine-broad-flow-tests` · Task · enhancement, testkit · running · Code-Bouncer
+`boardengine-broad-flow-tests` · Task · enhancement, testkit · halted · Code-Bouncer
 
 ## Aim
 
