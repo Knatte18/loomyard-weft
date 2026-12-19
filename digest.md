@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:57:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:57:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:57 settle by ly:RELAY: closed the user note step-cold-restore-sent-32a623a0, because the run moved on from where its agent asked for the operator's step
 - 12-19 16:57 settle by ly:orch: cancel --remove
 - 12-19 16:57 board-write by operator: changed T13 cold-restore-sent-bytes: status halted · Darn-Write → draft
 - 12-19 16:56 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
