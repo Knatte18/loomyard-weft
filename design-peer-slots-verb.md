@@ -1,6 +1,6 @@
 # Change an approved peer's slot cap with lym peer slots
 
-`peer-slots-verb` · Task · enhancement, farm, cli · starting · Open-IDE
+`peer-slots-verb` · Task · enhancement, farm, cli · running · Preflight
 
 ## Problem
 
