@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "75a3b63350f6a0b32dbd49da43d618f7d4e2dae0",
+  "added_decisions": [
+    {
+      "title": "Step 4 revoke dropped",
+      "digest": "7860d78ea08360468203f9fbdef1ead3dc0f57c2bef46e3dc5204c896352a227"
+    },
+    {
+      "title": "Step 4 revoke runs after all",
+      "digest": "81db358f45afa2e254fbdb04717dfdfe3f21505a5bb349648555ffda3542cc29"
+    }
+  ]
+}
