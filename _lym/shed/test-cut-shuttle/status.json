@@ -1,11 +1,11 @@
 {
-  "current_producer": "Arras",
+  "current_producer": "Preflight",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Arras",
-    "last": "Discussion-Bouncer → done",
+    "now": "Preflight",
+    "last": "Arras → done",
     "wait": ""
   },
   "history": [
@@ -168,6 +168,13 @@
       "started_at": "2026-12-19T14:57:46Z",
       "by": "shed",
       "block": "Motif"
+    },
+    {
+      "producer": "Arras",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-19T14:58:01Z",
+      "started_at": "2026-12-19T14:58:01Z"
     }
   ],
   "product": {
