@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:26:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:29:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shed
+
+- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## baseline-stale-branch
 
@@ -53,14 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## T15 test-cut-shed
-
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## test-cut-dobby-batten
 
@@ -1612,10 +1613,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## planparser-extensionless-targets
 
 - 12-18 14:36 landing by ly:DOBBY: planparser-extensionless-targets: landed as 9fbeb3d064f9
-- 12-18 14:27 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
 
 ## fork-git-guard-heredoc-data
 
