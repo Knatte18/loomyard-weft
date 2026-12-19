@@ -1,6 +1,6 @@
 # Bound how long a replaced binary holds every pass
 
-`dobby-reexec-hold-bound` · Task · enhancement, dobby · starting · Seed-IDE
+`dobby-reexec-hold-bound` · Task · enhancement, dobby · starting · Open-IDE
 
 ## Seen
 
