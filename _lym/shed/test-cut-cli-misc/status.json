@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Discussion-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → failed at Weave",
+      "at": "2026-12-19T17:40:00Z",
+      "started_at": "2026-12-19T17:40:00Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → failed at Weave",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child failed → running at Weave",
+      "at": "2026-12-19T17:40:24Z",
+      "started_at": "2026-12-19T17:40:24Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child failed → running at Weave",
+      "machine": "neve"
     }
   ]
 }

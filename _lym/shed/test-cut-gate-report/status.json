@@ -92,6 +92,17 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Discussion-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → failed at Weave",
+      "at": "2026-12-19T17:40:12Z",
+      "started_at": "2026-12-19T17:40:12Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → failed at Weave",
+      "machine": "neve"
     }
   ]
 }
