@@ -1,7 +1,7 @@
 # Card 15 — shedengine-hub-flows
 
 **Create:**
-- `plan:internal/shedengine_test#addTakeoverPair` -> `func addTakeoverPair(t *testing.T, h *takeoverHub, slug string) *takeoverHub`
+- `internal/shedengine_test#addTakeoverPair`
 
 **Edit:**
 - `internal/shedengine_test#TestRejectedRecordsPush_ReadsTheTakeover`

@@ -1,7 +1,7 @@
 # Card 14 — shedengine-run-flow
 
 **Create:**
-- `plan:internal/shedengine#TestRunFlow` -> `func TestRunFlow(t *testing.T)`
+- `internal/shedengine#TestRunFlow`
 
 **Uses:**
 - `internal/shedengine#newTestShed`

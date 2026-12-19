@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/shedengine/steprules.go`
-- `plan:internal/shedengine#outcomeFacts` -> `type outcomeFacts struct`
-- `plan:internal/shedengine#outcomeArm` -> `type outcomeArm int`
-- `plan:internal/shedengine#decideOutcome` -> `func decideOutcome(facts outcomeFacts) outcomeArm`
-- `plan:internal/shedengine#TestDecideOutcome` -> `func TestDecideOutcome(t *testing.T)`
+- `internal/shedengine#outcomeFacts`
+- `internal/shedengine#outcomeArm`
+- `internal/shedengine#decideOutcome`
+- `internal/shedengine#TestDecideOutcome`
 
 **Edit:**
 - `internal/shedengine#Shed.stepLocked`

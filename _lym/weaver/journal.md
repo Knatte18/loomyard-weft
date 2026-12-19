@@ -92,3 +92,22 @@ The rig is internal/shedengine/testsupport_test.go.
 
 Reads:
 - `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
+
+## Batch 11-shedengine-outcome-rule, attempt 1
+
+Cards 11-15 are committed and the batch gate passed.
+New rules: steprules.go (decideOutcome), resumerules.go (resumeMarks, resumeWriteDue). New tables and flows:
+TestDecideOutcome, TestResumeMarks, TestResumeWriteDue, TestGotoAdmitted, TestRunFlow.
+The card 11 gate failed on the test-count budget (261 declared, 259 at the merge base) from the planned TestDecideOutcome;
+the gate's fixer stated it with `lym gate baseline raise` for internal/shedengine.
+The package's test files total 9577 lines after card 15 (the plan's merge-base figure is 9289, the cut card's budget 8000).
+The takeover rows that touch only their own pair now share one hub per top-level test through addTakeoverPair;
+TestOriginParentRunStatus_ReadsTheTakeover and TestUpstreamRunUnfinished are rows of TestRejectedRecordsPush_ReadsTheTakeover.
+Keep new doc comment lines under 120 characters and break them at sentence or clause ends, or the card gate's cold fixer rewrites them.
+
+Reads:
+- `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
+- `internal/shedengine/run_routing_test.go`: the Run routing tests and, at the end, the TestRunFlow linear and branching chains
+- `internal/shedengine/goto_test.go`: the goto and relaunch tests and, at the end, the TestGotoAdmitted table
+- `internal/shedengine/takeoverrun_integration_test.go`: the tier1 takeover flows and their hub builders newTakeoverHub and addTakeoverPair
+- `internal/shedengine/run.go` lines 218-530: stepLocked: the step's reads, the outcomeFacts fill and the effects of each arm

@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "1b3b6b5a0f4a3fd8b38bb7bc7676bf35373617f6eba2a9f2b85c1c9c6b00911d",
+  "planFingerprint": "1b39bf0952094586f42a3cc298ce4bff47803feb999457129507baa7020922cd",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -14,11 +14,11 @@
     "08-shedrecipe-gate-table.md": "e970acb7100b4e3e199aa7565381750b017c5319a0b907d0bdbc059fddfddc43",
     "09-shedrecipe-cut.md": "8bbbdbc39f1de63b3d51e10ad272aede25961b1bfadff6b3fd22cd8035275271",
     "10-shedengine-rig.md": "b85d2f24bf00f502d4687b76193c451ccba89de525a4245c4e3d79362958638a",
-    "11-shedengine-outcome-rule.md": "beb9dfb32c63d4fd33d0f23ebe78c4907b3f36f03e481c8a87dd41fceb0c5b81",
-    "12-shedengine-resume-rule.md": "2056b7a6c7de93f2b1e9a71071115f962aaa03e51ed630d24d758e34bba18b29",
-    "13-shedengine-goto-rows.md": "97c5e66524a3132e8acbc7cd44a6a926a97b6eea62d059daeeafcfc7db0ffb42",
-    "14-shedengine-run-flow.md": "e73e6c9b3eecbe6cc103b0a4c63b642cd57caea2d9f702b4fa014082d4c1b673",
-    "15-shedengine-hub-flows.md": "03594f69f1a68d89181865010544ca51f25b233ae57b9536470dbb6e44353603",
+    "11-shedengine-outcome-rule.md": "75834c90cb7bafb1e35411c7cb92236c03bdc87f859b720e45d9efe95af3cc74",
+    "12-shedengine-resume-rule.md": "313b255481bd04dfb07cc3fddc29024076eea1bafa4ad244128d0965faa3c44b",
+    "13-shedengine-goto-rows.md": "03c6e26986d2a9016818320a0c6f539d629a92891c8ad187e294a72b6bf34037",
+    "14-shedengine-run-flow.md": "70465609b3f593d4dabb2cccf2e04e890f1c3d320eb45588b169e1eea9633964",
+    "15-shedengine-hub-flows.md": "333e8a9b0f5a09f74b779ca08195d867f2acf306a292d6a946d138bef6ba732b",
     "16-shedengine-cut.md": "0121262bdc96e8c2b75d8c98ac16ddcb31437b3c2aa089428cdc292a65b9829b",
     "17-shedverbs-rig.md": "72789633a318d147ea9adb2dcee53f056ccc6781bbe52537632f242c2fcfb0ec",
     "18-shedverbs-step-rules.md": "3a78ed8ca77b11ed32cdb5f11666391921d744966ffc0d5df26fe068768f9a77",
@@ -1462,6 +1462,41 @@
         "b23052e564dd574ae43ba2728cb84647b0e6faae"
       ]
     },
+    "11": {
+      "slug": "shedengine-outcome-rule",
+      "cards": [
+        "11-shedengine-outcome-rule",
+        "12-shedengine-resume-rule",
+        "13-shedengine-goto-rows",
+        "14-shedengine-run-flow",
+        "15-shedengine-hub-flows"
+      ],
+      "cardHashes": {
+        "11-shedengine-outcome-rule": "75834c90cb7bafb1e35411c7cb92236c03bdc87f859b720e45d9efe95af3cc74",
+        "12-shedengine-resume-rule": "313b255481bd04dfb07cc3fddc29024076eea1bafa4ad244128d0965faa3c44b",
+        "13-shedengine-goto-rows": "03c6e26986d2a9016818320a0c6f539d629a92891c8ad187e294a72b6bf34037",
+        "14-shedengine-run-flow": "70465609b3f593d4dabb2cccf2e04e890f1c3d320eb45588b169e1eea9633964",
+        "15-shedengine-hub-flows": "333e8a9b0f5a09f74b779ca08195d867f2acf306a292d6a946d138bef6ba732b"
+      },
+      "startSha": "b23052e564dd574ae43ba2728cb84647b0e6faae",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T18:33:54Z",
+      "begunAt": "2026-12-19T18:33:54Z",
+      "endedAt": "2026-12-19T19:26:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-shedengine-outcome-rule",
+        "status": "done",
+        "head_sha": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8",
+        "deviations": [
+          "internal/shedengine/takeoverrun_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1660,15 +1695,26 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:32:18Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/11-shedengine-outcome-rule-a1.yaml",
+      "strandGuid": "bcf1fe44032af58bad65ee3e2b9b6451",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:33:54Z"
     }
   ],
   "batchEnds": {
     "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
     "10": "b23052e564dd574ae43ba2728cb84647b0e6faae",
+    "11": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "b23052e564dd574ae43ba2728cb84647b0e6faae"
+  "lastEnd": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8"
 }

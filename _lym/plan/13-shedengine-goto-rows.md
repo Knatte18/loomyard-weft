@@ -1,7 +1,7 @@
 # Card 13 — shedengine-goto-rows
 
 **Create:**
-- `plan:internal/shedengine#TestGotoAdmitted` -> `func TestGotoAdmitted(t *testing.T)`
+- `internal/shedengine#TestGotoAdmitted`
 
 **Uses:**
 - `internal/shedengine#gotoAdmitted`

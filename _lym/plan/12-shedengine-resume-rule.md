@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/shedengine/resumerules.go`
-- `plan:internal/shedengine#resumeMarks` -> `func resumeMarks(cur Status, nextHistory []HistoryEntry, markResume bool, resumedBy string) (Status, []HistoryEntry)`
-- `plan:internal/shedengine#resumeWriteDue` -> `func resumeWriteDue(state State, started bool) bool`
-- `plan:internal/shedengine#TestResumeMarks` -> `func TestResumeMarks(t *testing.T)`
-- `plan:internal/shedengine#TestResumeWriteDue` -> `func TestResumeWriteDue(t *testing.T)`
+- `internal/shedengine#resumeMarks`
+- `internal/shedengine#resumeWriteDue`
+- `internal/shedengine#TestResumeMarks`
+- `internal/shedengine#TestResumeWriteDue`
 
 **Edit:**
 - `internal/shedengine#Shed.persistMarked`
