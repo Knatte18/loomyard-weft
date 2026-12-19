@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:07:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 tent-policy-agent-cache
+## tent-policy-agent-cache
 
+- 12-19 14:07 settle by ly:RELAY: recorded the answerer's decision "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included" on question #10048 from ly:tent-policy-agent-cache:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
 - 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
 - 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
