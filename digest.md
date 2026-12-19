@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:44:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:44:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
 
+- 12-19 13:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 13:36 settle by ly:RELAY: relayed ly:orch's answer to question #10016 to ly:farmlive-release-only:describe, because the orch answered the forward of the question
 - 12-19 13:36 settle by ly:RELAY: handed question #10016 on to ly:orch, because the answerer escalated: The records do not say whether the describe agent may read a source outside its list, so this is a case of doubt and of granting what the record does not state. Its prompt says "Read only these sources" and the archived summary is not one of them. decision-record.md line 31 names the three changes (tiers.tier5 with its watch_paths; gates.release with tiers [5] and scope all; tier 5 added to gates.batch, webster-fix, darn-write, code-burler-fix and harden-burler-fix), but not the tier5 entry's fields or the watch_paths patterns, and it says the hub orch applies them after landing. Those values are in the run's own worktree, at _lym/landing/summary-20261219T133441Z.md lines 38-41. Suggested ruling, for the orch to weigh: allow the read for those lines only, with the values checked against the current diff before they are carried, since the earlier description may predate later fixes. The orch is the one who applies the config and needs the values.
