@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:42:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:46:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fabriccli-broad-flow-tests
+
+- 12-19 11:46 settle by ly:RELAY: started an answerer for question #9943 from ly:fabriccli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:25 board-write by ly:orch: changed T17 fabriccli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T17 fabriccli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## loomcli-broad-flow-tests
 
@@ -103,11 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 - 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
 - 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## T17 fabriccli-broad-flow-tests
-
-- 12-19 11:25 board-write by ly:orch: changed T17 fabriccli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T17 fabriccli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T16 boardengine-broad-flow-tests
 
@@ -1055,9 +1056,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
 - 12-18 17:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: released, status draft → none
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
-- 12-18 11:42 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: profile none → solid, recipe none → darn
 
 ## burler-fix-rerun-no-review
 
@@ -1505,10 +1503,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:51 landing by ly:DOBBY: timed-calls-on-farm: landed as 74bfbf2e2736
 
-## hubforge-onerepo-fabric-teardown
-
-- 12-18 11:44 landing by ly:DOBBY: hubforge-onerepo-fabric-teardown: landed as c141625acc80
-
 ## Events with no entry
 
 - 12-19 11:34 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T5 tent-session-bytes-overrun; removed T7 peer-approve-hubs-slots
@@ -1714,5 +1708,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:51 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T8 dobby-runs-in-process: depends_on; changed T31 run-watch-stale-escalation: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T56 dobby-death-unnoticed; removed T12 timed-calls-on-farm
 - 12-18 11:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-release-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, a step only the operator can take, and the rule set makes a user note never a task, so I set a triage_skip on it.
 - 12-18 11:48 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:44 board-write by operator: changed T34 hubforge-batten-beam-board-fab: depends_on; removed T10 hubforge-onerepo-fabric-teardown
 
