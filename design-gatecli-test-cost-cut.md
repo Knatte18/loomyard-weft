@@ -2,8 +2,6 @@
 
 `gatecli-test-cost-cut` · Task · enhancement, gate, testkit · starting · Open-IDE
 
-Depends on: [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md)
-
 ## Goal
 
 Bring `internal/gatecli`'s tests under the 60 s package budget, as 617043b77 and 4bdfda73c did for `internal/fabricengine`:
