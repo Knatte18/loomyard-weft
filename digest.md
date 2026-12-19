@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:59:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:06:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-scripts-in-repo-language
+
+- 12-19 10:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed.
+- 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
+- 12-19 09:19 board-write by ly:orch: created T11 run-scripts-in-repo-language (task), because The operator found T12 writing and running a Python analysis script in a Go repository; the rule must hold for every lym repository, so it goes in shipped lym and its guard, not in this hub.
 
 ## trial-step3-rer-c9a015-decisions
 
@@ -237,12 +244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: depends_on, because Triage release: waits the line lists for dobby-pass-pause-gate.
 - 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
 - 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## run-scripts-in-repo-language
-
-- 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
-- 12-19 09:19 board-write by ly:orch: created T11 run-scripts-in-repo-language (task), because The operator found T12 writing and running a Python analysis script in a Go repository; the rule must hold for every lym repository, so it goes in shipped lym and its guard, not in this hub.
 
 ## api-retry-prompt-new-wording
 
