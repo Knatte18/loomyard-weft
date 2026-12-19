@@ -21,5 +21,6 @@
       "title": "Card 3's missing-layer rows inject an opaque error, not tenter's text",
       "digest": "44c0bc6f5ace4fc52025f86ebb2e38fd8c8c368415b3b7a7c150f2cc6c3d648e"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
