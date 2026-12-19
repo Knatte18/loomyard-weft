@@ -1,6 +1,6 @@
 # An account keeps a stale five-hour reading after its plan dropped the window
 
-`stale-five-hour-window-shown` · Task · bug, shuttle, claude · starting · Seed-IDE
+`stale-five-hour-window-shown` · Task · bug, shuttle, claude · starting · Open-IDE
 
 ## What happened
 
