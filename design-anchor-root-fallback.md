@@ -1,6 +1,6 @@
 # Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists
 
-`anchor-root-fallback` · Task · bug, cwd, fabric · draft
+`anchor-root-fallback` · Task · bug, cwd, fabric
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
