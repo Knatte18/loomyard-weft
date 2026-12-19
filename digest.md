@@ -3,17 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T14:59:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 test-cut-gate-report
-
-- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
-
 ## test-cut-webster
 
+- 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
 - 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
 - 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
@@ -32,6 +24,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## T10 test-cut-gate-report
+
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-reed
 
