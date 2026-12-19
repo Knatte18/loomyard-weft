@@ -1,0 +1,15 @@
+status: OK
+head_sha: adbef70077d438cba2644f06208583cf00c36e22
+journal: |
+  `Confinement.TentNames` names the tent-set variables of `Env`; only `LineWithEnv` drops a caller entry of such a name, `Argv` does not.
+  A tented start whose policy declares `agent_cache` now loads the hub's gate config, so a gate config that fails to load fails the start.
+  The farm machine septim lacks the Landlock ABI; the gate reran the tier1 `TestAgentPolicy_*` tests on this machine.
+reads:
+  - path: internal/tenting/agentcache.go
+    holds: "CreateAgentCache, createHubAgentCache, tentSettings, ensureBeneath"
+  - path: internal/tenting/tenting.go
+    lines: 180-215
+    holds: "Confinement and its fields"
+  - path: internal/tenting/paneline.go
+    lines: 20-75
+    holds: "LineWithEnv, the order of the env words"

@@ -33,3 +33,14 @@ Reads:
 - `internal/shuttleengine/tenter.go` lines 255-300: refusedStart and markOperatorStep
 - `internal/tenting/missinglayer.go`: MissingLayer and RequiredLayerMissing, the readers of tenter's layer refusal lines
 - `internal/shuttleengine/tenter_test.go` lines 60-265: TestRunner_StartsSessionsInTenter fixtures and rows
+
+## Batch 04-tent-settings, attempt 1
+
+`Confinement.TentNames` names the tent-set variables of `Env`; only `LineWithEnv` drops a caller entry of such a name, `Argv` does not.
+A tented start whose policy declares `agent_cache` now loads the hub's gate config, so a gate config that fails to load fails the start.
+The farm machine septim lacks the Landlock ABI; the gate reran the tier1 `TestAgentPolicy_*` tests on this machine.
+
+Reads:
+- `internal/tenting/agentcache.go`: CreateAgentCache, createHubAgentCache, tentSettings, ensureBeneath
+- `internal/tenting/tenting.go` lines 180-215: Confinement and its fields
+- `internal/tenting/paneline.go` lines 20-75: LineWithEnv, the order of the env words

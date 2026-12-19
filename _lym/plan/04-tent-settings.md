@@ -1,7 +1,7 @@
 # Card 4 — tent-settings
 
 **Create:**
-- `plan:internal/tenting#tentSettings` -> `func tentSettings(boltDir, cache, home string) (map[string]string, []string, error)`
+- `internal/tenting#tentSettings`
 
 **Edit:**
 - `internal/tenting#Confinement`
