@@ -1,6 +1,6 @@
 # A landing during another landing's deploy fails that deploy
 
-`deploy-race-two-landings` · Note · bug, deploy, landing
+`deploy-race-two-landings` · Task · bug, deploy, landing · draft
 
 Two landings close together on `main` make the first one's deploy fail.
 
