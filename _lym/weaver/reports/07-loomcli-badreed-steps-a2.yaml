@@ -1,0 +1,30 @@
+status: OK
+head_sha: b50d33e51f5935453cab872e7c5b4b4b9a493754
+journal: |
+  Cards 7, 8, 9, 23, 27 and 28 are committed and the batch gate passed.
+  loomcli's builderCallCap is now 222 (222 counted sites); card 33 recounts it after later parent merges.
+  burlerengine's test-count baseline is raised for TestConcludeHalf (141 against 139 at the merge base).
+  Card 29 removes the Review and Fix outcome tables whose rows that table holds, which brings the count back down.
+  burlerengine's fakes and fixtures are in rig_helper_test.go: newTestProfile(t, profileOptions{...}) and testFanConfig(standard...).
+  concludeHalf is in conclude.go; factsOfRun is the errors.Is mapping the engine flow of card 29 must keep reached.
+  loomengine writes module config with seedModuleConfig; layouts come from planTableLayout(t, anchorRel).
+  A gate run can end in a cold fixer that commits its own `fix:` commit; read git log after a gate.
+  Once, such a commit dropped a file name a card required in a header, to shorten an over-long comment line.
+  .scratch/test-cut-loom-plan-ledger.md holds loomcli's removed-test lines; its other package sections are still empty.
+reads:
+  - path: internal/burlerengine/rig_helper_test.go
+    holds: "the fake shuttle, review texts, profile and fan-config builders and stencil seeders"
+  - path: internal/burlerengine/conclude.go
+    holds: "conclusionFacts, factsOfRun and concludeHalf"
+  - path: internal/burlerengine/review_test.go
+    holds: "the review table-shape, outcome, digest and probe/resume tables"
+  - path: internal/burlerengine/fix_test.go
+    holds: "the fix table-shape, outcome, refusal and probe/resume tables"
+  - path: internal/loomengine/config_test.go
+    lines: 25-95
+    holds: "seedModuleConfig, seedLoomConfig, writeLensesYAML and seedConfigsWith"
+  - path: internal/loomengine/plan_test.go
+    lines: 25-50
+    holds: "planTableLayout and planTableConfig"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

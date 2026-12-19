@@ -3,11 +3,11 @@
 **Create:**
 - `internal/burlerengine/conclude.go`
 - `internal/burlerengine/conclude_test.go`
-- `plan:internal/burlerengine#conclusionFacts` -> `type conclusionFacts struct`
-- `plan:internal/burlerengine#conclusion` -> `type conclusion struct`
-- `plan:internal/burlerengine#conclusionRead` -> `type conclusionRead int`
-- `plan:internal/burlerengine#concludeHalf` -> `func concludeHalf(f conclusionFacts) conclusion`
-- `plan:internal/burlerengine#TestConcludeHalf` -> `func TestConcludeHalf(t *testing.T)`
+- `internal/burlerengine#conclusionFacts`
+- `internal/burlerengine#conclusion`
+- `internal/burlerengine#conclusionRead`
+- `internal/burlerengine#concludeHalf`
+- `internal/burlerengine#TestConcludeHalf`
 
 **Edit:**
 - `internal/burlerengine#Engine.concludeReview`

@@ -8,7 +8,7 @@
 - `internal/loomcli#TestLoomResumeRefusesWithoutLiveDriverAndBootstrapHealsAnOriginRecord`
 
 **Create:**
-- `plan:internal/loomcli#TestLoomResumeReconcilesThenRefusesWithoutALiveDriver` -> `func TestLoomResumeReconcilesThenRefusesWithoutALiveDriver(t *testing.T)`
+- `internal/loomcli#TestLoomResumeReconcilesThenRefusesWithoutALiveDriver`
 
 **Extends:**
 - `.scratch/test-cut-loom-plan-ledger.md`

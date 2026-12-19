@@ -12,3 +12,25 @@ Reads:
 - `internal/loomcli/receivers_helper_test.go`: the shared receivers, fakes, status and config writers of loomcli's tests
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
 - `internal/loomcli/notifystamp_integration_test.go`: the pair-hub notice family flow and startNoticeOrch
+
+## Batch 07-loomcli-badreed-steps, attempt 2
+
+Cards 7, 8, 9, 23, 27 and 28 are committed and the batch gate passed.
+loomcli's builderCallCap is now 222 (222 counted sites); card 33 recounts it after later parent merges.
+burlerengine's test-count baseline is raised for TestConcludeHalf (141 against 139 at the merge base).
+Card 29 removes the Review and Fix outcome tables whose rows that table holds, which brings the count back down.
+burlerengine's fakes and fixtures are in rig_helper_test.go: newTestProfile(t, profileOptions{...}) and testFanConfig(standard...).
+concludeHalf is in conclude.go; factsOfRun is the errors.Is mapping the engine flow of card 29 must keep reached.
+loomengine writes module config with seedModuleConfig; layouts come from planTableLayout(t, anchorRel).
+A gate run can end in a cold fixer that commits its own `fix:` commit; read git log after a gate.
+Once, such a commit dropped a file name a card required in a header, to shorten an over-long comment line.
+.scratch/test-cut-loom-plan-ledger.md holds loomcli's removed-test lines; its other package sections are still empty.
+
+Reads:
+- `internal/burlerengine/rig_helper_test.go`: the fake shuttle, review texts, profile and fan-config builders and stencil seeders
+- `internal/burlerengine/conclude.go`: conclusionFacts, factsOfRun and concludeHalf
+- `internal/burlerengine/review_test.go`: the review table-shape, outcome, digest and probe/resume tables
+- `internal/burlerengine/fix_test.go`: the fix table-shape, outcome, refusal and probe/resume tables
+- `internal/loomengine/config_test.go` lines 25-95: seedModuleConfig, seedLoomConfig, writeLensesYAML and seedConfigsWith
+- `internal/loomengine/plan_test.go` lines 25-50: planTableLayout and planTableConfig
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
