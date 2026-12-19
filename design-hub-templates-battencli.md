@@ -1,6 +1,6 @@
 # Copy battencli's test hubs from shared hubforge templates
 
-`hub-templates-battencli` · Task · enhancement, gate, testkit · running · Drift-Baseline
+`hub-templates-battencli` · Task · enhancement, gate, testkit · running · Drift-Await
 
 ## Goal
 
