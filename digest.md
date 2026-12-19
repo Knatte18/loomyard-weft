@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:46:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:48:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 cost-baseline-gate-noise-floor
+
+- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## tent-local-tcp-blocks-vstest
 
@@ -42,12 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
-
-## T2 cost-baseline-gate-noise-floor
-
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## budget-findings-halt-landing
 
