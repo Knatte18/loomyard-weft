@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:43:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:44:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-webster
+
+- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
+- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## T6 tent-policy-agent-cache
 
@@ -139,13 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
-
-## T9 test-cut-webster
-
-- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## T1 test-cut-shuttle
 
@@ -912,10 +913,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
 - 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
 - 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: released, status draft → none, because Release of the darn task made from B1 by triage, deps set.
-- 12-18 14:44 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: depends_on, because Waits of note B1 dobby-catchup-board-ahead named in the triage line.
-- 12-18 14:43 board-write by ly:triage: changed T15 dobby-catchup-board-ahead: handle B1 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone, a bug note on dobby and board: made a draft darn task by the bug rule of lym board entry-types, profile light.
-- 12-18 14:43 board-write by ly:orch: created B1 dobby-catchup-board-ahead (note)
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -1552,7 +1549,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:53 settle by ly:RELAY: handed question #9348 on to ly:orch, because the answerer escalated: Neither point is answered by the entry or the record, and both fall under the hand-on cases. (1) D7 ends "A package that falls short of either fails", where the two measures are the target reached with the named census git calls and the measured fall alone reaching half the target. The asker says fabriccli's measured fall cannot reach half of its 500 target under D4. The record gives no way to leave fabriccli short: the plan to keep it and name the failure contradicts the D7 line and acceptance criterion D7. Lowering fabriccli's target needs a recorded decision, which is a design choice the record leaves open. Reordering or splitting its scenario tests would widen the run's scope: the entry's Delivers line keeps fabriccli's tests under D4's two-copy floor, and D9 names that restructure as left to batten-fabric-test-restructure. (2) D7 states two runs, the before run and the after run, and no spare run. An extra after run beyond the two is not granted by the entry or the record, and granting it is the orch's call.
 - 12-18 14:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:52 settle by ly:RELAY: started an answerer for question #9348 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:44 settle by ly:RELAY: started an answerer for question #9341 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## scoper-none-silent-nested-module
 
@@ -1813,5 +1809,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:51 board-write by operator: changed T17 peer-service-pairing: ahead_of, depends_on; changed P3 unattended-nights: order; changed T23 scoper-none-silent-nested-module: depends_on; removed T16 peer-start-root-steps
 - 12-18 14:45 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-catchup-board-ahead` (`dobby-catchup-board-ahead`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-catchup-board-ahead`, because B1 waited only on open tasks, so it became a draft darn task of profile light (a bug on dobby and board); its waits were set and the task released.
-- 12-18 14:43 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-catchup-board-ahead, because the note-to-task row gives the module the line's notes
 
