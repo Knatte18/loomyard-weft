@@ -1,6 +1,6 @@
 # Red-first gate passes a bug fix whose diff changes only prose
 
-`red-first-prose-only-pass` · Task · bug, loom, stencil · starting · Open-Window
+`red-first-prose-only-pass` · Task · bug, loom, stencil · starting · Seed-IDE
 
 ## What is wrong
 
