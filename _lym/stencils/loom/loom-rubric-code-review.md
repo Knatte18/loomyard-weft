@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=3bf6174313fcab78ce95e444183651a6a3cecb12912a22a8eafb0322e4c73d76 build=d4a07616b484981125bed985a1173eb201750b84 time=2026-12-18T17:17:15Z -->
+lym-stencil: sha256=c83c826db692d55877187830c887425989d065906311c54ce00ac96cd2eed3ab build=ee855466727454189d0bdca911ba1ac9c4546f6d time=2026-12-19T15:38:25Z -->
 
 # Code-Review rubric
 
@@ -169,6 +169,7 @@ Do not flag any of the following as a finding:
   The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging the diff's tests.
   A test the diff adds or changes that the rule does not admit is a finding, raised and grounded as that rule's review list says.
   On top of that list:
+  - a new top-level test function where a test of its package covers the area names that test;
   - a per-helper test names the public-surface test that already covers the helper;
   - a review-fix test added for a finding that was not a coverage gap names that finding;
   - a tautological test names the independent value it should assert;
