@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:00:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:02:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bench-tier-times-neve-septim
+
+- 12-19 09:02 settle by ly:orch: decision add: Whole-tree calls take --all, one extra repeat per farm fallback, because Without --all a tier call runs only the diff scope, not the whole tree the Question asks for; a farm fallback measures the wrong host, so one repeat keeps the comparison valid.
+- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 08:59 settle by ly:RELAY: handed question #9735 on to ly:orch, because the answerer escalated: The record does not settle either request, and both would change what it states. 1. Adding --all. The record's Question asks for "each gate tier ... over the whole tree", but its Calls section lists `lym gate test --tier N --no-carry --host local` without --all and says "Four calls, one repeat each, no other inputs." The asker's reading of the code holds: in internal/gatecli/scope.go, computeScope gives a call with no targets and no --all a diff-derived scope, not the whole tree. So the Calls contradict the Question. Changing the recorded calls is a change to the record (the asker also asks for a `lym loom decision add`), which I cannot grant. 2. An extra repeat per farm call. The record says "one repeat each". `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead." Allowing an extra repeat would widen the limit the record states. For the orch: the host rule gives `--host farm` when a farm peer serves the package's language, and `--host local` only when none does or the record names local times. This record names both a local and a farm side, as the comparison it asks for.
+- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 08:59 settle by ly:RELAY: started an answerer for question #9735 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
+- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## review-fix-login-file-rule
 
@@ -17,17 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:40 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
-
-## bench-tier-times-neve-septim
-
-- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:59 settle by ly:RELAY: handed question #9735 on to ly:orch, because the answerer escalated: The record does not settle either request, and both would change what it states. 1. Adding --all. The record's Question asks for "each gate tier ... over the whole tree", but its Calls section lists `lym gate test --tier N --no-carry --host local` without --all and says "Four calls, one repeat each, no other inputs." The asker's reading of the code holds: in internal/gatecli/scope.go, computeScope gives a call with no targets and no --all a diff-derived scope, not the whole tree. So the Calls contradict the Question. Changing the recorded calls is a change to the record (the asker also asks for a `lym loom decision add`), which I cannot grant. 2. An extra repeat per farm call. The record says "one repeat each". `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead." Allowing an extra repeat would widen the limit the record states. For the orch: the host rule gives `--host farm` when a farm peer serves the package's language, and `--host local` only when none does or the record names local times. This record names both a local and a farm side, as the comparison it asks for.
-- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:59 settle by ly:RELAY: started an answerer for question #9735 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
-- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## tent-local-tcp-blocks-vstest
 
@@ -1352,9 +1353,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-wave-cpu
 
 - 12-18 10:46 landing by ly:DOBBY: dobby-pass-wave-cpu: landed as be979889c929
-- 12-18 09:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 09:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 09:01 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2, the hard cap: F1 (carried round-1 F2, the per-hour process and CPU figure) accepted as a gap, as ruling arbiter-r1-004f87 already does, measured after deploy under board note dobby-pass-wave-followup-004f87. F2 (carried round-1 F4, the skip covers only the go-driven running child) accepted as a narrowing, as ruling arbiter-r1-5af1cb already does, with the other states under board note dobby-pass-wave-followup-5af1cb. Neither ruling leaves fixer work; the review is APPROVED, the judge CONVERGED, no BLOCKING finding is open and the live gate is green.
 
 ## farm-skipped-tes-followup-03762e
 
