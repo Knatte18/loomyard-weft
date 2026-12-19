@@ -46,3 +46,15 @@ Reads:
 - `internal/webstercore/audit.go`: the audit evidence and verdict types, JudgeAuditAcceptance, ClassifyRecordsSide, StepAcceptHead, the restore steps and the shared reason, note and step constants
 - `internal/webstercore/audit_test.go`: TestAuditRules, the tier0 rule table of the audit family
 - `internal/websterengine/auditledger.go` lines 88-235: AcceptPendingAudit and reconcileAcceptHead, which gather facts for the core's audit rules
+
+## Batch 05-verify-gate-rules, attempt 1
+
+The verify gate's rules are in internal/webstercore/verifygate.go; the closure in websterengine/verifygate.go keeps every seam call and its order.
+The raise of webstercore's count baseline now states TestVerifyGateRules, so a later card adding a top-level test there raises it again.
+`lym gate test --tier 1 ./internal/websterengine` passed on the card 5 tree (1377 passed), beyond the tier0-only card gate.
+`lym loom lint-comments` rejects a comment sentence broken before "and" or after a comma that opens no independent clause.
+
+Reads:
+- `internal/webstercore/verifygate.go`: the arrival, run, earlier pre-fix head and pass-record facts, their step functions, RouteFailure and FixedHeadOnPass
+- `internal/webstercore/verifygate_test.go`: TestVerifyGateRules, the tier0 rule table of the verify gate family
+- `internal/websterengine/verifygate.go` lines 314-420: setPreFixHead, earlierPreFixHead, recordGatePass and mutateGateState, the state helpers that build facts for the core

@@ -3,21 +3,21 @@
 **Create:**
 - `internal/webstercore/verifygate.go`
 - `internal/webstercore/verifygate_test.go`
-- `plan:internal/webstercore#VerifyArrivalFacts` -> `type VerifyArrivalFacts struct`
-- `plan:internal/webstercore#VerifyArrivalStep` -> `type VerifyArrivalStep int`
-- `plan:internal/webstercore#StepVerifyArrival` -> `func StepVerifyArrival(f VerifyArrivalFacts) VerifyArrivalStep`
-- `plan:internal/webstercore#VerifyRunFacts` -> `type VerifyRunFacts struct`
-- `plan:internal/webstercore#VerifyRunChoice` -> `type VerifyRunChoice int`
-- `plan:internal/webstercore#ChooseAfterVerifyRun` -> `func ChooseAfterVerifyRun(run VerifyRunFacts, rerun bool, firstBudget bool) VerifyRunChoice`
-- `plan:internal/webstercore#RouteFailure` -> `func RouteFailure(cold bool, failures, attempts, fixCommits, lastFixCommits int) bool`
-- `plan:internal/webstercore#FixedHeadOnPass` -> `func FixedHeadOnPass(preFix, head string) string`
-- `plan:internal/webstercore#EarlierPreFixFacts` -> `type EarlierPreFixFacts struct`
-- `plan:internal/webstercore#EarlierPreFixStep` -> `type EarlierPreFixStep int`
-- `plan:internal/webstercore#StepEarlierPreFix` -> `func StepEarlierPreFix(f EarlierPreFixFacts) EarlierPreFixStep`
-- `plan:internal/webstercore#GatePassFacts` -> `type GatePassFacts struct`
-- `plan:internal/webstercore#GatePassRecord` -> `type GatePassRecord struct`
-- `plan:internal/webstercore#RecordGatePass` -> `func RecordGatePass(f GatePassFacts) GatePassRecord`
-- `plan:internal/webstercore#TestVerifyGateRules` -> `func TestVerifyGateRules(t *testing.T)`
+- `internal/webstercore#VerifyArrivalFacts`
+- `internal/webstercore#VerifyArrivalStep`
+- `internal/webstercore#StepVerifyArrival`
+- `internal/webstercore#VerifyRunFacts`
+- `internal/webstercore#VerifyRunChoice`
+- `internal/webstercore#ChooseAfterVerifyRun`
+- `internal/webstercore#RouteFailure`
+- `internal/webstercore#FixedHeadOnPass`
+- `internal/webstercore#EarlierPreFixFacts`
+- `internal/webstercore#EarlierPreFixStep`
+- `internal/webstercore#StepEarlierPreFix`
+- `internal/webstercore#GatePassFacts`
+- `internal/webstercore#GatePassRecord`
+- `internal/webstercore#RecordGatePass`
+- `internal/webstercore_test#TestVerifyGateRules`
 
 **Edit:**
 - `internal/websterengine#newVerifyGate`

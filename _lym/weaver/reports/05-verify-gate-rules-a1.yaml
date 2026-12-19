@@ -1,0 +1,15 @@
+status: OK
+head_sha: c98ca878c7c8bb580fa62f5facbb59bbe76edc0a
+journal: |
+  The verify gate's rules are in internal/webstercore/verifygate.go; the closure in websterengine/verifygate.go keeps every seam call and its order.
+  The raise of webstercore's count baseline now states TestVerifyGateRules, so a later card adding a top-level test there raises it again.
+  `lym gate test --tier 1 ./internal/websterengine` passed on the card 5 tree (1377 passed), beyond the tier0-only card gate.
+  `lym loom lint-comments` rejects a comment sentence broken before "and" or after a comma that opens no independent clause.
+reads:
+  - path: internal/webstercore/verifygate.go
+    holds: "the arrival, run, earlier pre-fix head and pass-record facts, their step functions, RouteFailure and FixedHeadOnPass"
+  - path: internal/webstercore/verifygate_test.go
+    holds: "TestVerifyGateRules, the tier0 rule table of the verify gate family"
+  - path: internal/websterengine/verifygate.go
+    lines: 314-420
+    holds: "setPreFixHead, earlierPreFixHead, recordGatePass and mutateGateState, the state helpers that build facts for the core"
