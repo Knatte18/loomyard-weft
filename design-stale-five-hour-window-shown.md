@@ -1,6 +1,6 @@
 # An account keeps a stale five-hour reading after its plan dropped the window
 
-`stale-five-hour-window-shown` · Task · bug, shuttle, claude · landing · Finalize
+`stale-five-hour-window-shown` · Task · bug, shuttle, claude · done
 
 ## What happened
 
