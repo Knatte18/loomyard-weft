@@ -1,0 +1,920 @@
+{
+  "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
+  "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
+  "planFingerprint": "a16b5870425fe9f4aa2e81c43d4defc938ddc09e8855b94ae54c4f262ce0a5f3",
+  "planFileHashes": {
+    "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
+    "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
+    "02-landingcore-finalize-steps.md": "9eb84f3679f007a016732c49cf0bfb6053992191a4afbce63aa068baa50db5eb",
+    "03-landingcore-queue-choices.md": "bdad66d6751cce60f28ed1dab2001ee49a3f15306fb158f64b9f575fc542c6fb",
+    "04-landingcore-gate-fixer-choices.md": "31261a03546c0e039c600f38bc86c7a059a1fc66e34bf7c82265b2528c989fab",
+    "05-landingcore-owner-preverify.md": "88091b67d13641ec0daa5b0d893c9e047f0201a5ec0e78eb9843287bffd4af17",
+    "06-landingcore-prreview-choices.md": "e7e8ca38515abc42d8e504709138cc7ad4cd8bd07669e7aad78068f386b4f6e6",
+    "07-landingcore-guard-premerge-align.md": "3d6434eb9020de9dc18e1dc0eb63591a50a185b247d4434e3b0651145c12d942",
+    "08-landingshed-rig-flow.md": "2ea77cab0825cded4ceb70a9c3fad98b971a7aecabb536085b2d5d55534593d0",
+    "09-fabriccore-fold.md": "c269cb26757bb7b20f14ef0eb3f4f2aa1b248186747f8765e9fd6f1cbbc6ce74",
+    "10-fabriccore-destroy-ownership.md": "1cc096c53797837febf8ec1aca40cca402230a3cc26987c3ddca990ea28648e7",
+    "11-fabriccore-host-git-rules.md": "ccdae40bf92592bb73222f05cd92406dca5b8f41ab8f4bae2d829a6c823480db",
+    "12-fabriccore-engine-misc-rules.md": "df25a73deea54a2d83da88a6c73d5019ed5801f3a319a5c1f710b4987fbbd742",
+    "13-fabriccore-anchor-remove-rules.md": "b3ad9dfe676174c020291443507cba84bbd05a09ea0a8e866ed828c69087f364",
+    "14-fabriccli-rig-flows.md": "fae182b3aa01a67ff045725027d2e971b570c018e2e915d38ff75bbf91dd55d0",
+    "15-pairteardown-rules.md": "07dadf8bc5a8f15dd7a8f1240b9c6ff0a72b55a18d439782c0970a15d7fd4e85",
+    "16-pairteardown-rig-flow.md": "0343dc5e65d2d2098fb4f4bb36c8abca74e371c2b3658021451d2cfb97b1e75e",
+    "17-gitrepo-rules.md": "5d82e3865f8d56e5fea4e798be4543f3eb0567f991384575c6ac247b3b6a6440",
+    "18-gitrepo-rig-flows.md": "0538e1a0506101bafe98e96a7c824433a50926bd0c39dbeee7a4eae810705722",
+    "19-redundancy-reports.md": "a70840a1a03ca29d682bb957fcc471084ce38d335ff5dd41db2b53fae414e78a",
+    "20-landingshed-cut.md": "14d4bd1f8f537da8eabf5e79324dce9a70a2d87a495d13854c1e821bec2ca1d6",
+    "21-pairteardown-cut.md": "48f6505d44765d644c0062402d8c9713bcd8ec43cd2957e8882f63e477a501c9",
+    "22-fabriccli-cut.md": "de26a99b4d7d41980c87c1f1d13bef126e595e4f7bc41b59f97ef9a4a9e479b5",
+    "23-gitrepo-cut.md": "e23c8d4e74f6897bdd744f4d6d2c89e4ccc4847c473b7c249a4567ca9d657599",
+    "24-measure-after.md": "61f456b3e01d2c876a12212a71e89948c259764212444b4758cc4ed0d7ff1d44"
+  },
+  "planOverviewFrameHash": "99cb465c8ad50f71b915d9b1b22a093e10babe0059eae19de016edcad570eac2",
+  "partition": [
+    {
+      "cards": [
+        "01-measure-before"
+      ],
+      "profile": "dag",
+      "estimate": 86902,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 4288,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 288,
+            "reads": {
+              "package:docs/benchmarks": 2000,
+              "tests:docs/benchmarks": 2000
+            },
+            "messages": 0.54,
+            "written": 4014.0000000000005
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-landingcore-finalize-steps"
+      ],
+      "profile": "dag",
+      "estimate": 369282,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 69120,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 1728,
+            "reads": {
+              "file:docs/overview.md": 36936,
+              "file:internal/fabriccore/leaf_enforcement_test.go": 336,
+              "file:internal/landingshed/doc.go": 3084,
+              "file:internal/loomcore/testmain_test.go": 180,
+              "file:pattern/PATTERN-leaf-packages.md": 2856,
+              "package:cmd/lym": 2000,
+              "package:docs": 2000,
+              "package:docs/benchmarks": 2000,
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "package:pattern": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 31.860000000000003,
+            "written": 221562.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-landingcore-queue-choices"
+      ],
+      "profile": "dag",
+      "estimate": 256526,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 9128,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1128,
+            "reads": {
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 24.3,
+            "written": 168798
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-landingcore-gate-fixer-choices"
+      ],
+      "profile": "dag",
+      "estimate": 289812,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 16272,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 1188,
+            "reads": {
+              "file:internal/landingshed/doc.go": 3084,
+              "package:cmd/lym": 2000,
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 28.080000000000002,
+            "written": 194940
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-landingcore-owner-preverify"
+      ],
+      "profile": "dag",
+      "estimate": 218394,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 15960,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 876,
+            "reads": {
+              "file:internal/landingshed/doc.go": 3084,
+              "package:cmd/lym": 2000,
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 17.82,
+            "written": 123834
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-landingcore-prreview-choices"
+      ],
+      "profile": "dag",
+      "estimate": 278144,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 12164,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1080,
+            "reads": {
+              "file:internal/landingshed/doc.go": 3084,
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 27,
+            "written": 187380
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-landingcore-guard-premerge-align"
+      ],
+      "profile": "dag",
+      "estimate": 173096,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 11804,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 720,
+            "reads": {
+              "file:internal/landingshed/doc.go": 3084,
+              "package:internal/landingcore": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:internal/landingcore": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 11.88,
+            "written": 82692
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-landingshed-rig-flow",
+        "09-fabriccore-fold"
+      ],
+      "profile": "dag",
+      "estimate": 156198,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 20424,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 948,
+            "reads": {
+              "file:internal/fabricengine/broadrig_test.go": 7140,
+              "package:docs/benchmarks": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 4.86,
+            "written": 34482
+          },
+          {
+            "card": 9,
+            "card_text": 336,
+            "reads": {
+              "package:internal/fabriccore": 2000,
+              "tests:internal/fabriccore": 2000
+            },
+            "messages": 3.24,
+            "written": 22692
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-fabriccore-destroy-ownership"
+      ],
+      "profile": "dag",
+      "estimate": 143844,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 12540,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 540,
+            "reads": {
+              "package:docs/benchmarks": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52704
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-fabriccore-host-git-rules"
+      ],
+      "profile": "dag",
+      "estimate": 204132,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 12876,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 876,
+            "reads": {
+              "package:docs/benchmarks": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 16.200000000000003,
+            "written": 112656.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "12-fabriccore-engine-misc-rules"
+      ],
+      "profile": "dag",
+      "estimate": 228552,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 14868,
+        "cards": [
+          {
+            "card": 12,
+            "card_text": 948,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 1920,
+              "package:docs/benchmarks": 2000,
+              "package:internal/fabriccore": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 19.44,
+            "written": 135084
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-fabriccore-anchor-remove-rules"
+      ],
+      "profile": "dag",
+      "estimate": 218124,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 19224,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 1068,
+            "reads": {
+              "file:internal/fabriccli/doc.go": 2556,
+              "file:internal/fabriccore/doc.go": 3600,
+              "package:docs/benchmarks": 2000,
+              "package:internal/fabriccli": 2000,
+              "package:internal/fabriccore": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/fabriccli": 2000,
+              "tests:internal/fabriccore": 2000
+            },
+            "messages": 17.28,
+            "written": 120300.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-fabriccli-rig-flows"
+      ],
+      "profile": "dag",
+      "estimate": 128690,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 15848,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 708,
+            "reads": {
+              "file:internal/fabricengine/broadrig_test.go": 7140,
+              "package:docs/benchmarks": 2000,
+              "package:internal/fabriccli": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/fabriccli": 2000
+            },
+            "messages": 4.86,
+            "written": 34242
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-pairteardown-rules"
+      ],
+      "profile": "dag",
+      "estimate": 285860,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 12428,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 1080,
+            "reads": {
+              "file:internal/pairteardown/doc.go": 3348,
+              "package:docs/benchmarks": 2000,
+              "package:internal/pairteardown": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/pairteardown": 2000
+            },
+            "messages": 28.080000000000002,
+            "written": 194832
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-pairteardown-rig-flow"
+      ],
+      "profile": "dag",
+      "estimate": 132416,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 15848,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 708,
+            "reads": {
+              "file:internal/fabricengine/broadrig_test.go": 7140,
+              "package:docs/benchmarks": 2000,
+              "package:internal/pairteardown": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/pairteardown": 2000
+            },
+            "messages": 5.4,
+            "written": 37968
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-gitrepo-rules"
+      ],
+      "profile": "dag",
+      "estimate": 157032,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 18000,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 816,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/fabric-batten.md": 2760,
+              "file:internal/gitrepo/doc.go": 2424,
+              "package:docs/benchmarks": 2000,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 8.64,
+            "written": 60432.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-gitrepo-rig-flows",
+        "19-redundancy-reports",
+        "20-landingshed-cut"
+      ],
+      "profile": "dag",
+      "estimate": 182768,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 17,
+        "startup": 78600,
+        "read_union": 27560,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 684,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 2424,
+              "package:docs/benchmarks": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49122
+          },
+          {
+            "card": 19,
+            "card_text": 564,
+            "reads": {
+              "package:docs/benchmarks": 2000,
+              "tests:docs/benchmarks": 2000
+            },
+            "messages": 0.54,
+            "written": 4290
+          },
+          {
+            "card": 20,
+            "card_text": 840,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
+              "file:internal/fabricengine/builderbudget_test.go": 300,
+              "package:cmd/lym": 2000,
+              "package:docs/benchmarks": 2000,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/landingshed": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/landingshed": 2000
+            },
+            "messages": 3.24,
+            "written": 23196
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "21-pairteardown-cut",
+        "22-fabriccli-cut"
+      ],
+      "profile": "dag",
+      "estimate": 170394,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 18,
+        "startup": 78600,
+        "read_union": 42168,
+        "cards": [
+          {
+            "card": 21,
+            "card_text": 552,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
+              "file:pattern/PATTERN-run-fsm.md": 984,
+              "package:docs/benchmarks": 2000,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/pairteardown": 2000,
+              "package:pattern": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/pairteardown": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.24,
+            "written": 22908
+          },
+          {
+            "card": 22,
+            "card_text": 636,
+            "reads": {
+              "file:docs/research/README.md": 8964,
+              "file:docs/research/no-fake-other-modules.md": 1524,
+              "file:docs/research/no-fake-other-modules/fabric-batten.md": 2760,
+              "package:docs/benchmarks": 2000,
+              "package:docs/research": 2000,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/fabriccli": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:docs/research": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/fabriccli": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26718
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "23-gitrepo-cut",
+        "24-measure-after"
+      ],
+      "profile": "dag",
+      "estimate": 122166,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 19,
+        "startup": 78600,
+        "read_union": 16548,
+        "cards": [
+          {
+            "card": 23,
+            "card_text": 612,
+            "reads": {
+              "file:pattern/PATTERN-single-repo-hub.md": 708,
+              "file:pattern/PATTERN-tent-git-writes.md": 2904,
+              "package:docs/benchmarks": 2000,
+              "package:internal/gitrepo": 2000,
+              "package:pattern": 2000,
+              "tests:docs/benchmarks": 2000,
+              "tests:internal/gitrepo": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.24,
+            "written": 22968
+          },
+          {
+            "card": 24,
+            "card_text": 324,
+            "reads": {
+              "package:docs/benchmarks": 2000,
+              "tests:docs/benchmarks": 2000
+            },
+            "messages": 0.54,
+            "written": 4050.0000000000005
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "measure-before",
+      "cards": [
+        "01-measure-before"
+      ],
+      "cardHashes": {
+        "01-measure-before": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c"
+      },
+      "startSha": "255c945f48646f30b8c6296984d00b969416bd0a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:32:55Z",
+      "begunAt": "2026-12-19T19:32:55Z",
+      "endedAt": "2026-12-19T19:37:32Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-measure-before",
+        "status": "done",
+        "head_sha": "7174d3fe1855371bf07635217bed346abc1d84ef"
+      },
+      "cardShas": [
+        "7174d3fe1855371bf07635217bed346abc1d84ef"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/01-measure-before-a1.yaml",
+      "strandGuid": "5415c9640814701fa1e6580737d93f7e",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:32:55Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "7174d3fe1855371bf07635217bed346abc1d84ef"
+  },
+  "lastEnd": "7174d3fe1855371bf07635217bed346abc1d84ef"
+}
