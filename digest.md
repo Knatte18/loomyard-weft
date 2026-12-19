@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:44:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:44:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 approve-local-tcp-sandboxes
+
+- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## U1 step-trial-step3-rer-c9-531fcad3
 
