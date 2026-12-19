@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:12:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:13:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-followup-603b7a
+
+- 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## farm-keep-runs-on-septim
 
@@ -36,15 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
 - 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
-
-## fixture-pair-add-followup-603b7a
-
-- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## dobby-pass-pause-followup-ed4690
 
@@ -1526,7 +1527,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 18:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.
-- 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
 
 ## typing-lag-no-status-job
 
@@ -1800,5 +1800,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:36 board-write by operator: changed T12 battencli-code-share-restructure: depends_on; removed T5 abandon-held-run-hangs
 - 12-18 17:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 17:26 board-write by operator: changed T20 gate-place-ignores-host-load: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T12 battencli-code-share-restructure: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; removed T46 gates-skip-guards-and-new-tests; removed T2 batten-fabric-test-restructure; removed T31 run-watch-stale-escalation
-- 12-18 17:13 board-write by operator: changed T9 farm-skipped-tests-hide-failures: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T27 finalize-parent-lock-rehalt-loop: depends_on; changed B3 budget-findings-halt-landing: depends_on; removed T53 landing-cpu-baseline-noise-stops
 
