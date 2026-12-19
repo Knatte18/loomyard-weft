@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Operator step for trial-step3-rer-c9a015-decisions, asked in question #9804** | [`step-trial-step3-rer-c9-531fcad3`](design-step-trial-step3-rer-c9-531fcad3.md) |  | 3m<br>3m |  |
+| U1 |  | **Operator step for trial-step3-rer-c9a015-decisions, asked in question #9804** | [`step-trial-step3-rer-c9-531fcad3`](design-step-trial-step3-rer-c9-531fcad3.md) |  | 4m<br>4m |  |
 
 ## Research (1)
 
