@@ -262,6 +262,12 @@ Decision: Each cut card's per-file accounting comes at run time from the redunda
 
 Rationale: Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
 
+### Added after Discussion (parent, 2026-12-19): F11: no second redundancy run
+
+Decision: Drop the redundancy re-run from cut cards 20 to 23; D9's one run per package stands.
+
+Rationale: Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
+
 ## Constraints
 
 - `PATTERN-test-speed`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-test-stand-ins` and `PATTERN-refusal-way-forward` hold for every card.
