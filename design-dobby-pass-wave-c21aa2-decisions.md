@@ -2,6 +2,8 @@
 
 `dobby-pass-wave-c21aa2-decisions` · Note · feature
 
+Depends on: [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md)
+
 Report: `docs/research/dobby-pass-wave-followup-004f87.md`, the deployed dobby measured on Neve on 2026-12-19 while it drove 13 to 15 runs.
 
 Findings that ask for a decision:
