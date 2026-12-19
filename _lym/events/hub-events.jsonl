@@ -10638,3 +10638,4 @@
 {"time":"2026-12-19T16:59:58.42030557Z","id":"c89dfd7c0db23dcd","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-pause-followup-ed4690","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T17:00:02.958458098Z","id":"066da09cd3662922","machine":"neve","actor":"ly:DOBBY","slug":"fixture-pair-add-followup-603b7a","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T17:00:54.413282387Z","id":"9c28e08444d50469","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-19T17:00:54.809559747Z","id":"d6faa253c78c519d","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}

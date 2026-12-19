@@ -1598,6 +1598,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## Events with no entry
 
 - 12-19 17:00 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:00 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 16:49 settle by ly:AUTONOMY: started the triage agent ly:triage over fixture-pair-add-followup-603b7a, because the note-to-task row gives the module the line's notes
 - 12-19 16:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
