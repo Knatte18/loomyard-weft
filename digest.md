@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:38:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:41:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-broad-flow-tests
@@ -1482,7 +1482,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
-- 12-18 12:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 
 ## gate-package-rat-followup-6a6f0c
 
@@ -1499,10 +1498,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:41 settle by ly:orch: decision add: No test seam: the fix is the tenter v0.11.0 bump, because The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
 - 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
 - 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
+- 12-19 12:41 board-write by operator: removed T4 loomcli-broad-flow-tests; removed T17 fabriccli-broad-flow-tests
 - 12-19 12:33 settle by ly:triage: the triage agent settled its line: tasks made: `boardengine-git-calls-rest` (`boardengine-git-calls-rest`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made boardengine-git-calls-rest a draft darn task (profile solid, project gate-speed, touches internal/hubforge and internal/boardengine) and left it a draft with no depends_on, because triage-rules leaves a task in gate-speed for the draft offer; at release it should wait on gatecli-test-cost-cut, loomcli-broad-flow-tests, battencli-broad-flow-tests, boardengine-broad-flow-tests (halted at Code-Bouncer) and fabriccli-broad-flow-tests. The upsert's hub-config warning on the body looks like a false match on "config and remote reads".
 - 12-19 12:32 settle by ly:AUTONOMY: started the triage agent ly:triage over boardengine-git-calls-rest, because the note-to-task row gives the module the line's notes
 - 12-19 12:30 board-write by operator: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T14 dobby-pass-panic-containment
@@ -1702,5 +1701,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
 - 12-18 12:54 settle by ly:AUTONOMY: dropped ly:peer-service-pairing:plan's reply #9306, because its forward has no entry in the relay record
-- 12-18 12:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
