@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:07:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:12:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## wait-process-live-after-figures
+
+- 12-19 20:12 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
+- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
 
 ## lym-wait-process-fold
 
@@ -303,13 +311,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
-
-## T8 wait-process-live-after-figures
-
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
-- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
 
 ## lym-idle-process-memory
 
@@ -1510,7 +1511,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
 - 12-18 20:28 board-write by ly:orch: changed T16 tent-probe-private-home: released, status draft → none, because Draft offer: release closed-area with T16 tent-probe-private-home; no operator hold, farm wait or disabled tool in the bodies
-- 12-18 20:07 board-write by ly:triage: changed T16 tent-probe-private-home: handle B1 → T16, kind note → task, labels, priority, profile none → solid, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a darn task, solid since the fix spans every guarded directory and the refusal text (entry-types rule).
 
 ## creel-machine-mail-peer-links
 
@@ -1540,10 +1540,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-place-ignores-host-load
 
 - 12-18 20:50 landing by ly:DOBBY: gate-place-ignores-host-load: landed as 5ff455a1b3d3
-- 12-18 20:11 settle by arbiter: driver restep at failed of Finalize: arbiter resume
-- 12-18 20:11 settle by arbiter: driver spawn at failed of Finalize: arbiter spawned, to attempt-1
-- 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
-- 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 
 ## E5 dobby-pass-wave-followup-ea1338
 
@@ -1556,25 +1552,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-release-swa-followup-73d2f5
 
 - 12-18 20:43 landing by ly:DOBBY: farm-release-swa-followup-73d2f5: landed as aef95feacdff
-- 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
-- 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
 
 ## trial-step3-rerun-cs-sbone
 
 - 12-18 20:29 landing by ly:DOBBY: trial-step3-rerun-cs-sbone: landed as 688148afa672
-- 12-18 20:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## burler-fix-no-review-on-resume
 
 - 12-18 20:28 landing by ly:DOBBY: burler-fix-no-review-on-resume: landed as 688148afa672
-- 12-18 20:10 settle by ly:RELAY: relayed ly:orch's answer to question #9628 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
-- 12-18 20:09 settle by ly:orch: decision add: No test seam: the merge base d2661462a already fixes the bug, so no test can fail there, because A test that fails before the fix cannot exist on a base that already holds the fix; the landed test is the proof.
-- 12-18 20:09 settle by ly:RELAY: handed question #9628 on to ly:orch, because the answerer escalated: The asker needs a decision recorded: an 'Added after Discussion' entry in the run's decision record. An answerer never records a decision, and the asker's task session cannot run lym loom decision add. Only ly:orch or the operator can add it, so the question goes to the orch. The records read here do not state a decision on a test seam, so nothing in them grants this entry.
-- 12-18 20:09 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
-- 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## dobby-runs-in-process
 
@@ -1762,6 +1747,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:15 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:15 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-machine-ma-followup-2b2ddd, because the note-to-task row gives the module the line's notes
-- 12-18 20:09 settle by ly:triage: the triage agent settled its line: tasks made: `tent-probe-private-home` (`tent-probe-private-home`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 became the draft darn task tent-probe-private-home (profile solid, touches internal/tenting), since the fix spans every guarded directory and the refusal text. It stays in project closed-area, so it is left a draft with no release for the draft offer.
-- 12-18 20:07 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-probe-private-home, because the note-to-task row gives the module the line's notes
 
