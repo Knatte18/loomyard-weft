@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T15:49:45Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-cheap/_lym/landing/summary.md",
+      "at": "2026-12-19T16:08:45Z",
+      "started_at": "2026-12-19T15:49:47Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T16:03:26.905968793Z",
+          "end": "2026-12-19T16:03:26.918690608Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T16:03:26.987767189Z",
+          "end": "2026-12-19T16:08:43.894777766Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T16:08:43.964830863Z",
+          "end": "2026-12-19T16:08:43.971600185Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T16:08:44.03817155Z",
+          "end": "2026-12-19T16:08:44.259542142Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T16:08:44.332333652Z",
+          "end": "2026-12-19T16:08:44.333832155Z"
+        }
+      ]
     }
   ],
   "product": {
