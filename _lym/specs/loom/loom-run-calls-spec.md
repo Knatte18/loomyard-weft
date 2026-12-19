@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=58d889d00c7a6224ec3572481750e3e712b8e65d10bd234125ad6444ddaa071b build=35508e5f894ddcd35424ead701f16067e16d141d time=2026-12-18T16:15:38Z -->
+<!-- lym-stencil: sha256=20ec0a8c09cd9f5ebb9e320010610e30fa5557a8df39bdcc90a9ba8099faaf38 build=ede59689a073d017f9dc023787b1a945a3a904ae time=2026-12-19T09:49:03Z -->
 
 # Calls on a run
 
@@ -50,7 +50,7 @@ A recorded operator decision is one of:
   as `Operator decision (<date>)` does.
 - A board note whose body states that it records an operator decision.
 - A decision-record entry added with `--by operator` that was in the committed decision record when the escalation arrived.
-  `--by` is an unverified label, since only `--by arbiter` is restricted.
+  `--by` is an unverified label, since only `--by arbiter` and `--by answerer` are restricted.
 - A Discussion answer that the support log's `## Interview` shows the operator gave.
 
 These never count: an `Idea` or agent-suggestion passage, an operator view not marked as a decision,
