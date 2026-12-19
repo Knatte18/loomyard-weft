@@ -1,6 +1,6 @@
 # A landing during another landing's deploy fails that deploy
 
-`deploy-race-two-landings` · Task · bug, deploy, landing · starting · Worktree-Create
+`deploy-race-two-landings` · Task · bug, deploy, landing · starting · Seed-Child
 
 Depends on: [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
 
