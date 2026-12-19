@@ -39,11 +39,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | Describe | neve | `A [1]` | 2h<br>1h | git, gate, testkit |
 
-### Enhancements (1)
+### Draft (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) |  | 0m<br>0m | git |
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn | T8 |  |  | 0m<br>0m | git |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (3)
 
@@ -97,7 +97,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 56m<br>55m | testkit |
+| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 56m<br>56m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
