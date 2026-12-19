@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:33:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:34:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-reexec-hol-followup-ef7bb3
+
+- 12-19 11:34 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:26 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: released, status draft → none, because Operator 2026-12-19: release E4.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on, because It measures the hold lines that task adds, and both touch internal/dobbyengine.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: recipe none → darn, touches, because Operator 2026-12-19: release E4; it reads the hold lines dobby-reexec-hold-bound adds.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: handle E4 → T19, kind note → task, status none → draft
+- 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
+- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
+- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## dobby-pass-panic-containment
 
@@ -38,16 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 - 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
 - 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## T19 dobby-reexec-hol-followup-ef7bb3
-
-- 12-19 11:26 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: released, status draft → none, because Operator 2026-12-19: release E4.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on, because It measures the hold lines that task adds, and both touch internal/dobbyengine.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: recipe none → darn, touches, because Operator 2026-12-19: release E4; it reads the hold lines dobby-reexec-hold-bound adds.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: handle E4 → T19, kind note → task, status none → draft
-- 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
-- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
-- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## T17 fabriccli-broad-flow-tests
 
@@ -1517,7 +1518,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenting-approved-followup-6eea60
 
 - 12-18 11:34 settle by ly:orch: cancel --remove
-- 12-18 11:33 board-write by operator: changed T22 tenting-approved-followup-6eea60: status halted · Darn-Write → draft
 
 ## Events with no entry
 
