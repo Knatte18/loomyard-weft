@@ -31,4 +31,14 @@ Rationale: Duplicate coverage of rules owned by lower layers is the narrow-test 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - adopt-remote-no-origin-fork-rows-dropped (class scope, severity MEDIUM, open in rounds 1)
+  - anchor-child-fork-across-parent-move-dropped (class scope, severity MEDIUM, open in rounds 1)
+  - clone-empty-seam-warning-drop-unnamed (class scope, severity MEDIUM, open in rounds 1)
+  - df347ad19-remaining-call-sites-unreported (class scope, severity MEDIUM, open in rounds 1)
+  - remove-pushes-off-teardown-row-dropped (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
