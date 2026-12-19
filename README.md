@@ -68,7 +68,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | halted · Finalize | neve | `A [1]` | 41m<br>41m | dobby, loom |
+| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | landing · Finalize | neve | `A [1]` | 41m<br>41m | dobby, loom |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (3)
 
@@ -116,7 +116,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 6m<br>5m | dobby, tender, batten, board, landing |
+| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 6m<br>6m | dobby, tender, batten, board, landing |
 
 ### Operator steps (2)
 
