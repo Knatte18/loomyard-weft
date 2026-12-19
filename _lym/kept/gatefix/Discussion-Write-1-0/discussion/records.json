@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "c942cb113dfaaeb944246e9ba971b33f",
+    "sessionId": "eaaacf10-4d6a-48f5-8e1f-b8e87c90d128",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T14:29:26Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/.lym/shuttle/75eebdf6ca27c0e4cf7919f181b52a11",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/.lym/shuttle/75eebdf6ca27c0e4cf7919f181b52a11/events.jsonl",
+    "eventsOffset": 2156,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/kept/gatefix/Discussion-Write-1-0/discussion/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/kept/gatefix/Discussion-Write-1-0/discussion/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T14:30:01Z",
+    "verdict": "passed"
+  }
+]
