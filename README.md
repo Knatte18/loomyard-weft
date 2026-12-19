@@ -50,12 +50,17 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 2h<br>1h | gate, farm, deploy |
 
-### Enhancements (2)
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | `draft` **Cut the hub builder and boardengine production git calls** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  |  |  | 0m<br>0m | testkit, board |
+
+### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>17h | dobby, batten |
-| E4 |  | **Cut the hub builder and boardengine production git calls** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) |  | 0m<br>0m | testkit |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (0)
 
