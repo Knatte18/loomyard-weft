@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:58:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:58:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
 - 12-19 15:58 settle by arbiter: circling continue: Plan-Bouncer round 1, because Budget escalation at plan round 1, below the hard cap. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated (review F9, relabelled BLOCKING by the judge), is not deferred by the fixer, so the accept is closed and the continue is open. The fixer reports F9 fixed and the verifier confirms card 21 now targets the study and its index; the next round confirms it and drives the carried focus entries.
 - 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
