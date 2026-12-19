@@ -1,0 +1,28 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision, below the hard cap, with no refusal named and the task's scope closed.
+  The only BLOCKING design finding, F1, was fixed and the verifier closed it (0580d9013).
+  The three decision findings rest on Change bullets whose premises the branch disproved, and the board entry and an empty decision record do not settle them, so I ruled them.
+  F3: the code store and the records store are two local repositories in both hub layouts (PATTERN-single-repo-hub: "A one-repository hub keeps a two-repository hub's local geometry"), and one git push sends from one object store, so the fold cannot be built.
+  F4: readBranches in internal/fabricengine/add.go starts the origin probe only when the local branch is absent, so the probe runs exactly when the add makes the branch, to find a branch a removed pair left on origin. Dropping it there would change production behaviour, which the goal keeps the same.
+  F2: with the fold and the probe drop both impossible, the bar of 24 was derived from false premises. Reaching it would need in-process tracking-ref and upstream-config writes beside a running git, which also means a PATTERN-gitrepo-client-boundary change. A closed scope cannot record that change, so it goes to a follow-up note. Taking the narrower reading, I accepted 49 to 37 as a gap.
+  The rulings leave no fixer work, no BLOCKING finding is left open, and the latest gate calls for the slug all passed, so I accepted the round. The fixer's other round-1 fixes (F5 to F12) are not BLOCKING and pass with the round.
+verbs:
+  - |-
+    lym loom circling accept fixture-pair-add-cheap --why "Arbiter rulings: F2 accept 37 git processes per pair add as a gap against the bar of 24 (the rest needs in-process ref and config writes, filed as a follow-up note); F3 drop the push fold, since the code and records stores are two local repositories and one push sends from one object store; F4 keep the origin probes, since they run exactly when the add makes the branch, to find a branch a removed pair left on origin. F1 closed by the verifier; no BLOCKING finding left open; gates green."
+rulings:
+  - finding: F2
+    call: |-
+      Accept one pair add at 37 git processes (from 49) as a gap against the at-most-half bar of 24; the bar assumed the push fold and probe drop that F3 and F4 show cannot be built.
+    follow_up:
+      title: Make a first push's tracking-ref and upstream-config writes in process
+      body: |-
+        A pair add still costs 37 git processes against a bar of 24. About 18 of them belong to the two pushes: the push, its transport children, the tracking-ref write with its reflog entry, and two upstream config writes each. Getting lower would mean making the tracking-ref and upstream-config writes of a first push in process, under git's remote-refs lock protocol. That needs PATTERN-gitrepo-client-boundary to allow such writes. A run with a closed scope cannot record that pattern change, so this ruling leaves the work outside the run.
+      labels:
+        - git
+  - finding: F3
+    call: |-
+      Drop the Change bullet that folds the pair add's two pushes into one: the code and records stores are two local repositories in both layouts, and one push sends from one object store.
+  - finding: F4
+    call: |-
+      Drop the Change bullet that removes the ls-remote probe where the add makes the branch: the probe runs exactly then, to find a branch a removed pair left on origin, and production behaviour stays the same.

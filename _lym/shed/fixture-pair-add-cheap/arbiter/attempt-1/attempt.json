@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T17:47:46.921196061+01:00",
+  "deadline": "2026-12-19T18:17:46.921196061+01:00",
+  "strand_guid": "fdaa9fe7469e194a3f6f503182f01a18",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-cheap/_lym/shed/fixture-pair-add-cheap/drive-reports/drive-envelope-20261219-174746-c740.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-cheap/_lym/shed/fixture-pair-add-cheap/drive-reports/drive-report-20261219-174746-f32d.md",
+  "snapshot": {
+    "head": "5267c495e5cf94c530fba2df173207d9c7d2b73f",
+    "branch": "fixture-pair-add-cheap",
+    "dirty": {}
+  }
+}
