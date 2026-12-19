@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:45:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:45:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 test-cut-rank-by-cost
 
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
 
