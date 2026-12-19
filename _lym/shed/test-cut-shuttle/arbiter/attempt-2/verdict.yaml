@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause decision over one finding, F4: the new !windows constraint on
+  internal/shuttleengine/claudeengine/hookcmd_integration_test.go stops the env-file, status-line and recording-hook
+  rows from compiling on Windows, where the untagged files it replaced compiled them. The task's scope is closed, and
+  neither the board entry nor the decision record settles whether that Windows compile is kept, so I ruled on it.
+  Keeping the constraint keeps the task within the entry's goal. The entry's done-when asks that each rule sit in a
+  table row or a kept flow, and each still does: the Windows-rendered env-file rows (WindowsWithoutCygpathLeavesPath,
+  WindowsLymBinUnsetLeavesPath, WindowsConvertsAndUnsetsTheScratchVariable) take goos as a row parameter and run on
+  every host. Card 13 and the plan review picked the constraint over a split file, and PATTERN-test-speed allows a
+  !windows platform term. The repository holds no Windows CI workflow. Only the run of the same rows on a Windows
+  host is lost, and the ruling accounts for it, as the round-2 focus allows ("a trailer or a ruling").
+  The ruling leaves the fixer no work. The round has no open BLOCKING finding (the gating F1 and F2 are MEDIUM, and
+  the fixer reports them fixed), and the brief reads live_red false. So, as the rulings section asks below the hard
+  cap, I closed the segment with an accept and not a continue. The accept answered ok. I made no commit.
+verbs:
+  - |-
+    lym loom circling accept test-cut-shuttle --why "Arbiter ruling F4: keep the !windows constraint on hookcmd_integration_test.go and accept the lost Windows compile of the env-file and status-line rows; every rule still sits in a row that runs on every host (the windows-rendered env-file rows take goos as a row parameter), card 13 and the plan review chose the constraint, and PATTERN-test-speed allows the platform term. The ruling leaves no fixer work, the round has no open BLOCKING finding and its live gate is not red."
+rulings:
+  - finding: F4
+    call: Keep the !windows constraint on claudeengine/hookcmd_integration_test.go and accept that the package's tier1 hook table no longer compiles on Windows; every rule it replaced still sits in a row that runs on every other host, the Windows-rendered env-file rows included.
