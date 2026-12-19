@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:50:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:50:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-memory
 
+- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:49 settle by ly:RELAY: started an answerer for question #10252 from ly:testtiming-redundancy-memory:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 17:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 17:45 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, profile solid → speed, because Operator: solid takes too long; cut scope to the root cause and a one-at-a-time lock
