@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-19T21:01:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-fold-machinecli
+
+- 12-19 21:01 settle by ly:RELAY: relayed ly:orch's answer to question #10388 to ly:test-fold-machinecli:darn, because the orch answered the forward of the question
+- 12-19 21:01 settle by ly:orch: decision add: Before from the farm baseline, after from one farm call, because Process and git call counts do not depend on the host, and the farm baseline is the measured before on septim; a base checkout and local calls cost Neve for nothing.
+- 12-19 21:01 settle by ly:RELAY: handed question #10388 on to ly:orch, because the answerer escalated: The question asks the answerer to provide a checkout of the merge base a4c89e3b1 outside the run's worktree, which needs a view across runs (a checkout of another commit). The entry's Measure section requires the before and after figures "from the gate's cost figures, measured on the same host", so the asker's fallback to the septim tier2 figure from lym gate report does not meet it for a run on neve. The record has no Added after Discussion entry and no plan, and names neither a base checkout nor local times. For the orch's answer, `lym gate timed-host-rule` asks every compared timed call to pass one --host value: farm when a farm peer serves Go, local only when none does or the record names local times.
+- 12-19 21:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 21:00 settle by ly:RELAY: started an answerer for question #10388 from ly:test-fold-machinecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
+
 ## T23 test-fold-adoptcli
 
 - 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
@@ -14,16 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-machinecli
-
-- 12-19 21:01 settle by ly:orch: decision add: Before from the farm baseline, after from one farm call, because Process and git call counts do not depend on the host, and the farm baseline is the measured before on septim; a base checkout and local calls cost Neve for nothing.
-- 12-19 21:01 settle by ly:RELAY: handed question #10388 on to ly:orch, because the answerer escalated: The question asks the answerer to provide a checkout of the merge base a4c89e3b1 outside the run's worktree, which needs a view across runs (a checkout of another commit). The entry's Measure section requires the before and after figures "from the gate's cost figures, measured on the same host", so the asker's fallback to the septim tier2 figure from lym gate report does not meet it for a run on neve. The record has no Added after Discussion entry and no plan, and names neither a base checkout nor local times. For the orch's answer, `lym gate timed-host-rule` asks every compared timed call to pass one --host value: farm when a farm peer serves Go, local only when none does or the record names local times.
-- 12-19 21:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 21:00 settle by ly:RELAY: started an answerer for question #10388 from ly:test-fold-machinecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T21 farm-gate-drops-update-files
 
