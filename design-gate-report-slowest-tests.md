@@ -2,8 +2,6 @@
 
 `gate-report-slowest-tests` · Task · enhancement, gate
 
-Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
-
 ## Goal
 
 `lym gate report` lists the slowest tests per tier, each with its package, elapsed seconds and the host it ran on,
