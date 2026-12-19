@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:46:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:46:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 battencli-broad-flow-tests
+
+- 12-19 12:46 board-write by operator: removed T11 battencli-broad-flow-tests
+- 12-19 12:38 settle by ly:orch: resume
+- 12-19 12:38 settle by ly:orch: circling accept: Code-Bouncer round 2
+- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-19 12:32 settle by ly:RELAY: dropped the run-watch item of battencli-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 12:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 12:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 12:31 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 is settled by the board entry: its Done when asks the package's tier1 git calls to fall by at least half (at or below 4238 against the 8476 baseline), and the decision record drops no part of that bar. 5464 does not meet it, so the next round's fixer folds further per-test fixtures (landpull's remaining copies, the four teardownflow tests, pairflow/runshedflow/readoptflow taskHub copies first) and takes the after figure from the verify gate's record. F2 is closed by f5bde201f.
+- 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
+- 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
+- 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
+- 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:25 board-write by ly:orch: changed T11 battencli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T11 battencli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T4 reedcli-ctrlc-smoke-flaky
 
@@ -33,27 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:41 settle by ly:RELAY: started an answerer for question #9940 from ly:loomcli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
-
-## battencli-broad-flow-tests
-
-- 12-19 12:38 settle by ly:orch: resume
-- 12-19 12:38 settle by ly:orch: circling accept: Code-Bouncer round 2
-- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-19 12:32 settle by ly:RELAY: dropped the run-watch item of battencli-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 12:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 12:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 12:31 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 is settled by the board entry: its Done when asks the package's tier1 git calls to fall by at least half (at or below 4238 against the 8476 baseline), and the decision record drops no part of that bar. 5464 does not meet it, so the next round's fixer folds further per-test fixtures (landpull's remaining copies, the four teardownflow tests, pairflow/runshedflow/readoptflow taskHub copies first) and takes the after figure from the verify gate's record. F2 is closed by f5bde201f.
-- 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
-- 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
-- 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
-- 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:25 board-write by ly:orch: changed T11 battencli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T11 battencli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T3 boardengine-git-calls-rest
 
