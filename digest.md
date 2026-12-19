@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:18:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:18:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-webster
+## T9 test-cut-webster
 
+- 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 - 12-19 15:09 board-write by operator: changed T9 test-cut-webster: discussed, record_body_sha256
 - 12-19 14:59 settle by ly:orch: decision add: Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5, because No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
@@ -1621,7 +1622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:36 settle by tackler: driver spawn at blocked of Finalize: tackler spawned, to attempt-1
 - 12-18 15:28 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:18 settle by ly:RELAY: relayed the answerer's answer to question #9379 to ly:hubforge-batten-beam-board-fab:describe, because the answerer answered within the run's records
 
 ## scoper-none-silent-nested-module
 
