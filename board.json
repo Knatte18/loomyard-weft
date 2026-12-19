@@ -691,24 +691,6 @@
       "profile": "solid"
     },
     {
-      "id": 3166,
-      "handle": "F1",
-      "slug": "wait-process-li-6068b4-decisions",
-      "title": "Decide on the waiting-process memory findings",
-      "kind": "note",
-      "labels": [
-        "feature"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A waiting loom step, the dobby, the board pusher and gate card waits still hold 150-220 MiB on the new build",
-      "body": "Report: `docs/research/wait-process-live-after-figures.md`, measured on the installed build `2cf93d863`.\n\nFindings that ask for a decision:\n\n- A waiting `loom step` still holds about 150 MiB (145-147 MiB on the new build within four minutes; 149-168 MiB on builds with the object-cache bound after 10-45 min, against 168-242 MiB before it). The heap does not fall while it waits, so it is not the object cache. Decide: take a heap profile of a waiting `loom step` and cut what it keeps live.\n- The dobby (211-218 MiB within 143 s of its exec, 264 MB before) and the board worktree pusher (218-219 MiB within about 100 s, 299 MB before) grow back fast while they work. Decide: profile both while they work, since their peak is what they hold.\n- `gate test --gate card` holds 166-170 MiB while it waits on its detached run, while `gate test --wait` and `gate run-detached` fell to about 40 MiB within a minute. Decide: whether a `gate test` waiting on a detached run should release what it loaded before it waits.\n- No process that works and then waits had run the new build for more than four minutes. Decide: whether to measure the dobby, the pushers and a waiting step again after hours on this build.",
-      "created": "2026-12-19T20:19:19Z",
-      "revised": "2026-12-19T20:19:26Z",
-      "filed_by": "wait-process-live-after-figures"
-    },
-    {
       "id": 3167,
       "handle": "T7",
       "slug": "test-fold-hubreconcile",
@@ -1232,6 +1214,34 @@
         }
       },
       "project": "test-cut"
+    },
+    {
+      "id": 3185,
+      "handle": "T3",
+      "slug": "lym-long-lived-heap-cut",
+      "title": "Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "dobby",
+        "gate"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/loomcli",
+        "internal/dobbyengine",
+        "internal/runpusher",
+        "internal/gatecli"
+      ],
+      "isolated": false,
+      "brief": "Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold",
+      "body": "## Why\n\n`docs/research/wait-process-live-after-figures.md` measured the long-lived lym processes on build `2cf93d863`, after the loop fold and the object-cache bound.\nStill heavy for a CLI with no graphics:\n\n- a waiting `loom step` holds about 150 MiB and does not fall while it waits, so it is not the object cache;\n- the dobby and the board worktree pusher grow back to about 210-220 MiB within two minutes of work;\n- `gate test --gate card` holds 166-170 MiB while it waits on its detached run, where `gate test --wait` and `gate run-detached` fall to about 40 MiB.\n\n## Scope\n\n- Take a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work, and name what each keeps live.\n- Cut what they keep live that the wait or the next pass does not need: drop it before waiting, load it per pass, or move the work into a short-lived child.\n- Make `gate test --gate card` release what it loaded before it waits on its detached run, as `gate test --wait` does.\n- Each long-lived kind gets a heap bound in a test that fails if it grows back.\n\n## Measure\n\nState the anonymous memory of each kind before and after in the change description, read from `/proc/\u003cpid\u003e/smaps_rollup` at the same point of its work.\nNo second measurement after hours: the profiles name the cause.\n",
+      "status": "draft",
+      "created": "2026-12-19T20:19:19Z",
+      "revised": "2026-12-19T20:38:46Z"
     }
   ],
   "prime_owner": "neve",
