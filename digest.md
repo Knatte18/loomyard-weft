@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:56:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:04:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## fixture-pair-add-followup-603b7a
+## T2 fixture-pair-add-followup-603b7a
 
+- 12-19 18:04 board-write by operator: removed T2 fixture-pair-add-followup-603b7a
 - 12-19 17:56 settle by ly:RELAY: dropped the run-watch item of fixture-pair-add-followup-603b7a, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 17:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 17:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -1620,17 +1621,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:18 landing by ly:DOBBY: typing-lag-no-status-job: landed as 0ce0b066d5d4
 - 12-18 18:18 board-write by operator: removed T25 typing-lag-no-status-job
-- 12-18 18:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 18:03 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, refusal none, live gate not red. F1 (BLOCKING) is closed: 3c7116dea sets keysPerCase to 60 as the parent ruled, and the verifier confirmed the tier 2 run of the package at 38.7 s. Arbiter ruling on F2 (MEDIUM, decision): accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands, applying the parent's recorded ruling parent-8cd38b; no fixer work remains.
 
 ## farm-skipped-tests-hide-failures
 
 - 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
-
-## burler-fix-rerun-no-review
-
-- 12-18 17:57 landing by ly:DOBBY: burler-fix-rerun-no-review: landed as ae6031ec5f49
 
 ## Events with no entry
 
@@ -1828,6 +1822,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:14 settle by ly:triage: the triage agent settled its line: tasks made: `gitrepo-empty-ref-race` (`gitrepo-empty-ref-race`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `gitrepo-empty-ref-race`, because B1 was a lone bug note in package gitrepo; made it a darn light task with touches, set its wait on farm-own-user-test-leftover, and released it.
 - 12-18 18:14 settle by ly:AUTONOMY: started the triage agent ly:triage over gitrepo-empty-ref-race, because the note-to-task row gives the module the line's notes
 - 12-18 18:12 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T9 farm-skipped-tests-hide-failures
-- 12-18 17:59 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 17:57 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T10 burler-fix-rerun-no-review
 
