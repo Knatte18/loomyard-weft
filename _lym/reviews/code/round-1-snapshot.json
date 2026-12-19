@@ -15,5 +15,6 @@
       "title": "No test seam: the fault is in policy data the red-first overlay never swaps",
       "digest": "8798af07e7ac2042b38639b5515b89aa77b9713cd97142884298252c2c2a6b1d"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
