@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:05:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:05:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
@@ -1146,7 +1147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
-- 12-18 16:05 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: released, status draft → none
 
 ## U1 septim-unattended-setup
 
