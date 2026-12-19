@@ -32,3 +32,7 @@ The gate wait ends when the pass's context ends, so a cancel frees a held pass, 
 - Ruled by arbiter on 2026-12-19, on finding F1, at round 1 at Code-Bouncer of run dobby-pass-pause-gate: Accept the narrowing as a gap and keep the code as it is. The board task dobby-pass-gate-remaining-calls already carries the pass's board sync, records push, owner pre-flight pull, machine registration and pre-wiring claim, so this run does no further work on F1.
   Follow-up work outside the run, filed as the board note dobby-pass-pause-followup-ed4690 (Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile).
 <!-- /lym:ruling arbiter-r1-ed4690 -->
+
+<!-- lym:ruling arbiter-r2-1c5724 -->
+- Ruled by arbiter on 2026-12-19, on finding F1, at round 2 at Code-Bouncer of run dobby-pass-pause-gate: Keep the code as it is and accept the narrowing of the pass gate to the catch-up and verdict fetches as a gap, as ruling arbiter-r1-ed4690 decided; the remaining calls are carried by board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690, so the finding is closed with no fixer work.
+<!-- /lym:ruling arbiter-r2-1c5724 -->
