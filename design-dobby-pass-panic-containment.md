@@ -2,8 +2,6 @@
 
 `dobby-pass-panic-containment` · Task · bug, dobby, batten · running · Preflight
 
-Depends on: [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
-
 ## Seen
 
 `RunPassInProcess` recovers a panic only on the pass's own goroutine, so a panic in a goroutine the pass starts, such as `stopOnCancel`'s watcher in `internal/battencli/inprocess.go`, ends the dobby and every run it drives.
