@@ -1,0 +1,14 @@
+---
+round: 2
+exclude_lenses: []
+focus:
+  - "D6 and its acceptance criterion, guard rule tables and markers: `cmd/lym/filelength_test.go` holds the guard `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (marked `//lym:guard` and `//lym:only darn-guards finalize`) and the unmarked `TestFileLength_FailuresNameTheFix`, the only table over `fileLengthFailures`. For this and every other test D6 folds or deletes, does each case still exist and run under the same `//lym:` gate keys as before, in both fold directions?"
+  - "D4, D5 and D8, checks that `pattern/` backgrounds credit to tests: `pattern/PATTERN-gate-farm.md` (lines 30-34, 42, 45, 60) and `pattern/PATTERN-lym-release.md` (lines 43-45) credit effects of real substrate runs to `lymnet/farmserve` tests, some by test name and some to the package's tests. After the trim and the move to pure rows, is each credited clause still made by the test or row the background names, through the real mode where the clause needs it?"
+  - "D6 and D8, the wiring fold: `TestCLITree_EveryCommand` in `cmd/lym/clitree_test.go` calls `t.Chdir` and cannot run in parallel, and `pattern/PATTERN-cli-cobra.md` lines 27-30 cites that file by path. Can each test in the fold set share one table, and does D8 cover every `pattern/` citation of a test, test file, helper or fixture that the cut moves or merges?"
+  - "D5 and D6, keep markers: the fold set holds `//testtiming:keep` tests in `cmd/lym` (`main_test.go`, `exitcode_test.go`, `jsonhelp_test.go`, `shortcuts_test.go`, `prerunlogging_test.go`), `pattern/PATTERN-test-speed.md` states that two stacked keeps stay an error, and `internal/testcover/keep.go` `ScanKeeps` maps one reason per top-level test. Do the record's rules for carrying markers and for folding agree?"
+  - "D3, rig support files: does each support file's build constraint cover every file that uses its helpers (`serve_test.go`, `connection_test.go` and `update_test.go` in `lymnet/farmserve` have none, `starthost_test.go` is `//go:build unix`), and does any rig file mix tier0 and tier1 helpers?"
+  - "D7, proof that each package ran: in `internal/gatecli/report.go` the `calls` entries hold per-call totals with no package, while `package_costs` rows carry per-package `latest` entries. Does the named evidence show that each of the six packages ran in the measuring call, with its observed form recorded?"
+  - "D2, rule families: for each family listed to move, and for `internal/orchcli`, `internal/beamcli` and `lymnet/farmserve` in particular, read the production code: is the rule decided today only through a hub, process, git or loop, is it already pure, and is any family that meets D2's criterion left out? `internal/orchengine` tests are all tier0 over in-memory fakes, and `internal/driftengine/paths.go#metaDirFor` and `internal/orchengine/usagelimit.go#recordUsageLimit` are already pure."
+---
+
+All four lenses that ran carry a finding at MEDIUM or worse, so none is excluded.
