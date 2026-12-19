@@ -45,16 +45,22 @@ For each decision a `tier1` test proves through a real hub, git, `go test` run o
   the `gatecli` function keeps its reads and effects and acts on that value.
   Its cases are rows of the existing `gatecore` test of its concern; a new top-level `gatecore` test comes only where no test of the concern exists,
   with `lym gate baseline raise internal/gatecore --reason <why>` and the test named in the change description.
-- A farm decision no table holds moves into an unexported pure function in `internal/gatecli/`, in a new file, beside `farmRerunCause`, with rows in a `tier0` table there.
 
 The families the exploration found:
 
-- Farm fallback outcome: the placement machine and cause, the record outcome, the rerun cause, the carried tool-skip handling and the budget rerun
-  that the rows of `TestFallbacksOverAScriptedFarm` assert, together with the translation of a `farmcore` bar into a cause,
-  become rows of a `tier0` table over `gatecli`'s farm helpers.
+- Farm fallback outcome: the farm decisions that are pure already have `tier0` tables,
+  `TestFarmRerunCause`, `TestFailOnCarriedToolSkips` and `TestFarmBar` in `internal/gatecli/farmroute_test.go`;
+  a missing case of one of them becomes a row there, and no new pure fallback function is extracted.
+  `TestFallbacksOverAScriptedFarm` stays a `tier1` table over the scripted farm, because its rows assert effect order:
+  the lease released before each local attempt, one local slot held during it, and the records and placements written after each re-run.
+  It drops a row only when a `tier0` row holds that row's decision and another kept row reaches the same local-attempt path.
+  The paths are the crash or shortage re-run through `rerunAfterFarm`;
+  the budget re-run through `rerunOnFarm` and `rerunOnLocalSlots`, with its ends of a farm refusal, no verdict on the farm, no local slots, a local start refused and a failed local build;
+  the moved tool-skip through `runSkippedHere`; and the kept-off re-run through `rerunOnPeer`.
 - Peer stay-here reasons: the `stayWithNoFarm` subtests of `TestPeerLinkDecidesWhichRunsReachAFarm` that assert `farmcore`'s peer choice
-  (not approved, no approval, an SSH destination matching none or two peers) go under D5, since `farmcore`'s own peer-choice table holds that answer;
-  the case of the farm switch turned off stays a step of the peer flow.
+  (not approved, no approval, an SSH destination matching none or two peers) go under D5 only where a row of `TestChoosePeer` in `lymnet/farmcore/peers_test.go` holds their case;
+  `TestFarmBar` in `internal/gatecli/farmroute_test.go` keeps, at `tier0`, `gatecli`'s rendering of the peer bar into its stay cause.
+  The case of the farm switch turned off stays a step of the peer flow.
   `choosePeerFarm` reads the machine's peer record, so it is no `tier0` row's subject.
 - Scope forms: each step of `TestGateTest_ScopeFlows` that proves a `gatecore` scope, marked-scope, carry or refusal decision is covered by, or becomes, a row of that `gatecore` function's test.
 - Red-first judging: the judging cases of `TestGateRedFirst` become rows of the `TestJudgeRedFirst` tables in `internal/gatecli/redfirst_test.go`.
@@ -63,6 +69,8 @@ The families the exploration found:
 Bound: an extraction changes no behaviour;
 `internal/gatecore/` stays as `PATTERN-leaf-packages` defines it, standard library only and no farm decision;
 no file under `lymnet/` changes, so a peer-choice or route case `farmcore`'s tables lack is filed as a board note in the `test-cut` project, never copied into `gatecli` or `gatecore`.
+A `gatecli` step or subtest whose `farmcore` case no `farmcore` row holds stays as it is, and the note asks for that row;
+the step goes only once the row has landed.
 Rationale: the fabric method; `gatecore` is the core package beside `gatecli` for decisions outside the farm, and `gatecli` already keeps its farm decisions as pure helpers.
 
 ### D3 — One shared rig per package
@@ -85,10 +93,16 @@ Rationale: the exploration found the seed-a-repo, config and step helpers repeat
   the detached front life cycle, the red-first run per language (Go, .NET, Python, TypeScript), the .NET fixture and JUnit contract runs,
   and the Linux memory-cap and spawn tests, each cut to the steps that prove wiring D2's rows cannot.
 - A narrow `tier1` test becomes a step of a kept flow, or goes when a row of D2 covers its rule.
-- Farm, Linux only: the listener life cycle, one live farm's lease flow and the worktree flow stay, with the attempt and modules rows inside them;
-  the peer link and the own-user runner merge into one flow when they share a rig;
+- Farm, Linux only: the listener life cycle, one live farm's lease flow and the worktree flow stay, and only rows that already run inside these `//lym:only finalize` flows stay there.
+  `TestRunFarmAttemptSendsTheDependencyStreamsAheadOfTheTree` carries no marker, so it stays an unmarked test or joins an unmarked flow.
+  The live lease flow keeps the `noFarm` and listener rows of `fallbackCases()` that it runs today, so a change to the scripted rows leaves its table whole.
+  `TestPeerLinkDecidesWhichRunsReachAFarm` and `TestAnOwnUserRunnerTakesRunsOverThePeerLink` both carry `//lym:only finalize`,
+  so they merge into one top-level test of two subtests, each building its own `newFarmRig` as today:
+  the peer-link steps rewrite the sender's record and the server's policy in place, and the own-user steps write that record themselves, so one rig instance is not shared.
+  The own-user prerequisites, `farmkit.SkipInsideFarmRun` and `requireSubordinateIDs` in `internal/gatecli/farmlink_integration_linux_test.go`,
+  gate only the own-user subtest, never the peer-link steps.
   `TestFarmPair` and `TestFarmListenAuthenticatesTheFarm` stay; the Python and .NET farm fixture runs stay;
-  `TestFallbacksOverAScriptedFarm` keeps one flow over a scripted farm once its rows move (D2).
+  `TestFallbacksOverAScriptedFarm` keeps the rows D2 keeps, at least one on each local-attempt path and each end of the budget re-run.
 
 `internal/gatecli`, `tier0`: the narrow tests fold into one table per concern:
 the CLI refusals of `internal/gatecli/cli_test.go`; the target list and path tests into `internal/gatecli/testtargets_test.go`;
@@ -103,6 +117,7 @@ the rows of `TestComputeTiming` that reach the same branch with the same outcome
 
 A step keeps exactly its `//lym:only` marker keys: a step moves only into a test whose marker names the same keys, or none when it had none,
 so no check leaves the task gates and no live-farm step enters them.
+A step moves only into a test whose skip prerequisites are the step's own or narrower.
 A flow asserts outcomes the package exports or records, never an unexported field.
 Rationale: the fabric method; one flow per shape of use proves the wiring the rows of D2 leave out.
 
@@ -115,6 +130,7 @@ Deleted:
   `internal/gatecli/strandrig_test.go`'s test of the production `newStrandRig` is judged this way like any other.
 - An assertion that re-checks a lower package's own answer, such as a `gatecore` or `lymnet/farmcore` rule,
   `gateslot`'s config, `impactset`'s tiers or the language table's kinds; the `gatecli` decision over that answer stays tested.
+  A re-check of a `lymnet/farmcore` case goes only once a `farmcore` row holds that case (D2's bound).
 - A test that pins static wording of a notice, refusal or markdown heading, such as `TestNoSeamWayForward_NamesTheRecordTheParentAddsUnderTheGatesTitle`,
   `TestGateLoadRefusal_NamesTheStepAndTheWayForward` and the fixed strings `TestRenderTimingMarkdown` and `TestRenderMarkdown` assert;
   an assertion on a value Go fills into the text, such as a verb, a key name, a user, a duration or a count, moves to a row or flow.
@@ -126,6 +142,9 @@ Kept:
 - `internal/reportengine/seam_enforcement_test.go`.
 - `TestFarmPair`'s refusal of an SSH destination whose user is not the farm user, the rule `PATTERN-gate-farm` names `gatecli`'s tests as holding,
   asserted on the refusal and on the users Go fills into it.
+  The test gains one assertion beside its root case: `gate farm pair` with a destination whose user is neither root nor the farm user,
+  such as `ssh://alice@127.0.0.1:1`, is refused, the refusal names the users Go fills into it, and no token file is left.
+  It is an assertion in the existing test, not a new test.
 - Every `//lym:only` marker on a kept test, so live-farm flows still name `finalize` as `PATTERN-test-speed` says, and the .NET fixture run still names `upkeep`.
 - A case that guards something critical, one whose break lands wrong code, loses data, or corrupts a record or run state, keeps a row or stays asserted by a kept test.
 
@@ -139,7 +158,11 @@ The deletion card works from the candidates of `go run ./cmd/testtiming -redunda
 Neither package holds a `tier2` test, so the tags add no `tier2`:
 the one `tiergate.Require(t, 2)` in `internal/gatecli/scope_test.go` sits in a fixture source string, and every test there names `tier0`.
 The file is not committed, and `docs/benchmarks/test-redundancy.md` is not touched.
-A candidate the report lists outside the removable set, or in the "no coverage" list, is judged by hand against D5, including whether it makes git run module code.
+A test D5 deletes that the report lists outside the removable set, in the "no coverage" list, or not as a candidate at all is judged by hand against D5,
+including whether it makes git run module code.
+A card that adds a top-level test to `internal/gatecli` or `internal/reportengine` deletes in the same card the tests it folds,
+so neither package's count rises past the merge base at any card gate;
+the per-package deletion card takes the narrow tests no fold card removed.
 Rationale: the entry's deletion paragraphs (operator, 2026-12-19).
 
 ### D7 — The change description states each package's figures before and after
@@ -147,8 +170,11 @@ Rationale: the entry's deletion paragraphs (operator, 2026-12-19).
 For each package the change description gives, before and after:
 the test lines (`wc -l` over the package's `*_test.go`), the count of top-level test functions other than `TestMain`,
 and the `tier1` git calls and processes from the `latest` entry of the package's `tier: 1` row of `lym gate report --slug test-cut-gate-report`'s `package_costs`.
-The before figures are the merge base's lines and counts, and the costs read right after a passing `lym gate test --tier 1 --no-carry --host local ./internal/gatecli` call before the run's first change to the package;
+The before lines and top-level counts are read at the merge base the landing has, with `git show` of each `*_test.go` at that commit and no build.
+The before costs are read right after a passing `lym gate test --tier 1 --no-carry --host local ./internal/gatecli` call before the run's first change to the package;
 the after figures are read right after the same call run once the last card is done.
+The before and after calls run on the same host, and the change description states each call's skipped-test count from its `calls` entry in `lym gate report --slug test-cut-gate-report`.
+When the run merges a parent commit that adds or removes tests in either package, the change description names those tests beside the figures.
 A failed call is run again, and its figures are read only once one passes.
 The evidence that a call measured the package is its `tier_runs` entry in `lym gate report --slug test-cut-gate-report`, with the call's `call_id`, `tier: 1` and host,
 and the package's `latest` entry whose `measured` time falls in the same second as that run's `start`.
@@ -161,6 +187,12 @@ A comment, `doc.go` paragraph or `pattern/*.md` background that names a test, he
 A background's edit changes no PATTERN entry line.
 Reports under `docs/research/` and `docs/benchmarks/` are measurement reports and stay as they are.
 Rationale: a name left pointing at a deleted test misleads the next reader.
+
+### Added after Discussion (parent, 2026-12-19): Order against farm-keep-runs-on-septim
+
+Decision: No depends_on. Whichever run lands second resolves the conflicts in internal/gatecli/farmchoice.go and farmchoice_test.go. When farm-keep-runs-on-septim lands first, this run's plan and cards work on top of it: its tier0 farm-first row becomes a row of D4's placement table, and its tier1 farm-kit test is judged like any other gatecli test under D4 and D5, keeping its //lym:only keys and skip prerequisites. This settles the Open risks line and Q5.
+
+Rationale: The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
 
 ## Constraints
 
@@ -182,7 +214,8 @@ Rationale: a name left pointing at a deleted test misleads the next reader.
 
 ## Auto-mode assumptions
 
-- D1, D2's split of rule homes between `internal/gatecore/` and `internal/gatecli/`, and D4's merge of the peer-link and own-user flows were auto-picks; the question ledger gives each.
+- D1, D2's split of rule homes (non-farm rules move to `internal/gatecore/`, farm rules stay in `internal/gatecli/`) and D4's merge of the peer-link and own-user flows were auto-picks;
+  the question ledger gives each, and review round 1 settled the merge's shape from the code.
 
 ## Open risks
 
@@ -193,9 +226,9 @@ Rationale: a name left pointing at a deleted test misleads the next reader.
 
 ## Acceptance criteria
 
-- D1: neither package has more test lines or top-level tests than at the merge base, `internal/gatecli` has fewer of both, and every gate passes.
+- D1: neither package has more test lines or top-level tests than at the merge base the landing has (D7), `internal/gatecli` has fewer of both, and every gate passes.
 - Review: D1 — `internal/reportengine`'s production files are unchanged in the diff.
-- D2: each non-farm rule moved into `internal/gatecore/` is an exported pure function called by the `gatecli` function that held it, and each farm rule moved is an unexported pure function in `internal/gatecli/`;
+- D2: each non-farm rule moved into `internal/gatecore/` is an exported pure function called by the `gatecli` function that held it;
   each sits in a `tier0` table whose rows hold the cases the deleted `tier1` steps asserted, and the flows of D4 pass over it.
 - Review: D2 — the diff of each extracted rule only extracts the decision and calls it; `internal/gatecore/` gains no import outside the standard library and no farm decision; no file under `lymnet/` changes;
   any new top-level `gatecore` test carries a stated baseline raise and is named in the change description.
@@ -207,7 +240,9 @@ Rationale: a name left pointing at a deleted test misleads the next reader.
 - D5: `internal/reportengine/seam_enforcement_test.go` and `TestFarmPair` remain and pass, and `TestFarmPair` still fails when an SSH destination of a user other than the farm user is accepted.
 - Review: D6 — the plan's deletion cards are one per package and cite the redundancy run D6 names; `docs/benchmarks/test-redundancy.md` is unchanged in the diff.
 - Review: D7 — the change description holds, per package, test lines, top-level tests other than `TestMain`, `tier1` git calls and `tier1` processes before and after, measured as D7 says,
-  with each measuring call's `tier_runs` entry as evidence, and `internal/gatecli`'s `tier1` processes after are not above its before figure.
+  with each measuring call's `tier_runs` entry as evidence.
+  When the run merged no parent commit that adds or removes tests in either package, `internal/gatecli`'s `tier1` processes after are not above its before figure;
+  otherwise the stated figures and the named merged-in tests are checked.
 - Review: D8 — no comment, `doc.go` or `pattern/*.md` background names a test, helper or fixture the diff removes.
 
 ## Notes for the plan writer
