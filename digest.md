@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:24:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:24:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 20:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:24 settle by ly:RELAY: batched the held-turn notice #10370 of ly:test-cut-gate-report:weaver, because an answerer works on its question #10369
 - 12-19 20:24 settle by ly:RELAY: started an answerer for question #10369 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:15 settle by ly:RELAY: handed question #10348 on to ly:orch, because the answerer escalated: The records do not answer it; the cases are 'needs a view across runs' and 'in doubt'. The weaver of test-cut-gate-report says the card 9 gate is refused by the farm, with card 9 edits uncommitted: 'the farm on septim takes no run of this hub: the farm runs lym build eb04cb4e8217 and this hub's is build 5853f43432d0, and this machine holds no verified release'. It needs septim able to take this hub, or permission to run the card and batch gates with this machine as host (--host). The decision record names --host local only for D7's before and after measuring calls (D7: 'lym gate test --tier 1 --no-carry --host local ./internal/gatecli'), and neither it nor the plan (00-overview.md, 09-farm-tier0-tables.md) says which host the card and batch gates use. The timed-host rule covers only calls whose times are compared, so it settles nothing here. Changing the gate host or septim's build is for the orch to decide.
