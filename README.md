@@ -32,7 +32,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **Live trial of peer machines: Neve sends a gate run to Septim under WSL2**<br>• Prove the OS pieces the fakes stand in for, on two real machines at home | [`peer-machines-live-trial`](design-peer-machines-live-trial.md) | darn | Darn-Write | neve | `B [2]` | 3d<br>24m | farm, gate |
-| T17 | **Farm start probe asks a native Linux machine for WSL settings**<br>• farmserve.ProbeMachine runs the swap and interop probes with WSL ways forward on every machine, so lym peer start on native Linux fails its own-user farm server | [`farm-probe-wsl-only-on-wsl`](design-farm-probe-wsl-only-on-wsl.md) | darn | Darn-Write | neve |  | 1m<br>1m | farm |
+| T17 | **Farm start probe asks a native Linux machine for WSL settings**<br>• farmserve.ProbeMachine runs the swap and interop probes with WSL ways forward on every machine, so lym peer start on native Linux fails its own-user farm server | [`farm-probe-wsl-only-on-wsl`](design-farm-probe-wsl-only-on-wsl.md) | darn | Darn-Write | neve | `A [1]` | 1m<br>1m | farm |
 
 ## [P2 Make the gates fast again](project-gate-speed.md) (7)
 
@@ -88,7 +88,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | darn | landing · Finalize | neve | `A [1]` | 12h<br>31m | shuttle |
+| T4 | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | darn | landing · Finalize | neve | `A [1]` | 12h<br>32m | shuttle |
 | T5 | **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | Darn-Write | neve | `A [1]` | 13h<br>12h | shuttle |
 
 ### Layer A (1)
@@ -127,11 +127,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 33m<br>32m | dobby, tender, batten, board, landing |
 
-### Draft (1)
+### Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | `draft` **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T13<br>T14<br>T1<br>T2 |  |  | 0m<br>0m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T13<br>T14<br>T1<br>T2 |  |  | 0m<br>0m | dobby, batten, landing |
 
 ### Operator steps (1)
 
