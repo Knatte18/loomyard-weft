@@ -407,7 +407,11 @@
       "at": "2026-12-19T17:29:07Z",
       "started_at": "2026-12-19T16:09:40Z",
       "budget_exempt": true,
-      "block": "Arras"
+      "block": "Arras",
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Weave/20261219T172909.069897951Z-2"
     }
   ],
   "product": {
