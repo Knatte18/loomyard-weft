@@ -608,7 +608,7 @@
       "isolated": false,
       "brief": "",
       "body": "`lymnet/testkit/farmkit/probes/septim-osrelease` was rebuilt by hand in run farm-probe-wsl-only-on-wsl,\nfrom the kernel release named in the version lines of the other Septim recordings.\n\n## Recorded on Septim\n\nOn 2026-12-19 the orch ran, on Septim, `wsl -u henri -- cat /proc/sys/kernel/osrelease`.\nIts output, byte for byte, is the one line `6.6.87.2-microsoft-standard-WSL2` followed by a newline (33 bytes),\nthe same bytes as the rebuilt file.\n\n## Change\n\n- Keep `septim-osrelease` as it stands, since the recording matches it.\n- In its `lymnet/testkit/farmkit/probes/sources.yaml` entry, set `command` to `cat /proc/sys/kernel/osrelease`, `date` to 2026-12-19,\n  and drop the note that says the file was rebuilt, as PATTERN-test-stand-ins asks of a recording of the operating system.\n",
-      "status": "starting · Seed-IDE",
+      "status": "starting · Open-IDE",
       "created": "2026-12-19T10:36:20Z",
       "revised": "2026-12-19T10:47:12Z",
       "released": "2026-12-19T10:47:17Z",
