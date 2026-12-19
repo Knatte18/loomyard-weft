@@ -419,32 +419,6 @@
       "profile": "solid"
     },
     {
-      "id": 3095,
-      "handle": "T11",
-      "slug": "run-scripts-in-repo-language",
-      "title": "Refuse a run a helper script in another language than its repository's",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shellguard",
-        "contracts/stencils/loom/loom-fragment-run-limits.md"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\nA run's session analyses with lym's own verbs, or with a helper in its repository's own language.\nIt never writes or runs an ad hoc script in another language, such as a Python script in a Go repository,\nand it never reads lym's record files, such as `_bolt/.lym/gate/runs/*.json`, in place of the verb that reports them.\n\n## Found\n\nT12 bench-tier-times-neve-septim wrote `.scratch/analyze.py` and ran it over `_bolt/.lym/gate/runs/*.json`,\nwhere its decision named `lym gate report`.\n\n## Change\n\n- Add the limit to `contracts/stencils/loom/loom-fragment-run-limits.md`, with who acts in the run's place:\n  a figure a lym verb lacks is named in the run's report, and the orch files it as a note.\n- Have `internal/shellguard` refuse a run session's call of an interpreter for a language the repository does not use,\n  with the repository's language read from what lym already knows of it (its scoper or project rows), by lym code.\n  The refusal names the way forward.\n- Fold the proof into an existing shellguard table test as rows; add no new test function.\n",
-      "status": "done",
-      "created": "2026-12-19T09:19:49Z",
-      "revised": "2026-12-19T09:19:49Z",
-      "released": "2026-12-19T09:19:52Z"
-    },
-    {
       "id": 3096,
       "handle": "F2",
       "slug": "bench-tier-time-b4678b-decisions",
@@ -584,25 +558,6 @@
       "profile": "solid"
     },
     {
-      "id": 3108,
-      "handle": "U2",
-      "slug": "step-peer-machines-live-e65dc38c",
-      "title": "Operator step for peer-machines-live-trial, asked in question #9829",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9829, for a step only the operator can take.\n\nThe step: `lym peer start`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-peer-machines-live-e65dc38c\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-19T09:51:34Z",
-      "revised": "2026-12-19T09:51:34Z",
-      "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a step only the operator can take (`lym peer start`), asked in question #9829."
-    },
-    {
       "id": 3109,
       "handle": "T10",
       "slug": "farmlive-release-only",
@@ -693,44 +648,6 @@
       "revised": "2026-12-19T10:12:39Z",
       "released": "2026-12-19T10:12:48Z",
       "profile": "solid"
-    },
-    {
-      "id": 3112,
-      "handle": "U3",
-      "slug": "step-peer-machines-live-77bf6d4b",
-      "title": "Operator step for peer-machines-live-trial, asked in question #9844",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9844, for a step only the operator can take.\n\nThe step: `lym peer approve neve --hubs https://github.com/Knatte18/loomyard.git --slots 1`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-peer-machines-live-77bf6d4b\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-19T10:15:08Z",
-      "revised": "2026-12-19T10:15:08Z",
-      "triage_skip": "triage agent 2026-12-19: a user note is never a task; only the operator can take this peer approval step."
-    },
-    {
-      "id": 3113,
-      "handle": "U4",
-      "slug": "step-peer-machines-live-862009c9",
-      "title": "Operator step for peer-machines-live-trial, asked in question #9852",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9852, for a step only the operator can take.\n\nThe step: `lym peer revoke neve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-peer-machines-live-862009c9\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-19T10:16:30Z",
-      "revised": "2026-12-19T10:16:30Z",
-      "triage_skip": "triage agent 2026-12-19: a user note is never a task; only the operator can take this peer revoke step."
     }
   ],
   "prime_owner": "neve",
