@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:47:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:47:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 boardengine-git-calls-rest
 
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: depends_on, because Shares internal/boardengine with boardengine-broad-flow-tests; battencli-broad-flow-tests has landed.
 - 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: released, status draft → none, because Full auto, gate speed first: the production-side git cut the four broad-flow rewrites pointed to.
 - 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, touches, because Release prep: the note names the landing code and shared hub builder too; the operator asked that wide rewrites go to subagents.
 - 12-19 12:38 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because battencli-broad-flow-tests ruled at code round 2: its rest is per-flow pair builds, item 1 of this note.
