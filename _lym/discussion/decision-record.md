@@ -236,6 +236,12 @@ Decision: D3's push-destination and record-push moves and D6's gitrepo push flow
 
 Rationale: The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
 
+### Added after Discussion (arbiter, 2026-12-19): D9's redundancy runs go ahead serially with no wait (F9)
+
+Decision: D9's redundancy runs go ahead as D9 states, one package at a time and never two at once, and the report card waits on no other run. testtiming-redundancy-memory has landed on main as dea5cc256 (Bound testtiming -redundancy memory and run one at a time). That commit streams each coverage profile, keeps only the covered block indices, and has a -redundancy run take a machine-wide lock so that a second run on the same machine waits. This run's branch holds that fix only once Finalize merges main. Until then, D9's serial order is the bound on the report card's memory. The Open risks bullet on testtiming-redundancy-memory is settled by this entry.
+
+Rationale: The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
+
 ## Constraints
 
 - `PATTERN-test-speed`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-test-stand-ins` and `PATTERN-refusal-way-forward` hold for every card.
