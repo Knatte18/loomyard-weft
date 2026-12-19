@@ -163,3 +163,22 @@ The card gate's farm run ran short of free space twice and was repeated on this 
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver, shedrecipe, shedengine and shedverbs
+
+## Batch 24-loomshed-rig, attempt 1
+
+Cards 24 and 25 are committed and the batch gate passed, every passing gate on this machine with `--host local`:
+the farm drained for a binary replacement mid-run and then refused this hub's lym build.
+The loomshed rig is internal/loomshed/fixture_test.go; newScratchRepo returns a repo on main with one commit of a.txt.
+newCitationRepo makes its own commit on top of the builder's, so the package's tier1 git calls rose slightly
+(also one rev-parse in TestPatternBaseReader); the loomshed cut card has to hold them to the before figures.
+The card 25 gate failed on the test-count budget (347 against 346 at the merge base, t.Run call sites counted),
+stated with `lym gate baseline raise` for loomshed; TestDecideAwait loops without a subtest.
+New rule file: dependencyrules.go (decideAwait); its table TestDecideAwait is in dependencyawait_test.go.
+The before-plan settle steps moved from dependencyAwait.Call into dependencyAwait.settle.
+The package's test files total 12073 lines after card 25 (the plan's merge-base figure is 12046, the cut card's budget 10500).
+
+Reads:
+- `internal/loomshed/fixture_test.go`: the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo
+- `internal/loomshed/dependencyrules.go`: awaitFacts, the await steps and decideAwait
+- `internal/loomshed/dependencyawait.go` lines 155-250: dependencyAwait.Call's step loop and the before-plan settle
+- `internal/loomshed/dependencyawait_test.go` lines 786-840: the TestDecideAwait table

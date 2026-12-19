@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/loomshed/dependencyrules.go`
-- `plan:internal/loomshed#awaitFacts` -> `type awaitFacts struct`
-- `plan:internal/loomshed#awaitStep` -> `type awaitStep int`
-- `plan:internal/loomshed#decideAwait` -> `func decideAwait(facts awaitFacts) awaitStep`
-- `plan:internal/loomshed#TestDecideAwait` -> `func TestDecideAwait(t *testing.T)`
+- `internal/loomshed#awaitFacts`
+- `internal/loomshed#awaitStep`
+- `internal/loomshed#decideAwait`
+- `internal/loomshed#TestDecideAwait`
 
 **Edit:**
 - `internal/loomshed#dependencyAwait.Call`

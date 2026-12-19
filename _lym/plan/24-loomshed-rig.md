@@ -1,7 +1,7 @@
 # Card 24 — loomshed-rig
 
 **Create:**
-- `plan:internal/loomshed#newScratchRepo` -> `func newScratchRepo(t *testing.T) string`
+- `internal/loomshed#newScratchRepo`
 
 **Edit:**
 - `internal/loomshed#TestCleanGate`
