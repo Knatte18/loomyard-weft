@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Fix → stuck",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -150,6 +149,17 @@
       "settle": "orch",
       "halts_at_row": 1,
       "halt": "Code-Burler-Fix/20261219T151957.579323292Z-1"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-growth-guard/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-19T15:20:01Z",
+      "started_at": "2026-12-19T15:20:01Z",
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer",
+      "by": "shed",
+      "reason": "round 1 is complete but unjudged; handing on for judgment"
     }
   ],
   "product": {
