@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:48:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:48:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 dobby-pass-wave-followup-004f87
+
+- 12-19 19:48 board-write by ly:orch: changed R2 dobby-pass-wave-followup-004f87: handle E3 → R2, labels, triage_skip, because Operator: take E3 now; the hub drives about twelve runs on a deployed build holding 5b909d441
+- 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
 
 ## T13 test-cut-rank-by-cost
 
@@ -675,10 +680,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:47 board-write by ly:orch: changed P1 peer-machines: status done → none
 - 12-19 14:46 board-write by ly:orch: changed P1 peer-machines: status none → done
 - 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## E3 dobby-pass-wave-followup-004f87
-
-- 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
