@@ -244,6 +244,12 @@ Decision: The plan gives the deletion of narrow tests one card per package, work
 
 Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 
+### Added after Discussion (arbiter, 2026-12-19): D5 drops the run-level flow
+
+Decision: Review F2 (round 2): take its way (a). D5 drops the run-level flow bullet; no new test drives Run through realMasterStarter. Every run-level outcome after the spawn becomes a webstercore row, as the added entry 'D3 exempts no stand-in of another module' already sends an outcome realMasterStarter cannot reach without an LLM to a core row: no LLM stand-in exists yet (docs/research/no-fake-other-modules.md), so none is reachable. The pre-spawn refusals stay in the existing tier0 TestRun_RefusesBeforeSpawn (internal/websterengine/runlevel_test.go) as a standing fake, with realMasterStarter, until the LLM stand-in exists. The acceptance criterion on D5's flows drops the run level. D5 keeps its other four flows.
+
+Rationale: The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
