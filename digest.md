@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:20:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:20:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-stop-strand-followup-637556
+
+- 12-19 09:20 landing by ly:DOBBY: beam-stop-strand-followup-637556: landed as b2b39f6fcf5b
+- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: released, status draft → none, because Released after its waits were set; no feature label, no operator hold.
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
+- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
+- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## dobby-pass-pause-gate
 
@@ -199,14 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
 - 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
-
-## beam-stop-strand-followup-637556
-
-- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: released, status draft → none, because Released after its waits were set; no feature label, no operator hold.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
-- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## T5 tent-session-bytes-overrun
 
