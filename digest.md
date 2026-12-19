@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:58:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:59:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 test-cut-gate-report
+
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-webster
 
@@ -225,14 +234,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## T10 test-cut-gate-report
-
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## T16 test-cut-landing-fabric
 
@@ -1566,7 +1567,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 15:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: the existing activeSpan exclusion satisfies the idle-orch goal point. Every launched session's activity is its activity stamp, touched only by its PostToolUse, PreCompact and PostCompact hooks, so an orch idle at awaiting-input leaves the count ten minutes after its last tool call; stopping one already out of the count lowers nothing, which matches the issue's report. The ruling leaves no fixer work; the round has no BLOCKING finding and no red gate, and F1, F2 and F4 are fixed.
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 
 ## deps-by-touched-paths
 
@@ -1640,10 +1640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stall-watch-open-concerns
 
 - 12-18 14:59 landing by ly:DOBBY: stall-watch-open-concerns: landed as 41446b591544
-
-## burler-fork-audit-bare-repo-push
-
-- 12-18 14:58 landing by ly:DOBBY: burler-fork-audit-bare-repo-push: landed as bc805978b9d3
 
 ## Events with no entry
 
@@ -1844,6 +1840,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:10 settle by ly:AUTONOMY: started the triage agent ly:triage over circling-continue-ignores-grant, round-check-unpadded-card-names, because the note-to-task row gives the module the line's notes
 - 12-18 15:01 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 14:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:58 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed P3 unattended-nights: order; changed T51 answerer-swallows-operator-step: depends_on; changed T11 autonomy-two-lev-followup-a5f6b1: depends_on; changed T10 burler-fix-rerun-no-review: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T13 stall-watch-open-concerns; removed T54 burler-fork-audit-bare-repo-push
 
