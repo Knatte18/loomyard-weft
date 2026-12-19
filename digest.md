@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:18:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:24:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farmlive-release-only
+
+- 12-19 13:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: option (a). Keep the crash-report .NET test in tier5 with no upkeep marker, since the board entry asks that a diff touching internal/farmlive runs its tests in that run's gate, and a marker naming release refuses every gate until gates.release is declared. The fixer rewords pattern/PATTERN-test-speed.md's upkeep carve-out to say plainly that this tier5 .NET test runs at a task key whose change touches a gate.tiers.tier5.watch_paths path and why that is accepted, and replaces the false reason in _lym/landing/summary.md (tier5 already keeps the test out of every task gate) with that account.
+- 12-19 13:06 settle by ly:RELAY: relayed ly:orch's answer to question #9998 to ly:farmlive-release-only:darn, because the orch answered the forward of the question
+- 12-19 13:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:06 settle by ly:orch: decision add: The hub orch applies the tier5 gate config after landing, because gate.yaml is hub-wide and a run may not write it; the installed lym may not accept watch_paths or a release gate key until the landing's build is installed, so the config follows the landing.
+- 12-19 13:06 settle by ly:RELAY: handed question #9998 on to ly:orch, because the answerer escalated: The records do not settle this, so the orch decides it. Two of the hand-on cases hold. It needs a view across runs: the change is to the hub-wide gate.yaml, which every run of the hub reads. It adds tier5 to gates.batch, gates.webster-fix, gates.darn-write, gates.code-burler-fix and gates.harden-burler-fix, and declares gates.release. Someone outside this run has to apply it. It is not a decision the answerer may settle. The entry's Change section asks for a tier that the deploy runs before a release, and that a diff touching farmlive or the farm, release and peer code still runs in that run's gate. The entry does not name the tier's definition, its watch_paths or which gates list it, and it does not say who applies hub config. The decision record holds only the entry's Goal, with its other sections empty and no "Added after Discussion" entry, and the run has no plan. The request resolves no contradiction and is not a "No test seam" record. For the orch to weigh: - The asker states that, until the config is applied, no gate runs farmlive and the deploy refuses to sign a release. - The entry's Limits ask for gate tier times before and after from `lym gate report`. The asker states the after figures cannot be measured until the change lands and the config is in. Its before figures are finalize tier2 median 168 s wall and 788 CPU s, with farmlive's share about 87 CPU s at tier1 and 98.5 CPU s at tier2 on neve. - The asker says the installed lym runs the old gate code. The answerer did not check whether that lym accepts `watch_paths` or a `release` gate key, so check this before applying the config. - The full commands are in the asker's question (from ly:farmlive-release-only:darn; code committed in 5c3de5816 and ee115404a). The answerer did not verify them against the diff.
+- 12-19 13:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:06 settle by ly:RELAY: started an answerer for question #9998 from ly:farmlive-release-only:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
+- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
+- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## T1 answerer-verdict-seq-field
 
@@ -36,19 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## farmlive-release-only
-
-- 12-19 13:06 settle by ly:RELAY: relayed ly:orch's answer to question #9998 to ly:farmlive-release-only:darn, because the orch answered the forward of the question
-- 12-19 13:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 13:06 settle by ly:orch: decision add: The hub orch applies the tier5 gate config after landing, because gate.yaml is hub-wide and a run may not write it; the installed lym may not accept watch_paths or a release gate key until the landing's build is installed, so the config follows the landing.
-- 12-19 13:06 settle by ly:RELAY: handed question #9998 on to ly:orch, because the answerer escalated: The records do not settle this, so the orch decides it. Two of the hand-on cases hold. It needs a view across runs: the change is to the hub-wide gate.yaml, which every run of the hub reads. It adds tier5 to gates.batch, gates.webster-fix, gates.darn-write, gates.code-burler-fix and gates.harden-burler-fix, and declares gates.release. Someone outside this run has to apply it. It is not a decision the answerer may settle. The entry's Change section asks for a tier that the deploy runs before a release, and that a diff touching farmlive or the farm, release and peer code still runs in that run's gate. The entry does not name the tier's definition, its watch_paths or which gates list it, and it does not say who applies hub config. The decision record holds only the entry's Goal, with its other sections empty and no "Added after Discussion" entry, and the run has no plan. The request resolves no contradiction and is not a "No test seam" record. For the orch to weigh: - The asker states that, until the config is applied, no gate runs farmlive and the deploy refuses to sign a release. - The entry's Limits ask for gate tier times before and after from `lym gate report`. The asker states the after figures cannot be measured until the change lands and the config is in. Its before figures are finalize tier2 median 168 s wall and 788 CPU s, with farmlive's share about 87 CPU s at tier1 and 98.5 CPU s at tier2 on neve. - The asker says the installed lym runs the old gate code. The answerer did not check whether that lym accepts `watch_paths` or a `release` gate key, so check this before applying the config. - The full commands are in the asker's question (from ly:farmlive-release-only:darn; code committed in 5c3de5816 and ee115404a). The answerer did not verify them against the diff.
-- 12-19 13:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 13:06 settle by ly:RELAY: started an answerer for question #9998 from ly:farmlive-release-only:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
-- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
-- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## dobby-pass-wave-followup-0ae4d0
 
@@ -1512,12 +1513,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## run-relay-split
 
 - 12-18 13:29 landing by ly:DOBBY: run-relay-split: landed as 32da8fcb7b09
-- 12-18 13:24 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 13:24 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## stencil-shared-code-rules
-
-- 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
 
 ## Events with no entry
 
@@ -1726,6 +1721,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:29 settle by ly:RELAY: took over 0 forwards, 0 answerers, 0 held halts and 1 waits, because the run relay took over the relay files the autonomy module of an older build left
 - 12-18 13:29 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T26 autonomy-board-module: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T33 intake-untrusted-flood: depends_on; changed T51 answerer-swallows-operator-step: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T55 triage-line-undelivered: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T25 run-relay-split
 - 12-18 13:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 13:20 board-write by operator: changed T44 stencil-shared-run-calls: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T43 stencil-shared-code-rules
-- 12-18 13:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
