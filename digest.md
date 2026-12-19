@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:47:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:47:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 peer-machines-live-trial
+## peer-machines-live-trial
 
+- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
