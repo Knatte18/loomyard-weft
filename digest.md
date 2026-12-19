@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:05:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:12:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-keep-runs-on-septim
+
+- 12-19 17:12 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
+- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## fixture-pair-add-cheap
 
@@ -77,17 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R1 cold-restore-measure
 
 - 12-19 16:56 board-write by ly:orch: created R1 cold-restore-measure (note)
-
-## farm-keep-runs-on-septim
-
-- 12-19 16:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
-- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## test-cut-shuttle
 
@@ -1598,10 +1599,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 17:14 landing by ly:DOBBY: landing-cpu-baseline-noise-stops: landed as 3c99af8d32ec
 
-## triage-line-undelivered
-
-- 12-18 17:08 landing by ly:DOBBY: triage-line-undelivered: landed as 100ec7dcd262
-
 ## Events with no entry
 
 - 12-19 17:05 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T16 test-cut-landing-fabric: depends_on; changed T21 farm-gate-drops-update-files: depends_on; changed T2 fixture-pair-add-followup-603b7a: depends_on; removed T8 fixture-pair-add-cheap; removed T4 farm-keep-runs-on-septim; removed U2 step-cold-restore-sent-32a623a0
@@ -1804,5 +1801,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 17:26 board-write by operator: changed T20 gate-place-ignores-host-load: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T12 battencli-code-share-restructure: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; removed T46 gates-skip-guards-and-new-tests; removed T2 batten-fabric-test-restructure; removed T31 run-watch-stale-escalation
 - 12-18 17:13 board-write by operator: changed T9 farm-skipped-tests-hide-failures: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T27 finalize-parent-lock-rehalt-loop: depends_on; changed B3 budget-findings-halt-landing: depends_on; removed T53 landing-cpu-baseline-noise-stops
-- 12-18 17:08 board-write by operator: changed T4 beam-stop-strands-runs: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T55 triage-line-undelivered
 
