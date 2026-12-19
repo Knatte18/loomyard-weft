@@ -44,3 +44,16 @@ Reads:
 - `internal/tenting/agentcache.go`: CreateAgentCache, createHubAgentCache, tentSettings, ensureBeneath
 - `internal/tenting/tenting.go` lines 180-215: Confinement and its fields
 - `internal/tenting/paneline.go` lines 20-75: LineWithEnv, the order of the env words
+
+## Batch 05-resolved-path, attempt 1
+
+A launch's tented line now holds a literal PATH (`launchVars` in tenter_test.go); a revival's keeps `"$PATH"` (`tentVars`).
+`quietTentSockets` gives the process PATH `/usr/bin`, so a resolved PATH equals the literal.
+
+signature change: internal/shuttleengine#startTentSession: (t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, path func() string) (string, string, string, error) -> (t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, home func() (string, error), path func() string) (string, string, string, error) (the helper already took home, which its callers need to find the agent cache the start made, so path is added beside it)
+
+Reads:
+- `internal/shuttleengine/tentaccount.go` lines 180-285: tentPath, sessionPath, revivalPath, codeRunPath and tentConfinement
+- `internal/tenting/paneline.go` lines 20-85: LineWithEnv and how it writes PATH from PathPrefix and OuterPath
+- `internal/tenting/resolvedpath.go`: ResolvedPath
+- `internal/shuttleengine/tenter_test.go` lines 751-1100: TestTentAccount, the expected-line helpers and startTentSession

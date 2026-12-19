@@ -1,0 +1,22 @@
+status: OK
+head_sha: 095917250e03d904d85566147f0986680155f932
+signature_changes:
+  - target: "internal/shuttleengine#startTentSession"
+    declared: "(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, path func() string) (string, string, string, error)"
+    built: "(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, home func() (string, error), path func() string) (string, string, string, error)"
+    reason: "the helper already took home, which its callers need to find the agent cache the start made, so path is added beside it"
+journal: |
+  A launch's tented line now holds a literal PATH (`launchVars` in tenter_test.go); a revival's keeps `"$PATH"` (`tentVars`).
+  `quietTentSockets` gives the process PATH `/usr/bin`, so a resolved PATH equals the literal.
+reads:
+  - path: internal/shuttleengine/tentaccount.go
+    lines: 180-285
+    holds: "tentPath, sessionPath, revivalPath, codeRunPath and tentConfinement"
+  - path: internal/tenting/paneline.go
+    lines: 20-85
+    holds: "LineWithEnv and how it writes PATH from PathPrefix and OuterPath"
+  - path: internal/tenting/resolvedpath.go
+    holds: "ResolvedPath"
+  - path: internal/shuttleengine/tenter_test.go
+    lines: 751-1100
+    holds: "TestTentAccount, the expected-line helpers and startTentSession"

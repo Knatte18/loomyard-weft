@@ -1,9 +1,9 @@
 # Card 5 — resolved-path
 
 **Create:**
-- `plan:internal/tenting#ResolvedPath` -> `func ResolvedPath(path string) string`
-- `plan:internal/shuttleengine#revivalPath` -> `func revivalPath(seams tenterSeams, tenterPath string) (tentPath, error)`
-- `plan:internal/shuttleengine#launchVars` -> `func launchVars(worktree, codeStore string) string`
+- `internal/tenting#ResolvedPath`
+- `internal/shuttleengine#revivalPath`
+- `internal/shuttleengine#launchVars`
 
 **Edit:**
 - `internal/tenting#Confinement`

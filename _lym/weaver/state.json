@@ -1,14 +1,14 @@
 {
   "runGuid": "5d61d52fcc4b9bd3cf95ed8a053b3951",
   "planRecordsCommit": "06d3885aabf3d26c1cb01b3d35fe4b8bd647a454",
-  "planFingerprint": "8d118709f170156059c44142c68ef88f3850dc45799ca13b83388c8725b6054c",
+  "planFingerprint": "3e3130f678d9ba7efeb0495070ee580c637f0edf30c8c2c701bc1e56940aa780",
   "planFileHashes": {
     "00-overview.md": "361ecb8baf396dec306027dab049ae6552153b3ab26b9630558d9bd21c951912",
     "01-langtable-tent-block.md": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47",
     "02-agent-cache-policy.md": "07a33f2568f0e8fd84c9401ebbfcf10c4ccf486d6a4786cd6f818cc2973dfc91",
     "03-operator-refusals.md": "a943ffe54a64de1e72708d8c8388e56af54d9b2ad0346548da07009556cc3513",
     "04-tent-settings.md": "9c4e6bf5762a08299eb4b75f0159a04c91a4848a42c6d024dbac5425d7a56ef6",
-    "05-resolved-path.md": "be0868471622b762fdb05c938aa5095252f9afd5300dd455ee10820f35a6157c",
+    "05-resolved-path.md": "2a2db015385a90f007b0b4828b70c531a1c23c03a1f7ae17b5649b0d832e5d01",
     "06-npmrc-probe.md": "3059973d45c8447db90ef06eae9eecf017c9bd035b58a7c498d5de89afc0a478",
     "07-codex-agent-cache-root.md": "005510ad07793bef10a7e43965a75dc1a4cc65ecc0a3ddadceb36ad422760fa1",
     "08-docs-and-study.md": "9fe738cf29743dcd9d660b6cfc78c29c5fdb96b2fd411885fa03fde784113021"
@@ -206,7 +206,7 @@
         "05-resolved-path"
       ],
       "profile": "dag",
-      "estimate": 210288,
+      "estimate": 210348,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -222,14 +222,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 56196,
+        "read_union": 56256,
         "cards": [
           {
             "card": 5,
             "card_text": 972,
             "reads": {
-              "file:docs/overview.md": 36828,
-              "file:internal/shuttleengine/doc.go": 6396,
+              "file:docs/overview.md": 36864,
+              "file:internal/shuttleengine/doc.go": 6420,
               "package:docs": 2000,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -248,7 +248,7 @@
         "06-npmrc-probe"
       ],
       "profile": "dag",
-      "estimate": 125274,
+      "estimate": 125298,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -264,13 +264,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 19944,
+        "read_union": 19968,
         "cards": [
           {
             "card": 6,
             "card_text": 648,
             "reads": {
-              "file:internal/shuttleengine/doc.go": 6396,
+              "file:internal/shuttleengine/doc.go": 6420,
               "file:pattern/PATTERN-tent-exits.md": 900,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -291,7 +291,7 @@
         "08-docs-and-study"
       ],
       "profile": "dag",
-      "estimate": 188658,
+      "estimate": 188694,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -307,13 +307,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68088,
+        "read_union": 68124,
         "cards": [
           {
             "card": 7,
             "card_text": 612,
             "reads": {
-              "file:docs/overview.md": 36828,
+              "file:docs/overview.md": 36864,
               "file:internal/shuttleengine/codexengine/doc.go": 1104,
               "file:internal/shuttleengine/codexengine/template.yaml": 228,
               "package:docs": 2000,
@@ -454,6 +454,38 @@
       "cardShas": [
         "adbef70077d438cba2644f06208583cf00c36e22"
       ]
+    },
+    "5": {
+      "slug": "resolved-path",
+      "cards": [
+        "05-resolved-path"
+      ],
+      "cardHashes": {
+        "05-resolved-path": "2a2db015385a90f007b0b4828b70c531a1c23c03a1f7ae17b5649b0d832e5d01"
+      },
+      "startSha": "adbef70077d438cba2644f06208583cf00c36e22",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:30:16Z",
+      "begunAt": "2026-12-19T15:30:16Z",
+      "endedAt": "2026-12-19T15:38:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-resolved-path",
+        "status": "done",
+        "head_sha": "095917250e03d904d85566147f0986680155f932",
+        "signature_changes": [
+          {
+            "target": "internal/shuttleengine#startTentSession",
+            "declared": "(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, path func() string) (string, string, string, error)",
+            "built": "(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, home func() (string, error), path func() string) (string, string, string, error)",
+            "reason": "the helper already took home, which its callers need to find the agent cache the start made, so path is added beside it"
+          }
+        ]
+      },
+      "cardShas": [
+        "095917250e03d904d85566147f0986680155f932"
+      ]
     }
   },
   "attempts": [
@@ -496,13 +528,24 @@
       "strandName": "ly:tent-policy-agent-cache:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:22:31Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/05-resolved-path-a1.yaml",
+      "strandGuid": "818ab7540b631d857133966be4640ad1",
+      "strandName": "ly:tent-policy-agent-cache:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:30:16Z"
     }
   ],
   "batchEnds": {
     "1": "b6aedf4f700ef2b527066a20b40cff2ff25ae837",
     "2": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd",
     "3": "8e1717a43472522a6922b8597a9d9155afe482cd",
-    "4": "adbef70077d438cba2644f06208583cf00c36e22"
+    "4": "adbef70077d438cba2644f06208583cf00c36e22",
+    "5": "095917250e03d904d85566147f0986680155f932"
   },
-  "lastEnd": "adbef70077d438cba2644f06208583cf00c36e22"
+  "lastEnd": "095917250e03d904d85566147f0986680155f932"
 }
