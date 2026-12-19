@@ -33,6 +33,12 @@ Put the strand or run slug and hub in the notice, send it only to the orch of th
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Scope: sender, start id and shared file; no daily cap
+
+Decision: Do items 1, 2 and 4 of the run's plan: name the dobby's program as sender on relay forwards of lines it hands in process; make the budget line name the reading dobby's hub, the tenter start id and the events file, and say every hub on the policy shares that file; file a board note for a caller-set tenter start label and lym-side attribution and routing, with no dependency. Drop item 3: keep one line per session_bytes and daily_bytes event, as doc.go and tenterbudget_test.go state.
+
+Rationale: Tenter already writes one session_bytes event per start, which is what the entry asked for, so a per-day cap goes beyond the entry and changes a stated behaviour; per-start attribution needs a tenter release, so it waits for its own note rather than this run.
+
 ## Constraints
 
 ## Auto-mode assumptions
