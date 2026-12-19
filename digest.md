@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:51:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:51:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-cheap
+
+- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
+- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## test-cut-cli-misc
 
@@ -23,15 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
 - 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
-
-## fixture-pair-add-cheap
-
-- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## finalize-read-sharing
 
