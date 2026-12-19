@@ -22,3 +22,14 @@ Reads:
 - `internal/websterengine/reset.go`: PlanReset and the wrappers that build facts for webstercore's reset rules
 - `internal/webstercore/reset.go`: ResetRefusal, the reset facts types and their rules
 - `internal/webstercore/reset_test.go`: TestResetRules, the tier0 rule table pattern
+
+## Batch 03-merge-rules, attempt 1
+
+The merge rules are in internal/webstercore/merge.go; gitwrap.go keeps every git read and asks the core what each one means.
+The raise of webstercore's count baseline now states TestMergeRules, so a later card adding a top-level test there raises it again.
+`lym gate test --tier 1 ./internal/websterengine` passed on the card 3 tree (1377 passed), beyond the tier0-only card gate.
+
+Reads:
+- `internal/webstercore/merge.go`: the merge facts types, JudgeParentMerge, StepParentWalk, the head refusal texts and FixCommitVerdict
+- `internal/webstercore/merge_test.go`: TestMergeRules, the tier0 rule table of the merge family
+- `internal/websterengine/gitwrap.go` lines 40-365: the engine's merge helpers that build facts for the core's merge rules

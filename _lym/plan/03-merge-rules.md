@@ -3,20 +3,20 @@
 **Create:**
 - `internal/webstercore/merge.go`
 - `internal/webstercore/merge_test.go`
-- `plan:internal/webstercore#HeadWording` -> `type HeadWording struct`
-- `plan:internal/webstercore#ParentMergeFacts` -> `type ParentMergeFacts struct`
-- `plan:internal/webstercore#ParentMergeVerdict` -> `type ParentMergeVerdict struct`
-- `plan:internal/webstercore#JudgeParentMerge` -> `func JudgeParentMerge(f ParentMergeFacts) ParentMergeVerdict`
-- `plan:internal/webstercore#ParentTipsFacts` -> `type ParentTipsFacts struct`
-- `plan:internal/webstercore#ParentTipsRefusal` -> `func ParentTipsRefusal(f ParentTipsFacts) string`
-- `plan:internal/webstercore#WalkStep` -> `type WalkStep int`
-- `plan:internal/webstercore#StepParentWalk` -> `func StepParentWalk(parents int, rejection string) WalkStep`
-- `plan:internal/webstercore#HeadMismatchText` -> `func HeadMismatchText(subject, reportHead, tip string, w HeadWording) string`
-- `plan:internal/webstercore#ParentMergeRefusalText` -> `func ParentMergeRefusalText(subject, reportHead, head, merge, reason string, w HeadWording) string`
-- `plan:internal/webstercore#ReconcileWarning` -> `func ReconcileWarning(subject, reportHead, head string, merges []string) string`
-- `plan:internal/webstercore#MidMergeRefusal` -> `func MidMergeRefusal(worktree string, inProgress bool) string`
-- `plan:internal/webstercore#FixCommitVerdict` -> `func FixCommitVerdict(parents int, tipsErr, rejection string) (rejected bool, reason string)`
-- `plan:internal/webstercore#TestMergeRules` -> `func TestMergeRules(t *testing.T)`
+- `internal/webstercore#HeadWording`
+- `internal/webstercore#ParentMergeFacts`
+- `internal/webstercore#ParentMergeVerdict`
+- `internal/webstercore#JudgeParentMerge`
+- `internal/webstercore#ParentTipsFacts`
+- `internal/webstercore#ParentTipsRefusal`
+- `internal/webstercore#WalkStep`
+- `internal/webstercore#StepParentWalk`
+- `internal/webstercore#HeadMismatchText`
+- `internal/webstercore#ParentMergeRefusalText`
+- `internal/webstercore#ReconcileWarning`
+- `internal/webstercore#MidMergeRefusal`
+- `internal/webstercore#FixCommitVerdict`
+- `internal/webstercore_test#TestMergeRules`
 
 **Edit:**
 - `internal/websterengine#parentMergeRejection`

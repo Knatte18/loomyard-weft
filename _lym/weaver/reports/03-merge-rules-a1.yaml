@@ -1,0 +1,14 @@
+status: OK
+head_sha: ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e
+journal: |
+  The merge rules are in internal/webstercore/merge.go; gitwrap.go keeps every git read and asks the core what each one means.
+  The raise of webstercore's count baseline now states TestMergeRules, so a later card adding a top-level test there raises it again.
+  `lym gate test --tier 1 ./internal/websterengine` passed on the card 3 tree (1377 passed), beyond the tier0-only card gate.
+reads:
+  - path: internal/webstercore/merge.go
+    holds: "the merge facts types, JudgeParentMerge, StepParentWalk, the head refusal texts and FixCommitVerdict"
+  - path: internal/webstercore/merge_test.go
+    holds: "TestMergeRules, the tier0 rule table of the merge family"
+  - path: internal/websterengine/gitwrap.go
+    lines: 40-365
+    holds: "the engine's merge helpers that build facts for the core's merge rules"
