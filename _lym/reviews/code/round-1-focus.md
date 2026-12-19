@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Redeploy and build id mismatch: follow listenerLeaser.Farm's new BuildDown/Down refusal, dated from the connection's Since, through pendingFarm, decideRoute's RefusedPastGrace and DecideRoute. Does a run started during a deploy wait for the new build when the connection is already older than farmlisten.RedialGrace? Which other callers (farm, kept-off, upkeep calls) change behaviour from this new refusal, and does any test pin the case?"
+  - "Stated cause for every local run under farm-first: enumerate each path that ends in a local grant or RouteHere (placeTier, awaitPeers, lostBriefly, weighMachines, placed, placeRun's fallback, farm bar, unreadable pool, a wait already standing on this machine) and settle whether each records and prints a cause the goal would accept, and whether that cause is true for how the run got there."
+  - "The bound of the wait: waited is counted per awaitPeers call and the placeTier loop passes 0. Settle whether a farm-first run's total wait stays within FarmFirstWait across repeated placeTier passes, the handedOver retry and a flapping listener or farm, and what a run does when the bound passes or startPendingListener fails."
+  - "Handover of a run already on or waiting for the farm when the listener drains or the farm redeploys: compare placeRun's farm-first retry, the kept-off branch and lostBriefly against the goal's 'hand a run over or wait'. Does each case the goal names (withdrawn lease, request failure, a run with no verdict that reran locally) reach a wait, or is it left local?"
+  - "Tier0 and the chooser under farm-first: does a tier0 run with a free farm slot now go to the farm on every route, including a waiting run that moves and a throttled peer? Are there other comments, docs, settings texts or tests that still state the old tier0 or wait-nothing behaviour and were not updated?"
+  - "Effect of adding farmFirst to asksForFarm and startPendingListener: which other behaviour of a farm-first call changes (awaited first dial, server start over SSH, delay on a hub with no farm set up or a peer that is simply down), and is each intended by the decision record?"
+  - "Done-when and tests: the record asks for a tier1 test through the farm kit pinning a run started during a listener restart. Check what tier TestFarmListenerLifeCycle and the new helper actually run under, whether the changed test is run by any gate of this change, and whether the new cases would fail without the change."
+---
+
+Seeded from the decision record and the committed diff (one commit, eight files). The entries name places and questions only; none is a verdict.
