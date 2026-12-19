@@ -2,6 +2,8 @@
 
 `test-growth-guard` · Task · enhancement, gate, testkit, pattern, heddle, docs · draft
 
+Depends on: [`baseline-stale-branch`](design-baseline-stale-branch.md)
+
 ## Why
 
 The test-cut project replaces narrow tests with broad flows.
