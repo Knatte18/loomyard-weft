@@ -102,7 +102,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 |  | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) |  | 12h<br>12h | shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (9)
+## [P0 Root: entries under no project](project-root.md) (10)
 
 Owner `neve`
 
@@ -130,6 +130,12 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R3 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | T6 |  | 13h<br>13h | shuttle |
+
+### Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) |  | 0m<br>0m |  |
 
 ### Enhancements (2)
 
