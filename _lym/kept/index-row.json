@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-read-sharing",
+  "handle": "T2",
+  "title": "Share git reads across one landing Finalize in landingshed and the fabric engine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fbe14723c31b0cacc6c7f3dcae426d6941bf2817",
+  "landing_time": "2026-12-19T15:47:41Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
