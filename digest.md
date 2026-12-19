@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:02:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:03:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 deploy-race-two-landings
+
+- 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
 
 ## fixture-pair-add-followup-603b7a
 
