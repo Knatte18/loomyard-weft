@@ -1,6 +1,6 @@
 # Tenter session_bytes notice names no program, run or hub, and repeats every few seconds
 
-`tenter-bytes-notice-names-no-run` · Task · bug, shuttle, creel · starting · Open-IDE
+`tenter-bytes-notice-names-no-run` · Task · bug, shuttle, creel · running · Preflight
 
 Imported from [issue #510](https://github.com/Knatte18/loomyard/issues/510).
 
