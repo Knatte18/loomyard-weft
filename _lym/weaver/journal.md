@@ -57,3 +57,12 @@ Reads:
 - `internal/tenting/paneline.go` lines 20-85: LineWithEnv and how it writes PATH from PathPrefix and OuterPath
 - `internal/tenting/resolvedpath.go`: ResolvedPath
 - `internal/shuttleengine/tenter_test.go` lines 751-1100: TestTentAccount, the expected-line helpers and startTentSession
+
+## Batch 06-npmrc-probe, attempt 1
+
+A check start now probes `tenting.NodeConfigFiles(home)` after the credential paths, home from `tenterSeams.userHome`.
+A readable one refuses with `nodeConfigRefusal`, marked RefusalOperatorApproval.
+
+Reads:
+- `internal/shuttleengine/tenter.go` lines 180-275: checkStart and nodeConfigRefusal
+- `internal/tenting/readprobe.go`: NodeConfigFiles and the read probe's targets

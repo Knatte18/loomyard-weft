@@ -1,0 +1,11 @@
+status: OK
+head_sha: 429492146ad7a1ad3dbc4ce53555cc0c103489fe
+journal: |
+  A check start now probes `tenting.NodeConfigFiles(home)` after the credential paths, home from `tenterSeams.userHome`.
+  A readable one refuses with `nodeConfigRefusal`, marked RefusalOperatorApproval.
+reads:
+  - path: internal/shuttleengine/tenter.go
+    lines: 180-275
+    holds: "checkStart and nodeConfigRefusal"
+  - path: internal/tenting/readprobe.go
+    holds: "NodeConfigFiles and the read probe's targets"

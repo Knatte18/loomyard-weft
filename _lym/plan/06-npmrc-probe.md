@@ -1,8 +1,8 @@
 # Card 6 — npmrc-probe
 
 **Create:**
-- `plan:internal/tenting#NodeConfigFiles` -> `func NodeConfigFiles(home string) []string`
-- `plan:internal/shuttleengine#nodeConfigRefusal` -> `func nodeConfigRefusal(readable []string, stopped string) error`
+- `internal/tenting#NodeConfigFiles`
+- `internal/shuttleengine#nodeConfigRefusal`
 
 **Edit:**
 - `internal/shuttleengine#checkStart`

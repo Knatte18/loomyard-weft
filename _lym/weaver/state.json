@@ -1,7 +1,7 @@
 {
   "runGuid": "5d61d52fcc4b9bd3cf95ed8a053b3951",
   "planRecordsCommit": "06d3885aabf3d26c1cb01b3d35fe4b8bd647a454",
-  "planFingerprint": "3e3130f678d9ba7efeb0495070ee580c637f0edf30c8c2c701bc1e56940aa780",
+  "planFingerprint": "0f61e246d4a85dcbcf9cf5798982f36666b58e6a61c798ba8fe69587143c1ca3",
   "planFileHashes": {
     "00-overview.md": "361ecb8baf396dec306027dab049ae6552153b3ab26b9630558d9bd21c951912",
     "01-langtable-tent-block.md": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47",
@@ -9,7 +9,7 @@
     "03-operator-refusals.md": "a943ffe54a64de1e72708d8c8388e56af54d9b2ad0346548da07009556cc3513",
     "04-tent-settings.md": "9c4e6bf5762a08299eb4b75f0159a04c91a4848a42c6d024dbac5425d7a56ef6",
     "05-resolved-path.md": "2a2db015385a90f007b0b4828b70c531a1c23c03a1f7ae17b5649b0d832e5d01",
-    "06-npmrc-probe.md": "3059973d45c8447db90ef06eae9eecf017c9bd035b58a7c498d5de89afc0a478",
+    "06-npmrc-probe.md": "74611394097275834b463e10930748769b37aa379d4f5ff0e9666a4125e653d7",
     "07-codex-agent-cache-root.md": "005510ad07793bef10a7e43965a75dc1a4cc65ecc0a3ddadceb36ad422760fa1",
     "08-docs-and-study.md": "9fe738cf29743dcd9d660b6cfc78c29c5fdb96b2fd411885fa03fde784113021"
   },
@@ -248,7 +248,7 @@
         "06-npmrc-probe"
       ],
       "profile": "dag",
-      "estimate": 125298,
+      "estimate": 125322,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -264,13 +264,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 19968,
+        "read_union": 19992,
         "cards": [
           {
             "card": 6,
             "card_text": 648,
             "reads": {
-              "file:internal/shuttleengine/doc.go": 6420,
+              "file:internal/shuttleengine/doc.go": 6444,
               "file:pattern/PATTERN-tent-exits.md": 900,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -291,7 +291,7 @@
         "08-docs-and-study"
       ],
       "profile": "dag",
-      "estimate": 188694,
+      "estimate": 188718,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -307,13 +307,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68124,
+        "read_union": 68148,
         "cards": [
           {
             "card": 7,
             "card_text": 612,
             "reads": {
-              "file:docs/overview.md": 36864,
+              "file:docs/overview.md": 36888,
               "file:internal/shuttleengine/codexengine/doc.go": 1104,
               "file:internal/shuttleengine/codexengine/template.yaml": 228,
               "package:docs": 2000,
@@ -486,6 +486,30 @@
       "cardShas": [
         "095917250e03d904d85566147f0986680155f932"
       ]
+    },
+    "6": {
+      "slug": "npmrc-probe",
+      "cards": [
+        "06-npmrc-probe"
+      ],
+      "cardHashes": {
+        "06-npmrc-probe": "74611394097275834b463e10930748769b37aa379d4f5ff0e9666a4125e653d7"
+      },
+      "startSha": "095917250e03d904d85566147f0986680155f932",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:38:23Z",
+      "begunAt": "2026-12-19T15:38:23Z",
+      "endedAt": "2026-12-19T15:43:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-npmrc-probe",
+        "status": "done",
+        "head_sha": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
+      },
+      "cardShas": [
+        "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
+      ]
     }
   },
   "attempts": [
@@ -538,6 +562,16 @@
       "strandName": "ly:tent-policy-agent-cache:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:30:16Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/06-npmrc-probe-a1.yaml",
+      "strandGuid": "badc3f8ba71971cf574195bb722dda2d",
+      "strandName": "ly:tent-policy-agent-cache:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:38:23Z"
     }
   ],
   "batchEnds": {
@@ -545,7 +579,8 @@
     "2": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd",
     "3": "8e1717a43472522a6922b8597a9d9155afe482cd",
     "4": "adbef70077d438cba2644f06208583cf00c36e22",
-    "5": "095917250e03d904d85566147f0986680155f932"
+    "5": "095917250e03d904d85566147f0986680155f932",
+    "6": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
   },
-  "lastEnd": "095917250e03d904d85566147f0986680155f932"
+  "lastEnd": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
 }
