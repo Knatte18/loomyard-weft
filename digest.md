@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:56:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:58:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 farm-probe-wsl-o-followup-c9700c
+
+- 12-19 10:58 board-write by operator: removed T11 farm-probe-wsl-o-followup-c9700c
+- 12-19 10:48 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on, because The file and its sources.yaml entry land with T17
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
+- 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
+- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
+- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## tent-session-bytes-overrun
 
@@ -82,17 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
 - 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
-
-## farm-probe-wsl-o-followup-c9700c
-
-- 12-19 10:48 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on, because The file and its sources.yaml entry land with T17
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
-- 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
-- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
-- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## dobby-pass-pause-gate
 
@@ -554,8 +555,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
 - 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
-- 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 
 ## T1 dobby-pass-wave-followup-0ae4d0
 
@@ -670,8 +669,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
-- 12-18 10:57 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1510,7 +1507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hubforge-pair-templates
 
 - 12-18 10:59 landing by ly:DOBBY: hubforge-pair-templates: landed, commit unknown
-- 12-18 10:56 board-write by operator: removed T37 hubforge-pair-templates
 
 ## autonomy-two-levels
 
