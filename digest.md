@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:30:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:30:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 driftcli-repeats-engine-cases
+
+- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: depends_on
+- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## test-cut
 
 - 12-19 17:30 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-19 14:20 board-write by ly:orch: changed P4 test-cut: body, title
 - 12-19 14:11 board-write by ly:orch: created P4 test-cut (project)
-
-## T4 driftcli-repeats-engine-cases
-
-- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## T10 test-cut-gate-report
 
@@ -1560,7 +1561,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:31 settle by ly:orch: decision add: No test seam: TestTypingLag is rewritten to the bar reed has had since 59ce71b62, because The entry's Idea says to rewrite the test when dropping the #() job is intended; 59ce71b62 dropped it by design and TestStatusFormats_RunNoJob pins that, so the rewritten test passes on the merge base too and no seam can show it fail.
 - 12-18 17:30 settle by ly:RELAY: handed question #9468 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam', with the red-first check accepted as unable to fail on the merge base's code. The board entry and the decision record state none of this. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's Idea only says to rewrite the test if the dropped #() job is intended. An answerer records no decision and grants nothing the records do not state, and accepting a red-first exemption is a choice the record leaves open. The orch decides it and records it.
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## farm-skipped-tests-hide-failures
 
@@ -1569,8 +1569,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## burler-fix-rerun-no-review
 
 - 12-18 17:57 landing by ly:DOBBY: burler-fix-rerun-no-review: landed as ae6031ec5f49
-- 12-18 17:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-18 17:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## weave-batch-skew-misclassed
 
@@ -1793,5 +1791,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:44 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 17:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:36 board-write by operator: changed T12 battencli-code-share-restructure: depends_on; removed T5 abandon-held-run-hangs
-- 12-18 17:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
