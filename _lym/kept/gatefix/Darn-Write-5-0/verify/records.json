@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e5caa9a05757aa5fc23ad9e16769a5c7",
+    "sessionId": "91444981-da4a-4898-9426-41eac661d08c",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T20:58:17Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/stale-branch-baseline-halt/.lym/shuttle/4b50b240db8f401e7873768e67f7fcd5",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/stale-branch-baseline-halt/.lym/shuttle/4b50b240db8f401e7873768e67f7fcd5/events.jsonl",
+    "eventsOffset": 2236,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/stale-branch-baseline-halt/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/stale-branch-baseline-halt/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T20:58:38Z",
+    "verdict": "handed-back"
+  }
+]
