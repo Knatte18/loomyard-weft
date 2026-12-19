@@ -1,0 +1,16 @@
+{
+  "slug": "bench-tier-times-neve-septim",
+  "handle": "T12",
+  "title": "Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0bcba8d7586cf4d90ccdbb9e865a7908a7fece5d",
+  "landing_time": "2026-12-19T09:37:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
