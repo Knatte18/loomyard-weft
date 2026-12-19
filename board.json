@@ -656,9 +656,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\nA run's session analyses with lym's own verbs, or with a helper in its repository's own language.\nIt never writes or runs an ad hoc script in another language, such as a Python script in a Go repository,\nand it never reads lym's record files, such as `_bolt/.lym/gate/runs/*.json`, in place of the verb that reports them.\n\n## Found\n\nT12 bench-tier-times-neve-septim wrote `.scratch/analyze.py` and ran it over `_bolt/.lym/gate/runs/*.json`,\nwhere its decision named `lym gate report`.\n\n## Change\n\n- Add the limit to `contracts/stencils/loom/loom-fragment-run-limits.md`, with who acts in the run's place:\n  a figure a lym verb lacks is named in the run's report, and the orch files it as a note.\n- Have `internal/shellguard` refuse a run session's call of an interpreter for a language the repository does not use,\n  with the repository's language read from what lym already knows of it (its scoper or project rows), by lym code.\n  The refusal names the way forward.\n- Fold the proof into an existing shellguard table test as rows; add no new test function.\n",
-      "status": "draft",
       "created": "2026-12-19T09:19:49Z",
-      "revised": "2026-12-19T09:19:49Z"
+      "revised": "2026-12-19T09:19:49Z",
+      "released": "2026-12-19T09:19:52Z"
     }
   ],
   "prime_owner": "neve",
