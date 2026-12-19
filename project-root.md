@@ -10,7 +10,7 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (5)
+## Running (6)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,12 +19,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14h<br>14h | dobby |
 | T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>11h | burler, stencil |
 | T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | Code-Bouncer | neve | `A [1]` | 7m<br>7m | shuttle, tender |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver |  | 1 |  | 0m<br>0m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | starting · Worktree-Create | neve |  | 0m<br>0m | gate, farm |
 
 ## Layer A (1)
 
