@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:43:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:43:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-gate-remaining-calls
 
+- 12-19 13:43 settle by ly:RELAY: dropped the run-watch item of dobby-pass-gate-remaining-calls, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 13:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 13:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry asks for the earlier gate only for an in-process pass, so take the narrower reading (b): call gateNetworkCalls early in armAt only when c.inProcess != nil, and restore the call at the top of wire for a pass in a process of its own; the next round's fixer makes that change.
