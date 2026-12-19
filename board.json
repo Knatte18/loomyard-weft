@@ -1319,7 +1319,8 @@
       "brief": "",
       "body": "On Septim: raise the memory WSL may use, so the farm RAM root and the test processes of its slots both fit.\n\n- In `%UserProfile%\\.wslconfig` on the Windows side, under `[wsl2]`, set `memory=48GB` (Septim has 64 GB).\n- Run `wsl --shutdown`, then start WSL again; the farm comes back with it.\n  Runs on the farm at that moment fail their gate call and rerun it.\n\nOr open the Septim link with `septim-open`, and the orch makes the change.\n",
       "created": "2026-12-19T20:46:45Z",
-      "revised": "2026-12-19T20:46:45Z"
+      "revised": "2026-12-19T20:46:45Z",
+      "triage_skip": "triage agent 2026-12-19: a user step on another machine (Septim), needing the operator to edit .wslconfig or open the Septim link; a user note is never a task"
     }
   ],
   "prime_owner": "neve",
