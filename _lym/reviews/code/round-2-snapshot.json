@@ -5,5 +5,6 @@
   "ruling_digests": [
     "c63013647a075392d6a4bd7b97a84dd3c4296b12d2c762dedcf0657f0c1f2cdd",
     "fc2f4ad3f1c210e3d0768e6a3f6896d468f6ee3753788f360395f135d88159e5"
-  ]
+  ],
+  "decisions_routed": true
 }
