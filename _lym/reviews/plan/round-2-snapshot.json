@@ -21,5 +21,6 @@
       "title": "F11: no second redundancy run",
       "digest": "1b3ada98f0919b65f7c5b20a4fd37fd18c6f18afa2ca6ddc03f7b78062086423"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
