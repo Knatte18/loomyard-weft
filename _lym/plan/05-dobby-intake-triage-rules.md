@@ -23,6 +23,8 @@ Move the per-level conclusions of the intake step and the triage agent into pure
   `daemon.concludeIntake` maps the `intakeagent.Record` to the waiting numbers before the call, so no row builds that record, then builds the line with `intakeLine` and hands it on or posts it.
 - `judgeTriageAgent` is the verdict switch of `daemon.concludeTriageAgent`: settle, escalate, wait, restart, report unreadable, or no report by the deadline.
   The method maps a `readTriageAgentReport` error to `unreadable` and acts on the verdict.
+  It calls `agentDeadline`, which calls `UsageLimitWaitWithin`, only once no written and readable report decides the verdict (`triageagent.go:174-209`);
+  otherwise it passes a zero deadline, which the rule never consults.
 
 The cadence rules of triage (`triageLineGoes`, `advanceTriage`) are already pure and get no new test (D1).
 Behaviour does not change.

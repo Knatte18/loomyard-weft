@@ -52,6 +52,8 @@ Delete `internal/battenshed`'s narrow tests that a row of cards 18 and 19 or a f
 After this card, the session runs one `tier1` gate call naming `./internal/battenshed` and no test filter, so the package's `tier1` row in `lym gate report --slug test-cut-dobby-batten` covers every test for D10.
 A kept test that reaches a refusal asserts its message, way forward included (`PATTERN-refusal-way-forward`).
 No background file under `pattern/` cites a test of this package, so none changes.
+A `grep -rn` for each deleted test name over `pattern/` and over the package's `.go` files proves that:
+each hit outside the deleted test's own doc comment is pointed at the row or flow that now holds the rule.
 
 The card is `Custom` because the tests it deletes are the ones the report names when it runs; the list above is every test file of the package the report can name.
 The cut only removes tests and helpers, so it shortens the package's `tier0` run.

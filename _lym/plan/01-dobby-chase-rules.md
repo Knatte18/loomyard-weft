@@ -1,8 +1,8 @@
 # Card 1 — dobby-chase-rules
 
 **Create:**
-- `plan:internal/dobbyengine#chaseMove` -> `type chaseMove int`
-- `plan:internal/dobbyengine#nextChaseMove` -> `func nextChaseMove(stop knockOffStop, stall StallState, now time.Time, chaseAfter time.Duration, sleeps, paused []pauserecord.Interval, piecerTakes bool) chaseMove`
+- `plan:internal/dobbyengine#chaseMove` -> `type chaseMove struct`
+- `plan:internal/dobbyengine#nextChaseMove` -> `func nextChaseMove(stop knockOffStop, stall StallState, now time.Time, chaseAfter time.Duration, sleeps []pauserecord.Interval) chaseMove`
 - `plan:internal/dobbyengine#stallSkipped` -> `func stallSkipped(stalls []StallState, i int, unasked bool, unreadKinds []string, waits []ChaseWait, now time.Time) bool`
 - `plan:internal/dobbyengine#TestNextChaseMove` -> `func TestNextChaseMove(t *testing.T)`
 
@@ -18,11 +18,17 @@
 **Intent:**
 Move the knock-off chase rules out of the probe tick into pure functions (D1), in a new production file `internal/dobbyengine/chaserules.go`, so `knockoff.go` does not grow.
 
-- `nextChaseMove` holds the decision `daemon.chaseStall` takes today from the stop, the stall's `HeldAt`, `ChasedAt`, `LiftedAt`, `Since`, `Chases` and `PostedAt` fields, the chase interval, the machine sleeps, the pauses and whether the piecer takes the stall:
-  every input `chaseStall` (`knockoff.go:611`) takes but its context, slug and the state it mutates.
-  It answers one `chaseMove`: hold, nudge first, offer the piecer, post the knock-off, or chase again.
-  It calls the pure pieces that exist (`stallElapsed`, `chaseDue`, `postDue`, `lastChase`, `chaseCount`, `slowKind`).
-  `daemon.chaseStall` reads its inputs, calls `nextChaseMove` and runs the move's effects as it does today.
+- `nextChaseMove` holds only the decisions `daemon.chaseStall` (`knockoff.go:611`) takes ahead of every effect,
+  from the stop, the stall's `Kind`, `HeldAt`, `ChasedAt`, `LastChasedAt`, `LiftedAt`, `Since`, `Chases` and `PostedAt` fields, the chase interval and the machine sleeps.
+  Its `chaseMove` answers hold (`HeldAt` set, or a stall not yet chased whose `stallElapsed` from `Since` or `LiftedAt`, the later, is under `chaseDue`),
+  first chase, with whether `piecerTakesStall` holds, or chased.
+  A chased stall's answer holds two separate booleans, post due (`PostedAt` zero and `postDue`) and chase again due (the time since `lastChase` at or past the interval).
+  It calls the pure pieces that exist (`stallElapsed`, `chaseDue`, `postDue`, `lastChase`, `chaseCount`, `piecerTakesStall`).
+  `daemon.chaseStall` keeps the rest in today's order, outside the function:
+  for a first chase the line, `nudgeFirst` with its waiting return, `offerPiecer`, and the `sendOrch` fallback with its `ErrNoOrchStrand` rule;
+  for a chased stall the `d.piecerInFlight(slug, stall.Key)` check ahead of acting on the answer, then `postStall`, then the orch resend, then `chaseAgain`.
+  The resend keeps its own condition in the method (`PostedAt` set and `OrchSentAt` zero), since it reads what `postStall` just wrote.
+  `paused` is not a parameter: only `nudgeFirst` uses it.
 - `stallSkipped` holds the skip test of the loop in `daemon.knockOffRun`: an unasked stall, a stall of an unread kind, a stall `coverStall` covers (chase precedence), or a stall a standing chase wait holds (`chaseWaitStands`).
   `daemon.knockOffRun` calls it in place of the inline condition.
 

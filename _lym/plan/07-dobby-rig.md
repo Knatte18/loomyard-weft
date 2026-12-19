@@ -44,18 +44,26 @@
 - `internal/dobbyengine#teardownFake`
 - `internal/dobbyengine#holdLoopLock`
 - `internal/dobbyengine#writeLoopRecord`
+- `internal/dobbyengine#intakeHarness`
+- `internal/dobbyengine#tidyHarness`
+- `internal/dobbyengine#piecerFake`
+- `internal/dobbyengine#piecerShuttleFake`
+- `internal/dobbyengine#triageAgentShuttleFake`
+- `internal/dobbyengine#archiveTagExpiryHarness`
+- `internal/dobbyengine#newArchiveTagExpiryHarness`
+- `internal/dobbyengine#boltSquashHarness`
+- `internal/dobbyengine#newBoltSquashHarness`
+- `internal/dobbyengine#cacheTrimHarness`
+- `internal/dobbyengine#newCacheTrimHarness`
 
 **Uses:**
 - `internal/dobbyengine/doc.go`
-- `internal/dobbyengine#newArchiveTagExpiryHarness`
-- `internal/dobbyengine#newBoltSquashHarness`
-- `internal/dobbyengine#newCacheTrimHarness`
 
 **Intent:**
 Gather `internal/dobbyengine`'s shared test support into one rig (D2).
 
 `internal/dobbyengine/rig_test.go` is a new support-only file, `untagged`: it holds no test function, so it carries no `tiergate.Require` line, and it stays in `package dobbyengine`.
-The moved members go into it unchanged, each from the file that declares it today (`passes_test.go`, `loop_test.go`, `loop_catchup_test.go`, `loop_worktreegone_test.go`, `knockoff_test.go`, `runnotice_test.go`, `runstall_test.go`, `piecer_test.go`, `waitreminder_test.go`, `intake_test.go`, `triageagent_test.go`, `tidy_test.go`, `leftover_test.go`).
+The moved members go into it unchanged, each from the file that declares it today (`passes_test.go`, `loop_test.go`, `loop_catchup_test.go`, `loop_worktreegone_test.go`, `knockoff_test.go`, `runnotice_test.go`, `runstall_test.go`, `piecer_test.go`, `waitreminder_test.go`, `intake_test.go`, `triageagent_test.go`, `tidy_test.go`, `leftover_test.go`, `archivetagexpiry_test.go`, `boltsquash_test.go`, `cachetrim_test.go`).
 Every method declared on a moved type moves with it, the methods other files add to `passHarness` included (`tick`, `failingTick`, `state`, `probeAfter`, `listAs`, `tickAt`, `advance`, `restartDobby`, `runNotices`, `minutes`, `tickAfter`),
 and so does each small helper only a moved constructor or method calls, such as the runstall helpers `chaseKeys`, `firstChaseLines` and `requireChases`.
 A member moved here keeps its name, so every caller keeps compiling.

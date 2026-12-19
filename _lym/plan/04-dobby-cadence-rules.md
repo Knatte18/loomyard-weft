@@ -35,12 +35,14 @@ Move the once-per-episode and cadence rules of run notices, wait reminders and r
   a wait shorter than the interval is not due, and one reminded less than the interval ago is not due again.
   The away-presence reset and the pruning of reminders whose post is gone stay in the methods, which act on the lists.
 - `reportDue` is the `ReportBatchMin` cadence of `daemon.reportFlush`, and `advanceReportMark` its mark advance (drop the reported ids no longer held, add the listed ones, set `Flushed`).
-- `batchedClass` is the rule of `daemon.deliversBatched`: the class is batchable and named in the `OrchWakeBatched` list.
-  The method keeps the `LoadConfig` read.
+- `batchedClass` is the list rule of `daemon.deliversBatched`: a batchable class is named in the `OrchWakeBatched` list.
+  The method keeps the `LoadConfig` read and checks `hubevents.BatchableClasses` ahead of it, as today (`reportflush.go:54-65`), so an unbatchable class loads no config.
 - `keptPairsNotice` builds the kept-pair line of `daemon.noticeKeptPairs` from the runs `keptPair` keeps, or "" for none.
   The method keeps the owed flag and the post.
 
 Behaviour does not change.
+Each method reads each fact only at the point it reads it today and only when every earlier check passed;
+an unread fact holds a value the rule never consults, and a read error stays in the method at today's point.
 
 `TestCadenceRules`, `tier0`, is one table test with one subtest per function.
 Its rows carry the cases of `TestRunNotice_APIErrorRevive`, `TestWaitReminders`, `TestWaitReminders_CheckAtMostOnceAMinute`, `TestReportFlush_TheDefaultKeysBatchIntoOneMailPerInterval`, `TestReportFlush_LandingDelivery` and `TestKeptPairs`.

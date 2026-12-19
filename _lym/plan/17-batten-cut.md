@@ -65,6 +65,7 @@
 - `internal/battencli/teardownflow_integration_test.go`
 - `internal/battencli/wire_seams_test.go`
 - `internal/battencli/wire_test.go`
+- `internal/battencli/wiring_test.go`
 - `pattern/PATTERN-pair-remote.md`
 - `pattern/PATTERN-run-fsm.md`
 
@@ -88,9 +89,12 @@ Delete `internal/battencli`'s narrow tests that a row of cards 11 to 13, the wir
    The report judges top-level tests only, so a subtest goes only where a card of this plan names it with what holds it, as card 16 does.
 3. Delete each fake, fixture or helper no test uses after the deletions (D8), a `copyHub` included when none is left, and delete a test file the cut empties.
    D3 keeps as `tier0` tests only pure table tests, the D7 guards and one wiring test, and D2 has `rig_test.go` hold the receiver fake and beside it only what those tests need.
-   A wired `tier0` test the report keeps as the only holder of a rule stays, since the record's added entry makes the report the proof that no deleted test was the only holder;
-   its fake moves to `rig_test.go` so no file but `flowrig_integration_test.go`, `rig_test.go` and `testmain_integration_test.go` declares a harness or fake type (D2's criterion, `pairPushCounter` and the other TestMain seam types staying).
-   The change description names each such kept test as a departure from D3's `tier0` shape, with the rule it alone holds.
+   For each wired `tier0` test the report names as a rule's only holder, move its case into `TestBattenCLI_ActsOnEachMovedRule` or a table row, then delete the test, so none stays as a departure from D3.
+   After the deletions, move every harness, fake and recorder type a surviving test declares elsewhere, with its methods and constructors:
+   into `rig_test.go` when a `tier0` test uses it (`rig_test.go` carries no build tag, so the `tier1` flows reach it there too), else into `flowrig_integration_test.go`.
+   `fakeOwners`, `catchUpPushFixture`, `accountResolutionRecorder`, `madeRecorder` and `failedStopRecorder` are examples that kept flows use today.
+   Afterwards no other `_test.go` file of the package but `testmain_integration_test.go` declares one (D2's criterion, `pairPushCounter` and the other TestMain seam types staying).
+   The wiring test's catch-up cases cover the unreachable-origin, registration and other-failure `catch_up_` rows of `TestRunCmd_ResumeDispositions`, and its `HubSlots` case covers `TestHubSlots_CountsARunThatHoldsASlotAndLeavesOutOneThatHoldsNone`.
 4. Keep a `//testtiming:keep` marker only on a surviving test whose reason still holds (D6).
 5. Run the same command again; its report is the proof that no deleted test was the only holder of a rule.
 
@@ -101,7 +105,8 @@ A kept test that reaches a refusal asserts its message, way forward included (`P
 
 Two background files cite tests of this package: `pattern/PATTERN-pair-remote.md` cites `TestBattenRun_RefusesWhatItMustThenCreatesSeedsRunsLandsAndTearsDownATask`, and `pattern/PATTERN-run-fsm.md` cites `TestNewCommitStatusSeam` and `TestSettleCodeTip`.
 Each citation of a test this plan deletes from the package is pointed at the row or flow that now holds its rule; no PATTERN entry line changes.
-A `grep -rn` over `pattern/` for each deleted test name proves the list complete.
+A `grep -rn` for each deleted test name over `pattern/` and over the package's `.go` files proves the list complete:
+each hit outside the deleted test's own doc comment is pointed at the row or flow that now holds the rule.
 
 After this card, the session runs one `tier1` gate call naming `./internal/battencli` and no test filter, so the package's `tier1` row in `lym gate report --slug test-cut-dobby-batten` covers every test for D10.
 

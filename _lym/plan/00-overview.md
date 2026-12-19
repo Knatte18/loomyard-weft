@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -10,7 +10,7 @@ Cut the test code of `internal/dobbyengine`, `internal/battencli` and `internal/
 each rule a test reaches only through a whole pass, verb or loop moves into a pure function with a `tier0` table test,
 each package gets one shared rig and a few broad flows, and the narrow tests the rows and flows cover are deleted by the redundancy report, one card per package.
 Production behaviour does not change.
-Each package runs its rule cards first, then its rig and flows, then its cut; the three packages share no test file, so their card runs can go side by side.
+Each package runs its rule cards first, then its rig and flows, then its cut; the three packages share no test file but `cmd/lym/filelength_test.go`, where cards 13 and 18 each lower their own entry, so their card runs can go side by side.
 
 ## Card Index
 

@@ -89,7 +89,8 @@ A kept test that reaches a refusal asserts its message, way forward included (`P
 
 Three background files cite tests of this package: `pattern/PATTERN-bolt-squash.md` cites `TestSquashBoardDaily`, `pattern/PATTERN-owner-machine.md` cites `TestCatchUp` and `TestRun_CatchUp`, and `pattern/PATTERN-tent-exits.md` cites `TestAlertTenterBudgets`.
 Each citation of a test this plan deletes from the package is pointed at the row or flow that now holds its rule; no PATTERN entry line changes.
-A `grep -rn` over `pattern/` for each deleted test name proves the list complete.
+A `grep -rn` for each deleted test name over `pattern/` and over the package's `.go` files proves the list complete:
+each hit outside the deleted test's own doc comment is pointed at the row or flow that now holds the rule.
 
 The card is `Custom` because the tests it deletes are the ones the report names when it runs, so no target list can name them ahead; the list above is every test file of the package the report can name, plus the backgrounds that cite them.
 The cut only removes tests and moves helpers, so it shortens the package's `tier0` run.

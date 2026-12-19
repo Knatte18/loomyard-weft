@@ -57,6 +57,8 @@ Every cut names below what covers it; a kept step that reaches a refusal keeps a
   `pattern/PATTERN-pair-remote.md:205` cites that subtest for the `RequireDrivableWorktree` rule ahead of the name check; the citation is pointed at `taskPairStepNonPrimeRefusal`'s records-prime step of `TestTaskPair_ServesEverySeamAndRowThenTearsDownOnAResumedRun`. No PATTERN entry line changes.
 - `deploy_integration_test.go` becomes one table: `TestCommandRunners_DropTheStrand`'s case becomes a row of `TestRunDeploy_WritesTheLogAndReportsExitCodeAndTimeout`, and the test is deleted; the file stays `tier1`.
 
+A `grep -rn` for each deleted test and subtest name over `pattern/` and the package's `.go` files finds any citation, which is pointed at the row or flow that now holds the rule.
+
 A flow shares one hub copy across its steps wherever a step does not need a fresh one.
 Beyond the catch-up table, each other copy belongs to a top-level test whose steps share it already; the teardown tests each tear their own pair down, so their copies stay, and no other copy goes.
 The cut lowers the package's `tier1` git calls and the D10 count of hub copies.

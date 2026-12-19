@@ -33,7 +33,10 @@ Split the dobby slot, drive and run-view rules out of their lock and mtime reads
   `hubSlotFacts` holds the precheck and those answers, read lazily as above; an `lymcwd.ErrInvalidAnchor` owner read still fails the whole call in `HubSlots`, before the rule.
 - `statusSteady` is the repeat rule of `judgeRun`: a judgement stands when the child status's modification time did not move across it.
 - `listingCurrent` is the choice of `DobbyViewReader.runs`: a live dobby's saved listing is used, unless the reader ignores it, when it is found and its pid and start ticks match the process record.
+  The method calls `ReadListing` only when `alive && !r.ignoreListing`, as today (`dobbyviewreader.go:146-231`), and returns a read error there;
+  otherwise it passes `found` false and zero listing fields, which the rule never consults.
 - `runViewFlags` holds the inline rules of `dobbyRunViews` (`dobbyreads.go:356-520`): a parked run whose dependency is pending takes no slot, and a run reads as having reached its parent only while it is paused.
+  The method reads `hubChildReachedParent` only for a paused run, as today, and passes false otherwise.
 
 The run-row verdicts themselves (waiting, died, none, held, covered by a pause) are `runfsm.Judge`'s, in `internal/runfsm`, and `dobbyRunViews` maps the hub's files, locks and marks into its input;
 that mapping is proven by the kept run rows of the dobby flow over the real modules (D1), which card 16 leaves whole.

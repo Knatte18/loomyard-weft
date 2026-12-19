@@ -33,6 +33,11 @@ Each flow asserts that the reads, the decisions of cards 1 to 5 and the actions 
   a ready task starts its first pass (one spawn), a refused first pass backs off and posts one notice, a task the account seam refuses waits with no spawn, a fast-lane task starts ahead of the queue,
   a ready task waits while the hub cap is reached, while a task-limit hold stands, and while plan-ahead runs fill `MaxRuns`,
   a running run's stall notice goes once per episode, and an operator wait is reminded once its interval passes.
+  It also holds what `firstPassExited` and `startReady` keep outside card 3's functions:
+  a first pass an unreachable origin stopped owes the catch-up, and a second such stop after a successful catch-up is a refused start;
+  a deferred board push syncs the board, and a second in a row is a refused start;
+  and a fast-lane project with a run going takes no second slot ahead of the queue.
+  The step wires the catch-up and `SyncBoard` fields of `Deps` with the fakes the package's tests use today.
   Each step asserts the seam calls and the state record, not the notice wording (D6).
   It adds about 0.7 s to one `tier0` run.
 - `TestIntakeTriageFlow_ConcludesAndListsAtEachLevel`, `tier0`, drives `rig.tick` with `withIntake` at the halt and full levels:
