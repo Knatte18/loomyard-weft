@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:44:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:44:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trial-step3-rer-c9a015-decisions
 
+- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:44 settle by ly:orch: hold: waits for the operator's lym tenter approve of cs's local_tcp: allow, because cs's approved grants still deny local_tcp, so the trial would fail to bind.
 - 12-19 09:44 settle by ly:RELAY: handed question #9804 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: editing cs's approved policy outside the run's worktree and approving it with `lym tenter approve` from a host shell. The policy /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml still holds `local_tcp: deny` at line 466, and commit e9d520791 says each hub must set `allow` there and approve it, so step 3 rerun before that would be expected to fail as before.
 - 12-19 09:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
