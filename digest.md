@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:40:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:40:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-pause-followup-ed4690
+
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:59 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
+- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## test-cut-shed
 
@@ -199,17 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
 - 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
-
-## dobby-pass-pause-followup-ed4690
-
-- 12-19 16:59 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
-- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## T13 cold-restore-sent-bytes
 
