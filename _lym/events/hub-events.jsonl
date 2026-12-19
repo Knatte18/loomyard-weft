@@ -10433,3 +10433,4 @@
 {"time":"2026-12-19T15:05:30.435320721Z","id":"1f8c35939a9e0e41","machine":"neve","actor":"operator","handle":"T14","slug":"test-cut-board-creel-slack","kind":"board-write","what":"changed T14 test-cut-board-creel-slack: discussed, record_body_sha256","why":""}
 {"time":"2026-12-19T15:05:32.233455201Z","id":"6e0b3f7b513e56f2","machine":"neve","actor":"operator","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"changed T11 test-cut-reed: discussed, record_body_sha256","why":""}
 {"time":"2026-12-19T15:08:50.151701463Z","id":"2e93726d12e517a2","machine":"neve","actor":"ly:DOBBY","slug":"finalize-read-sharing","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T15:09:07.771306076Z","id":"7a7e66d783226cdb","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
