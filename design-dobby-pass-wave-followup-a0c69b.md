@@ -1,6 +1,6 @@
 # Driver liveness record for the whole life of an llm driver session
 
-`dobby-pass-wave-followup-a0c69b` · Task · enhancement, dobby, batten · draft
+`dobby-pass-wave-followup-a0c69b` · Task · enhancement, dobby, batten
 
 Depends on: [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md), [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
