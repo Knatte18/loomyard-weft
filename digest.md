@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:00:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:02:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
@@ -1569,7 +1569,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## planparser-exten-followup-8869ec
 
 - 12-18 17:45 landing by ly:DOBBY: planparser-exten-followup-8869ec: landed as 10a80ec9a514
-- 12-18 17:01 run-start by ly:DOBBY: started the run's first pass
 
 ## gates-skip-guards-and-new-tests
 
