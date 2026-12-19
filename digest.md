@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:40:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 trial-step3-rer-c9a015-decisions
+
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## T9 hub-templates-boardengine
 
@@ -13,13 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T4 trial-step3-rer-c9a015-decisions
-
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## T2 dobby-pass-gate-remaining-calls
 
