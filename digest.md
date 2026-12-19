@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:31:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:32:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-pair-beam-git-cut
@@ -1621,6 +1621,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 14:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 14:31 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T17 test-cut-loom-plan: depends_on; changed T19 test-cut-cli-misc: depends_on; removed T4 loomcli-pair-beam-git-cut
 - 12-19 14:02 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T2 dobby-pass-gate-remaining-calls
 - 12-19 13:56 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T10 farmlive-release-only
