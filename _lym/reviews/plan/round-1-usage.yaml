@@ -6,6 +6,12 @@ lenses:
     - affected-set
     - guard-reach
     - repo-invariants
+fix_lenses:
+    - fix-consistency
+    - fix-claims
+    - fix-proposal
+    - fix-affected-set
+fix_forks: 4
 review:
     engine: claude
     model: opus
@@ -20,6 +26,16 @@ review:
     fork_fresh_tokens: 79303
     fork_cache_read_tokens: 2537051
     fork_fresh_share: 0.23616914193139144
+fix:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-12-19T17:14:41Z
+    end: 2026-12-19T18:20:26.5584585+01:00
+    wall_seconds: 345.5584585
+    tokens_known: true
+    fresh_tokens: 371865
+    cache_read_tokens: 5383300
 seed:
     - engine: claude
       model: sonnet
