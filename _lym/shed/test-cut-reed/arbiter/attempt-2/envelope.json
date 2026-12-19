@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Plan-Bouncer round 2 stopped at the hard cap with one design-wrong ledger entry open, reedengine-tier0-set-not-reached (review finding F1, MEDIUM). The fix already in the plan answers it. The round 2 fixer took choice two of F1's fix: step 4 of card 11 (reedengine-redundancy-cut) now deletes or folds every tier0 test that step 3 does not keep, whether or not it drives a fake. Step 3 now defines what counts as a table of a pure function. So config_test.go and state_test.go tests are deleted or moved into a card 1 family test, and the acceptance criterion on reedengine's tier0 test functions can hold as written. F11, the only BLOCKING finding, was confirmed fixed by the round's verification: card 10 sends TestShowToggleOutcome to TestServerSerial_RealTmux. So the round has no open BLOCKING finding. The task's scope is still open (no Code-Review round has run). I recorded the ruling as a decision, so the implementer and later reviewers read choice two as the call. Then I accepted the round, which is the only option at the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add test-cut-reed --by arbiter --title \"Reedengine's tier0 tests of no admitted kind are folded, not admitted\" --decision \"The acceptance criterion's list of reedengine tier0 test functions stands as written and admits no further kind. Card 11 (reedengine-redundancy-cut) step 4 deletes or folds every tier0 test that step 3 does not keep, whether or not it drives a fake, config_test.go and state_test.go tests included: each is deleted when a kept table row or flow subtest holds its rule, or moved as a subtest that keeps its assertions into the card 1 (reedengine-verb-family-call-tests) family test of its verbs, family 4 when no single family's verbs call it. A moved test carrying //testtiming:keep still asserts what its marker names.\" --rationale \"Plan review round 2 finding F1 offered two fixes; the round 2 fixer took the second, which keeps the criterion true without widening it, so the review segment ends at its hard cap with that fix in place.\"",
+    "lym loom circling accept test-cut-reed"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/shed/test-cut-reed/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/shed/test-cut-reed/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step test-cut-reed --until-stop --arbiter-attempt 2"
+}
