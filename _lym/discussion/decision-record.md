@@ -29,6 +29,12 @@ From `docs/research/peer-machines-live-trial.md` (c854015eb) and the operator's 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Approve's default slots: shown and confirmed, never silent
+
+Decision: With no --slots, approve takes the machine's retired gate.farm.slots when a machine file still holds it, else the largest gate.slots over this machine's live hubs (57cbf65b5), else the thread default. The interactive approve shows that figure and the operator confirms it with Enter or types another; an approve with no terminal and no --slots is refused and names --slots. lym version lives in its own module internal/versioncli with its own table test, per PATTERN-cli-cobra. With no --hubs, the empty answer takes every listed hub except those the record lists as declined with the same packages.
+
+Rationale: Every source of a default can still be 1 or 2 and silently cut a farm that ran 8 gates, which the finding forbids; showing the figure for confirmation and refusing a silent non-interactive default closes that, and the retired setting is the figure the farm actually ran on. One Command() subtree per module is the repository's CLI pattern. Not re-admitting a declined hub keeps the operator's earlier answer.
+
 ## Constraints
 
 ## Auto-mode assumptions
