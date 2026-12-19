@@ -57,7 +57,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>20h | dobby, batten |
 
-## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
+## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (3)
 
 `unattended-nights` · Age 2d · Lane `fast` · Owner `neve`
 
@@ -68,6 +68,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | T20 |  |  | 10m<br>0m | gate, farm |
+
+### Layer C (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T3<br>T8 |  |  | 4h<br>0m | dobby, batten, landing |
 
 ### Layer D (1)
 
@@ -86,7 +92,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry · light | Discussion-Bouncer | neve | `A [1]` | 34m<br>26m | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | Discussion-Burler-Review | neve | `A [1]` | 26m<br>26m | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Burler-Fix | neve | `B [2]` | 26m<br>26m | testkit |
-| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light | Discussion-Bouncer | neve | `B [2]` | 26m<br>23m | testkit |
+| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light | Discussion-Bouncer | neve | `A [1]` | 26m<br>23m | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Burler-Fix | neve | `A [1]` | 25m<br>25m | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 25m<br>23m | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | Discussion-Burler-Review | neve | `A [1]` | 25m<br>25m | testkit |
@@ -123,7 +129,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 3h<br>3h |  |
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (3)
 
 Owner `neve`
 
@@ -138,12 +144,6 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 19h<br>3h | shuttle |
-
-### Layer C (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T3<br>T8 |  |  | 4h<br>40m | dobby, batten, landing |
 
 ### Enhancements (1)
 
