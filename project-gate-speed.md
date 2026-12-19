@@ -20,7 +20,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Darn-Write | neve | `A [1]` | 5m<br>5m | gate, testkit |
 | T7 | **Copy battencli's test hubs from shared hubforge templates** | [`hub-templates-battencli`](design-hub-templates-battencli.md) | darn | Darn-Write | neve | `A [1]` | 5m<br>5m | gate, testkit |
 | T9 | **Copy boardengine's test hubs from shared hubforge templates** | [`hub-templates-boardengine`](design-hub-templates-boardengine.md) | darn | Darn-Write | neve | `A [1]` | 5m<br>5m | gate, testkit |
-| T15 | **Copy fabriccli's test hubs from shared hubforge templates** | [`hub-templates-fabriccli`](design-hub-templates-fabriccli.md) | darn | Darn-Write | neve | `A [1]` | 4m<br>4m | gate, testkit |
+| T15 | **Copy fabriccli's test hubs from shared hubforge templates** | [`hub-templates-fabriccli`](design-hub-templates-fabriccli.md) | darn | Darn-Write | neve | `A [1]` | 5m<br>5m | gate, testkit |
 
 ## Ready (1)
 
