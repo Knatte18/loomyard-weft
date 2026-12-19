@@ -17,5 +17,6 @@
       "title": "TestTriageStart keeps its six refusals as rows over its one hub",
       "digest": "eaeba53deaa85d053ba2580589aae2feb6228230d253d2361001877ee3649959"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
