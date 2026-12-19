@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:15:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:15:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 20:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:15 settle by ly:RELAY: batched the held-turn notice #10349 of ly:test-cut-gate-report:weaver, because an answerer works on its question #10348
 - 12-19 20:15 settle by ly:RELAY: started an answerer for question #10348 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #10332 to ly:test-cut-gate-report:weaver, because the orch answered the forward of the question
@@ -1746,5 +1747,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:15 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-18 20:15 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-machine-ma-followup-2b2ddd, because the note-to-task row gives the module the line's notes
 
