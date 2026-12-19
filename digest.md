@@ -1,18 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:52:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:52:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T41 gate-test-output-hint
+
+- 12-19 20:52 board-write by ly:triage: changed T41 gate-test-output-hint: released, status draft → none, because triage agent: release of the darn task made from note gate-test-output-hint
+- 12-19 20:52 board-write by ly:triage: changed T41 gate-test-output-hint: depends_on, because triage agent: the waits the line names for gate-test-output-hint
+- 12-19 20:52 board-write by ly:triage: changed T41 gate-test-output-hint: handle E3 → T41, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note gate-test-output-hint alone; enhancement -> darn light, packages shared with no other listed note
 
 ## T39 merge-in-landing-old-commit
 
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: released, status draft → none, because triage agent: release of the darn task made from note merge-in-landing-old-commit
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: depends_on, because triage agent: the waits the line names for merge-in-landing-old-commit
 - 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
-
-## T41 gate-test-output-hint
-
-- 12-19 20:52 board-write by ly:triage: changed T41 gate-test-output-hint: depends_on, because triage agent: the waits the line names for gate-test-output-hint
-- 12-19 20:52 board-write by ly:triage: changed T41 gate-test-output-hint: handle E3 → T41, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note gate-test-output-hint alone; enhancement -> darn light, packages shared with no other listed note
 
 ## T40 preflight-untracked-dot-lym
 
