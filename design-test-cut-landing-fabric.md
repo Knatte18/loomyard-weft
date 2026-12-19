@@ -2,6 +2,8 @@
 
 `test-cut-landing-fabric` · Task · enhancement, testkit · draft
 
+Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
+
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
