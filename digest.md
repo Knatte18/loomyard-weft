@@ -3,6 +3,20 @@
 The important events of the 24 hours up to 2026-12-19T15:17:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-cut-shuttle
+
+- 12-19 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
+- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
+- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
+- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
+- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
+
 ## test-cut-cli-misc
 
 - 12-19 15:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
@@ -138,19 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
 - 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
-
-## T1 test-cut-shuttle
-
-- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
-- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
-- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
-- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
-- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
-- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## T16 test-cut-landing-fabric
 
