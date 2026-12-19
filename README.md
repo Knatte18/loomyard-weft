@@ -73,7 +73,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Code-Bouncer | neve | `A [1]` | 12h<br>12h | shuttle |
+| T4 | **A tent denies local TCP, so no .NET test runs in it** | [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md) | darn · light | Drift-Recheck | neve | `A [1]` | 12h<br>12h | shuttle |
 
 ### Layer A (1)
 
@@ -103,7 +103,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>39m | gate, shed |
 | T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `B [2]` | 8m<br>8m | loom, stencil |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Code-Burler-Fix | neve | `A [1]` | 31m<br>31m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Code-Burler-Fix | neve | `A [1]` | 32m<br>31m | gate, farm |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, tender |
 
 ### Layer A (1)
@@ -136,4 +136,4 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Keep one board entry per recurring friction, with a count of the runs it stopped**<br>• Fold a repeat stop into its open entry by lym code and count it, so recurring friction shows on the board | [`recurring-friction-one-entry`](design-recurring-friction-one-entry.md) |  |  | 16h<br>16h | board, selfreport, dobby |
-| F2 |  | **Decide on the findings of the whole-tree tier timing study**<br>• lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered | [`bench-tier-time-b4678b-decisions`](design-bench-tier-time-b4678b-decisions.md) | T12 |  | 6m<br>6m |  |
+| F2 |  | **Decide on the findings of the whole-tree tier timing study**<br>• lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered | [`bench-tier-time-b4678b-decisions`](design-bench-tier-time-b4678b-decisions.md) | T12 |  | 7m<br>7m |  |
