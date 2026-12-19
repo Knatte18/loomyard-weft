@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:49:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:49:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 gate-speed
+
+- 12-19 19:49 board-write by ly:orch: removed P2 gate-speed, because Operator: P2 gate-speed is done; it has no open or done members
+- 12-19 15:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## dobby-pass-wave-followup-004f87
 
@@ -653,12 +660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:14 board-write by ly:orch: removed T22 git-reads-in-pro-followup-da5076
 - 12-19 15:03 board-write by ly:triage: changed T22 git-reads-in-pro-followup-da5076: body, handle E4 → T22, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note git-reads-in-pro-followup-da5076: a lone enhancement note makes a darn task (board entry-types), profile solid as a wide change to the test rig
 - 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
-
-## gate-speed
-
-- 12-19 15:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## git-reads-in-process
 
