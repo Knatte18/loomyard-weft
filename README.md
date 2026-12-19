@@ -85,7 +85,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light | PR-Review | neve | `B [2]` | 45m<br>15m | creel, dobby |
+| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light | landing · Finalize | neve | `B [2]` | 45m<br>15m | creel, dobby |
 
 ### Layer A (2)
 
