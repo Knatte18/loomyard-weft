@@ -443,7 +443,7 @@
       "id": 3130,
       "handle": "P4",
       "slug": "test-cut",
-      "title": "Delete about two thirds of the test code",
+      "title": "Replace narrow tests with broad flows across the codebase, as in the fabric engine",
       "kind": "project",
       "labels": [
         "enhancement",
@@ -453,9 +453,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.\nThe operator asked to delete most of it: about two thirds, keeping a few broad flows per package.\nEach member task covers one area; the motif member settles the policy that stops the regrowth.",
+      "body": "Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.\nEach member task cuts one area the way the fabric engine was cut: rules moved into pure functions with table tests, a shared rig, a few broad flows, and the narrow tests deleted.",
       "created": "2026-12-19T14:11:18Z",
-      "revised": "2026-12-19T14:11:18Z"
+      "revised": "2026-12-19T14:20:29Z"
     },
     {
       "id": 3131,
