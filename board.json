@@ -207,9 +207,7 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "tent-local-tcp-blocks-vstest",
-        "tent-session-bytes-overrun",
-        "cost-baseline-gate-noise-floor"
+        "tent-session-bytes-overrun"
       ],
       "touches": [
         "internal/tenting",
@@ -360,32 +358,6 @@
       "project": "gate-speed"
     },
     {
-      "id": 3084,
-      "handle": "T4",
-      "slug": "tent-local-tcp-blocks-vstest",
-      "title": "A tent denies local TCP, so no .NET test runs in it",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/tenting"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The shipped agent policy in `internal/tenting/agentpolicy/grants.yaml` sets `network.local_tcp: deny`.\nvstest's test host binds a loopback socket to talk to its runner, and the tent denies the bind with `SocketException` 13,\nso tier0 in a tented Darn-Write on `cs` ran no tests (run cs-quantity-isnegative, 2026-12-18).\nUnder the older policy, cs-quantity-iszero's tests passed in a tent on 2026-12-17.\n\nA fix lets a tented start bind and connect on loopback for the language rows that need it, at least C#,\nwithout opening other local TCP.\n",
-      "status": "done",
-      "created": "2026-12-18T21:11:25Z",
-      "revised": "2026-12-18T21:11:46Z",
-      "released": "2026-12-18T21:24:50Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 3085,
       "handle": "T5",
       "slug": "tent-session-bytes-overrun",
@@ -397,9 +369,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tent-local-tcp-blocks-vstest"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/tenting/agentpolicy",
         "docs/tenter-network.md"
@@ -425,9 +395,7 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-local-tcp-blocks-vstest"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "cs is red at the tented tests; sbone and lyt are green with tenting left on",
       "body": "Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.\nThe last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.\n\n## Steps\n\n1. Check that the deployed lym holds the policy with `network.local_tcp: allow`.\n2. Remove the cancelled run `cs-quantity-isnegative` and its pair on `cs`.\n3. Turn `shuttle.tenting` on in `cs` with `lym config shuttle --layer default --set tenting=true` from its prime.\n4. Run step 3 on `cs` as the earlier report did: one task, one run, no repeats.\n5. If the tented tests fail again, turn `tenting` off on `cs` and record the failure.\n\n## Report\n\nA new report under `docs/research/` naming the outcome, any refusal or test failure text, and the load during each call.\n",
@@ -435,35 +403,6 @@
       "revised": "2026-12-18T21:30:49Z",
       "project": "closed-area",
       "filed_by": "trial-step3-rer-1b9c97-decisions"
-    },
-    {
-      "id": 3088,
-      "handle": "T2",
-      "slug": "cost-baseline-gate-noise-floor",
-      "title": "Cost-baseline gate halts a run for a 0.1 s CPU overshoot",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "shed"
-      ],
-      "issues": [
-        508
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli",
-        "internal/gateslot"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #508](https://github.com/Knatte18/loomyard/issues/508).\n\n## What happened\n\nTwo runs halted `blocked` (anomaly `escalation-to-human`) because a tier1 package passed all its tests but rose a fraction of a CPU second past its cost baseline.\nLym stopped with \"No rerun or fixer mends it\" and sent the run to a human.\n\nRun `halt-note-flattens-stop-report`, Darn-Write:\n\n```\ntier1 github.com/Knatte18/loomyard/internal/loomshed rose past its cost baseline on septim: CPU seconds 7.2, 0.1 past the 7.1 a baseline of 4.7 allows\n```\n\nThe same run's log shows `PASS`, `ok ... internal/loomshed 25.242s` and `lym test cost: {... \"user_seconds\":4.8014,\"system_seconds\":3.078087}`, and the gate line reads `discovered 1220 passed 1220 failed 0`.\n\nRun `dobby-runs-in-process`, Code-Burler-Fix round 2, four packages at once:\n\n```\ninternal/battencli: CPU seconds 46.8, 2.9 past the 43.8 a baseline of 29.2 allows\ninternal/beamcli: CPU seconds 18.8, 0.4 past the 18.4 a baseline of 12.3 allows\ninternal/fabriccli: CPU seconds 23.3, 0.1 past the 23.2 a baseline of 15.5 allows\ninternal/shedverbs: CPU seconds 3.1, 0.1 past the 3.0 a baseline of 2.0 allows\n```\n\n## Why it is abnormal\n\nThree of the five overshoots are 0.1 s, and the largest is 2.9 s on a 43.8 s allowance.\nCPU seconds are a noisy measure on a loaded shared host, and the budget check fails the run on the first sample past the allowance.\nA halt to a human for a 0.1 s overshoot of a measured, noisy quantity costs a whole review or fix round and a manual `lym loom resume`.\nThe `dobby-runs-in-process` run was already in its second fix round when this stopped it.\n\n## What to do\n\n- Re-measure a package that is over its allowance by a small margin before it fails the gate, and fail it only when the repeated samples stay over.\n- Or give the allowance a noise floor, such as an absolute slack in CPU seconds added to the ratio.\n- Say in the halt note which of the two applies, so the operator can tell a real rise from noise.\n\nProvenance: halt-note-flattens-stop-report/loom-halt.md, dobby-runs-in-process/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-18T21:38:17Z",
-      "revised": "2026-12-19T08:48:52Z",
-      "released": "2026-12-18T19:41:18Z",
-      "profile": "light"
     },
     {
       "id": 3089,
@@ -482,7 +421,6 @@
       "recipe": "darn",
       "depends_on": [
         "tent-policy-agent-cache",
-        "tent-local-tcp-blocks-vstest",
         "tent-session-bytes-overrun"
       ],
       "touches": [
@@ -495,32 +433,6 @@
       "revised": "2026-12-18T21:39:53Z",
       "released": "2026-12-18T21:40:00Z",
       "profile": "solid"
-    },
-    {
-      "id": 3093,
-      "handle": "T12",
-      "slug": "bench-tier-times-neve-septim",
-      "title": "Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Question\n\nHow long does each gate tier take over the whole tree now, on Neve alone and on Septim,\nand is that lower than before the gate-speed work?\n\n## Calls\n\nThe writer runs each call from its own pane in the task worktree, at once, with no wait for a quiet machine:\n\n1. `lym gate test --tier 0 --no-carry --host local`\n2. `lym gate test --tier 1 --no-carry --host local`\n3. The same two with `--host farm`, which run on Septim.\n\nFour calls, one repeat each, no other inputs.\n`--no-carry` keeps a green run of the unchanged tree from skipping a tier.\n\nTier 2 is not called, since the hub's gate refuses a run's agents a whole-tree tier 2 call.\nIts figures come from `lym gate report`: the newest whole-tree finalize records on each host that ran tier 2.\n\n## Report\n\nA file under `docs/research/` with one row per tier and host: wall seconds, tests run, CPU seconds,\nand the load during the call: the other runs going and the load average on that host.\nCompare with the earlier figures `lym gate report` holds for whole-tree calls before 2026-12-16,\nnaming the records it compares and saying where the load makes the comparison weak.\n",
-      "status": "done",
-      "created": "2026-12-19T08:56:37Z",
-      "revised": "2026-12-19T08:56:48Z",
-      "released": "2026-12-19T08:56:51Z",
-      "profile": "driver"
     },
     {
       "id": 3094,
@@ -586,9 +498,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "bench-tier-times-neve-septim"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered",
       "body": "Report: `docs/research/bench-tier-times-neve-septim.md`.\n\nFindings that ask for a decision:\n\n1. **`lym gate report` cannot answer the question.**\n   It gives no tier, wall or CPU seconds per run, so there is no tier 2 figure, no Neve CPU time\n   and one earlier record to compare with.\n   Decide whether it should list per-run figures, or whether a measurement may read the run records.\n2. **Tier 1 on Neve took 217.9 s against 167.2 s on 2026-12-08**, on one run each, with 8 % more tests.\n   Decide whether to repeat it on a quiet machine.\n3. **The tier 1 call on Neve reported packages over their limits:**\n   `internal/farmlive` 78.8 s and `internal/gatecli` 77.0 s against a 60 s budget,\n   and `cmd/lym` 67.4 CPU seconds against a baseline of 17.2.\n4. **Septim's load average cannot be read through `lym`.**\n   Decide whether the farm should report it.\n",
