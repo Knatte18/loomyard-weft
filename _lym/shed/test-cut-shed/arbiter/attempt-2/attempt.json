@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Weave",
+    "history_length": 30,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T18:30:51.674746406+01:00",
+  "deadline": "2026-12-19T19:00:51.674746406+01:00",
+  "strand_guid": "a292f10c1ca99e0e050c15ebf5472d66",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/shed/test-cut-shed/drive-reports/drive-envelope-20261219-183051-8f82.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/shed/test-cut-shed/drive-reports/drive-report-20261219-183051-234b.md",
+  "snapshot": {
+    "head": "6e1ef38e66c8364a930d8119583875a77f5d8c91",
+    "branch": "test-cut-shed",
+    "dirty": {}
+  }
+}

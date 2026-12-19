@@ -1,0 +1,12 @@
+{
+  "verdict": "hand-on",
+  "reason": "Blocked stop at Weave, batch 10-shedengine-rig. Card 10 is committed (6e1ef38e6) and all 446 tier1\ntests pass; the card gate fails on one finding only, the tier1 cost baseline on internal/shedengine\n(2226 processes and git calls against an allowance of 2192.4, baseline 1827). I checked the cause:\n`git merge-base --is-ancestor 09fd48822 HEAD` fails, main is 8 commits ahead of the branch, and\n09fd48822 (on main) cuts git processes in internal/gitrepo and internal/fabricengine, which the\nshedengine tier1 tests pay for, so the baseline was measured on code the branch lacks.\nThe one fix is a merge of main into the task worktree (`lym fabric merge-in main`). That is not mine\nto make: my edit rules allow only git add and git commit, and the run's repair verbs hold no merge.\nNo re-launch or goto alone changes the result, since Weaver's attempt 2 already re-ran the same gate\non the same tree. Nothing in the stop needs a design call, so I recorded no decision.",
+  "question": "Batch 10-shedengine-rig is held only by the tier1 cost baseline on internal/shedengine\n(2226 against an allowance of 2192.4). The branch lacks main's 09fd48822, which cuts pair-add git\nprocesses and set that baseline, and neither the arbiter nor Weaver may merge. Recommended: in the\ntest-cut-shed worktree run `lym fabric merge-in main` (main touches only\ninternal/loomshed/verifygate_test.go and internal/shedadapters/burlerfix_test.go among the task's\npackages, so a conflict is unlikely), then re-step the Weave row so Weaver re-runs\n`lym gate test --gate card --card 10-shedengine-rig`. If the finding holds after the merge, per\nWeaver's journal the shedengine cut card has to bring the cost down or the rise has to be stated.",
+  "goto": "",
+  "verbs": [],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/shed/test-cut-shed/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/shed/test-cut-shed/arbiter/attempt-2/verdict.yaml",
+  "relaunch": ""
+}
