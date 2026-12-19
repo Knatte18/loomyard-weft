@@ -90,14 +90,14 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light |  | 1 |  | 29m<br>0m | creel, dobby |
+| T1 | **Accept or prevent a list in the relay answerer verdict string field** | [`answerer-verdict-seq-field`](design-answerer-verdict-seq-field.md) | darn · light |  | 1 |  | 30m<br>0m | creel, dobby |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 18h<br>2h | shuttle |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T2 |  |  | 3h<br>3h | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T2<br>T3<br>T4 |  |  | 3h<br>0m | dobby, batten, landing |
 
 ### Enhancements (1)
 
