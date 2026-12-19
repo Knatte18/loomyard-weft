@@ -1,6 +1,6 @@
 # Copy loomcli's test hubs from shared hubforge templates
 
-`hub-templates-loomcli` · Task · enhancement, gate, testkit · starting · Seed-IDE
+`hub-templates-loomcli` · Task · enhancement, gate, testkit · starting · Open-IDE
 
 ## Goal
 
