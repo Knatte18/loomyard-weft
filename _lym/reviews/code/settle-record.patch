@@ -1,0 +1,489 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 0c4b5e867..086d2a494 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -16,6 +16,7 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"os"
++	"runtime/debug"
+ 	"sync"
+ 	"testing"
+ 	"time"
+@@ -229,6 +230,17 @@ func runCommand(cmd *cobra.Command) bool {
+ 	return cmd.Annotations[clihelp.RunProcessAnnotation] == clihelp.AnnotationEnabled
+ }
+ 
++// waitingGCPercent is the collector's heap growth target in a process that mostly waits, half of Go's default.
++const waitingGCPercent = 50
++
++// boundWaitingHeap lowers the collector's heap growth target when the executing command is marked as a waiting process.
++// A target set in the GOGC environment variable stands.
++func boundWaitingHeap(cmd *cobra.Command) {
++	if os.Getenv("GOGC") == "" && cmd.Annotations[clihelp.WaitingProcessAnnotation] == clihelp.AnnotationEnabled {
++		debug.SetGCPercent(waitingGCPercent)
++	}
++}
++
+ // newRoot builds the lym cobra root with all module subcommands, --json flag, and JSON help.
+ func newRoot() *cobra.Command {
+ 	var verbosity int
+@@ -265,6 +277,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				logger.Arm()
+ 				installPauseGate(cmd)
+ 				installHostWaitLimit(cmd)
++				boundWaitingHeap(cmd)
+ 				// A push that the origin refuses reaches the prime orch as creel mail from FABRIC, whichever process pushed.
+ 				orchcli.InstallPushNotifier(cmd.Context())
+ 				// A reconcile that rewrites or flags a reinterpreted hub config value reaches the prime orch as creel mail from RECONCILE.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 7dd68013e..f642efd0e 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -589,7 +589,7 @@ func dobbyCmd() *cobra.Command {
+ 		Use:         "dobby <worktree-root>",
+ 		Short:       "run the dobby daemon of the worktree at <worktree-root>",
+ 		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `Runs the dobby of the hub's prime or of a local beam until it is signalled or another
+ machine owns the beam. It is launched by "lym beam start", never by hand.`,
+ 		Args: cobra.ExactArgs(1),
+diff --git a/internal/burlercli/run.go b/internal/burlercli/run.go
+index 1d97cbd9b..8d176348c 100644
+--- a/internal/burlercli/run.go
++++ b/internal/burlercli/run.go
+@@ -104,7 +104,7 @@ func (c *burlerCLI) runCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "run",
+ 		Short:       "run one review+fix round from a profile YAML file",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `run reads a profile YAML file describing one review+fix round — what to
+ review, what to judge it against, and how the round is allowed to write its
+ fixes — drives the round through the real shuttle substrate, and prints its
+diff --git a/internal/clihelp/annotations.go b/internal/clihelp/annotations.go
+index 7a7703415..941e338f5 100644
+--- a/internal/clihelp/annotations.go
++++ b/internal/clihelp/annotations.go
+@@ -15,6 +15,11 @@ const SkipStencilSeedAnnotation = "lym.skip-stencil-seed"
+ // Only the value "true" marks a command.
+ const RunProcessAnnotation = "lym.run-process"
+ 
++// WaitingProcessAnnotation is the cobra-annotation key a command sets to mark a process that mostly waits.
++// Such a process lets its heap grow less past what it keeps live, trading collector time for memory.
++// Only the value "true" marks a command.
++const WaitingProcessAnnotation = "lym.waiting-process"
++
+ // AnnotationEnabled is the one value that reads as "on" for every annotation key in this package.
+ const AnnotationEnabled = "true"
+ 
+diff --git a/internal/creelcli/cli.go b/internal/creelcli/cli.go
+index 6a1fac76a..477b7ef93 100644
+--- a/internal/creelcli/cli.go
++++ b/internal/creelcli/cli.go
+@@ -931,7 +931,7 @@ func daemonCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "daemon --hub-path <path>",
+ 		Short:       "run the message daemon of one hub",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `daemon serves the hub at --hub-path until it is stopped or its binary is
+ replaced, and is what the first creel verb starts. Run beside a live daemon of
+ the same hub it says so and exits 0.`,
+diff --git a/internal/creelcli/hookwait.go b/internal/creelcli/hookwait.go
+index 8ea5fff0c..831f858d5 100644
+--- a/internal/creelcli/hookwait.go
++++ b/internal/creelcli/hookwait.go
+@@ -28,7 +28,7 @@ func hookWaitCmd() *cobra.Command {
+ 		Use:         hookWaitVerb + " <engine>",
+ 		Short:       "hold the caller strand's idle waiter until the daemon wakes it with its mail (run by the hook)",
+ 		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `hook-wait reads the engine's hook input from standard input and holds the
+ caller strand's idle waiter open on the daemon, with no timeout of its own: the
+ hook entry's timeout bounds it. When the daemon wakes the idle strand with its
+diff --git a/internal/gatecli/cardverify.go b/internal/gatecli/cardverify.go
+index 6e1269e37..fd9bc0527 100644
+--- a/internal/gatecli/cardverify.go
++++ b/internal/gatecli/cardverify.go
+@@ -37,7 +37,7 @@ func cardVerifyCmd(seams detachSeams) *cobra.Command {
+ 	verifyCmd := &cobra.Command{
+ 		Use:         "card-verify <card-id>",
+ 		Short:       "run one plan card's **Verify:** line",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `card-verify reads the plan in this worktree, finds the card named by its number or its N-slug id, and runs the card's **Verify:** line through the same runner webster re-runs at record-batch.
+ A line that is one "lym gate test --wait" call runs as written, taking its own slots.
+ Any other line takes one gate slot of the hub's pool, waiting for it without a cap, and runs under the runner's timeout with the slot's environment.
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index e8ecaf3fe..19029c845 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -93,7 +93,7 @@ func newCommand(goBinary string, samplePeriod, preTierCeiling, timeoutUnit, reru
+ 	testCmd := &cobra.Command{
+ 		Use:         "test [<targets>...]",
+ 		Short:       "run the hub's test tiers once their gate slots are free",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `test runs the tiers of gate.tiers in ascending order, going on past a failed one unless --stop-on-fail.
+ --gate K runs the tiers and the scope that key K of ` + keyName(gatesKey) + ` names.
+ Scope card needs --card <id> per card, all runs every tier whole bar --diff, --tier0-base, ` + tierKeyName("<tier>", tierDiffOnlyLeaf) + ` and, on ` + gateslot.FinalizeGateKey + `, a change inside ` + gateslot.RiskLowPathsKeyName() + `, diff the diff scope, own the changed packages and the readers of a changed embed.
+diff --git a/internal/gatecli/detachrun.go b/internal/gatecli/detachrun.go
+index aed1fa7f9..e0f28a244 100644
+--- a/internal/gatecli/detachrun.go
++++ b/internal/gatecli/detachrun.go
+@@ -289,7 +289,7 @@ func runnerCmd(gateTree func() *cobra.Command, seams detachSeams) *cobra.Command
+ 		Use:         "run-detached <run-dir>",
+ 		Short:       "run a gate call a front started, until its lease passes",
+ 		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `run-detached runs the request a lym gate call wrote into its run directory, in this process, and stops at the run's lease.
+ It is started by lym gate test and lym gate card-verify and refuses a run directory that holds no live lease, so a hand call adds at most one run, bounded by the lease it found.`,
+ 		Args: cobra.ExactArgs(1),
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 81b12ab80..9a93255c0 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -269,7 +269,7 @@ func farmListenCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "listen",
+ 		Short:       "serve the hub's farm on the paired address until interrupted",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `listen answers on the address ` + keyName(gateslot.FarmListenKey) + ` holds and holds one farm that proves it holds the hub's token.
+ It refuses a second farm while that one is connected.
+ A connection that fails the proof is closed and told nothing.
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index e2d946fa7..597cecbc2 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -59,6 +59,9 @@
+ //
+ // Every handle on a checkout of one common git directory reads objects through one object store the process keeps,
+ // so a long-lived process decodes a repository's pack indexes once per pack set instead of once per handle.
++// A store's cache of decoded objects is bounded.
++// Once no read looked up an object for a while, the store drops it and returns the freed memory to the operating system.
++// A process that waits between reads then holds its pack indexes and little else.
+ // The reads through a store are serialized.
+ // Each read first compares the pack set on disk with the one the index was built from.
+ // It rebuilds the index when a fetch, repack or garbage collection changed the pack set.
+diff --git a/internal/gitrepo/gogit.go b/internal/gitrepo/gogit.go
+index a5a8c8bd3..6210434a8 100644
+--- a/internal/gitrepo/gogit.go
++++ b/internal/gitrepo/gogit.go
+@@ -2,6 +2,8 @@
+ // Every handle on a checkout of one common git directory reads objects through one object store the process shares,
+ // so a pack index is decoded once per process and pack set, not once per handle.
+ // readGoGit serializes the reads of a store and rebuilds its index when the pack set on disk changed.
++// A store keeps a bounded cache of decoded objects.
++// It drops the cache, returning the memory, once no read looked up an object for a while.
+ // The handle's storer reads the repository config without go-git's branch validation,
+ // and its listing of the loose refs leaves out the lock files git writes beside a ref it updates.
+ 
+@@ -13,9 +15,11 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"runtime/debug"
+ 	"sort"
+ 	"strings"
+ 	"sync"
++	"time"
+ 
+ 	"github.com/go-git/go-billy/v5"
+ 	"github.com/go-git/go-billy/v5/osfs"
+@@ -49,6 +53,14 @@ const refsDir = "refs"
+ // No valid ref name ends with it.
+ const lockFileSuffix = ".lock"
+ 
++// objectCacheSize bounds the content of the decoded objects an object store keeps between reads.
++// go-git's default keeps up to 96 MiB for the life of the process.
++const objectCacheSize = 16 * cache.MiByte
++
++// objectCacheIdle is how long an object store goes without an object lookup before it drops its cached objects.
++// It then returns the freed memory to the operating system.
++const objectCacheIdle = 30 * time.Second
++
+ // goGit returns this Repo's cached go-git handle, opening it on first use.
+ // A failed open is not cached, so a later call may still succeed.
+ // goGit takes r.goGitMu itself, so the caller must not hold it.
+@@ -211,6 +223,14 @@ type objectStore struct {
+ 	// root is the common git directory whose objects the store reads.
+ 	root    billy.Filesystem
+ 	objects *filesystem.ObjectStorage
++	// cache holds the decoded objects objects keeps between reads.
++	cache *cache.ObjectLRU
++	// idleRelease drops cache once objectCacheIdle passes with no read that looked up an object.
++	// Such a read sets or resets it, under mu.
++	// The pack index stays, since rebuilding it costs seconds of CPU on a large repository.
++	idleRelease *time.Timer
++	// lastArmed is when, under mu, idleRelease was last set or reset.
++	lastArmed time.Time
+ 	// packs is the fingerprint of the pack set the index was built from; indexed reports whether it was built yet.
+ 	packs   string
+ 	indexed bool
+@@ -236,11 +256,38 @@ func sharedObjectStore(root billy.Filesystem) *objectStore {
+ 	if store, held := objectStores.byRoot[root.Root()]; held {
+ 		return store
+ 	}
+-	store := &objectStore{root: root, objects: filesystem.NewObjectStorage(dotgit.New(root), cache.NewObjectLRUDefault())}
++	objectCache := cache.NewObjectLRU(objectCacheSize)
++	store := &objectStore{root: root, objects: filesystem.NewObjectStorage(dotgit.New(root), objectCache), cache: objectCache}
+ 	objectStores.byRoot[root.Root()] = store
+ 	return store
+ }
+ 
++// armIdleRelease schedules the store's idle release objectCacheIdle from now, replacing one already scheduled.
++// The caller holds s.mu.
++func (s *objectStore) armIdleRelease() {
++	s.lastArmed = time.Now()
++	if s.idleRelease == nil {
++		s.idleRelease = time.AfterFunc(objectCacheIdle, s.releaseIdle)
++		return
++	}
++	s.idleRelease.Reset(objectCacheIdle)
++}
++
++// releaseIdle drops the store's cached objects and returns the memory the process no longer uses to the operating system.
++// A waiting process otherwise keeps the cache, and the collector's headroom over it, until it exits.
++func (s *objectStore) releaseIdle() {
++	s.mu.Lock()
++	// A timer that fired while a read looking up an object held the lock is stale.
++	// That read restarted the wait, and the timer fires again.
++	if time.Since(s.lastArmed) < objectCacheIdle {
++		s.mu.Unlock()
++		return
++	}
++	s.cache.Clear()
++	s.mu.Unlock()
++	debug.FreeOSMemory()
++}
++
+ // syncPacks builds the store's index from the packs on disk when it holds none.
+ // It rebuilds the index when the pack set changed since it was built, and reports whether it rebuilt it.
+ // A repack or a garbage collection deletes packs a built index still points at, and a fetch adds packs it lacks,
+@@ -369,6 +416,8 @@ func decodeConfigWithoutBranchValidation(content []byte) (*config.Config, error)
+ // A rebuild that fails before the retry reports its error for the same reason.
+ // read runs whole on each attempt,
+ // so it must resolve everything it needs from the handle it is given and must not call another Repo method.
++// A read that looks up an object restarts the wait before the store drops its cached objects.
++// A read of a ref or of the config fills no cache, so it leaves a scheduled release in place.
+ func readGoGit[T any](r *Repo, read func(repo *git.Repository) (T, error)) (T, error) {
+ 	var zero T
+ 
+@@ -380,6 +429,11 @@ func readGoGit[T any](r *Repo, read func(repo *git.Repository) (T, error)) (T, e
+ 
+ 	store.mu.Lock()
+ 	defer store.mu.Unlock()
++	defer func() {
++		if store.lookedUp {
++			store.armIdleRelease()
++		}
++	}()
+ 	_, syncErr := store.syncPacks()
+ 	store.lookedUp = false
+ 	result, readErr := read(repo)
+diff --git a/internal/gitrepo/gogit_test.go b/internal/gitrepo/gogit_test.go
+index 820aed455..13c27fd74 100644
+--- a/internal/gitrepo/gogit_test.go
++++ b/internal/gitrepo/gogit_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"sync"
+ 	"testing"
++	"testing/synctest"
+ 	"time"
+ 
+ 	"github.com/go-git/go-git/v5"
+@@ -110,6 +111,7 @@ func TestGoGit_FailedOpen_NotCached(t *testing.T) {
+ // The next two steps each build their own Repo and count the reindexes: one for a stale index, none for an absent sha.
+ // The step after them reads through a fresh Repo after a repack deleted the pack the shared index was built over.
+ // The step after that packs a commit while a read runs, so only the retry of that read can resolve it.
++// The next step leaves a store idle on a fake clock and checks that it dropped its cached objects.
+ // The last step reads over a broken pack index, which must fail object reads and be rebuilt once the index is sound.
+ // The top-level test calls t.Parallel; no step does.
+ func TestGoGit_StandaloneRepo(t *testing.T) {
+@@ -275,6 +277,37 @@ func TestGoGit_StandaloneRepo(t *testing.T) {
+ 		return
+ 	}
+ 
++	// A waiting process must not keep the objects its last read decoded, so an idle store drops them.
++	// A waiter that polls a ref reads no object, so its polls must not hold the drop off.
++	synctest.Test(t, func(t *testing.T) {
++		dir, idleRepo := newStandaloneRepo(t)
++		head := gitkit.RevParse(t, dir, "HEAD")
++		if _, err := idleRepo.CommitParents(head); err != nil {
++			t.Fatalf("CommitParents(%s) error = %v; want nil", head, err)
++		}
++		store := objectStoreOf(t, idleRepo)
++		if _, cached := store.cache.Get(plumbing.NewHash(head)); !cached {
++			t.Fatalf("cache.Get(%s) after a read = not cached; want cached", head)
++		}
++
++		time.Sleep(objectCacheIdle / 2)
++		if _, err := idleRepo.HeadDetached(); err != nil {
++			t.Fatalf("HeadDetached() error = %v; want nil", err)
++		}
++		time.Sleep(objectCacheIdle / 2)
++		synctest.Wait()
++
++		if _, cached := store.cache.Get(plumbing.NewHash(head)); cached {
++			t.Errorf("cache.Get(%s) after an idle period = cached; want dropped", head)
++		}
++		if parents, err := idleRepo.CommitParents(head); err != nil || len(parents) != 0 {
++			t.Errorf("CommitParents(%s) after the drop = (%v, %v); want ([], nil)", head, parents, err)
++		}
++	})
++	if t.Failed() {
++		return
++	}
++
+ 	t.Run("a broken pack index fails object reads and is not kept", func(t *testing.T) {
+ 		dir, brokenRepo := newStandaloneRepo(t)
+ 		gitkit.MustRun(t, dir, "git", "tag", "v1")
+diff --git a/internal/loomcli/checklist.go b/internal/loomcli/checklist.go
+index fd5d3d5b7..1cad08157 100644
+--- a/internal/loomcli/checklist.go
++++ b/internal/loomcli/checklist.go
+@@ -105,7 +105,7 @@ func (c *loomCLI) checklistCmd() *cobra.Command {
+ 		Use:         "checklist",
+ 		Short:       "draw this worktree's gate checklist in a pane (run by the loom-status strand)",
+ 		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `checklist draws the run's frame, redrawing in place until it is signalled:
+ one line per recipe row in recipe order with its box, the time spent in it and
+ its visit count, each visited row's visit lines under it with no output path
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 4a9a5b305..7aac76805 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -60,7 +60,7 @@ func (c *loomCLI) driveCmd() *cobra.Command {
+ 		Use:         "drive",
+ 		Hidden:      true,
+ 		Short:       "drive this worktree's go-seeded run, settling its stops by rule (spawned by lym loom start)",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `drive is the Go driver of a go-seeded run, spawned by lym loom start, by
+ lym loom resume and by a hand-over from a driver of an older build. It steps the
+ run through the --until-stop loop, settles each stop by a closed rule table, asks
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 596d55010..24baddbcf 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -40,7 +40,7 @@ func (c *loomCLI) pusherCmd() *cobra.Command {
+ 		Use:         "pusher",
+ 		Hidden:      true,
+ 		Short:       "bring one worktree's records, the board or the landing target to origin (started by every commit, tick and resume)",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `pusher is the background process that brings one target's commits to origin in order.
+ A commit of a run's records, a board write, a dobby tick and a resume start it, never an operator.
+ It takes the target's pusher lock and exits at once when another pusher holds it,
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index ef3d43b1e..1b360ffd2 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -262,7 +262,7 @@ func (c *orchCLI) watchCmd() *cobra.Command {
+ 		Use:         "watch",
+ 		Short:       "run the orchestrator watcher daemon (launched by start)",
+ 		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `watch polls the orchestrator session and runs the handoff cycle until the strand
+ is gone or it is signalled. start launches it detached with its output in watch.log.
+ A second watcher finding the first alive reports already_running and exits.`,
+diff --git a/internal/reedcli/watchdog.go b/internal/reedcli/watchdog.go
+index 47f1bd919..c3399c28a 100644
+--- a/internal/reedcli/watchdog.go
++++ b/internal/reedcli/watchdog.go
+@@ -832,7 +832,7 @@ func (c *reedCLI) watchdogCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "watchdog",
+ 		Short:       "run the blocking, single-instance, per-hub watchdog daemon",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `watchdog is the detached, single-instance, per-hub daemon that hosts reed's
+ session-name repair for every worktree session on the hub named by
+ --hub-path. It is told its hub path, the tmux binary to use, and (optionally)
+diff --git a/internal/shedverbs/run.go b/internal/shedverbs/run.go
+index b38ad3fce..9eb7ea801 100644
+--- a/internal/shedverbs/run.go
++++ b/internal/shedverbs/run.go
+@@ -20,7 +20,7 @@ func runCmd(texts VerbTexts, spec *Spec) *cobra.Command {
+ 		Use:         texts.Run.Use,
+ 		Short:       texts.Run.Short,
+ 		Long:        texts.Run.Long,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: texts.Run.Audience, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: texts.Run.Audience, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+diff --git a/internal/shedverbs/step.go b/internal/shedverbs/step.go
+index 107aaf7be..ede1ea6cf 100644
+--- a/internal/shedverbs/step.go
++++ b/internal/shedverbs/step.go
+@@ -329,7 +329,7 @@ func stepCmd(texts VerbTexts, spec *Spec) *cobra.Command {
+ 		Use:         texts.Step.Use,
+ 		Short:       texts.Step.Short,
+ 		Long:        texts.Step.Long,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: texts.Step.Audience, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: texts.Step.Audience, clihelp.RunProcessAnnotation: clihelp.AnnotationEnabled, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+diff --git a/internal/shuttlecli/run.go b/internal/shuttlecli/run.go
+index 3a68836eb..2a0161ba7 100644
+--- a/internal/shuttlecli/run.go
++++ b/internal/shuttlecli/run.go
+@@ -59,7 +59,7 @@ func (c *shuttleCLI) runCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "run",
+ 		Short:       "run one agent turn and block until it reaches a classified outcome",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `run starts one shuttle agent, blocks until it reaches a classified
+ outcome (done/died/timeout), and prints it as one JSON envelope.
+ A run's output files ARE its return value: "done" means every
+diff --git a/internal/viewcli/cli.go b/internal/viewcli/cli.go
+index 5781717be..d312ddcdc 100644
+--- a/internal/viewcli/cli.go
++++ b/internal/viewcli/cli.go
+@@ -93,7 +93,7 @@ func serveCommand() *cobra.Command {
+ 	serve := &cobra.Command{
+ 		Use:         "serve",
+ 		Short:       "run the machine's hub view server until it is idle",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `Serve the hub view on a loopback port.
+ "lym view open" starts it, so run it by hand only to watch it.
+ At most one server runs per machine and user: a second serve is refused.
+diff --git a/internal/webstercli/awaitbatch.go b/internal/webstercli/awaitbatch.go
+index a94ae6130..86e4583fe 100644
+--- a/internal/webstercli/awaitbatch.go
++++ b/internal/webstercli/awaitbatch.go
+@@ -25,7 +25,7 @@ func (c *websterCLI) awaitBatchCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "await-batch <nn>",
+ 		Short:       "block until one batch's report file lands (or the wait window elapses)",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `await-batch <nn> blocks for up to --wait watching for batch NN's report
+ file to appear, returning {"batch": "NN-<slug>", "report": true} the moment
+ it lands or {"report": false} when the window elapses first. It reads and
+diff --git a/internal/webstercli/run.go b/internal/webstercli/run.go
+index 5d9a1ada4..ea4e06ef5 100644
+--- a/internal/webstercli/run.go
++++ b/internal/webstercli/run.go
+@@ -91,7 +91,7 @@ func (c *websterCLI) runCmd() *cobra.Command {
+ 	cmd := &cobra.Command{
+ 		Use:         "run",
+ 		Short:       "spawn or resume Master and block until the plan reaches a terminal outcome",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator, clihelp.WaitingProcessAnnotation: clihelp.AnnotationEnabled},
+ 		Long: `run takes the webster run-level lock, runs the automatic plan-validation
+ gate (including the zero-batch pre-flight refusal), checks the on-disk
+ plan's fingerprint against state.json's recorded one (refusing on a mismatch
