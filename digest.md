@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:04:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:07:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
@@ -1604,11 +1604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:34 landing by ly:DOBBY: battencli-code-share-restructure: landed as 0b4ff936bbfe
 - 12-18 18:33 board-write by operator: removed T12 battencli-code-share-restructure
-- 12-18 18:05 settle by ly:RELAY: relayed ly:orch's answer to question #9502 to ly:battencli-code-share-restructure:darn, because the orch answered the forward of the question
-- 12-18 18:04 settle by ly:orch: decision add: One local after-census call, no before run, because The census writes a file on this machine, which a farm run cannot write back, so --host local is the only host that yields it; the entry names its own census as the before figures, so a second checkout and run buys nothing.
-- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 18:04 settle by ly:RELAY: handed question #9502 on to ly:orch, because the answerer escalated: The entry's Idea line asks to count again with the `-costkit.git-census` flags, so one after-count call is within the entry. The decision record is empty under Scope, Decisions and Constraints; it states no `--host` value and names no local times. `lym gate timed-host-rule` gives a rule, not a value: `--host farm` when a farm peer serves Go, `--host local` otherwise. `lym config --resolved` shows no farm, but the records and the reads allowed here do not settle whether a farm peer serves Go, and the census path is a file on this machine, which a farm run may not write; this is a doubt. The before run on ae6031ec5 needs a checkout of another commit, which is a view across runs, and the entry does not ask for it: it names the census of the earlier run (587, 553, 480; 9,300) as the before figures. The orch should confirm the `--host` value for the after call and whether the before run is wanted.
-- 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## beam-stop-strands-runs
 
@@ -1628,6 +1623,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 18:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 17:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 17:45 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T16 test-cut-landing-fabric: depends_on; changed T3 deploy-race-two-landings: depends_on; removed T18 dobby-pass-pause-followup-ed4690
 - 12-19 17:20 settle by ly:triage: the triage agent settled its line: tasks made: `driftcli-repeats-engine-cases` (`driftcli-repeats-engine-cases`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made E4 (now T4) a draft darn task, profile light, touches internal/driftcli, left unreleased because it stays in project test-cut. For its release: it should wait on test-cut-cli-misc, which filed the note and whose touches include internal/driftengine, the engine tests this cut relies on; the two share no path, so no overlap notice will ask for that wait. The task keeps the note's brief, since a triage create write may not change it.
