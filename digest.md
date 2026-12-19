@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:44:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:44:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-board-creel-slack
 
+- 12-19 15:44 settle by ly:orch: decision add: TestTriageStart keeps its six refusals as rows over its one hub, because Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
 - 12-19 15:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
 - 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
@@ -1219,8 +1220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:46 landing by ly:DOBBY: bouncer-gate-misses-guards: landed as 3485b5b8e5d5
 - 12-18 19:18 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
 - 12-18 19:17 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: released, status draft → none, because Release of the task made from B1.
-- 12-18 15:44 board-write by ly:triage: changed T11 bouncer-gate-misses-guards: depends_on, because Waits of B1 bouncer-gate-misses-guards, per the line.
 
 ## farm-release-swa-followup-73d2f5
 
