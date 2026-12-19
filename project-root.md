@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | `draft` **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn |  |  |  | 13m<br>13m | dobby |
+| T19 | `draft` **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn |  |  |  | 13m<br>0m | dobby |
 
 ## Enhancements (1)
 
