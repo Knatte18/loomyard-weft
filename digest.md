@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:15:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 farm-refuses-during-deploy-gap
+
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## wait-process-live-after-figures
 
@@ -1457,7 +1461,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 
 ## dobby-catchup-board-ahead
 
