@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:21:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:21:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 test-cut-reed
+
+- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
+- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## T10 test-cut-gate-report
 
@@ -24,13 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## test-cut-reed
-
-- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## T19 test-cut-cli-misc
 
