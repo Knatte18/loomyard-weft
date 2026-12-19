@@ -1,6 +1,6 @@
 # Fold machinecli tests into a few broad flows that build fixtures once
 
-`test-fold-machinecli` · Task · enhancement, testkit · running · PR-Review
+`test-fold-machinecli` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
