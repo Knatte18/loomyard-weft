@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:49:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:50:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shuttle
+
+- 12-19 19:50 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: keep the !windows constraint on hookcmd_integration_test.go and accept the lost Windows compile of the env-file and status-line rows; every rule still sits in a row that runs on every host (the windows-rendered env-file rows take goos as a row parameter), card 13 and the plan review chose the constraint, and PATTERN-test-speed allows the platform term. The ruling leaves no fixer work, the round has no open BLOCKING finding and its live gate is not red.
+- 12-19 18:29 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
+- 12-19 17:44 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
+- 12-19 17:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797692281890052943 with respawn, because The dobby stop said the driver strand was dead while test-cut-shuttle ran at Weave (step 17 of 23). I ran `lym loom start`, which returned ok with driver go, and status now shows a new trace id with the run still running at Weave, so the driver is back and stepping.
+- 12-19 16:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 15:17 board-write by operator: replaced the decision record of T1 test-cut-shuttle
+- 12-19 15:17 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
+- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
+- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
+- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
+- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## P2 gate-speed
 
@@ -417,28 +440,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
-
-## test-cut-shuttle
-
-- 12-19 18:29 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
-- 12-19 17:44 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
-- 12-19 17:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797692281890052943 with respawn, because The dobby stop said the driver strand was dead while test-cut-shuttle ran at Weave (step 17 of 23). I ran `lym loom start`, which returned ok with driver go, and status now shows a new trace id with the run still running at Weave, so the driver is back and stepping.
-- 12-19 16:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 15:17 board-write by operator: replaced the decision record of T1 test-cut-shuttle
-- 12-19 15:17 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
-- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
-- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
-- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
-- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
-- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## deploy-race-two-landings
 
@@ -1596,7 +1597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status done → none, because Reopened: the commands lacked TENTER_CONFIG_DIR, so the approvals did not reach the hubs' _tenter
 - 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
 - 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
-- 12-18 19:50 board-write by ly:orch: created U2 approve-sandbox-agent-policy (note), because T4 is running and its trial needs the v0.13.0 agent policy approved on the machine; the orch wrote the copies, approval is the operator's
 
 ## U3 step-trial-step3-rerun-99d8c0f5
 
