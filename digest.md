@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:27:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:27:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T27 test-fold-heddleengine
+
+- 12-19 20:27 board-write by ly:orch: changed T27 test-fold-heddleengine: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T27 test-fold-heddleengine (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T26 test-fold-tendercli
 
@@ -79,10 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T28 test-fold-hardencli
 
 - 12-19 20:26 board-write by ly:orch: created T28 test-fold-hardencli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T27 test-fold-heddleengine
-
-- 12-19 20:26 board-write by ly:orch: created T27 test-fold-heddleengine (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
