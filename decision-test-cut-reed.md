@@ -287,6 +287,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-19): Reedengine's rig may span three files for the Linux-only pty harness
+
+Decision: Choice one: reedengine's rig is realtmux_helper_test.go with realtmux_pty_linux_test.go and realtmux_pty_other_test.go; the one-rig-file criterion counts these three as the rig.
+
+Rationale: Build constraints force the pty harness into its own files; calling the split by its name is honest, while choice two keeps the words and splits the rig anyway.
+
 ## Constraints
 
 - `PATTERN-test-speed` holds for every kept and new test.
