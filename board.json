@@ -515,7 +515,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Question\n\nHow long does each gate tier take over the whole tree now, on Neve alone and on Septim,\nand is that lower than before the gate-speed work?\n\n## Calls\n\nThe writer runs each call from its own pane in the task worktree, at once, with no wait for a quiet machine:\n\n1. `lym gate test --tier 0 --no-carry --host local`\n2. `lym gate test --tier 1 --no-carry --host local`\n3. The same two with `--host farm`, which run on Septim.\n\nFour calls, one repeat each, no other inputs.\n`--no-carry` keeps a green run of the unchanged tree from skipping a tier.\n\nTier 2 is not called, since the hub's gate refuses a run's agents a whole-tree tier 2 call.\nIts figures come from `lym gate report`: the newest whole-tree finalize records on each host that ran tier 2.\n\n## Report\n\nA file under `docs/research/` with one row per tier and host: wall seconds, tests run, CPU seconds,\nand the load during the call: the other runs going and the load average on that host.\nCompare with the earlier figures `lym gate report` holds for whole-tree calls before 2026-12-16,\nnaming the records it compares and saying where the load makes the comparison weak.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-19T08:56:37Z",
       "revised": "2026-12-19T08:56:48Z",
       "released": "2026-12-19T08:56:51Z",
