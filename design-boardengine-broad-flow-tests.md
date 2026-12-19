@@ -1,6 +1,6 @@
 # Rewrite internal/boardengine tests as broad flow tests
 
-`boardengine-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Baseline
+`boardengine-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Await
 
 ## Aim
 
