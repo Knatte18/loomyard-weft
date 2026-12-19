@@ -1,6 +1,6 @@
 # Carry an in-process pass's gate to its board sync, records push, owner pull and registration
 
-`dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing · running · Drift-Await
+`dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing · running · Drift-Expect
 
 ## Seen
 
