@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## wait-process-live-after-figures
 
+- 12-19 20:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:16 settle by ly:orch: decision add: Measure the new image now and again at the run's end, because The orch never restarts the dobby for a measurement, and a run never waits for a quiet or aged machine; two snapshots with ages show the growth the run can see, and the pusher already shows it.
 - 12-19 20:16 settle by ly:RELAY: handed question #10353 on to ly:orch, because the answerer escalated: The records do not answer it. Option (1) restarts the beam dobby and waits for other runs to start on the new binary, which needs a view across runs and goes beyond the read-only measurement in the Scope line of the board entry and decision record ('Once both changes are installed, read the anonymous memory (/proc/<pid>/smaps_rollup) of a waiting loom step, the dobby and the pusher, and of all of one Go-driven run's processes'). Option (2) does not clearly meet the Problem line ('The heap a process grows while it works was not measured after the change'), since the processes on the new image are minutes old. Neither record states a minimum process age, a restart, or whether early figures are acceptable, so the choice is open. For the orch to decide: whether the dobby is restarted (or has since restarted), and whether the run waits for grown processes (the asker suggests at least an hour of work) or reports early figures with ages named. The asker's reported state: binary 2cf93d863 installed at 21:12:55, and the dobby and other runs' loom steps still on the old image.
 - 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -1755,5 +1756,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:17 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T5 gitrepo-empty-ref-race: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed E2 dobby-reexec-hold-bound: depends_on; removed T3 farm-own-user-test-leftover; removed T8 dobby-runs-in-process
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 20:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
