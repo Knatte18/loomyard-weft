@@ -2,6 +2,8 @@
 
 `wait-process-li-6068b4-decisions` · Note · feature
 
+Depends on: [`wait-process-live-after-figures`](design-wait-process-live-after-figures.md)
+
 Report: `docs/research/wait-process-live-after-figures.md`, measured on the installed build `2cf93d863`.
 
 Findings that ask for a decision:
