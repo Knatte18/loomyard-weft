@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:17:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:17:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-cli-misc
 
+- 12-19 15:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:17 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-19 15:17 settle by arbiter: decision add: The redundancy-report deletion runs per tier range, off the tracked report, and is proved by the before-cut list, because The parent's entry holds the operator's call to delete per package by the redundancy report. As written it cannot carry that out. -tags integration,tmux selects tier0 alone (cmd/testtiming/main.go tierSelection), so tier1 tests are never judged. -pkg resolves only in the module the command runs in, and lymnet is a separate module (lymnet/go.mod). -out defaults to docs/benchmarks/test-redundancy.md (cmd/testtiming/redundancy.go defaultRedundancyOut), which D8 keeps unchanged. The candidate list excludes only keep-marked tests, so it can name tests that D5 and D6 keep under their names. A report run after the cut has no row for a deleted test. This entry keeps the operator's per-package method and restores what D5, D6 and D8 already settle; tier1 holds no tmux server (pattern/PATTERN-test-speed.md), so the range asks for no tmux-tier run. It settles round-2 Discussion review finding F1.
 - 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
@@ -1614,7 +1615,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:28 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:18 settle by ly:RELAY: relayed the answerer's answer to question #9379 to ly:hubforge-batten-beam-board-fab:describe, because the answerer answered within the run's records
-- 12-18 15:17 settle by ly:RELAY: started an answerer for question #9379 from ly:hubforge-batten-beam-board-fab:describe, because an answerer reads the run's records before its question reaches the orch
 
 ## scoper-none-silent-nested-module
 
