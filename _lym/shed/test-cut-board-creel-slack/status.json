@@ -1,11 +1,11 @@
 {
-  "current_producer": "Preflight",
+  "current_producer": "Record-Seed",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Preflight",
-    "last": "Arras → done",
+    "now": "Record-Seed",
+    "last": "Preflight → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,14 @@
       "output": "",
       "at": "2026-12-19T15:05:34Z",
       "started_at": "2026-12-19T15:05:34Z"
+    },
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-19T15:05:37Z",
+      "started_at": "2026-12-19T15:05:37Z",
+      "block": "Arras"
     }
   ],
   "product": {
