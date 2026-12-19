@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:05:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:05:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 step-test-cut-gate-repo-f9c01ed5
@@ -1589,6 +1589,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 20:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-test-cut-gate-repo-f9c01ed5`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note has type user, which the board entry-types rules never make a task, and its step waits on the operator and the machine septim, so I set a triage_skip on it and made no task.
 - 12-19 20:05 settle by ly:AUTONOMY: started the triage agent ly:triage over step-test-cut-gate-repo-f9c01ed5, because the note-to-task row gives the module the line's notes
 - 12-19 19:56 board-write by operator: changed F1 test-cut-rank-by-cost-decisions: depends_on; removed T13 test-cut-rank-by-cost
 - 12-19 19:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
