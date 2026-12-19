@@ -1,26 +1,16 @@
-# Wake the orch at once on a landing notice by default
+# Wake the orch at once when a task with land_notice on lands
 
-A task whose `beam.land_notice` reads on owes its parent orch a line once it lands.
-The shipped `beam.orch_wake_batched` default, `landing,lym-settle`, put that line in the dobby's batched `[dobby report]`,
-so an orch waiting on a landing to lift its holds heard of it up to `beam.report_batch_min` later.
-The default is now `lym-settle`: the landing notice wakes the orch at once in every hub that does not list `landing` itself.
+The shipped default of `beam.orch_wake_batched` changes from `landing,lym-settle` to `lym-settle`.
+With the old default, the landing notice of a task with `beam.land_notice` on waited for the next `[dobby report]`,
+so an orch holding other work on that landing could learn of it long after it happened.
+With the new default the notice wakes the orch at once.
 
-- `internal/dobbyengine/template.yaml`: the `orch_wake_batched` default drops `landing`.
-  Its comment and the `land_notice` comment say that on means a wake,
-  unless the task's parent worktree lists `landing` in `beam.orch_wake_batched`.
-- `contracts/orchrole/orch-role.md` and `docs/overview.md` say the same.
-- `internal/dobbyengine/autonomyfold.go`: the notice a hub at halts gets on the move to two autonomy levels names the new default,
-  so it no longer tells such a hub that its landings are batched.
-- `internal/dobbyengine/config_test.go`: the resolved template defaults expect `lym-settle`.
+`landing` stays a batchable class.
+A worktree whose own `beam.yaml` lists it in `orch_wake_batched` still gets the notice in the batched report,
+so a hub that wrote the old value there has to drop `landing` to get the wake.
 
-## Design decisions
-
-- `landing` stays a batchable class.
-  A worktree that wants its landings in the batched report lists it in its own `beam.orch_wake_batched`;
-  the role text and key comments name that exception.
-- No reinterpretation ships with the default change.
-  A hub that never set the key gets the new default, which is the intent;
-  a hub that set the key keeps its own value.
+The orch role text, `docs/overview.md`, the comments on both keys in the config template
+and the fixed notice line about the defaults at `halts` in `internal/dobbyengine/autonomyfold.go` say the same.
 
 ## Merge danger
 
