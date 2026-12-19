@@ -1,6 +1,6 @@
 # Contain a panic in a goroutine an in-process pass starts
 
-`dobby-pass-panic-containment` · Task · bug, dobby, batten · running · PR-Review
+`dobby-pass-panic-containment` · Task · bug, dobby, batten · landing · Finalize
 
 ## Seen
 
