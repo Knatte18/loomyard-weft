@@ -256,6 +256,12 @@ Decision: Round-2 verification of review F3: D6's bracket-verbs flow takes recov
 
 Rationale: D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
 
+### Added after Discussion (arbiter, 2026-12-19): New flows write gate and fabric config through configengine.Set
+
+Decision: Round-2 fixer's deferred self-check finding (D3's config-text ban against D6's verify and wiring flows): a new flow, the D6 verify flow, the wiring flows and the bracket flow included, writes the gate.yaml and fabric.yaml it needs through configengine.Set over gateslot's and fabricengine's own templates, setting the tier command and other values as key-value pairs, and edits no byte of the file, as PATTERN-test-stand-ins requires of a config file. Neither the hand-written text of verifyGateConfig (internal/webstercli/verify_integration_test.go) nor seedHubGateConfig's string replace of the template (internal/webstercli/refusedverb_helper_test.go) is used by a new test. Where configengine.Set cannot set a value a flow needs, the test that needs it stays as a standing fake on its own fixture, exempt from D4's one-rig criterion, and the change description names it and the value.
+
+Rationale: PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
