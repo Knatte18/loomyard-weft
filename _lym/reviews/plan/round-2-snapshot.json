@@ -17,5 +17,6 @@
       "title": "A wired tier0 test that alone holds a rule moves into the flow or a row",
       "digest": "a2228cbc64eaca5eaad2f105c23300f0c8a0117ee2385db0af4d7715a77383ed"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
