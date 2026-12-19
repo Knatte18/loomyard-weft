@@ -1,6 +1,6 @@
 # Fold lym wait-only processes and heap-profile each long-lived kind
 
-`lym-wait-process-fold` · Task · enhancement, loom, shed, gate · running · Record-Write
+`lym-wait-process-fold` · Task · enhancement, loom, shed, gate · running · Drift-Baseline
 
 Depends on: [`lym-idle-process-memory`](design-lym-idle-process-memory.md)
 
