@@ -7,5 +7,6 @@
       "title": "Option 1: broad flows, drop CLI re-tests of rules held lower down",
       "digest": "d1241675f6d442cb6d21027e0e568dfacb9d5fa22e54eeb3305c9d4b60f645b0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
