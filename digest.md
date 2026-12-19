@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:05:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:05:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 20:05 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:05 settle by ly:RELAY: filed the user note step-test-cut-gate-repo-f9c01ed5 for test-cut-gate-report, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 20:05 settle by ly:RELAY: started an answerer for question #10332 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:30 settle by ly:orch: resume, because Hold lifted after testtiming-redundancy-memory landed; Weave was interrupted by the reboot
