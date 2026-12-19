@@ -1,0 +1,17 @@
+{
+  "slug": "tent-policy-lag-claude-notice",
+  "handle": "T4",
+  "title": "Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "989001895953cb94b0fd8292d77ea415ac325ef1",
+  "landing_time": "2026-12-19T11:05:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
