@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:46:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:46:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 reedcli-ctrlc-smoke-flaky
+## T4 reedcli-ctrlc-smoke-flaky
 
+- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
 - 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## fabriccli-broad-flow-tests
