@@ -1,6 +1,6 @@
 # Cut internal/gatecli test time to the 60 s package budget
 
-`gatecli-test-cost-cut` · Task · enhancement, gate, testkit · draft
+`gatecli-test-cost-cut` · Task · enhancement, gate, testkit
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md)
 
