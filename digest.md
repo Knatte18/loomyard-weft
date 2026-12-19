@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:17:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:17:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reedcli-ctrlc-smoke-flaky
 
+- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
 - 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
