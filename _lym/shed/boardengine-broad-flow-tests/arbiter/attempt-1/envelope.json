@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at code round 1, which is below the hard cap, with no refusal named. The one open decision finding, F1, asks whether internal/boardengine's tier1 git calls (4,799 against 5,382, about an 11% fall) settle the task. The board entry's second Done-when item says the git calls \"fall by at least half\", and the decision record's Goal carries that text unchanged. So the record already asks for option (b): 2,691 or fewer, reached by rewriting the remaining git-running tests as broad flows. Option (a) would drop a Done-when item, which is a scope change only the operator can make. I ruled F1 in scope with a continue, so the next round's fixer takes the rewrite and measures again with lym gate report. The other BLOCKING finding, F2, is already closed: the verifier confirmed it fixed. Round 1's fixer also fixed F3 to F5. No rulings are listed, because F1 is ruled in scope through the verb and not by a ruling.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue boardengine-broad-flow-tests --in-scope F1 --why \"F1 ruled in scope: the board entry's second Done-when item, carried verbatim in the decision record's Goal, requires internal/boardengine's tier1 git calls per lym gate report to fall by at least half (5,382 to 2,691 or fewer); option (a) would drop a Done-when item, which only the operator may do. The next round's fixer rewrites the remaining git-running tests as broad flows over shared or registered hubs and re-measures. F2 is resolved; F3-F5 were fixed in round 1.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/shed/boardengine-broad-flow-tests/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/shed/boardengine-broad-flow-tests/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step boardengine-broad-flow-tests --until-stop --arbiter-attempt 1"
+}
