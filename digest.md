@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:31:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:32:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-broad-flow-tests
 
+- 12-19 12:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 12:31 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 is settled by the board entry: its Done when asks the package's tier1 git calls to fall by at least half (at or below 4238 against the 8476 baseline), and the decision record drops no part of that bar. 5464 does not meet it, so the next round's fixer folds further per-test fixtures (landpull's remaining copies, the four teardownflow tests, pairflow/runshedflow/readoptflow taskHub copies first) and takes the after figure from the verify gate's record. F2 is closed by f5bde201f.
 - 12-19 11:29 settle by ly:RELAY: relayed ly:orch's answer to question #9919 to ly:battencli-broad-flow-tests:darn, because the orch answered the forward of the question
 - 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
@@ -1477,9 +1478,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
 - 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 12:41 settle by ly:AUTONOMY: started an answerer for question #9288 from ly:tenter-bump-probe-fix:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:32 board-write by ly:orch: changed T12 tenter-bump-probe-fix: recipe none → darn, triage_skip
-- 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
-- 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
 
 ## Events with no entry
 
