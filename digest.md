@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:54:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:54:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 test-cut-second-wave
@@ -1272,7 +1272,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
 - 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 
 ## burler-fix-no-review-on-resume
 
@@ -1658,6 +1657,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `test-cut-second-wave`; notes waiting: none; notes gone: none; tasks released: none, because test-cut-second-wave is a user note, which is never a task; it is a decision to take after test-cut-shuttle lands, so I set triage_skip on it and made nothing.
 - 12-19 15:54 settle by ly:AUTONOMY: started the triage agent ly:triage over test-cut-second-wave, because the note-to-task row gives the module the line's notes
 - 12-19 15:51 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 15:50 board-write by operator: changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T2 finalize-read-sharing
