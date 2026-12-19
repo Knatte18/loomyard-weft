@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:51:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:52:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T40 preflight-untracked-dot-lym
+
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## T39 merge-in-landing-old-commit
 
