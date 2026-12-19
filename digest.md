@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:43:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:43:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-004f87
 
+- 12-19 20:43 settle by piecer: the piecer settled the chase idle-Darn-Write-1797709909 with hold, because Run dobby-pass-wave-followup-004f87 stood at Darn-Write with every agent idle since 19:51:49Z and had not moved by 20:42Z; the dobby nudge (creel 10377, 20:32:29Z) got no reply, so a second nudge would repeat it. Darn's last post was a leave request (creel 10375, 20:30:35Z) for four measured gate calls, a design or resource call the piecer does not take, so I held the run with `lym tender pause --hold` (paused 21:43:06 local, Darn interrupted) so it does not go on unasked; the orch should answer that leave request before resuming.
 - 12-19 20:43 settle by ly:piecer: hold: Piecer stop: run dobby-pass-wave-followup-004f87 idle at Darn-Write since 19:51:49Z; the dobby nudge (creel 10377, 20:32:29Z) got no reply, and a further nudge would repeat it. Darn's last post was a leave request (creel 10375, 20:30:35Z) that asks for four measured gate calls, a call on run design the piecer does not take; the run has not moved since. Holding so the run does not go on unasked; the orch decides the leave question.
 - 12-19 20:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:49 run-start by ly:DOBBY: started the run's first pass
@@ -1671,10 +1672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:46 landing by ly:DOBBY: bouncer-gate-misses-guards: landed as 3485b5b8e5d5
 
-## farm-release-swa-followup-73d2f5
-
-- 12-18 20:43 landing by ly:DOBBY: farm-release-swa-followup-73d2f5: landed as aef95feacdff
-
 ## Events with no entry
 
 - 12-19 20:38 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
@@ -1847,5 +1844,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:49 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-0ae4d0, dobby-pass-wave-followup-ea1338, because the note-to-task row gives the module the line's notes
 - 12-18 20:46 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T24 creel-broker-smoke-load-flake: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T17 creel-machine-ma-followup-2b2ddd: depends_on; removed T1 creel-machine-mail-peer-links; removed T11 bouncer-gate-misses-guards; removed T5 gitrepo-empty-ref-race
 - 12-18 20:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 20:43 board-write by operator: removed T21 farm-release-swa-followup-73d2f5; removed T12 flaky-startcapture-wait-record
 
