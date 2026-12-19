@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
-Depends on: [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md), [`farmlive-release-only`](design-farmlive-release-only.md)
+Depends on: [`farmlive-release-only`](design-farmlive-release-only.md)
 
 Filed from the Sketch `tent-grants-by-c0d30c-decisions`.
 
