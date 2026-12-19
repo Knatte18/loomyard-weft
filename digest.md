@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:47:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:47:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-test-sleep
@@ -1502,6 +1502,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:47 settle by ly:AUTONOMY: started the intake agent ly:intake over #511, because the intake row gives the module the timed intake
 - 12-19 09:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:45 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-local-tcp-sandboxes`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note, approve-local-tcp-sandboxes (U2), has type user, which is never a task, so I set a triage_skip on it; the lym tenter approve runs it records are the operator's to take.
