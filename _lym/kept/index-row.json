@@ -1,0 +1,16 @@
+{
+  "slug": "test-cut-rank-by-cost",
+  "handle": "T13",
+  "title": "Rank Go test packages by gate cost for a second test-cut wave",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bd32b873c27fe844edb8432f522f37333620cc5f",
+  "landing_time": "2026-12-19T19:53:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
