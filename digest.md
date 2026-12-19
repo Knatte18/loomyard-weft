@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:07:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:08:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-capped
@@ -1530,8 +1530,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenter-bump-v0-12-0
 
 - 12-18 19:45 landing by ly:DOBBY: tenter-bump-v0-12-0: landed as ef2ddaa2b1eb
-- 12-18 18:07 settle by ly:orch: hold lift, because ten:orch tagged v0.13.0 with the nested-start temp dir the hold waited for.
-- 12-18 18:07 settle by ly:orch: decision add: Bump to v0.13.0 instead of v0.12.0, because ten:orch tagged v0.13.0 for the nested-start temp dir the earlier decision waited on; v0.12.0 alone breaks nested starts.
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -1624,6 +1622,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 18:08 board-write by operator: changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory
 - 12-19 18:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 17:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 17:45 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T16 test-cut-landing-fabric: depends_on; changed T3 deploy-race-two-landings: depends_on; removed T18 dobby-pass-pause-followup-ed4690
