@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:32:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-landing-fabric
 
+- 12-19 19:32 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
 - 12-19 19:32 settle by arbiter: circling accept: Plan-Bouncer round 2, because Plan round 2 at the hard cap holds no open BLOCKING finding: the verifier closed F15 (core-cannot-reach-names-in-moved-texts). The one open key, F16 (gitrepo-cards-overlap-7fb00112a, MEDIUM, design-wrong), is answered by the round 2 fix in place, checked against the code: card 23 step 3 keeps newBareRemote, newRepoWithRemote and cloneFromBare as bindings to rig members, so the call lines 7fb00112a rewrites or sits beside in TestOwnBranchPlumbing (ownbranch_integration_test.go:287-292) and TestPush stay byte for byte. The commit's other hunks lie in push_test.go's import block, which the card leaves alone, and push_destination_integration_test.go:141-160, five lines past the publishedClone call at 133 that the card changes. branchSHA is kept. The review's unraised card 21 step 3 gap is recorded as an arbiter decision.
 - 12-19 19:32 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:32 settle by arbiter: decision add: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule, because The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
