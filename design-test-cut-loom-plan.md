@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · starting · Open-Window
+`test-cut-loom-plan` · Task · enhancement, testkit · starting · Seed-IDE
 
 ## Goal
 
