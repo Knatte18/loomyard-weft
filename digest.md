@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:43:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:43:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 stale-five-hour-window-shown
@@ -1599,6 +1599,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:43 settle by ly:AUTONOMY: started the triage agent ly:triage over stale-five-hour-window-shown, because the note-to-task row gives the module the line's notes
 - 12-19 19:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 19:23 settle by ly:AUTONOMY: started the triage agent ly:triage over wait-process-live-after-figures, because the note-to-task row gives the module the line's notes
 - 12-19 19:04 board-write by operator: changed T2 land-notice-missing-on-landing: depends_on; changed T6 stale-branch-baseline-halt: depends_on; changed T7 lym-wait-process-fold: depends_on; removed T8 lym-idle-process-memory
