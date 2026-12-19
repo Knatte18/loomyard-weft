@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Plan-Bouncer",
+    "history_length": 19,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T15:49:46.45782282+01:00",
+  "deadline": "2026-12-19T16:19:46.45782282+01:00",
+  "strand_guid": "d3e353a0692ac1efbfba46f750dda160",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/shed/tent-policy-agent-cache/drive-reports/drive-envelope-20261219-154946-98bc.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/shed/tent-policy-agent-cache/drive-reports/drive-report-20261219-154946-bf7c.md",
+  "snapshot": {
+    "head": "100899c56edba2873ea7e341b7957010004d3ed1",
+    "branch": "tent-policy-agent-cache",
+    "dirty": {}
+  }
+}
