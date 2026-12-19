@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:14:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:14:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-loom-plan
 
+- 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
 - 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 - 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
