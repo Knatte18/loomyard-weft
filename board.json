@@ -1247,9 +1247,9 @@
       "isolated": false,
       "brief": "Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold",
       "body": "## Why\n\n`docs/research/wait-process-live-after-figures.md` measured the long-lived lym processes on build `2cf93d863`, after the loop fold and the object-cache bound.\nStill heavy for a CLI with no graphics:\n\n- a waiting `loom step` holds about 150 MiB and does not fall while it waits, so it is not the object cache;\n- the dobby and the board worktree pusher grow back to about 210-220 MiB within two minutes of work;\n- `gate test --gate card` holds 166-170 MiB while it waits on its detached run, where `gate test --wait` and `gate run-detached` fall to about 40 MiB.\n\n## Scope\n\n- Take a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work, and name what each keeps live.\n- Cut what they keep live that the wait or the next pass does not need: drop it before waiting, load it per pass, or move the work into a short-lived child.\n- Make `gate test --gate card` release what it loaded before it waits on its detached run, as `gate test --wait` does.\n- Each long-lived kind gets a heap bound in a test that fails if it grows back.\n\n## Measure\n\nState the anonymous memory of each kind before and after in the change description, read from `/proc/\u003cpid\u003e/smaps_rollup` at the same point of its work.\nNo second measurement after hours: the profiles name the cause.\n",
-      "status": "draft",
       "created": "2026-12-19T20:19:19Z",
-      "revised": "2026-12-19T20:38:54Z"
+      "revised": "2026-12-19T20:38:54Z",
+      "released": "2026-12-19T20:38:56Z"
     }
   ],
   "prime_owner": "neve",
