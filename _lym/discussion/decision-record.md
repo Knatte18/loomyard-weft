@@ -278,6 +278,17 @@ Rationale: Answers review finding F11 (parent-entry-redundancy-report-tags-proof
 
 - `git-reads-in-process`, at Code-Burler-Fix, edits none of the six packages, but a mid-run landing of it moves `loomcli`'s `tier1` git calls; D6 has the description name it.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - F10 (class design, severity BLOCKING, open in rounds 2)
+  - F11 (class decision, severity BLOCKING, open in rounds 2; answered since by: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named)
+  - d2-burler-function-omits-branches-and-order (class design, severity MEDIUM, open in rounds 1, 2)
+  - d2-loomcli-candidate-verdicts-deferred-to-plan (class design, severity MEDIUM, open in rounds 2)
+  - d6-cost-call-may-be-carried-unproven (class design, severity MEDIUM, open in rounds 1, 2)
+  - parent-entry-redundancy-report-tags-proof-and-cards (class decision, severity BLOCKING, open in rounds 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each of the six has fewer test lines, and every gate passes.
