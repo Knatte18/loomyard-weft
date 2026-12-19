@@ -2,6 +2,8 @@
 
 `test-cut-gate-report` · Task · enhancement, testkit · draft
 
+Depends on: [`baseline-stale-branch`](design-baseline-stale-branch.md)
+
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
