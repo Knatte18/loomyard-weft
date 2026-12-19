@@ -10420,3 +10420,4 @@
 {"time":"2026-12-19T12:38:53.87466144Z","id":"4f1a7e5a1c538ddf","machine":"neve","actor":"ly:orch","slug":"battencli-broad-flow-tests","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-19T12:38:58.983736214Z","id":"3c9fb8b2617c740b","machine":"neve","actor":"ly:orch","slug":"battencli-broad-flow-tests","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-19T12:41:17.921241951Z","id":"0cb0e7bff91c7012","machine":"neve","actor":"operator","kind":"board-write","what":"removed T4 loomcli-broad-flow-tests; removed T17 fabriccli-broad-flow-tests","why":""}
+{"time":"2026-12-19T12:41:20.474173114Z","id":"fb0b1aa8d46b779d","machine":"neve","actor":"ly:DOBBY","slug":"loomcli-broad-flow-tests","kind":"landing","what":"loomcli-broad-flow-tests: landed as d564a52cbc8a","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
