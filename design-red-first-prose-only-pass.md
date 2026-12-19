@@ -1,6 +1,6 @@
 # Red-first gate passes a bug fix whose diff changes only prose
 
-`red-first-prose-only-pass` · Task · bug, loom, stencil · running · Drift-Baseline
+`red-first-prose-only-pass` · Task · bug, loom, stencil · running · Drift-Await
 
 ## What is wrong
 
