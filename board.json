@@ -238,7 +238,7 @@
       "isolated": false,
       "brief": "A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked",
       "body": "## Seen\n\nAn in-process pass carries its own network gate on its context, and its catch-up fetches, Bolt pull, owed pushes, hand-over and verdict fetches go out under it.\nThe pass's other network calls on its own goroutine still carry no context, so with the dobby installing no gate a pause neither holds nor marks them:\n\n- the driver's board sync through `boardengine.Sync`;\n- the hand-back records push in `battenCommitStatusDeps`'s `Push`, through `pairteardown.PushRun`;\n- the owner pre-flight's pull in `preflightRunOwner`;\n- the machine registration in the catch-up, `registerThisMachine` through `boardengine.RegisterMachine`;\n- the board pull and owner claim the start makes before the pass is wired, in `armAt`'s `claimStart`.\n\n## Idea\n\nPass the pass's `networkContext()` down each path: `pairteardown.RunPush.Context` for the push, a context parameter or `SyncOptions.Context` for the board sync and registration, and set the pass's gate before `claimStart` for an in-process pass.",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-19T09:39:13Z",
       "revised": "2026-12-19T09:39:53Z",
       "released": "2026-12-19T09:40:08Z",
