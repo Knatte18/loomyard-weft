@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 20m<br>18m | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 20m<br>20m | testkit |
 | T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light | Discussion-Write | neve | `B [2]` | 20m<br>20m | testkit |
-| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | Drift-Expect | neve |  | 15m<br>15m | gate, testkit, pattern, heddle, docs |
+| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | Darn-Write | neve |  | 15m<br>15m | gate, testkit, pattern, heddle, docs |
 
 ## Layer A (1)
 
