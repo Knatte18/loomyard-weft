@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:47:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:47:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
 
+- 12-19 17:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 17:47 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10188 to ly:fixture-pair-add-followup-603b7a:darn, because the answerer answered within the run's records
