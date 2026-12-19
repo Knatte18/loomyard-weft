@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:13:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:17:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
+- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## testtiming-redundancy-capped
 
@@ -329,16 +340,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## test-cut-landing-fabric
-
-- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## T4 driftcli-repeats-engine-cases
 
@@ -1195,10 +1196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:20 landing by ly:DOBBY: beam-stop-strand-followup-637556: landed as b2b39f6fcf5b
 - 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: released, status draft → none, because Released after its waits were set; no feature label, no operator hold.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: depends_on, because Waits named by the note E2 on the line.
-- 12-18 18:16 board-write by ly:triage: changed T9 beam-stop-strand-followup-637556: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Group of one note beam-stop-strand-followup-637556: enhancement note made a darn light task by the entry-types rule.
-- 12-18 18:15 board-write by operator: created E2 beam-stop-strand-followup-637556 (note)
 
 ## api-retry-prompt-new-wording
 
@@ -1370,10 +1367,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:54 landing by ly:DOBBY: gitrepo-empty-ref-race: landed as d5814f473a79
 - 12-18 20:20 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: released, status draft → none, because release of the triage task made from B1
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: depends_on, because B1 wait on the open cleanup task, per the listing
-- 12-18 18:14 board-write by ly:triage: changed T5 gitrepo-empty-ref-race: handle B1 → T5, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 gitrepo-empty-ref-race: lone bug note made a draft darn light task by triage rule
-- 12-18 18:13 board-write by ly:orch: created B1 gitrepo-empty-ref-race (note), because A remote teardown of a landed run failed on a transient empty ref; a bug in lym goes on the board.
 
 ## halt-note-flattens-stop-report
 
@@ -1561,12 +1554,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:32 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-18 18:32 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-18 18:32 settle by arbiter: circling continue: Discussion-Bouncer round 2
-- 12-18 18:15 settle by ly:RELAY: dropped the run-watch item of tent-grants-by-c0d30c-decisions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 18:15 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-18 18:15 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-18 18:14 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-18 18:14 settle by arbiter: decision add: D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12), because The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
-- 12-18 18:14 settle by arbiter: decision add: One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13), because D1 already ties the policy, the fixture and the bump into one change because internal/tenting/agentpolicy_test.go fails while lym's policy and tenter's fixture differ, and Scope In lists the bump with every other part. Splitting would add landing tasks the board entry does not ask for, and only the operator files a task. The narrower reading is the one change the record already describes.
 
 ## skills-only-load-sources
 
@@ -1600,9 +1587,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-18 18:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.
-- 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 18:15 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change.
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1616,18 +1600,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## beam-stop-strands-runs
 
 - 12-18 18:23 landing by ly:DOBBY: beam-stop-strands-runs: landed as b4786d675170
-- 12-18 18:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 18:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.
 
 ## typing-lag-no-status-job
 
 - 12-18 18:18 landing by ly:DOBBY: typing-lag-no-status-job: landed as 0ce0b066d5d4
 - 12-18 18:18 board-write by operator: removed T25 typing-lag-no-status-job
-
-## farm-skipped-tests-hide-failures
-
-- 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
 
 ## Events with no entry
 
@@ -1822,8 +1799,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:36 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:23 board-write by operator: changed T8 dobby-runs-in-process: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T16 round-check-unpadded-card-names: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; removed T4 beam-stop-strands-runs; removed T13 circling-continue-ignores-grant
-- 12-18 18:16 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strand-followup-637556` (`beam-stop-strand-followup-637556`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strand-followup-637556`, because Made E2 a draft darn task of profile light (touches internal/dobbyengine), set its four waits, and released it. Orch: dobby-catchup-board-ahead records no touches, so the shared-path check with it rests on the dobby label alone; please fill its touches.
-- 12-18 18:15 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-stop-strand-followup-637556, because the note-to-task row gives the module the line's notes
-- 12-18 18:14 settle by ly:triage: the triage agent settled its line: tasks made: `gitrepo-empty-ref-race` (`gitrepo-empty-ref-race`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `gitrepo-empty-ref-race`, because B1 was a lone bug note in package gitrepo; made it a darn light task with touches, set its wait on farm-own-user-test-leftover, and released it.
-- 12-18 18:14 settle by ly:AUTONOMY: started the triage agent ly:triage over gitrepo-empty-ref-race, because the note-to-task row gives the module the line's notes
 
