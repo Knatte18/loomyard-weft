@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:47:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:47:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-cheap
+
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## T14 test-cut-board-creel-slack
 
@@ -259,13 +267,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:14 board-write by ly:orch: removed T22 git-reads-in-pro-followup-da5076
 - 12-19 15:03 board-write by ly:triage: changed T22 git-reads-in-pro-followup-da5076: body, handle E4 → T22, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note git-reads-in-pro-followup-da5076: a lone enhancement note makes a darn task (board entry-types), profile solid as a wide change to the test rig
 - 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
-
-## T8 fixture-pair-add-cheap
-
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## gate-speed
 
