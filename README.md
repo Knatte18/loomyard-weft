@@ -43,10 +43,10 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Darn-Write | neve | `A [1]` | 7m<br>7m | gate, testkit |
+| T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Darn-Write | neve | `A [1]` | 8m<br>8m | gate, testkit |
 | T7 | **Copy battencli's test hubs from shared hubforge templates** | [`hub-templates-battencli`](design-hub-templates-battencli.md) | darn | Darn-Write | neve | `A [1]` | 7m<br>7m | gate, testkit |
 | T9 | **Copy boardengine's test hubs from shared hubforge templates** | [`hub-templates-boardengine`](design-hub-templates-boardengine.md) | darn | Darn-Write | neve | `A [1]` | 7m<br>7m | gate, testkit |
-| T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | starting · Worktree-Create | neve |  | 6m<br>6m | gate, testkit |
+| T16 | **Cut the sleeps in internal/farmlive's tests** | [`farmlive-test-sleep`](design-farmlive-test-sleep.md) | darn | starting · Seed-Child | neve |  | 7m<br>7m | gate, testkit |
 
 ### Layer B (1)
 
@@ -76,7 +76,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | Describe | neve | `A [1]` | 33m<br>33m | dobby, loom |
+| T10 | **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid | Describe | neve | `A [1]` | 34m<br>34m | dobby, loom |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (3)
 
@@ -110,7 +110,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `A [1]` | 18m<br>18m | loom, stencil |
+| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `A [1]` | 19m<br>19m | loom, stencil |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, tender |
 
 ### Layer A (1)
