@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:43:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:43:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 release-gate-farm-deadlock
+
+- 12-19 18:43 board-write by ly:orch: created T3 release-gate-farm-deadlock (task), because A lym bug goes on the board; it blocks every deploy under gate_host farm
 
 ## testtiming-redundancy-capped
 
