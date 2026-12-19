@@ -39,7 +39,11 @@ The table decides refused or allowed per verb and flag set, as D3 asks; it does 
 
 `TestValidateVerbFlags` (tier0, `t.Parallel`) replaces `TestValidateButtonFlags`, keeping its four rows,
 and adds rows calling `validateSwitchFlags` (neither direction, both directions, missing socket, missing client, missing tmux, a valid call)
-and `validateFollowFlags` (missing socket, missing session, missing tmux, a valid call), each against its literal message.
+and `validateFollowFlags` (missing socket, missing session, missing tmux, a valid call).
+Every row, the four carried from `TestValidateButtonFlags` included, asserts only refused or allowed, the error nil or not, with no message literal (D7).
+Each refusal row carries exactly one defect, so that removing its check turns the row to allowed.
+The commit message records each narrowed check in a `Loosened-Check:` trailer line:
+`TestValidateButtonFlags`'s two refusal messages, and the switch and follow substring checks this card drops from the command test below.
 `TestCommand_Switch_RefusesBadFlagsAndNeedsNoRepository` drops every switch and follow row, as D3 asks;
 its button rows and its success row stay and keep proving that a verb on the pre-run's skip list runs outside a repository (`cli.go:212`).
 The plan tier0 budget: the two tables add about 0.05 seconds, and the dropped rows each ran a whole command, so the card cuts tier0 time.

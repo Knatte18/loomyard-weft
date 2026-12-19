@@ -39,9 +39,12 @@ It deletes narrow tests and unused helpers only; no production code changes.
    and every test file left with no test function.
 6. Run the report again.
    Every report-driven deletion of step 2 is checked against the first run's `Removable` set; one that was not in it is restored.
-   A test the second run lists under no coverage that the first run did not is a sign a deletion took a block's last holder: the deletion that did is restored.
-   The commit message lists the deleted tests and quotes both runs' stderr lines and the removable set they deleted from,
-   which is the proof that no deleted test was the only holder of a rule.
+   A test newly listed under no coverage carries the reason from its own run: read it, and fix or restore a test listed as `failed`.
+   The `Removable` set is what the tool judges deletable together with every other test kept (`cmd/testtiming/redundancy.go`, `verdict.removable`),
+   so it vouches for step 2 alone.
+   What shows that no rule lost its last holder is the read of each deleted test against the kept row or subtest that holds its rule.
+   The commit message lists the deleted tests, names that row or subtest beside each deletion outside the `Removable` set,
+   and quotes both runs' stderr lines and the removable set.
 7. Take D8's after figures, as the overview's `## Shared Decisions` gives them:
    one uncached run of tier1 and of tier2 for each of `internal/reedengine`, `internal/reedengine/render` and `internal/reedcli`,
    `lym gate test --no-carry --tier <n> ./internal/<pkg> -- -count=1`, then `lym gate report`,
@@ -51,7 +54,9 @@ It deletes narrow tests and unused helpers only; no production code changes.
 
 The guards that name reed test paths stay true: `cmd/lym/tiersleep_test.go` exempts `barpush_test.go`, which stays,
 and `cmd/lym/cwdmutation_test.go` lists `cli_integration_test.go`, which stays.
-`internal/reedcli/doc.go` names no test; a grep of the package's non-test files and of `internal/webstercli/cli_tmux_test.go` for each deleted test or file name finds nothing,
+`internal/reedcli/doc.go` names no test.
+A grep of every kept `.go` file of the package, test files included, and of `internal/webstercli/cli_tmux_test.go`
+for each deleted test name and each test file name this card or an earlier one deletes finds nothing,
 or the citing comment is corrected in this card.
 
 **ImpactSummary:** test-only deletions across reedcli's test files, chosen by the redundancy report and D7's named tests; no production code or exported surface changes.

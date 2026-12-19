@@ -35,7 +35,23 @@ D5's family 2, windows and layout, as one broad tier2 test in the new file `inte
 and runs one named parallel subtest per folded test:
 own window and its group window, window order and replace, the Selvage pane and its healing by up, follow,
 the window target and a second current window, the shared-window resize hook, open window, the session reap of `overlay_integration_test.go`,
-and status reading own-window strands from the session listing.
+the session listing of the same file, and status reading own-window strands from the session listing.
+
+Each top-level test goes to one subtest of `TestWindowsAndLayout_RealTmux`:
+
+- `ownwindow_integration_test.go`: `TestOwnWindow_RealTmux` and `TestJoinGroupWindowLocked_SplitsTheGroupWindowsFirstPaneDetached`.
+- `windoworder_integration_test.go`: `TestWindowOrder_RealTmux` and `TestReplaceStrand_RealTmux`.
+- `selvagepane_integration_test.go`: `TestEnsureSelvagePaneLocked_SplitsOnceBelowTheBottommostPane`.
+- `follow_integration_test.go`: `TestFollow_RealTmux`.
+- `windowtarget_integration_test.go`: `TestStrandWindowTarget_RealTmux`.
+- `sharedwindowresize_integration_test.go`: `TestSharedWindowResizeHook_RealTmux`.
+- `window_integration_test.go`: `TestOpenWindow_RealTmux`.
+- `overlay_integration_test.go`: `TestListSessions_RealTmux`, `TestReapSessionPanes_RealTmux` and `TestReapSession_CallOrdering_RealTmux`.
+- The three deleted members: `TestDeadSelvagePaneIsHealedByUpWithoutCorruptingLayout`, `TestStrandOpsIgnoreASecondCurrentWindow`
+  and `TestStatus_ReportsOwnWindowStrandsFromTheSessionListing`.
+
+The `TestListSessions_RealTmux` subtest keeps a key of its own and runs its steps in order,
+since it asserts the server's whole session set and its `AServerThatStoppedAnsweringIsNoServer` step stops the server (D4).
 `TestDeadSelvagePaneIsHealedByUpWithoutCorruptingLayout` and `TestStrandOpsIgnoreASecondCurrentWindow` leave `contract_integration_test.go`,
 which pins no wire behaviour with them; its helper `assertOnlySelvageFillsTheWindow` moves with the first.
 

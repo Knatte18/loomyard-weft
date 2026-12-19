@@ -69,9 +69,11 @@ So `attachGeometryPTY` with its methods, `startInPTY`, `waitForClientAttached`, 
 `internal/reedengine/realtmux_pty_linux_test.go`, which carries `//go:build linux`.
 The new `internal/reedengine/realtmux_pty_other_test.go`, `//go:build !linux`, declares the same names with the same signatures,
 each body calling `t.Skip` with the reason that the pty harness runs on Linux only, so the untagged family files of cards 7 to 10 compile on every platform.
-`internal/reedengine/realtmux_pty_linux_test.go` is untagged: it is a support file of the rig, with no test function.
-`internal/reedengine/realtmux_pty_other_test.go` is untagged: it is a support file of the rig, with no test function.
-The overview's `## Shared Decisions` records why the rig spans them.
+`internal/reedengine/realtmux_pty_linux_test.go` is untagged in the test-tier sense: a support file with no test function, whatever its build constraint.
+`internal/reedengine/realtmux_pty_other_test.go` is untagged in the test-tier sense: a support file with no test function, whatever its build constraint.
+`scrubProbeEnv` moves to `realtmux_helper_test.go` because `newColdScratchEngine` reads it,
+and `attachedSession` moves to the Linux pty file, with a counterpart in the other, because `attachOneClientPerSession` returns it.
+The overview's `## Shared Decisions` records why the rig spans three files.
 `attachgeometry_integration_test.go` is left holding only its package clause; card 10 deletes it once no family card needs its path.
 `newTestEngine` and the `fakeTmux` of `faketmux_test.go` stay where they are, for the tier0 tests (D4).
 No test changes behaviour, so the moved helpers are proved by the tier2 tests that call them, unchanged.

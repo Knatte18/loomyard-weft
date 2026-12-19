@@ -4,7 +4,6 @@
 - `plan:internal/reedcli#placementModeFrom` -> `func placementModeFrom(perTask, placeName, machineMode string) (mode, modeFrom string)`
 - `plan:internal/reedcli#windowHubOf` -> `func windowHubOf(l *lymcwd.Location, resolveErr error, board string) (*lymcwd.Location, error)`
 - `plan:internal/reedcli#windowTitleFallback` -> `func windowTitleFallback(dir string, resolveErr error) (string, bool)`
-- `plan:internal/reedcli#titlePrimeName` -> `func titlePrimeName(primeName string, primeErr error) string`
 - `plan:internal/reedcli#retileSlug` -> `func retileSlug(worktree, primeName string) string`
 - `plan:internal/reedcli#TestWindowPlacementDecisions` -> `func TestWindowPlacementDecisions(t *testing.T)`
 
@@ -35,15 +34,15 @@ Each takes the values the caller already read and returns the decision; the call
   `windowWorktree` reads the board only when the resolve succeeded, asks it, keeps its two Debug lines on the matching outcomes,
   and then reads the prime as today.
 - `windowTitleFallback` returns `dir`'s base name and true for a resolve error, the title of a directory in no worktree.
-  `titlePrimeName` returns "" for an unresolvable prime, so the worktree is titled as a task; otherwise the prime's name.
-  `terminalWindowTitle` keeps its Warn line and asks both.
+  `terminalWindowTitle` asks it, keeps its Warn line and passes `fabricengine.PrimeName`'s answer on as today,
+  which is empty on every error.
 - `retileSlug` returns "" for the prime's worktree, which names the prime to the settings chain, and the worktree's name otherwise.
   `retileWindowMode` asks it.
 
 `TestWindowPlacementDecisions` (tier0, `t.Parallel`) holds one table per function, rows built from literal names and errors and a built `lymcwd.Location`:
 the three `modeFrom` sources, the inheriting one with an empty place name as the template gives it, and one row proving the mode passes through from `kwinplace.Mode`,
 whose cases are `kwinplace`'s own to test (D7); no worktree, no hub and a hub's worktree; a resolve error and a resolved directory;
-a prime error and a prime name; the prime's worktree and a task's.
+the prime's worktree and a task's.
 It takes these cases from `TestPlacementRequestAndRetileWindowMode` and `TestTerminalWindowTitle`, which card 15 folds into the tier1 window flow.
 It calls no git and no hub, so it is tier0.
 Each new function is called from production, so `PATTERN-test-only-code` holds.

@@ -27,9 +27,9 @@ D6's recovery flow in the new file `internal/reedcli/recovery_integration_test.g
 
 - A stale state file whose strand the CLI restores, from `TestSmokeStaleStateFile`.
 - An orphan session, on a hub and key of its own (D4), from `TestSmokeOrphanSession`, its steps in order:
-  remove never kills a sibling worktree's panes; the refused resume names the orphan and leaves no second session on the server;
+  the refused resume names the orphan and leaves no second session on the server; remove never kills a sibling worktree's panes;
   down names the session it abandons without killing it; the named remedy clears the refusal.
-  These hold three critical past faults (D7): a remove from a copied `reed.json`, a refused resume, and down abandoning a live recorded session.
+  These hold three critical past faults (D7): a refused resume, a remove from a copied `reed.json`, and down abandoning a live recorded session.
 - Up after `reed.json` is removed while the session is up, on a worktree of its own (D4), from `TestSmokeSessionReconcile`'s `UpSurvivesAScrubbedStateFileWhileTheSessionIsUp`:
   Selvage is rebuilt under a new pane id, the record-bound strand panes stay alive and the next add succeeds; a critical past fault (D7).
   That subtest leaves `TestSmokeSessionReconcile` here; card 17 deletes the rest of it.

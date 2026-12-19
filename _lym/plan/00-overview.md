@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -9,7 +9,8 @@ language: go
 Cut the tests of `internal/reedengine` and `internal/reedcli` to a few broad flows plus tier0 tables of pure decisions, by the fabric engine's method.
 First each family's tmux calls are pinned at tier0 (card 1), then the D2 and D3 rules move into pure functions with tables,
 then each package's tier2 helpers gather into one rig and its tier1 and tier2 tests fold into the D5 and D6 family flows,
-and last one card per package deletes the narrow tests the redundancy report lists.
+and last one card per package deletes the narrow tests the redundancy report and D7 name,
+reedengine's also folding its other tier0 tests of no admitted kind (D5).
 reedengine's cards come first and reedcli's after; the two halves are independent but for card 19, which relies on card 7's sole-strand subtest.
 No production behaviour or tmux call sequence changes.
 
@@ -25,7 +26,7 @@ No production behaviour or tmux call sequence changes.
 8 — reedengine-windows-layout-flow — fold the window and layout tier2 tests into family 2
 9 — reedengine-attached-client-flow — fold the attached-client tier2 tests into family 3
 10 — reedengine-server-flow — fold the server tier2 tests into family 4 and its serial companion
-11 — reedengine-redundancy-cut — delete reedengine's narrow tests the redundancy report lists and a kept row or flow covers
+11 — reedengine-redundancy-cut — delete or fold reedengine's narrow tier0 tests, by the redundancy report and D5
 12 — reedcli-window-decisions — decide window placement, hub, title and retile slug in pure functions with a table
 13 — reedcli-tented-and-validator-tables — table the tented refusals and every verb's flag validators
 14 — reedcli-rig — gather reedcli's helpers into `smoke_test.go` with a hub start and a hub-and-server start
@@ -45,8 +46,9 @@ No production behaviour or tmux call sequence changes.
   D5 leaves a few tests' family open; the cards place them so:
   `TestBoot_TmuxConf` and `TestGuardBootSessionLocked` (`reed.tmux_conf`) in family 4, and the mouse boot in family 3;
   `TestDeadSelvagePaneIsHealedByUpWithoutCorruptingLayout` and `TestStrandOpsIgnoreASecondCurrentWindow` leave the contract file for family 2;
-  `TestShowToggleOutcome`, reedengine's one tier1 test, joins family 4 so no tier1 test is left outside a flow;
-  the session reap of `overlay_integration_test.go` goes to family 2 and the revival trigger to family 1.
+  `TestShowToggleOutcome`, reedengine's one tier1 test, joins family 4's serial companion so no tier1 test is left outside a flow;
+  the session reap and the session listing (`TestListSessions_RealTmux`) of `overlay_integration_test.go` go to family 2,
+  and the revival trigger to family 1.
   Family 4 is merged with no other family, and no family is split back into per-file tests (D5).
 - **Platforms.**
   The family files carry no build constraint.
@@ -93,4 +95,4 @@ No production behaviour or tmux call sequence changes.
   Its commit message states the before and after figures for the three packages, and the change description takes them from it.
 - **The plan tier0 budget.**
   Cards 1, 2, 3, 4, 5, 12 and 13 create or widen tier0 tests and estimate about 0.8 seconds together, within the 60-second budget;
-  cards 11 and 19 only delete tier0 tests.
+  card 19 adds no tier0 test, and card 11 deletes tier0 tests or moves them into card 1's tests.

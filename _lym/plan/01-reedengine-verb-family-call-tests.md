@@ -47,6 +47,9 @@ no new hand-scripted tmux answer is added (`PATTERN-test-stand-ins`, the record'
     The marker format is read only by the target choice, so the pair isolates it from the other `list-panes -s` readers on the add's path.
     The fake derives the `@0` session listing from the `list-panes` answer and answers the marker listing empty,
     so the choice falls back to the session's current window, as `faketmux_test.go`'s `fakeStrandWindow` doc says.
+    The subtest asserts only that adjacent pair and ignores `AddStrand`'s error:
+    the Selvage rebuild after the pair has no scripted answer, and the no-new-answers rule adds none,
+    so the subtest depends on neither outcome of the add.
     It also takes in the nil-state row of `TestStrandWindowTarget_NilStateIsTheCurrentWindowWithoutARoundTrip`: no call at all.
 - `TestClientVerbs_TmuxCalls` (family 3) takes in `TestWithOpLock_RepinsBindingsBeforeTheStepOnlyForAStaleStamp` whole:
   the status-format pins, then the build-stamp write, then the first `bind-key`.

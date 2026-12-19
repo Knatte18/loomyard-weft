@@ -25,6 +25,7 @@
 - `internal/reedcli#linuxArgvHasFlagValue`
 - `internal/reedcli#linuxTmuxSocketPids`
 - `internal/reedcli#linuxHubHolders`
+- `internal/reedcli#pwshBinaryPath`
 
 **Uses:**
 - `internal/reedcli#hubHolders`
@@ -46,12 +47,13 @@ It stays a support file: no test function, no `tiergate.Require`, no tier named.
   Each calls `deferHubRelease` before `t.Chdir` (`smoke_resume_test.go:93,95` and `:207,209`, `smoke_lifecycle_windows_test.go:34,36`),
   and cleanups run last-in first-out, so the directory is restored before the release probe runs.
   It keeps its signature; its callers already pass the worktree, as the overview's `## Shared Decisions` records.
-- The shared helpers listed under `**Edit:**` move into the rig verbatim, with their doc comments:
+- The shared helpers listed under `**Edit:**`, `pwshBinaryPath` apart, which is already there, move into the rig verbatim, with their doc comments:
   the ones the flows of cards 15 to 18 share across files, `fakeStrandOps` with its methods, which `TestRemoveDetach` and the down verb's tier0 test use (D4),
   and the process-tree helpers of `smoke_proctree_test.go`, which `smoke_test.go` alone calls.
   `smoke_proctree_test.go` is left holding only its package clause; card 17 deletes it.
   A helper with one owner stays with its test (D4): `listingLog`, `listerEnv`, `runVerb`, `statusNames`, `listRows`, `eventually` and `settled`.
 - The rig's header comment drops its stale `tmux || llm` constraint note and lists the two starts.
+  `pwshBinaryPath`'s doc comment names `smoke_proctree_test.go`, which card 17 deletes; it is rewritten to say the Linux probes read `/proc`.
 
 The OS-suffixed `smoke_procalive_linux_test.go` and `smoke_procalive_windows_test.go` stay apart, since each compiles on one platform only.
 No test changes behaviour; the moved helpers are proved by the tests that call them.

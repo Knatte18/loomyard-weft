@@ -46,6 +46,26 @@ up, add with `--if-absent` and `Unless`, the dead-holder name reclaim, pane reso
 spawn and its reap before the split target, the launch script, naming, end session, switch, strand ops, the pane memory scope,
 status, retiring marks, name repair, revival after a server kill and the revival trigger.
 
+Each top-level test goes to one subtest of `TestStrandLifecycle_RealTmux`, except the one named for the serial companion:
+
+- `strand_integration_test.go`: `TestAddStrand_IfAbsent_NoOps`, `TestAddStrand_IfAbsent_RelaunchesAShellOnlyPane`,
+  `TestAddStrandUnless_DormantStrandSkips`, `TestAddStrand_ReclaimsADeadHoldersName`, `TestResolvePaneInThisSessionLocked`
+  and `TestRemoveStrand_NeverKillsAPaneOutsideThisSession`.
+- `spawn_integration_test.go`: `TestLaunchStrandLocked_ReapsUntrackedPanesBeforeChoosingASplitTarget`,
+  `TestLaunchStrandLocked_SkipsTheRedundantReEnumerationWhenNothingIsReaped` and `TestStatus_NeverReportsAStrandLiveOnAPaneAnotherOwnerClaims`.
+- `launchscript_integration_test.go`: `TestLaunchScript_SourcedScriptRunsInThePaneShellScope`.
+- `naming_integration_test.go`: `TestNaming_StrandNameReachesTheTitleAndEnvOfARealPane`.
+- `endsession_integration_test.go`: `TestEndSessionByName`.
+- `switch_integration_test.go`: `TestSwitchClient_StepsAClientFromItsOwnSessionInIDOrderAndWraps`.
+- `strandops_integration_test.go`: `TestStrandOps_RealTmux`.
+- `panememory_integration_test.go`: `TestAddStrand_ThePaneRunsInAScopeHeldToTheTemplatesMemoryCap`.
+- `paste_integration_test.go`: `TestPasteSubmit_DeliversTextAndLeavesTheBufferStackAlone`.
+- `revive_integration_test.go`: `TestRevive_RestartedServerKeepsSpawnOrder`.
+- `status_integration_test.go`: `TestStatus_NoSessionWrapsErrNoSession` and `TestMarkRetiring_RoundTripsThroughStateAndStatus`.
+- `namerepair_integration_test.go`: `TestRepairNames_OnRealPanes` and `TestWatchNames_RepairedAnswerChoosesTheNextWait`.
+- `ensuresession_integration_test.go`: `TestEnsureSession_BootedTrueOnColdSessionFalseOnWarm`, to the serial companion.
+- The three deleted members: `TestRemoveStrand_SoleStrandEmptiesSessionSucceeds`, `TestStatus_ReportsSegmentColor` and `TestEnsureServerAndSession_RevivalTrigger`.
+
 - `TestAddStrand_ReclaimsADeadHoldersName` becomes a subtest and holds the dead-holder name reclaim as a kept flow (D2's exception, D5).
 - `TestRemoveStrand_SoleStrandEmptiesSessionSucceeds` becomes a subtest on a key of its own (it boots its own server today),
   and gains a step that adds a strand after the removal and asserts that strand live after a reconciling `Status` (D5).
