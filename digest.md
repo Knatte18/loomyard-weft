@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:18:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:18:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-cli-misc
+## T19 test-cut-cli-misc
 
+- 12-19 15:18 board-write by operator: replaced the decision record of T19 test-cut-cli-misc
 - 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 - 12-19 15:17 board-write by operator: changed T19 test-cut-cli-misc: discussed, record_body_sha256
 - 12-19 15:17 settle by ly:RELAY: dropped the run-watch item of test-cut-cli-misc, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
