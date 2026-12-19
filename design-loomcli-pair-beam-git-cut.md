@@ -1,6 +1,6 @@
 # Cut the git processes of loomcli, pairteardown and beamcli in production code and tests
 
-`loomcli-pair-beam-git-cut` · Task · enhancement, git, gate, testkit · starting · Open-Window
+`loomcli-pair-beam-git-cut` · Task · enhancement, git, gate, testkit · starting · Seed-IDE
 
 ## Why
 
