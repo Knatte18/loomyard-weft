@@ -1,0 +1,986 @@
+diff --git a/internal/ideengine/menu_test.go b/internal/ideengine/menu_test.go
+index fe2a42e0c..5785d06ec 100644
+--- a/internal/ideengine/menu_test.go
++++ b/internal/ideengine/menu_test.go
+@@ -59,22 +59,12 @@ func newTestGitRepoWithWorktrees(t *testing.T) (string, string) {
+ 	return container, mainWorktreePath
+ }
+ 
+-// addChildWorktree adds a worktree named name next to the main one, with a _lym directory when withLym is set.
+-// It removes the worktree and its branch when the test ends.
+-func addChildWorktree(t *testing.T, container, mainWorktreePath, name string, withLym bool) {
++// addChildWorktree adds a worktree named name next to the main one, on a branch of its own.
++// It goes with the test's temp directory, so it needs no removal.
++func addChildWorktree(t *testing.T, container, mainWorktreePath, name string) {
+ 	t.Helper()
+ 
+-	childPath := filepath.Join(container, name)
+-	mustRunMenu(t, mainWorktreePath, "git", "worktree", "add", "-b", name+"-branch", childPath)
+-	t.Cleanup(func() {
+-		mustRunMenu(t, mainWorktreePath, "git", "worktree", "remove", "--force", childPath)
+-		mustRunMenu(t, mainWorktreePath, "git", "branch", "-D", name+"-branch")
+-	})
+-	if withLym {
+-		if err := os.MkdirAll(filepath.Join(childPath, lymdirs.LymDirName), 0o755); err != nil {
+-			t.Fatalf("failed to create %s _lym: %v", name, err)
+-		}
+-	}
++	mustRunMenu(t, mainWorktreePath, "git", "worktree", "add", "-b", name+"-branch", filepath.Join(container, name))
+ }
+ 
+ // writeBoard writes the board config and a board.json holding the comma-joined entriesJSON under the hub at container.
+@@ -101,12 +91,10 @@ func writeBoard(t *testing.T, container, entriesJSON string) {
+ 	}
+ }
+ 
+-// TestMenuScenario drives `Menu` over one git repo in steps.
++// TestMenuScenario drives `Menu` over one git repo in steps, each building on the worktrees the steps before it left.
+ // The first step expects a hard error while no board config exists.
+ // Once a board is written, the later steps check worktree discovery and numeric selection.
+-// Discovery excludes main and requires a `_lym/` directory.
+-// Each step adds the child worktrees it needs and removes them on cleanup.
+-// The board config written after the first step stays for the rest.
++// Discovery excludes main and requires a `_lym/` directory, at the root or at the worktree's own anchor.
+ // It runs serially: it sets `BOARD_SKIP_GIT` in the process environment and swaps the package-level `CodeLauncher`.
+ func TestMenuScenario(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -114,6 +102,13 @@ func TestMenuScenario(t *testing.T) {
+ 
+ 	container, mainWorktreePath := newTestGitRepoWithWorktrees(t)
+ 	layout := &lymcwd.Location{HubPath: container, WorktreeName: filepath.Base(mainWorktreePath), AnchorRel: "."}
++	var launched []string
++	originalLauncher := CodeLauncher
++	t.Cleanup(func() { CodeLauncher = originalLauncher })
++	CodeLauncher = func(path string, _ ...string) error {
++		launched = append(launched, path)
++		return nil
++	}
+ 
+ 	if !t.Run("hard error on missing board", func(t *testing.T) {
+ 		var out bytes.Buffer
+@@ -134,7 +129,7 @@ func TestMenuScenario(t *testing.T) {
+ 	writeBoard(t, container, "")
+ 
+ 	if !t.Run("requires lym dir", func(t *testing.T) {
+-		addChildWorktree(t, container, mainWorktreePath, "child", false)
++		addChildWorktree(t, container, mainWorktreePath, "child")
+ 
+ 		var out bytes.Buffer
+ 
+@@ -150,27 +145,25 @@ func TestMenuScenario(t *testing.T) {
+ 	}
+ 
+ 	if !t.Run("excludes main", func(t *testing.T) {
+-		addChildWorktree(t, container, mainWorktreePath, "child", true)
+-
+-		originalLauncher := CodeLauncher
+-		defer func() { CodeLauncher = originalLauncher }()
+-		CodeLauncher = func(string, ...string) error { return nil }
++		if err := os.MkdirAll(filepath.Join(container, "child", lymdirs.LymDirName), 0o755); err != nil {
++			t.Fatalf("failed to create child _lym: %v", err)
++		}
+ 
+ 		var out bytes.Buffer
+ 
+-		if err := Menu(layout, strings.NewReader("1\n"), &out); err != nil {
++		if err := Menu(layout, strings.NewReader("q\n"), &out); err != nil {
+ 			t.Fatalf("Menu failed: %v", err)
+ 		}
+ 
+-		if output := out.String(); !strings.Contains(output, "child") {
+-			t.Fatalf("expected 'child' in output, got: %q", output)
++		if output := out.String(); output != "1) child\n" {
++			t.Fatalf("Menu output = %q; want only the child listed", output)
+ 		}
+ 	}) {
+ 		return
+ 	}
+ 
+ 	if !t.Run("probes each worktree at its own anchor", func(t *testing.T) {
+-		addChildWorktree(t, container, mainWorktreePath, "anchored", false)
++		addChildWorktree(t, container, mainWorktreePath, "anchored")
+ 		sibling := fabricengine.RecordsWorktreePath(layout, "anchored")
+ 		if err := os.MkdirAll(sibling, 0o755); err != nil {
+ 			t.Fatalf("failed to create the records sibling: %v", err)
+@@ -196,17 +189,7 @@ func TestMenuScenario(t *testing.T) {
+ 	}
+ 
+ 	t.Run("numeric selection", func(t *testing.T) {
+-		addChildWorktree(t, container, mainWorktreePath, "child1", true)
+-		addChildWorktree(t, container, mainWorktreePath, "child2", true)
+-		writeBoard(t, container, `{"id":0,"slug":"child1","title":"Task 1","kind":"task"},{"id":1,"slug":"child2","title":"Task 2","kind":"task"}`)
+-
+-		var launchCount int
+-		originalLauncher := CodeLauncher
+-		defer func() { CodeLauncher = originalLauncher }()
+-		CodeLauncher = func(string, ...string) error {
+-			launchCount++
+-			return nil
+-		}
++		writeBoard(t, container, `{"id":0,"slug":"anchored","title":"Task 1","kind":"task"},{"id":1,"slug":"child","title":"Task 2","kind":"task"}`)
+ 
+ 		var out bytes.Buffer
+ 
+@@ -214,8 +197,11 @@ func TestMenuScenario(t *testing.T) {
+ 			t.Fatalf("Menu failed: %v", err)
+ 		}
+ 
+-		if launchCount != 1 {
+-			t.Fatalf("expected CodeLauncher to be called once, was called %d times", launchCount)
++		if output := out.String(); !strings.Contains(output, "2) child — Task 2") {
++			t.Errorf("Menu output = %q; want the child listed second with its board title", output)
++		}
++		if want := filepath.Join(container, "child"); len(launched) != 1 || launched[0] != want {
++			t.Errorf("CodeLauncher calls = %v; want one, for %s", launched, want)
+ 		}
+ 	})
+ }
+diff --git a/internal/ideengine/spawn_clean_integration_test.go b/internal/ideengine/spawn_clean_integration_test.go
+index 9df86d5ad..927a7a56c 100644
+--- a/internal/ideengine/spawn_clean_integration_test.go
++++ b/internal/ideengine/spawn_clean_integration_test.go
+@@ -84,12 +84,12 @@ func assertWorktreeTasks(t *testing.T, anchorDir string) {
+ 	}
+ }
+ 
+-// checkTaskPairStaysClean asserts a repo with a tracked .gitignore stays clean after Spawn.
++// checkTaskPairStaysClean commits gitignore as the pair's .gitignore.
++// It asserts the pair stays clean after Spawn.
+ // The .vscode/ directory is ignored through info/exclude or already ignored by the repo.
+ func checkTaskPairStaysClean(t *testing.T, h *hubforge.Hub, slug, gitignore string, wantExclude bool) {
+ 	l := h.Location
+ 	launched := recordLauncher(t)
+-	hubforge.AddPair(t, h, slug)
+ 	worktreeDir := fabricengine.WorktreePath(l, slug)
+ 	commitFile(t, worktreeDir, ".gitignore", gitignore)
+ 	excludePath := sharedExcludePath(t, worktreeDir)
+@@ -124,7 +124,6 @@ func checkTaskPairStaysClean(t *testing.T, h *hubforge.Hub, slug, gitignore stri
+ func checkOverwritesTasksKeepsSettings(t *testing.T, h *hubforge.Hub, slug string) {
+ 	l := h.Location
+ 	recordLauncher(t)
+-	hubforge.AddPair(t, h, slug)
+ 	vscodeDir := filepath.Join(fabricengine.WorktreePath(l, slug), l.AnchorRel, ".vscode")
+ 	if err := os.MkdirAll(vscodeDir, 0o755); err != nil {
+ 		t.Fatalf("mkdir: %v", err)
+@@ -150,8 +149,12 @@ func checkOverwritesTasksKeepsSettings(t *testing.T, h *hubforge.Hub, slug strin
+ }
+ 
+ // checkSkipsTrackedVSCode asserts a committed tasks.json is left alone.
+-// No settings.json or exclude line is written, and the launch still happens, on a task pair and on the prime.
+-// When onPrime is set, the check commits to the prime, so no later step may rely on a clean prime.
++// No settings.json or exclude line is written, and the launch still happens, on a pair and on the prime.
++// Off the prime the pair is a marked beam whose origin record an earlier step removed.
++// Spawn therefore reads it as a task and launches its bare anchor folder.
++// There the check first removes the pair's .vscode directory and commits a .gitignore that leaves .vscode/ unignored.
++// The skip, and no ignore rule, then keeps the settings.json and the exclude line out.
++// The check commits to the worktree it runs on, so no later step may rely on a clean one.
+ func checkSkipsTrackedVSCode(t *testing.T, h *hubforge.Hub, slug string, onPrime bool) {
+ 	l := h.Location
+ 	launched := recordLauncher(t)
+@@ -159,12 +162,16 @@ func checkSkipsTrackedVSCode(t *testing.T, h *hubforge.Hub, slug string, onPrime
+ 	if onPrime {
+ 		resetPrimeEditorState(t, h)
+ 		slug = prime
+-	} else {
+-		hubforge.AddPair(t, h, slug)
+ 	}
+ 	installWorkspaceBuilder(t)
+ 	worktreeDir := fabricengine.WorktreePath(l, slug)
+ 	anchorDir := filepath.Join(worktreeDir, l.AnchorRel)
++	if !onPrime {
++		if err := os.RemoveAll(filepath.Join(anchorDir, ".vscode")); err != nil {
++			t.Fatalf("remove the pair's .vscode: %v", err)
++		}
++		commitFile(t, worktreeDir, ".gitignore", "build/\n")
++	}
+ 	committed := `{"version":"2.0.0","tasks":[]}`
+ 	commitFile(t, worktreeDir, filepath.ToSlash(filepath.Join(l.AnchorRel, ".vscode", "tasks.json")), committed)
+ 	excludePath := sharedExcludePath(t, worktreeDir)
+@@ -206,7 +213,6 @@ func checkSkipsTrackedVSCode(t *testing.T, h *hubforge.Hub, slug string, onPrime
+ func checkPrimeNameFailureOpensBareFolder(t *testing.T, h *hubforge.Hub, slug string) {
+ 	launched, opened := recordLaunches(t)
+ 	setIDEConfig(t, h, "open_files:\n  task: [\"{beam}.md\"]\n")
+-	hubforge.AddPair(t, h, slug)
+ 	// The entry {beam}.md names ".md" when {beam} resolves to nothing.
+ 	// Writing that file makes a launch which opens it fail the check.
+ 	writeFileUnder(t, filepath.Join(fabricengine.WorktreePath(h.Location, slug), h.Location.AnchorRel), ".md")
+diff --git a/internal/ideengine/spawn_hub_integration_test.go b/internal/ideengine/spawn_hub_integration_test.go
+index 0f5ca01e1..903e650d0 100644
+--- a/internal/ideengine/spawn_hub_integration_test.go
++++ b/internal/ideengine/spawn_hub_integration_test.go
+@@ -288,11 +288,14 @@ func readOptionalFile(t *testing.T, path string) (data []byte, exists bool) {
+ // An ide.yaml that fails to load fails Seed, Spawn and OpenTask, with nothing launched and no settings.json written.
+ // A valid ide.yaml opens the folder beside the existing files it lists for a task.
+ // A directory entry is skipped, and {beam} resolves to the prime for a task forked from it.
++// It first removes the task's .vscode directory, so the load failure's write check starts from none.
+ func checkTaskSlugOpensBareFolder(t *testing.T, h *hubforge.Hub, slug string) {
+ 	resetPrimeEditorState(t, h)
+ 	l := h.Location
+ 	launched, opened := recordLaunches(t)
+-	hubforge.AddPair(t, h, slug)
++	if err := os.RemoveAll(filepath.Join(fabricengine.WorktreePath(l, slug), l.AnchorRel, ".vscode")); err != nil {
++		t.Fatalf("remove the task's .vscode: %v", err)
++	}
+ 	keybindingsPath, err := KeybindingsPath()
+ 	if err != nil {
+ 		t.Fatalf("KeybindingsPath: %v", err)
+@@ -371,7 +374,8 @@ func checkTaskSlugOpensBareFolder(t *testing.T, h *hubforge.Hub, slug string) {
+ 	}
+ }
+ 
+-// checkBeamOpensBeamWorkspace asserts that a beam seed regenerates the beam's workspace file with its workspace title,
++// checkBeamOpensBeamWorkspace marks the pair slug a beam.
++// It asserts that a beam seed regenerates the beam's workspace file with its workspace title,
+ // and that it launches nothing.
+ // A beam spawn regenerates that file, launches it with the beam as its first folder, and runs the window command once.
+ // The spawn opens beside it, in order, the existing files the hub's ide.yaml lists for a beam.
+@@ -383,7 +387,6 @@ func checkBeamOpensBeamWorkspace(t *testing.T, h *hubforge.Hub, slug string) {
+ 	resetPrimeEditorState(t, h)
+ 	l := h.Location
+ 	launched, opened := recordLaunches(t)
+-	hubforge.AddPair(t, h, slug)
+ 	if marked, err := fabricengine.MarkBeam(fabricengine.NewMutations(h.Path), l, slug); err != nil || !marked {
+ 		t.Fatalf("MarkBeam(%q) = (%v, %v); want (true, nil)", slug, marked, err)
+ 	}
+@@ -448,7 +451,7 @@ func checkBeamOpensBeamWorkspace(t *testing.T, h *hubforge.Hub, slug string) {
+ 	hubforge.AddPairWith(t, h, child, fabricengine.AddOptions{Parent: slug})
+ 	// The forked task is removed on cleanup, since the hub workspace check of a later step lists every pair of the hub.
+ 	t.Cleanup(func() {
+-		if _, err := h.Topology.Remove(l, child, true, false, ""); err != nil {
++		if _, err := h.Topology.RemoveLocal(l, child, true); err != nil {
+ 			t.Errorf("remove the task forked from the beam: %v", err)
+ 		}
+ 	})
+@@ -468,8 +471,9 @@ func checkBeamOpensBeamWorkspace(t *testing.T, h *hubforge.Hub, slug string) {
+ 
+ // checkBeamWithoutReadableOriginOpensBareFolder asserts that Spawn returns no error,
+ // and that it launches the pair's bare anchor folder and no workspace file.
++// slug is a pair an earlier step marked a beam; the check first removes the beam workspace file that step wrote.
+ // It covers a marked beam whose origin record cannot be read: its records worktree's lock directory is missing.
+-// It also covers a marked beam whose record is absent.
++// It also covers a marked beam whose record is absent, and leaves the record removed.
+ // It also asserts a {beam} entry of ide.open_files.task opens nothing for such a pair.
+ // Its parent cannot be read, so the entry opens nothing, even beside a file named ".md".
+ // It restores the lock directory before returning, so later steps regenerate the hub workspace over a readable pair.
+@@ -477,9 +481,8 @@ func checkBeamWithoutReadableOriginOpensBareFolder(t *testing.T, h *hubforge.Hub
+ 	resetPrimeEditorState(t, h)
+ 	l := h.Location
+ 	launched, opened := recordLaunches(t)
+-	hubforge.AddPair(t, h, slug)
+-	if marked, err := fabricengine.MarkBeam(fabricengine.NewMutations(h.Path), l, slug); err != nil || !marked {
+-		t.Fatalf("MarkBeam(%q) = (%v, %v); want (true, nil)", slug, marked, err)
++	if err := os.RemoveAll(fabricengine.BeamWorkspacePath(l, slug)); err != nil {
++		t.Fatalf("remove the beam workspace an earlier step wrote: %v", err)
+ 	}
+ 	setDesktopWindowCommand(t, h)
+ 	installWorkspaceBuilder(t)
+@@ -535,7 +538,6 @@ func checkBeamWithoutReadableOriginOpensBareFolder(t *testing.T, h *hubforge.Hub
+ func checkWindowCommandFollowsALaunch(t *testing.T, h *hubforge.Hub, slug string) {
+ 	resetPrimeEditorState(t, h)
+ 	l := h.Location
+-	hubforge.AddPair(t, h, slug)
+ 	markerPath := setDesktopWindowCommand(t, h)
+ 	setIDEConfig(t, h, "open_files:\n  task: [\"{beam}.md\"]\n")
+ 	slugAnchor := filepath.Join(fabricengine.WorktreePath(l, slug), l.AnchorRel)
+diff --git a/internal/ideengine/spawn_scenario_integration_test.go b/internal/ideengine/spawn_scenario_integration_test.go
+index 3f5dfb86d..12eaa6ca0 100644
+--- a/internal/ideengine/spawn_scenario_integration_test.go
++++ b/internal/ideengine/spawn_scenario_integration_test.go
+@@ -1,5 +1,5 @@
+-// spawn_scenario_integration_test.go runs Spawn as named scenarios over one hubforge hub per anchor.
+-// A hub is built once per anchor, not once per check.
++// spawn_scenario_integration_test.go runs Spawn as named steps over one hubforge hub per anchor.
++// A hub is built once per anchor, and the task and beam steps share one pair, not one each.
+ // Steps run serially: each swaps the package-level CodeLauncher, and the driven steps swap the logger output.
+ 
+ package ideengine
+@@ -31,119 +31,123 @@ func spawnStepRunner(t *testing.T, h *hubforge.Hub) func(name string, step func(
+ 	}
+ }
+ 
+-// TestSpawnScenario drives every Spawn check that does not depend on the hub's anchor against one hub at the repo root.
+-// Steps run in this order: the prime-touching steps follow the task-pair ones,
+-// and the tracked-tasks.json commit on the prime is last, because it leaves the prime's tasks.json tracked.
++// TestSpawnScenario drives every Spawn check against a hub at the repo root, then against one anchored in a subdirectory.
++// At the repo root every task and beam step runs on one pair, so each step builds on the state the steps before it left.
++// The task steps run first, then the pair turns beam for the beam steps, which leave its origin record unreadable.
++// The prime-touching steps follow.
++// The tracked-tasks.json commits on the pair and on the prime are last: each leaves that worktree's tasks.json tracked.
+ func TestSpawnScenario(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	step := spawnStepRunner(t, h)
+ 
+-	if !step("task pair stays clean through exclude with an unrelated gitignore", func(t *testing.T) {
+-		checkTaskPairStaysClean(t, h, "clean-unrelated", "build/\n", true)
+-	}) {
+-		return
+-	}
+-	if !step("task pair stays clean when the repo already ignores .vscode", func(t *testing.T) {
+-		checkTaskPairStaysClean(t, h, "clean-ignored", ".vscode/\n", false)
+-	}) {
+-		return
+-	}
+-	if !step("spawn overwrites tasks and keeps settings", func(t *testing.T) {
+-		checkOverwritesTasksKeepsSettings(t, h, "overwrite")
+-	}) {
+-		return
+-	}
+-	if !step("spawn skips a tracked .vscode on a task pair", func(t *testing.T) {
+-		checkSkipsTrackedVSCode(t, h, "tracked", false)
+-	}) {
+-		return
+-	}
+-	if !step("prime name failure opens the bare folder", func(t *testing.T) {
+-		checkPrimeNameFailureOpensBareFolder(t, h, "prime-name-failure")
+-	}) {
+-		return
+-	}
+-	if !step("task slug opens the bare folder", func(t *testing.T) {
+-		checkTaskSlugOpensBareFolder(t, h, "bare-folder")
+-	}) {
+-		return
+-	}
+-	if !step("window command follows a launch and never a failed one", func(t *testing.T) {
+-		checkWindowCommandFollowsALaunch(t, h, "window-command")
+-	}) {
+-		return
+-	}
+-	if !step("beam opens the beam workspace", func(t *testing.T) {
+-		checkBeamOpensBeamWorkspace(t, h, "beam-workspace")
+-	}) {
+-		return
+-	}
+-	if !step("beam without a readable origin record opens the bare folder", func(t *testing.T) {
+-		checkBeamWithoutReadableOriginOpensBareFolder(t, h, "beam-no-origin")
+-	}) {
+-		return
+-	}
+-	if !step("prime writes the hub workspace", func(t *testing.T) {
+-		checkPrimeWritesHubWorkspace(t, h)
+-	}) {
+-		return
+-	}
+-	if !step("prime seed writes the hub workspace with its own look", func(t *testing.T) {
+-		checkPrimeSeedWritesHubWorkspace(t, h)
+-	}) {
+-		return
+-	}
+-	if !step("prime splices settings and regenerates", func(t *testing.T) {
+-		checkPrimeSplicesSettingsAndRegenerates(t, h)
+-	}) {
+-		return
+-	}
+-	if !step("prime settings read failure", func(t *testing.T) {
+-		checkPrimeSettingsReadFailure(t, h)
+-	}) {
+-		return
+-	}
+-	if !step("prime workspace write failure", func(t *testing.T) {
+-		checkPrimeWriteFailure(t, h)
+-	}) {
+-		return
+-	}
+-	step("spawn skips a tracked .vscode on the prime", func(t *testing.T) {
+-		checkSkipsTrackedVSCode(t, h, "", true)
+-	})
+-}
+-
+-// TestSpawnAnchoredScenario drives the checks that depend on the anchor, against one hub anchored in a subdirectory.
+-// The steps depend on no earlier step's state.
+-func TestSpawnAnchoredScenario(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	h := hubforge.NewHub(t, "wts/some-task")
+-	step := spawnStepRunner(t, h)
+-
+-	if !step("prime writes the hub workspace", func(t *testing.T) {
+-		checkPrimeWritesHubWorkspace(t, h)
+-	}) {
+-		return
+-	}
+-	step("task at its own anchor is seeded and opened there", func(t *testing.T) {
+-		const slug = "own-anchor"
+-		const taskAnchor = "other"
+-		launched := recordLauncher(t)
++	t.Run("RepoRootAnchor", func(t *testing.T) {
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		step := spawnStepRunner(t, h)
++		const slug = "shared-pair"
+ 		hubforge.AddPair(t, h, slug)
+-		hubforge.ReanchorPair(t, h, slug, taskAnchor)
+-		anchorDir := filepath.Join(fabricengine.WorktreePath(h.Location, slug), taskAnchor)
+ 
+-		if _, err := Seed(h.Location, slug); err != nil {
+-			t.Fatalf("Seed: %v", err)
++		if !step("task pair stays clean through exclude with an unrelated gitignore", func(t *testing.T) {
++			checkTaskPairStaysClean(t, h, slug, "build/\n", true)
++		}) {
++			return
++		}
++		if !step("task pair stays clean when the repo already ignores .vscode", func(t *testing.T) {
++			checkTaskPairStaysClean(t, h, slug, ".vscode/\n", false)
++		}) {
++			return
+ 		}
+-		assertWorktreeTasks(t, anchorDir)
+-		if err := OpenTask(h.Location, slug); err != nil {
+-			t.Fatalf("OpenTask: %v", err)
++		if !step("spawn overwrites tasks and keeps settings", func(t *testing.T) {
++			checkOverwritesTasksKeepsSettings(t, h, slug)
++		}) {
++			return
+ 		}
++		if !step("task slug opens the bare folder", func(t *testing.T) {
++			checkTaskSlugOpensBareFolder(t, h, slug)
++		}) {
++			return
++		}
++		if !step("window command follows a launch and never a failed one", func(t *testing.T) {
++			checkWindowCommandFollowsALaunch(t, h, slug)
++		}) {
++			return
++		}
++		if !step("prime name failure opens the bare folder", func(t *testing.T) {
++			checkPrimeNameFailureOpensBareFolder(t, h, slug)
++		}) {
++			return
++		}
++		if !step("beam opens the beam workspace", func(t *testing.T) {
++			checkBeamOpensBeamWorkspace(t, h, slug)
++		}) {
++			return
++		}
++		if !step("beam without a readable origin record opens the bare folder", func(t *testing.T) {
++			checkBeamWithoutReadableOriginOpensBareFolder(t, h, slug)
++		}) {
++			return
++		}
++		if !step("prime writes the hub workspace", func(t *testing.T) {
++			checkPrimeWritesHubWorkspace(t, h)
++		}) {
++			return
++		}
++		if !step("prime seed writes the hub workspace with its own look", func(t *testing.T) {
++			checkPrimeSeedWritesHubWorkspace(t, h)
++		}) {
++			return
++		}
++		if !step("prime splices settings and regenerates", func(t *testing.T) {
++			checkPrimeSplicesSettingsAndRegenerates(t, h)
++		}) {
++			return
++		}
++		if !step("prime settings read failure", func(t *testing.T) {
++			checkPrimeSettingsReadFailure(t, h)
++		}) {
++			return
++		}
++		if !step("prime workspace write failure", func(t *testing.T) {
++			checkPrimeWriteFailure(t, h)
++		}) {
++			return
++		}
++		if !step("spawn skips a tracked .vscode on the pair the beam steps left", func(t *testing.T) {
++			checkSkipsTrackedVSCode(t, h, slug, false)
++		}) {
++			return
++		}
++		step("spawn skips a tracked .vscode on the prime", func(t *testing.T) {
++			checkSkipsTrackedVSCode(t, h, "", true)
++		})
++	})
+ 
+-		if len(*launched) != 1 || (*launched)[0] != anchorDir {
+-			t.Errorf("CodeLauncher calls = %v, want [%s]", *launched, anchorDir)
++	t.Run("SubdirectoryAnchor", func(t *testing.T) {
++		h := hubforge.NewHub(t, "wts/some-task")
++		step := spawnStepRunner(t, h)
++
++		if !step("prime writes the hub workspace", func(t *testing.T) {
++			checkPrimeWritesHubWorkspace(t, h)
++		}) {
++			return
+ 		}
++		step("task at its own anchor is seeded and opened there", func(t *testing.T) {
++			const slug = "own-anchor"
++			const taskAnchor = "other"
++			launched := recordLauncher(t)
++			hubforge.AddPair(t, h, slug)
++			hubforge.ReanchorPair(t, h, slug, taskAnchor)
++			anchorDir := filepath.Join(fabricengine.WorktreePath(h.Location, slug), taskAnchor)
++
++			if _, err := Seed(h.Location, slug); err != nil {
++				t.Fatalf("Seed: %v", err)
++			}
++			assertWorktreeTasks(t, anchorDir)
++			if err := OpenTask(h.Location, slug); err != nil {
++				t.Fatalf("OpenTask: %v", err)
++			}
++
++			if len(*launched) != 1 || (*launched)[0] != anchorDir {
++				t.Errorf("CodeLauncher calls = %v, want [%s]", *launched, anchorDir)
++			}
++		})
+ 	})
+ }
+diff --git a/internal/ideengine/workspacefile_integration_test.go b/internal/ideengine/workspacefile_integration_test.go
+index 87d860a22..1242044a3 100644
+--- a/internal/ideengine/workspacefile_integration_test.go
++++ b/internal/ideengine/workspacefile_integration_test.go
+@@ -1,6 +1,7 @@
+-// workspacefile_integration_test.go drives fabric's verbs over hubforge hubs with the real workspace builder installed.
++// workspacefile_integration_test.go drives fabric's verbs over one hubforge hub with the workspace builder installed.
+ // It asserts on the workspace files fabric then writes, removes and records.
+-// No test is parallel at its top level: each builds or copies its hubs, then installs the process-wide builder.
++// It also asserts on which editor files a --reset clone counts as work.
++// No test is parallel: each installs the process-wide builder.
+ 
+ package ideengine
+ 
+@@ -26,15 +27,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// anchorChangeTemplate is the "." hub whose prime code worktree tracks sub/ in an unpushed commit.
+-var anchorChangeTemplate = hubforge.Registration{
+-	Key:  "ideengine-anchor",
+-	Base: hubforge.Shape{Anchor: "."},
+-	Build: func(tb testing.TB, h *hubforge.Hub) {
+-		gitkit.CommitFile(tb, h.PrimeWorktree(), "sub/.keep", "", "track sub")
+-	},
+-}
+-
+ // workspaceFolders returns the folders of the workspace file at path.
+ func workspaceFolders(t *testing.T, path string) []fabriclayout.WorkspaceFolder {
+ 	t.Helper()
+@@ -65,7 +57,7 @@ func requireWorkspaceFolderNames(t *testing.T, path string, names ...string) {
+ 
+ // assertFoldersAndNoPortals asserts the workspace file's folder names, that each folder resolves to its directory,
+ // and that the verb before it left no `_portals` entry in the hub.
+-// The first name is the prime; Bolt is the board; every other name is a pair slug.
++// The first name is the prime; Bolt is the board; every other name is a pair slug at the hub's anchor.
+ func assertFoldersAndNoPortals(t *testing.T, h *hubforge.Hub, path string, names ...string) {
+ 	t.Helper()
+ 	requireWorkspaceFolderNames(t, path, names...)
+@@ -131,43 +123,97 @@ func primeBranchOf(t *testing.T, h *hubforge.Hub) string {
+ 	return gitkit.Git(t, h.PrimeWorktree(), "branch", "--show-current")
+ }
+ 
+-// TestFabricVerbsRegenerateHubWorkspace reads the hub workspace file's folder names after each fabric verb.
+-// Each verb that creates, removes, switches or re-anchors a worktree regenerates the file,
+-// and a failed regeneration never changes a verb's result.
+-// The rows that set an environment variable or capture the logger run before the parallel rows are released.
+-func TestFabricVerbsRegenerateHubWorkspace(t *testing.T) {
++// writePrimeSettings writes contents to the prime's .vscode/settings.json, creating its directory.
++func writePrimeSettings(t *testing.T, settingsPath, contents string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
++		t.Fatalf("create .vscode: %v", err)
++	}
++	if err := os.WriteFile(settingsPath, []byte(contents), 0o644); err != nil {
++		t.Fatalf("write settings: %v", err)
++	}
++}
++
++// TestFabricVerbsRegenerateTheWorkspaceFiles drives fabric's verbs in order over one hub.
++// It reads the workspace files after each.
++// Each verb that creates, removes, switches or re-anchors a worktree regenerates the hub workspace file.
++// A regeneration records a write only when the bytes change, and removes only a marked beam file of a gone beam.
++// A failed regeneration writes nothing and never changes a verb's result.
++// Each step on that hub builds on what the steps before it left, so a failed one ends the test.
++// The checkout step switches the prime and corrupts its junction, so it runs last on the hub.
++// A first step covers which ignored editor files a --reset clone counts as work, over a one-repository hub of its own.
++func TestFabricVerbsRegenerateTheWorkspaceFiles(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	// Each template is built before the builder is installed, so no copy starts with a workspace file.
+-	hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	hubforge.CopyRegistered(t, &anchorChangeTemplate)
++	// The copy is made before the builder is installed, so it starts with no workspace file.
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	installWorkspaceBuilder(t)
++	t.Run("CloneResetCountsOnlyTheEditorFilesTheBuilderDoesNotName", checkCloneResetCountsTheEditorFiles)
++	l := h.Location
++	path := fabricengine.HubWorkspacePath(l)
++	prime := primeBranchOf(t, h)
++	settingsPath := filepath.Join(h.PrimeWorktree(), ".vscode", "settings.json")
++	const beam = "a-task"
++	beamPath := fabricengine.BeamWorkspacePath(l, beam)
++
++	if !t.Run("AddWritesTheFilesAndARegenerationRecordsOnlyChangedBytes", func(t *testing.T) {
++		added := hubforge.AddPairWith(t, h, beam, fabricengine.AddOptions{Beam: true})
++		addedRecord := added.Mutated()
++		if !recordsFileWrite(addedRecord.Entries(), h.Path, path) {
++			t.Errorf("Add recorded no file_written for the workspace file: %+v", addedRecord.Entries())
++		}
++		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", beam)
++		if _, err := os.Stat(beamPath); err != nil {
++			t.Errorf("beam file missing after adding the beam: %v", err)
++		}
+ 
+-	t.Run("RemoveFailedAfterTakingTheTaskWorktreeDropsThePair", func(t *testing.T) {
+-		// Serial: t.Setenv sets a process-global variable, and a failed Remove respawns the pair's push.
+-		t.Setenv("FABRIC_SKIP_PUSH", "1")
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		hubforge.AddPairWith(t, h, "locked-pair", fabricengine.AddOptions{SkipPush: true})
+-		gitkit.MustRun(t, h.PrimeRecords(), "git", "worktree", "lock", fabricengine.RecordsWorktreePath(h.Location, "locked-pair"))
++		if _, entries := regenerateWorkspace(t, h); recordsFileWrite(entries, h.Path, path) {
++			t.Errorf("an unchanged hub recorded a file_written: %+v", entries)
++		}
+ 
+-		if _, err := h.Topology.Remove(h.Location, "locked-pair", true, false, ""); err == nil {
+-			t.Fatal("Remove error = nil; want the failed records teardown")
++		writePrimeSettings(t, settingsPath, `{"editor.tabSize": 2}`)
++		if _, entries := regenerateWorkspace(t, h); !recordsFileWrite(entries, h.Path, path) {
++			t.Errorf("a changed prime settings.json recorded no file_written: %+v", entries)
+ 		}
+ 
+-		assertFoldersAndNoPortals(t, h, fabricengine.HubWorkspacePath(h.Location), primeBranchOf(t, h), "Bolt")
+-	})
++		raw := h.PairCodeWorktree("raw-b")
++		gitkit.Git(t, h.PrimeWorktree(), "worktree", "add", "-b", "raw-b", raw)
++		if _, entries := regenerateWorkspace(t, h); !recordsFileWrite(entries, h.Path, path) {
++			t.Errorf("a changed folder list recorded no file_written: %+v", entries)
++		}
++		gitkit.Git(t, h.PrimeWorktree(), "worktree", "remove", "--force", raw)
++	}) {
++		return
++	}
+ 
+-	t.Run("FailedRegenerationWarnsAndLeavesTheVerbResultAlone", func(t *testing.T) {
+-		// Serial: it captures the logger.
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		path := fabricengine.HubWorkspacePath(h.Location)
+-		settings := filepath.Join(h.PrimeWorktree(), ".vscode", "settings.json")
+-		if err := os.MkdirAll(settings, 0o755); err != nil {
++	if !t.Run("UnreadablePrimeSettingsFailTheRegenerationButNotTheVerb", func(t *testing.T) {
++		removeHubWorkspace(t, h)
++		lockPath := fabricengine.HubWorkspaceLockPath(h.Path)
++		if err := os.Remove(lockPath); err != nil && !errors.Is(err, os.ErrNotExist) {
++			t.Fatalf("remove the lock file: %v", err)
++		}
++		if err := os.Remove(settingsPath); err != nil {
++			t.Fatalf("remove the prime settings: %v", err)
++		}
++		if err := os.MkdirAll(settingsPath, 0o755); err != nil {
+ 			t.Fatalf("plant a directory at settings.json: %v", err)
+ 		}
+-		logs := logcapture.Capture(t)
++		rec := fabricengine.NewMutations(h.Path)
+ 
+-		res := hubforge.AddPair(t, h, "a-task")
++		_, err := fabricengine.RegenerateHubWorkspace(rec, l)
+ 
++		if err == nil || !strings.HasPrefix(err.Error(), "read prime settings: ") {
++			t.Fatalf("error = %v; want one starting %q", err, "read prime settings: ")
++		}
++		if entries := rec.Entries(); len(entries) != 0 {
++			t.Errorf("Mutations = %+v; want none, since the check runs before the lock file is made", entries)
++		}
++		if _, err := os.Lstat(lockPath); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("lock file after the failed check: stat err = %v; want none", err)
++		}
++		assertNoHubWorkspace(t, h)
++
++		logs := logcapture.Capture(t)
++		res := hubforge.AddPairWith(t, h, "b-task", fabricengine.AddOptions{SkipPush: true})
+ 		m := res.Mutated()
+ 		if recordsFileWrite(m.Entries(), h.Path, path) {
+ 			t.Errorf("Add recorded a file_written for the workspace file despite the failed regeneration: %+v", m.Entries())
+@@ -176,32 +222,19 @@ func TestFabricVerbsRegenerateHubWorkspace(t *testing.T) {
+ 			t.Errorf("log = %q; want a warning naming lym fabric reconcile", got)
+ 		}
+ 
+-		if err := os.Remove(settings); err != nil {
++		if err := os.Remove(settingsPath); err != nil {
+ 			t.Fatalf("remove the planted directory: %v", err)
+ 		}
+-		if _, err := h.Topology.Reconcile(h.Location); err != nil {
++		if _, err := h.Topology.Reconcile(l); err != nil {
+ 			t.Fatalf("Reconcile: %v", err)
+ 		}
+-		assertFoldersAndNoPortals(t, h, path, primeBranchOf(t, h), "Bolt", "a-task")
+-	})
+-
+-	t.Run("AddAndRemoveTrackThePairsAndRecordTheWrite", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		path := fabricengine.HubWorkspacePath(h.Location)
+-		prime := primeBranchOf(t, h)
+-
+-		added := hubforge.AddPair(t, h, "a-task")
+-		addedRecord := added.Mutated()
+-		if !recordsFileWrite(addedRecord.Entries(), h.Path, path) {
+-			t.Errorf("Add recorded no file_written for the workspace file: %+v", addedRecord.Entries())
+-		}
+-		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", "a-task")
+-
+-		hubforge.AddPairWith(t, h, "b-task", fabricengine.AddOptions{SkipPush: true})
+-		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", "a-task", "b-task")
++		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", beam, "b-task")
++	}) {
++		return
++	}
+ 
+-		removed, err := h.Topology.Remove(h.Location, "a-task", true, false, "")
++	if !t.Run("RemoveRegeneratesAndDropsOnlyAMarkedBeamFile", func(t *testing.T) {
++		removed, err := h.Topology.Remove(l, beam, true, false, "")
+ 		if err != nil {
+ 			t.Fatalf("Remove: %v", err)
+ 		}
+@@ -210,13 +243,22 @@ func TestFabricVerbsRegenerateHubWorkspace(t *testing.T) {
+ 			t.Errorf("Remove recorded no file_written for the workspace file: %+v", removedRecord.Entries())
+ 		}
+ 		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", "b-task")
+-	})
++		if _, err := os.Lstat(beamPath); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("beam file of a removed beam: stat err = %v; want it gone", err)
++		}
+ 
+-	t.Run("PruneRegeneratesOnlyWhenApplying", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		path := fabricengine.HubWorkspacePath(h.Location)
+-		hubforge.AddPair(t, h, "a-task")
++		if err := os.WriteFile(beamPath, []byte("{\"folders\": []}\n"), 0o644); err != nil {
++			t.Fatalf("write an operator's file: %v", err)
++		}
++		regenerateWorkspace(t, h)
++		if _, err := os.Stat(beamPath); err != nil {
++			t.Errorf("an unmarked file of a gone beam: stat err = %v; want it kept", err)
++		}
++	}) {
++		return
++	}
++
++	if !t.Run("PruneRegeneratesOnlyWhenApplying", func(t *testing.T) {
+ 		hubforge.AddPair(t, h, "gone")
+ 		if err := os.RemoveAll(h.PairCodeWorktree("gone")); err != nil {
+ 			t.Fatalf("delete the pair's worktree: %v", err)
+@@ -226,62 +268,24 @@ func TestFabricVerbsRegenerateHubWorkspace(t *testing.T) {
+ 			t.Fatalf("read workspace file: %v", err)
+ 		}
+ 
+-		if _, err := h.Topology.Prune(h.Location, false, false); err != nil {
++		if _, err := h.Topology.Prune(l, false, false); err != nil {
+ 			t.Fatalf("Prune dry run: %v", err)
+ 		}
+ 		if after, err := os.ReadFile(path); err != nil || string(after) != string(before) {
+ 			t.Errorf("a dry-run Prune changed the workspace file: err %v, got %q, want %q", err, after, before)
+ 		}
+ 
+-		if _, err := h.Topology.Prune(h.Location, true, false); err != nil {
++		if _, err := h.Topology.Prune(l, true, false); err != nil {
+ 			t.Fatalf("Prune apply: %v", err)
+ 		}
+-		assertFoldersAndNoPortals(t, h, path, primeBranchOf(t, h), "Bolt", "a-task")
+-	})
+-
+-	t.Run("CheckoutRenamesTheFirstFolderAndRegeneratesOnRollback", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		path := fabricengine.HubWorkspacePath(h.Location)
+-		l := h.Location
+-		original := primeBranchOf(t, h)
+-
+-		// Free the pair's branches by removing its worktrees, so the prime can switch onto them.
+-		const target = "checkout-target"
+-		hubforge.AddPair(t, h, target)
+-		gitkit.MustRun(t, h.PrimeWorktree(), "git", "worktree", "remove", "--force", h.PairCodeWorktree(target))
+-		gitkit.MustRun(t, h.PrimeRecords(), "git", "worktree", "remove", "--force", h.PairRecordsSibling(target))
+-
+-		if _, err := h.Topology.Checkout(l, target); err != nil {
+-			t.Fatalf("Checkout: %v", err)
+-		}
+-		assertFoldersAndNoPortals(t, h, path, target, "Bolt")
+-
+-		// A junction-wiring failure after both sides switched rolls back, and the file still lists the original branch.
+-		removeHubWorkspace(t, h)
+-		slug := filepath.Base(l.WorktreePath())
+-		if err := fabricengine.WireJunctionsWith(nil, l, slug, []string{lymdirs.LymDirName, "_extra"}); err != nil {
+-			t.Fatalf("setup WireJunctionsWith: %v", err)
+-		}
+-		gitkit.MustRun(t, l.WorktreePath(), "git", "branch", original+"-rollback")
+-		lymLink := filepath.Join(l.AnchorPath(), lymdirs.LymDirName)
+-		if err := os.Remove(lymLink); err != nil {
+-			t.Fatalf("remove the junction to corrupt it: %v", err)
+-		}
+-		if err := os.MkdirAll(lymLink, 0o755); err != nil {
+-			t.Fatalf("create a real _lym dir: %v", err)
+-		}
+-		if _, err := h.Topology.Checkout(l, original+"-rollback"); err == nil {
+-			t.Fatal("Checkout error = nil; want a junction-wiring failure")
+-		}
+-		assertFoldersAndNoPortals(t, h, path, target, "Bolt")
+-	})
++		assertFoldersAndNoPortals(t, h, path, prime, "Bolt", "b-task")
++	}) {
++		return
++	}
+ 
+-	t.Run("AnchorChangeListsThePairAtItsNewAnchor", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyRegistered(t, &anchorChangeTemplate)
+-		hubforge.AddPair(t, h, "mover")
+-		pair, err := lymcwd.NamedWorktree(h.Path, "mover")
++	if !t.Run("AnchorChangeListsThePairAtItsNewAnchor", func(t *testing.T) {
++		gitkit.CommitFile(t, h.PairCodeWorktree("b-task"), "sub/.keep", "", "track sub")
++		pair, err := lymcwd.NamedWorktree(h.Path, "b-task")
+ 		if err != nil {
+ 			t.Fatalf("NamedWorktree: %v", err)
+ 		}
+@@ -297,110 +301,69 @@ func TestFabricVerbsRegenerateHubWorkspace(t *testing.T) {
+ 		}
+ 
+ 		var paths []string
+-		for _, folder := range workspaceFolders(t, fabricengine.HubWorkspacePath(h.Location)) {
++		for _, folder := range workspaceFolders(t, path) {
+ 			paths = append(paths, folder.Path)
+ 		}
+-		if !slices.Contains(paths, "mover/sub") {
+-			t.Errorf("hub workspace folder paths = %v; want mover/sub among them", paths)
+-		}
+-	})
+-}
+-
+-// TestRegenerateHubWorkspace_WritesTheBuiltFiles covers what a regeneration writes, removes and records.
+-func TestRegenerateHubWorkspace_WritesTheBuiltFiles(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	// The template is built before the builder is installed, so no copy starts with a workspace file.
+-	hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	installWorkspaceBuilder(t)
+-	beamOptions := fabricengine.AddOptions{SkipPush: true, Beam: true}
+-
+-	t.Run("RemovesOnlyAMarkedBeamFileOfAGoneBeam", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		hubforge.AddPairWith(t, h, "b", beamOptions)
+-		beamPath := fabricengine.BeamWorkspacePath(h.Location, "b")
+-		if _, err := os.Stat(beamPath); err != nil {
+-			t.Fatalf("beam file missing after adding the beam: %v", err)
+-		}
+-
+-		if _, err := h.Topology.RemoveLocal(h.Location, "b", false); err != nil {
+-			t.Fatalf("RemoveLocal: %v", err)
+-		}
+-		if _, err := os.Lstat(beamPath); !errors.Is(err, os.ErrNotExist) {
+-			t.Errorf("beam file of a removed beam: stat err = %v; want it gone", err)
++		if !slices.Contains(paths, "b-task/sub") {
++			t.Errorf("hub workspace folder paths = %v; want b-task/sub among them", paths)
+ 		}
++	}) {
++		return
++	}
+ 
+-		if err := os.WriteFile(beamPath, []byte("{\"folders\": []}\n"), 0o644); err != nil {
+-			t.Fatalf("write an operator's file: %v", err)
+-		}
+-		regenerateWorkspace(t, h)
+-		if _, err := os.Stat(beamPath); err != nil {
+-			t.Errorf("an unmarked file of a gone beam: stat err = %v; want it kept", err)
+-		}
+-	})
++	if !t.Run("RemoveFailedAfterTakingTheTaskWorktreeDropsThePair", func(t *testing.T) {
++		// A failed Remove respawns the pair's push, which this variable keeps from running.
++		t.Setenv("FABRIC_SKIP_PUSH", "1")
++		gitkit.MustRun(t, h.PrimeRecords(), "git", "worktree", "lock", fabricengine.RecordsWorktreePath(l, "b-task"))
+ 
+-	t.Run("RecordsAWriteOnlyWhenTheBytesChange", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-		path, first := regenerateWorkspace(t, h)
+-		if !recordsFileWrite(first, h.Path, path) {
+-			t.Fatalf("first call recorded no file_written for %s: %+v", path, first)
++		if _, err := h.Topology.Remove(l, "b-task", true, false, ""); err == nil {
++			t.Fatal("Remove error = nil; want the failed records teardown")
+ 		}
+ 
+-		if _, entries := regenerateWorkspace(t, h); recordsFileWrite(entries, h.Path, path) {
+-			t.Errorf("an unchanged hub recorded a file_written: %+v", entries)
+-		}
++		assertFoldersAndNoPortals(t, h, path, prime, "Bolt")
++	}) {
++		return
++	}
+ 
+-		gitkit.Git(t, h.PrimeWorktree(), "worktree", "add", "-b", "raw-b", h.PairCodeWorktree("b"))
+-		if _, entries := regenerateWorkspace(t, h); !recordsFileWrite(entries, h.Path, path) {
+-			t.Errorf("a changed folder list recorded no file_written: %+v", entries)
+-		}
++	if !t.Run("CheckoutRenamesTheFirstFolderAndRegeneratesOnRollback", func(t *testing.T) {
++		// Free the pair's branches by removing its worktrees, so the prime can switch onto them.
++		const target = "checkout-target"
++		hubforge.AddPair(t, h, target)
++		gitkit.MustRun(t, h.PrimeWorktree(), "git", "worktree", "remove", "--force", h.PairCodeWorktree(target))
++		gitkit.MustRun(t, h.PrimeRecords(), "git", "worktree", "remove", "--force", h.PairRecordsSibling(target))
+ 
+-		settingsPath := filepath.Join(h.PrimeWorktree(), ".vscode", "settings.json")
+-		if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
+-			t.Fatalf("create .vscode: %v", err)
+-		}
+-		if err := os.WriteFile(settingsPath, []byte(`{"editor.tabSize": 2}`), 0o644); err != nil {
+-			t.Fatalf("write settings: %v", err)
+-		}
+-		if _, entries := regenerateWorkspace(t, h); !recordsFileWrite(entries, h.Path, path) {
+-			t.Errorf("a changed prime settings.json recorded no file_written: %+v", entries)
++		if _, err := h.Topology.Checkout(l, target); err != nil {
++			t.Fatalf("Checkout: %v", err)
+ 		}
+-	})
++		assertFoldersAndNoPortals(t, h, path, target, "Bolt")
+ 
+-	t.Run("FailsOnUnreadablePrimeSettingsAndWritesNoFile", func(t *testing.T) {
+-		t.Parallel()
+-		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		// A junction-wiring failure after both sides switched rolls back, and the file still lists the original branch.
+ 		removeHubWorkspace(t, h)
+-		lockPath := fabricengine.HubWorkspaceLockPath(h.Path)
+-		if err := os.Remove(lockPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+-			t.Fatalf("remove the lock file: %v", err)
+-		}
+-		if err := os.MkdirAll(filepath.Join(h.PrimeWorktree(), ".vscode", "settings.json"), 0o755); err != nil {
+-			t.Fatalf("plant a directory at settings.json: %v", err)
++		slug := filepath.Base(l.WorktreePath())
++		if err := fabricengine.WireJunctionsWith(nil, l, slug, []string{lymdirs.LymDirName, "_extra"}); err != nil {
++			t.Fatalf("setup WireJunctionsWith: %v", err)
+ 		}
+-		rec := fabricengine.NewMutations(h.Path)
+-
+-		_, err := fabricengine.RegenerateHubWorkspace(rec, h.Location)
+-
+-		if err == nil || !strings.HasPrefix(err.Error(), "read prime settings: ") {
+-			t.Fatalf("error = %v; want one starting %q", err, "read prime settings: ")
++		gitkit.MustRun(t, l.WorktreePath(), "git", "branch", prime+"-rollback")
++		lymLink := filepath.Join(l.AnchorPath(), lymdirs.LymDirName)
++		if err := os.Remove(lymLink); err != nil {
++			t.Fatalf("remove the junction to corrupt it: %v", err)
+ 		}
+-		if entries := rec.Entries(); len(entries) != 0 {
+-			t.Errorf("Mutations = %+v; want none, since the check runs before the lock file is made", entries)
++		if err := os.MkdirAll(lymLink, 0o755); err != nil {
++			t.Fatalf("create a real _lym dir: %v", err)
+ 		}
+-		if _, err := os.Lstat(lockPath); !errors.Is(err, os.ErrNotExist) {
+-			t.Errorf("lock file after the failed check: stat err = %v; want none", err)
++		if _, err := h.Topology.Checkout(l, prime+"-rollback"); err == nil {
++			t.Fatal("Checkout error = nil; want a junction-wiring failure")
+ 		}
+-		assertNoHubWorkspace(t, h)
+-	})
++		assertFoldersAndNoPortals(t, h, path, target, "Bolt")
++	}) {
++		return
++	}
+ }
+ 
+-// TestCloneReset_CountsTheEditorFilesAsLyms covers which ignored files of the prime a --reset clone counts as work:
+-// with no workspace builder the editor config counts, and with one installed only a file it does not name does.
+-// It is not parallel: it sets the process-wide workspace builder.
+-func TestCloneReset_CountsTheEditorFilesAsLyms(t *testing.T) {
+-	tiergate.Require(t, 1)
++// checkCloneResetCountsTheEditorFiles covers which ignored files of the prime a --reset clone counts as work.
++// It runs over a one-repository hub of its own.
++// With no workspace builder the editor config counts, and with one installed only a file it does not name does.
++func checkCloneResetCountsTheEditorFiles(t *testing.T) {
+ 	h := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
+ 	gitkit.Git(t, h.PrimeRecords(), "push", "origin")
+ 	exclude := filepath.Join(h.PrimeWorktree(), ".git", "info", "exclude")
