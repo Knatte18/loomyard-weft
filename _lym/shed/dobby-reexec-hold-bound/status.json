@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,42 @@
       "at": "2026-12-19T10:59:31Z",
       "started_at": "2026-12-19T10:59:03Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-reexec-hold-bound/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-19T11:03:34Z",
+      "started_at": "2026-12-19T10:59:33Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T11:03:23.456848659Z",
+          "end": "2026-12-19T11:03:23.45702007Z"
+        },
+        {
+          "gate": "review",
+          "kind": "rework",
+          "start": "2026-12-19T11:03:23.920102866Z",
+          "end": "2026-12-19T11:03:33.955026218Z"
+        },
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T11:03:33.996996041Z",
+          "end": "2026-12-19T11:03:33.997405317Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T11:03:34.054025904Z",
+          "end": "2026-12-19T11:03:34.054332057Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
