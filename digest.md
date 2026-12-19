@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:14:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:14:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
 
+- 12-19 17:14 settle by ly:RELAY: recorded the answerer's decision "Git-dir ref and upstream-config writes may run in process under git's lock files" on question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
 - 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
 - 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
