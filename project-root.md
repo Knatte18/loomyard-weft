@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | Code-Bouncer | neve | `A [1]` | 14m<br>13m |  |
+| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | Code-Bouncer | neve | `A [1]` | 14m<br>14m |  |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Darn-Write | neve | `A [1]` | 14h<br>14h | dobby, batten |
 
 ## Layer B (3)
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 36m<br>35m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 36m<br>36m | dobby, batten, landing |
 
 ## Research (1)
 
