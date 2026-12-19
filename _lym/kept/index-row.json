@@ -1,0 +1,17 @@
+{
+  "slug": "answerer-verdict-seq-field",
+  "handle": "T1",
+  "title": "Accept or prevent a list in the relay answerer verdict string field",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "215fa5d7bb3c40d0eec76610a05363b03fe1457d",
+  "landing_time": "2026-12-19T14:05:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
