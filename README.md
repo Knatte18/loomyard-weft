@@ -57,11 +57,17 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>14h | dobby, batten |
 
-## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (0)
+## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 1d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Relay answerer settles a decision the run's records already imply, and lym records it** | [`answerer-records-decision`](design-answerer-records-decision.md) | darn · solid |  |  |  | 0m<br>0m | dobby, loom |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (4)
 
@@ -102,10 +108,10 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11h<br>15m | gate, shed |
-| T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Code-Bouncer | neve | `A [1]` | 7m<br>7m | loom, stencil |
+| T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Code-Bouncer | neve | `B [2]` | 8m<br>8m | loom, stencil |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | landing · Finalize | neve | `A [1]` | 14h<br>14h | dobby |
 | T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | landing · Finalize | neve | `A [1]` | 14m<br>14m | shuttle, tender |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 7m<br>7m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 8m<br>8m | gate, farm |
 
 ### Layer A (1)
 
