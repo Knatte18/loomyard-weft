@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 12:11 UTC; every age below is as of then.
+Rendered 2026-12-19 12:13 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,13 +10,12 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | landing · Finalize | neve | `B [2]` | 16h<br>16h | dobby, batten |
-| T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>1h | cwd, fabric |
-| T19 | **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn | landing · Finalize | neve | `B [2]` | 58m<br>45m | dobby |
+| T19 | **Measure the re-exec hold over a day and retune its bound** | [`dobby-reexec-hol-followup-ef7bb3`](design-dobby-reexec-hol-followup-ef7bb3.md) | darn | landing · Finalize | neve | `B [2]` | 1h<br>47m | dobby |
 
 ## Layer B (1)
 
@@ -28,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 1h<br>1h | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 2h<br>2h | dobby, batten, landing |
 
 ## Layer D (1)
 
