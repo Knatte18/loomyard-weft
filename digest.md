@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:58:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:00:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-bytes-notice-names-no-run
+
+- 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
+- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## farm-probe-wsl-o-followup-c9700c
 
@@ -40,14 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: handle B1 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note anchor-root-fallback alone: a bug note becomes a darn task, solid for a change to anchor resolution and pair creation
-
-## tenter-bytes-notice-names-no-run
-
-- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
-- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## T13 cold-restore-sent-bytes
 
@@ -541,7 +542,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: brief, because Brief still named 48 GB after the operator set 32 GB.
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
 - 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
-- 12-18 11:00 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## dobby-pass-wave-followup-5af1cb
 
@@ -1497,22 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
 
-## stencil-repeats-settle
-
-- 12-18 10:59 landing by ly:DOBBY: stencil-repeats-settle: landed as e687a3b94b9f
-
-## shuttle-run-no-skill-flag
-
-- 12-18 10:59 landing by ly:DOBBY: shuttle-run-no-skill-flag: landed as 75213d1de2e3
-
-## hubforge-pair-templates
-
-- 12-18 10:59 landing by ly:DOBBY: hubforge-pair-templates: landed, commit unknown
-
-## autonomy-two-levels
-
-- 12-18 10:59 landing by ly:DOBBY: autonomy-two-levels: landed as 35994d3c9c9b
-
 ## Events with no entry
 
 - 12-19 10:48 board-write by operator: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on; changed T7 peer-approve-hubs-slots: depends_on; removed T17 farm-probe-wsl-only-on-wsl
@@ -1725,5 +1709,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:16 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T11 planparser-extensionless-targets: depends_on; changed T42 stencil-shared-review-rules: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T12 raddle-filed-line-false-park; removed T41 stencil-fragment-includes
 - 12-18 11:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
