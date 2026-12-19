@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:33:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:33:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T3 boardengine-git-calls-rest
-
-- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
-- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:33 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Budget escalation at round 2 (hard cap) with F1 (git-calls-halving-bar-not-met) open and not deferred; the continue is open and the accept closed, so the budget rule continues. Extra round granted: the parent's ruling parent-1224e1 in the decision record's Rulings accepts 4,090 tier1 git calls in place of the halving, which answers F1 with no fixer work left, and the round-2 fixer's commits e1f4d9cc1 (gitkit.CommitOnBare via one git fast-import, shared by other packages) and 2346c0cec are not yet reviewed, since round 2 reviewed d8202fee2. Round 3 re-reviews HEAD against that ruling. No finding ruled in scope.
 - 12-19 12:32 settle by ly:orch: resume
 - 12-19 12:32 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-19 12:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -22,6 +18,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:17 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the board entry's second Done-when item, carried verbatim in the decision record's Goal, requires internal/boardengine's tier1 git calls per lym gate report to fall by at least half (5,382 to 2,691 or fewer); option (a) would drop a Done-when item, which only the operator may do. The next round's fixer rewrites the remaining git-running tests as broad flows over shared or registered hubs and re-measures. F2 is resolved; F3-F5 were fixed in round 1.
 - 12-19 11:25 board-write by ly:orch: changed T16 boardengine-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T16 boardengine-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
+
+## T3 boardengine-git-calls-rest
+
+- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
+- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## battencli-broad-flow-tests
 
