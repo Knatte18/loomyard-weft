@@ -1,0 +1,17 @@
+{
+  "slug": "stale-five-hour-window-shown",
+  "handle": "T3",
+  "title": "An account keeps a stale five-hour reading after its plan dropped the window",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d58eb8948985b8966cf76a2eb2396492165376c7",
+  "landing_time": "2026-12-19T20:32:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
