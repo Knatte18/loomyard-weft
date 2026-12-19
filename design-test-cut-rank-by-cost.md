@@ -1,6 +1,6 @@
 # Rank Go test packages by gate cost for a second test-cut wave
 
-`test-cut-rank-by-cost` · Task · research, testkit, gate · draft
+`test-cut-rank-by-cost` · Task · research, testkit, gate
 
 Depends on: [`test-cut-shuttle`](design-test-cut-shuttle.md), [`test-cut-webster`](design-test-cut-webster.md), [`test-cut-gate-report`](design-test-cut-gate-report.md), [`test-cut-reed`](design-test-cut-reed.md), [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md), [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md), [`test-cut-shed`](design-test-cut-shed.md), [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md), [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
 
