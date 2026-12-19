@@ -5,7 +5,7 @@
 - `internal/loomcli#TestNoticeSeams_StampTheNoticesTheyPost`
 
 **Create:**
-- `plan:internal/loomcli#TestNoticeFamily_OverAPairHub` -> `func TestNoticeFamily_OverAPairHub(t *testing.T)`
+- `internal/loomcli#TestNoticeFamily_OverAPairHub`
 
 **Extends:**
 - `.scratch/test-cut-loom-plan-ledger.md`
