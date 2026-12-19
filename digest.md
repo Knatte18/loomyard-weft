@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:34:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:34:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-reexec-hol-followup-ef7bb3
@@ -1352,7 +1352,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-start-root-steps
 
 - 12-18 14:52 landing by ly:DOBBY: peer-start-root-steps: landed as c24da7b619d2
-- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-board-module
 
@@ -1470,7 +1469,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
 
 ## U2 tenter-release-probe-fix
 
@@ -1481,7 +1479,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## guards-refused-scoper-none
 
 - 12-18 12:20 landing by ly:DOBBY: guards-refused-scoper-none: landed as 46dab74f33b1
-- 12-18 11:34 run-start by ly:DOBBY: started the run's first pass
 
 ## board-triage-start-verb
 
@@ -1515,12 +1512,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:35 landing by ly:DOBBY: drift-defer-parent-only: landed as 679cabfe3016
 
-## tenting-approved-followup-6eea60
-
-- 12-18 11:34 settle by ly:orch: cancel --remove
-
 ## Events with no entry
 
+- 12-19 11:34 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T5 tent-session-bytes-overrun; removed T7 peer-approve-hubs-slots
 - 12-19 11:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 11:27 board-write by operator: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on; removed T12 dobby-reexec-hold-bound
 - 12-19 11:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hol-followup-ef7bb3`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on E4 as not for now and made no task: it measures a day of hold log lines that dobby-reexec-hold-bound has not landed yet, so a darn run started on landing would find no data. Clear the skip once a day of those lines exists.
@@ -1730,5 +1724,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:34 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T16 peer-start-root-steps: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T21 farm-release-swa-followup-73d2f5: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; removed T15 farm-slots-from-approval; removed T14 drift-defer-parent-only; removed T9 finalize-gate-reruns-same-head
 
