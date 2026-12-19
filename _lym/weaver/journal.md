@@ -83,3 +83,12 @@ The rig is internal/shedengine/testsupport_test.go.
 
 Reads:
 - `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
+
+## Batch 10-shedengine-rig, attempt 4
+
+Card 10 is committed (6e1ef38e6); attempt 4 made no new commit.
+With main merged in (b23052e56), the card gate passes: the tier1 cost baseline finding on internal/shedengine from attempts 1 and 2 is gone.
+The rig is internal/shedengine/testsupport_test.go.
+
+Reads:
+- `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
