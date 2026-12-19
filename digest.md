@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:24:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:24:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 fabriccli-broad-flow-tests
+
+- 12-19 11:24 board-write by ly:orch: created T17 fabriccli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T16 boardengine-broad-flow-tests
 
@@ -1721,5 +1725,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:34 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T16 peer-start-root-steps: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T21 farm-release-swa-followup-73d2f5: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; removed T15 farm-slots-from-approval; removed T14 drift-defer-parent-only; removed T9 finalize-gate-reruns-same-head
 - 12-18 11:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-bump-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because B1 bumps tenter to a release tag the operator has not yet set, and ten:orch mails the version once tagged, so its work waits on something outside this machine's agents; I set a triage_skip and made no task.
-- 12-18 11:24 settle by ly:triage: the triage agent settled its line: tasks made: `run-watch-stale-escalation` (`run-watch-stale-escalation`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `run-watch-stale-escalation`, because B1 is a bounded run-watch bug, so it became a draft darn task of profile light, kept as its own note. Its depends_on was set to the 13 listed waits and the task was released.
 
