@@ -1,0 +1,16 @@
+{
+  "slug": "review-fix-login-file-rule",
+  "handle": "T10",
+  "title": "Review fix proposed a login-file placement that tenter refuses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "da9a118ef42f6631bc4b2cec62566790d34284e7",
+  "landing_time": "2026-12-19T08:59:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
