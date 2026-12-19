@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:58:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:58:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 farm-probe-wsl-o-followup-c9700c
+## farm-probe-wsl-o-followup-c9700c
 
+- 12-19 10:58 landing by ly:DOBBY: farm-probe-wsl-o-followup-c9700c: landed as afbe0439bf92
 - 12-19 10:58 board-write by operator: removed T11 farm-probe-wsl-o-followup-c9700c
 - 12-19 10:48 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
