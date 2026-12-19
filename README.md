@@ -45,17 +45,11 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- |
 | E4 |  | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) |  | 0m<br>0m | git |
 
-## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (4)
+## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (3)
 
 `unattended-nights` · Age 2d · Lane `fast` · Owner `neve`
 
 A paired Septim takes lym updates from Neve over the peer link and recovers from a bad one, and the autonomy module settles every stop a night brings
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | gate, farm |
 
 ### Layer A (1)
 
@@ -86,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md)<br>[Sketch](decision-test-cut-shuttle.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 2h<br>2h | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md)<br>[Sketch](decision-test-cut-webster.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 2h<br>2h | testkit |
 | T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md)<br>[Sketch](decision-test-cut-gate-report.md) | tapestry · light | Plan-Write | neve | `B [2]` | 2h<br>1h | testkit |
-| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 2h<br>2h | testkit |
+| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 2h<br>2h | testkit |
 | T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 2h<br>2h | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 2h<br>2h | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 2h<br>2h | testkit |
@@ -103,7 +97,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 55m<br>55m | testkit |
+| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 56m<br>55m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -131,7 +125,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T8<br>T4<br>T10 |  |  | 2h<br>1h | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T8<br>T10 |  |  | 2h<br>1h | gate, farm |
 
 ### Operator steps (1)
 
