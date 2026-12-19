@@ -1,6 +1,6 @@
 # Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists
 
-`anchor-root-fallback` · Task · bug, cwd, fabric · starting · Seed-Child
+`anchor-root-fallback` · Task · bug, cwd, fabric · starting · Open-Window
 
 Imported from [issue #511](https://github.com/Knatte18/loomyard/issues/511).
 
