@@ -1,6 +1,6 @@
 # Replace board, creel and Slack narrow tests with broad flows
 
-`test-cut-board-creel-slack` · Task · enhancement, testkit · running · Record-Seed
+`test-cut-board-creel-slack` · Task · enhancement, testkit · running · Ahead-Check
 
 Decision record: [Sketch](decision-test-cut-board-creel-slack.md)
 
