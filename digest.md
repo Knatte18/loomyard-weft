@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-19T14:58:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-cut-shed
+
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
+
 ## test-cut-webster
 
 - 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
@@ -201,15 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## test-cut-shed
-
-- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## T10 test-cut-gate-report
 
