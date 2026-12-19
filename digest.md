@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:42:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:43:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 stale-five-hour-window-shown
+
+- 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## U1 test-cut-second-wave
 
