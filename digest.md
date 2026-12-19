@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:06:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:06:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
 
+- 12-19 13:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:06 settle by ly:RELAY: started an answerer for question #9998 from ly:farmlive-release-only:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
