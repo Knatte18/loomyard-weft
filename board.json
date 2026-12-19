@@ -458,7 +458,9 @@
       "revised": "2026-12-19T15:18:42Z",
       "released": "2026-12-19T14:21:00Z",
       "profile": "light",
-      "project": "test-cut"
+      "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "2d3e6a51b0846e8672279c4c870159c0fd2279bb1311f02267ecbac2613fc94d"
     },
     {
       "id": 3139,

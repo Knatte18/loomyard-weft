@@ -2,6 +2,8 @@
 
 `test-cut-landing-fabric` · Task · enhancement, testkit · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-test-cut-landing-fabric.md)
+
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
