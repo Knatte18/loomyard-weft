@@ -2,8 +2,6 @@
 
 `anchor-root-fallback` · Task · bug, cwd, fabric
 
-Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
-
 Imported from [issue #511](https://github.com/Knatte18/loomyard/issues/511).
 
 Import note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/shed/`, `.lym/`.
