@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-19 09:41 UTC; every age below is as of then.
+Rendered 2026-12-19 09:42 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 3w · Owner `neve`
@@ -51,20 +51,15 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | darn | starting · Worktree-Create | neve |  | 12h<br>1m | shuttle |
 | T5 | **Tented sessions overrun the 16384 session_bytes budget** | [`tent-session-bytes-overrun`](design-tent-session-bytes-overrun.md) | darn · solid | Darn-Write | neve | `A [1]` | 12h<br>12h | shuttle |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind**<br>• cs is red at the tented tests; sbone and lyt are green with tenting left on | [`trial-step3-rer-c9a015-decisions`](design-trial-step3-rer-c9a015-decisions.md) | darn |  | 1 |  | 12h<br>1m | shuttle |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T5 |  |  | 14h<br>52m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T5 |  |  | 14h<br>53m | shuttle, cwd, gate, codex, docs |
