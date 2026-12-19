@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "bcf94f34884b990957bdff860881c6c191604fa2",
+  "added_decisions": [
+    {
+      "title": "Start-floor heap scope and calls A to C",
+      "digest": "552f2bec929a63bb2ea54325ae327776380c6315f371c1d6f117b266871f45c5"
+    }
+  ]
+}
