@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:43:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:46:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-session-bytes-overrun
@@ -910,7 +910,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 - 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
-- 12-18 10:46 board-write by ly:orch: created B1 beam-stop-strands-runs (note), because Seen after the dobby restart
 
 ## typing-lag-no-status-job
 
@@ -1068,9 +1067,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 - 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 - 12-18 11:41 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: body, issues, labels; merged B4 gate-budget-findings-fail-runs into landing-cpu-baseline-noise-stops, because B4 repeats T53 landing noise stops: same packages and cause, folded by the bundling rule
-- 12-18 10:44 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: released, status draft → none, because Release of the triage task from note landing-cpu-baseline-noise-stops, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: depends_on, because Waits named in the triage line for the task made from note landing-cpu-baseline-noise-stops.
-- 12-18 10:43 board-write by ly:triage-2: changed T53 landing-cpu-baseline-noise-stops: handle B2 → T53, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, because Triage of note landing-cpu-baseline-noise-stops: bug note, darn solid since several gate and landing changes.
 
 ## triage-line-undelivered
 
@@ -1081,10 +1077,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:08 board-write by ly:orch: changed T55 triage-line-undelivered: depends_on
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: released, status draft → none, because Release of triage-line-undelivered after its waits were set, per the release write.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: depends_on, because Waits named on the note by the triage line; task of triage-line-undelivered, release rule.
-- 12-18 10:44 board-write by ly:triage: changed T55 triage-line-undelivered: handle B2 → T55, kind note → task, profile none → light, recipe none → darn, status none → draft, because Task of note triage-line-undelivered alone: bug type makes a darn task of profile light (entry-types, triage-rules grouping).
-- 12-18 10:44 board-write by ly:orch: created B2 triage-line-undelivered (note), because Seen after the dobby restart
 
 ## answerer-swallows-operator-step
 
@@ -1261,9 +1253,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:58 landing by ly:DOBBY: burler-fork-audit-bare-repo-push: landed as bc805978b9d3
 - 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
-- 12-18 10:44 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: released, status draft → none, because Release of the triage task from note burler-fork-audit-bare-repo-push, waits set.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: depends_on, because Waits named in the triage line for the task made from note burler-fork-audit-bare-repo-push.
-- 12-18 10:43 board-write by ly:triage-2: changed T54 burler-fork-audit-bare-repo-push: handle B3 → T54, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note burler-fork-audit-bare-repo-push: bug note, darn light.
 
 ## arras-hint-lacks-motif-reason
 
@@ -1421,7 +1410,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 11:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F6 (unlisted-non-prime-non-beam-refusal): keep the refusal in triageWorktree, since D8 has the dobby conclude the agent from the record and only the prime's or a beam's dobby does, and D8 reads notes under the worktree's beam; it leaves no fixer work. Continue rather than accept: the judge's verdict is CONTINUE and the fixer answered F3, F4 and F7 differently and F2 and F5 with new code, so round 2 re-reviews them under its focus.
-- 12-18 10:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## timed-calls-on-farm
 
@@ -1447,8 +1435,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## farm-slots-from-approval
 
@@ -1464,8 +1450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:35 landing by ly:DOBBY: drift-defer-parent-only: landed as 679cabfe3016
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## tenting-approved-followup-6eea60
 
@@ -1488,8 +1472,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:21 landing by ly:DOBBY: step-loop-idle-s-followup-bb9e53: landed as c2bd8d6d922d
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## stencil-fragment-includes
 
@@ -1502,8 +1484,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:16 landing by ly:DOBBY: raddle-filed-line-false-park: landed as 7e45fe1423d0
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## stencil-shared-review-rules
 
@@ -1512,24 +1492,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-death-unnoticed
 
 - 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
-- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: released, because It stopped the whole queue
-- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: released, status draft → none, because Release at once
-- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: profile none → solid, recipe none → darn, because Process scopes and restart logic need more review
-- 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: handle B1 → T56, kind note → task, status none → draft, because It stopped the whole queue for 2h20m; operator asked how to fix it
 
 ## stencil-repeats-settle
 
 - 12-18 10:59 landing by ly:DOBBY: stencil-repeats-settle: landed as e687a3b94b9f
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## shuttle-run-no-skill-flag
 
 - 12-18 10:59 landing by ly:DOBBY: shuttle-run-no-skill-flag: landed as 75213d1de2e3
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## hubforge-pair-templates
 
@@ -1545,14 +1517,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:53 settle by ly:AUTONOMY: started an answerer for question #9192 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
 - 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-two-levels
 
 - 12-18 10:59 landing by ly:DOBBY: autonomy-two-levels: landed as 35994d3c9c9b
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## unattended-nights
 
@@ -1561,36 +1530,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-release-swap-back
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## costkit-kernel-counts
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## bench-never-waits-for-quiet
 
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## tmuxkit-closure-cut
-
-- 12-18 10:46 landing by ly:DOBBY: tmuxkit-closure-cut: landed as d135580de93d
-
-## dobby-pass-wave-cpu
-
-- 12-18 10:46 landing by ly:DOBBY: dobby-pass-wave-cpu: landed as be979889c929
-
-## farm-skipped-tes-followup-03762e
-
-- 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## Events with no entry
 
+- 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:41 board-write by operator: changed T14 dobby-pass-panic-containment: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T12 peer-machines-live-trial; removed T13 dobby-pass-pause-gate
 - 12-19 10:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-probe-wsl-o-followup-c9700c`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note: its recording needs the operator to run a command on Septim, which no run agent can do, so it waits on work outside this machine's agents.
@@ -1803,9 +1754,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; created T10 hubforge-onerepo-fabric-teardown (task); created T34 hubforge-batten-beam-board-fab (task)
 - 12-18 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strands-runs` (`beam-stop-strands-runs`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strands-runs`, because Made the lone bug note B1 a draft darn task of profile light, set its nine waits in depends_on, and released it.
-- 12-18 10:45 board-write by operator: changed T15 farm-slots-from-approval: depends_on; changed T14 drift-defer-parent-only: depends_on; changed T36 trial-writer-task-profile: depends_on; changed T24 board-triage-start-verb: depends_on; changed T25 run-relay-split: depends_on; changed T12 raddle-filed-line-false-park: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed T31 step-loop-idle-s-followup-bb9e53: depends_on; changed P3 unattended-nights: order; changed T11 planparser-extensionless-targets: depends_on; changed T22 tenting-approved-followup-6eea60: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T41 stencil-fragment-includes: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T28 loomcli-core-landing-wiring: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T10 autonomy-two-levels; removed T8 shuttle-run-no-skill-flag; removed T34 farm-release-swap-back; removed T35 tmuxkit-closure-cut; removed T38 git-lookups-in-process; removed T39 costkit-kernel-counts; removed T40 stencil-repeats-settle; removed T49 farm-skipped-tes-followup-03762e; removed T50 bench-never-waits-for-quiet; removed T4 dobby-pass-wave-cpu
-- 12-18 10:44 settle by ly:triage: the triage agent settled its line: tasks made: `triage-line-undelivered` (`triage-line-undelivered`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `triage-line-undelivered`, because The one note became a draft darn task of profile light, since it is a bug in the dobby package only. I set its waits to the seven entries the line named and released it. The chain notices name only entries the task already waits on.
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:44 settle by ly:triage-2: the triage agent settled its line: tasks made: `landing-cpu-baseline-noise-stops` (`landing-cpu-baseline-noise-stops`), `burler-fork-audit-bare-repo-push` (`burler-fork-audit-bare-repo-push`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-cpu-baseline-noise-stops`, `burler-fork-audit-bare-repo-push`, because Both bug notes sit in different packages, so each became its own darn task, and each was released with its waits set. landing-cpu-baseline-noise-stops is profile solid, since it needs several gate and landing changes; burler-fork-audit-bare-repo-push is profile light.
-- 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
