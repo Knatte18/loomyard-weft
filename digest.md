@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-policy-agent-cache
 
+- 12-19 14:44 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 14:44 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 - 12-19 14:44 settle by arbiter: circling continue: Plan-Bouncer round 2
 - 12-19 14:43 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
