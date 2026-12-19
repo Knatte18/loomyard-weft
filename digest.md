@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:14:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:14:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 fixture-pair-add-cheap
+
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## gate-speed
 
@@ -302,12 +309,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
 - 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
-
-## T8 fixture-pair-add-cheap
-
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## dobby-pass-gate-remaining-calls
 
