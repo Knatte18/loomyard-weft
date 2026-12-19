@@ -1,6 +1,6 @@
 # Replace board, creel and Slack narrow tests with broad flows
 
-`test-cut-board-creel-slack` · Task · enhancement, testkit · starting · Worktree-Create
+`test-cut-board-creel-slack` · Task · enhancement, testkit · starting · Seed-Child
 
 ## Goal
 
