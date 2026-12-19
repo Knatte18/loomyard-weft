@@ -1,11 +1,11 @@
 {
-  "current_producer": "Parts-Write",
+  "current_producer": "Parts-Plan-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Parts-Write",
-    "last": "Drift-Baseline → skipped",
+    "now": "Parts-Plan-Write",
+    "last": "Parts-Write → skipped",
     "wait": ""
   },
   "history": [
@@ -287,6 +287,14 @@
       "output": "",
       "at": "2026-12-19T15:10:51Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Parts-Write",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-19T15:10:53Z",
+      "reason": "arras.plan.split = false",
       "block": "Arras"
     }
   ],
