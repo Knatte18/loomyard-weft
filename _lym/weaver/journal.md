@@ -48,3 +48,21 @@ Reads:
 - `internal/planglyph/delta_integration_test.go` lines 28-55: newDeltaFixtureRepo and its git helper
 - `internal/planglyph/repo_test.go`: query wrapper tests, TestGitQueryError and TestEnsureResolveCoverage
 - `internal/planglyph/gitquery.go`: gitQueryFacts and gitQueryError
+
+## Batch 12-planglyph-two-flows, attempt 1
+
+Cards 12-14 are committed and the batch gate passed.
+planglyph's tier1 tests are now TestGlyphChain_OverOneRealRepository and TestHostileGit_RunsNoPlantedCodeAndIsNoQuarryOutage, both over newGlyphChainRepo.
+writePlanFixture and writeFixtureFiles are gone: use writeLanguagePlan(t, "go", cards) and applyEdits(t, root, wholeFiles(files)).
+TestBindHandles_OtherPackageMatchStillCountsTowardMismatch is now TestBindHandles_CountMismatchRewritesNothing.
+planparser has goodPlanVariant(t, files) in parse_test.go; an empty value removes the file.
+gofmt -r with a rewrite rule also turns contiguous map[int]string card literals into slices.
+The card gate's cold fixer rewraps comment lines and leaves those edits uncommitted, so read git status before the card commit.
+The ledger's planglyph section is filled.
+
+Reads:
+- `internal/planglyph/glyphchain_helper_test.go`: shape table, codeEdit, applyEdits, wholeFiles, plan and card builders, gate assertions
+- `internal/planglyph/glyphchain_integration_test.go` lines 28-75: newGlyphChainRepo, startLeg and the real-git flow's leg list
+- `internal/planparser/parse_test.go` lines 21-60: writePlanFiles, minimalOverview and minimalCardFile
+- `internal/planparser/parse_test.go` lines 793-830: goodPlanDir and goodPlanVariant
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

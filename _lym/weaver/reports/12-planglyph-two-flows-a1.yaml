@@ -1,0 +1,25 @@
+status: OK
+head_sha: 7ca7242dcb33df42fab2027af43af18c8b11401d
+journal: |
+  Cards 12-14 are committed and the batch gate passed.
+  planglyph's tier1 tests are now TestGlyphChain_OverOneRealRepository and TestHostileGit_RunsNoPlantedCodeAndIsNoQuarryOutage, both over newGlyphChainRepo.
+  writePlanFixture and writeFixtureFiles are gone: use writeLanguagePlan(t, "go", cards) and applyEdits(t, root, wholeFiles(files)).
+  TestBindHandles_OtherPackageMatchStillCountsTowardMismatch is now TestBindHandles_CountMismatchRewritesNothing.
+  planparser has goodPlanVariant(t, files) in parse_test.go; an empty value removes the file.
+  gofmt -r with a rewrite rule also turns contiguous map[int]string card literals into slices.
+  The card gate's cold fixer rewraps comment lines and leaves those edits uncommitted, so read git status before the card commit.
+  The ledger's planglyph section is filled.
+reads:
+  - path: internal/planglyph/glyphchain_helper_test.go
+    holds: "shape table, codeEdit, applyEdits, wholeFiles, plan and card builders, gate assertions"
+  - path: internal/planglyph/glyphchain_integration_test.go
+    lines: 28-75
+    holds: "newGlyphChainRepo, startLeg and the real-git flow's leg list"
+  - path: internal/planparser/parse_test.go
+    lines: 21-60
+    holds: "writePlanFiles, minimalOverview and minimalCardFile"
+  - path: internal/planparser/parse_test.go
+    lines: 793-830
+    holds: "goodPlanDir and goodPlanVariant"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

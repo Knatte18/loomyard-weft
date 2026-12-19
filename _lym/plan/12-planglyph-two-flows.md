@@ -1,8 +1,8 @@
 # Card 12 — planglyph-two-flows
 
 **Create:**
-- `plan:internal/planglyph#TestGlyphChain_OverOneRealRepository` -> `func TestGlyphChain_OverOneRealRepository(t *testing.T)`
-- `plan:internal/planglyph#TestHostileGit_RunsNoPlantedCodeAndIsNoQuarryOutage` -> `func TestHostileGit_RunsNoPlantedCodeAndIsNoQuarryOutage(t *testing.T)`
+- `internal/planglyph#TestGlyphChain_OverOneRealRepository`
+- `internal/planglyph#TestHostileGit_RunsNoPlantedCodeAndIsNoQuarryOutage`
 
 **Delete:**
 - `internal/planglyph/encloseat_integration_test.go`

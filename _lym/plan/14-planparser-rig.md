@@ -1,7 +1,7 @@
 # Card 14 — planparser-rig
 
 **Create:**
-- `plan:internal/planparser_test#goodPlanVariant` -> `func goodPlanVariant(t *testing.T, files map[string]string) string`
+- `internal/planparser_test#goodPlanVariant`
 
 **Delete:**
 - `internal/planparser_test#richOverview`

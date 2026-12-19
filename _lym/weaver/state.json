@@ -1,7 +1,7 @@
 {
   "runGuid": "4dfe5f1d4f8445bd891a4113aa0093b3",
   "planRecordsCommit": "af67109a8d001f5f72ec900f0ef89b513660542e",
-  "planFingerprint": "c5ac207baa9e8e1c23d7be63728bb575f629a00fcfeed1e7056d62b821b33899",
+  "planFingerprint": "474f3ff169da3876d910f2261b1a5b72a1a1dae8d6e7dbc7b3e2a148e03b85e4",
   "planFileHashes": {
     "00-overview.md": "9ede8e6bc612118db48acf39307fb3b6ff4e676932d6824a334a2fd367bad45a",
     "01-loomcli-rig.md": "c18f8bd1f0d5f4014c938ff2267d57bc84a97e6d1b495abed3bee11b8e4e9b6e",
@@ -15,9 +15,9 @@
     "09-loomcli-deletion.md": "ca5afcd15aed98404c6a1e5a258a4712d2a2bafa1ab73900690e83e2eca75c9a",
     "10-planglyph-rig.md": "c4c4551bc8dd78b650c76f2bea32925b5408616a78ca305b8e3c594907abbb82",
     "11-planglyph-git-classification.md": "8e8b56f7cee5885c58638382865c489ac32f45000bd429555d5e667d10d0b335",
-    "12-planglyph-two-flows.md": "11b6edb87e81fb1235d5885aceb948a0c0a785281cd8f6df079a3fd64635ccec",
+    "12-planglyph-two-flows.md": "239189c8c6f9f443874b32ffdebd3b1a2003ca71b1a8fdb6b8de6b11bd7f41ea",
     "13-planglyph-deletion.md": "758c3c54e221dae4c118593ef0dcb353b0555769422490eb5522c42e94e3798e",
-    "14-planparser-rig.md": "d3f9789167413709ecba048eaed3c1213952eade474fe8d6687873c89fcea8d1",
+    "14-planparser-rig.md": "8ad1fb81611bd57ef391bacf9d23b53953011cba1b0eddbf72bfbfb4f49f60c5",
     "15-planparser-findings-table.md": "85670f4168e6b96c0f4a7e4298e943ff324bd958179b64a6df25eaa81d91fd96",
     "16-planparser-rewrites-table.md": "ba16509b186503b8b65e9151e64ee130bd52e336670d910536b1e1dada8dfa38",
     "17-planparser-deletion.md": "00298e034eb3c99e2354e69a0dc330de735661bfb5d665e527640cd2d92d135c",
@@ -977,6 +977,37 @@
         "08a06af3f765825396e39b4a02bfb14d1d3e7cc5"
       ]
     },
+    "12": {
+      "slug": "planglyph-two-flows",
+      "cards": [
+        "12-planglyph-two-flows",
+        "13-planglyph-deletion",
+        "14-planparser-rig"
+      ],
+      "cardHashes": {
+        "12-planglyph-two-flows": "239189c8c6f9f443874b32ffdebd3b1a2003ca71b1a8fdb6b8de6b11bd7f41ea",
+        "13-planglyph-deletion": "758c3c54e221dae4c118593ef0dcb353b0555769422490eb5522c42e94e3798e",
+        "14-planparser-rig": "8ad1fb81611bd57ef391bacf9d23b53953011cba1b0eddbf72bfbfb4f49f60c5"
+      },
+      "startSha": "08a06af3f765825396e39b4a02bfb14d1d3e7cc5",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:20:31Z",
+      "begunAt": "2026-12-19T19:20:31Z",
+      "endedAt": "2026-12-19T19:31:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-planglyph-two-flows",
+        "status": "done",
+        "head_sha": "7ca7242dcb33df42fab2027af43af18c8b11401d",
+        "deviations": [
+          "docs/research/no-fake-other-modules/webster-shed.md"
+        ]
+      },
+      "cardShas": [
+        "7ca7242dcb33df42fab2027af43af18c8b11401d"
+      ]
+    },
     "7": {
       "slug": "loomcli-badreed-steps",
       "cards": [
@@ -1053,12 +1084,23 @@
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:06:18Z"
+    },
+    {
+      "batch": 12,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/weaver/reports/12-planglyph-two-flows-a1.yaml",
+      "strandGuid": "ab337502ee48ecbd590f1c6411756fe1",
+      "strandName": "ly:test-cut-loom-plan:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:20:31Z"
     }
   ],
   "batchEnds": {
     "1": "4174f48d1bb69941104239fba9c0b4cb85565825",
     "10": "08a06af3f765825396e39b4a02bfb14d1d3e7cc5",
+    "12": "7ca7242dcb33df42fab2027af43af18c8b11401d",
     "7": "b50d33e51f5935453cab872e7c5b4b4b9a493754"
   },
-  "lastEnd": "08a06af3f765825396e39b4a02bfb14d1d3e7cc5"
+  "lastEnd": "7ca7242dcb33df42fab2027af43af18c8b11401d"
 }
