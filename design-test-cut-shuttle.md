@@ -1,6 +1,6 @@
 # Replace the shuttle engine's narrow tests with broad flows
 
-`test-cut-shuttle` · Task · enhancement, testkit · running · Discussion-Write
+`test-cut-shuttle` · Task · enhancement, testkit · running · Discussion-Bouncer
 
 ## Goal
 
