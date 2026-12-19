@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "a4000fa9e8196cf6c9fb2821e67a56c358fb9984",
+  "added_decisions": [
+    {
+      "title": "Git-dir ref and upstream-config writes may run in process under git's lock files",
+      "digest": "a8eefe3ae607fa112f7ef2c5efe7cb8350935017eba8a626735099a3c4b47171"
+    }
+  ]
+}
