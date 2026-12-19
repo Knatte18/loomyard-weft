@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:45:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:45:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 test-cut-rank-by-cost
+## test-cut-rank-by-cost
 
+- 12-19 19:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
@@ -1486,7 +1487,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:45 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: handle B2 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task by entry-types
 
 ## flaky-startcapture-wait-record
 
