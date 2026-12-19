@@ -389,32 +389,6 @@
       "project": "closed-area"
     },
     {
-      "id": 3086,
-      "handle": "T4",
-      "slug": "trial-step3-rer-c9a015-decisions",
-      "title": "Rerun tenter trial step 3 on cs once a tent lets the .NET test host bind",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "docs/research"
-      ],
-      "isolated": false,
-      "brief": "cs is red at the tented tests; sbone and lyt are green with tenting left on",
-      "body": "Rerun step 3 of the tenter trial on `cs` once `tent-local-tcp-blocks-vstest` has landed and its release is deployed.\nThe last report is `docs/research/trial-step3-rer-1b9c97-decisions.md`: `cs` was red because no .NET test ran in a tent, while `sbone` and `lyt` were green and keep tenting on.\n\n## Steps\n\n1. Check that the deployed lym holds the policy with `network.local_tcp: allow`.\n2. Remove the cancelled run `cs-quantity-isnegative` and its pair on `cs`.\n3. Turn `shuttle.tenting` on in `cs` with `lym config shuttle --layer default --set tenting=true` from its prime.\n4. Run step 3 on `cs` as the earlier report did: one task, one run, no repeats.\n5. If the tented tests fail again, turn `tenting` off on `cs` and record the failure.\n\n## Report\n\nA new report under `docs/research/` naming the outcome, any refusal or test failure text, and the load during each call.\n",
-      "status": "done",
-      "created": "2026-12-18T21:16:55Z",
-      "revised": "2026-12-19T09:40:43Z",
-      "released": "2026-12-19T09:40:49Z",
-      "project": "closed-area",
-      "filed_by": "trial-step3-rer-1b9c97-decisions"
-    },
-    {
       "id": 3089,
       "handle": "T8",
       "slug": "tenter-bytes-notice-names-no-run",
@@ -574,25 +548,6 @@
       "revised": "2026-12-19T09:41:30Z",
       "released": "2026-12-19T09:41:35Z",
       "project": "gate-speed"
-    },
-    {
-      "id": 3104,
-      "handle": "U1",
-      "slug": "step-trial-step3-rer-c9-531fcad3",
-      "title": "Operator step for trial-step3-rer-c9a015-decisions, asked in question #9804",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:trial-step3-rer-c9a015-decisions:darn` of run `trial-step3-rer-c9a015-decisions` asked, in its question #9804, for a step only the operator can take.\n\nThe step: `In /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml set network.local_tcp: allow (line 466), keeping the hub's own additions, then run from a host shell: TENTER_CONFIG_DIR=/home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-trial-step3-rer-c9-531fcad3\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-19T09:44:10Z",
-      "revised": "2026-12-19T09:44:10Z",
-      "triage_skip": "triage agent 2026-12-19: a user note, never a task; the step it records (a grants edit and lym tenter approve from a host shell) is the operator's to take"
     },
     {
       "id": 3105,
