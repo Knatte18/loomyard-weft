@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:36:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:36:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U3 cold-restore-measure-setup
+
+- 12-19 16:36 board-write by ly:orch: created U3 cold-restore-measure-setup (note)
 
 ## cold-restore-sent-bytes
 
