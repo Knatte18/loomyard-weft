@@ -2,9 +2,9 @@
 
 **Create:**
 - `internal/sheddriver/wakerestart.go`
-- `plan:internal/sheddriver#wakeFacts` -> `type wakeFacts struct`
-- `plan:internal/sheddriver#wakeRestarts` -> `func wakeRestarts(facts wakeFacts) bool`
-- `plan:internal/sheddriver#TestWakeRestarts` -> `func TestWakeRestarts(t *testing.T)`
+- `internal/sheddriver#wakeFacts`
+- `internal/sheddriver#wakeRestarts`
+- `internal/sheddriver#TestWakeRestarts`
 
 **Edit:**
 - `internal/sheddriver#goDriver.facts`

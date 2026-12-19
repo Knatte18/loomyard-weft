@@ -1,0 +1,1291 @@
+{
+  "runGuid": "179a84554ecbc1710efd88c00e984209",
+  "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
+  "planFingerprint": "7ef4afb09c0a8fc9b9161f89eb211d08fac27294881b6e8399d5ae44827fe2e4",
+  "planFileHashes": {
+    "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
+    "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
+    "02-sheddriver-rig.md": "a00c07af1fe7bfe6cce8b453e9b23bdb88d078a78092dd1722c72057f8d8137e",
+    "03-sheddriver-wake-rule.md": "1eb79a6bdab4d10ee3347e46cb0b69647a70de14667d67c10a3e508de6d5d006",
+    "04-sheddriver-loop-flow.md": "4f7d8d8a92a41be3327be6ceccfd78a617b96d5d5673828e27a03a97eb303c43",
+    "05-sheddriver-cut.md": "ff53460cfa7c1b1d0bfd4913a7b441e29fed683cbcbf7d15d13a35f750a148e6",
+    "06-shedrecipe-rig.md": "bc5f8aa4c78cd17d9049df3bf84abc962af9fea982d826bad58e00ef19f6e165",
+    "07-shedrecipe-construction-table.md": "4598cbe4adf714ce9a4bfa14a6415870b1e1905b79e7414f5f72e87499abd6a0",
+    "08-shedrecipe-gate-table.md": "bd13998a6a90d471cd634745eff7b72f2a4b624414cd21b13a4fdb9eec1ea7a2",
+    "09-shedrecipe-cut.md": "8bbbdbc39f1de63b3d51e10ad272aede25961b1bfadff6b3fd22cd8035275271",
+    "10-shedengine-rig.md": "b85d2f24bf00f502d4687b76193c451ccba89de525a4245c4e3d79362958638a",
+    "11-shedengine-outcome-rule.md": "beb9dfb32c63d4fd33d0f23ebe78c4907b3f36f03e481c8a87dd41fceb0c5b81",
+    "12-shedengine-resume-rule.md": "2056b7a6c7de93f2b1e9a71071115f962aaa03e51ed630d24d758e34bba18b29",
+    "13-shedengine-goto-rows.md": "97c5e66524a3132e8acbc7cd44a6a926a97b6eea62d059daeeafcfc7db0ffb42",
+    "14-shedengine-run-flow.md": "e73e6c9b3eecbe6cc103b0a4c63b642cd57caea2d9f702b4fa014082d4c1b673",
+    "15-shedengine-hub-flows.md": "03594f69f1a68d89181865010544ca51f25b233ae57b9536470dbb6e44353603",
+    "16-shedengine-cut.md": "0121262bdc96e8c2b75d8c98ac16ddcb31437b3c2aa089428cdc292a65b9829b",
+    "17-shedverbs-rig.md": "72789633a318d147ea9adb2dcee53f056ccc6781bbe52537632f242c2fcfb0ec",
+    "18-shedverbs-step-rules.md": "3a78ed8ca77b11ed32cdb5f11666391921d744966ffc0d5df26fe068768f9a77",
+    "19-shedverbs-waiter-rules.md": "aa04e671b22a6311ba6edb92c6cc820cbe8e3bc0d7e2c5908d1ab78646cf33a0",
+    "20-shedverbs-verb-flow.md": "1b38f712d7a191159a074ecbbd00ced5a9f9d5aaa6202c43219f7ab8c960942c",
+    "21-shedverbs-loop-flows.md": "ae9b0b84713ad3258c2942f876a748cc96f133ff543f8eb80147ffc9ad8ea973",
+    "22-shedverbs-process-tree.md": "8740583fdf1537e62b567ebdc1c2bb1a6dc74c45d1751cc948b23093b9b49ceb",
+    "23-shedverbs-cut.md": "1005f16db66c86226f4d2eec78e76cffd516c86921ba1d1c1a076366ed18083a",
+    "24-loomshed-rig.md": "5afc4da22754522a84fabd61915a150a6a8e1c7427d92a112a9cd90ac1f48925",
+    "25-loomshed-await-rule.md": "29aab99cd785b10c3a6ba881e26178a544bdea674af6197ecf41b561383c413e",
+    "26-loomshed-rework-rule.md": "ea2a85cb3ae16994698160154d3b975cdfa487633d01460d80e8d25c56c3b658",
+    "27-loomshed-implementer-rule.md": "d85868698c258248603b76a39d4aca55ff6889dbc788d0a263f99990d51426a1",
+    "28-loomshed-redfirst-rules.md": "81ddba47153983e11163a9c6a34d80bdb3de36a02522a4763cbc24f8214f7885",
+    "29-loomshed-write-flows.md": "51f5981b19e26be400893fa5cf7c263ced7838c43d9f102c1fb58c06f9b34652",
+    "30-loomshed-gate-flows.md": "29878a739e36189d9d6b7f10ded0a307c998c2904133db31f523bbbfe6bd9c95",
+    "31-loomshed-cut.md": "de1200142600a904ecc62ebb6c989de1457e8bc2176b046e0fd372fc1d01e4c6",
+    "32-shedadapters-rig.md": "a8a24baf770ea61047f270d8e475875e3808eca6f676d1e6497cde183f303e89",
+    "33-shedadapters-cap-rules.md": "3984db96ac01108eefa8069a20c9829a7fcff02a716cdec056deea295296d394",
+    "34-shedadapters-decision-rules.md": "a56acd3a97bcfa2c761691aa4e01cc4f5010844a0700a6b1b8393b55602271a7",
+    "35-shedadapters-entry-rules.md": "f6c272b831d87f86ade3a3694f343802b941b1a3a4a36f2a756a106d221b6ecf",
+    "36-shedadapters-producer-rules.md": "8c77bc0ac68b7eecec68ab5a55ad93b4ebc2fe75671d2f38ca35fd57a692805a",
+    "37-shedadapters-flows.md": "b9468d64ed9a471c5e1757a0e0129f3b39ace59ce5a9d607e34d3dcb6b5134ef",
+    "38-shedadapters-cut.md": "4ff87dff04994eccf0610174ad7eeedcaaa66d9e6c2c608ddc4ac1938bfe43c8",
+    "39-measure-after.md": "fcd2117182a728977a5a9ee16215e6bdd8a389bedce59b3ec072be94af8e0e17"
+  },
+  "planOverviewFrameHash": "001b819982caa59a0c31a9bd7a1284837db26a80f6836155a71633d89ab47f35",
+  "partition": [
+    {
+      "cards": [
+        "01-measure-before",
+        "02-sheddriver-rig",
+        "03-sheddriver-wake-rule",
+        "04-sheddriver-loop-flow"
+      ],
+      "profile": "dag",
+      "estimate": 177938,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 11912,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 300,
+            "reads": {
+              "package:_lym/landing": 2000,
+              "tests:_lym/landing": 2000
+            },
+            "messages": 0.54,
+            "written": 4026.0000000000005
+          },
+          {
+            "card": 2,
+            "card_text": 372,
+            "reads": {
+              "package:internal/sheddriver": 2000,
+              "tests:internal/sheddriver": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56262.00000000001
+          },
+          {
+            "card": 3,
+            "card_text": 600,
+            "reads": {
+              "file:internal/sheddriver/doc.go": 2184,
+              "package:internal/sheddriver": 2000,
+              "tests:internal/sheddriver": 2000
+            },
+            "messages": 3.24,
+            "written": 22956
+          },
+          {
+            "card": 4,
+            "card_text": 456,
+            "reads": {
+              "package:internal/sheddriver": 2000,
+              "tests:internal/sheddriver": 2000
+            },
+            "messages": 0.54,
+            "written": 4182
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-sheddriver-cut"
+      ],
+      "profile": "dag",
+      "estimate": 212696,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 73880,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 600,
+            "reads": {
+              "file:internal/sheddriver/config_test.go": 3780,
+              "file:internal/sheddriver/drive_test.go": 19248,
+              "file:internal/sheddriver/drivehandback_test.go": 2532,
+              "file:internal/sheddriver/driverules_test.go": 3888,
+              "file:internal/sheddriver/landingrerun_test.go": 1620,
+              "file:internal/sheddriver/lymsettle_test.go": 3324,
+              "file:internal/sheddriver/settle_test.go": 1356,
+              "file:internal/sheddriver/stopcount_test.go": 1932,
+              "file:internal/sheddriver/stopidentity_test.go": 9600,
+              "file:internal/sheddriver/stopkey_test.go": 240,
+              "file:internal/sheddriver/tackler_test.go": 10896,
+              "file:internal/sheddriver/tacklerconsume_test.go": 2256,
+              "file:internal/sheddriver/tacklerprompt_test.go": 2448,
+              "file:internal/sheddriver/tacklerrecords_test.go": 2160,
+              "package:_lym/landing": 2000,
+              "package:internal/sheddriver": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/sheddriver": 2000
+            },
+            "messages": 8.64,
+            "written": 60216.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-shedrecipe-rig"
+      ],
+      "profile": "dag",
+      "estimate": 184162,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 4480,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 480,
+            "reads": {
+              "package:internal/shedrecipe": 2000,
+              "tests:internal/shedrecipe": 2000
+            },
+            "messages": 14.580000000000002,
+            "written": 101082.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-shedrecipe-construction-table",
+        "08-shedrecipe-gate-table"
+      ],
+      "profile": "dag",
+      "estimate": 164170,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 6304,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 504,
+            "reads": {
+              "file:internal/shedrecipe/doc.go": 1284,
+              "package:internal/shedrecipe": 2000,
+              "tests:internal/shedrecipe": 2000
+            },
+            "messages": 3.24,
+            "written": 22860
+          },
+          {
+            "card": 8,
+            "card_text": 516,
+            "reads": {
+              "package:internal/shedrecipe": 2000,
+              "tests:internal/shedrecipe": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56406.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-shedrecipe-cut"
+      ],
+      "profile": "dag",
+      "estimate": 340238,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 122876,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 900,
+            "reads": {
+              "file:internal/shedrecipe/config_test.go": 4356,
+              "file:internal/shedrecipe/conformance_test.go": 1644,
+              "file:internal/shedrecipe/entries_aheadcheck_test.go": 1860,
+              "file:internal/shedrecipe/entries_batten_test.go": 4272,
+              "file:internal/shedrecipe/entries_block_test.go": 1164,
+              "file:internal/shedrecipe/entries_bouncer_test.go": 19740,
+              "file:internal/shedrecipe/entries_burlerhalves_test.go": 16248,
+              "file:internal/shedrecipe/entries_command_test.go": 1488,
+              "file:internal/shedrecipe/entries_darnwrite_test.go": 2208,
+              "file:internal/shedrecipe/entries_dependencyawait_test.go": 3972,
+              "file:internal/shedrecipe/entries_dependencyawait_unix_test.go": 696,
+              "file:internal/shedrecipe/entries_describe_integration_test.go": 720,
+              "file:internal/shedrecipe/entries_describe_test.go": 1488,
+              "file:internal/shedrecipe/entries_discussionwrite_test.go": 2784,
+              "file:internal/shedrecipe/entries_drift_test.go": 1812,
+              "file:internal/shedrecipe/entries_format_test.go": 1392,
+              "file:internal/shedrecipe/entries_gate_test.go": 6168,
+              "file:internal/shedrecipe/entries_gatefixer_test.go": 1536,
+              "file:internal/shedrecipe/entries_harden_integration_test.go": 444,
+              "file:internal/shedrecipe/entries_harden_test.go": 4944,
+              "file:internal/shedrecipe/entries_implementer_test.go": 2760,
+              "file:internal/shedrecipe/entries_multillm_test.go": 2232,
+              "file:internal/shedrecipe/entries_parts_test.go": 3708,
+              "file:internal/shedrecipe/entries_planwrite_test.go": 5820,
+              "file:internal/shedrecipe/entries_prreview_test.go": 696,
+              "file:internal/shedrecipe/entries_raddle_test.go": 780,
+              "file:internal/shedrecipe/entries_recordseed_test.go": 612,
+              "file:internal/shedrecipe/entries_recordwrite_test.go": 540,
+              "file:internal/shedrecipe/entries_samplersession_test.go": 528,
+              "file:internal/shedrecipe/entries_simple_test.go": 5592,
+              "file:internal/shedrecipe/entries_weaver_test.go": 1428,
+              "file:internal/shedrecipe/env_test.go": 600,
+              "file:internal/shedrecipe/fixture_test.go": 5220,
+              "file:internal/shedrecipe/multillm_fixture_test.go": 1728,
+              "file:internal/shedrecipe/paths_test.go": 900,
+              "file:internal/shedrecipe/registry_test.go": 1896,
+              "package:_lym/landing": 2000,
+              "package:internal/shedrecipe": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/shedrecipe": 2000
+            },
+            "messages": 19.98,
+            "written": 138762
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-shedengine-rig"
+      ],
+      "profile": "dag",
+      "estimate": 202888,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 4528,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 528,
+            "reads": {
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 17.28,
+            "written": 119760.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-shedengine-outcome-rule",
+        "12-shedengine-resume-rule",
+        "13-shedengine-goto-rows",
+        "14-shedengine-run-flow",
+        "15-shedengine-hub-flows"
+      ],
+      "profile": "dag",
+      "estimate": 166822,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 7948,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 492,
+            "reads": {
+              "file:internal/shedengine/doc.go": 1920,
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26574
+          },
+          {
+            "card": 12,
+            "card_text": 456,
+            "reads": {
+              "file:internal/shedengine/doc.go": 1920,
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26538
+          },
+          {
+            "card": 13,
+            "card_text": 240,
+            "reads": {
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 0.54,
+            "written": 3966.0000000000005
+          },
+          {
+            "card": 14,
+            "card_text": 300,
+            "reads": {
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4026.0000000000005
+          },
+          {
+            "card": 15,
+            "card_text": 540,
+            "reads": {
+              "file:internal/shedengine/doc.go": 1920,
+              "package:internal/shedengine": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19170
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-shedengine-cut"
+      ],
+      "profile": "dag",
+      "estimate": 306698,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 119228,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 816,
+            "reads": {
+              "file:internal/shedengine/activity_test.go": 2892,
+              "file:internal/shedengine/awaiting_test.go": 3036,
+              "file:internal/shedengine/budgetexempt_test.go": 3552,
+              "file:internal/shedengine/entry_test.go": 4668,
+              "file:internal/shedengine/failedstop_test.go": 1092,
+              "file:internal/shedengine/gateattempts_test.go": 1332,
+              "file:internal/shedengine/goto_test.go": 10248,
+              "file:internal/shedengine/gotobudget_test.go": 996,
+              "file:internal/shedengine/haltfacts_test.go": 804,
+              "file:internal/shedengine/historyfold_test.go": 3012,
+              "file:internal/shedengine/lockedcheck_test.go": 1992,
+              "file:internal/shedengine/progress_test.go": 1440,
+              "file:internal/shedengine/refusal_test.go": 2268,
+              "file:internal/shedengine/replayfinalize_integration_test.go": 2460,
+              "file:internal/shedengine/reroute_test.go": 3096,
+              "file:internal/shedengine/run_commitstatus_test.go": 5016,
+              "file:internal/shedengine/run_pause_test.go": 6360,
+              "file:internal/shedengine/run_persist_test.go": 6588,
+              "file:internal/shedengine/run_routing_test.go": 13536,
+              "file:internal/shedengine/status_test.go": 4320,
+              "file:internal/shedengine/step_equivalence_test.go": 2148,
+              "file:internal/shedengine/step_fold_test.go": 2508,
+              "file:internal/shedengine/step_test.go": 10680,
+              "file:internal/shedengine/takeoverrun_integration_test.go": 8808,
+              "file:internal/shedengine/testsupport_test.go": 2064,
+              "file:internal/shedengine/transient_test.go": 1932,
+              "file:internal/shedengine/validate_test.go": 2484,
+              "file:internal/shedengine/yield_test.go": 1080,
+              "package:_lym/landing": 2000,
+              "package:internal/shedengine": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/shedengine": 2000
+            },
+            "messages": 15.66,
+            "written": 108870
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-shedverbs-rig"
+      ],
+      "profile": "dag",
+      "estimate": 352960,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 5044,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 1044,
+            "reads": {
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 38.88,
+            "written": 269316
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-shedverbs-step-rules",
+        "19-shedverbs-waiter-rules",
+        "20-shedverbs-verb-flow",
+        "21-shedverbs-loop-flows",
+        "22-shedverbs-process-tree"
+      ],
+      "profile": "dag",
+      "estimate": 196990,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 8032,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 600,
+            "reads": {
+              "file:internal/shedverbs/doc.go": 1728,
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 5.4,
+            "written": 37860
+          },
+          {
+            "card": 19,
+            "card_text": 552,
+            "reads": {
+              "file:internal/shedverbs/doc.go": 1728,
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 4.32,
+            "written": 30360.000000000004
+          },
+          {
+            "card": 20,
+            "card_text": 276,
+            "reads": {
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 0.54,
+            "written": 4002.0000000000005
+          },
+          {
+            "card": 21,
+            "card_text": 444,
+            "reads": {
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 1.62,
+            "written": 11622
+          },
+          {
+            "card": 22,
+            "card_text": 432,
+            "reads": {
+              "package:internal/shedverbs": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26514
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "23-shedverbs-cut"
+      ],
+      "profile": "dag",
+      "estimate": 235988,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 97076,
+        "cards": [
+          {
+            "card": 23,
+            "card_text": 696,
+            "reads": {
+              "file:internal/shedverbs/buildidentity_test.go": 408,
+              "file:internal/shedverbs/export_integration_test.go": 360,
+              "file:internal/shedverbs/goto_test.go": 3372,
+              "file:internal/shedverbs/human_test.go": 3528,
+              "file:internal/shedverbs/loop_helper_test.go": 552,
+              "file:internal/shedverbs/loop_integration_test.go": 1800,
+              "file:internal/shedverbs/loop_test.go": 22392,
+              "file:internal/shedverbs/loopwait_test.go": 16572,
+              "file:internal/shedverbs/pause_test.go": 3408,
+              "file:internal/shedverbs/run_test.go": 3300,
+              "file:internal/shedverbs/status.go": 3432,
+              "file:internal/shedverbs/status_test.go": 10788,
+              "file:internal/shedverbs/step_test.go": 12108,
+              "file:internal/shedverbs/steprecord_test.go": 4836,
+              "file:internal/shedverbs/testsupport_test.go": 1524,
+              "package:_lym/landing": 2000,
+              "package:internal/shedverbs": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/shedverbs": 2000
+            },
+            "messages": 8.64,
+            "written": 60312.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "24-loomshed-rig",
+        "25-loomshed-await-rule"
+      ],
+      "profile": "dag",
+      "estimate": 191548,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 7588,
+        "cards": [
+          {
+            "card": 24,
+            "card_text": 564,
+            "reads": {
+              "file:internal/loomshed/doc.go": 2556,
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 11.88,
+            "written": 82536
+          },
+          {
+            "card": 25,
+            "card_text": 468,
+            "reads": {
+              "file:internal/loomshed/doc.go": 2556,
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 3.24,
+            "written": 22824
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "26-loomshed-rework-rule",
+        "27-loomshed-implementer-rule",
+        "28-loomshed-redfirst-rules",
+        "29-loomshed-write-flows"
+      ],
+      "profile": "dag",
+      "estimate": 193420,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 8524,
+        "cards": [
+          {
+            "card": 26,
+            "card_text": 348,
+            "reads": {
+              "file:internal/loomshed/doc.go": 2556,
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 2.16,
+            "written": 15252.000000000002
+          },
+          {
+            "card": 27,
+            "card_text": 348,
+            "reads": {
+              "file:internal/loomshed/doc.go": 2556,
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 2.16,
+            "written": 15252.000000000002
+          },
+          {
+            "card": 28,
+            "card_text": 840,
+            "reads": {
+              "file:internal/loomshed/doc.go": 2556,
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 9.18,
+            "written": 64182
+          },
+          {
+            "card": 29,
+            "card_text": 432,
+            "reads": {
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 1.62,
+            "written": 11610
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "30-loomshed-gate-flows"
+      ],
+      "profile": "dag",
+      "estimate": 117142,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 4504,
+        "cards": [
+          {
+            "card": 30,
+            "card_text": 504,
+            "reads": {
+              "package:internal/loomshed": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 4.86,
+            "written": 34038
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "31-loomshed-cut"
+      ],
+      "profile": "dag",
+      "estimate": 387980,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 151892,
+        "cards": [
+          {
+            "card": 31,
+            "card_text": 996,
+            "reads": {
+              "file:internal/loomshed/aheadcheck_test.go": 5016,
+              "file:internal/loomshed/aheadscope_test.go": 3816,
+              "file:internal/loomshed/amendment_test.go": 1536,
+              "file:internal/loomshed/cancellation_test.go": 744,
+              "file:internal/loomshed/citations_integration_test.go": 2520,
+              "file:internal/loomshed/cleangate_integration_test.go": 1368,
+              "file:internal/loomshed/ctx_test.go": 720,
+              "file:internal/loomshed/darnwrite_test.go": 7812,
+              "file:internal/loomshed/dependencyawait_test.go": 10608,
+              "file:internal/loomshed/discussionwrite_test.go": 2640,
+              "file:internal/loomshed/fixture_test.go": 2136,
+              "file:internal/loomshed/formatstep_test.go": 996,
+              "file:internal/loomshed/gatefindings_test.go": 1920,
+              "file:internal/loomshed/gates_test.go": 19476,
+              "file:internal/loomshed/generation_test.go": 2400,
+              "file:internal/loomshed/guardpass_test.go": 768,
+              "file:internal/loomshed/interruptpolicy_test.go": 684,
+              "file:internal/loomshed/partcheck_test.go": 5232,
+              "file:internal/loomshed/partsrotate_test.go": 2040,
+              "file:internal/loomshed/patternbase_integration_test.go": 792,
+              "file:internal/loomshed/planwrite_test.go": 7512,
+              "file:internal/loomshed/prrework_test.go": 1584,
+              "file:internal/loomshed/publishfailure_test.go": 960,
+              "file:internal/loomshed/raddlecheck_test.go": 3096,
+              "file:internal/loomshed/raddlefile_test.go": 8532,
+              "file:internal/loomshed/raddlestate_test.go": 1356,
+              "file:internal/loomshed/raddlewrite_test.go": 3528,
+              "file:internal/loomshed/recordseed_test.go": 2724,
+              "file:internal/loomshed/recordwrite_test.go": 3864,
+              "file:internal/loomshed/redfirstgate_test.go": 5208,
+              "file:internal/loomshed/samplersession_test.go": 8052,
+              "file:internal/loomshed/seed_test.go": 2244,
+              "file:internal/loomshed/stub_test.go": 492,
+              "file:internal/loomshed/verifybudget_test.go": 1884,
+              "file:internal/loomshed/verifygate_budget_integration_test.go": 852,
+              "file:internal/loomshed/verifygate_crash_integration_test.go": 684,
+              "file:internal/loomshed/verifygate_integration_test.go": 6660,
+              "file:internal/loomshed/verifygate_rerun_integration_test.go": 2604,
+              "file:internal/loomshed/verifygate_test.go": 2292,
+              "file:internal/loomshed/weaver_test.go": 3108,
+              "file:internal/loomshed/webster_test.go": 2436,
+              "package:_lym/landing": 2000,
+              "package:internal/loomshed": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/loomshed": 2000
+            },
+            "messages": 22.68,
+            "written": 157488
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "32-shedadapters-rig"
+      ],
+      "profile": "dag",
+      "estimate": 349234,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 5044,
+        "cards": [
+          {
+            "card": 32,
+            "card_text": 1044,
+            "reads": {
+              "package:internal/shedadapters": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 38.34,
+            "written": 265590
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "33-shedadapters-cap-rules"
+      ],
+      "profile": "dag",
+      "estimate": 154526,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 17,
+        "startup": 78600,
+        "read_union": 11828,
+        "cards": [
+          {
+            "card": 33,
+            "card_text": 756,
+            "reads": {
+              "file:internal/shedadapters/doc.go": 3072,
+              "package:cmd/lym": 2000,
+              "package:internal/shedadapters": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 9.18,
+            "written": 64098
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "34-shedadapters-decision-rules"
+      ],
+      "profile": "dag",
+      "estimate": 146368,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 18,
+        "startup": 78600,
+        "read_union": 7612,
+        "cards": [
+          {
+            "card": 34,
+            "card_text": 540,
+            "reads": {
+              "file:internal/shedadapters/doc.go": 3072,
+              "package:internal/shedadapters": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 8.64,
+            "written": 60156.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "35-shedadapters-entry-rules"
+      ],
+      "profile": "dag",
+      "estimate": 158012,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 19,
+        "startup": 78600,
+        "read_union": 11708,
+        "cards": [
+          {
+            "card": 35,
+            "card_text": 636,
+            "reads": {
+              "file:internal/shedadapters/doc.go": 3072,
+              "package:cmd/lym": 2000,
+              "package:internal/shedadapters": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 9.72,
+            "written": 67704
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "36-shedadapters-producer-rules",
+        "37-shedadapters-flows"
+      ],
+      "profile": "dag",
+      "estimate": 166414,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 20,
+        "startup": 78600,
+        "read_union": 8320,
+        "cards": [
+          {
+            "card": 36,
+            "card_text": 792,
+            "reads": {
+              "file:internal/shedadapters/doc.go": 3072,
+              "package:internal/shedadapters": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71586.00000000001
+          },
+          {
+            "card": 37,
+            "card_text": 456,
+            "reads": {
+              "package:internal/shedadapters": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 1.08,
+            "written": 7908.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "38-shedadapters-cut"
+      ],
+      "profile": "dag",
+      "estimate": 490508,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 21,
+        "startup": 78600,
+        "read_union": 224516,
+        "cards": [
+          {
+            "card": 38,
+            "card_text": 1092,
+            "reads": {
+              "file:internal/shedadapters/archive_test.go": 2580,
+              "file:internal/shedadapters/attachprobe_test.go": 3348,
+              "file:internal/shedadapters/bouncer_amendment_test.go": 4488,
+              "file:internal/shedadapters/bouncer_circling_test.go": 4908,
+              "file:internal/shedadapters/bouncer_clear_test.go": 5412,
+              "file:internal/shedadapters/bouncer_commit_test.go": 4548,
+              "file:internal/shedadapters/bouncer_config_test.go": 2052,
+              "file:internal/shedadapters/bouncer_decision_test.go": 10536,
+              "file:internal/shedadapters/bouncer_escalation_test.go": 11940,
+              "file:internal/shedadapters/bouncer_fixture_test.go": 2664,
+              "file:internal/shedadapters/bouncer_judge_test.go": 12216,
+              "file:internal/shedadapters/bouncer_parent_test.go": 2088,
+              "file:internal/shedadapters/bouncer_reentry_test.go": 6264,
+              "file:internal/shedadapters/bouncer_replay_test.go": 2952,
+              "file:internal/shedadapters/bouncer_seed_test.go": 6252,
+              "file:internal/shedadapters/bouncer_skip_test.go": 1620,
+              "file:internal/shedadapters/bouncer_stalemate_test.go": 4536,
+              "file:internal/shedadapters/bouncer_usage_test.go": 2736,
+              "file:internal/shedadapters/bouncer_verdict_test.go": 1356,
+              "file:internal/shedadapters/bouncer_verify_test.go": 3360,
+              "file:internal/shedadapters/bouncerfacts_test.go": 5688,
+              "file:internal/shedadapters/bouncerfiles_test.go": 6216,
+              "file:internal/shedadapters/bouncerprompt_test.go": 3936,
+              "file:internal/shedadapters/burler_test.go": 660,
+              "file:internal/shedadapters/burlerfix_test.go": 11748,
+              "file:internal/shedadapters/burlerreview_assist_test.go": 3252,
+              "file:internal/shedadapters/burlerreview_halt_test.go": 972,
+              "file:internal/shedadapters/burlerreview_test.go": 13608,
+              "file:internal/shedadapters/circling_test.go": 7200,
+              "file:internal/shedadapters/circlingevidence_test.go": 1764,
+              "file:internal/shedadapters/command_test.go": 2328,
+              "file:internal/shedadapters/ctx_test.go": 828,
+              "file:internal/shedadapters/escalation_test.go": 1788,
+              "file:internal/shedadapters/escalationfacts_test.go": 4476,
+              "file:internal/shedadapters/focus_test.go": 2700,
+              "file:internal/shedadapters/gateattempts_test.go": 1572,
+              "file:internal/shedadapters/multillm_test.go": 8724,
+              "file:internal/shedadapters/parentseat_test.go": 8388,
+              "file:internal/shedadapters/round_test.go": 2436,
+              "file:internal/shedadapters/round_unix_test.go": 480,
+              "file:internal/shedadapters/roundcontext_test.go": 6408,
+              "file:internal/shedadapters/roundsnapshot_test.go": 1800,
+              "file:internal/shedadapters/rubric_test.go": 2880,
+              "file:internal/shedadapters/sessionusage_test.go": 3504,
+              "file:internal/shedadapters/settlerecord_test.go": 4848,
+              "file:internal/shedadapters/targetsnapshot_test.go": 2124,
+              "file:internal/shedadapters/weaver_test.go": 2184,
+              "file:internal/shedadapters/webster_test.go": 7056,
+              "package:_lym/landing": 2000,
+              "package:internal/shedadapters": 2000,
+              "tests:_lym/landing": 2000,
+              "tests:internal/shedadapters": 2000
+            },
+            "messages": 27,
+            "written": 187392
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "39-measure-after"
+      ],
+      "profile": "dag",
+      "estimate": 86998,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 22,
+        "startup": 78600,
+        "read_union": 4336,
+        "cards": [
+          {
+            "card": 39,
+            "card_text": 336,
+            "reads": {
+              "package:_lym/landing": 2000,
+              "tests:_lym/landing": 2000
+            },
+            "messages": 0.54,
+            "written": 4062.0000000000005
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "measure-before",
+      "cards": [
+        "01-measure-before",
+        "02-sheddriver-rig",
+        "03-sheddriver-wake-rule",
+        "04-sheddriver-loop-flow"
+      ],
+      "cardHashes": {
+        "01-measure-before": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
+        "02-sheddriver-rig": "a00c07af1fe7bfe6cce8b453e9b23bdb88d078a78092dd1722c72057f8d8137e",
+        "03-sheddriver-wake-rule": "1eb79a6bdab4d10ee3347e46cb0b69647a70de14667d67c10a3e508de6d5d006",
+        "04-sheddriver-loop-flow": "4f7d8d8a92a41be3327be6ceccfd78a617b96d5d5673828e27a03a97eb303c43"
+      },
+      "startSha": "1775c4d8e0406193624ab5b21caed9346bd4728c",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:09:43Z",
+      "begunAt": "2026-12-19T16:09:43Z",
+      "endedAt": "2026-12-19T16:40:09Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-measure-before",
+        "status": "done",
+        "head_sha": "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+      },
+      "cardShas": [
+        "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/01-measure-before-a1.yaml",
+      "strandGuid": "b78983b8f4a82bc29557089b492541ad",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:09:44Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+  },
+  "lastEnd": "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+}
