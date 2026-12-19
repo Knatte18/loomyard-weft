@@ -26,3 +26,10 @@ Rewrite the tests of `internal/loomcli` the way 42172d7c2 rewrote `internal/fabr
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-8b095c -->
+- Ruled by parent on 2026-12-19, on finding F1: Accept the 8-13% git-call cut with real-hub landing coverage kept in place of the halving; the rest is landing code's own git, which the follow-up note cuts in production.
+  Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
+<!-- /lym:ruling parent-8b095c -->
