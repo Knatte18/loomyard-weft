@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:36:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:36:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 cold-restore-measure-setup
@@ -1623,6 +1623,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 16:36 settle by ly:AUTONOMY: started the triage agent ly:triage over cold-restore-measure-setup, because the note-to-task row gives the module the line's notes
 - 12-19 16:27 board-write by operator: changed T13 cold-restore-sent-bytes: depends_on; changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T6 tent-policy-agent-cache
 - 12-19 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-cold-restore-sent-32a623a0`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which `lym board entry-types` makes never a task, so I set a triage_skip on it, since only the operator can take its step (`lym tenter approve`).
 - 12-19 16:24 settle by ly:RELAY: dropped ly:cold-restore-sent-bytes:darn's reply #10164, because its forward has no entry in the relay record
