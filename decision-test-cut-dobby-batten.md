@@ -179,6 +179,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-19): A wired tier0 test that alone holds a rule moves into the flow or a row
+
+Decision: Card 17 moves the case of each wired tier0 test the redundancy report names as a rule's only holder into TestBattenCLI_ActsOnEachMovedRule or a table row, then deletes the test; no such test stays as a departure from D3.
+
+Rationale: Extending an existing table or flow before keeping or adding a test func is the cut's method and the rule test-growth-guard writes down.
+
 ## Constraints
 
 - Production behaviour does not change: a moved rule keeps its inputs and answers, as in `836cd4121`.
