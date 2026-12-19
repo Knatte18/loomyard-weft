@@ -1,6 +1,6 @@
 # Bound testtiming -redundancy memory and run it capped, one at a time
 
-`testtiming-redundancy-memory` · Task · bug, tools, gate · running · Drift-Expect
+`testtiming-redundancy-memory` · Task · bug, tools, gate · running · Darn-Write
 
 ## Problem
 
