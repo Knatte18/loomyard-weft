@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## testtiming-redundancy-capped
 
+- 12-19 18:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 18:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 18:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (carrying round 1's F2): option (a) stands, as arbiter ruling arbiter-r1-602679 already recorded and the round-2 review confirms in the code; on a Linux host that cannot cap a scope the per-process data-segment limit from internal/proc is Goal item 2's cap there, the same cap the child test already gets, and no tree-wide cap is built. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding, a converged judge verdict and no red live gate, so the round is accepted.
 - 12-19 18:29 settle by ly:RELAY: dropped the run-watch item of testtiming-redundancy-capped, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
