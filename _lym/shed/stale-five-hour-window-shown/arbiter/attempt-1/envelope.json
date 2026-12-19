@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision over one finding, F1, with no BLOCKING finding, no refusal and a live gate not red (live_red false). The round's fixer fixed F2 to F6 in commits 991457e69, d6cbf7b19, 3ec9cf5b2 and 54a1aa35a and in the change description, so F1 is the only open finding.\nThe task's scope is closed, so F1 is a ruling. The board entry's Scope asks that the pick and the fallback cap never weigh a stale five-hour figure. A stored window whose reset is still ahead is at most five hours old, because readWindow refuses a reset further ahead than the window's length, so it is not stale. The entry's Where to look also says that a missing window has more than one cause (parseUsageAnswer drops a null, not-yet-started window). Dropping a running figure on the first reading that lacks the window would lose a real figure. Keeping mergeUsage's drop once the reset is at or before the reading's latest ReadAt meets the entry's goal and fixes the reported case, whose reset was eight days past.\nThe ruling leaves no fixer work and nothing is BLOCKING, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept stale-five-hour-window-shown --why \"Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/stale-five-hour-window-shown/_lym/shed/stale-five-hour-window-shown/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/stale-five-hour-window-shown/_lym/shed/stale-five-hour-window-shown/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step stale-five-hour-window-shown --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the change. mergeUsage drops a stored window the reading lacks once its reset is at or before the reading's latest ReadAt. A window whose reset is still ahead is at most five hours old, so it is no stale figure, and a missing window has more than one cause, as the board entry's Where to look says. This meets the Scope's aim that no stale five-hour figure is weighed."
+    }
+  ]
+}
