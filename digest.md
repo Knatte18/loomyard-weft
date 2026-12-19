@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:17 settle by ly:RELAY: dropped the run-watch item of boardengine-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 12:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 12:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 12:17 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the board entry's second Done-when item, carried verbatim in the decision record's Goal, requires internal/boardengine's tier1 git calls per lym gate report to fall by at least half (5,382 to 2,691 or fewer); option (a) would drop a Done-when item, which only the operator may do. The next round's fixer rewrites the remaining git-running tests as broad flows over shared or registered hubs and re-measures. F2 is resolved; F3-F5 were fixed in round 1.
