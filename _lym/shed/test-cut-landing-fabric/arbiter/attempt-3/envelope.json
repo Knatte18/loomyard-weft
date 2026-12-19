@@ -1,0 +1,15 @@
+{
+  "verdict": "resume",
+  "reason": "Plan-Bouncer round 2 escalated with cause hard-cap. Its extra round is closed. The round holds no open BLOCKING finding, because the verifier closed F15 (core-cannot-reach-names-in-moved-texts).\nOne design-wrong key stays open: F16 (gitrepo-cards-overlap-7fb00112a, MEDIUM). It is open only because the verifier closes BLOCKING entries alone. I read the round 2 fix in place against the code, and it answers the finding:\n- Card 23 step 3 now moves the bodies of newBareRemote, newRepoWithRemote and cloneFromBare into the package-gitrepo rig. push_test.go binds the old names to the new rig members.\n- Because of those bindings, the TestOwnBranchPlumbing subtest's builder lines (ownbranch_integration_test.go:287-292) stay byte for byte, the cloneFromBare line 7fb00112a rewrites included. The same holds for TestPush's builder lines.\n- The commit's other hunks never meet a line the card edits. They sit in push_test.go's import block, which the card leaves alone, after line 309 in TestPush, and at push_destination_integration_test.go:141-160. That last hunk is five lines past the publishedClone call at line 133, which the card changes.\n- branchSHA, which the commit's new checks call, is kept. gitkit does not import gitrepo, so the internal rig compiles.\nThe review's Rejected section also names gaps it did not raise as findings:\n- Card 20's missing core moves are already handled: card 20 step 1 keeps any test whose rule no row or flow holds.\n- Card 21 step 3 deletes TestEndBeforeSessionDown and TestRemovePair_ClearStray unconditionally. The board entry's Done-when already settles this case, so I recorded it as an arbiter decision: step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule.\nI then accepted the round. The scope is still open, so I list no rulings.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add test-cut-landing-fabric --by arbiter --title \"Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule\" --decision … --rationale …",
+    "lym loom circling accept test-cut-landing-fabric --why \"Plan round 2 at the hard cap holds no open BLOCKING finding (F15 closed by the verifier); F16 is answered by card 23's builder bindings, checked against 7fb00112a's hunks; the card 21 step 3 gap is recorded as an arbiter decision.\""
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step test-cut-landing-fabric --until-stop --arbiter-attempt 3"
+}

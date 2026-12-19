@@ -1,0 +1,20 @@
+{
+  "number": 3,
+  "stop_key": {
+    "current_producer": "Plan-Bouncer",
+    "history_length": 27,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T20:30:08.423104619+01:00",
+  "deadline": "2026-12-19T21:00:08.423104619+01:00",
+  "strand_guid": "b4cf24c22204c8b4aa900de36531aaa6",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/drive-reports/drive-envelope-20261219-203008-b186.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/drive-reports/drive-report-20261219-203008-433c.md",
+  "snapshot": {
+    "head": "255c945f48646f30b8c6296984d00b969416bd0a",
+    "branch": "test-cut-landing-fabric",
+    "dirty": {}
+  }
+}
