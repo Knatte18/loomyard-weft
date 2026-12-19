@@ -1,0 +1,805 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 2d1940ef6..8ab865055 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -27,7 +27,7 @@ var fileLengthRoots = scankit.SourceRoots()
+ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1107,
+ 	"internal/battencli/wire.go":              1691,
+-	"internal/battenshed/innerrun.go":         1271,
++	"internal/battenshed/innerrun.go":         1225,
+ 	"internal/beamcli/dobbydeps.go":           1137,
+ 	"internal/boardcli/cli.go":                1444,
+ 	"internal/boardengine/render.go":          1053,
+diff --git a/contracts/specs/loom-status-spec.md b/contracts/specs/loom-status-spec.md
+index 425cb0759..e4460b30a 100644
+--- a/contracts/specs/loom-status-spec.md
++++ b/contracts/specs/loom-status-spec.md
+@@ -169,6 +169,8 @@ The loop's stop envelope carries `loop.resume_stop`, set to true, only when the
+ `lym loom status` carries no such key.
+ It never appears with `deliberate_stop`, and a busy stop never carries it.
+ The run is still written failed, and the Go driver re-steps it.
++The failed status's error carries the clause `interrupted (loop-ended-by-lym-for-resume)`.
++Batten's Run-Shed row reads that clause and re-steps a failed child left so, once per stop.
+ 
+ ## The `waiting` key
+ 
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 390748ded..971565eb9 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -434,7 +434,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 				return nil
+ 			},
+ 			func() error {
+-				quiet, err := childHaltQuiet(prime, view.Run, records, parentLocks, pair, slug, now)
++				quiet, err := childHaltQuiet(prime, view.Run, records, judged.childModified, parentLocks, pair, slug, now)
+ 				if err != nil {
+ 					unreadableChildHalt.Fail(slug, "battencli: whether a halted run's child halt is quiet is unreadable, so it keeps its probe passes", "slug", slug, "error", err)
+ 					return nil
+@@ -549,12 +549,12 @@ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Recor
+ // childHaltQuiet reports whether the blocked or failed child in pair of slug's run, in state run, has a quiet halt.
+ // It has when the run is halted and the record batten's Run-Shed row keeps shows nothing for a pass to do at now.
+ // No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
+-// A quiet halt needs no batten pass until a status write or until its binary re-step is due.
+-func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
++// A quiet halt needs no batten pass until a status write or until its binary or resume re-step is due.
++func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, childModified time.Time, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
+ 	if run != runfsm.Halted || !records.ChildFound {
+ 		return false, nil
+ 	}
+-	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, now)
++	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, childModified, now)
+ 	if err != nil || !quiet {
+ 		return false, err
+ 	}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index d1823f695..59583b97d 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1273,9 +1273,9 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 				}
+ 				return sheddriver.RestepRecorded(records, status), nil
+ 			},
+-			// HandBack marks a blocked landing halt, decision halt or tapestry, arras, darn or sampler escalate halt,
+-			// so the binary re-step leaves it alone.
+-			HandBack: restepSkips,
++			// HandBack marks a halt the binary re-step leaves alone, and ResumeStop a failure the halted arm re-steps.
++			HandBack:   restepSkips,
++			ResumeStop: shedverbs.ResumeStopFailure,
+ 			// PauseRequested reads batten's own status file, the one `lym batten pause` writes,
+ 			// so the in-call wait notices a pause within one check.
+ 			PauseRequested: pauseRequested(location, slug),
+diff --git a/internal/battenshed/deps.go b/internal/battenshed/deps.go
+index c07692eec..1e7d16645 100644
+--- a/internal/battenshed/deps.go
++++ b/internal/battenshed/deps.go
+@@ -318,6 +318,9 @@ type InnerRunDeps struct {
+ 	// An escalate halt here is one from a tapestry, arras, darn or sampler run.
+ 	// The binary re-step leaves such a halt alone; a nil HandBack resolves to marking nothing in NewInnerRun.
+ 	HandBack func(status shedengine.Status) bool
++	// ResumeStop reports whether the child's failed status records a loop lym ended for the run's next driver to resume.
++	// The halted arm re-steps such a child once per stop; a nil ResumeStop switches that re-step off.
++	ResumeStop func(status shedengine.Status) bool
+ }
+ 
+ // ChildParentLock carries the seams InnerRun reads the parent lock of the child's run through.
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 84c06a941..4c3ed2e10 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -65,7 +65,8 @@
+ // While it covers the slug, the row spawns, resumes and revives nothing.
+ // RespawnCapReached reads the respawn count for a reader outside the row.
+ // HaltQuiet reads for such a reader whether a blocked or failed child's pass has work yet.
+-// It has none once a pass saw the halt, spent its revive and sent its notices, until the halt's binary re-step is due.
++// It has none once a pass saw the halt, spent its revive and sent its notices.
++// It has work again once the halt's binary or resume re-step is due, or a failed resume stop is written again.
+ //
+ // The InnerRun row notifies through the injected Notify seam (notice.go).
+ // A notice is one line, sent once per episode and informational: a delivery failure is only warned about.
+@@ -80,7 +81,7 @@
+ // Every wait is bounded, no delay loses a notice, and a batten restart never repeats a posted one.
+ //
+ // A child that halts (blocked, paused or failed) is a budget-exempt wait, not a failure of the Run-Shed row:
+-// batten never spawns or resumes a halted child, bar the binary re-step below.
++// batten never spawns or resumes a halted child, bar the binary and resume re-steps below.
+ // The reason names the child's state, error and producer and gives the resume command ("lym loom resume").
+ // A halted or awaiting child whose driver strand is dead has its pair's strands revived once per halt,
+ // and the operator's resume then wakes the driver.
+@@ -88,6 +89,11 @@
+ // A halted go child is also re-stepped once per halt and per lym build (innerrun_binaryrestep.go),
+ // so a fix deployed after a Go driver handed back lands without a parent turn.
+ // A landing halt marked by `InnerRunDeps.HandBack`, and an escalate halt the arbiter judges first, are not re-stepped.
++// A failed child whose loop lym ended for the run's next driver, as a beam stop does, is re-stepped once per stop.
++// A caller outside a Go driver that reported the dead loop first left no driver to re-step it (innerrun_resumestop.go).
++// `InnerRunDeps.ResumeStop` marks such a status.
++// The re-step waits while the child's run lock or driver lock is held.
++// It goes before the revive, since the bootstrap starts a fresh driver or resumes a parked one.
+ //
+ // Seed-Child writes the task worktree's local config layer from the board task's run settings.
+ // The settings are laid key by key over the profile block of the recipe the row resolved (see `internal/runprofile`).
+diff --git a/internal/battenshed/innerrun.go b/internal/battenshed/innerrun.go
+index cf7fcc53d..b39e04520 100644
+--- a/internal/battenshed/innerrun.go
++++ b/internal/battenshed/innerrun.go
+@@ -153,6 +153,8 @@ type innerRunProducer struct {
+ 	restepOn bool
+ 	// restep is the binary re-step's interval and last reading, across Calls.
+ 	restep restepWatch
++	// resume is the resume re-step's stop, attempts and interval, across Calls.
++	resume resumeRestepWatch
+ 	// ownedBy is the machine the owner check last read as owning the run, or empty while it reads as owned here.
+ 	ownedBy string
+ 	// ownedSubject is what `lym adopt` takes to move a run read as owned elsewhere; empty when the verdict brought none.
+@@ -237,6 +239,7 @@ func logAttempt(first bool, msg string, args ...any) {
+ // A nil deps.ReviveStrands resolves to a revive that fails as not wired.
+ // A nil deps.TacklerInFlight resolves to reporting no tackler.
+ // A nil deps.ChildBuildChanged or deps.ChildDirtyPaths switches the binary re-step off.
++// A nil deps.ResumeStop switches the resume re-step off.
+ // A nil deps.PauseRequested resolves to never paused.
+ // A nil deps.Pause resolves to never covered by a pause record.
+ // A nil deps.MarkWatched resolves to reporting not held.
+@@ -393,7 +396,7 @@ func NewInnerRun(name, slug string, deps InnerRunDeps, pollInterval time.Duratio
+ //   - done records the first-sight time in the done-seen marker;
+ //     it returns Done once the driver strand is gone or `driverExitGrace` has elapsed since first sight;
+ //     otherwise it reports the wait for the driver to finish its stop report;
+-//   - blocked, paused or failed never spawns or resumes the child, except for the binary re-step;
++//   - blocked, paused or failed never spawns or resumes the child, except for the binary re-step and the resume re-step;
+ //     the arm logs one Info line per halt episode and revives a dead driver strand once per episode;
+ //     it reports the child's State, Error and CurrentProducer and the resume command;
+ //     a resumed child is then read as running again;
+@@ -900,12 +903,17 @@ func (p *innerRunProducer) runningStep(ctx context.Context, w *childWait) *waitE
+ // haltedStep is the halted arm for a blocked, paused or failed child.
+ // Each halt episode gets one Info log line and one revival attempt for a dead driver strand.
+ // It reports the resume command the operator runs.
+-// It never spawns or resumes the child, except for one re-step of a driverless go child on a new lym build.
++// It never spawns or resumes the child, bar two re-steps.
++// One re-steps a driverless go child on a new lym build.
++// The other, ahead of the revive, re-steps a failed child whose loop lym ended for the run's next driver.
+ // The child is waited on until its state changes.
+ func (p *innerRunProducer) haltedStep(ctx context.Context, w *childWait) *waitEnd {
+ 	if err := p.warnHaltEpisode(w.status); err != nil {
+ 		return hardEnd(err)
+ 	}
++	if spawned, end := p.resumeRestep(ctx, w); spawned || end != nil {
++		return end
++	}
+ 	if w.probeDue {
+ 		w.revival = p.reviveDeadDriver(ctx)
+ 	}
+@@ -948,60 +956,6 @@ func (p *innerRunProducer) warnHaltEpisode(status shedengine.Status) error {
+ 	return nil
+ }
+ 
+-// driverRevival reports what a revive of the child's driver strand found.
+-type driverRevival struct {
+-	// startFallback is true when the halted reason should also name `lym loom start`:
+-	// the child has no driver strand in reed state, or a revive failed in this episode.
+-	startFallback bool
+-}
+-
+-// reviveDeadDriver brings back the dead driver strand of a halted or awaiting child, at most once per episode.
+-// It does so by reviving the child's strands.
+-// A retiring strand is left to `lym loom start`.
+-// A live strand needs nothing.
+-// A child with no driver strand has nothing to revive, which it never tells from a Go-driven child by the seed.
+-// The attempt, or the finding of no strand, is recorded in the revived marker, which stands until the episode ends;
+-// a marker recording an attempt says the episode was tried, since each pass builds a new producer.
+-// It changes no run state and removes no park marker.
+-// Every failure is warned about and never fails the row; a repeating strand is read once per episode.
+-func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+-	strand, err := p.deps.DriverStrand(ctx)
+-	if err != nil {
+-		p.seamFailed(failDriverStrandRead, err)
+-		return driverRevival{}
+-	}
+-	p.seamRecovered(failDriverStrandRead)
+-	switch strand {
+-	case ChildDriverNone:
+-		if _, found := readReviveResult(p.scratchDir, p.name); !found {
+-			p.writeRevivedMarker(reviveResultNone)
+-		}
+-		return driverRevival{startFallback: true}
+-	case ChildDriverDead:
+-	default:
+-		return driverRevival{}
+-	}
+-
+-	if result, found := readReviveResult(p.scratchDir, p.name); found && result != reviveResultNone {
+-		// Already tried in this episode,
+-		// and the strand is dead still.
+-		return driverRevival{startFallback: true}
+-	}
+-
+-	logger.Info("battenshed: reviving the halted child's dead driver strand", "producer", p.name, "slug", p.slug)
+-	reviveErr := p.deps.ReviveStrands(ctx)
+-	after, readErr := p.deps.DriverStrand(ctx)
+-	revived := reviveErr == nil && readErr == nil && after == ChildDriverLive
+-	result := reviveResultFailed
+-	if revived {
+-		result = reviveResultOK
+-	} else {
+-		logger.Warn("battenshed: the revive left the child's driver strand not live", "producer", p.name, "slug", p.slug, "revive_error", reviveErr, "read_error", readErr, "strand", after)
+-	}
+-	p.writeRevivedMarker(result)
+-	return driverRevival{startFallback: !revived}
+-}
+-
+ // awaitingStep is the awaiting arm for a child halted at a human hand-off.
+ // It reports the hand-off while no decision exists, and it resumes the child once per decision.
+ // A decision already acted on has two outcomes.
+diff --git a/internal/battenshed/innerrun_halted_test.go b/internal/battenshed/innerrun_halted_test.go
+index 41a2bbc7d..968846518 100644
+--- a/internal/battenshed/innerrun_halted_test.go
++++ b/internal/battenshed/innerrun_halted_test.go
+@@ -427,9 +427,13 @@ type restepHarness struct {
+ 	dirty      []string
+ 	// handBack, when set, is the check the binary re-step asks about the halted status.
+ 	handBack func(status shedengine.Status) bool
++	// resumeStop, when set, is the check the resume re-step asks about the failed status.
++	resumeStop func(status shedengine.Status) bool
+ 	// spawnErrs is consumed one per spawn; a spawn past the end succeeds.
+ 	spawnErrs []error
+ 	spawns    int
++	// spawnAt is when each spawn happened, as an offset from the clock's start.
++	spawnAt []time.Duration
+ 	// buildReads is when each read of the build seam happened, as an offset from the clock's start.
+ 	buildReads []time.Duration
+ 	started    time.Time
+@@ -466,6 +470,7 @@ func (h *restepHarness) producer() shedengine.ShedProducer {
+ 		deps.ReadStatus = func(string, string) (shedengine.Status, bool, error) { return h.status, true, nil }
+ 		deps.Spawn = func(context.Context) error {
+ 			h.spawns++
++			h.spawnAt = append(h.spawnAt, h.clock.Now().Sub(h.started))
+ 			if len(h.spawnErrs) == 0 {
+ 				return nil
+ 			}
+@@ -482,6 +487,7 @@ func (h *restepHarness) producer() shedengine.ShedProducer {
+ 		}
+ 		deps.ChildDirtyPaths = func() ([]string, error) { return h.dirty, nil }
+ 		deps.HandBack = h.handBack
++		deps.ResumeStop = h.resumeStop
+ 		h.deps = &deps
+ 		// The child's own driver ran before it halted, so a spawn is already confirmed,
+ 		// and the pass that sees it running spawns nothing.
+@@ -664,9 +670,140 @@ func TestInnerRun_BinaryChangeSkipsALandingHalt(t *testing.T) {
+ 	}
+ }
+ 
++// resumeStopError is the error a dead loop's stop writes when lym ended the loop for the run's next driver.
++const resumeStopError = "shedverbs: step B interrupted (loop-ended-by-lym-for-resume); way forward: lym ended the loop for the run's next driver, which re-steps it; re-run lym shed step run-1 --until-stop only when no driver does"
++
++// configureResumeStop makes the harness's child a failed resume stop on an unchanged build.
++// Only the resume re-step then spawns.
++func configureResumeStop(h *restepHarness) {
++	h.status.State, h.status.Error, h.changed = shedengine.StateFailed, resumeStopError, false
++	h.resumeStop = func(status shedengine.Status) bool { return status.Error == resumeStopError }
++}
++
++// TestInnerRun_ResumeStopRestepsAFailedChild asserts a failed resume stop is re-stepped once per stop.
++// The re-step waits while a child lock is held, goes before the revive and holds across a restart.
++// A refused spawn is retried with a doubling wait, up to the cap unless the driver has only not parked yet,
++// and every other condition spawns nothing.
++func TestInnerRun_ResumeStopRestepsAFailedChild(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("OncePerStopAndAcrossARestart", func(t *testing.T) {
++		t.Parallel()
++		h := newRestepHarness(t)
++		configureResumeStop(h)
++		// Unlike call, passes never show the child running.
++		passes := func() {
++			for range 6 {
++				if outcome, ptr, err := h.producer().Call(context.Background()); err != nil || outcome != shedengine.Yield {
++					t.Fatalf("pass = %v %+v %v; want a Yield", outcome, ptr, err)
++				}
++				h.clock.Sleep(context.Background(), h.poll)
++			}
++		}
++
++		passes()
++		if h.spawns != 1 {
++			t.Fatalf("spawns = %d; want 1 across the passes over one stop", h.spawns)
++		}
++		// The next stop writes the status file again at the same state, row and history length.
++		h.clock.bumpStatus()
++		passes()
++		if h.spawns != 2 {
++			t.Errorf("spawns = %d after a second stop at the same halt; want 2", h.spawns)
++		}
++	})
++
++	t.Run("ADeadDriverStrandIsReplacedBeforeAnyRevive", func(t *testing.T) {
++		t.Parallel()
++		h := newRestepHarness(t)
++		configureResumeStop(h)
++		h.strand = ChildDriverDead
++		h.producer()
++		revives := 0
++		spawn := h.deps.Spawn
++		h.deps.Spawn = func(ctx context.Context) error {
++			h.strand = ChildDriverLive
++			return spawn(ctx)
++		}
++		h.deps.ReviveStrands = func(context.Context) error {
++			revives++
++			h.strand = ChildDriverLive
++			return nil
++		}
++
++		h.call(6)
++
++		if h.spawns != 1 || revives != 0 {
++			t.Errorf("spawns = %d, revives = %d; want 1 and 0", h.spawns, revives)
++		}
++	})
++
++	refusals := []struct {
++		name    string
++		refusal error
++		// wantAt is when the spawns happen, in seconds, at a probe of one second.
++		wantAt []time.Duration
++	}{
++		{name: "AFailedSpawnIsRetriedUpToTheCap", refusal: errors.New("bootstrap failed"), wantAt: []time.Duration{0, 1, 3, 7, 15}},
++		{name: "ADriverNotYetParkedIsRetriedPastTheCap", refusal: ErrChildNotParked, wantAt: []time.Duration{0, 1, 3, 7, 15, 31}},
++	}
++	for _, tt := range refusals {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newRestepHarness(t)
++			configureResumeStop(h)
++			h.probe = time.Second
++			for range resumeRestepAttemptCap + 1 {
++				h.spawnErrs = append(h.spawnErrs, tt.refusal)
++			}
++
++			h.call(40)
++
++			want := slices.Clone(tt.wantAt)
++			for i := range want {
++				want[i] *= time.Second
++			}
++			if !slices.Equal(h.spawnAt, want) {
++				t.Errorf("spawns at %v; want %v", h.spawnAt, want)
++			}
++		})
++	}
++
++	tests := []struct {
++		name       string
++		configure  func(h *restepHarness)
++		wantSpawns int
++	}{
++		{name: "UnwiredCheckDoesNot", configure: func(h *restepHarness) { h.resumeStop = nil }},
++		{name: "AnotherFailureDoesNot", configure: func(h *restepHarness) {
++			h.status.Error = "shedverbs: step B interrupted (loop-ended-by-lym); way forward: x"
++		}},
++		{name: "BlockedChildDoesNot", configure: func(h *restepHarness) { h.status.State = shedengine.StateBlocked }},
++		{name: "LiveDriverStrandIsLeftToTheBootstrap", configure: func(h *restepHarness) { h.strand = ChildDriverLive }, wantSpawns: 1},
++		{name: "HeldRunLockDoesNot", configure: func(h *restepHarness) { h.runLock = true }},
++		{name: "HeldDriverLockDoesNot", configure: func(h *restepHarness) { h.driverLock = true }},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newRestepHarness(t)
++			configureResumeStop(h)
++			tt.configure(h)
++
++			h.call(6)
++
++			if h.spawns != tt.wantSpawns {
++				t.Errorf("spawns = %d; want %d", h.spawns, tt.wantSpawns)
++			}
++		})
++	}
++}
++
+ // TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep runs passes over a blocked child with a new producer each.
+ // It then reads the record they leave as a reader outside the row does.
+-// A halt is quiet once a pass saw it, spent its revive and sent its notices, until its binary re-step is due.
++// A halt is quiet once a pass saw it, spent its revive and sent its notices.
++// It stays quiet until its binary or resume re-step is due or a failed resume stop is written again.
+ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -675,9 +812,13 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		strand   ChildDriverStrand
+ 		handBack bool
+ 		unsent   bool
+-		passes   int
++		// refusedResume makes the child a failed resume stop whose re-step spawn is refused.
++		refusedResume bool
++		passes        int
+ 		// after is how long after the last pass the record is read.
+ 		after time.Duration
++		// rewritten reads the record against a status file written again since the last pass.
++		rewritten bool
+ 		// read changes the child status the record is read against.
+ 		read func(status *shedengine.Status)
+ 		want bool
+@@ -691,11 +832,18 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		{name: "AFailedReviveWithBothNoticesSentIsQuiet", strand: ChildDriverDead, passes: 2, want: true},
+ 		{name: "ALongerHistoryIsANewHalt", passes: 1, read: func(s *shedengine.Status) { s.History = append(s.History, shedengine.HistoryEntry{}) }},
+ 		{name: "AChildBackRunningIsNot", passes: 1, read: func(s *shedengine.Status) { s.State = shedengine.StateRunning }},
++		{name: "ARefusedResumeReStepNotYetDueIsQuiet", handBack: true, refusedResume: true, passes: 1, want: true},
++		{name: "ARefusedResumeReStepDueIsNot", handBack: true, refusedResume: true, passes: 1, after: 2 * time.Second},
++		{name: "AResumeStopWrittenAgainIsNot", handBack: true, refusedResume: true, passes: 1, rewritten: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			h := newRestepHarness(t)
++			if tt.refusedResume {
++				configureResumeStop(h)
++				h.spawnErrs = []error{fmt.Errorf("%w: not parked", ErrChildNotParked)}
++			}
+ 			h.strand, h.changed = tt.strand, false
+ 			if tt.handBack {
+ 				h.handBack = func(shedengine.Status) bool { return true }
+@@ -717,7 +865,15 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 				tt.read(&child)
+ 			}
+ 
+-			got, err := HaltQuiet(h.scratchDir, "innerrun", child, h.clock.Now().Add(tt.after))
++			if tt.rewritten {
++				h.clock.bumpStatus()
++			}
++			info, err := os.Stat(h.clock.statusPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++
++			got, err := HaltQuiet(h.scratchDir, "innerrun", child, info.ModTime(), h.clock.Now().Add(tt.after))
+ 
+ 			if err != nil || got != tt.want {
+ 				t.Errorf("HaltQuiet() = %v, %v; want %v, nil", got, err, tt.want)
+diff --git a/internal/battenshed/innerrun_haltquiet.go b/internal/battenshed/innerrun_haltquiet.go
+index c941e7b93..5d2d2a65c 100644
+--- a/internal/battenshed/innerrun_haltquiet.go
++++ b/internal/battenshed/innerrun_haltquiet.go
+@@ -1,9 +1,10 @@
+ // innerrun_haltquiet.go reads, for a reader outside the Run-Shed row, whether a halted child's pass has work yet.
+-// It also keeps the revived marker that reading rests on.
++// It also holds the revive of a halted child's dead driver strand and the revived marker that reading rests on.
+ 
+ package battenshed
+ 
+ import (
++	"context"
+ 	"os"
+ 	"slices"
+ 	"strconv"
+@@ -53,17 +54,21 @@ func (p *innerRunProducer) writeRevivedMarker(result string) {
+ }
+ 
+ // HaltQuiet reports whether the record under scratchDir shows nothing for a pass of producer to do at now.
+-// child is the blocked or failed child's status as the reader read it.
++// child is the blocked or failed child's status as the reader read it,
++// and childModified is the modification time of the status file it was read from.
+ // A scheduler that reads it true can hold the next pass until the child's status is written or the reading turns false.
+ // It reads true only when every one of these holds:
+ //   - a pass saw this halt: the record's episode is in child's state and the halt-warned marker holds child's history length;
+ //   - no other machine stands as the run's owner and no owner check is due;
+ //   - the episode's revive is spent: it was tried, or the child had no driver strand to revive;
+ //   - the episode's state-changed notice went or was dropped, and so did its driver-dead notice after a failed revive;
+-//   - the binary re-step of this halt is off, or its next check is due after now.
++//   - the binary re-step of this halt is off, or its next check is due after now;
++//   - no resume re-step of this halt is owed by now: the halt is no resume stop,
++//     or the status file was not written since the re-step saw it,
++//     and its spawn went, its attempts ran out or its next check is due after now.
+ //
+ // A missing record or marker reads as false, and a read that fails for another reason is returned.
+-func HaltQuiet(scratchDir, producer string, child shedengine.Status, now time.Time) (bool, error) {
++func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModified, now time.Time) (bool, error) {
+ 	if child.State != shedengine.StateBlocked && child.State != shedengine.StateFailed {
+ 		return false, nil
+ 	}
+@@ -78,6 +83,12 @@ func HaltQuiet(scratchDir, producer string, child shedengine.Status, now time.Ti
+ 	if restep.Stop != restepStopKey(child) || !restep.Off && !restep.NextAt.After(now) {
+ 		return false, nil
+ 	}
++	if resume := memory.ResumeRestep; resume.Stop == restep.Stop {
++		due := resumeRestepOwed(resume.Spawned, resume.Attempts) && !resume.NextAt.After(now)
++		if due || !resume.Written.Equal(childModified) {
++			return false, nil
++		}
++	}
+ 	warned, err := os.ReadFile(haltWarnedFile(scratchDir, producer))
+ 	if os.IsNotExist(err) {
+ 		return false, nil
+@@ -105,3 +116,57 @@ func HaltQuiet(scratchDir, producer string, child shedengine.Status, now time.Ti
+ 	}
+ 	return true, nil
+ }
++
++// driverRevival reports what a revive of the child's driver strand found.
++type driverRevival struct {
++	// startFallback is true when the halted reason should also name `lym loom start`:
++	// the child has no driver strand in reed state, or a revive failed in this episode.
++	startFallback bool
++}
++
++// reviveDeadDriver brings back the dead driver strand of a halted or awaiting child, at most once per episode.
++// It does so by reviving the child's strands.
++// A retiring strand is left to `lym loom start`.
++// A live strand needs nothing.
++// A child with no driver strand has nothing to revive, which it never tells from a Go-driven child by the seed.
++// The attempt, or the finding of no strand, is recorded in the revived marker, which stands until the episode ends;
++// a marker recording an attempt says the episode was tried, since each pass builds a new producer.
++// It changes no run state and removes no park marker.
++// Every failure is warned about and never fails the row; a repeating strand is read once per episode.
++func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
++	strand, err := p.deps.DriverStrand(ctx)
++	if err != nil {
++		p.seamFailed(failDriverStrandRead, err)
++		return driverRevival{}
++	}
++	p.seamRecovered(failDriverStrandRead)
++	switch strand {
++	case ChildDriverNone:
++		if _, found := readReviveResult(p.scratchDir, p.name); !found {
++			p.writeRevivedMarker(reviveResultNone)
++		}
++		return driverRevival{startFallback: true}
++	case ChildDriverDead:
++	default:
++		return driverRevival{}
++	}
++
++	if result, found := readReviveResult(p.scratchDir, p.name); found && result != reviveResultNone {
++		// Already tried in this episode,
++		// and the strand is dead still.
++		return driverRevival{startFallback: true}
++	}
++
++	logger.Info("battenshed: reviving the halted child's dead driver strand", "producer", p.name, "slug", p.slug)
++	reviveErr := p.deps.ReviveStrands(ctx)
++	after, readErr := p.deps.DriverStrand(ctx)
++	revived := reviveErr == nil && readErr == nil && after == ChildDriverLive
++	result := reviveResultFailed
++	if revived {
++		result = reviveResultOK
++	} else {
++		logger.Warn("battenshed: the revive left the child's driver strand not live", "producer", p.name, "slug", p.slug, "revive_error", reviveErr, "read_error", readErr, "strand", after)
++	}
++	p.writeRevivedMarker(result)
++	return driverRevival{startFallback: !revived}
++}
+diff --git a/internal/battenshed/innerrun_memory.go b/internal/battenshed/innerrun_memory.go
+index 4ffd6a7ba..e297d3088 100644
+--- a/internal/battenshed/innerrun_memory.go
++++ b/internal/battenshed/innerrun_memory.go
+@@ -50,6 +50,8 @@ type innerRunMemory struct {
+ 	Failures map[string]int `json:"failures"`
+ 	// Restep is the binary re-step's interval and last reading.
+ 	Restep memoryRestep `json:"restep"`
++	// ResumeRestep is the resume re-step's stop, attempts and interval.
++	ResumeRestep memoryResumeRestep `json:"resume_restep"`
+ 	// WatchedAnswer is how the watched marker was last answered.
+ 	WatchedAnswer int `json:"watched_answer"`
+ 
+@@ -111,6 +113,16 @@ type memoryRestep struct {
+ 	Off bool `json:"off"`
+ }
+ 
++// memoryResumeRestep is the record's form of the resume re-step's watch state.
++type memoryResumeRestep struct {
++	Stop     string        `json:"stop"`
++	Written  time.Time     `json:"written"`
++	Spawned  bool          `json:"spawned"`
++	Attempts int           `json:"attempts"`
++	Interval time.Duration `json:"interval"`
++	NextAt   time.Time     `json:"next_at"`
++}
++
+ // loadMemory reads the memory record into the producer and into a fresh childWait, which becomes the Call's wait state.
+ // A missing record reads as empty, and one that does not decode reads as empty with one Warn.
+ // A read that fails for any other reason is returned.
+@@ -142,6 +154,8 @@ func (p *innerRunProducer) applyMemory(memory innerRunMemory) {
+ 	p.ownedBy, p.ownedSubject, p.ownerNoticed, p.ownerDue, p.ownerCovered = memory.OwnedBy, memory.OwnedSubject, memory.OwnerNoticed, memory.OwnerDue, memory.OwnerCovered
+ 	p.failures.Restore(memory.Failures)
+ 	p.restep = restepWatch{stop: memory.Restep.Stop, build: memory.Restep.Build, interval: memory.Restep.Interval, nextAt: memory.Restep.NextAt, attempts: memory.Restep.Attempts, dirtyLogged: memory.Restep.DirtyLogged, off: memory.Restep.Off}
++	resume := memory.ResumeRestep
++	p.resume = resumeRestepWatch{stop: resume.Stop, written: resume.Written, spawned: resume.Spawned, attempts: resume.Attempts, interval: resume.Interval, nextAt: resume.NextAt}
+ 	p.watchedAnswer = watchedAnswer(memory.WatchedAnswer)
+ 	p.respawns, p.respawnStatusTime = memory.Respawns, memory.RespawnStatusTime
+ 
+@@ -172,6 +186,7 @@ func (p *innerRunProducer) saveMemory() {
+ 		OwnerCovered:      p.ownerCovered,
+ 		Failures:          p.failures.Ticks(),
+ 		Restep:            memoryRestep{Stop: p.restep.stop, Build: p.restep.build, Interval: p.restep.interval, NextAt: p.restep.nextAt, Attempts: p.restep.attempts, DirtyLogged: p.restep.dirtyLogged, Off: p.restep.off},
++		ResumeRestep:      memoryResumeRestep{Stop: p.resume.stop, Written: p.resume.written, Spawned: p.resume.spawned, Attempts: p.resume.attempts, Interval: p.resume.interval, NextAt: p.resume.nextAt},
+ 		WatchedAnswer:     int(p.watchedAnswer),
+ 		Respawns:          p.respawns,
+ 		RespawnStatusTime: p.respawnStatusTime,
+diff --git a/internal/battenshed/innerrun_resumestop.go b/internal/battenshed/innerrun_resumestop.go
+new file mode 100644
+index 000000000..b05381034
+--- /dev/null
++++ b/internal/battenshed/innerrun_resumestop.go
+@@ -0,0 +1,96 @@
++// innerrun_resumestop.go implements the halted arm's resume re-step:
++// a failed child whose loop lym ended for the run's next driver is re-stepped once per stop through its bootstrap.
++// A caller outside a Go driver that reports such a dead loop first leaves the child failed, with no driver to re-step it.
++
++package battenshed
++
++import (
++	"context"
++	"errors"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// resumeRestepAttemptCap caps the refused or failed spawns of one stop before the resume re-step gives up.
++const resumeRestepAttemptCap = 5
++
++// resumeRestepWatch is the resume re-step's state across the checks and Calls of one producer.
++type resumeRestepWatch struct {
++	// stop is the stop key of the failed halt the re-step is for, empty while the child stands at no such halt.
++	stop string
++	// written is the child status file's modification time at that halt.
++	// It tells apart two stops that leave the same stop key.
++	written time.Time
++	// spawned reports that a spawn for this stop returned success.
++	spawned bool
++	// attempts counts this stop's refused or failed spawns that count toward the cap.
++	attempts int
++	// interval is the wait after the next check, and nextAt is when that check is due.
++	interval time.Duration
++	nextAt   time.Time
++}
++
++// resumeRestepOwed reports whether a stop the resume re-step is for still owes a spawn:
++// none returned success yet and the attempts are below resumeRestepAttemptCap.
++func resumeRestepOwed(spawned bool, attempts int) bool {
++	return !spawned && attempts < resumeRestepAttemptCap
++}
++
++// resumeRestep re-steps a failed child once per stop when deps.ResumeStop marks its status.
++// Such a status records a loop lym ended for the run's next driver.
++// A status file written again at the same halt is a new stop.
++// It spawns unless the child's run lock or driver lock is held.
++// A driver strand never holds it back: the bootstrap starts a driver or resumes a parked one, and refuses a working one.
++// It spawns nothing while another machine owns the run,
++// and a spawn refused as owned elsewhere holds the run for the owner.
++// The interval between checks starts at the notice probe and doubles up to binaryRestepCeiling.
++// A refused or failed spawn is retried at the next due check, at most resumeRestepAttemptCap times.
++// A refusal because the driver has not parked or is busy is retried with no limit, since that driver clears on its own.
++// It never fails the row.
++// It reports whether a spawn returned success in this check, so the halted arm leaves the child to the driver it started.
++// A nil deps.ResumeStop switches the re-step off.
++func (p *innerRunProducer) resumeRestep(ctx context.Context, w *childWait) (bool, *waitEnd) {
++	status := w.status
++	if status.State != shedengine.StateFailed || p.deps.ResumeStop == nil || !p.deps.ResumeStop(status) {
++		p.resume = resumeRestepWatch{}
++		return false, nil
++	}
++	if stop := restepStopKey(status); stop != p.resume.stop || !w.baseline.Equal(p.resume.written) {
++		p.resume = resumeRestepWatch{stop: stop, written: w.baseline, interval: p.noticeProbe}
++	}
++	now := p.deps.Now()
++	if !resumeRestepOwed(p.resume.spawned, p.resume.attempts) || p.ownedBy != "" || now.Before(p.resume.nextAt) {
++		return false, nil
++	}
++	p.resume.nextAt = now.Add(p.resume.interval)
++	p.resume.interval = min(2*p.resume.interval, binaryRestepCeiling)
++
++	if p.driverLocksHeld(ctx) {
++		return false, nil
++	}
++
++	logger.Info("battenshed: re-stepping the failed child whose loop lym ended for its next driver", "producer", p.name, "slug", p.slug, "stop", p.resume.stop)
++	spawnErr := p.deps.Spawn(ctx)
++	logger.Info("battenshed: inner shed run wait complete", "producer", p.name, "slug", p.slug)
++	if spawnErr != nil {
++		if cerr := cancelErr(ctx, p.name); cerr != nil {
++			return false, hardEnd(cerr)
++		}
++		if owner, owned := spawnOwnedElsewhere(spawnErr); owned {
++			p.ownedElsewhere(ctx, w, owner, "")
++			return false, nil
++		}
++		notParked, busy := errors.Is(spawnErr, ErrChildNotParked), errors.Is(spawnErr, ErrChildDriverBusy)
++		if !notParked && !busy {
++			p.resume.attempts++
++		}
++		logger.Warn("battenshed: the failed child's resume re-step was refused; retrying at the next due check", "producer", p.name, "slug", p.slug, "attempt", p.resume.attempts, "cap", resumeRestepAttemptCap, "refused_as_not_parked", notParked, "refused_as_busy", busy, "error", spawnErr)
++		return false, nil
++	}
++	p.resume.spawned = true
++	recordSpawnConfirmed(p.name, p.slug, p.scratchDir, SpawnConfirmedFile(p.scratchDir, p.name))
++	p.reportState(w, "inner shed run failed where lym ended its loop for the run's next driver; it was re-stepped and this run keeps watching")
++	return true, nil
++}
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 7e78c3d0a..8ae80569e 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -93,7 +93,7 @@
+ //     Such a pass would only find the child at work, so the next pass waits for a status write or another trigger.
+ //     Nor does it give one to a run whose child's halt is quiet (RunView.ChildHaltQuiet):
+ //     the child is blocked or failed, a pass saw the halt, spent its revive and sent its notices,
+-//     its binary re-step is off or not yet due, and the same lock record and marker readings hold.
++//     neither its binary re-step nor a resume re-step is due, and the same lock record and marker readings hold.
+ //     Either run keeps the loop waking at the probe interval, so a probe tick once its re-step is due gives the pass.
+ //   - Each pass runs inside the dobby's process and wakes the loop when it exits, as a watch event does.
+ //     When the pass moved the run on, to another producer or a longer history, or refused to continue it,
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index 666c858e3..b4db6c05f 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -71,8 +71,8 @@ type RunView struct {
+ 	// A step of an llm driver holds the run lock, so between two of its steps the child does not read as driving.
+ 	ChildDriving bool
+ 	// ChildHaltQuiet reports whether the child of a halted run has nothing for a pass to do yet:
+-	// it is blocked or failed, a pass saw the halt, spent its revive and sent its notices,
+-	// and the halt's binary re-step is off or not yet due.
++	// it is blocked or failed, and a pass saw the halt, spent its revive and sent its notices.
++	// Its binary re-step is off or not yet due, and it owes no resume re-step that is due.
+ 	// No parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
+ 	ChildHaltQuiet bool
+ 	// DependencyPending reports whether the board lists a pending dependency in the run entry's current depends_on.
+diff --git a/internal/shedverbs/loopenvelope.go b/internal/shedverbs/loopenvelope.go
+index 1f7b3f288..0f6aeaeed 100644
+--- a/internal/shedverbs/loopenvelope.go
++++ b/internal/shedverbs/loopenvelope.go
+@@ -105,7 +105,7 @@ func loopEnvelope(step map[string]any, loop loopObject) map[string]any {
+ // so the run is stepped again only when it is meant to go on.
+ // For ResumeStopCause it says the run's next driver re-steps the run.
+ func interruptedError(runID, producer, cause string) (string, string) {
+-	message := fmt.Sprintf("shedverbs: step %s interrupted (%s)", producer, cause)
++	message := fmt.Sprintf("shedverbs: step %s %s", producer, interruptedCauseText(cause))
+ 	switch cause {
+ 	case DeliberateStopCause:
+ 		return message, fmt.Sprintf("lym ended the loop on purpose, so re-run lym shed step %s --until-stop only when the run is meant to go on", runID)
+@@ -116,6 +116,18 @@ func interruptedError(runID, producer, cause string) (string, string) {
+ 	return message, wayForward
+ }
+ 
++// interruptedCauseText renders the clause of an interrupted stop's error that names its cause.
++func interruptedCauseText(cause string) string {
++	return "interrupted (" + cause + ")"
++}
++
++// ResumeStopFailure reports whether status is the failed stop of a loop lym ended for the run's next driver.
++// It reads the cause clause of the status's error, the one mark of that cause the status file keeps.
++// A driver that finds the run failed tells such a stop from every other failure by it, and re-steps it.
++func ResumeStopFailure(status shedengine.Status) bool {
++	return status.State == shedengine.StateFailed && strings.Contains(status.Error, " "+interruptedCauseText(ResumeStopCause))
++}
++
+ // interruptedRecord writes the error-form full envelope of a step that ended without one, as <traceID>.json in the steps directory.
+ // It returns the envelope with the path written, which is empty when no record could be kept.
+ func interruptedRecord(spec *Spec, traceID, errText, traceFile, friction string) (map[string]any, string) {
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index b6dabceea..027182e20 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -518,8 +518,8 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 		if code != 1 || env["kind"] != KindInterrupted || env["error"] != wantError || loop["stop"] != string(LoopStopInterrupted) || loop["deliberate_stop"] != true {
+ 			t.Errorf("exit/kind/error/stop/deliberate_stop = %d/%v/%v/%v/%v; want the interrupted deliberate stop", code, env["kind"], env["error"], loop["stop"], loop["deliberate_stop"])
+ 		}
+-		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError {
+-			t.Errorf("status state/error = %s/%q; want failed with the stop's text, so no driver restarts the loop", st.State, st.Error)
++		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError || ResumeStopFailure(st) {
++			t.Errorf("status state/error = %s/%q, ResumeStopFailure = %v; want failed with the stop's text and no resume stop, so no driver restarts the loop", st.State, st.Error, ResumeStopFailure(st))
+ 		}
+ 		const wantSender = "by process 77 (lym batten cancel run-1)"
+ 		if !strings.HasPrefix(cause, "loop-ended-by-lym: loop dead-1 ended without an envelope") || !strings.Contains(cause, wantSender) {
+@@ -546,8 +546,8 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 		if _, deliberate := loop["deliberate_stop"]; loop["resume_stop"] != true || deliberate {
+ 			t.Errorf("loop resume_stop = %v, deliberate_stop present %v; want resume_stop true and no deliberate_stop", loop["resume_stop"], deliberate)
+ 		}
+-		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError {
+-			t.Errorf("status state/error = %s/%q; want failed with the stop's text", st.State, st.Error)
++		if st := w.readStatus(); st.State != shedengine.StateFailed || st.Error != wantError || !ResumeStopFailure(st) {
++			t.Errorf("status state/error = %s/%q, ResumeStopFailure = %v; want failed with the stop's text, read as a resume stop", st.State, st.Error, ResumeStopFailure(st))
+ 		}
+ 	})
+ 

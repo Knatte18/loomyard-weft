@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "In internal/battenshed/innerrun_resumestop.go#resumeRestep and its callers, does every new resume stop of a re-stepped child get its own re-step, including a second stop at the same row and history length (restepStopKey in internal/battenshed/innerrun_binaryrestep.go; WriteFailedStop in internal/shedengine/failedstop.go appends no history entry), while one unchanged stop is not spawned for twice, also across a restart of the producer?"
+  - "Where the resume watch is read for owed work (internal/battenshed/innerrun_haltquiet.go and its caller childHaltQuiet in internal/battencli/dobbyreads.go), does it agree with what resumeRestep would do at the next check, so that the dobby is neither given passes that do nothing nor denied a pass that is owed?"
+  - "When the failed child's llm driver strand is live and parked, retiring, busy, or dead (driverAtWork in internal/battenshed/innerrun.go, the parkedLive branch and the retiring-strand replacement in internal/loomcli/start.go), does the re-step reach the child, does every wait end or back off, and does the resumed driver actually re-step a failed resume stop under contracts/stencils/shed/shed-template-driver.md?"
+  - "Do the tests in internal/battenshed/innerrun_halted_test.go fail when the behaviour they name is broken, in particular a second stop at one halt key, a live driver strand or held run lock, and the order of resumeRestep against the dead-strand revive in haltedStep?"
+  - "Do the prose accounts match the code as committed: the resumeRestep doc comment, the resume_stop section of contracts/specs/loom-status-spec.md, the change description _lym/landing/summary.md (design decisions, tests left unrun, merge danger) and the commit messages in the range 529159ce1fbf3e1353e145f13fa4c8319b3ba30f..HEAD (Root-Cause trailer for a bug fix)?"
+---
