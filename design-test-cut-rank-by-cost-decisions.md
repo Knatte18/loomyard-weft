@@ -2,8 +2,6 @@
 
 `test-cut-rank-by-cost-decisions` · Note · feature
 
-Depends on: [`test-cut-rank-by-cost`](design-test-cut-rank-by-cost.md)
-
 The ranking of Go test packages by gate cost is at `docs/benchmarks/test-package-cost-ranking.md`.
 
 Findings that ask for a decision:
