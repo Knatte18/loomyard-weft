@@ -276,32 +276,6 @@
       "filed_by": "dobby-pass-pause-gate"
     },
     {
-      "id": 3106,
-      "handle": "T9",
-      "slug": "gatecli-test-cost-cut",
-      "title": "Cut internal/gatecli test time to the 60 s package budget",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\nBring `internal/gatecli`'s tests under the 60 s package budget, as 617043b77 and 4bdfda73c did for `internal/fabricengine`:\nfind the tests that repeat a costly step, such as a hub build, a gate call or a tenter start,\nshare that step once per test binary or fold the repeating subtests into one broad test.\n\n## Measure\n\nStart from `lym gate report`'s slowest tests and `package_costs` for the package,\nand state the before and after figures in the change description.\n\n## Limits\n\n- Every test keeps what it proves; nothing replaced by recorded behaviour.\n- Fewer, broader tests; add no test function.\n",
-      "status": "done",
-      "created": "2026-12-19T09:47:20Z",
-      "revised": "2026-12-19T11:23:38Z",
-      "released": "2026-12-19T09:47:29Z",
-      "project": "gate-speed"
-    },
-    {
       "id": 3109,
       "handle": "T10",
       "slug": "farmlive-release-only",
@@ -315,9 +289,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "gatecli-test-cost-cut"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/farmlive",
         "internal/testkit/tiergate",
@@ -385,31 +357,6 @@
       "filed_by": "tenter-bytes-notice-names-no-run"
     },
     {
-      "id": 3119,
-      "handle": "T16",
-      "slug": "boardengine-broad-flow-tests",
-      "title": "Rewrite internal/boardengine tests as broad flow tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/boardengine"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim\n\nRewrite the tests of `internal/boardengine` the way 42172d7c2 rewrote `internal/fabricengine`: replace the narrow tests with a few broad flow tests that each build one fixture and walk a whole flow through it, asserting at each step.\n\n## Why\n\n`lym gate report` (2026-12-19) puts this package among the costliest in the gate: about 5382 git calls and 22 CPU seconds per tier run. Git process starts from per-test fixtures are the cost, as `docs/research/test-git-call-sources.md` found. The fabricengine rewrite is the one gate-speed change that cut a package by a large factor.\n\n## Done when\n\n- Every behaviour the old tests asserted is asserted by a flow test, or the change description names why it is dropped.\n- The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.\n",
-      "status": "done",
-      "created": "2026-12-19T11:24:50Z",
-      "revised": "2026-12-19T11:24:50Z",
-      "released": "2026-12-19T11:25:12Z",
-      "project": "gate-speed"
-    },
-    {
       "id": 3121,
       "handle": "T3",
       "slug": "boardengine-git-calls-rest",
@@ -422,9 +369,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "boardengine-broad-flow-tests"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/hubforge",
         "internal/boardengine",

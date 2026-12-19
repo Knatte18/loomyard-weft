@@ -2,8 +2,6 @@
 
 `farmlive-release-only` · Task · enhancement, gate, farm, deploy · starting · Worktree-Create
 
-Depends on: [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md)
-
 ## Goal
 
 `internal/farmlive` tests install, update, release probes and the peer service with a built `lym`.

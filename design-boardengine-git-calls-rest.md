@@ -2,8 +2,6 @@
 
 `boardengine-git-calls-rest` · Task · enhancement, testkit, board · starting · Worktree-Create
 
-Depends on: [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md)
-
 internal/boardengine still runs 4,090 tier1 git calls after boardengine-broad-flow-tests (from 5,382).
 The run's census: 2,046 by the code under test, 543 by hub template builds, 539 by the fixtures of the shared eight-pair reconcile hub.
 
