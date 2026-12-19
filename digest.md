@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:41:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:42:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-broad-flow-tests
 
+- 12-19 11:42 settle by ly:RELAY: relayed the answerer's answer to question #9940 to ly:loomcli-broad-flow-tests:darn, because the answerer answered within the run's records
 - 12-19 11:41 settle by ly:RELAY: batched the held-turn notice #9941 of ly:loomcli-broad-flow-tests:darn, because an answerer works on its question #9940
 - 12-19 11:41 settle by ly:RELAY: started an answerer for question #9940 from ly:loomcli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
