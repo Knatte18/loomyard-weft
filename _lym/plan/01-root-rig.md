@@ -1,7 +1,7 @@
 # Card 1 — root-rig
 
 **Create:**
-- `plan:internal/shuttleengine#bareEngine` -> `type bareEngine struct`
+- `internal/shuttleengine#bareEngine`
 
 **Edit:**
 - `internal/shuttleengine#noInputBoxStep`

@@ -1,0 +1,523 @@
+{
+  "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
+  "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
+  "planFingerprint": "89e9ee29fcd281a22ce65605a55f9a48e011cf77261775dfedeca82a6195e0c5",
+  "planFileHashes": {
+    "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
+    "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
+    "02-root-gate-rules.md": "011a74eb091090c13b3be7073bcd6dc395a38e439a1196c33bdffe0af4f47226",
+    "03-root-turn-end-rule.md": "b6cc9ac119f128104ec1a863bc2633f4df53b396bc01792a9ee55fa965b83f74",
+    "04-root-limit-rule.md": "ea1220402243c97a6395c09734c5c7abff577bb4a7d25ae5ee9dca318eaac377",
+    "05-root-session-flow.md": "ab9fb08ef5da8692f27e23d0e9f7d5d8ca1c1a8f330b7e373c810748ac737842",
+    "06-root-gated-flow.md": "d5b539140648d988f13e3a1b219659539844eb97cc97e849c4d858a1d77e953d",
+    "07-root-usage-limit-flow.md": "26050e5e7503e01c921b2b6b071734c16696a45c6c8dd9330766cd583b062490",
+    "08-root-startup-flow.md": "3c655d71666339715a6ac2b59fa9e2cd8750742378bfc483123f012a76ade3bd",
+    "09-root-cut.md": "7d89c12d9a7043dd10fe56e7465679eead9e4a4afdf104ac5ec60f3b49dc0948",
+    "10-claude-rig.md": "c313929d850e1e108a9ec2ff91bda545456560c51b6588315fb5f0afc1df8a93",
+    "11-claude-slice-rule.md": "e36e42901a23f311d0a91459c8444c26de4c76653caf5dc6416fbbe332f24762",
+    "12-claude-prepare-flow.md": "f186a6b9f1befec4639fcd9c328e2b631f68115bb06fcba7ac35ac4e7535ff53",
+    "13-claude-hook-table.md": "a87da144d8345291a2f1c6acc2d835f6f2081b2105ffdcc4215ca14c7ab77004",
+    "14-claude-cut.md": "7013195e8182d8090a6eb4064fd130e2cd58e6fc7565324784d62a5f1bc96694",
+    "15-codex-rig.md": "b233a13e77e18e1a1f12720f403c9f66f463d61974447a85a6f3c3fa722811fe",
+    "16-codex-slice-rule.md": "91214cac21a1e535d7ce73940c411710176104e8357eb3ccdbf8456a19061a2d",
+    "17-codex-sandbox-rule.md": "145a12a781e9b3dbc9b85ded4179e0c0af03546956fb1c1cfd517d620ae4d0e2",
+    "18-codex-prepare-flow.md": "85b18b39149acaefb1f5fcdb84f9b8d841cf4813539dc3a57123b1145d2efef6",
+    "19-codex-hook-table.md": "9fc45a6814fe2fda577416bc002ab9f67a23c9ed365aa79c820d33e35a092a1d",
+    "20-codex-cut.md": "cb65d91144b9d3650582058f0e8827a565e2d1725e3cd3048d3fe1d35174fb12"
+  },
+  "planOverviewFrameHash": "b64a0a3d6609f0f3d8130c0a6d98997362fef4c43cdcff994a43dbfb5c160423",
+  "partition": [
+    {
+      "cards": [
+        "01-root-rig"
+      ],
+      "profile": "dag",
+      "estimate": 340942,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 11500,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 1200,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 36.18,
+            "written": 250842
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-root-gate-rules",
+        "03-root-turn-end-rule"
+      ],
+      "profile": "dag",
+      "estimate": 184484,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 15380,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 624,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:cmd/lym": 2000,
+              "package:internal/shuttleengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 8.64,
+            "written": 60240.00000000001
+          },
+          {
+            "card": 3,
+            "card_text": 456,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:cmd/lym": 2000,
+              "package:internal/shuttleengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30264.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-root-limit-rule",
+        "05-root-session-flow",
+        "06-root-gated-flow",
+        "07-root-usage-limit-flow",
+        "08-root-startup-flow",
+        "09-root-cut"
+      ],
+      "profile": "dag",
+      "estimate": 157634,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 20408,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 456,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30264.000000000004
+          },
+          {
+            "card": 5,
+            "card_text": 408,
+            "reads": {
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 1.08,
+            "written": 7860.000000000001
+          },
+          {
+            "card": 6,
+            "card_text": 444,
+            "reads": {
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4170
+          },
+          {
+            "card": 7,
+            "card_text": 336,
+            "reads": {
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4062.0000000000005
+          },
+          {
+            "card": 8,
+            "card_text": 276,
+            "reads": {
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4002.0000000000005
+          },
+          {
+            "card": 9,
+            "card_text": 816,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/shuttle-reed.md": 3372,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/shuttleengine": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 1.08,
+            "written": 8268
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-claude-rig",
+        "11-claude-slice-rule",
+        "12-claude-prepare-flow"
+      ],
+      "profile": "dag",
+      "estimate": 197140,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 13024,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 456,
+            "reads": {
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 10.8,
+            "written": 74976
+          },
+          {
+            "card": 11,
+            "card_text": 408,
+            "reads": {
+              "file:internal/shuttleengine/claudeengine/doc.go": 7836,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26490
+          },
+          {
+            "card": 12,
+            "card_text": 324,
+            "reads": {
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4050.0000000000005
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-claude-hook-table",
+        "14-claude-cut"
+      ],
+      "profile": "dag",
+      "estimate": 148364,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 16340,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 648,
+            "reads": {
+              "file:internal/shuttleengine/claudeengine/envfile_integration_test.go": 1476,
+              "file:internal/shuttleengine/claudeengine/pluginhook_integration_test.go": 1296,
+              "file:internal/shuttleengine/claudeengine/statusline_integration_test.go": 936,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 6.48,
+            "written": 45360
+          },
+          {
+            "card": 14,
+            "card_text": 612,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/shuttle-reed.md": 3372,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/shuttleengine/claudeengine": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/shuttleengine/claudeengine": 2000
+            },
+            "messages": 1.08,
+            "written": 8064.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-codex-rig"
+      ],
+      "profile": "dag",
+      "estimate": 214162,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 4576,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 576,
+            "reads": {
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 18.900000000000002,
+            "written": 130986.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-codex-slice-rule",
+        "17-codex-sandbox-rule",
+        "18-codex-prepare-flow"
+      ],
+      "profile": "dag",
+      "estimate": 145456,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 6172,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 408,
+            "reads": {
+              "file:internal/shuttleengine/codexengine/doc.go": 1104,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26490
+          },
+          {
+            "card": 17,
+            "card_text": 384,
+            "reads": {
+              "file:internal/shuttleengine/codexengine/doc.go": 1104,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30192.000000000004
+          },
+          {
+            "card": 18,
+            "card_text": 276,
+            "reads": {
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4002.0000000000005
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "19-codex-hook-table",
+        "20-codex-cut"
+      ],
+      "profile": "dag",
+      "estimate": 119144,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 17084,
+        "cards": [
+          {
+            "card": 19,
+            "card_text": 480,
+            "reads": {
+              "file:internal/shuttleengine/codexengine/guards_run_test.go": 2244,
+              "file:internal/shuttleengine/codexengine/hookrun_test.go": 2364,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 2.16,
+            "written": 15384.000000000002
+          },
+          {
+            "card": 20,
+            "card_text": 624,
+            "reads": {
+              "file:docs/research/no-fake-other-modules/shuttle-reed.md": 3372,
+              "package:docs/research/no-fake-other-modules": 2000,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:docs/research/no-fake-other-modules": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 1.08,
+            "written": 8076.000000000001
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "root-rig",
+      "cards": [
+        "01-root-rig"
+      ],
+      "cardHashes": {
+        "01-root-rig": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f"
+      },
+      "startSha": "215fa5d7bb3c40d0eec76610a05363b03fe1457d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:45:53Z",
+      "begunAt": "2026-12-19T15:45:53Z",
+      "endedAt": "2026-12-19T15:55:26Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-root-rig",
+        "status": "done",
+        "head_sha": "76a39304619aed5cecfab34816577828fb70f7ef",
+        "deviations": [
+          "internal/shuttleengine/fakes_test.go",
+          "internal/shuttleengine/hold_test.go",
+          "internal/shuttleengine/session_test.go"
+        ]
+      },
+      "cardShas": [
+        "76a39304619aed5cecfab34816577828fb70f7ef"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/01-root-rig-a1.yaml",
+      "strandGuid": "1a9b5570f1e8c7759bc3ce8b382e012b",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:45:53Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "76a39304619aed5cecfab34816577828fb70f7ef"
+  },
+  "lastEnd": "76a39304619aed5cecfab34816577828fb70f7ef"
+}

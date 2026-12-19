@@ -8,7 +8,7 @@
 - `internal/shuttleengine#newFixture`
 - `internal/shuttleengine#fakeReed`
 - `internal/shuttleengine#sessionFakeEngine`
-- `plan:internal/shuttleengine#bareEngine`
+- `internal/shuttleengine#bareEngine`
 - `internal/shuttleengine#Runner.Start`
 - `internal/shuttleengine#Run.Send`
 - `internal/shuttleengine#Run.Wait`
