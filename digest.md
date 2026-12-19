@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 git-call-census
+
+- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
+- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## hub-templates-boardengine
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T7 git-call-census
-
-- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## hub-templates-loomcli
 
