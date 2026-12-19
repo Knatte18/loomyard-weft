@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "4c31b00dd542c37c08ea103c05b59543c0ba2525",
+  "added_decisions": [
+    {
+      "title": "Whole-tree calls take --all, one extra repeat per farm fallback",
+      "digest": "fc83a09276a1e557d2bc33728444d27bc4ba1e5b3fb0dabf536b8ef1b26077e8"
+    }
+  ]
+}
