@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light |  | 1 |  | 3h<br>2h | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light |  | 2 |  | 3h<br>2h | testkit |
 
 ### Layer A (1)
 
@@ -113,8 +113,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid |  | 2 |  | 40m<br>39m | deploy, landing |
-| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · solid |  | 3 |  | 0m<br>0m | tools, gate |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid |  | 3 |  | 40m<br>39m | deploy, landing |
+| T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · solid |  | 1 |  | 0m<br>0m | tools, gate |
 
 ### Layer A (1)
 
