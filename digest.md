@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:16:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:16:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## git-call-census
-
-- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
-- 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
-- 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
-- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## peer-machines-live-trial
 
+- 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
 - 12-19 10:15 settle by ly:RELAY: handed question #9844 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: an approval on Septim, run from a shell outside any lym session. The entry says "The operator runs the steps on Septim from a host shell" (## Cap), and step 2 (## Steps) has the peers approved on both sides. The asker reports that Septim's approval of neve named no hub, so its tier 1 call of step 3 was refused before any run.
 - 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -34,6 +25,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
 - 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
+
+## git-call-census
+
+- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
+- 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
+- 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
+- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## U3 step-peer-machines-live-77bf6d4b
 
