@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-bytes-notice-names-no-run
 
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
 - 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
