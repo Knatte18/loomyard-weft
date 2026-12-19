@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:44:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:44:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-board-creel-slack
+## T14 test-cut-board-creel-slack
 
+- 12-19 15:44 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
 - 12-19 15:44 settle by ly:orch: decision add: TestTriageStart keeps its six refusals as rows over its one hub, because Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
 - 12-19 15:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
@@ -1324,7 +1325,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: depends_on, because Waits of B2 burler-fix-no-accepted-review, per the line.
 
 ## U2 approve-sandbox-agent-policy
 
