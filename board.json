@@ -463,32 +463,6 @@
       "filed_by": "bench-tier-times-neve-septim"
     },
     {
-      "id": 3101,
-      "handle": "T16",
-      "slug": "farmlive-test-sleep",
-      "title": "Cut the sleeps in internal/farmlive's tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/farmlive"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\n`internal/farmlive` is the costliest package in tier 1 and the second in tier 2 by `lym gate report`'s `package_costs`,\nand most of its time is `sleep_seconds`.\nReplace each fixed sleep or poll interval in its tests with a wait on the event it stands for,\nsuch as a channel, a listener's ready signal or an injected clock.\n\n## Measure\n\nState the package's `sleep_seconds` and CPU per tier before and after, from `lym gate report`'s latest rows.\n\n## Limits\n\n- Every test keeps what it proves against a real listener; nothing replaced by recorded behaviour.\n- Add no test function.\n",
-      "status": "done",
-      "created": "2026-12-19T09:31:49Z",
-      "revised": "2026-12-19T09:31:49Z",
-      "released": "2026-12-19T09:32:01Z",
-      "project": "gate-speed"
-    },
-    {
       "id": 3102,
       "handle": "T2",
       "slug": "dobby-pass-gate-remaining-calls",
@@ -668,7 +642,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "farmlive-test-sleep",
         "gate-report-slowest-tests",
         "gatecli-test-cost-cut",
         "tent-policy-agent-cache"
