@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:45:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:45:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-call-census
@@ -1478,6 +1478,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:45 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-local-tcp-sandboxes, because the note-to-task row gives the module the line's notes
 - 12-19 09:44 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-trial-step3-rer-c9-531fcad3`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a `user` note, which the entry types never make a task and which records a step only the operator can take, so I set a triage_skip on it and made no task.
 - 12-19 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rer-c9-531fcad3, because the note-to-task row gives the module the line's notes
 - 12-19 09:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
