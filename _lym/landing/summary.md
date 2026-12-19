@@ -1,45 +1,41 @@
-# deploy: release the commit read before the build
+# deploy: a commit landing mid-deploy no longer fails the deploy
 
-A production deploy that signs a release now reads the commit and the `ly` plugin files it releases before it builds lym.
-Before, it read both only after the build and the release gate had run.
-A commit landing on the checkout during that time moved HEAD,
-so the release named a commit the installed lym was not stamped with, and the deploy refused the release with "lym is installed and no release is written".
-Two landings close together on `main` hit this: the first one's deploy failed even though the second one's deploy releases a tree that holds its commit.
+A production deploy on a machine with the release key took the commit its release names from HEAD at signing time,
+after building and testing `lym`.
+When another landing moved `main` during that work, the installed `lym`'s stamp did not match the new HEAD.
+The deploy then failed and halted the Land row, although the newer commit holds the earlier one.
 
 ## What changes
 
-- `pushedGate` returns the HEAD it checked against `origin/main`,
-  and `readReleaseSource` reads the release from the checkout at that point: the commit, the plugin ref, the plugin tar and its tree hash.
-- `writeRelease` signs and writes that source with the installed lym's digest, stamp and serial, and reads no git state of its own.
-- `signRelease` splits its stamp refusal in two.
-  A lym with no revision stamp keeps the `-buildvcs=false` way forward.
-  A lym stamped with another commit means HEAD moved before the build stamped it, which leaves a short window between the read and the start of `go build`;
-  that refusal's way forward is to deploy again.
+- The deploy takes the commit from the pushed-work check, and reads the plugin files before it builds `lym`.
+- After the release gate passes, it reads HEAD again and signs only when HEAD still names that commit.
+- When HEAD has moved, the deploy prints why, writes no release, starts no farm listener and exits 0.
+  This applies whether the move came before or after the build stamped `lym`.
+- A failed build or release gate still fails the deploy, whether or not HEAD moved.
+- With HEAD unchanged, a `lym` with no revision stamp or another commit's stamp is still refused,
+  now with a separate message and way forward for each.
+
+`doc.go`, `docs/overview.md` and `docs/gate-farm.md` describe the no-release outcome.
 
 ## Design decisions
 
-- The release is read from the working tree before the build, not from git objects at the commit.
-  The plugin tar is still written by `lymrelease.WritePluginTar` from files on disk,
-  and the stamp check catches a HEAD that moves between the read and the build.
-- Two Land rows' deploys already run one at a time, since each Land row holds the hub's land lock for its whole body.
-  The race was between a deploy and a landing's own commit onto the checkout, which takes no land lock.
-  This change makes the deploy indifferent to such a commit instead of making the landing wait for the deploy.
-  Blocking a landing for the length of a deploy's release gate would hold every landing for that time.
-- The release gate still runs on whatever tree the checkout holds when it starts.
-  After a commit lands, that tree holds the released commit, so it tests a superset of it.
+- A moved HEAD ends in success rather than a release of the earlier commit.
+  The build or the release gate may have read the newer commit's files, so neither can vouch for the earlier one.
+- The newer commit is released only by a deploy of its own.
+  A Land row's landing runs one, but a commit that reaches `main` another way, such as a hand squash-merge, does not.
+  The installed `lym` then has no newer release until the next deploy.
+- The change adds no locking: two Land rows' deploys already run one at a time under the hub's land lock.
 
-## Tests
+## To check by hand
 
-- `TestReadReleaseSource_KeepsTheReleaseReadBeforeALaterCommit` in the new `tools/deploy/releasesource_test.go` is a new top-level test.
-  No test of the package covered reading a release from a git checkout.
-  It reads a release from a temporary repository, commits a plugin change on top, and checks that the signed release still names the first commit and that the plugin tar holds the first content.
-- `TestSignRelease`'s `LymStampedWithAnotherCommit` row now expects the deploy-again refusal.
+No test reaches the second HEAD read in `run` or its handling of a moved checkout;
+the tests cover `signRelease`'s refusal and `readReleaseSource` on their own.
 
-## Check by hand
-
-The full production deploy runs only on a machine that holds the release key.
-To check it, run the deploy there and land a commit onto the checkout while its release gate runs.
-The deploy should sign a release of the commit it started from.
+- A HEAD move before the build stamps `lym`, followed by a passing release gate, should end in exit 0 with no release
+  and so not halt the Land row (`run` in `tools/deploy/main.go`, `signRelease` in `tools/deploy/release.go`).
+- The build and the release gate in `run` read the working tree, and only commit IDs are compared afterwards.
+  An uncommitted change made after the clean-tree check, with HEAD unchanged, is not detected,
+  so the release can name a commit other than the tree that was built or tested.
 
 ## Merge danger
 
