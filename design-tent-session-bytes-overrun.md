@@ -1,6 +1,6 @@
 # Tented sessions overrun the 16384 session_bytes budget
 
-`tent-session-bytes-overrun` · Task · bug, shuttle · landing · Finalize
+`tent-session-bytes-overrun` · Task · bug, shuttle · done
 
 The shipped agent policy sets the proxy budget `session_bytes: 16384`.
 During run cs-quantity-isnegative on `cs`, tenter reported six `session_bytes` overruns of about 16.7k between 21:09 and 21:10 UTC on 2026-12-18.
