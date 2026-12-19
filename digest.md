@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:59:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:59:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 cold-restore-bytes-in-lym
 
+- 12-19 19:59 board-write by ly:orch: changed T20 cold-restore-bytes-in-lym: released, status draft → none, because Release R1 option 1 now
 - 12-19 19:59 board-write by ly:orch: created T20 cold-restore-bytes-in-lym (task); merged R1 cold-restore-measure into cold-restore-bytes-in-lym, because Operator chose option 1 for R1: build the cold restore measurement into lym
 
 ## test-fold-ideengine
@@ -1535,7 +1536,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:29 landing by ly:DOBBY: trial-step3-rerun-cs-sbone: landed as 688148afa672
 - 12-18 20:08 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 19:59 settle by ly:RELAY: closed the user note step-trial-step3-rerun-99d8c0f5, because the run moved on from where its agent asked for the operator's step
 
 ## burler-fix-no-review-on-resume
 
