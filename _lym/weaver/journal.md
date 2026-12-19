@@ -128,3 +128,16 @@ Reads:
 - `internal/reedcli/recovery_integration_test.go` lines 25-50: TestRecovery_RealTmux and its four subtests
 - `internal/reedcli/smoke_lifecycle_test.go`: TestSmokeSessionReconcile and TestSmokeUpRefusesAWorktreeNameTmuxWouldRewrite
 - `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer
+
+## Batch 17-reedcli-cli-lifecycle-flow, attempt 1
+
+Card 17 is committed; the card gate passed, and a tier2 run of the changed reedcli tests the gate listed passed (54 discovered, 0 skipped).
+That tier2 run needed `--host local`: the farm refused tier2 because its lym build differs from this hub's.
+The gate's cold fixer rewrapped comments in cli_integration_test.go and committed them as 7a15e27e4, not under the card's "(fix)" subject.
+TestCLILifecycle_RealTmux holds its scenarios as testX functions in the same file, each on a hub of its own.
+It now holds coldAddLaunchCmd, skipWithoutMultiplexer, runVerb, statusNames, listRows, writeTruncatedState and downOnCleanup.
+TestSmokeRemoveLastStrandThenAddRunsTheNewCommand is Windows-only and did not run.
+
+Reads:
+- `internal/reedcli/cli_integration_test.go` lines 33-85: TestCLILifecycle_RealTmux, its scenario table and downOnCleanup
+- `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer

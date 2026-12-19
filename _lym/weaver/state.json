@@ -1,7 +1,7 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "69f1c5f052a3fb9aa2f564fdd45987789a9277e9d7347c32743c797d8e43cc95",
+  "planFingerprint": "6e83a46bf530106462ad6a665c165dfd4bc2beae2d0f6a62e1d02410fb87a757",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
     "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
@@ -20,7 +20,7 @@
     "14-reedcli-rig.md": "1f3e5225a1d878049a5ce28af504d2595baaf82c3698fd51ee1a98afef20531b",
     "15-reedcli-window-flow.md": "119c8f24809b313ffb151857b26d9195b3ac1cd9c169c6948bf1de2bebe583d1",
     "16-reedcli-recovery-flow.md": "731cc058da6644ed782c1999f4cc1cdd5136b2445c12d2a0d5111fcf2a77d060",
-    "17-reedcli-cli-lifecycle-flow.md": "6542eec54b91465b18e834798af555e4eff994cb71f2622c5360fe61da32110d",
+    "17-reedcli-cli-lifecycle-flow.md": "b887a8d669b814d83b6b673638cebe8343f866d17d8a00a147fd623b59976145",
     "18-reedcli-watchdog-flow.md": "53ecf22c370790d8c569259f08b0ee030adec1cb8030ec92e0acea6245acd9f2",
     "19-reedcli-redundancy-cut.md": "94e7681edabcd305db11d5cf4c15bc2b21a015bd4c782399c27639d1fe31f44c"
   },
@@ -488,7 +488,7 @@
         "17-reedcli-cli-lifecycle-flow"
       ],
       "profile": "dag",
-      "estimate": 162680,
+      "estimate": 161984,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -504,7 +504,7 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 38588,
+        "read_union": 37892,
         "cards": [
           {
             "card": 17,
@@ -513,7 +513,7 @@
               "file:internal/reedcli/naming_integration_test.go": 3156,
               "file:internal/reedcli/smoke_coldstart_test.go": 2304,
               "file:internal/reedcli/smoke_debuglog_test.go": 1404,
-              "file:internal/reedcli/smoke_lifecycle_test.go": 4140,
+              "file:internal/reedcli/smoke_lifecycle_test.go": 3444,
               "file:internal/reedcli/smoke_proctree_test.go": 12,
               "file:internal/reedcli/smoke_selvage_keepalive_test.go": 3576,
               "file:internal/reedcli/smoke_teardown_test.go": 2712,
@@ -714,6 +714,34 @@
       },
       "cardShas": [
         "579ea923760ca05b8a45b091b3be7e35cccafed8"
+      ]
+    },
+    "17": {
+      "slug": "reedcli-cli-lifecycle-flow",
+      "cards": [
+        "17-reedcli-cli-lifecycle-flow"
+      ],
+      "cardHashes": {
+        "17-reedcli-cli-lifecycle-flow": "b887a8d669b814d83b6b673638cebe8343f866d17d8a00a147fd623b59976145"
+      },
+      "startSha": "579ea923760ca05b8a45b091b3be7e35cccafed8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:30:07Z",
+      "begunAt": "2026-12-19T19:30:07Z",
+      "endedAt": "2026-12-19T19:44:05Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "17-reedcli-cli-lifecycle-flow",
+        "status": "done",
+        "head_sha": "7a15e27e413981447a636fc2690fb52c2c076b94",
+        "deviations": [
+          "internal/reedcli/cli_integration_test.go",
+          "internal/reedcli/smoke_test.go"
+        ]
+      },
+      "cardShas": [
+        "7a15e27e413981447a636fc2690fb52c2c076b94"
       ]
     },
     "6": {
@@ -937,6 +965,16 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:24:40Z"
+    },
+    {
+      "batch": 17,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/17-reedcli-cli-lifecycle-flow-a1.yaml",
+      "strandGuid": "64a87e4491996792119aa9f26d5c0b74",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:30:07Z"
     }
   ],
   "batchEnds": {
@@ -945,10 +983,11 @@
     "14": "606f4c2f9b4d06be826c7998c23aec10bc9852b4",
     "15": "85aa42f45a661153d1bd8aac594601dcba71bbe2",
     "16": "579ea923760ca05b8a45b091b3be7e35cccafed8",
+    "17": "7a15e27e413981447a636fc2690fb52c2c076b94",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
     "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
     "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
     "9": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
   },
-  "lastEnd": "579ea923760ca05b8a45b091b3be7e35cccafed8"
+  "lastEnd": "7a15e27e413981447a636fc2690fb52c2c076b94"
 }

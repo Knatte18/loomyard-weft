@@ -1,7 +1,7 @@
 # Card 17 — reedcli-cli-lifecycle-flow
 
 **Create:**
-- `plan:internal/reedcli#TestCLILifecycle_RealTmux` -> `func TestCLILifecycle_RealTmux(t *testing.T)`
+- `internal/reedcli#TestCLILifecycle_RealTmux`
 
 **Edit:**
 - `tools/sandbox/SANDBOX-REED-SUITE.md`
