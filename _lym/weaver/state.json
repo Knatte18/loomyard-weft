@@ -426,7 +426,7 @@
         "20-codex-cut"
       ],
       "profile": "dag",
-      "estimate": 119144,
+      "estimate": 119120,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -442,7 +442,7 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 17084,
+        "read_union": 17060,
         "cards": [
           {
             "card": 19,
@@ -460,7 +460,7 @@
             "card": 20,
             "card_text": 624,
             "reads": {
-              "file:docs/research/no-fake-other-modules/shuttle-reed.md": 3372,
+              "file:docs/research/no-fake-other-modules/shuttle-reed.md": 3348,
               "package:docs/research/no-fake-other-modules": 2000,
               "package:internal/shuttleengine/codexengine": 2000,
               "tests:docs/research/no-fake-other-modules": 2000,
@@ -559,6 +559,21 @@
       "cardShas": [
         "c55d7c1d515139812236f30726b607cd49ecb4b1"
       ]
+    },
+    "15": {
+      "slug": "codex-rig",
+      "cards": [
+        "15-codex-rig"
+      ],
+      "cardHashes": {
+        "15-codex-rig": "b233a13e77e18e1a1f12720f403c9f66f463d61974447a85a6f3c3fa722811fe"
+      },
+      "startSha": "c55d7c1d515139812236f30726b607cd49ecb4b1",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:30:49Z",
+      "begunAt": "2026-12-19T17:30:49Z",
+      "terminal": false,
+      "status": ""
     },
     "2": {
       "slug": "root-gate-rules",
@@ -671,12 +686,25 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:10:52Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/15-codex-rig-a1.yaml",
+      "strandGuid": "3910ef66abeefb84da97340e27441edc",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:30:49Z"
     }
   ],
   "batchEnds": {
     "1": "76a39304619aed5cecfab34816577828fb70f7ef",
     "10": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
     "13": "c55d7c1d515139812236f30726b607cd49ecb4b1",
+    "15": "c55d7c1d515139812236f30726b607cd49ecb4b1",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
