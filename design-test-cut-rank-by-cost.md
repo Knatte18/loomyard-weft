@@ -2,8 +2,6 @@
 
 `test-cut-rank-by-cost` · Task · research, testkit, gate
 
-Depends on: [`test-cut-shuttle`](design-test-cut-shuttle.md), [`test-cut-webster`](design-test-cut-webster.md), [`test-cut-gate-report`](design-test-cut-gate-report.md), [`test-cut-reed`](design-test-cut-reed.md), [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md), [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md), [`test-cut-shed`](design-test-cut-shed.md), [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md), [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
-
 ## Why
 
 The first test-cut wave cut test count but barely moved gate cost:
@@ -12,7 +10,7 @@ The aim stays few broad tests over many narrow ones; a second wave picks where t
 
 ## Scope
 
-1. Read `lym gate baseline` and the cost records it rests on, after every wave-one task has landed.
+1. Read `lym gate baseline` and the cost records it rests on now; leave out every package a running or queued test-cut task touches, as `lym board list` shows them.
 2. Rank the Go test packages by processes spawned, git setups and gate cost, heaviest first, with the counts per package.
 3. Name the pilot: the package whose tests would shed the most processes and git setups if folded into a few broad flows, with the tests to fold.
 4. Commit the ranking as a report under `docs/benchmarks/`, and state the top ten and the pilot in the change description.
