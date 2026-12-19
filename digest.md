@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:30:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:31:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 hub-templates-loomcli
 
+- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## creel-machine-mail-link-gate
