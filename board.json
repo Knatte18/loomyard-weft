@@ -569,7 +569,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Question\n\nWhich git commands make up the 5000 to 9500 git processes per tier that `lym gate report`'s `package_costs` shows\nfor `internal/loomcli`, `internal/battencli`, `internal/boardengine`, `internal/fabricengine`, `internal/fabriccli` and `internal/gatecli`,\nand which of them can one process serve?\n\n## Method\n\n- Run each package's tier 1 tests once through `lym gate test` with git's own trace (`GIT_TRACE` to a file under the worktree's `.scratch/`)\n  and tally the traces by subcommand and by calling lym function, in Go or with standard shell tools, never Python.\n- Split the calls into production calls the tests exercise and calls the test setup makes.\n- For each of the top calls, name a cheaper form:\n  one `git for-each-ref` or `git cat-file --batch` in place of many `rev-parse` or `show` calls,\n  a long-lived `cat-file --batch` process per repository, plumbing in place of porcelain, or a call that can be dropped.\n\n## Output\n\nA report under `docs/research/` with the tally, the proposed changes ranked by calls saved,\nand for each a note on whether it changes lym's production behaviour.\nEach proposal the operator takes becomes a task of its own.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-19T09:41:30Z",
       "revised": "2026-12-19T09:41:30Z",
       "released": "2026-12-19T09:41:35Z",
