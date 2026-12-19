@@ -1,0 +1,2363 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 2a7f87d2a..5beee3989 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -235,7 +235,7 @@ func TestGitrepoBoundary_PinnedRunCallSites(t *testing.T) {
+ var gitrepoRunners = []string{"run", "runChecked", "runCheckedStdin", "runCheckedEnv", "runCheckedWithin"}
+ 
+ // gitexecEntryPoints names the internal/gitexec functions that spawn git.
+-var gitexecEntryPoints = []string{"Run", "RunGit", "RunStdin", "RunWithEnv", "RunWithin"}
++var gitexecEntryPoints = []string{"Run", "RunContext", "RunGit", "RunGitContext", "RunStdin", "RunWithEnv", "RunWithin", "RunWithinContext"}
+ 
+ // countGitexecCalls counts the *ast.CallExpr nodes under n whose callee is one of gitexecEntryPoints.
+ // It counts call nodes rather than text.
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index 24a50bcad..ccbbab7fb 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -77,8 +77,10 @@ var allowedTmuxkitOutsideTmuxTier = []scankit.Entry{}
+ var bannedTokens = []string{
+ 	"gitexec.Run",
+ 	"gitexec.RunGit",
++	"gitexec.RunGitContext",
++	"gitexec.RunContext",
+ 	"gitexec.RunStdin",
+-	"gitexec.RunWithin",
++	"gitexec.RunWithinContext",
+ 	"gitexec.RunWithEnv",
+ 	"exec.Command",
+ 	"exec.CommandContext",
+diff --git a/docs/overview.md b/docs/overview.md
+index e893b4e35..f62b712d2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2291,6 +2291,8 @@ User-facing modules each get one `lym <module>` namespace:
+   It does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+   A run is one pass after another.
+   The dobby that drives the run runs each pass inside its own process, one goroutine per pass.
++  A pass carries a network gate of its own on its context, so a pause holds the network git calls of its catch-up and verdict fetches under its run's slug, and marks them in flight.
++  The dobby's own loop carries none and stays ungated.
+   `lym batten run <slug>` runs one pass by hand, in a process of its own, and exits.
+   A hand pass makes sure that dobby is live once it is over.
+   `lym beam land <slug>` starts no pass:
+diff --git a/internal/adoptcli/deps.go b/internal/adoptcli/deps.go
+index 29efb8bfa..49f8af437 100644
+--- a/internal/adoptcli/deps.go
++++ b/internal/adoptcli/deps.go
+@@ -101,7 +101,7 @@ func hubDepsAs(prime *lymcwd.Location, machine func() (string, error)) (adoptDep
+ 			return takeOverRun(prime, machine, slug, subject)
+ 		},
+ 		CatchUp: func() error {
+-			report, err := dobbyengine.CatchUp(battencli.HubCatchUp(prime, func() ([]string, error) { return battencli.HubRunSlugs(prime) }))
++			report, err := dobbyengine.CatchUp(battencli.HubCatchUp(context.Background(), prime, func() ([]string, error) { return battencli.HubRunSlugs(prime) }))
+ 			battencli.TellDetachedRuns(prime, report.Detached)
+ 			return err
+ 		},
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index d24ef29d6..e5513d037 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -322,7 +322,7 @@ func (c *battenCLI) armAt(location *lymcwd.Location, runID string, explicit bool
+ 		c.guard = hubStartGuard(location, runID)
+ 	}
+ 	if c.runVerdict == nil {
+-		c.runVerdict = hubRunVerdict(location, runID, c.actAside())
++		c.runVerdict = hubRunVerdict(c.networkContext, location, runID, c.actAside())
+ 	}
+ 	if verb == "run" && c.readopt.Add == nil {
+ 		c.readopt = hubReadoptSeams(location, c.reconcileOptions)
+@@ -366,7 +366,6 @@ func (c *battenCLI) loadRouting() error {
+ 
+ 	routing.MaxBounces = c.shedPaths.MaxBounces
+ 	c.routing = routing
+-
+ 	return nil
+ }
+ 
+@@ -622,14 +621,15 @@ func (c *battenCLI) actAside() runfsm.Aside {
+ 
+ // hubRunVerdict returns a reader of the act rule's verdict for slug's run over the hub of the prime location.
+ // The verdict is judged over the run's tracked records and this machine's inputs, with aside set aside.
+-// A code-tip wait fetches the run's records and code refs from origin and is judged again.
+-func hubRunVerdict(location *lymcwd.Location, slug string, aside runfsm.Aside) func() (runfsm.Verdict, error) {
++// A code-tip wait fetches the run's records and code refs from origin under network's context and is judged again.
++func hubRunVerdict(network func() context.Context, location *lymcwd.Location, slug string, aside runfsm.Aside) func() (runfsm.Verdict, error) {
+ 	read := func() (runfsm.Records, runfsm.Inputs, error) { return pairteardown.ReadRun(location, slug) }
+ 	fetch := func() error {
+-		if err := fetchRunForCatchUp(location, slug); err != nil {
++		ctx := network()
++		if err := fetchRunForCatchUp(ctx, location, slug); err != nil {
+ 			return err
+ 		}
+-		if err := gitrepo.New(location.WorktreePath()).Fetch(); err != nil {
++		if err := gitrepo.NewContext(ctx, location.WorktreePath()).Fetch(); err != nil {
+ 			return fmt.Errorf("%w: %v", dobbyengine.ErrOriginUnreachable, err)
+ 		}
+ 		return nil
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 0673a2bd0..97ae0b907 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -3,6 +3,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -68,10 +69,11 @@ func (c *battenCLI) catchUpRun() error {
+ // wireCatchUpSeams fills the catch-up and detach seams of a pass of slug's run over the prime location.
+ // A seam already set is kept.
+ // A pass catches up over its own run alone, so a hand pass fetches only that run's branches.
++// The catch-up's fetches, pulls and pushes go out under the pass's network context.
+ func (c *battenCLI) wireCatchUpSeams(location *lymcwd.Location, slug string) {
+ 	if c.catchUp == nil {
+ 		c.catchUp = func() (dobbyengine.CatchUpReport, error) {
+-			return dobbyengine.CatchUp(HubCatchUp(location, func() ([]string, error) { return []string{slug}, nil }))
++			return dobbyengine.CatchUp(HubCatchUp(c.networkContext(), location, func() ([]string, error) { return []string{slug}, nil }))
+ 		}
+ 	}
+ 	if c.detachNotice == nil {
+@@ -244,7 +246,9 @@ func (c *battenCLI) ownerAndSubject() (owner, subject string, ok bool) {
+ // The catch-up removes the hub's desktop launcher once this machine owns nothing there.
+ // A hub with no shortname keeps none.
+ // NoticeDetachOnce keeps one record per detach of a run, which every notice of that detach in the hub shares.
+-func HubCatchUp(prime *lymcwd.Location, runs func() ([]string, error)) dobbyengine.CatchUpDeps {
++// The Bolt pull, the fetches, the pushes and a hand-over go through the network gate ctx carries.
++// That gate goes ahead of the installed one.
++func HubCatchUp(ctx context.Context, prime *lymcwd.Location, runs func() ([]string, error)) dobbyengine.CatchUpDeps {
+ 	shortname, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(prime.HubPath))
+ 	pushSeams := catchUpPushSeams{
+ 		Pair:     catchUpPair,
+@@ -255,14 +259,14 @@ func HubCatchUp(prime *lymcwd.Location, runs func() ([]string, error)) dobbyengi
+ 	}
+ 	return dobbyengine.CatchUpDeps{
+ 		Launcher: dobbyengine.Launcher{BoardDir: fabriclayout.BoardDir(prime.HubPath), Shortname: shortname},
+-		PullBolt: func() error { return pullBoltForCatchUp(prime) },
++		PullBolt: func() error { return pullBoltForCatchUp(ctx, prime) },
+ 		Register: func() error { return registerThisMachine(prime) },
+ 		Runs:     runs,
+-		FetchRun: func(slug string) error { return fetchRunForCatchUp(prime, slug) },
++		FetchRun: func(slug string) error { return fetchRunForCatchUp(ctx, prime, slug) },
+ 		ReadRun:  func(slug string) (dobbyengine.CatchUpRun, error) { return readRunForCatchUp(prime, slug) },
+-		PushOwed: func(slug string) error { return pushOwedForCatchUp(prime, slug, pushSeams) },
++		PushOwed: func(slug string) error { return pushOwedForCatchUp(ctx, prime, slug, pushSeams) },
+ 		HandOver: func(slug, owner string) error {
+-			return pairteardown.HandOverOwnedElsewhere(prime, slug, owner, pairteardown.RunPush{})
++			return pairteardown.HandOverOwnedElsewhere(prime, slug, owner, pairteardown.RunPush{Context: ctx})
+ 		},
+ 		ApplyPauseIntents: func(slugs []string) error { return tendercli.PauseIntentEntries(prime, slugs) },
+ 		NoticeDetachOnce: func(slug string, detached bool, post func() (bool, error)) {
+@@ -285,7 +289,8 @@ func boltStands(prime *lymcwd.Location) (bool, error) {
+ // pullBoltForCatchUp brings the hub's Bolt level with origin.
+ // Each local change the pull's replay lost or refused is recorded in the hub's event record once the pull returns.
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip every board write.
+-func pullBoltForCatchUp(prime *lymcwd.Location) error {
++// The pull goes through the network gate ctx carries.
++func pullBoltForCatchUp(ctx context.Context, prime *lymcwd.Location) error {
+ 	stands, err := boltStands(prime)
+ 	if err != nil || !stands {
+ 		return err
+@@ -294,7 +299,7 @@ func pullBoltForCatchUp(prime *lymcwd.Location) error {
+ 		return nil
+ 	}
+ 	rec := fabricengine.NewMutations(prime.HubPath)
+-	skipped, detail, err := fabricengine.NewBolt(fabriclayout.BoltDir(prime.HubPath)).Pull(fabricengine.SyncOptions{}, rec)
++	skipped, detail, err := fabricengine.NewBolt(fabriclayout.BoltDir(prime.HubPath)).Pull(fabricengine.SyncOptions{Context: ctx}, rec)
+ 	boardengine.AppendReplayLosses(fabriclayout.BoardDir(prime.HubPath), "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+@@ -350,18 +355,19 @@ func catchUpPair(prime *lymcwd.Location, slug string) (*lymcwd.Location, bool, e
+ // fetchRunForCatchUp fetches the branches of the run of slug from origin.
+ // A fetch that fails in the local repository is returned as is, naming the local refs whose tips do not read.
+ // A records layout the fetch cannot read is returned as is, with the refspecs that restore it.
++// A fetch a cancel ended is returned as is.
+ // Any other failed fetch reads as an unreachable origin.
+-func fetchRunForCatchUp(prime *lymcwd.Location, slug string) error {
++func fetchRunForCatchUp(ctx context.Context, prime *lymcwd.Location, slug string) error {
+ 	pair, stands, err := catchUpPair(prime, slug)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	if stands {
+-		err = fabricengine.FetchPairTips(pair)
++		err = fabricengine.FetchPairTips(ctx, pair)
+ 	} else {
+-		err = fabricengine.FetchRecords(prime)
++		err = fabricengine.FetchRecords(ctx, prime)
+ 	}
+-	if errors.Is(err, fabricengine.ErrRecordsLayout) || errors.Is(err, fabricengine.ErrFetchFailedLocally) {
++	if errors.Is(err, context.Canceled) || errors.Is(err, fabricengine.ErrRecordsLayout) || errors.Is(err, fabricengine.ErrFetchFailedLocally) {
+ 		return err
+ 	}
+ 	if err != nil {
+@@ -441,8 +447,8 @@ type catchUpPushSeams struct {
+ // A push that stays owed starts that worktree's pusher and counts as done, so the run still starts.
+ // So does the pair of a run whose records a landing holds back.
+ // A push that meets another machine's takeover entry hands the run over, and ends the call with nil.
+-func pushOwedForCatchUp(prime *lymcwd.Location, slug string, seams catchUpPushSeams) error {
+-	push := pairteardown.RunPush{LockWait: seams.LockWait, BackoffSleep: seams.BackoffSleep, OwedUnrecorded: true}
++func pushOwedForCatchUp(ctx context.Context, prime *lymcwd.Location, slug string, seams catchUpPushSeams) error {
++	push := pairteardown.RunPush{LockWait: seams.LockWait, BackoffSleep: seams.BackoffSleep, OwedUnrecorded: true, Context: ctx}
+ 	start := func(target runpusher.Target) {
+ 		runpusher.RestartPusher(func() (bool, error) { return seams.Start(target) }, target.Location.WorktreePath())
+ 	}
+diff --git a/internal/battencli/catchup_integration_test.go b/internal/battencli/catchup_integration_test.go
+index 73b51a903..6b5398e31 100644
+--- a/internal/battencli/catchup_integration_test.go
++++ b/internal/battencli/catchup_integration_test.go
+@@ -6,6 +6,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"os"
+@@ -27,7 +28,7 @@ import (
+ 
+ // catchUpOver runs the catch-up of the hub over the pairs of slugs, through the production seams.
+ func catchUpOver(h *hubforge.Hub, slugs ...string) (dobbyengine.CatchUpReport, error) {
+-	return dobbyengine.CatchUp(HubCatchUp(h.Location, func() ([]string, error) { return slugs, nil }))
++	return dobbyengine.CatchUp(HubCatchUp(context.Background(), h.Location, func() ([]string, error) { return slugs, nil }))
+ }
+ 
+ // recordsTip returns the tip of the records branch on the hub's records origin.
+@@ -255,7 +256,7 @@ func TestHubCatchUpReads(t *testing.T) {
+ 			t.Fatalf("ResolveWorktree() = %v; want nil", err)
+ 		}
+ 
+-		err = fetchRunForCatchUp(prime, "ghost")
++		err = fetchRunForCatchUp(context.Background(), prime, "ghost")
+ 
+ 		if !errors.Is(err, fabricengine.ErrRecordsLayout) {
+ 			t.Errorf("fetchRunForCatchUp() error = %v; want it to wrap ErrRecordsLayout", err)
+@@ -283,7 +284,7 @@ func TestHubCatchUpReads(t *testing.T) {
+ 		t.Parallel()
+ 		h := copyHub(t, hubforge.Shape{Anchor: "."})
+ 
+-		got := HubCatchUp(h.Location, func() ([]string, error) { return nil, nil }).Launcher
++		got := HubCatchUp(context.Background(), h.Location, func() ([]string, error) { return nil, nil }).Launcher
+ 
+ 		want := dobbyengine.Launcher{BoardDir: fabriclayout.BoardDir(h.Location.HubPath), Shortname: hubforge.TestShortname}
+ 		if got != want {
+diff --git a/internal/battencli/catchup_test.go b/internal/battencli/catchup_test.go
+index 30785c742..d45146045 100644
+--- a/internal/battencli/catchup_test.go
++++ b/internal/battencli/catchup_test.go
+@@ -3,6 +3,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"strings"
+ 	"testing"
+@@ -23,7 +24,7 @@ func TestDetachNotice_IsPostedOncePerDetach(t *testing.T) {
+ 		hubRecord
+ 	)
+ 	c := newFakeReceiver(t, nil)
+-	record := HubCatchUp(c.location, nil).NoticeDetachOnce
++	record := HubCatchUp(context.Background(), c.location, nil).NoticeDetachOnce
+ 	steps := []struct {
+ 		name      string
+ 		reader    int
+diff --git a/internal/battencli/catchuppush_integration_test.go b/internal/battencli/catchuppush_integration_test.go
+index 3c9731b28..28a61a02b 100644
+--- a/internal/battencli/catchuppush_integration_test.go
++++ b/internal/battencli/catchuppush_integration_test.go
+@@ -4,6 +4,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -57,7 +58,7 @@ func newCatchUpPushFixture(t *testing.T) *catchUpPushFixture {
+ // push runs the catch-up's push step for slug through the production seams.
+ // It uses a short lock wait, no backoff delay and a start that records its target.
+ func (f *catchUpPushFixture) push(slug string) error {
+-	return pushOwedForCatchUp(f.h.Location, slug, catchUpPushSeams{
++	return pushOwedForCatchUp(context.Background(), f.h.Location, slug, catchUpPushSeams{
+ 		Pair: catchUpPair,
+ 		Held: pushledger.HeldRecordsCommit,
+ 		Push: pairteardown.PushRun,
+diff --git a/internal/battencli/codetipsettle.go b/internal/battencli/codetipsettle.go
+index 14ce3ce34..0727ed8cb 100644
+--- a/internal/battencli/codetipsettle.go
++++ b/internal/battencli/codetipsettle.go
+@@ -6,6 +6,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"time"
+ 
+@@ -53,7 +54,7 @@ func hubCodeTipDeps(prime *lymcwd.Location) codeTipDeps {
+ 			if err != nil {
+ 				return err
+ 			}
+-			return fabricengine.FetchPairTips(pair)
++			return fabricengine.FetchPairTips(context.Background(), pair)
+ 		},
+ 		HoldsTip: func(slug, tip string) (bool, error) {
+ 			pair, err := pairOf(slug)
+diff --git a/internal/battencli/inprocess.go b/internal/battencli/inprocess.go
+index 31e9a5248..b9ddd9a3a 100644
+--- a/internal/battencli/inprocess.go
++++ b/internal/battencli/inprocess.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/tendercli"
+ )
+ 
+ const (
+@@ -30,8 +31,12 @@ const (
+ 
+ // inProcessPass is what a pass run inside its caller's process keeps beside its receiver.
+ type inProcessPass struct {
++	// ctx is the pass's context, which stop ends.
++	ctx context.Context
+ 	// stop ends the pass's context.
+ 	stop context.CancelFunc
++	// network is the pass's context carrying the pass's own network gate; nil until the pass is wired in a hub.
++	network context.Context
+ 	// unregister removes the pass's in-process record; nil until the pass registers one.
+ 	unregister func()
+ }
+@@ -44,12 +49,15 @@ type inProcessPass struct {
+ // A cancel of the run that begins while the pass runs ends the pass's context,
+ // so the pass returns and frees the run's locks for the cancel.
+ // The pass leaves the dobby that drives the run alone, since that dobby is its caller.
++// The pass carries a network gate of its own on its context, whatever gate this process installed.
++// A pause holds the network calls the pass makes on its own goroutine through it, under its run's pause entry.
++// A wait there ends when the pass's context ends.
+ // A panic of the pass is recovered and logged with its stack; the pass then writes an error envelope and returns 2.
+ func RunPassInProcess(ctx context.Context, primeAnchor string, args []string, out io.Writer) (code int) {
+ 	ctx, stop := context.WithCancel(ctx)
+ 	defer stop()
+ 	c := newBattenCLI()
+-	c.inProcess = &inProcessPass{stop: stop}
++	c.inProcess = &inProcessPass{ctx: ctx, stop: stop}
+ 	defer func() {
+ 		if c.inProcess.unregister != nil {
+ 			c.inProcess.unregister()
+@@ -69,13 +77,28 @@ func RunPassInProcess(ctx context.Context, primeAnchor string, args []string, ou
+ 	return clihelp.RunRootCtx(lymcwd.WithCwd(ctx, primeAnchor), cmd, out)
+ }
+ 
+-// setGateSlug makes the process's network gate wait under slug's pause entry, for a pass in a process of its own.
+-// A pass run in process leaves that slug alone, since the gate is its host's and is shared by every pass in it.
+-// A host that starts in the hub root has no gate installed, and no pause then holds the network calls of its passes.
+-func (c *battenCLI) setGateSlug(slug string) {
++// gateNetworkCalls makes a pause hold the pass's network calls under slug's pause entry.
++// A pass in a process of its own moves the process's network gate to slug.
++// A pass run in process leaves its host's gate alone, since every pass in the host shares it, and the host may have none.
++// It carries a gate of its own on its network context instead, over the prime location; outside a hub it carries none.
++func (c *battenCLI) gateNetworkCalls(location *lymcwd.Location, slug string) {
+ 	if c.inProcess == nil {
+ 		pauserecord.SetGateSlug(slug)
++		return
++	}
++	if gate, ok := tendercli.PassGate(location, slug); ok {
++		c.inProcess.network = pauserecord.WithGate(c.inProcess.ctx, gate)
++	}
++}
++
++// networkContext returns the context the pass's network calls go out under.
++// It is the in-process pass's context carrying its gate once gateNetworkCalls set one, and the background otherwise,
++// so the calls of a pass in a process of its own go through the process's installed gate.
++func (c *battenCLI) networkContext() context.Context {
++	if c.inProcess != nil && c.inProcess.network != nil {
++		return c.inProcess.network
+ 	}
++	return context.Background()
+ }
+ 
+ // registerSeededRun records the batten of runID in the hub's owner record, for verb "run" only.
+diff --git a/internal/battencli/passgate_integration_test.go b/internal/battencli/passgate_integration_test.go
+new file mode 100644
+index 000000000..81cb5eda6
+--- /dev/null
++++ b/internal/battencli/passgate_integration_test.go
+@@ -0,0 +1,190 @@
++// passgate_integration_test.go drives the network gate a pass run in process carries, over a real hub fixture.
++
++package battencli
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/pairteardown"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/tendercli"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPassNetworkGate(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	const slug = "some-slug"
++
++	tests := []struct {
++		name string
++		// inProcess makes the receiver that of a pass run inside its caller's process.
++		inProcess bool
++		wantSlugs []string
++	}{
++		{"A_pass_run_in_process_marks_its_calls_in_flight_under_its_runs_slug", true, []string{slug}},
++		{"A_pass_in_a_process_of_its_own_carries_no_gate", false, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := copyHub(t, hubforge.Shape{Anchor: "."})
++			geometry, err := hubgeom.PauseGeometry(h.Location)
++			if err != nil {
++				t.Fatalf("PauseGeometry() = %v; want nil", err)
++			}
++			c := &battenCLI{}
++			if tt.inProcess {
++				pass, stop := context.WithCancel(context.Background())
++				t.Cleanup(stop)
++				c.inProcess = &inProcessPass{ctx: pass, stop: stop}
++			}
++
++			c.gateNetworkCalls(h.Location, slug)
++			_, done, err := pauserecord.NetworkContext(c.networkContext(), "fetch")
++			if err != nil {
++				t.Fatalf("NetworkContext() = %v; want nil", err)
++			}
++			defer done()
++
++			ops, err := pauserecord.ListNetOps(geometry.RecordPath, func(int, string) bool { return true })
++			if err != nil {
++				t.Fatalf("ListNetOps() = %v; want nil", err)
++			}
++			var slugs []string
++			for _, op := range ops {
++				slugs = append(slugs, op.Slug)
++			}
++			if len(slugs) != len(tt.wantSlugs) || (len(slugs) == 1 && slugs[0] != tt.wantSlugs[0]) {
++				t.Errorf("slugs of the calls in flight = %q; want %q", slugs, tt.wantSlugs)
++			}
++		})
++	}
++
++	// A pass cancelled before its calls go out stops each at the gate, so a call that drops the pass's context succeeds.
++	cancelledCalls := []struct {
++		name string
++		call func(c *battenCLI, h *hubforge.Hub) error
++	}{
++		{"A_cancelled_passs_wired_catch_up_stops_at_the_gate", func(c *battenCLI, h *hubforge.Hub) error {
++			if err := c.wire(h.Location, slug); err != nil {
++				return err
++			}
++			_, err := c.catchUp()
++			return err
++		}},
++		{"A_cancelled_passs_hand_over_stops_at_the_gate", func(c *battenCLI, h *hubforge.Hub) error {
++			c.gateNetworkCalls(h.Location, slug)
++			return pairteardown.HandOver(h.Location, "ghost", fabriclayout.TakeoverEntry{Machine: "oslo"}, pairteardown.RunPush{Context: c.networkContext()})
++		}},
++	}
++	for _, tt := range cancelledCalls {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := copyHub(t, hubforge.Shape{Anchor: "."})
++			geometry, err := hubgeom.PauseGeometry(h.Location)
++			if err != nil {
++				t.Fatalf("PauseGeometry() = %v; want nil", err)
++			}
++			pausedAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++			if _, err := pauserecord.Update(geometry.RecordPath, pausedAt, func(record *pauserecord.Record) error {
++				record.Live = []pauserecord.Entry{{Scope: slug, PausedAt: pausedAt}}
++				return nil
++			}); err != nil {
++				t.Fatalf("pauserecord.Update() = %v; want nil", err)
++			}
++			pass, stop := context.WithCancel(context.Background())
++			stop()
++			c := &battenCLI{}
++			c.inProcess = &inProcessPass{ctx: pass, stop: stop}
++
++			if err := tt.call(c, h); !errors.Is(err, context.Canceled) {
++				t.Errorf("the call = %v; want an error wrapping context.Canceled", err)
++			}
++		})
++	}
++
++	t.Run("A_passs_hand_over_is_marked_in_flight_under_its_runs_slug", func(t *testing.T) {
++		t.Parallel()
++		h := copyHub(t, hubforge.Shape{Anchor: "."})
++		geometry, err := hubgeom.PauseGeometry(h.Location)
++		if err != nil {
++			t.Fatalf("PauseGeometry() = %v; want nil", err)
++		}
++		pass, stop := context.WithCancel(context.Background())
++		t.Cleanup(stop)
++		c := &battenCLI{}
++		c.inProcess = &inProcessPass{ctx: pass, stop: stop}
++		c.gateNetworkCalls(h.Location, slug)
++
++		// The notice goes out once the hand-over's git steps are done, inside the hand-over.
++		var slugs []string
++		err = pairteardown.HandOver(h.Location, "ghost", fabriclayout.TakeoverEntry{Machine: "oslo"}, pairteardown.RunPush{
++			Context: c.networkContext(),
++			Notifier: func(string, fabriclayout.PushNotice) (bool, error) {
++				ops, err := pauserecord.ListNetOps(geometry.RecordPath, func(int, string) bool { return true })
++				for _, op := range ops {
++					slugs = append(slugs, op.Slug)
++				}
++				return true, err
++			},
++		})
++
++		if !errors.Is(err, fabricengine.ErrHandedOver) {
++			t.Fatalf("HandOver() = %v; want an error wrapping ErrHandedOver", err)
++		}
++		if !slices.Equal(slugs, []string{slug}) {
++			t.Errorf("slugs of the calls in flight during the hand-over = %q; want %q", slugs, []string{slug})
++		}
++	})
++
++	t.Run("A_cancel_of_a_held_catch_up_fetch_reads_as_a_cancel", func(t *testing.T) {
++		t.Parallel()
++		h := copyHub(t, hubforge.Shape{Anchor: "."})
++		geometry, err := hubgeom.PauseGeometry(h.Location)
++		if err != nil {
++			t.Fatalf("PauseGeometry() = %v; want nil", err)
++		}
++		pausedAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++		setLive := func(live ...pauserecord.Entry) {
++			if _, err := pauserecord.Update(geometry.RecordPath, pausedAt, func(record *pauserecord.Record) error {
++				record.Live = live
++				return nil
++			}); err != nil {
++				t.Errorf("pauserecord.Update() = %v; want nil", err)
++			}
++		}
++		setLive(pauserecord.Entry{Scope: slug, PausedAt: pausedAt})
++		gate, ok := tendercli.PassGate(h.Location, slug)
++		if !ok {
++			t.Fatal("PassGate() reported false; want the gate of a hub with a board")
++		}
++		pass, stop := context.WithCancel(context.Background())
++		t.Cleanup(stop)
++		gate.Notify = func(string) {}
++		// The pause lifts as the cancel ends the wait, so a probe of origin after the cancel would succeed.
++		gate.Sleep = func(ctx context.Context, _ time.Duration) error {
++			setLive()
++			stop()
++			return ctx.Err()
++		}
++
++		err = fetchRunForCatchUp(pauserecord.WithGate(pass, gate), h.Location, "ghost")
++
++		if !errors.Is(err, context.Canceled) {
++			t.Errorf("fetchRunForCatchUp() = %v; want an error wrapping context.Canceled", err)
++		}
++		if errors.Is(err, dobbyengine.ErrOriginUnreachable) || errors.Is(err, fabricengine.ErrFetchFailedLocally) {
++			t.Errorf("fetchRunForCatchUp() = %v; want a cancel blamed on neither origin nor the local repository", err)
++		}
++	})
++}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 59583b97d..ea7086758 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -953,7 +953,7 @@ func (c *battenCLI) commandDeps(location *lymcwd.Location, slug, executable stri
+ // need, over the resolved prime location and slug.
+ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	// Batten runs in the prime on behalf of one pair, so its network git and GitHub calls wait under that pair's pause entry.
+-	c.setGateSlug(slug)
++	c.gateNetworkCalls(location, slug)
+ 	c.wireCatchUpSeams(location, slug)
+ 	primeRunLockPath := PrimeRunLock(location)
+ 	primeLock := battenshed.PrimeLock{
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 3d5e9258a..459cc4b3a 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -459,7 +459,7 @@ func TestWire_PointsTheNetworkGateAtItsSlug(t *testing.T) {
+ 	}))
+ 
+ 	wiredPrime(t)
+-	_, done := pauserecord.Network("git fetch")
++	_, done, _ := pauserecord.NetworkContext(context.Background(), "git fetch")
+ 	done()
+ 
+ 	if !slept {
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 0406047fd..99c7c8cc4 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -421,9 +421,9 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	if geom.Slug == "" {
+ 		hibernateRequestPath = hibernatecli.RequestPath(prime)
+ 	}
+-	catchUp := battencli.HubCatchUp(prime, func() ([]string, error) {
+-		return battencli.DobbyPairSlugs(prime, geom, parents)
+-	})
++	// The dobby's own catch-up carries no network gate.
++	// It must reach origin under a hibernate's own pause, so no pause may hold it.
++	catchUp := battencli.HubCatchUp(context.Background(), prime, func() ([]string, error) { return battencli.DobbyPairSlugs(prime, geom, parents) })
+ 	underHold := orchcli.UnderOwnHold(prime)
+ 	settings := &tickBoard{prime: prime, boardDir: boardDir}
+ 	notifyOrch := scopedOrchNotice(worktree, geom.Slug)
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index 52fbd9f4f..c74838c9b 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -340,7 +340,9 @@ func (b *Bolt) commitWrites(route *tentBoard, repo *gitrepo.Repo, writes []BoltW
+ // A Bolt dirty with any other file, or diverged, cannot be brought up to date:
+ // it returns a non-empty skip with a detail naming the way forward.
+ // A Bolt with no upstream, and a pull honoring SkipGit, does nothing.
+-// It passes the process's pause gate before it fetches and stays admitted until it returns.
++// Before it fetches, it passes the pause gate opts.Context carries, else the process's.
++// It stays admitted until it returns.
++// A wait there that the carried gate's context ends returns that context's error, with nothing fetched.
+ // It fetches holding no lock and never holds the board write lock while it waits on the push lock.
+ // Inside a tent, the host runs the pull of the hub's own Bolt checkout and takes those locks itself.
+ // rec then records nothing of what the pull moved.
+@@ -348,7 +350,10 @@ func (b *Bolt) Pull(opts SyncOptions, rec *Mutations) (fabriclayout.BoltSkip, st
+ 	if opts.SkipGit {
+ 		return "", "", nil
+ 	}
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++	leaveGate, err := pauserecord.AdmitContext(opts.callContext(), pushLockGateOp)
++	if err != nil {
++		return "", "", fmt.Errorf("fabricengine: pull the board at %s: %w", b.path, err)
++	}
+ 	defer leaveGate()
+ 	route, err := tentBoardRoute(b.path)
+ 	if err != nil {
+diff --git a/internal/fabricengine/broadmerge_test.go b/internal/fabricengine/broadmerge_test.go
+index 143238859..3b47c2243 100644
+--- a/internal/fabricengine/broadmerge_test.go
++++ b/internal/fabricengine/broadmerge_test.go
+@@ -4,6 +4,7 @@
+ package fabricengine_test
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -21,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -365,12 +367,16 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 		gitkit.CommitOnBare(t, h.RecordsBare, recordsBranch, "transition.txt", localCode, transition)
+ 		gitkit.Git(t, h.PairRecordsSibling(slug), "fetch")
+ 
++		gated, held := broadHeldContext(t, slug)
+ 		res, err := traced(t, "HandOverTips", func() (fabricengine.HandOverResult, error) {
+-			return fabricengine.HandOverTips(h.Location, fabricengine.HandOverRequest{Slug: slug, Pair: pairLoc, Entry: entry})
++			return fabricengine.HandOverTips(h.Location, fabricengine.HandOverRequest{Slug: slug, Pair: pairLoc, Entry: entry, Context: gated})
+ 		})
+ 		if err != nil || !res.TipPushed {
+ 			t.Fatalf("HandOverTips() = %+v, %v; want the owed tip pushed", res, err)
+ 		}
++		if !*held {
++			t.Error("HandOverTips() waited at no gate; want its remote calls held by the pause its context's gate reads")
++		}
+ 
+ 		if got := refAt(t, h.CodeBare, "refs/heads/"+branch); got != localCode {
+ 			t.Errorf("origin's pair code branch = %s; want the tip the last transition names, %s", got, localCode)
+@@ -381,6 +387,35 @@ func TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver(t *testing.T) {
+ 	})
+ }
+ 
++// broadHeldContext returns a context whose network gate reads a live pause of slug, and whether a call waited there.
++// The first wait lifts the pause, so the held call goes on.
++func broadHeldContext(t *testing.T, slug string) (context.Context, *bool) {
++	t.Helper()
++	recordPath := filepath.Join(t.TempDir(), pauserecord.RecordFileName)
++	pausedAt := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
++	setLive := func(live ...pauserecord.Entry) {
++		if _, err := pauserecord.Update(recordPath, pausedAt, func(record *pauserecord.Record) error {
++			record.Live = live
++			return nil
++		}); err != nil {
++			t.Errorf("pauserecord.Update() = %v; want nil", err)
++		}
++	}
++	setLive(pauserecord.Entry{Scope: slug, PausedAt: pausedAt})
++	held := false
++	gate := pauserecord.Gate{
++		Geometry: pauserecord.Geometry{RecordPath: recordPath, Slug: slug},
++		PID:      os.Getpid(),
++		Notify:   func(string) {},
++		Sleep: func(context.Context, time.Duration) error {
++			held = true
++			setLive()
++			return nil
++		},
++	}
++	return pauserecord.WithGate(context.Background(), gate), &held
++}
++
+ // broadStatusRecord is the keys of a run's status record the takeover test reads.
+ type broadStatusRecord struct {
+ 	Kept     string                      `json:"kept"`
+diff --git a/internal/fabricengine/codetipsettle.go b/internal/fabricengine/codetipsettle.go
+index a443f7a9a..a90fbccbb 100644
+--- a/internal/fabricengine/codetipsettle.go
++++ b/internal/fabricengine/codetipsettle.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path"
+@@ -23,8 +24,10 @@ var ErrFetchFailedLocally = errors.New("origin answers, so the fetch failed in t
+ // FetchPairTips fetches the code branch and the records branch of the pair at pair from origin.
+ // A records store whose origin layout cannot be read is an error naming the refspecs to restore, with nothing fetched.
+ // A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
+-func FetchPairTips(pair *lymcwd.Location) error {
++// Each fetch goes through the network gate ctx carries, ahead of the process's installed gate.
++func FetchPairTips(ctx context.Context, pair *lymcwd.Location) error {
+ 	reader := newSnapshotReader(pair.HubPath, nil)
++	reader.network = ctx
+ 	if err := fetchRecords(reader, pair); err != nil {
+ 		return err
+ 	}
+@@ -39,8 +42,11 @@ func FetchPairTips(pair *lymcwd.Location) error {
+ // A records store whose origin layout cannot be read is an error naming the refspecs to restore, with nothing fetched;
+ // a raw fetch there would fetch nothing and succeed.
+ // A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
+-func FetchRecords(l *lymcwd.Location) error {
+-	return fetchRecords(newSnapshotReader(l.HubPath, nil), l)
++// The fetch goes through the network gate ctx carries, ahead of the process's installed gate.
++func FetchRecords(ctx context.Context, l *lymcwd.Location) error {
++	reader := newSnapshotReader(l.HubPath, nil)
++	reader.network = ctx
++	return fetchRecords(reader, l)
+ }
+ 
+ func fetchRecords(reader *snapshotReader, l *lymcwd.Location) error {
+@@ -56,13 +62,14 @@ func fetchRecords(reader *snapshotReader, l *lymcwd.Location) error {
+ }
+ 
+ // fetchFailure returns the error of a fetch in dir that failed with fetchErr.
+-// A transport failure is returned as it is.
++// A transport failure, and a fetch a cancel ended, are returned as they are.
+ // Any other fetch folds git's exit into its message and names no cause,
+ // so origin is asked once more to tell a local cause from an unreachable origin.
+ // When origin answers, the error wraps ErrFetchFailedLocally and names each local ref whose tip commit does not read,
+ // as a hard crash can leave one with an empty object file.
+ func fetchFailure(repo *gitrepo.Repo, dir string, fetchErr error) error {
+-	if gitexec.IsTransportFailure(fetchErr) || errors.Is(fetchErr, gitrepo.ErrFetchTransport) {
++	// A cancel says nothing of origin or of the local repository, and a probe after it could blame either.
++	if errors.Is(fetchErr, context.Canceled) || gitexec.IsTransportFailure(fetchErr) || errors.Is(fetchErr, gitrepo.ErrFetchTransport) {
+ 		return fetchErr
+ 	}
+ 	if _, err := repo.ListRemote(originRemoteName, gitrepo.RemoteQuery{Patterns: []string{"HEAD"}}); err != nil {
+diff --git a/internal/fabricengine/fabric.go b/internal/fabricengine/fabric.go
+index d5d56b395..fb4e800fe 100644
+--- a/internal/fabricengine/fabric.go
++++ b/internal/fabricengine/fabric.go
+@@ -3,6 +3,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -94,6 +95,10 @@ type SyncOptions struct {
+ 	// SingleAttempt makes a push that cannot reach origin fail after one transport attempt, with no backoff.
+ 	// A rejection is still retried over the push backoff.
+ 	SingleAttempt bool
++	// Context carries the network gate a pull's or push's pause admission goes through, ahead of the installed gate.
++	// A wait there that the carried gate's context ends fails the verb with that context's error.
++	// nil carries none.
++	Context context.Context
+ 	// ceiling is the newest commit a push of one side may send, empty for the branch's tip.
+ 	ceiling string
+ 	// branch is the branch a push of one side sends, empty for the branch its worktree's HEAD names.
+@@ -102,6 +107,14 @@ type SyncOptions struct {
+ 	landings []string
+ }
+ 
++// callContext returns the context the options' network calls go out under, the background when they carry none.
++func (o SyncOptions) callContext() context.Context {
++	if o.Context == nil {
++		return context.Background()
++	}
++	return o.Context
++}
++
+ // EnvSyncOptions reads FABRIC_SKIP_GIT and FABRIC_SKIP_PUSH and returns the SyncOptions they describe.
+ // It is the test and CI bypass gate for every weft-touching operation.
+ func EnvSyncOptions() SyncOptions {
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index 7d0dedcb0..97eb6463e 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
+@@ -15,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
+@@ -39,6 +41,9 @@ type HandOverRequest struct {
+ 	PrimeRecords *lymcwd.Location
+ 	// Notifier posts the hand-over notice; nil posts through the process's installed push notifier.
+ 	Notifier PushNotifier
++	// Context carries a network gate that goes ahead of the process's installed one; nil carries none.
++	// The hand-over's pause admission and its remote calls go through it.
++	Context context.Context
+ }
+ 
+ // HandOverResult reports what a hand-over did.
+@@ -94,7 +99,19 @@ func runHandOver(prime *lymcwd.Location, req HandOverRequest) (fabriccore.Snapsh
+ 		read.facts.Review = review
+ 	}
+ 
++	// Admitted before the rule takes the teardown lock, so a pause never holds the hand-over while it holds that lock.
++	ctx := req.Context
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
++	if err != nil {
++		return fabriccore.Snapshot{}, HandOverResult{}, fmt.Errorf("fabricengine: hand over the run %q: %w", req.Slug, err)
++	}
++	defer leaveGate()
++
+ 	reader := read.reader()
++	reader.network = ctx
+ 	env := newRunEnv(nil, location, NewMutations(prime.HubPath), reader)
+ 	env.notifier = req.Notifier
+ 	// Only the owed tip's own push runs the hook, never the move that gives the tip up again.
+@@ -366,8 +383,11 @@ func OriginParentRunStatus(prime *lymcwd.Location, slug, parent string) (status
+ 
+ // OriginBattenStatus reads the batten run record of slug at the tip of the prime's records branch on origin.
+ // The results are those of OriginParentRunStatus.
+-func OriginBattenStatus(prime *lymcwd.Location, slug string) (status []byte, at string, found bool, err error) {
+-	return originRecordRunStatus(newSnapshotReader(prime.HubPath, nil), prime, slug, "fetch the prime's records branch")
++// The fetch goes through the network gate ctx carries, ahead of the process's installed gate; a nil ctx carries none.
++func OriginBattenStatus(ctx context.Context, prime *lymcwd.Location, slug string) (status []byte, at string, found bool, err error) {
++	reader := newSnapshotReader(prime.HubPath, nil)
++	reader.network = ctx
++	return originRecordRunStatus(reader, prime, slug, "fetch the prime's records branch")
+ }
+ 
+ // originRecordRunStatus reads the run record of slug at the upstream tip of location's records branch, fetching it first.
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index ac518fbe6..34f2cc0ed 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -189,7 +189,8 @@ func pushLockBusyError(lockDir string, lockWait time.Duration) error {
+ // The push then returns a *TakeoverError, or an error wrapping ErrHandedOver after this machine handed the run over.
+ // Each side it pushes is marked pending before the lock is taken and re-read after it is released,
+ // so a code commit made while another holder pushes is pushed by whichever holder releases last.
+-// It stays admitted by the process's pause gate until it returns.
++// It stays admitted by the pause gate opts.Context carries, else the process's, until it returns.
++// A wait there that the carried gate's context ends returns that context's error, with nothing pushed.
+ // For a pair, not the prime, it holds the pair's teardown lock shared through the push.
+ // While any holder has that lock exclusive it pushes nothing.
+ // It then returns an empty PushResult and an error wrapping ErrPairPushRunning.
+@@ -227,7 +228,10 @@ func PushPairAnchored(l *lymcwd.Location, opts SyncOptions, push fabriclayout.Pa
+ 	if opts.SkipGit || opts.SkipPush {
+ 		return fabriclayout.PushResult{}, nil
+ 	}
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++	leaveGate, err := pauserecord.AdmitContext(opts.callContext(), pushLockGateOp)
++	if err != nil {
++		return fabriclayout.PushResult{}, fmt.Errorf("fabricengine: push the pair at %s: %w", l.WorktreePath(), err)
++	}
+ 	defer leaveGate()
+ 
+ 	isPrime, err := IsPrimeWorktree(l)
+diff --git a/internal/fabricengine/snapshotread.go b/internal/fabricengine/snapshotread.go
+index 351ce3647..fcf1dd84d 100644
+--- a/internal/fabricengine/snapshotread.go
++++ b/internal/fabricengine/snapshotread.go
+@@ -5,6 +5,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -46,7 +47,9 @@ type snapshotReader struct {
+ 	done    map[fabriccore.Phase]map[fabriccore.Field]bool
+ 	repos   map[string]*gitrepo.Repo
+ 	// shared, when set, holds the repository handles in place of repos, kept across readers.
+-	shared   *RepoHandles
++	shared *RepoHandles
++	// network, when set, carries the network gate the remote calls of the handles in repos go through.
++	network  context.Context
+ 	fileRefs map[string]bool
+ 	phase    fabriccore.Phase
+ 	// statuses holds the worktree statuses read in the current phase since the last action list.
+@@ -133,6 +136,9 @@ func (r *snapshotReader) repo(dir string) *gitrepo.Repo {
+ 	repo, held := r.repos[dir]
+ 	if !held {
+ 		repo = gitrepo.New(dir)
++		if r.network != nil {
++			repo = gitrepo.NewContext(r.network, dir)
++		}
+ 		r.repos[dir] = repo
+ 	}
+ 	return repo
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 248171135..6d7e12016 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -23,7 +23,8 @@
+ // A removed origin directory, or one below an unmounted mount point, then reads as a refused connection does.
+ // Bound: a mount point left as an empty directory reads as a refusal.
+ // A local subcommand runs unbounded.
+-// A remote subcommand waits through the process's network gate while a pause is on, after any host wait.
++// A remote subcommand waits through the network gate while a pause is on, after any host wait.
++// The gate is the one a context-taking runner's context carries, else the process's installed gate.
+ // That wait counts against no deadline.
+ // The bounds are not configuration.
+ //
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index 74e8543b0..83279d44f 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -36,7 +36,7 @@ func RemoteHostForTest(args []string, cwd string) string {
+ 
+ // SetHostProbeForTest makes every probe of a host with a standing wait answer probe until the test ends.
+ // It changes process-global state, so the calling test must not be parallel.
+-func SetHostProbeForTest(t *testing.T, probe func(repository, cwd string) bool) {
++func SetHostProbeForTest(t *testing.T, probe func(ctx context.Context, repository, cwd string) bool) {
+ 	t.Helper()
+ 
+ 	t.Cleanup(SetHostProbe(probe))
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 04e038b5b..74b900027 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -243,8 +243,8 @@ func checkFloor() error {
+ 
+ // runCore spawns git with args in cwd and captures its output, a remote subcommand bounded by remoteDeadline.
+ // RunGit and RunStdin are thin wrappers over this shared core, and Run is RunStdin with an empty stdin.
+-func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stderr string, exitCode int, err error) {
+-	return runCoreWithin(args, cwd, stdin, extraEnv, remoteDeadline)
++func runCore(ctx context.Context, args []string, cwd, stdin string, extraEnv []string) (stdout, stderr string, exitCode int, err error) {
++	return runCoreWithin(ctx, args, cwd, stdin, extraEnv, remoteDeadline)
+ }
+ 
+ // runCoreWithin spawns git with args in cwd and captures its output.
+@@ -264,7 +264,9 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // A wait that would outlast the limit runs no git and returns a *GitError with exit code -1.
+ // Its Timeout is the wait still to run.
+ // The command's outcome starts, lengthens or clears the wait; a refusal to wait changes it not.
+-// The command then waits while a pause covers the process, through the installed network gate, if any.
++// The command then waits while a pause covers it, through the network gate ctx carries or else the installed one, if any.
++// A wait that the carried gate's context ends runs no git and returns that context's error, wrapped, with exit code -1.
++// A cancel of ctx ends a standing host wait the same way, before its next sleep.
+ // Its bounds start only once it runs.
+ // The host wait comes first, so a call asleep in it is not yet marked in flight by the gate.
+ // A call that a pause held drops its in-flight mark and reads the host wait again once the pause lifts.
+@@ -275,7 +277,7 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // It starts with the repository's program-running config overridden too.
+ // The spawns on the way start without either.
+ // They are the floor's `--version` probe, and the config listing, `git var` and `remote get-url` where git answers.
+-func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
++func runCoreWithin(ctx context.Context, args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+ 	if floorErr := checkFloor(); floorErr != nil {
+ 		return "", "", -1, floorErr
+ 	}
+@@ -297,12 +299,20 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ 	// so no call sleeps in a host wait under the in-flight mark.
+ 	for waited := time.Duration(0); ; {
+ 		var outlasts *hostwait.OutlastsLimitError
+-		gate, started, gated, waited, outlasts = awaitHost(host, repository, cwd, waited)
++		var cancelled error
++		gate, started, gated, waited, outlasts, cancelled = awaitHost(ctx, host, repository, cwd, waited)
++		if cancelled != nil {
++			return "", "", -1, fmt.Errorf("gitexec: git %s was cancelled during a wait on its host: %w", subcommand(args), cancelled)
++		}
+ 		if outlasts != nil {
+ 			return "", "", -1, hostWaitRefusal(args, cwd, outlasts)
+ 		}
+ 		var held time.Duration
+-		held, done = pauserecord.Network(subcommand(args))
++		var holdErr error
++		held, done, holdErr = pauserecord.NetworkContext(ctx, subcommand(args))
++		if holdErr != nil {
++			return "", "", -1, fmt.Errorf("gitexec: git %s was held by a pause until its call ended: %w", subcommand(args), holdErr)
++		}
+ 		if held == 0 {
+ 			break
+ 		}
+@@ -509,7 +519,16 @@ func childEnv(extra []string) []string {
+ // A remote command that outlives its deadline or stalls twice returns a *GitError with a non-zero Timeout;
+ // git did not exit on its own.
+ func RunGit(args []string, cwd string) (stdout, stderr string, exitCode int, err error) {
+-	stdout, stderr, exitCode, err = runCore(args, cwd, "", nil)
++	return RunGitContext(context.Background(), args, cwd)
++}
++
++// RunGitContext runs a git command and returns its stdout, stderr and exit code, a non-zero exit being the exit code.
++// A remote command waits at the network gate ctx carries, ahead of the process's installed gate.
++// A wait that the carried gate's context ends runs no git and returns that context's error, wrapped, with exit code -1.
++// A git below lym's floor returns the *toolfloor.FloorError with exit code -1, which is not a *GitError.
++// A remote command that outlives its deadline or stalls twice returns a *GitError with a non-zero Timeout.
++func RunGitContext(ctx context.Context, args []string, cwd string) (stdout, stderr string, exitCode int, err error) {
++	stdout, stderr, exitCode, err = runCore(ctx, args, cwd, "", nil)
+ 	if err != nil {
+ 		return "", "", -1, err
+ 	}
+@@ -528,12 +547,22 @@ func Run(args []string, cwd string) (string, error) {
+ 	return RunStdin(args, cwd, "")
+ }
+ 
+-// RunWithin runs a git command and returns its stdout, bounding a remote command by deadline.
++// RunContext runs a git command and returns its stdout, treating a non-zero exit as a *GitError beside that stdout.
++// A remote command waits at the network gate ctx carries, ahead of the process's installed gate.
++// A wait that the carried gate's context ends runs no git and returns that context's error, wrapped.
++// Any other failure to run git returns the raw underlying error, and a git below lym's floor the *toolfloor.FloorError.
++func RunContext(ctx context.Context, args []string, cwd string) (string, error) {
++	return runWithStdinAndEnv(ctx, args, cwd, "", nil)
++}
++
++// RunWithinContext runs a git command and returns its stdout, bounding a remote command by deadline.
+ // The deadline replaces the package-wide bound, for a caller that must give up on an unreachable remote sooner.
++// A remote command waits at the network gate ctx carries, ahead of the process's installed gate, before its bound starts.
++// A wait that the carried gate's context ends runs no git and returns that context's error, wrapped.
+ // A local command ignores deadline, and a deadline at or under the stall bound leaves the stall check unarmed.
+ // A non-zero exit is returned as a *GitError beside the stdout git wrote.
+-func RunWithin(args []string, cwd string, deadline time.Duration) (string, error) {
+-	stdout, stderr, exitCode, err := runCoreWithin(args, cwd, "", nil, deadline)
++func RunWithinContext(ctx context.Context, args []string, cwd string, deadline time.Duration) (string, error) {
++	stdout, stderr, exitCode, err := runCoreWithin(ctx, args, cwd, "", nil, deadline)
+ 	return checkedResult(args, cwd, stdout, stderr, exitCode, err)
+ }
+ 
+@@ -544,7 +573,7 @@ func RunWithin(args []string, cwd string, deadline time.Duration) (string, error
+ // A remote command that outlives its deadline or stalls twice returns a *GitError with a non-zero Timeout.
+ // An empty stdin leaves git's standard input unset.
+ func RunStdin(args []string, cwd, stdin string) (string, error) {
+-	return runWithStdinAndEnv(args, cwd, stdin, nil)
++	return runWithStdinAndEnv(context.Background(), args, cwd, stdin, nil)
+ }
+ 
+ // RunWithEnv runs a git command with extraEnv appended to the child's environment.
+@@ -553,13 +582,13 @@ func RunStdin(args []string, cwd, stdin string) (string, error) {
+ // A non-zero exit is returned as a *GitError beside the stdout git wrote.
+ // A git that could not run returns the raw error.
+ func RunWithEnv(args []string, cwd string, extraEnv []string) (string, error) {
+-	return runWithStdinAndEnv(args, cwd, "", extraEnv)
++	return runWithStdinAndEnv(context.Background(), args, cwd, "", extraEnv)
+ }
+ 
+-// runWithStdinAndEnv runs a git command with stdin and extraEnv;
++// runWithStdinAndEnv runs a git command with stdin and extraEnv, a remote one through the network gate ctx carries;
+ // a non-zero exit is returned as a *GitError beside the stdout git wrote.
+-func runWithStdinAndEnv(args []string, cwd, stdin string, extraEnv []string) (string, error) {
+-	stdout, stderr, exitCode, err := runCore(args, cwd, stdin, extraEnv)
++func runWithStdinAndEnv(ctx context.Context, args []string, cwd, stdin string, extraEnv []string) (string, error) {
++	stdout, stderr, exitCode, err := runCore(ctx, args, cwd, stdin, extraEnv)
+ 	return checkedResult(args, cwd, stdout, stderr, exitCode, err)
+ }
+ 
+diff --git a/internal/gitexec/gitexec_unix_test.go b/internal/gitexec/gitexec_unix_test.go
+index bacfd60ec..a32e25923 100644
+--- a/internal/gitexec/gitexec_unix_test.go
++++ b/internal/gitexec/gitexec_unix_test.go
+@@ -135,6 +135,28 @@ func TestRun_RemoteBounds(t *testing.T) {
+ 		if len(wakes) != 0 {
+ 			t.Fatalf("a local command woke the pause wait %d times; want none", len(wakes))
+ 		}
++
++		// A gate carried on the call's context holds the call with no gate installed, and its context's end frees it unrun.
++		restore()
++		if err := os.Remove(marker); err != nil {
++			t.Fatalf("remove %s: %v", marker, err)
++		}
++		pass, cancel := context.WithCancel(context.Background())
++		t.Cleanup(cancel)
++		carried := pauserecord.WithGate(pass, pauserecord.Gate{
++			Geometry: pauserecord.Geometry{RecordPath: recordPath},
++			Notify:   func(string) {},
++			Sleep: func(ctx context.Context, d time.Duration) error {
++				cancel()
++				return ctx.Err()
++			},
++		})
++		if _, err := gitexec.RunContext(carried, []string{"-c", "protocol.ext.allow=always", "ls-remote", "ext::" + touch}, repoDir); !errors.Is(err, context.Canceled) {
++			t.Fatalf("RunContext under a carried gate whose context ended = %v; want an error wrapping context.Canceled", err)
++		}
++		if _, err := os.Stat(marker); !os.IsNotExist(err) {
++			t.Fatalf("marker stat error = %v; want the held remote command never to have run", err)
++		}
+ 	}) {
+ 		return
+ 	}
+@@ -186,18 +208,18 @@ func TestRun_RemoteBounds(t *testing.T) {
+ 		return
+ 	}
+ 
+-	if !t.Run("RunWithin bounds a remote command by its own deadline, not the package's", func(t *testing.T) {
++	if !t.Run("RunWithinContext bounds a remote command by its own deadline, not the package's", func(t *testing.T) {
+ 		own := deadline / 4
+ 		// The previous row's pid would make the hang look started before it ran.
+ 		if err := os.Remove(pidFile); err != nil {
+ 			t.Fatalf("remove the previous row's pid file: %v", err)
+ 		}
+ 		armed := gitexec.SetDeadlineForTest(t, hangStarted)
+-		_, err := gitexec.RunWithin([]string{"-c", "protocol.ext.allow=always", "ls-remote", "ext::" + hang}, repoDir, own)
++		_, err := gitexec.RunWithinContext(context.Background(), []string{"-c", "protocol.ext.allow=always", "ls-remote", "ext::" + hang}, repoDir, own)
+ 
+ 		var gitErr *gitexec.GitError
+ 		if !errors.As(err, &gitErr) || gitErr.Timeout != own {
+-			t.Fatalf("RunWithin error = %v; want a *GitError with Timeout %v", err, own)
++			t.Fatalf("RunWithinContext error = %v; want a *GitError with Timeout %v", err, own)
+ 		}
+ 		if got, want := armed(), []time.Duration{own}; !reflect.DeepEqual(got, want) {
+ 			t.Errorf("deadlines armed with %v; want only the call's own %v", got, want)
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+index 763671d4e..528f2b542 100644
+--- a/internal/gitexec/hostgate.go
++++ b/internal/gitexec/hostgate.go
+@@ -4,6 +4,7 @@
+ package gitexec
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"strings"
+ 	"sync"
+@@ -25,7 +26,7 @@ var hostWaitLimit atomic.Pointer[func() time.Duration]
+ // unsleptHolds counts the holds that make this process's remote calls refuse a standing host wait instead of sleeping it.
+ var unsleptHolds atomic.Int32
+ 
+-// hostProbe reports whether the host of repository answers a short call from cwd; a test replaces it.
++// hostProbe reports whether the host of repository answers a short call from cwd made under ctx; a test replaces it.
+ var hostProbe = probeHostWithLsRemote
+ 
+ // probeDeadline bounds the one ls-remote that probes whether a host with a standing wait answers again.
+@@ -64,9 +65,11 @@ func HoldHostWaitsUnslept() (release func()) {
+ // A caller about to take a lock that its remote calls run under waits here first,
+ // so it sleeps no host wait under the lock.
+ // It runs no git but the probe of the host, and a wait past the call's limit is left standing unslept.
+-func AwaitRemoteHost(remote, cwd string) {
++// The probe passes the network gate ctx carries, or else the installed one.
++// A cancel of ctx ends the wait before its next sleep.
++func AwaitRemoteHost(ctx context.Context, remote, cwd string) {
+ 	repository := remoteRepository([]string{"fetch", remote}, cwd)
+-	_, _, _, _, _ = awaitHost(hostwait.HostOf(repository), repository, cwd, 0)
++	_, _, _, _, _, _ = awaitHost(ctx, hostwait.HostOf(repository), repository, cwd, 0)
+ }
+ 
+ // SetHostGate is a test seam that makes every remote call of the process use gate for its host waits.
+@@ -81,7 +84,7 @@ func SetHostGate(gate hostwait.Gate) (restore func()) {
+ // SetHostProbe is a test seam that makes every probe of a host with a standing wait answer probe.
+ // It returns the function that restores the previous probe.
+ // It changes process-global state, so a test that calls it must not run in parallel.
+-func SetHostProbe(probe func(repository, cwd string) bool) (restore func()) {
++func SetHostProbe(probe func(ctx context.Context, repository, cwd string) bool) (restore func()) {
+ 	previous := hostProbe
+ 	hostProbe = probe
+ 	return func() { hostProbe = previous }
+@@ -150,7 +153,7 @@ func configuredURL(name, cwd string, push bool) string {
+ 
+ // awaitHost waits out the machine's wait on host, as far as the call's limit allows.
+ // The limit is the installed one, hostwait.LongestWait when none is installed, and zero under HoldHostWaitsUnslept.
+-// Before each sleep and before a refusal it probes repository from cwd; a host that answers ends the wait.
++// Before each sleep and before a refusal it probes repository from cwd under ctx; a host that answers ends the wait.
+ // spent is the time earlier calls of awaitHost for the same remote call already waited, and it counts against the limit.
+ // It returns the gate to note the call's outcome with.
+ // It also returns the time of its last read of the wait, which counts as the call's start:
+@@ -159,40 +162,49 @@ func configuredURL(name, cwd string, push bool) string {
+ // It reports gated false for an empty host or a gate that cannot be built, and the call then goes ahead unrecorded.
+ // A wait that cannot be read is logged, and the call goes ahead.
+ // A wait that ends past the limit is returned as outlasts and the call must not run.
+-func awaitHost(host, repository, cwd string, spent time.Duration) (gate hostwait.Gate, started time.Time, gated bool, total time.Duration, outlasts *hostwait.OutlastsLimitError) {
++// A wait that a cancel of ctx ends is returned as cancelled, the error of ctx, and the call must not run.
++func awaitHost(ctx context.Context, host, repository, cwd string, spent time.Duration) (gate hostwait.Gate, started time.Time, gated bool, total time.Duration, outlasts *hostwait.OutlastsLimitError, cancelled error) {
+ 	if host == "" {
+-		return hostwait.Gate{}, time.Time{}, false, spent, nil
++		return hostwait.Gate{}, time.Time{}, false, spent, nil, nil
+ 	}
+ 	gate, err := machineHostGate()
+ 	if err != nil {
+ 		logger.Warn("gitexec: the machine's host waits cannot be located, so no call waits on them", "error", err)
+-		return hostwait.Gate{}, time.Time{}, false, spent, nil
++		return hostwait.Gate{}, time.Time{}, false, spent, nil, nil
+ 	}
++	gate.Cancelled = ctx.Err
+ 	limit := func() time.Duration { return max(0, hostwait.LongestWait-spent) }
+ 	if unsleptHolds.Load() > 0 {
+ 		limit = func() time.Duration { return 0 }
+ 	} else if installed := hostWaitLimit.Load(); installed != nil {
+ 		limit = func() time.Duration { return max(0, (*installed)()-spent) }
+ 	}
+-	probe := func() bool { return hostProbe(repository, cwd) }
++	probe := func() bool { return hostProbe(ctx, repository, cwd) }
+ 	waited, started, err := gate.Wait(host, limit, probe)
+ 	total = spent + waited
+ 	switch {
+ 	case errors.As(err, &outlasts):
+-		return gate, started, true, total, outlasts
++		return gate, started, true, total, outlasts, nil
++	case err != nil && errors.Is(err, ctx.Err()):
++		return gate, started, true, total, nil, err
+ 	case err != nil:
+ 		logger.Warn("gitexec: the machine's wait on a host is unreadable, so the call goes ahead", "host", host, "error", err)
+ 	}
+-	return gate, started, true, total, nil
++	return gate, started, true, total, nil, nil
+ }
+ 
+ // probeHostWithLsRemote reports whether the host of repository answers an ls-remote of its HEAD from cwd.
+ // The ls-remote runs under probeDeadline.
+ // A refusal from the host counts as an answer, since the network to it works.
+-// The probe passes the process's network gate, so a pause holds it as it holds any remote call.
+-func probeHostWithLsRemote(repository, cwd string) bool {
++// The probe passes the network gate ctx carries, or else the installed one,
++// so a pause holds it as it holds the call it runs for.
++// A wait that the carried gate's context ends runs no git and reports false.
++func probeHostWithLsRemote(ctx context.Context, repository, cwd string) bool {
+ 	args := []string{"ls-remote", repository, "HEAD"}
+-	_, done := pauserecord.Network(subcommand(args))
++	_, done, holdErr := pauserecord.NetworkContext(ctx, subcommand(args))
++	if holdErr != nil {
++		return false
++	}
+ 	defer done()
+ 	_, stderr, exitCode, stalled, err := runSpawning(args, cwd, "", nil, true, probeDeadline)
+ 	if err != nil || stalled {
+diff --git a/internal/gitexec/hostgate_integration_test.go b/internal/gitexec/hostgate_integration_test.go
+index f107e8210..6717faf9d 100644
+--- a/internal/gitexec/hostgate_integration_test.go
++++ b/internal/gitexec/hostgate_integration_test.go
+@@ -4,12 +4,15 @@
+ package gitexec_test
+ 
+ import (
++	"context"
+ 	"errors"
++	"path/filepath"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/hostwait"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -53,6 +56,59 @@ func TestRemoteHost(t *testing.T) {
+ 	}
+ }
+ 
++// TestRunGit_AHostProbeWaitsAtTheGateTheCallsContextCarries sets process-global state, so it is not parallel.
++//
++//testtiming:keep drives the real probe of a standing host wait under a pause, which a stand-in probe skips
++func TestRunGit_AHostProbeWaitsAtTheGateTheCallsContextCarries(t *testing.T) {
++	tiergate.Require(t, 1)
++	recordPath := filepath.Join(t.TempDir(), pauserecord.RecordFileName)
++	if _, err := pauserecord.Update(recordPath, hostEpoch, func(record *pauserecord.Record) error {
++		record.Live = []pauserecord.Entry{{Scope: pauserecord.ScopeHub, PausedAt: hostEpoch}}
++		return nil
++	}); err != nil {
++		t.Fatalf("pauserecord.Update() = %v; want nil", err)
++	}
++	pass, cancel := context.WithCancel(context.Background())
++	t.Cleanup(cancel)
++	carried := pauserecord.WithGate(pass, pauserecord.Gate{
++		Geometry: pauserecord.Geometry{RecordPath: recordPath},
++		Notify:   func(string) {},
++		Sleep: func(ctx context.Context, _ time.Duration) error {
++			cancel()
++			return ctx.Err()
++		},
++	})
++
++	now := hostEpoch
++	hostSleeps := 0
++	gate := hostwait.Gate{
++		Dir: t.TempDir(),
++		Now: func() time.Time { return now },
++		Sleep: func(d time.Duration) {
++			hostSleeps++
++			now = now.Add(d)
++		},
++	}
++	// The host does not resolve, so a probe that no gate holds reaches nothing.
++	if err := gate.NoteNetworkFailure("probe.invalid", hostEpoch); err != nil {
++		t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++	}
++	gitexec.SetHostGateForTest(t, gate)
++
++	_, err := gitexec.RunContext(carried, []string{"ls-remote", "https://probe.invalid/o/r.git"}, t.TempDir())
++
++	if !errors.Is(err, context.Canceled) {
++		t.Errorf("RunContext() = %v; want an error wrapping context.Canceled", err)
++	}
++	if hostSleeps != 0 {
++		t.Errorf("host sleeps of the cancelled call = %d; want 0", hostSleeps)
++	}
++	// An unheld probe that the host answered would have ended the wait.
++	if waited, _, err := gate.Wait("probe.invalid", nil, nil); err != nil || waited != hostwait.FirstWait {
++		t.Errorf("Wait() after the cancelled call = %v, %v; want %v, nil, the wait still standing", waited, err, hostwait.FirstWait)
++	}
++}
++
+ // TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit sets process-global state.
+ // Neither it nor its rows are parallel.
+ //
+@@ -86,7 +142,7 @@ func TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit(t *testing.T) {
+ 			}
+ 			gitexec.SetHostGateForTest(t, gate)
+ 			probes := 0
+-			gitexec.SetHostProbeForTest(t, func(string, string) bool {
++			gitexec.SetHostProbeForTest(t, func(context.Context, string, string) bool {
+ 				probes++
+ 				return false
+ 			})
+diff --git a/internal/githubclient/transport.go b/internal/githubclient/transport.go
+index c00d08ee6..dacf5e5a2 100644
+--- a/internal/githubclient/transport.go
++++ b/internal/githubclient/transport.go
+@@ -51,21 +51,35 @@ func (rt *authRT) base() http.RoundTripper {
+ 	return http.DefaultTransport
+ }
+ 
++// closeUnsentBody closes the body of a request that is never sent.
++// An http.RoundTripper closes the body on every path, an error included.
++func closeUnsentBody(req *http.Request) {
++	if req.Body != nil {
++		_ = req.Body.Close()
++	}
++}
++
+ // RoundTrip implements http.RoundTripper.
+ // It sends req with a resolved token.
+ // On a 401 it invalidates the cache and replays once with a fresh token;
+ // an environment-sourced token instead yields an error.
+ // Inside a tent it sends req with no Authorization header and resolves no token.
+ //
+-// It first waits while a pause covers the process.
++// It first waits while a pause covers the call, at the network gate the request's context carries, else at the process's.
++// A wait that the carried gate's context ends fails the request with that context's error, and nothing is sent.
+ // The hold sits outside the replay, so a replay is not held twice.
+ // The request then goes out under a context that gives a held call its full deadline after the hold.
+ func (rt *authRT) RoundTrip(req *http.Request) (*http.Response, error) {
+-	held, done := pauserecord.Network("github")
++	held, done, err := pauserecord.NetworkContext(req.Context(), "github")
++	if err != nil {
++		closeUnsentBody(req)
++		return nil, err
++	}
+ 	defer done()
+ 
+ 	ctx, cancel, err := rt.requestContext(req.Context(), held)
+ 	if err != nil {
++		closeUnsentBody(req)
+ 		return nil, err
+ 	}
+ 	send := rt.authenticate
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 678be535a..a3de4ffda 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -71,7 +71,8 @@
+ //     Push methods transfer outside the lock and take it only to write the tracking ref or upstream afterwards.
+ //     The one exception is UpdateRemoteBranchLeasedUnderHeldLocks, which transfers under the lock its caller holds.
+ //     A caller that reads origin and then judges the tracking refs holds the lock across both.
+-//     It passes the process's pause gate before taking the lock, so a pause never holds a lock others wait on.
++//     It passes the pause gate before taking the lock, so a pause never holds a lock others wait on.
++//     That gate is the one a handle NewContext returned carries, else the process's installed gate.
+ //     It waits out the machine's host wait on origin before either, and a remote call made while it is held
+ //     refuses a standing host wait instead of sleeping it, so no host wait is slept while others queue on the lock.
+ //   - A push goes out in the repository's push round.
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index ead562bbe..dfd579ed9 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -3,6 +3,7 @@
+ package gitrepo
+ 
+ import (
++	"context"
+ 	"encoding/hex"
+ 	"errors"
+ 	"fmt"
+@@ -70,6 +71,9 @@ type Repo struct {
+ 	// It answers stdout, with a *gitexec.GitError for a non-zero exit.
+ 	// It is nil in every handle New and NewBare return.
+ 	wrapped func(args []string, cwd, stdin string, extraEnv []string) (string, error)
++
++	// ctx carries the network gate this handle's remote calls and lock admissions go through; nil carries none.
++	ctx context.Context
+ }
+ 
+ // bareGitDirArgs name the directory git runs in as the repository, which every git run in a bare repository needs.
+@@ -80,6 +84,23 @@ func New(path string) *Repo {
+ 	return &Repo{path: path}
+ }
+ 
++// NewContext returns a Repo wrapping the git checkout at path, for work whose network calls a gate on ctx holds.
++// Its remote calls and the pause admissions of its remote-refs and push round locks go through the gate ctx carries.
++// That gate comes ahead of the process's installed gate.
++// A wait there that the carried gate's context ends fails the call with that context's error, and no git runs.
++// It performs no I/O.
++func NewContext(ctx context.Context, path string) *Repo {
++	return &Repo{path: path, ctx: ctx}
++}
++
++// callContext returns the context the handle's network calls go out under, the background when it carries none.
++func (r *Repo) callContext() context.Context {
++	if r.ctx == nil {
++		return context.Background()
++	}
++	return r.ctx
++}
++
+ // NewBare returns a Repo wrapping the bare repository at path. It performs no I/O.
+ // Every git run of the handle names path as the repository.
+ // lym's git takes no bare repository a call does not name.
+@@ -111,7 +132,7 @@ func NewAtGitDir(gitDir string) *Repo {
+ func (r *Repo) run(args ...string) (stdout, stderr string, code int, err error) {
+ 	if r.wrapped == nil {
+ 		//gitexec:raw — the raw half of the gitrepo checked/raw pair, by design; each of its callers carries its own justification
+-		return gitexec.RunGit(slices.Concat(r.gitDirArgs, args), r.path)
++		return gitexec.RunGitContext(r.callContext(), slices.Concat(r.gitDirArgs, args), r.path)
+ 	}
+ 	stdout, err = r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, "", nil)
+ 	var gitErr *gitexec.GitError
+@@ -132,7 +153,7 @@ func (r *Repo) runChecked(args ...string) (string, error) {
+ 	if r.wrapped != nil {
+ 		return r.wrapped(slices.Concat(r.gitDirArgs, args), r.path, "", nil)
+ 	}
+-	return gitexec.Run(slices.Concat(r.gitDirArgs, args), r.path)
++	return gitexec.RunContext(r.callContext(), slices.Concat(r.gitDirArgs, args), r.path)
+ }
+ 
+ // runCheckedStdin executes a git subcommand against this Repo's checkout with stdin on its standard input.
+@@ -156,7 +177,7 @@ func (r *Repo) runCheckedEnv(env []string, args ...string) (string, error) {
+ // runCheckedWithin executes a remote git subcommand against this Repo's checkout, bounded by deadline.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedWithin(deadline time.Duration, args ...string) (string, error) {
+-	return gitexec.RunWithin(slices.Concat(r.gitDirArgs, args), r.path, deadline)
++	return gitexec.RunWithinContext(r.callContext(), slices.Concat(r.gitDirArgs, args), r.path, deadline)
+ }
+ 
+ // geometry reads the checkout's git dir and common dir through dotgit on first use.
+diff --git a/internal/gitrepo/pushround.go b/internal/gitrepo/pushround.go
+index adcea8cf6..1efe7e28f 100644
+--- a/internal/gitrepo/pushround.go
++++ b/internal/gitrepo/pushround.go
+@@ -64,7 +64,8 @@ func SetPushRoundWindow(window time.Duration) {
+ // TryHoldPushRound takes the push round lock of the repository this checkout belongs to, without waiting for it.
+ // While it is held, no push round of any process transfers.
+ // It reports held false, with nothing taken, while another holder has the lock.
+-// It passes the process's pause gate before it takes the lock and stays admitted until the release.
++// Before it takes the lock, it passes the pause gate the handle's context carries, else the process's.
++// It stays admitted until the release.
+ func (r *Repo) TryHoldPushRound() (release func() error, held bool, err error) {
+ 	return r.tryHoldCommonDirLock(pushRoundLockFileName, pushRoundGateOp)
+ }
+@@ -127,7 +128,10 @@ func (r *Repo) pushManyInRound(requests []roundRequest) []error {
+ 	if err != nil {
+ 		return failAll(err)
+ 	}
+-	leaveGate := pauserecord.Admit(pushRoundGateOp)
++	leaveGate, err := pauserecord.AdmitContext(r.callContext(), pushRoundGateOp)
++	if err != nil {
++		return failAll(fmt.Errorf("gitrepo: push in the push round of %s: %w", r.path, err))
++	}
+ 	defer leaveGate()
+ 
+ 	dir := filepath.Join(commonDir, pushRoundDirName)
+diff --git a/internal/gitrepo/remoterefslock.go b/internal/gitrepo/remoterefslock.go
+index 9b0901415..13865df2a 100644
+--- a/internal/gitrepo/remoterefslock.go
++++ b/internal/gitrepo/remoterefslock.go
+@@ -41,7 +41,9 @@ func SetRemoteRefsWaitHook(hook func(lockPath string)) {
+ 
+ // HoldRemoteRefs takes the remote-refs lock of the repository this checkout belongs to.
+ // It blocks while another holder has the lock, and returns the function that releases it.
+-// It first waits out the machine's host wait on origin, then passes the process's pause gate before it takes the lock.
++// It first waits out the machine's host wait on origin.
++// It then passes the pause gate the handle's context carries, else the process's, before it takes the lock.
++// A wait there that the carried gate's context ends returns that context's error, with nothing taken.
+ // It stays admitted until the release,
+ // so a pause never holds a git call made under the lock while other processes wait on it.
+ // Until the release, a remote call of the process refuses a standing host wait instead of sleeping it,
+@@ -56,8 +58,11 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ 		return nil, fmt.Errorf("gitrepo: hold the remote-refs lock of %s: %w", r.path, err)
+ 	}
+ 	lockPath := filepath.Join(commonDir, RemoteRefsLockFileName)
+-	gitexec.AwaitRemoteHost(fetchRemote, r.path)
+-	leaveGate := pauserecord.Admit(remoteRefsGateOp)
++	gitexec.AwaitRemoteHost(r.callContext(), fetchRemote, r.path)
++	leaveGate, err := pauserecord.AdmitContext(r.callContext(), remoteRefsGateOp)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: hold the remote-refs lock of %s: %w", r.path, err)
++	}
+ 	if hook := remoteRefsWaitHook.Load(); hook != nil {
+ 		(*hook)(lockPath)
+ 	}
+@@ -77,7 +82,8 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ 
+ // TryHoldRemoteRefs takes the remote-refs lock of the repository this checkout belongs to, without waiting for it.
+ // It reports held false, with nothing taken, while another holder has the lock.
+-// It passes the process's pause gate before it takes the lock and stays admitted until the release.
++// Before it takes the lock, it passes the pause gate the handle's context carries, else the process's.
++// It stays admitted until the release.
+ // Until the release, a remote call of the process refuses a standing host wait instead of sleeping it.
+ func (r *Repo) TryHoldRemoteRefs() (release func() error, held bool, err error) {
+ 	releaseLock, held, err := r.tryHoldCommonDirLock(RemoteRefsLockFileName, remoteRefsGateOp)
+@@ -98,7 +104,10 @@ func (r *Repo) tryHoldCommonDirLock(name, gateOp string) (release func() error,
+ 	if err != nil {
+ 		return nil, false, fmt.Errorf("gitrepo: take %s of %s: %w", name, r.path, err)
+ 	}
+-	leaveGate := pauserecord.Admit(gateOp)
++	leaveGate, err := pauserecord.AdmitContext(r.callContext(), gateOp)
++	if err != nil {
++		return nil, false, fmt.Errorf("gitrepo: take %s of %s: %w", name, r.path, err)
++	}
+ 	fileLock, held, err := lock.TryAcquireWriteLock(filepath.Join(commonDir, name))
+ 	if err != nil || !held {
+ 		leaveGate()
+diff --git a/internal/gitrepo/remoterefslock_integration_test.go b/internal/gitrepo/remoterefslock_integration_test.go
+index ed937ebe4..e2f3ef9d5 100644
+--- a/internal/gitrepo/remoterefslock_integration_test.go
++++ b/internal/gitrepo/remoterefslock_integration_test.go
+@@ -107,7 +107,7 @@ func TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeith
+ 		},
+ 	}
+ 	t.Cleanup(gitexec.SetHostGate(hostGate))
+-	t.Cleanup(gitexec.SetHostProbe(func(string, string) bool { return false }))
++	t.Cleanup(gitexec.SetHostProbe(func(context.Context, string, string) bool { return false }))
+ 	if err := hostGate.NoteNetworkFailure("github.com", now); err != nil {
+ 		t.Fatalf("NoteNetworkFailure() error = %v", err)
+ 	}
+@@ -153,7 +153,7 @@ func TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeith
+ 		t.Fatalf("gate waits before the lock = %d; want 1", waits)
+ 	}
+ 	setLive(pauserecord.Entry{Scope: pauserecord.ScopeHub, PausedAt: pausedAt.Add(time.Minute)})
+-	_, done := pauserecord.Network("fetch")
++	_, done, _ := pauserecord.NetworkContext(context.Background(), "fetch")
+ 	done()
+ 	if waits != 1 {
+ 		t.Errorf("gate waits for a call under the lock = %d; want the holder's calls to pass at once", waits-1)
+@@ -175,7 +175,7 @@ func TestHoldRemoteRefs_PassesTheHostWaitAndPauseGateBeforeTheLockAndSleepsNeith
+ 	if err := release(); err != nil {
+ 		t.Fatalf("release() error = %v", err)
+ 	}
+-	_, done = pauserecord.Network("fetch")
++	_, done, _ = pauserecord.NetworkContext(context.Background(), "fetch")
+ 	done()
+ 	if waits != 2 {
+ 		t.Errorf("gate waits after the release = %d; want the next call held again", waits)
+diff --git a/internal/hostwait/hostwait.go b/internal/hostwait/hostwait.go
+index a46e7a9ad..83b9b837d 100644
+--- a/internal/hostwait/hostwait.go
++++ b/internal/hostwait/hostwait.go
+@@ -49,6 +49,8 @@ type Gate struct {
+ 	Now func() time.Time
+ 	// Sleep waits d.
+ 	Sleep func(d time.Duration)
++	// Cancelled, when non-nil, answers why the caller no longer waits, or nil while it still does.
++	Cancelled func() error
+ }
+ 
+ // Machine returns the gate over the machine-wide records under the per-user lym state directory.
+@@ -86,6 +88,7 @@ func (e *OutlastsLimitError) Error() string {
+ // The time of a probe the host does not answer counts as waited, and so against the limit.
+ // An answer proves the network back: Wait clears the wait for every caller of the machine and returns.
+ // With a probe, Wait sleeps at most ProbeInterval at a time, so a wait ends soon after the host answers again.
++// A non-nil error of Cancelled ends a standing wait before its next sleep, and Wait returns that error.
+ // An empty host never waits.
+ func (g Gate) Wait(host string, limit func() time.Duration, probe func() bool) (waited time.Duration, readAt time.Time, err error) {
+ 	if host == "" {
+@@ -118,6 +121,11 @@ func (g Gate) Wait(host string, limit func() time.Duration, probe func() bool) (
+ 				continue
+ 			}
+ 		}
++		if g.Cancelled != nil {
++			if err := g.Cancelled(); err != nil {
++				return waited, readAt, err
++			}
++		}
+ 		if limit != nil {
+ 			if !limitKnown {
+ 				longest, limitKnown = limit(), true
+diff --git a/internal/pairteardown/handover.go b/internal/pairteardown/handover.go
+index cc769e367..04944ebb9 100644
+--- a/internal/pairteardown/handover.go
++++ b/internal/pairteardown/handover.go
+@@ -5,6 +5,7 @@
+ package pairteardown
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"slices"
+@@ -48,6 +49,9 @@ type RunPush struct {
+ 	BackoffSleep func(time.Duration)
+ 	// Notifier posts a failed push's notice and a hand-over's notice; nil posts through the process's installed one.
+ 	Notifier fabricengine.PushNotifier
++	// Context carries a network gate that goes ahead of the process's installed one; nil carries none.
++	// The push's pause admission and a hand-over's remote calls go through it.
++	Context context.Context
+ }
+ 
+ // ThisMachine returns the names that read as this machine in the hub at hubPath.
+@@ -118,6 +122,7 @@ func PushRun(prime, l *lymcwd.Location, slug string, push RunPush) (fabriclayout
+ 	options := fabricengine.EnvSyncOptions()
+ 	options.BackoffSleep = push.BackoffSleep
+ 	options.Notifier = push.Notifier
++	options.Context = push.Context
+ 	pushPair := func() (fabriclayout.PushResult, error) {
+ 		return fabricengine.PushPairAnchored(l, options, fabriclayout.PairPush{
+ 			LockWait:       push.LockWait,
+@@ -143,7 +148,7 @@ func PushRun(prime, l *lymcwd.Location, slug string, push RunPush) (fabriclayout
+ 			break
+ 		}
+ 		for _, pending := range takeovers.Takeovers {
+-			handOverErr := HandOver(prime, pending.Slug, pending.Entry, RunPush{PrimeRecords: true, BackoffSleep: push.BackoffSleep, Notifier: push.Notifier})
++			handOverErr := HandOver(prime, pending.Slug, pending.Entry, RunPush{PrimeRecords: true, BackoffSleep: push.BackoffSleep, Notifier: push.Notifier, Context: push.Context})
+ 			if !errors.Is(handOverErr, fabricengine.ErrHandedOver) {
+ 				return result, fmt.Errorf("%w: %w", fabricengine.ErrTakeoverPassOwed, handOverErr)
+ 			}
+@@ -240,7 +245,7 @@ func HandOver(prime *lymcwd.Location, slug string, entry fabriclayout.TakeoverEn
+ 	if err != nil {
+ 		return fmt.Errorf("pairteardown: hand over the run %q: read its local batten record: %w", slug, err)
+ 	}
+-	origin, err := readOriginBattenStatus(prime, slug)
++	origin, err := readOriginBattenStatus(push.Context, prime, slug)
+ 	if err != nil {
+ 		return fmt.Errorf("pairteardown: hand over the run %q: read its batten record on origin: %w", slug, err)
+ 	}
+@@ -266,6 +271,7 @@ func HandOver(prime *lymcwd.Location, slug string, entry fabriclayout.TakeoverEn
+ 		Entry:          entry,
+ 		DroppedIntents: droppedIntents(local, origin),
+ 		Notifier:       push.Notifier,
++		Context:        push.Context,
+ 	}
+ 	if push.PrimeRecords {
+ 		request.PrimeRecords = prime
+@@ -304,12 +310,13 @@ func HandOver(prime *lymcwd.Location, slug string, entry fabriclayout.TakeoverEn
+ // It pushes only commits origin lacks, never force-pushes and writes no board.
+ // A failed push or hand-over step returns an error naming the run and the step.
+ // Nothing is archived before a failed push.
+-// Of push it reads only BackoffSleep and Notifier.
++// Of push it reads only BackoffSleep, Notifier and Context.
+ // BackoffSleep serves the pushes of the owed commits.
+-// Notifier serves their failed-push notices and the hand-over notice.
++// Context serves those pushes, the read of the record on origin and the hand-over's remote calls.
++// Notifier serves the failed-push notices and the hand-over notice.
+ func HandOverOwnedElsewhere(prime *lymcwd.Location, slug, owner string, push RunPush) error {
+-	seams := RunPush{BackoffSleep: push.BackoffSleep, Notifier: push.Notifier}
+-	origin, err := readOriginBattenStatus(prime, slug)
++	seams := RunPush{BackoffSleep: push.BackoffSleep, Notifier: push.Notifier, Context: push.Context}
++	origin, err := readOriginBattenStatus(push.Context, prime, slug)
+ 	if err != nil {
+ 		return fmt.Errorf("pairteardown: hand over the run %q to %q: read its batten record on origin: %w", slug, owner, err)
+ 	}
+@@ -329,8 +336,9 @@ func HandOverOwnedElsewhere(prime *lymcwd.Location, slug, owner string, push Run
+ 
+ // readOriginBattenStatus reads and decodes the batten run record of slug on origin.
+ // A record origin does not hold reads as the zero status.
+-func readOriginBattenStatus(prime *lymcwd.Location, slug string) (shedengine.Status, error) {
+-	data, at, found, err := fabricengine.OriginBattenStatus(prime, slug)
++// The fetch goes through the network gate ctx carries, and a nil ctx carries none.
++func readOriginBattenStatus(ctx context.Context, prime *lymcwd.Location, slug string) (shedengine.Status, error) {
++	data, at, found, err := fabricengine.OriginBattenStatus(ctx, prime, slug)
+ 	if err != nil || !found {
+ 		return shedengine.Status{}, err
+ 	}
+diff --git a/internal/pauserecord/doc.go b/internal/pauserecord/doc.go
+index ba2e2f237..63d381569 100644
+--- a/internal/pauserecord/doc.go
++++ b/internal/pauserecord/doc.go
+@@ -28,13 +28,22 @@
+ // WaitUncovered is the wait every held entry point shares; it has no deadline of its own.
+ // A caller whose run holds a parent lock is exempt from slug entries, so only a hub entry holds it.
+ //
+-// Network is the process gate that holds network calls while a pause covers the process.
++// NetworkContext is the entry to the gate that holds network calls while a pause covers the process.
+ // The CLI root installs a Gate once per process.
+-// The gate only waits and marks; it fails no call.
+-// With no gate installed, as in every test binary, Network does nothing and reports zero.
++// The installed gate only waits and marks; it fails no call.
++// With no gate installed, as in every test binary, a call whose context carries none does nothing and reports zero.
+ // Admit takes an admission before a lock other processes wait on, so a pause never holds the lock's holder.
+ // The exemptions (`Gate.ExemptAll`, SetGateExemptAll, SetGateExempt) never reach a child, which installs its own gate.
+ //
++// WithGate carries a gate of its own on a context, for work that shares a process whose installed gate is not its own.
++// A pass a dobby runs on a goroutine is such work, in a dobby that installs no gate at all.
++// NetworkContext and AdmitContext read the carried gate ahead of the installed one.
++// The call waits under the carried gate's slug and is marked in flight there.
++// Only that gate's admissions pass it.
++// A wait at a carried gate ends when the context it was carried on ends,
++// and the call then fails with that context's error.
++// A cancelled pass is therefore never left waiting on a pause.
++//
+ // The package imports the standard library and `internal/state` only.
+ // Update goes through `internal/state`,
+ // so a key of the file that the record types do not declare survives a rewrite by an older binary.
+diff --git a/internal/pauserecord/hold.go b/internal/pauserecord/hold.go
+index 5c803870f..803299d26 100644
+--- a/internal/pauserecord/hold.go
++++ b/internal/pauserecord/hold.go
+@@ -1,5 +1,6 @@
+ // hold.go holds callers while a pause covers them:
+-// the shared wait at entry, and the process gate that holds network calls and marks the ones in flight.
++// the shared wait at entry, and the network gate that holds network calls and marks the ones in flight.
++// That gate is installed for the process or carried on a context.
+ 
+ package pauserecord
+ 
+@@ -254,7 +255,7 @@ type Gate struct {
+ 	// Notify and Sleep are the Waiter seams of the waits the gate makes.
+ 	Notify func(line string)
+ 	Sleep  func(ctx context.Context, d time.Duration) error
+-	// Now is the clock Network measures the time it held a call on; nil means time.Now.
++	// Now is the clock NetworkContext measures the time it held a call on; nil means time.Now.
+ 	Now func() time.Time
+ 	// ExemptScope and ExemptPausedAt name the one live entry the gate lets pass; both zero means no entry passes.
+ 	ExemptScope    string
+@@ -290,17 +291,53 @@ func SetGateDeferral(onCovered func()) (restore func()) {
+ // It reports false with no gate installed or an unreadable record.
+ func GateCovered() bool {
+ 	gate := installedGate.Load()
+-	if gate == nil {
+-		return false
+-	}
+-	record, err := Read(gate.Geometry.RecordPath)
++	return gate != nil && gate.covered()
++}
++
++// covered reports whether a live entry covers the gate's slug right now, with the gate's exemptions applied.
++// It reports false over an unreadable record.
++func (g *Gate) covered() bool {
++	record, err := Read(g.Geometry.RecordPath)
+ 	if err != nil {
+ 		return false
+ 	}
+-	_, covered := gate.waiter(nil).covering(record, gate.Geometry.Slug)
++	_, covered := g.waiter(nil).covering(record, g.Geometry.Slug)
+ 	return covered
+ }
+ 
++// carriedGate is a gate a context carries, with the admissions that stand on it.
++type carriedGate struct {
++	gate Gate
++	// wait is the context the gate was carried on; a wait at the gate ends when it ends.
++	wait       context.Context
++	admissions atomic.Int64
++}
++
++// carriedGateKey is the context key of a carried gate.
++type carriedGateKey struct{}
++
++// WithGate returns a copy of ctx that carries g as the network gate of every call made under it.
++// It serves work that shares a process whose installed gate is not its own, if it has one at all.
++// A pass a long-lived host runs on a goroutine of its own is such work.
++// A call under the returned context waits at g and is marked in flight under g's slug, whatever gate is installed.
++// Its wait ends when ctx ends, and the call then fails with ctx's error.
++// An admission taken under the returned context passes only the calls made under it, never the rest of the process,
++// and an admission of the process passes none of them.
++func WithGate(ctx context.Context, g Gate) context.Context {
++	return context.WithValue(ctx, carriedGateKey{}, &carriedGate{gate: g, wait: ctx})
++}
++
++// gateFor returns the gate a call under ctx goes through, the context its wait ends with and its admissions.
++// A gate ctx carries comes first.
++// Otherwise it is the installed gate, whose wait never ends, with the process's admissions.
++// That gate is nil when none is installed.
++func gateFor(ctx context.Context) (gate *Gate, wait context.Context, admitted *atomic.Int64) {
++	if carried, ok := ctx.Value(carriedGateKey{}).(*carriedGate); ok {
++		return &carried.gate, carried.wait, &carried.admissions
++	}
++	return installedGate.Load(), context.Background(), &admissions
++}
++
+ // waiter returns the Waiter that applies this gate's exemptions;
+ // onSleep, when non-nil, runs before every sleep of a wait.
+ func (g *Gate) waiter(onSleep func()) Waiter {
+@@ -417,22 +454,24 @@ func replaceGateExempt(scope string, pausedAt time.Time) gateExempt {
+ 	}
+ }
+ 
+-// Network waits while a pause covers the process.
+-// It then marks an operation op in flight and returns the function that clears the mark.
++// NetworkContext waits while a pause covers the call, at the gate ctx carries or else at the installed gate.
++// It then marks an operation op in flight under that gate's slug and returns the function that clears the mark.
+ // While it waits it keeps a waiting marker under WaitingDir.
+ // The marker is removed as soon as the wait returns, before the in-flight marker is written.
+ // It returns held, the time from entry until the wait returned, which is zero unless the wait slept at least once.
+-// With no gate installed it returns zero and a no-op at once.
+-// While an admission of the process stands, it marks the operation without waiting.
+-// This holds for any goroutine and any call, including one unrelated to the admitted caller.
+-// It only waits at entry: it fails no call, and a marker it cannot write is skipped.
+-func Network(op string) (held time.Duration, done func()) {
+-	gate := installedGate.Load()
++// With no gate carried or installed it returns zero and a no-op at once.
++// While an admission stands on the call's gate, it marks the operation without waiting.
++// A wait at a carried gate ends when the context the gate was carried on ends:
++// the call then returns that context's error, a no-op and no mark, and must not go ahead.
++// A wait at the installed gate never ends that way.
++// A marker it cannot write is skipped.
++func NetworkContext(ctx context.Context, op string) (held time.Duration, done func(), err error) {
++	gate, wait, admitted := gateFor(ctx)
+ 	if gate == nil {
+-		return 0, func() {}
++		return 0, func() {}, nil
+ 	}
+-	if admissions.Load() > 0 {
+-		return 0, markInFlight(gate, op)
++	if admitted.Load() > 0 {
++		return 0, markInFlight(gate, op), nil
+ 	}
+ 	now := gate.Now
+ 	if now == nil {
+@@ -441,7 +480,7 @@ func Network(op string) (held time.Duration, done func()) {
+ 	slug := gate.Geometry.Slug
+ 	slept := false
+ 	waiter := gate.waiter(func() { slept = true })
+-	if gate.Defer && GateCovered() {
++	if gate.Defer && gate.covered() {
+ 		if deferral := gateDeferral.Load(); deferral != nil {
+ 			(*deferral)()
+ 		}
+@@ -452,32 +491,55 @@ func Network(op string) (held time.Duration, done func()) {
+ 	if err := writeMarker(waitingPath, waiting); err != nil {
+ 		waitingPath = ""
+ 	}
+-	// The background context never ends, so the wait returns nil.
+-	_ = WaitUncovered(context.Background(), gate.Geometry.RecordPath, slug, waiter)
++	waitErr := WaitUncovered(wait, gate.Geometry.RecordPath, slug, waiter)
+ 	if waitingPath != "" {
+ 		os.Remove(waitingPath)
+ 	}
++	if waitErr != nil {
++		return 0, func() {}, waitErr
++	}
+ 	if slept {
+ 		held = now().Sub(entered)
+ 	}
+-	return held, markInFlight(gate, op)
++	return held, markInFlight(gate, op), nil
+ }
+ 
+-// Admit waits at the gate and marks op in flight, then admits the process until the returned release runs.
++// Admit waits at the installed gate and marks op in flight, then admits the process until the returned release runs.
+ // While an admission stands, every network call of the process passes the gate at once, still marked in flight;
+ // the pass-through is process-wide for the length of the admission,
+ // so a call on another goroutine or in another repository passes too.
++// A call under a context that carries a gate of its own is not passed by it.
+ // It serves a caller that takes a lock other processes wait on and makes network calls under it:
+ // admitted before it takes the lock, the holder is never held by a pause while it holds the lock,
+ // and a pause that starts meanwhile reads its calls in flight.
+ // With no gate installed it waits for nothing and marks nothing.
+ func Admit(op string) (release func()) {
+-	_, done := Network(op)
+-	admissions.Add(1)
++	// The background context carries no gate, and the installed gate's wait never ends, so no error comes back.
++	release, _ = AdmitContext(context.Background(), op)
++	return release
++}
++
++// AdmitContext waits at the gate ctx carries, or else at the installed gate, and marks op in flight.
++// It then admits the calls of that gate until the returned release runs.
++// While an admission stands, every network call through that gate passes at once, still marked in flight.
++// An admission on a carried gate passes only the calls under a context that carries that gate;
++// one on the installed gate passes every call of the process that carries no gate of its own.
++// It serves a caller that takes a lock other processes wait on and makes network calls under it:
++// admitted before it takes the lock, the holder is never held by a pause while it holds the lock,
++// and a pause that starts meanwhile reads its calls in flight.
++// A wait that a carried gate's context ends returns that context's error, with nothing admitted or marked.
++// With no gate carried or installed it waits for nothing and marks nothing.
++func AdmitContext(ctx context.Context, op string) (release func(), err error) {
++	_, done, err := NetworkContext(ctx, op)
++	if err != nil {
++		return nil, err
++	}
++	_, _, admitted := gateFor(ctx)
++	admitted.Add(1)
+ 	return func() {
+-		admissions.Add(-1)
++		admitted.Add(-1)
+ 		done()
+-	}
++	}, nil
+ }
+ 
+ // markInFlight writes the in-flight marker of op for the gate's process and returns the function that removes it;
+diff --git a/internal/pauserecord/hold_test.go b/internal/pauserecord/hold_test.go
+index 965cf81d8..972a4bd96 100644
+--- a/internal/pauserecord/hold_test.go
++++ b/internal/pauserecord/hold_test.go
+@@ -203,7 +203,7 @@ func TestNetwork(t *testing.T) {
+ 
+ 	t.Run("no gate is a no-op writing no marker", func(t *testing.T) {
+ 		recordPath := filepath.Join(t.TempDir(), RecordFileName)
+-		held, done := Network("fetch")
++		held, done := networkCall("fetch")
+ 		done()
+ 		if held != 0 {
+ 			t.Fatalf("held = %v, want zero with no gate", held)
+@@ -228,7 +228,7 @@ func TestNetwork(t *testing.T) {
+ 			},
+ 		})()
+ 
+-		_, done := Network("push")
++		_, done := networkCall("push")
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d, want the gate to wait once", sleeps)
+ 		}
+@@ -260,7 +260,7 @@ func TestNetwork(t *testing.T) {
+ 			},
+ 		})()
+ 
+-		held, done := Network("push")
++		held, done := networkCall("push")
+ 		done()
+ 		if held != 3*time.Second {
+ 			t.Fatalf("held = %v, want 3s", held)
+@@ -271,7 +271,7 @@ func TestNetwork(t *testing.T) {
+ 		recordPath := filepath.Join(t.TempDir(), RecordFileName)
+ 		defer InstallGate(Gate{Geometry: Geometry{RecordPath: recordPath}, PID: 7})()
+ 
+-		Network("fetch")
++		networkCall("fetch")
+ 		ops, err := ListNetOps(recordPath, dead)
+ 		if err != nil || len(ops) != 0 {
+ 			t.Fatalf("ListNetOps = %+v, %v; want none", ops, err)
+@@ -301,7 +301,7 @@ func TestNetwork(t *testing.T) {
+ 			},
+ 		})()
+ 
+-		held, done := Network("fetch")
++		held, done := networkCall("fetch")
+ 		done()
+ 		if sleeps != 0 {
+ 			t.Fatalf("sleeps = %d with an empty slug, want no hold", sleeps)
+@@ -311,7 +311,7 @@ func TestNetwork(t *testing.T) {
+ 		}
+ 		setLive(t, recordPath, Entry{Scope: "a", PausedAt: epoch})
+ 		SetGateSlug("a")
+-		_, done = Network("fetch")
++		_, done = networkCall("fetch")
+ 		done()
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d after SetGateSlug, want the gate held once", sleeps)
+@@ -335,14 +335,14 @@ func TestNetwork(t *testing.T) {
+ 		})()
+ 
+ 		restore := SetGateExempt(ScopeHub, epoch)
+-		_, done := Network("fetch")
++		_, done := networkCall("fetch")
+ 		done()
+ 		if sleeps != 0 {
+ 			t.Fatalf("sleeps = %d with the exempt entry alone, want the call to pass at once", sleeps)
+ 		}
+ 
+ 		setLive(t, recordPath, owned, other)
+-		_, done = Network("fetch")
++		_, done = networkCall("fetch")
+ 		done()
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d beside a second covering entry, want the call held until it is lifted", sleeps)
+@@ -350,7 +350,7 @@ func TestNetwork(t *testing.T) {
+ 
+ 		restore()
+ 		setLive(t, recordPath, owned)
+-		_, done = Network("fetch")
++		_, done = networkCall("fetch")
+ 		done()
+ 		if sleeps != 2 {
+ 			t.Fatalf("sleeps = %d after the restore, want the entry to hold again", sleeps)
+@@ -372,7 +372,7 @@ func TestNetwork(t *testing.T) {
+ 		})()
+ 
+ 		defer SetGateExempt(ScopeHub, epoch)()
+-		_, done := Network("fetch")
++		_, done := networkCall("fetch")
+ 		done()
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d for a newer hub entry, want the call held", sleeps)
+@@ -405,7 +405,7 @@ func TestNetwork(t *testing.T) {
+ 			},
+ 		})()
+ 
+-		_, done := Network("push")
++		_, done := networkCall("push")
+ 
+ 		if waiting, err := ListWaiting(recordPath, alive); err != nil || len(waiting) != 0 {
+ 			t.Fatalf("ListWaiting after the wait = %+v, %v; want none", waiting, err)
+@@ -433,7 +433,7 @@ func TestNetwork(t *testing.T) {
+ 			},
+ 		})()
+ 
+-		_, done := Network("push")
++		_, done := networkCall("push")
+ 
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d, want the call held once with no marker written", sleeps)
+@@ -460,14 +460,14 @@ func TestNetwork(t *testing.T) {
+ 		})()
+ 
+ 		restore := SetGateExemptAll()
+-		_, done := Network("fetch")
++		_, done := networkCall("fetch")
+ 		done()
+ 		if sleeps != 0 {
+ 			t.Fatalf("sleeps = %d with exempt all, want the call to pass at once", sleeps)
+ 		}
+ 
+ 		restore()
+-		_, done = Network("fetch")
++		_, done = networkCall("fetch")
+ 		done()
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d after the restore, want the entries to hold again", sleeps)
+@@ -494,7 +494,7 @@ func TestNetwork(t *testing.T) {
+ 			t.Fatalf("sleeps = %d after Admit, want the admission held once by the live entry", sleeps)
+ 		}
+ 		setLive(t, recordPath, Entry{Scope: ScopeHub, PausedAt: epoch.Add(time.Minute)})
+-		_, done := Network("fetch")
++		_, done := networkCall("fetch")
+ 		if sleeps != 1 {
+ 			t.Fatalf("sleeps = %d for a call under the admission, want it to pass at once", sleeps)
+ 		}
+@@ -508,17 +508,132 @@ func TestNetwork(t *testing.T) {
+ 			t.Fatalf("ListNetOps after the release = %+v, %v; want none", ops, err)
+ 		}
+ 
+-		_, done = Network("fetch")
++		_, done = networkCall("fetch")
+ 		done()
+ 		if sleeps != 2 {
+ 			t.Fatalf("sleeps = %d after the release, want the call held again", sleeps)
+ 		}
+ 	})
+ 
++	t.Run("a gate carried on a context holds its call with no gate installed and marks it under its own slug", func(t *testing.T) {
++		recordPath := filepath.Join(t.TempDir(), RecordFileName)
++		setLive(t, recordPath, Entry{Scope: "a", PausedAt: epoch})
++		sleeps := 0
++		ctx := WithGate(context.Background(), Gate{
++			Geometry: Geometry{RecordPath: recordPath, Slug: "a"},
++			PID:      42, StartTime: "t0",
++			Notify: func(string) {},
++			Sleep: func(ctx context.Context, d time.Duration) error {
++				sleeps++
++				resumeLive(t, recordPath)
++				return nil
++			},
++		})
++
++		_, done, err := NetworkContext(ctx, "fetch")
++		if err != nil || sleeps != 1 {
++			t.Fatalf("NetworkContext error = %v, sleeps = %d; want nil and the call held once", err, sleeps)
++		}
++		ops, err := ListNetOps(recordPath, alive)
++		if want := []NetOp{{PID: 42, StartTime: "t0", Slug: "a", Op: "fetch"}}; err != nil || len(ops) != 1 ||
++			ops[0].PID != want[0].PID || ops[0].Slug != want[0].Slug || ops[0].Op != want[0].Op {
++			t.Fatalf("ListNetOps = %+v, %v; want the one marker %+v", ops, err, want)
++		}
++		done()
++
++		setLive(t, recordPath, Entry{Scope: "a", PausedAt: epoch})
++		_, done, err = NetworkContext(context.Background(), "fetch")
++		done()
++		if err != nil || sleeps != 1 {
++			t.Fatalf("NetworkContext with no gate carried: error = %v, sleeps = %d; want nil and no hold", err, sleeps)
++		}
++	})
++
++	t.Run("an admission passes only the calls of its own gate, carried or installed", func(t *testing.T) {
++		recordPath := filepath.Join(t.TempDir(), RecordFileName)
++		carriedSleeps, installedSleeps := 0, 0
++		defer InstallGate(Gate{
++			Geometry: Geometry{RecordPath: recordPath, Slug: "b"},
++			Notify:   func(string) {},
++			Sleep: func(ctx context.Context, d time.Duration) error {
++				installedSleeps++
++				resumeLive(t, recordPath)
++				return nil
++			},
++		})()
++		ctx := WithGate(context.Background(), Gate{
++			Geometry: Geometry{RecordPath: recordPath, Slug: "a"},
++			Notify:   func(string) {},
++			Sleep: func(ctx context.Context, d time.Duration) error {
++				carriedSleeps++
++				resumeLive(t, recordPath)
++				return nil
++			},
++		})
++		hub := Entry{Scope: ScopeHub, PausedAt: epoch}
++
++		release, err := AdmitContext(ctx, "remote-refs")
++		if err != nil {
++			t.Fatalf("AdmitContext error = %v; want nil", err)
++		}
++		setLive(t, recordPath, hub)
++		_, done, err := NetworkContext(ctx, "fetch")
++		done()
++		if err != nil || carriedSleeps != 0 {
++			t.Fatalf("a call under the carried admission: error = %v, sleeps = %d; want nil and no hold", err, carriedSleeps)
++		}
++		_, done = networkCall("fetch")
++		done()
++		if installedSleeps != 1 {
++			t.Fatalf("a process call beside the carried admission slept %d times; want it held once", installedSleeps)
++		}
++		release()
++
++		releaseProcess := Admit("remote-refs")
++		setLive(t, recordPath, hub)
++		_, done, err = NetworkContext(ctx, "fetch")
++		done()
++		releaseProcess()
++		if err != nil || carriedSleeps != 1 {
++			t.Fatalf("a carried call beside the process admission: error = %v, sleeps = %d; want nil and the call held once", err, carriedSleeps)
++		}
++	})
++
++	t.Run("a wait at a carried gate ends with the context it was carried on and marks nothing", func(t *testing.T) {
++		recordPath := filepath.Join(t.TempDir(), RecordFileName)
++		setLive(t, recordPath, Entry{Scope: ScopeHub, PausedAt: epoch})
++		pass, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		ctx := WithGate(pass, Gate{
++			Geometry: Geometry{RecordPath: recordPath, Slug: "a"},
++			Notify:   func(string) {},
++			Sleep: func(ctx context.Context, d time.Duration) error {
++				cancel()
++				<-ctx.Done()
++				return ctx.Err()
++			},
++		})
++
++		_, done, err := NetworkContext(ctx, "push")
++		done()
++		if !errors.Is(err, context.Canceled) {
++			t.Fatalf("NetworkContext error = %v; want context.Canceled", err)
++		}
++		if _, err := AdmitContext(ctx, "remote-refs"); !errors.Is(err, context.Canceled) {
++			t.Fatalf("AdmitContext error = %v; want context.Canceled", err)
++		}
++		if ops, err := ListNetOps(recordPath, alive); err != nil || len(ops) != 0 {
++			t.Fatalf("ListNetOps = %+v, %v; want no marker", ops, err)
++		}
++		if waiting, err := ListWaiting(recordPath, alive); err != nil || len(waiting) != 0 {
++			t.Fatalf("ListWaiting = %+v, %v; want no marker", waiting, err)
++		}
++	})
++
+ 	t.Run("SetGateExemptAll with no gate installed installs none", func(t *testing.T) {
+ 		restore := SetGateExemptAll()
+ 		restore()
+-		if held, done := Network("fetch"); held != 0 || installedGate.Load() != nil {
++		if held, done := networkCall("fetch"); held != 0 || installedGate.Load() != nil {
+ 			t.Fatalf("held = %v, gate installed = %v; want zero and no gate", held, installedGate.Load() != nil)
+ 		} else {
+ 			done()
+@@ -546,20 +661,21 @@ func TestNetwork(t *testing.T) {
+ 	t.Run("SetGateExempt with no gate installed is a no-op", func(t *testing.T) {
+ 		restore := SetGateExempt(ScopeHub, epoch)
+ 		restore()
+-		if held, done := Network("fetch"); held != 0 {
++		if held, done := networkCall("fetch"); held != 0 {
+ 			t.Fatalf("held = %v with no gate, want zero", held)
+ 		} else {
+ 			done()
+ 		}
+ 	})
+ 
+-	// networkInGoroutine runs Network on its own goroutine, so a deferral that ends it with runtime.Goexit stands in for a child's exit.
++	// networkInGoroutine runs a network call on its own goroutine,
++	// so a deferral that ends it with runtime.Goexit stands in for a child's exit.
+ 	networkInGoroutine := func(t *testing.T) (inFlight bool) {
+ 		t.Helper()
+ 		finished := make(chan struct{})
+ 		go func() {
+ 			defer close(finished)
+-			_, done := Network("push")
++			_, done := networkCall("push")
+ 			inFlight = true
+ 			done()
+ 		}()
+@@ -654,3 +770,9 @@ func TestNetwork(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// networkCall passes the installed gate as a call whose context carries none, which never fails.
++func networkCall(op string) (held time.Duration, done func()) {
++	held, done, _ = NetworkContext(context.Background(), op)
++	return held, done
++}
+diff --git a/internal/tendercli/cli_test.go b/internal/tendercli/cli_test.go
+index 0415ca046..766fcf875 100644
+--- a/internal/tendercli/cli_test.go
++++ b/internal/tendercli/cli_test.go
+@@ -732,10 +732,10 @@ func TestInstallNetworkGate_TellsThePairsSlugAndInstallsNothingOutsideAHub(t *te
+ 	gitkit.Git(t, h.PrimeWorktree(), "worktree", "add", "--detach", agentWorktree)
+ 	for _, outside := range []string{t.TempDir(), agentWorktree} {
+ 		InstallNetworkGate(lymcwd.WithCwd(t.Context(), outside), nil, DetachedChild{}, false)
+-		_, probeDone := pauserecord.Network("probe")
++		_, probeDone, _ := pauserecord.NetworkContext(context.Background(), "probe")
+ 		probeDone()
+ 	}
+-	pauserecord.Network("left-in-flight")
++	pauserecord.NetworkContext(context.Background(), "left-in-flight")
+ 	if ops, err := pauserecord.ListNetOps(sentinel.RecordPath, allAlive); err != nil || len(ops) != 1 || ops[0].Op != "left-in-flight" {
+ 		t.Fatalf("operations under the sentinel gate = %+v, %v; want the one left in flight, since nothing was installed outside a hub", ops, err)
+ 	}
+@@ -744,7 +744,7 @@ func TestInstallNetworkGate_TellsThePairsSlugAndInstallsNothingOutsideAHub(t *te
+ 	}
+ 
+ 	InstallNetworkGate(lymcwd.WithCwd(t.Context(), h.PairCodeWorktree(pairSlug)), nil, DetachedChild{}, false)
+-	pauserecord.Network("pair-probe")
++	pauserecord.NetworkContext(context.Background(), "pair-probe")
+ 	geometry, err := hubgeom.PauseGeometry(h.Location)
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -770,7 +770,7 @@ func TestInstallNetworkGate_TellsThePairsSlugAndInstallsNothingOutsideAHub(t *te
+ 			slug := tt.pauseSlug
+ 			boardWorktree := fabriclayout.BoardDir(hub.Location.HubPath)
+ 			InstallNetworkGate(lymcwd.WithCwd(t.Context(), boardWorktree), &slug, DetachedChild{}, false)
+-			pauserecord.Network("board-probe")
++			pauserecord.NetworkContext(context.Background(), "board-probe")
+ 			geometry, err := hubgeom.PauseGeometry(hub.Location)
+ 			if err != nil {
+ 				t.Fatal(err)
+diff --git a/internal/tendercli/doc.go b/internal/tendercli/doc.go
+index fc0e829b8..efb2fdb6b 100644
+--- a/internal/tendercli/doc.go
++++ b/internal/tendercli/doc.go
+@@ -96,6 +96,9 @@
+ // A `HubScope` child is held under the empty slug,
+ // so only a hub entry holds it, whichever worktree spawned it.
+ //
++// PassGate builds the gate a pass carries on its context when a host runs the pass inside the host's own process.
++// It holds the pass's calls under its run's slug, as a run's own process is held, and leaves the host's own calls alone.
++//
+ // The verbs that wire the hub's pairs through `HubDeps` are `status`, `pause`, `resume`, `revive` and `reap`.
+ // Each builds the in-process reed engine for every pair and the prime.
+ // Inside a tent such a verb refuses, naming the host shell as the way forward.
+diff --git a/internal/tendercli/gate.go b/internal/tendercli/gate.go
+index 51c412ac8..54b1a0240 100644
+--- a/internal/tendercli/gate.go
++++ b/internal/tendercli/gate.go
+@@ -1,4 +1,5 @@
+ // gate.go installs the process-wide network gate for a lym process that runs in a hub.
++// It also builds the gate a pass run inside its host's process carries on its context.
+ 
+ package tendercli
+ 
+@@ -80,17 +81,43 @@ func InstallNetworkGate(ctx context.Context, pauseSlug *string, child DetachedCh
+ 	if pauseSlug != nil {
+ 		geometry.Slug = *pauseSlug
+ 	}
++	strand := os.Getenv(agentname.StrandNameEnv)
++	gate := processGate(location, geometry, strand)
++	gate.ExemptAll = !heldByPause(child, strand)
++	gate.Defer = child.Deferrable && !child.ParentLocked
++	pauserecord.InstallGate(gate)
++}
++
++// PassGate returns the network gate of a pass of slug's run that a host runs inside its own process.
++// The gate is built over the prime location, and the pass carries it on its context.
++// A pause then holds the network calls made under that context under slug's pause entry, as for a run's own process.
++// The host's own calls stay as they are, whatever gate the host installed.
++// It reports false outside a hub with a board-level _lym, where nothing is held.
++func PassGate(prime *lymcwd.Location, slug string) (pauserecord.Gate, bool) {
++	if !preflight.BoardLymPresent(prime) {
++		return pauserecord.Gate{}, false
++	}
++	geometry, err := hubgeom.PauseGeometry(prime)
++	if err != nil {
++		return pauserecord.Gate{}, false
++	}
++	geometry.Slug = slug
++	return processGate(prime, geometry, ""), true
++}
++
++// processGate returns a gate of this process over geometry, in the hub of location, for the named strand.
++// It holds under every live entry: it carries no exemption and does not defer.
++// It reads whether a live parent lock record names the slug it is asked about.
++// It writes its held line to stderr and the log.
++func processGate(location *lymcwd.Location, geometry pauserecord.Geometry, strand string) pauserecord.Gate {
+ 	pid := os.Getpid()
+ 	startTime, _ := proc.StartTime(pid)
+ 	locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(location.HubPath))}
+-	strand := os.Getenv(agentname.StrandNameEnv)
+-	pauserecord.InstallGate(pauserecord.Gate{
++	return pauserecord.Gate{
+ 		Geometry:  geometry,
+ 		Strand:    strand,
+ 		PID:       pid,
+ 		StartTime: startTime,
+-		ExemptAll: !heldByPause(child, strand),
+-		Defer:     child.Deferrable && !child.ParentLocked,
+ 		HoldsParentLock: func(slug string) bool {
+ 			held, err := locks.HeldBy(slug)
+ 			if err != nil {
+@@ -103,7 +130,7 @@ func InstallNetworkGate(ctx context.Context, pauseSlug *string, child DetachedCh
+ 			fmt.Fprintln(os.Stderr, line)
+ 			logger.Info("tendercli: a network call is held by a pause", "line", line)
+ 		},
+-	})
++	}
+ }
+ 
+ // heldByPause reports whether a pause holds the network calls of this process, which is a run's own process.
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 99e489fcf..1b165a81e 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -120,8 +120,8 @@ A fetch, pull or push that writes remote-tracking refs does so under the reposit
+ The lock is taken through `gitrepo`.
+ It waits while another process holds the lock.
+ 
+-- The process passes the pause gate before it takes the lock,
+-  and its network calls all pass the gate at once until it releases the lock.
++- The taker passes the pause gate its handle's context carries, else the process's, before it takes the lock.
++  Until the release, the calls through that same gate pass at once.
+   A paused process therefore never holds the lock,
+   and no other process, an exempt cancel included, waits on a pause through it.
+ - A taker that waits for the lock first waits out the machine's host wait on origin,
