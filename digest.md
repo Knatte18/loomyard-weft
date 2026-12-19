@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:33:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:36:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 stale-five-hour-window-shown
+
+- 12-19 20:36 board-write by operator: removed T3 stale-five-hour-window-shown
+- 12-19 20:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 20:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 20:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. The Scope aims that the pick and fallback cap never weigh a stale five-hour figure; a window whose reset is still ahead is at most five hours old and not stale, and the board entry's Where to look names that a missing window has more than one cause (a not-yet-started window, an unreadable one), so dropping a running figure on one lacking reading would lose a real figure. F2-F6 fixed by the round's fixer; no BLOCKING finding, live gate not red.
+- 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: released, status draft → none, because release of the darn task made from B1: no feature label, no operator hold
+- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: a bug note becomes a darn task of profile light (lym board entry-types)
+- 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## land-notice-missing-on-landing
 
@@ -114,16 +125,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## stale-five-hour-window-shown
-
-- 12-19 20:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 20:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 20:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. The Scope aims that the pick and fallback cap never weigh a stale five-hour figure; a window whose reset is still ahead is at most five hours old and not stale, and the board entry's Where to look names that a missing window has more than one cause (a not-yet-started window, an unreadable one), so dropping a running figure on one lacking reading would lose a real figure. F2-F6 fixed by the round's fixer; no BLOCKING finding, live gate not red.
-- 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: released, status draft → none, because release of the darn task made from B1: no feature label, no operator hold
-- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: a bug note becomes a darn task of profile light (lym board entry-types)
-- 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## test-cut-gate-report
 
@@ -1635,9 +1636,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## creel-machine-mail-peer-links
 
 - 12-18 20:55 landing by ly:DOBBY: creel-machine-mail-peer-links: landed as 3d6c0fa12c96
-- 12-18 20:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 20:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red.
 
 ## gitrepo-empty-ref-race
 
