@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:10:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:14:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-bytes-notice-names-no-run
@@ -1433,7 +1433,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
-- 12-18 12:12 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-landing-wiring
 
@@ -1491,6 +1490,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:14 board-write by operator: removed T15 anchor-root-fallback; removed T19 dobby-reexec-hol-followup-ef7bb3
 - 12-19 11:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 11:34 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T5 tent-session-bytes-overrun; removed T7 peer-approve-hubs-slots
 - 12-19 11:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -1688,5 +1688,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:25 settle by ly:triage: the triage agent settled its line: tasks made: `burler-fix-rerun-no-review` (`burler-fix-rerun-no-review`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `burler-fix-rerun-no-review`, because B2 was a lone bug note, so it became a darn task with profile solid, since the cause of the rerun is unknown. Its depends_on was set to the four waits the line named, and it was released.
 - 12-18 12:20 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T47 fork-git-guard-heredoc-data: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T30 guards-refused-scoper-none
 - 12-18 12:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:13 board-write by operator: changed T43 stencil-shared-code-rules: depends_on; removed T42 stencil-shared-review-rules
 
