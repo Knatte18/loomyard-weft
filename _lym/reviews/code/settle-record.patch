@@ -1,0 +1,1056 @@
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 9349eb745..03c05642b 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -138,8 +138,9 @@ const (
+ 	// It waits for a peer expected to dial and fails when none is.
+ 	// A tier run runs on this machine only when its tier cannot go to a farm.
+ 	GateHostFarm = "farm"
+-	// GateHostFarmFirst sends a tier run of tier1 or above to the farm whenever the farm has free slots for it.
+-	// Otherwise, and for tier0, it places as GateHostAuto does, so this machine's pool is the reserve.
++	// GateHostFarmFirst sends a tier run to the farm whenever the farm has free slots for it.
++	// It waits a bounded time for a farm expected to take runs again, as through a listener's restart.
++	// Otherwise it places as GateHostAuto does, so this machine's pool is the reserve.
+ 	GateHostFarmFirst = "farm-first"
+ )
+ 
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index ea1b913d6..b78feef40 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -12,7 +12,7 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected listed peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm) or farm-first (the farm whenever it has a free slot for a run of tier1 or above, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
++gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected listed peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm) or farm-first (the farm whenever it has a free slot for a tier run, tier0 included, waiting a bounded time for a peer expected to take runs again, such as through a listener's restart, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
+ account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and chases the orch about it in place of the notice once the chase is sent; 0 sends neither
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 332810970..287c3aa38 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"testing/iotest"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+@@ -674,7 +675,7 @@ func writeSenderRecord(t *testing.T, stateHome string, peers ...peerengine.Peer)
+ 	farmkit.WriteSenderRecord(t, filepath.Join(stateHome, "lym"), peers...)
+ }
+ 
+-func TestListenerLeaserFarm_AFarmOfAnotherPeerThanTheChosenOneIsRefused(t *testing.T) {
++func TestListenerLeaserFarm_AConnectedFarmThatTakesNoRunIsRefused(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	dir, err := lymtemp.MkdirTemp("h")
+@@ -713,6 +714,24 @@ func TestListenerLeaserFarm_AFarmOfAnotherPeerThanTheChosenOneIsRefused(t *testi
+ 	if err == nil || !strings.Contains(err.Error(), "names no peer") || !strings.Contains(err.Error(), "lym gate farm start") {
+ 		t.Errorf("Farm() error of a farm that names no peer = %v; want it refused naming the start", err)
+ 	}
++
++	// A farm-first run waits out a cause set lately on an old connection, and an update's cause for longer than any other.
++	e := &execution{placeOn: beamsetting.GateHostFarmFirst}
++	for _, down := range []struct {
++		age      time.Duration
++		updating bool
++	}{{0, false}, {2 * farmlisten.RedialGrace, true}} {
++		record.Farms[0] = farmlisten.Farm{Machine: "farm-one", Peer: "farm-b", Slots: 2, Since: time.Now().Add(-time.Hour),
++			Down: "the farm takes a release", DownSince: time.Now().Add(-down.age), Updating: down.updating}
++		if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
++			t.Fatal(err)
++		}
++		_, err = listenerLeaser{location: location, peer: "farm-b", now: time.Now}.Farm()
++		if got := e.decideRoute([]peerFarm{{peer: "farm-b", err: err}}, map[string]string{}, "", 0); got.Route != farmcore.RouteWait {
++			t.Errorf("decideRoute() of a farm-first run, cause %v old and updating %v = route %d over %v; want it to wait",
++				down.age, down.updating, got.Route, err)
++		}
++	}
+ }
+ 
+ func TestLocalPickLineOfAFarmWithNoSlotNamesNoWait(t *testing.T) {
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 26605def3..198decc7a 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -68,6 +68,8 @@ type peerFarm struct {
+ type farmRefusal struct {
+ 	since time.Time
+ 	cause string
++	// updating says the cause is an update or a deploy under way.
++	updating bool
+ }
+ 
+ // Error implements error with the refusal's cause.
+@@ -109,12 +111,14 @@ func (g machineGrant) granted() bool {
+ // placeTier waits for run's slots on the machine expected to finish it first.
+ // failed names the peers whose farms already failed the run, each with its cause, and gains the peers that fail it here.
+ // A run with no local candidate first waits while a peer is expected to take it.
++// So does a farm-first run, until its waits for peers, which spent holds and gains, reach farmcore.FarmFirstWait.
+ // A peer lost a moment ago, a draining listener and a first dial that is due each count.
+-// So does a refusal no older than the redial grace.
++// So does a refusal no older than the redial grace, or an update's or deploy's no older than farmcore.FarmFirstWait.
+ // With no peer to wait for, a run with this machine as a candidate returns the farms' cause with nothing held,
+ // so it waits locally exactly as with no farm, and a run with none fails, naming each peer's cause and the way forward.
+ // While it waits it weighs the candidates once each choice period.
+ // A wait on a peer keeps its weighing while that peer is expected to dial, and a wait on this machine stays here.
++// So does a farm-first run's wait on a peer whose listener drains.
+ // It moves the wait when the chooser says so, cancelling the request it leaves.
+ // A grant that arrives meanwhile is kept, with the weighing that picked the wait it came from.
+ // A farm that goes down meanwhile leaves the last weighing with a farm as the run's, and a local grant then says so.
+@@ -132,10 +136,10 @@ func (g machineGrant) granted() bool {
+ // Under one that peer weighs as one slot, and a wait on it first takes this machine's one slot there.
+ // A throttle that starts while the run waits there ends that wait and starts it again, so it takes that slot.
+ // It does so whether or not this machine's pool can be read.
+-func (e *execution) placeTier(run tierRun, failed map[string]string) placement {
++func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time.Duration) placement {
+ 	farms := e.peerFarms()
+ 	failedAt := map[string]time.Time{}
+-	decision, _ := e.awaitPeers(run, farms, failed)
++	decision, _ := e.awaitPeers(run, farms, failed, spent)
+ 	switch {
+ 	case e.ctx.Err() != nil:
+ 		return placement{code: 1}
+@@ -215,12 +219,12 @@ func (e *execution) placeTier(run tierRun, failed map[string]string) placement {
+ 			}
+ 			current = nil
+ 			var waited bool
+-			decision, waited = e.awaitPeers(run, farms, failed)
++			decision, waited = e.awaitPeers(run, farms, failed, spent)
+ 			marked := !e.lostBriefly(farms, farm.peer, started, waited)
+ 			if marked {
+ 				failed[farm.peer], failedAt[farm.peer] = grant.err.Error(), time.Now()
+ 				e.forgiveReconnected(farms, failed, failedAt)
+-				decision, _ = e.awaitPeers(run, farms, failed)
++				decision, _ = e.awaitPeers(run, farms, failed, spent)
+ 			}
+ 			switch {
+ 			case e.ctx.Err() != nil:
+@@ -240,7 +244,8 @@ func (e *execution) placeTier(run tierRun, failed map[string]string) placement {
+ 			if current != nil && current.machine == gateslot.MachineFarm {
+ 				keep = current.farm.peer
+ 			}
+-			decision = e.decideRoute(farms, failed, keep)
++			// Only awaitPeers waits for a peer, so this reading counts no time waited.
++			decision = e.decideRoute(farms, failed, keep, 0)
+ 			if decision.Route == farmcore.RouteFail {
+ 				if current != nil {
+ 					if left := e.endWait(current); left.granted() {
+@@ -262,9 +267,7 @@ func (e *execution) placeTier(run tierRun, failed map[string]string) placement {
+ func (e *execution) lostBriefly(farms []peerFarm, peer string, started time.Time, waited bool) bool {
+ 	briefly := func(upCounts bool) bool {
+ 		again := farmNamed(farms, peer)
+-		var refusal *farmRefusal
+-		return errors.Is(again.err, errFarmExpected) || errors.Is(again.err, errListenerPending) || errors.As(again.err, &refusal) ||
+-			again.err == nil && (upCounts || again.view.since.After(started))
++		return pendingFarm(again) || again.err == nil && (upCounts || again.view.since.After(started))
+ 	}
+ 	if e.ctx.Err() != nil {
+ 		return false
+@@ -292,12 +295,24 @@ func (e *execution) lostBriefly(farms []peerFarm, peer string, started time.Time
+ 	return false
+ }
+ 
++// pendingFarm reports whether farm takes no run now for a cause expected to clear:
++// it is expected to dial, sits behind a listener that is draining or not yet running, or reports a refusal.
++func pendingFarm(farm peerFarm) bool {
++	var refusal *farmRefusal
++	return errors.Is(farm.err, errFarmExpected) || errors.Is(farm.err, errListenerPending) || errors.As(farm.err, &refusal)
++}
++
+ // noLocalCandidate reports whether this machine is no candidate for the call's tier runs:
+ // the hub's row is kept off it, or the call's host is farm.
+ func (e *execution) noLocalCandidate() bool {
+ 	return len(e.keptOff) > 0 || e.farmPinned()
+ }
+ 
++// farmFirst reports whether the call's host is farm-first.
++func (e *execution) farmFirst() bool {
++	return e.placeOn == beamsetting.GateHostFarmFirst
++}
++
+ // forgiveReconnected clears the failed mark of each peer whose farm holds a connection made after the mark.
+ // It acts only on a run with no local candidate whose every listed peer is marked,
+ // so the run tries those peers again before it fails.
+@@ -323,7 +338,7 @@ func (e *execution) peerFarms() []peerFarm {
+ 		for _, live := range e.peer.Live {
+ 			var leaser farmLeaser = listenerLeaser{
+ 				location: e.location, peer: live.Name, chosen: live.Name == e.peer.Name,
+-				asksForFarm: e.asksForFarm() || len(e.keptOff) > 0, now: time.Now,
++				asksForFarm: e.asksForFarm() || len(e.keptOff) > 0 || e.farmFirst(), now: time.Now,
+ 			}
+ 			if seam, set := e.peerLeasers[live.Name]; set {
+ 				leaser = seam
+@@ -367,26 +382,36 @@ func candidateFarms(farms []peerFarm, decision farmcore.RouteDecision) []peerFar
+ 
+ // decideRoute returns the way a tier run goes as farms read now, with the peers in failed already tried.
+ // keep names the peer the run waits on, which counts as up while it is expected to dial again; empty names none.
++// For a farm-first run it also counts as up while its listener is draining or not running.
+ // A refusal past farmlisten.RedialGrace counts as the peer being unable to take the run.
++// An update's or deploy's refusal has farmcore.FarmFirstWait instead.
+ // A listener that is draining or not yet running counts as a peer expected to dial.
+-// Only a run with no local candidate waits for such a peer.
+-func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep string) farmcore.RouteDecision {
++// A run with no local candidate waits for such a peer.
++// So does a farm-first run while waited, the time it has waited for one, is under farmcore.FarmFirstWait.
++func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep string, waited time.Duration) farmcore.RouteDecision {
+ 	now := time.Now()
+ 	standings := make([]farmcore.PeerStanding, 0, len(farms))
+ 	for _, farm := range farms {
+ 		standing := farmcore.PeerStanding{Name: farm.peer, Failed: failed[farm.peer] != ""}
+ 		var refusal *farmRefusal
+ 		switch {
+-		case farm.err == nil, keep != "" && farm.peer == keep && errors.Is(farm.err, errFarmExpected):
++		case farm.err == nil, keep != "" && farm.peer == keep &&
++			(errors.Is(farm.err, errFarmExpected) || e.farmFirst() && errors.Is(farm.err, errListenerPending)):
+ 			standing.Up = true
+ 		case errors.Is(farm.err, errFarmExpected), errors.Is(farm.err, errListenerPending):
+ 			standing.Expected = true
+ 		case errors.As(farm.err, &refusal):
+-			standing.Refused, standing.RefusedPastGrace = true, now.Sub(refusal.since) > farmlisten.RedialGrace
++			grace := farmlisten.RedialGrace
++			if refusal.updating {
++				grace = farmcore.FarmFirstWait
++			}
++			standing.Refused, standing.RefusedPastGrace = true, now.Sub(refusal.since) > grace
+ 		}
+ 		standings = append(standings, standing)
+ 	}
+-	return farmcore.DecideRoute(farmcore.RouteFacts{KeptOff: len(e.keptOff) > 0, FarmAsked: e.farmPinned(), Peers: standings})
++	return farmcore.DecideRoute(farmcore.RouteFacts{
++		KeptOff: len(e.keptOff) > 0, FarmAsked: e.farmPinned(), FarmFirst: e.farmFirst(), Waited: waited, Peers: standings,
++	})
+ }
+ 
+ // farmPinned reports whether the call's host is farm, so its runs wait for a peer and never run here.
+@@ -396,21 +421,25 @@ func (e *execution) farmPinned() bool {
+ }
+ 
+ // awaitPeers reads farms again and returns the way the run goes, first waiting while that way is to wait.
+-// Only a run with no local candidate waits, so a peer that is down costs a run with this machine as a candidate no wait.
++// A run with no local candidate waits, and a farm-first run until its waits add up to farmcore.FarmFirstWait.
++// spent holds the run's earlier waits and gains this one, so time queued for slots counts in neither.
++// So a peer that is down costs any other run with this machine as a candidate no wait.
+ // Before it waits it prints one line naming run and each peer's cause, which names why a draining listener drains.
+ // It then reads the farms once each choice period, and starts the listener again once a drain has ended.
+ // The wait ends when a peer is up or when none is expected any more.
+ // It also ends when the listener's start fails, with that failure as the cause.
+ // waited reports whether it waited; a cancelled call ends the wait, which its caller reads from the context.
+-func (e *execution) awaitPeers(run tierRun, farms []peerFarm, failed map[string]string) (decision farmcore.RouteDecision, waited bool) {
++func (e *execution) awaitPeers(run tierRun, farms []peerFarm, failed map[string]string, spent *time.Duration) (decision farmcore.RouteDecision, waited bool) {
+ 	readFarms(farms)
+-	decision = e.decideRoute(farms, failed, "")
++	decision = e.decideRoute(farms, failed, "", *spent)
+ 	if decision.Route != farmcore.RouteWait {
+ 		return decision, false
+ 	}
+ 	printLine(e.request.stderr, fmt.Sprintf("gate test: %s waits for a listed peer that can take it: %s", tierName(run.number), farmsCause(farms)))
+ 	ticker := time.NewTicker(e.choiceEvery())
+ 	defer ticker.Stop()
++	started := time.Now()
++	defer func() { *spent += time.Since(started) }()
+ 	for decision.Route == farmcore.RouteWait {
+ 		select {
+ 		case <-e.ctx.Done():
+@@ -419,17 +448,18 @@ func (e *execution) awaitPeers(run tierRun, farms []peerFarm, failed map[string]
+ 		}
+ 		readFarms(farms)
+ 		e.startPendingListener(farms)
+-		decision = e.decideRoute(farms, failed, "")
++		decision = e.decideRoute(farms, failed, "", *spent+time.Since(started))
+ 	}
+ 	return decision, true
+ }
+ 
+ // startPendingListener starts the hub's farm listener again when a farm waits on one that is draining or not running.
+-// It acts only for a run with no local candidate, and a live listener, a draining one included, is left as it is.
+-// A start that fails replaces the cause of each such farm, so the run fails with the way forward the start names.
++// It acts only for a run with no local candidate or a farm-first run.
++// A live listener, a draining one included, is left as it is.
++// A start that fails replaces the cause of each such farm, so the run ends its wait with the way forward the start names.
+ func (e *execution) startPendingListener(farms []peerFarm) {
+ 	pending := func(farm peerFarm) bool { return errors.Is(farm.err, errListenerPending) }
+-	if !e.noLocalCandidate() || !slices.ContainsFunc(farms, pending) {
++	if !e.noLocalCandidate() && !e.farmFirst() || !slices.ContainsFunc(farms, pending) {
+ 		return
+ 	}
+ 	start := e.startListener
+@@ -504,7 +534,7 @@ func (e *execution) choiceEvery() time.Duration {
+ // Before such a run waits, an unreadable pool sends it to the first candidate peer, or here with none.
+ // A run with this machine barred needs no pool, so it weighs the peers with an empty one and the record names the cause.
+ // A call whose host is farm pins the run to a peer while one is up.
+-// A tier run of tier1 or above under a call whose host is farm-first goes to the first peer with free slots for it.
++// A tier run under a call whose host is farm-first goes to the first peer with free slots for it.
+ // Under a throttle on a peer the report of that peer weighs as the throttle's one slot.
+ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, farms []peerFarm, localBarred bool,
+ 	current *machineWait) (gateslot.Choice, gateslot.ChoiceRecord, bool) {
+@@ -543,8 +573,7 @@ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, hos
+ 	if e.placeOn == beamsetting.GateHostFarm {
+ 		placement.Pinned = gateslot.MachineFarm
+ 	}
+-	// A tier0 run weighs as under auto, so the farm takes the longer tiers and this machine's slots stay free for tier0.
+-	placement.FarmFirst = e.placeOn == beamsetting.GateHostFarmFirst && run.number > 0
++	placement.FarmFirst = e.farmFirst()
+ 	choice := gateslot.ChooseMachine(placement)
+ 	record := placement.Record(choice)
+ 	record.LocalUnread = unread
+@@ -695,6 +724,8 @@ func (e *execution) removeWait(wait *machineWait) {
+ // placed returns the placement a wait's end gives, with the peer, machine name and thread count of the farm names.
+ // The placement keeps choice, the weighing that placed the run.
+ // A local grant comes with the cause that the farm is no longer up when farmUp is false or choice picked the farm.
++// Otherwise a local grant of a farm-first run names as its cause that no peer had free slots.
++// That cause also names the figures choice compared.
+ // A failed farm request gives its cause, and a failed local acquire the exit code of its refusal.
+ // Either gives exit code 1 once the call is cancelled.
+ func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.ChoiceRecord, farmUp bool) placement {
+@@ -703,8 +734,12 @@ func (e *execution) placed(grant machineGrant, farm peerFarm, choice *gateslot.C
+ 		granted := placement{
+ 			local: grant.local, farm: grant.farm, farmPeer: farm.peer, farmMachine: farm.view.machine, farmThreads: farm.view.threads, choice: choice,
+ 		}
+-		if grant.local != nil && choice != nil && (!farmUp || choice.Machine == gateslot.MachineFarm.String()) {
++		switch {
++		case grant.local == nil || choice == nil:
++		case !farmUp || choice.Machine == gateslot.MachineFarm.String():
+ 			granted.cause = "the farm is no longer up"
++		case e.farmFirst():
++			granted.cause = "no connected peer has free slots for it, and " + localPickCause(choice)
+ 		}
+ 		return granted
+ 	case e.ctx.Err() != nil:
+@@ -750,19 +785,24 @@ func stayLine(run tierRun, cause string) string {
+ }
+ 
+ // localPickLine renders the line that says the machine choice keeps run on this machine, with the figures it compared.
+-// A run that already waited here and stayed though the farm's finish was lower says the farm was not a tenth ahead.
+ func localPickLine(run tierRun, choice *gateslot.ChoiceRecord) string {
++	return stayLine(run, localPickCause(choice))
++}
++
++// localPickCause returns why the machine choice keeps a run on this machine, naming the figures it compared.
++// A run that already waited here and stayed though the farm's finish was lower says the farm was not a tenth ahead.
++func localPickCause(choice *gateslot.ChoiceRecord) string {
+ 	if choice.FarmWaitSec >= gateslot.NoSlotWait.Seconds() {
+-		return stayLine(run, fmt.Sprintf("the farm %s has no slot for this hub's peer now", choice.FarmHost))
++		return fmt.Sprintf("the farm %s has no slot for this hub's peer now", choice.FarmHost)
+ 	}
+-	line := stayLine(run, fmt.Sprintf("the machine choice expects it to finish here in %s and on the farm %s in %s, "+
++	cause := fmt.Sprintf("the machine choice expects it to finish here in %s and on the farm %s in %s, "+
+ 		"from a run of %s after a wait of %s here and a run of %s after a wait of %s there",
+ 		roundedSeconds(choice.LocalFinishSec), choice.FarmHost, roundedSeconds(choice.FarmFinishSec),
+-		roundedSeconds(choice.LocalRunSec), roundedSeconds(choice.LocalWaitSec), roundedSeconds(choice.FarmRunSec), roundedSeconds(choice.FarmWaitSec)))
++		roundedSeconds(choice.LocalRunSec), roundedSeconds(choice.LocalWaitSec), roundedSeconds(choice.FarmRunSec), roundedSeconds(choice.FarmWaitSec))
+ 	if choice.Waiting == gateslot.MachineLocal.String() && choice.FarmFinishSec < choice.LocalFinishSec {
+-		line += "; the wait stayed here since the farm was not a tenth ahead"
++		cause += "; the wait stayed here since the farm was not a tenth ahead"
+ 	}
+-	return line
++	return cause
+ }
+ 
+ // roundedSeconds returns seconds as a duration rounded to the second.
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index ecd7317cc..83b770820 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -58,6 +58,36 @@ type heldLease struct{ farmLease }
+ // Release implements farmLease.
+ func (heldLease) Release() error { return nil }
+ 
++// drainingLeaser is a farmLeaser of the farm septim whose listener drains once a request is under way.
++// The request is granted on the third draining read, unless it is cancelled first.
++type drainingLeaser struct {
++	requested atomic.Bool
++	reads     atomic.Int32
++	granted   chan struct{}
++}
++
++// Farm implements farmLeaser.
++func (l *drainingLeaser) Farm() (farmView, error) {
++	if !l.requested.Load() {
++		return farmView{machine: "septim", queue: farmwire.QueueReport{Slots: 1}}, nil
++	}
++	if l.reads.Add(1) == 3 {
++		close(l.granted)
++	}
++	return farmView{}, fmt.Errorf("the farm listener is draining: a peer changed: %w", errListenerPending)
++}
++
++// Request implements farmLeaser.
++func (l *drainingLeaser) Request(ctx context.Context, _ farmwire.LeaseRequest) (farmLease, error) {
++	l.requested.Store(true)
++	select {
++	case <-ctx.Done():
++		return nil, ctx.Err()
++	case <-l.granted:
++		return heldLease{}, nil
++	}
++}
++
+ // waitingLeaser is a farmLeaser of the farm septim whose request sees the context it waits under.
+ type waitingLeaser func(ctx context.Context) (farmLease, error)
+ 
+@@ -113,11 +143,19 @@ func TestAwaitPeers(t *testing.T) {
+ 		wantErr string
+ 		// wantRestart says the run starts the listener again.
+ 		wantRestart bool
++		// placeOn is where the call's beam.gate_host places its tier runs.
++		placeOn string
++		// spentBefore is how long the run waited for peers before this wait.
++		spentBefore time.Duration
+ 	}{
+-		{"AKeptOffRunWaitsForAFarmRedialingUntilItIsBack", []string{"go"}, true, false, true, farmcore.RouteWeigh, "septim", "", false},
+-		{"ARunWithThisMachineAsCandidateDoesNotWaitForAFarmRedialing", nil, true, false, false, farmcore.RouteHere, "", "was lost", false},
+-		{"AFarmWithNoRedialExpectedIsNotWaitedFor", nil, false, false, false, farmcore.RouteHere, "", "no farm is connected", false},
+-		{"AKeptOffRunWaitsForADrainingListenerToBeReplaced", []string{"go"}, false, true, true, farmcore.RouteWeigh, "septim", "", true},
++		{"AKeptOffRunWaitsForAFarmRedialingUntilItIsBack", []string{"go"}, true, false, true, farmcore.RouteWeigh, "septim", "", false, "", 0},
++		{"ARunWithThisMachineAsCandidateDoesNotWaitForAFarmRedialing", nil, true, false, false, farmcore.RouteHere, "", "was lost", false, "", 0},
++		{"AFarmWithNoRedialExpectedIsNotWaitedFor", nil, false, false, false, farmcore.RouteHere, "", "no farm is connected", false, "", 0},
++		{"AKeptOffRunWaitsForADrainingListenerToBeReplaced", []string{"go"}, false, true, true, farmcore.RouteWeigh, "septim", "", true, "", 0},
++		{"AFarmFirstRunWaitsForADrainingListenerToBeReplaced", nil, false, true, true, farmcore.RouteWeigh, "septim", "", true,
++			beamsetting.GateHostFarmFirst, 0},
++		{"AFarmFirstRunWhoseWaitIsSpentDoesNotWaitAgain", nil, false, true, false, farmcore.RouteHere, "", "is draining", false,
++			beamsetting.GateHostFarmFirst, farmcore.FarmFirstWait},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -145,13 +183,18 @@ func TestAwaitPeers(t *testing.T) {
+ 				}
+ 			}}
+ 			e := &execution{
+-				ctx: ctx, request: testRequest{stderr: lines}, choicePeriod: time.Millisecond, keptOff: tt.keptOff,
++				ctx: ctx, request: testRequest{stderr: lines}, choicePeriod: time.Millisecond, keptOff: tt.keptOff, placeOn: tt.placeOn,
+ 				startListener: func(*lymcwd.Location) error { restarted.Store(true); return nil },
+ 			}
+ 			farms := []peerFarm{{leaser: leaser}}
+ 
+-			decision, waited := e.awaitPeers(tierRun{number: 1}, farms, map[string]string{})
++			spent := tt.spentBefore
++
++			decision, waited := e.awaitPeers(tierRun{number: 1}, farms, map[string]string{}, &spent)
+ 
++			if (spent > tt.spentBefore) != tt.wantWaited {
++				t.Errorf("awaitPeers() left %v spent of %v before; want it to grow: %v", spent, tt.spentBefore, tt.wantWaited)
++			}
+ 			err := farms[0].err
+ 			if waited != tt.wantWaited || decision.Route != tt.wantRoute || farms[0].view.machine != tt.wantMachine ||
+ 				(err == nil) != (tt.wantErr == "") || (err != nil && !strings.Contains(err.Error(), tt.wantErr)) || restarted.Load() != tt.wantRestart {
+@@ -177,7 +220,7 @@ func TestAwaitPeers_AListenerThatCannotStartEndsTheWaitWithItsCause(t *testing.T
+ 	}
+ 	farms := []peerFarm{{peer: "septim", leaser: leaser}}
+ 
+-	decision, _ := e.awaitPeers(tierRun{number: 1}, farms, map[string]string{})
++	decision, _ := e.awaitPeers(tierRun{number: 1}, farms, map[string]string{}, new(time.Duration))
+ 
+ 	if decision.Route != farmcore.RouteFail || farms[0].err == nil || !strings.Contains(farms[0].err.Error(), "free the port") {
+ 		t.Errorf("awaitPeers() = route %d, farm error %v; want the run failed with the start's cause", decision.Route, farms[0].err)
+@@ -276,7 +319,7 @@ func TestPlaceTier_FarmRequestLostWithTheFarm(t *testing.T) {
+ 				farmLeaser:   leaser,
+ 			}
+ 
+-			placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{})
++			placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{}, new(time.Duration))
+ 
+ 			if got := requests.Load(); got != tt.wantRequests {
+ 				t.Errorf("requests made = %d; want %d", got, tt.wantRequests)
+@@ -308,22 +351,35 @@ func TestPlaceTier_AcrossPeers(t *testing.T) {
+ 		name    string
+ 		keptOff []string
+ 		// septim and osl46 are the two live peers, septim listed first.
+-		septim, osl46 scriptedLeaser
++		septim, osl46 farmLeaser
+ 		// wantPeer is the peer whose lease the run ends holding, empty for a run that halts.
+ 		wantPeer string
+ 		// wantOut is what the halting run's error holds.
+ 		wantOut []string
++		// placeOn is where the call's beam.gate_host places its tier runs, and tier the run's tier number.
++		placeOn string
++		tier    int
++		// wantFarmFirst says the peer's free slots placed the run, not the finishes.
++		wantFarmFirst bool
+ 	}{
+ 		{"AFailedRequestTriesTheNextConnectedPeerBeforeThisMachine", nil,
+-			scriptedLeaser{farm: up("septim"), request: busy}, scriptedLeaser{farm: up("osl46"), request: granted}, "osl46", nil},
++			scriptedLeaser{farm: up("septim"), request: busy}, scriptedLeaser{farm: up("osl46"), request: granted}, "osl46", nil, "", 1, false},
+ 		{"AKeptOffRowRunsOnAPeerThoughThisMachineIsFree", []string{"go"},
+-			scriptedLeaser{farm: up("septim"), request: granted}, scriptedLeaser{farm: up("osl46"), request: granted}, "septim", nil},
++			scriptedLeaser{farm: up("septim"), request: granted}, scriptedLeaser{farm: up("osl46"), request: granted}, "septim", nil, "", 1, false},
+ 		{"AKeptOffRowFailsWithItsWayForwardWhenEveryPeerRefusedPastTheRedialGrace", []string{"go"},
+ 			scriptedLeaser{farm: refusing}, scriptedLeaser{farm: refusing}, "",
+-			[]string{"keeps the go language row off itself", "the peer septim: the farm on septim takes no run", "the peer osl46", "`lym peer keep-off --remove go`"}},
++			[]string{"keeps the go language row off itself", "the peer septim: the farm on septim takes no run", "the peer osl46", "`lym peer keep-off --remove go`"},
++			"", 1, false},
+ 		{"ARowAndEveryRowKeptOffNameBothRemovalsInTheWayForward", []string{"go", farmcore.KeepOffAll},
+ 			scriptedLeaser{farm: refusing}, scriptedLeaser{farm: refusing}, "",
+-			[]string{"`lym peer keep-off --remove go`", "`lym peer keep-off --remove all`"}},
++			[]string{"`lym peer keep-off --remove go`", "`lym peer keep-off --remove all`"}, "", 1, false},
++		{"AFarmFirstTier0RunTakesAPeersFreeSlotWithNoWeighing", nil,
++			scriptedLeaser{farm: up("septim"), request: granted}, scriptedLeaser{farm: up("osl46"), request: granted}, "septim", nil,
++			beamsetting.GateHostFarmFirst, 0, true},
++		{"AFarmFirstWaitOnAPeerWhoseListenerDrainsIsKept", nil,
++			&drainingLeaser{granted: make(chan struct{})},
++			scriptedLeaser{farm: func() (farmView, error) { return farmView{}, errors.New("no farm is connected") }}, "septim", nil,
++			beamsetting.GateHostFarmFirst, 1, true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -340,19 +396,22 @@ func TestPlaceTier_AcrossPeers(t *testing.T) {
+ 					Live: []farmcore.PeerEntry{{Name: "septim", OwnUser: true}, {Name: "osl46", OwnUser: true}}},
+ 				peerLeasers:  map[string]farmLeaser{"septim": tt.septim, "osl46": tt.osl46},
+ 				keptOff:      tt.keptOff,
++				placeOn:      tt.placeOn,
+ 				runLogDir:    t.TempDir(),
+ 				choicePeriod: time.Millisecond,
+ 				reportLag:    time.Millisecond,
++				// A draining row would otherwise start a real listener.
++				startListener: func(*lymcwd.Location) error { return nil },
+ 			}
+ 
+-			placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{})
++			placed := e.placeTier(tierRun{number: tt.tier, tier: gateslot.Tier{Slots: 1}}, map[string]string{}, new(time.Duration))
+ 
+ 			if placed.local != nil {
+ 				releaseSlot(placed.local, "")
+ 				t.Fatalf("placeTier() = %+v; want no slots on this machine", placed)
+ 			}
+-			if tt.wantPeer != "" && (placed.farm == nil || placed.choice == nil || placed.choice.Peer != tt.wantPeer) {
+-				t.Errorf("placeTier() = %+v, choice %+v; want a farm lease on %s", placed, placed.choice, tt.wantPeer)
++			if tt.wantPeer != "" && (placed.farm == nil || placed.choice == nil || placed.choice.Peer != tt.wantPeer || placed.choice.FarmFirst != tt.wantFarmFirst) {
++				t.Errorf("placeTier() = %+v, choice %+v; want a farm lease on %s, placed by free slots %v", placed, placed.choice, tt.wantPeer, tt.wantFarmFirst)
+ 			}
+ 			if tt.wantPeer == "" && placed.code == 0 {
+ 				t.Errorf("placeTier() = %+v; want the run halted", placed)
+@@ -413,7 +472,7 @@ func TestPlaceTier_AKeptOffRunTriesAPeerBackFromARedialAgain(t *testing.T) {
+ 		reportLag:    time.Millisecond,
+ 	}
+ 
+-	placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{})
++	placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{}, new(time.Duration))
+ 
+ 	if placed.farm == nil || placed.farmPeer != "septim" || septimRequests.Load() != 2 || osl46Requests.Load() != 1 {
+ 		t.Errorf("placeTier() = %+v after %d requests to septim and %d to osl46; want septim's lease on its second request, after one to osl46",
+@@ -520,7 +579,7 @@ func TestPlaceTier_AThrottleSetDuringAFarmWaitAsksAgainUnderIt(t *testing.T) {
+ 		}),
+ 	}
+ 
+-	placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{})
++	placed := e.placeTier(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}}, map[string]string{}, new(time.Duration))
+ 
+ 	lease, underSlot := placed.farm.(throttledLease)
+ 	if !underSlot || requests.Load() != 2 {
+@@ -629,16 +688,22 @@ func TestPlaced_ALocalGrantWithTheFarmGoneSaysTheFarmWentDown(t *testing.T) {
+ 		picked    string
+ 		farmUp    bool
+ 		wantCause string
++		// placeOn is where the call's beam.gate_host places its tier runs.
++		placeOn string
+ 	}{
+-		{"AWeighingThatPickedThisMachineWithTheFarmUpHasNoCause", "local", true, ""},
+-		{"AWeighingThatPickedTheFarmGivesTheFarmGoingDownAsTheCause", "farm", true, "the farm is no longer up"},
+-		{"AWeighingThatPickedThisMachineWithTheFarmDownGivesTheFarmGoingDownAsTheCause", "local", false, "the farm is no longer up"},
++		{"AWeighingThatPickedThisMachineWithTheFarmUpHasNoCause", "local", true, "", ""},
++		{"AWeighingThatPickedTheFarmGivesTheFarmGoingDownAsTheCause", "farm", true, "the farm is no longer up", ""},
++		{"AWeighingThatPickedThisMachineWithTheFarmDownGivesTheFarmGoingDownAsTheCause", "local", false, "the farm is no longer up", ""},
++		{"AFarmFirstWeighingThatPickedThisMachineNamesTheFiguresAsItsCause", "local", true,
++			"no connected peer has free slots for it, and the machine choice expects it to finish here in 0s and on the farm septim in 0s, " +
++				"from a run of 0s after a wait of 0s here and a run of 0s after a wait of 0s there",
++			beamsetting.GateHostFarmFirst},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			e := &execution{ctx: context.Background()}
+-			choice := &gateslot.ChoiceRecord{Machine: tt.picked}
++			e := &execution{ctx: context.Background(), placeOn: tt.placeOn}
++			choice := &gateslot.ChoiceRecord{Machine: tt.picked, FarmHost: "septim"}
+ 
+ 			got := e.placed(machineGrant{local: &gateslot.Lease{}}, peerFarm{}, choice, tt.farmUp)
+ 
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index cfb24ff90..ae8dde148 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -232,10 +232,16 @@
+ // auto weighs every candidate, and local never asks the farm nor starts its listener.
+ // farm waits on the connected peers alone.
+ // With none connected or expected, it fails, naming each peer's cause and the way forward.
+-// farm-first sends a run of tier1 or above to the first peer with free slots for it, with no weighing.
++// farm-first sends a tier run, tier0 included, to the first peer with free slots for it, with no weighing.
+ // Its queue report then shows those slots free, no hold and no request queued ahead of the run.
+-// Otherwise, and for tier0, farm-first weighs the candidates as auto does.
++// Otherwise farm-first weighs the candidates as auto does.
++// A run it keeps here records as its cause that no peer had free slots, with the figures it compared.
+ // A farm-first run waiting here moves to a peer at the first weighing that finds such free slots.
++// A farm-first run also waits for a peer expected to take it, as a farm call does.
++// Its waits for peers add up to at most `farmcore.FarmFirstWait`, and time queued for slots does not count.
++// So a listener's restart after a replaced lym binary, or a farm's update to a deployed build, sends no run here.
++// The run starts the listener again once a drain has ended.
++// One whose lease a draining listener withdrew is placed once more, and so waits for the new listener.
+ // A peer that cannot take a run, its request failing, leaves the run to the next connected peer before this machine.
+ // A call of the `gateslot.UpkeepGateKey` key with no `--host` places as farm does, whatever `beam.gate_host` says,
+ // so the upkeep checks leave this machine to the hub's working runs.
+@@ -246,6 +252,7 @@
+ // A listener that drains, or is not yet running, counts as such a peer.
+ // The run starts the listener again once the drain has ended.
+ // A peer whose refusal cause has stood longer than `farmlisten.RedialGrace` counts as unable to take it.
++// An update's or a deploy's cause has `farmcore.FarmFirstWait` instead.
+ // So a short stop of serving holds the run and fails none.
+ // A request that fails while its peer is expected to dial marks no peer failed.
+ // Nor does one that fails once the peer holds a newer connection or reports a refusal.
+@@ -270,19 +277,25 @@
+ // A barred run prints why only under `--host farm`, a farm `beam.gate_host` or an upkeep call with no `--host`;
+ // each placement is traced and recorded.
+ // A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
+-// A call that asks for the farm also expects a dial in two more cases.
+-// It asks for the farm by its `--host`, its `beam.gate_host` or its upkeep key.
++// A connected farm may take no run of this hub for another build or a cause of its own, such as an update it takes.
++// It then reads as a refusal dated from when that cause was set.
++// So however old the connection is, a run that waits for peers waits out a young cause.
++// Such a run is a farm-first run or one with no local candidate.
++// A cause is young up to `farmlisten.RedialGrace`, and an update's or a deploy's up to `farmcore.FarmFirstWait`.
++// A call that expects the farm also expects a dial in two more cases.
++// It expects the farm by its `--host` or `beam.gate_host` of farm, its `beam.gate_host` of farm-first, or its upkeep key.
+ // One is a listener that started less than `farmlisten.FirstDialGrace` ago and has held no farm since:
+ // a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one within its backoff.
+ // The other is a start of the farm's server over SSH that a gate call began less than a minute ago.
+-// A call that does not ask for the farm finds no farm in both cases, and its tier runs here at once.
++// A call that does not expect the farm finds no farm in both cases, and its tier runs here at once.
+ // So does an upkeep call with no `--host`, which asks for the farm yet leaves this machine a candidate.
+-// A run with no local candidate that finds a dial expected before it waits prints one line.
++// A run with no local candidate, or a farm-first run, that finds a dial expected before it waits prints one line.
+ // So does one whose farm request fails while a dial is expected.
+ // It then reads the farm once a second until the farm is up or no dial is expected any more.
+ // Only then does it weigh the machines.
+ // A farm request that fails once the farm holds a newer connection than the request was made on is made again as well.
+ // While the farm is so, a run waiting on it keeps its weighing and one waiting on this machine stays here.
++// A farm-first run waiting on a peer whose listener drains keeps that wait too.
+ // A run sent to the farm carries the environment the call builds for its tier.
+ // Each variable the gate sets goes by name, whatever the session holds, and the last entry of a name wins:
+ // the env module's, the tier's, the build-server switches, the run marker and the rewritten `GOFLAGS`.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index a6e9519e7..791755f38 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -66,7 +66,7 @@ type listenerLeaser struct {
+ 	peer string
+ 	// chosen says peer is the hub's chosen peer, whose server a gate call starts over SSH.
+ 	chosen bool
+-	// asksForFarm says the call asks for the farm, so it also waits for the dial awaitedDial names.
++	// asksForFarm says the call expects the farm, so it also waits for the dial awaitedDial names.
+ 	asksForFarm bool
+ 	// now is the clock the wait cases read.
+ 	now func() time.Time
+@@ -75,10 +75,13 @@ type listenerLeaser struct {
+ // Farm implements farmLeaser from the listener's state record.
+ // A farm that has sent no queue report yet reads as its slot count with nothing held.
+ // A farm of another peer than the one the leaser asks is an error naming both.
++// A farm may take no run of the hub for another build or a cause of its own, such as an update it takes.
++// It is then a *farmRefusal naming that cause and dated from when the cause was set.
++// A record that dates no cause dates it from the connection.
+ // A farm whose last queue report names a refusal is a *farmRefusal naming that refusal and when it was first reported.
+-// A call with this machine as a candidate then places its run here at once.
++// A call with this machine as a candidate then places its run here at once, unless its host is farm-first.
+ // With no farm connected, an error wrapping errFarmExpected says a farm is expected to dial the listener soon:
+-// the farm lost less than farmlisten.RedialGrace ago, or, for a call that asks for the farm, the one awaitedDial names.
++// the farm lost less than farmlisten.RedialGrace ago, or, for a call that expects the farm, the one awaitedDial names.
+ // A listener that is draining gives an error wrapping errListenerPending.
+ // So does one that is not running with no bind failure recorded.
+ func (l listenerLeaser) Farm() (farmView, error) {
+@@ -116,6 +119,9 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 		return farmView{}, fmt.Errorf("the farm connected on %s was started as peer %q, and the run asks the peer %s; "+
+ 			"way forward: a later call reaches %s once the listener has drained; when it stays, stop the farm server on %s as the farm user",
+ 			machine, record.Farms[0].Peer, l.peer, l.peer, machine)
++	case record.Farms[0].ReleaseDown == "" && (record.Farms[0].BuildDown != "" || record.Farms[0].Down != ""):
++		since := cmp.Or(record.Farms[0].DownSince, record.Farms[0].Since)
++		return farmView{}, &farmRefusal{since: since, cause: record.DownReason(live), updating: record.Farms[0].Updating}
+ 	case record.Queue != nil && record.Queue.Refusal != "":
+ 		return farmView{}, &farmRefusal{since: record.RefusedSince, cause: record.DownReason(live)}
+ 	}
+@@ -275,6 +281,8 @@ func upkeepOnFarm(request testRequest) bool {
+ // A lease a draining listener withdrew is one such.
+ // That holds unless the run cannot be sent to any farm.
+ // The run halts, with the way forward, once no peer is left.
++// A farm-first run whose farm attempt ran nothing is placed once more while its peer is expected to take runs again.
++// So through a listener's restart it waits for that peer.
+ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlots) {
+ 	local := gateslot.MachineLocal.String()
+ 	if bar, printed := farmBar(e.cfg, run, e); bar != "" {
+@@ -285,9 +293,12 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 		return runEnd{}, false, nil
+ 	}
+ 	wait := slotWait{start: e.slotNow()}
++	// The run's waits for peers add up here over every placement, so the farm-first bound covers them all.
++	var spent time.Duration
+ 	failed := map[string]string{}
++	handedOver := false
+ 	for {
+-		placed := e.placeTier(run, failed)
++		placed := e.placeTier(run, failed, &spent)
+ 		record := gateslot.PlacementRecord{Machine: local, Cause: placed.cause, Choice: placed.choice}
+ 		switch {
+ 		case placed.code != 0:
+@@ -306,11 +317,19 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 			if end.fallback == "" {
+ 				return end, true, nil
+ 			}
+-			if len(e.keptOff) > 0 && !end.localOnly && e.ctx.Err() == nil {
+-				failed[placed.farmPeer] = end.fallback
+-				printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it tries the next connected peer",
+-					runLabel(run), placed.farmPeer, end.fallback))
+-				continue
++			if !end.localOnly && e.ctx.Err() == nil {
++				switch {
++				case len(e.keptOff) > 0:
++					failed[placed.farmPeer] = end.fallback
++					printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it tries the next connected peer",
++						runLabel(run), placed.farmPeer, end.fallback))
++					continue
++				case e.farmFirst() && !handedOver && pendingFarm(farmNamed(e.peerFarms(), placed.farmPeer)):
++					handedOver = true
++					printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it waits for that peer to take runs again",
++						runLabel(run), placed.farmPeer, end.fallback))
++					continue
++				}
+ 			}
+ 			record.Machine, record.Cause = local, end.fallback
+ 		case placed.local != nil:
+@@ -546,7 +565,7 @@ func (r *farmRerun) carryFarmSkips(end runEnd) runEnd {
+ // This machine keeps the run's row off, so the rerun never takes local slots.
+ // The peer is placed as for a first attempt, and a run that no peer can take halts with the way forward.
+ func (e *execution) rerunOnPeer(run tierRun, rerun farmRerun) runEnd {
+-	placed := e.placeTier(run, map[string]string{})
++	placed := e.placeTier(run, map[string]string{}, new(time.Duration))
+ 	if placed.farm == nil {
+ 		return runEnd{code: cmp.Or(placed.code, 1), halt: true, farmSkips: unrunFarmSkips(rerun.farmSkipped)}
+ 	}
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 620b5dfc8..5da7363aa 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -549,6 +549,7 @@ type gateCall struct {
+ // On the way concurrent calls start it, it refuses a second farm and it drains.
+ // A call over two shared-build tiers builds once on the farm it then connects.
+ // A replacing start ends an idle listener of another binary and leaves one with an active run.
++// A farm-first call started while the listener drains for a replaced lym binary runs on the farm of the next listener.
+ // The listener's move to another address happens while a run is active.
+ //
+ //lym:only finalize
+@@ -568,9 +569,60 @@ func TestFarmListenerLifeCycle(t *testing.T) {
+ 	for _, server := range servers {
+ 		killServer(t, server)
+ 	}
++	rig.runOnTheFarmThroughAListenerRestart(t)
+ 	rig.replaceTheListenerAfterItsActiveRun(t)
+ }
+ 
++// runOnTheFarmThroughAListenerRestart replaces the lym binary while a run holds the farm, so the listener drains.
++// A farm-first call started during the drain must wait, start the next listener once the drain ends and run on the farm.
++// The farm server runs from an install of its own, which the replace leaves as it is.
++// The server is killed at the end, so a later pairing takes a server of its own.
++func (r *farmRig) runOnTheFarmThroughAListenerRestart(t *testing.T) {
++	t.Helper()
++	r.farm = lymbin.InstallFarm(t, r.lym)
++	server := r.startFarm(t)
++	marks := t.TempDir()
++	started, release := filepath.Join(marks, "started"), filepath.Join(marks, "release")
++	ended := r.startLeaseRun(t, "echo up > '"+started+"'; while [ ! -e '"+release+"' ]; do sleep 0.1; done", io.Discard)
++	awaitFile(t, started)
++	next := r.lym + ".next"
++	lymbin.CopyExecutable(t, r.lym, next)
++	if err := os.Rename(next, r.lym); err != nil {
++		t.Fatal(err)
++	}
++	r.awaitState(t, "the listener drains for the replaced binary", func(s farmlisten.State) bool {
++		return s.Draining && s.DrainCause == "the lym binary was replaced"
++	})
++
++	output, read := captureStderr(t)
++	ctx, cancel := context.WithTimeout(context.Background(), farmCallBound)
++	t.Cleanup(cancel)
++	call := execkit.CommandContext(ctx, r.lym, "gate", "test", "--"+hostFlag, beamsetting.GateHostFarmFirst, "--tier", "6", "--no-carry")
++	call.Dir, call.Stdout, call.Stderr = r.prime, output, output
++	call.Env = slices.Concat(os.Environ(), callEnv(), []string{r.stateHomeEntry()})
++	if err := call.Start(); err != nil {
++		t.Fatal(err)
++	}
++	called := make(chan error, 1)
++	go func() { called <- call.Wait() }()
++	eventually(t, "the call waits for the listener", func() bool { return strings.Contains(read(), "tier6 waits for a listed peer that can take it") })
++	if err := os.WriteFile(release, nil, 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	if got := <-ended; got.err != nil || !got.finished || got.result.ExitCode != 0 {
++		t.Errorf("active run = %+v; want a passing result", got)
++	}
++	if err := <-called; err != nil {
++		t.Fatalf("gate test = %v, %s; want a pass", err, read())
++	}
++	records := r.records(t)
++	if last := records[len(records)-1]; last.Tier != 6 || last.Host != r.machine || last.Placement == nil || last.Placement.Machine != gateslot.MachineFarm.String() {
++		t.Errorf("last record = %+v; want the call's tier6 run on the farm %s; the call printed:\n%s", last, r.machine, read())
++	}
++	killServer(t, server)
++}
++
+ // checkNoListenerStartsWithoutBothFarmKeys checks that a call starts no listener with no listen address or the farm off.
+ // A join stamp dated a day ahead keeps a call with no listen address from pairing the hub in the background.
+ // Such a pairing would take the farm machine another test's pairing records in the shared state directory.
+diff --git a/lymnet/farmcore/route.go b/lymnet/farmcore/route.go
+index e06e934cd..f070347a3 100644
+--- a/lymnet/farmcore/route.go
++++ b/lymnet/farmcore/route.go
+@@ -27,11 +27,11 @@ type PeerStanding struct {
+ 	Up bool
+ 	// Expected says no farm of the peer is connected, and the listener expects one to dial.
+ 	// It expects one within its first-dial or redial grace.
+-	// Only a run with no local candidate waits for it.
++	// A run with no local candidate waits for it, and a farm-first run for up to FarmFirstWait.
+ 	Expected bool
+ 	// Refused says the peer's farm is connected and reports a refusal cause.
+ 	Refused bool
+-	// RefusedPastGrace says that refusal has stood longer than the listener's redial grace.
++	// RefusedPastGrace says that refusal has stood longer than a run waits out a cause of its kind.
+ 	RefusedPastGrace bool
+ 	// Failed says a lease request of the run on the peer already failed, so the run tries another candidate.
+ 	Failed bool
+@@ -43,10 +43,19 @@ type RouteFacts struct {
+ 	KeptOff bool
+ 	// FarmAsked says the call's host is farm, so the run waits for a peer whatever the finishes.
+ 	FarmAsked bool
++	// FarmFirst says the call's host is farm-first, so the run waits for a peer within FarmFirstWait.
++	FarmFirst bool
++	// Waited is how long the run has already waited for a peer.
++	Waited time.Duration
+ 	// Peers are the hub's live peers in gate.farm.peers order.
+ 	Peers []PeerStanding
+ }
+ 
++// FarmFirstWait bounds a farm-first run's whole wait for peers while this machine is a candidate.
++// It spans a listener's drain and restart with its farm's redial, and a farm's update to a deployed build.
++// Past it the run runs here, naming each peer's cause.
++const FarmFirstWait = 2 * time.Minute
++
+ // Route is the way a tier run goes.
+ type Route int
+ 
+@@ -55,7 +64,8 @@ const (
+ 	RouteHere Route = iota
+ 	// RouteWeigh weighs the candidates' expected finishes.
+ 	RouteWeigh
+-	// RouteWait waits, since no candidate takes a run that may not run here and a peer is expected to.
++	// RouteWait waits, since no candidate takes the run now and a peer is expected to:
++	// a run that may not run here, or a farm-first run within FarmFirstWait.
+ 	RouteWait
+ 	// RouteFail fails the run, since no candidate takes it and none is expected to.
+ 	RouteFail
+@@ -78,9 +88,11 @@ type RouteDecision struct {
+ // This machine is a candidate unless the hub's row is kept off it or the call's host is farm.
+ // Nor is it while a peer that failed the run leaves another candidate, so the next peer is tried before this machine.
+ // A run with no local candidate and no peer to weigh waits while a peer is expected to dial.
+-// It also waits while a peer's refusal stands no longer than the redial grace,
++// It also waits while a peer's refusal is not past its grace,
+ // so a short stop of serving holds runs and fails none.
+-// A run with this machine as a candidate waits for no peer, so a peer that is down costs it no dial wait.
++// A farm-first run with this machine as a candidate waits the same way until it has waited FarmFirstWait,
++// so a listener's restart or a farm's update sends no run here.
++// Any other run with this machine as a candidate waits for no peer, so a peer that is down costs it no dial wait.
+ // With no peer to wait for, a run with this machine as a candidate runs here, and one with none fails.
+ func DecideRoute(facts RouteFacts) RouteDecision {
+ 	var decision RouteDecision
+@@ -97,10 +109,11 @@ func DecideRoute(facts RouteFacts) RouteDecision {
+ 		return decision
+ 	}
+ 
++	holds := !decision.LocalCandidate || facts.FarmFirst && facts.Waited < FarmFirstWait
+ 	expected := false
+ 	for _, peer := range facts.Peers {
+ 		briefRefusal := peer.Refused && !peer.RefusedPastGrace
+-		if !peer.Failed && !decision.LocalCandidate && (peer.Expected || briefRefusal) {
++		if !peer.Failed && holds && (peer.Expected || briefRefusal) {
+ 			expected = true
+ 			continue
+ 		}
+diff --git a/lymnet/farmcore/route_test.go b/lymnet/farmcore/route_test.go
+index 62d1b9c2b..b53dd061c 100644
+--- a/lymnet/farmcore/route_test.go
++++ b/lymnet/farmcore/route_test.go
+@@ -59,6 +59,12 @@ func TestDecideRoute(t *testing.T) {
+ 		{"ARunWithThisMachineAsCandidateDoesNotWaitForAnExpectedPeer",
+ 			farmcore.RouteFacts{Peers: []farmcore.PeerStanding{{Name: "septim", Expected: true}}},
+ 			farmcore.RouteDecision{Route: farmcore.RouteHere, LocalCandidate: true}},
++		{"AFarmFirstRunWaitsForAnExpectedPeerThoughThisMachineIsACandidate",
++			farmcore.RouteFacts{FarmFirst: true, Waited: time.Minute, Peers: []farmcore.PeerStanding{{Name: "septim", Expected: true}, refused("osl46", false)}},
++			farmcore.RouteDecision{Route: farmcore.RouteWait, LocalCandidate: true}},
++		{"AFarmFirstRunRunsHereOnceItHasWaitedTwoMinutes",
++			farmcore.RouteFacts{FarmFirst: true, Waited: 2 * time.Minute, Peers: []farmcore.PeerStanding{{Name: "septim", Expected: true}}},
++			farmcore.RouteDecision{Route: farmcore.RouteHere, LocalCandidate: true}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/lymnet/farmlisten/accept.go b/lymnet/farmlisten/accept.go
+index a4707654b..61d454888 100644
+--- a/lymnet/farmlisten/accept.go
++++ b/lymnet/farmlisten/accept.go
+@@ -295,7 +295,7 @@ func (h *hub) recordProvision(held *heldFarm, ready bool, down string) {
+ 	}
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+-	held.farm.Provisioned, held.farm.Down = ready, down
++	held.farm.Provisioned, held.farm.Down, held.farm.Updating = ready, down, false
+ 	h.recordHeld(held)
+ }
+ 
+diff --git a/lymnet/farmlisten/deploy.go b/lymnet/farmlisten/deploy.go
+index cd142834f..d23d2c990 100644
+--- a/lymnet/farmlisten/deploy.go
++++ b/lymnet/farmlisten/deploy.go
+@@ -312,7 +312,7 @@ func (h *hub) fetchToKeep(held *heldFarm, link *deployLink, running, serial uint
+ 	if skip {
+ 		return false
+ 	}
+-	h.markDown(held, fmt.Sprintf("this machine fetches release %d, which the farm machine runs, to keep it to swap back to "+
++	h.markUpdating(held, fmt.Sprintf("this machine fetches release %d, which the farm machine runs, to keep it to swap back to "+
+ 		"ahead of a deploy of its release %d over SSH; way forward: wait for the farm to connect again", running, serial))
+ 	h.offers.Go(func() { h.takeInTurn(releaseOffer{held: held, keep: link, running: running}) })
+ 	return true
+@@ -443,7 +443,7 @@ func (h *hub) markPeerDown(peer, cause string) {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+ 	if link := h.linkOf(peer); link != nil && link.held != nil {
+-		link.held.farm.Down = cause
++		link.held.farm.Down, link.held.farm.Updating = cause, false
+ 		h.recordHeld(link.held)
+ 	}
+ }
+@@ -464,16 +464,17 @@ func (h *hub) deployRelease(held *heldFarm, link *deployLink, serial uint64) boo
+ 		return false
+ 	}
+ 	start := !link.busy
++	mark := h.markUpdating
+ 	if start {
+ 		link.busy, link.installFailure = true, ""
+ 	} else if link.installFailure != "" {
+-		cause = link.installFailure
++		cause, mark = link.installFailure, h.markDown
+ 	}
+ 	h.mu.Unlock()
+ 	if start {
+ 		h.deploying.Go(func() { h.runDeploy(link) })
+ 	}
+-	h.markDown(held, cause)
++	mark(held, cause)
+ 	return true
+ }
+ 
+diff --git a/lymnet/farmlisten/state.go b/lymnet/farmlisten/state.go
+index dfc6b56c8..f9a5e726a 100644
+--- a/lymnet/farmlisten/state.go
++++ b/lymnet/farmlisten/state.go
+@@ -247,6 +247,20 @@ type Farm struct {
+ 	// BuildDown says why a farm of another build than the hub's lym takes no run, with the way forward.
+ 	// It is apart from Down, which every provision state of the farm rewrites.
+ 	BuildDown string `json:"build_down,omitempty"`
++	// DownSince is when Down or BuildDown was set while both were empty, and zero while both are empty.
++	DownSince time.Time `json:"down_since,omitzero"`
++	// Updating says Down is for an update or a deploy under way, which ends with the farm's next connection.
++	Updating bool `json:"updating,omitempty"`
++}
++
++// stampDownSince sets DownSince to now when the first down cause appears, and clears it once none is left.
++func (f *Farm) stampDownSince() {
++	switch {
++	case f.Down == "" && f.BuildDown == "":
++		f.DownSince = time.Time{}
++	case f.DownSince.IsZero():
++		f.DownSince = time.Now().UTC()
++	}
+ }
+ 
+ // TokenDigest returns the SHA-256 of a farm token in hex.
+diff --git a/lymnet/farmlisten/update.go b/lymnet/farmlisten/update.go
+index 5d718af9a..ac31088b3 100644
+--- a/lymnet/farmlisten/update.go
++++ b/lymnet/farmlisten/update.go
+@@ -14,6 +14,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"time"
+ 
+ 	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+@@ -66,7 +67,7 @@ func (h *hub) update(held *heldFarm, hello farmwire.Hello) bool {
+ 		h.markBuildDown(held, buildCause(hello.BuildID, own, noHeldRelease))
+ 		return true
+ 	}
+-	h.markDown(held, fmt.Sprintf("the farm runs lym build %s and this hub's is build %s; "+
++	h.markUpdating(held, fmt.Sprintf("the farm runs lym build %s and this hub's is build %s; "+
+ 		"way forward: the farm takes build %s of this machine's release once its active runs end, and then connects again",
+ 		shortBuild(hello.BuildID), shortBuild(own), shortBuild(manifest.LymSHA256)))
+ 	netlog.Info("farmlisten: sending a farm the lym of this machine's release",
+@@ -197,7 +198,7 @@ func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool {
+ 		if deploy != nil && h.deployRelease(held, deploy, manifest.Serial) {
+ 			return true
+ 		}
+-		h.markDown(held, fmt.Sprintf("the farm takes this machine's release %d once its active runs end; "+
++		h.markUpdating(held, fmt.Sprintf("the farm takes this machine's release %d once its active runs end; "+
+ 			"way forward: wait for it to connect again", manifest.Serial))
+ 		lym := machine.Lym
+ 		// A farm that already runs the release's lym is sent the release without it.
+@@ -295,7 +296,19 @@ func farmRefusedCause(machine string, serial uint64, cause string) string {
+ func (h *hub) markDown(held *heldFarm, cause string) {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+-	held.farm.Down = cause
++	held.farm.Down, held.farm.Updating = cause, false
++	h.recordHeld(held)
++}
++
++// markUpdating records cause, an update or a deploy under way, as why held's farm takes no run of this hub.
++func (h *hub) markUpdating(held *heldFarm, cause string) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	// The update's own start dates it, not an earlier cause the farm already had.
++	if !held.farm.Updating {
++		held.farm.DownSince = time.Time{}
++	}
++	held.farm.Down, held.farm.Updating = cause, true
+ 	h.recordHeld(held)
+ }
+ 
+@@ -303,12 +316,14 @@ func (h *hub) markDown(held *heldFarm, cause string) {
+ func (h *hub) markBuildDown(held *heldFarm, cause string) {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+-	held.farm.BuildDown = cause
++	held.farm.BuildDown, held.farm.Updating = cause, false
+ 	h.recordHeld(held)
+ }
+ 
+-// recordHeld writes held's farm to the state record while its link holds it; the caller holds mu.
++// recordHeld dates held's down cause and writes its farm to the state record while its link holds it.
++// The caller holds mu.
+ func (h *hub) recordHeld(held *heldFarm) {
++	held.farm.stampDownSince()
+ 	if held.link != nil && held.link.held == held {
+ 		held.link.record.Farms = []Farm{held.farm}
+ 		h.writeRecord()
+diff --git a/lymnet/farmlisten/update_test.go b/lymnet/farmlisten/update_test.go
+index 45295db18..238d0aa6c 100644
+--- a/lymnet/farmlisten/update_test.go
++++ b/lymnet/farmlisten/update_test.go
+@@ -185,6 +185,10 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 		if reason := record.DownReason(true); !strings.Contains(reason, "build "+build[:12]) {
+ 			t.Errorf("DownReason() = %q; want it to name this hub's build", reason)
+ 		}
++		if farm := record.Farms[0]; farm.DownSince.Before(farm.Since) || !farm.Updating {
++			t.Errorf("DownSince = %v, Updating = %v; want an update dated from when its cause was set, not before the connection at %v",
++				farm.DownSince, farm.Updating, farm.Since)
++		}
+ 	})
+ 
+ 	sentNothing := []struct {
