@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:05:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:07:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 answerer-verdict-seq-field
+
+- 12-19 14:07 board-write by operator: removed T1 answerer-verdict-seq-field
+- 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
+- 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
 
 ## tent-policy-agent-cache
 
@@ -112,15 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## answerer-verdict-seq-field
-
-- 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
-- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
-- 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
 
 ## boardengine-git-calls-rest
 
@@ -879,7 +880,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on
 
 ## gitrepo-empty-ref-race
 
@@ -1124,7 +1124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:31 landing by ly:DOBBY: skills-only-load-sources: landed as 78e9528462b8
 - 12-18 19:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T19 skills-only-load-sources: depends_on
 
 ## peer-watch-relea-followup-e1f1b8
 
@@ -1359,7 +1358,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:54 landing by ly:DOBBY: answerer-swallows-operator-step: landed as 020debf4ae01
 - 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
 - 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T51 answerer-swallows-operator-step: depends_on
 
 ## T13 circling-continue-ignores-grant
 
@@ -1375,7 +1373,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:44 landing by ly:DOBBY: intake-untrusted-flood: landed as be48b9a1441d
 - 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T33 intake-untrusted-flood: depends_on
 
 ## tent-grants-by-tool-query
 
@@ -1417,7 +1414,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: the existing activeSpan exclusion satisfies the idle-orch goal point. Every launched session's activity is its activity stamp, touched only by its PostToolUse, PreCompact and PostCompact hooks, so an orch idle at awaiting-input leaves the count ten minutes after its last tool call; stopping one already out of the count lowers nothing, which matches the issue's report. The ruling leaves no fixer work; the round has no BLOCKING finding and no red gate, and F1, F2 and F4 are fixed.
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T29 account-cap-after-quota-reset: depends_on
 
 ## deps-by-touched-paths
 
@@ -1479,7 +1475,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:59 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:57 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T36 trial-writer-task-profile: depends_on
 
 ## F2 tenting-dotnet-e100cd-decisions
 
@@ -1497,7 +1492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T27 raddle-approval-twice-to-orch: depends_on
 
 ## autonomy-two-lev-followup-a5f6b1
 
@@ -1553,8 +1547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
 - 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T11 planparser-extensionless-targets: depends_on
 
 ## fork-git-guard-heredoc-data
 
