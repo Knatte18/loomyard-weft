@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:32:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:39:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shed
@@ -1575,22 +1575,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## weave-batch-skew-misclassed
 
 - 12-18 17:48 landing by ly:DOBBY: weave-batch-skew-misclassed: landed as 0805114dad75
-- 12-18 17:38 settle by ly:RELAY: dropped the run-watch item of weave-batch-skew-misclassed, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 17:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 17:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 17:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1.
 
 ## planparser-exten-followup-8869ec
 
 - 12-18 17:45 landing by ly:DOBBY: planparser-exten-followup-8869ec: landed as 10a80ec9a514
-
-## gates-skip-guards-and-new-tests
-
-- 12-18 17:37 landing by ly:DOBBY: gates-skip-guards-and-new-tests: landed as 73bfd911bc9c
-
-## abandon-held-run-hangs
-
-- 12-18 17:37 landing by ly:DOBBY: abandon-held-run-hangs: landed as 43271f832aac
 
 ## Events with no entry
 
@@ -1792,5 +1780,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:45 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T45 weave-batch-skew-misclassed; removed T14 planparser-exten-followup-8869ec
 - 12-18 17:44 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
 - 12-18 17:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 17:36 board-write by operator: changed T12 battencli-code-share-restructure: depends_on; removed T5 abandon-held-run-hangs
 
