@@ -44,3 +44,9 @@ but only review discipline holds it, and three things push the other way (operat
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-611711 -->
+- Ruled by arbiter on 2026-12-19, on finding F5, at round 1 at Code-Bouncer of run test-growth-guard: Option (a): keep the one raise verb, so a test count rise also drops the package's cost baselines until the task lands. Do not add a count-only raise kind. The fixer adds a sentence to the test count section of pattern/PATTERN-test-speed.md saying the rise also drops the package's cost baselines until the landing sets them again.
+<!-- /lym:ruling arbiter-r1-611711 -->
