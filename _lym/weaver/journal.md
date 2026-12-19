@@ -81,3 +81,17 @@ Reads:
 - `internal/landingcore/prreview.go`: PRStatus, JudgePR, PRWake, NextPROpenStep, NextPRSessionStep and PRLanding with their facts
 - `internal/landingcore/prmerge.go`: MergeRetry: squash, refused-merge retry, refusal reason and parent-push stop
 - `internal/landingshed/finalize_pr.go` lines 185-520: parentPushBlocks, needsGitHubOnDisk, settledLanding and the landing decision asking the core
+
+## Batch 07-landingcore-guard-premerge-align, attempt 1
+
+The guard, pre-merge and ahead-align choices are in internal/landingcore/guard.go and aheadalign.go; landingshed keeps every read and effect.
+NextPreMergeStep answers only a step; the stuck texts come from the added PreMergeRefusal, and the ahead-align failure text from AheadAlignFailure.
+finalize.go was not touched and no baseline was raised.
+The farm refused the gate call (septim runs another lym build); `--host local` works, and a gate slot wait can take several minutes.
+
+Reads:
+- `internal/landingcore/guard.go`: LockWait, NextPreMergeStep, PreMergeRefusal and their facts
+- `internal/landingcore/aheadalign.go`: NextAheadAlignStep, AheadAlignFailure and AheadAlignFacts
+- `internal/landingshed/parentguard.go` lines 55-200: ensure, lockWaitKind and pauseRequested asking the core
+- `internal/landingshed/premerge.go`: preMerge.clear looping over the core's steps
+- `internal/landingshed/aheadalign.go` lines 252-413: RunAheadAlign and aheadAlignSession.check asking the core

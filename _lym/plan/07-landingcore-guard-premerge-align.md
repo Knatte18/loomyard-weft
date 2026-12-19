@@ -5,18 +5,18 @@
 - `internal/landingcore/guard_test.go`
 - `internal/landingcore/aheadalign.go`
 - `internal/landingcore/aheadalign_test.go`
-- `plan:internal/landingcore#LockWaitFacts` -> `type LockWaitFacts struct`
-- `plan:internal/landingcore#LockWaitAnswer` -> `type LockWaitAnswer struct`
-- `plan:internal/landingcore#LockWait` -> `func LockWait(f LockWaitFacts) LockWaitAnswer`
-- `plan:internal/landingcore#PreMergeFacts` -> `type PreMergeFacts struct`
-- `plan:internal/landingcore#PreMergeStep` -> `type PreMergeStep int`
-- `plan:internal/landingcore#NextPreMergeStep` -> `func NextPreMergeStep(f PreMergeFacts) PreMergeStep`
-- `plan:internal/landingcore#AheadAlignFacts` -> `type AheadAlignFacts struct`
-- `plan:internal/landingcore#AheadAlignStep` -> `type AheadAlignStep int`
-- `plan:internal/landingcore#NextAheadAlignStep` -> `func NextAheadAlignStep(f AheadAlignFacts) AheadAlignStep`
-- `plan:internal/landingcore_test#TestLockWait` -> `func TestLockWait(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextPreMergeStep` -> `func TestNextPreMergeStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextAheadAlignStep` -> `func TestNextAheadAlignStep(t *testing.T)`
+- `internal/landingcore#LockWaitFacts`
+- `internal/landingcore#LockWaitAnswer`
+- `internal/landingcore#LockWait`
+- `internal/landingcore#PreMergeFacts`
+- `internal/landingcore#PreMergeStep`
+- `internal/landingcore#NextPreMergeStep`
+- `internal/landingcore#AheadAlignFacts`
+- `internal/landingcore#AheadAlignStep`
+- `internal/landingcore#NextAheadAlignStep`
+- `internal/landingcore_test#TestLockWait`
+- `internal/landingcore_test#TestNextPreMergeStep`
+- `internal/landingcore_test#TestNextAheadAlignStep`
 
 **Edit:**
 - `internal/landingshed#parentGuard.ensure`
