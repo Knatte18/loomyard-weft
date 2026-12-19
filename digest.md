@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:05:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:05:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 finalize-read-sharing
+
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
+- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## T8 fixture-pair-add-cheap
 
 - 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
 - 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
-
-## T2 finalize-read-sharing
-
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
-- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## loomcli-pair-beam-git-cut
 
