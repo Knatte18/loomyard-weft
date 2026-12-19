@@ -13,15 +13,17 @@ The writer runs each call from its own pane in the task worktree, at once, with 
 
 1. `lym gate test --tier 0 --no-carry --host local`
 2. `lym gate test --tier 1 --no-carry --host local`
-3. `lym gate test --tier 2 --no-carry --host local`
-4. The same three with `--host farm`, which run on Septim.
+3. The same two with `--host farm`, which run on Septim.
 
-Six calls, one repeat each, no other inputs.
+Four calls, one repeat each, no other inputs.
 `--no-carry` keeps a green run of the unchanged tree from skipping a tier.
+
+Tier 2 is not called, since the hub's gate refuses a run's agents a whole-tree tier 2 call.
+Its figures come from `lym gate report`: the newest whole-tree finalize records on each host that ran tier 2.
 
 ## Report
 
-A file under `docs/research/` with one row per call: tier, host, wall seconds, tests run, CPU seconds,
+A file under `docs/research/` with one row per tier and host: wall seconds, tests run, CPU seconds,
 and the load during the call: the other runs going and the load average on that host.
 Compare with the earlier figures `lym gate report` holds for whole-tree calls before 2026-12-16,
 naming the records it compares and saying where the load makes the comparison weak.
