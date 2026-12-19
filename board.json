@@ -575,9 +575,9 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Decide\n\nWhen test-cut-shuttle has landed, read its result and decide whether a second batch of test-cut tasks is filed.\n\n- Read its change description: test lines removed, and tier1 git calls and test time before and after.\n- If the gain is worth it, the orch files tapestry light tasks in project test-cut, the same way as the first batch, for the heavy packages that have no test-cut task yet:\n  `internal/hubforge`, `internal/hubreconcile`, `internal/ideengine`, `internal/machinecli`, `internal/cleanupcli`, and the long tail of packages with large test files.\n- If not, adjust the method before more quota goes to it.\n",
+      "body": "## Decide\n\nWhen test-cut-shuttle has landed, read its result and decide whether a second batch of test-cut tasks is filed.\n\n- Read its change description: test lines removed, and tier1 git calls and test time before and after.\n- If the gain is worth it, the orch files tapestry light tasks in project test-cut, the same way as the first batch, for the heavy packages that have no test-cut task yet:\n  `internal/hubforge`, `internal/hubreconcile`, `internal/ideengine`, `internal/machinecli`, `internal/cleanupcli`, and the long tail of packages with large test files.\n- If not, adjust the method before more quota goes to it.\n\n## Target for a second wave (operator, 2026-12-19)\n\nThe first wave cut test count but not gate time: codexengine went from 63 to 48 top-level tests with 26 tier1 processes before and after.\nA second wave targets time only: rank packages and tests by `testtiming` time and processes spawned, and cut or fold the costly ones.\nOne task per costly package, ordered by gate time saved, with few cards each.\n",
       "created": "2026-12-19T15:53:41Z",
-      "revised": "2026-12-19T15:53:49Z",
+      "revised": "2026-12-19T19:37:16Z",
       "project": "test-cut",
       "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a decision to take after test-cut-shuttle lands"
     },
