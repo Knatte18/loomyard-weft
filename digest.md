@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:25:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:25:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T19 dobby-reexec-hol-followup-ef7bb3
 
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on, because It measures the hold lines that task adds, and both touch internal/dobbyengine.
 - 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: recipe none → darn, touches, because Operator 2026-12-19: release E4; it reads the hold lines dobby-reexec-hold-bound adds.
 - 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: handle E4 → T19, kind note → task, status none → draft
 - 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
