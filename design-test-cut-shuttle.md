@@ -1,6 +1,6 @@
 # Replace the shuttle engine's narrow tests with broad flows
 
-`test-cut-shuttle` · Task · enhancement, testkit · running · Describe
+`test-cut-shuttle` · Task · enhancement, testkit · running · PR-Review
 
 Decision record: [Sketch](decision-test-cut-shuttle.md)
 
