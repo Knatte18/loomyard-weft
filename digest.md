@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:44:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:44:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 step-trial-step3-rer-c9-531fcad3
+
+- 12-19 09:44 board-write by ly:triage: changed U1 step-trial-step3-rer-c9-531fcad3: triage_skip, because triage of step-trial-step3-rer-c9-531fcad3: entry-types makes a user note never a task
 
 ## tent-session-bytes-overrun
 
