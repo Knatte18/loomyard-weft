@@ -1,6 +1,6 @@
 # Measure the re-exec hold over a day and retune its bound
 
-`dobby-reexec-hol-followup-ef7bb3` · Task · enhancement, dobby · draft
+`dobby-reexec-hol-followup-ef7bb3` · Task · enhancement, dobby
 
 Depends on: [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md)
 
