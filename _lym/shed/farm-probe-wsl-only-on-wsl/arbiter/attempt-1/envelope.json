@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision, below the hard cap, with no refusal named. The task's scope is closed.\nOf the two BLOCKING findings, F2 (no contract test for the kernel-release recording) was already fixed by the round's fixer in 346c86deb and the ledger marks it resolved.\nF1 is the one decision finding. The board entry and the decision record do not settle it. Choice (a) needs the operator to run a command on Septim, which no run agent can do, so a ruling cannot rest on it.\nChoice (b) keeps the task within the board entry's goal. septim-osrelease holds 6.6.87.2-microsoft-standard-WSL2, which is the exact kernel release the operator recorded on 2026-11-29 as the version of septim-mounts and septim-wsl.conf. /proc/sys/kernel/osrelease prints that same release string, so the bytes are a transcription of a recorded value, not made-up content.\nWhat is actually wrong is the provenance entry: it claims a run of cat /proc/sys/kernel/osrelease on 2026-11-29 that never happened. A fixer can correct that, so the ruling leaves fixer work. I recorded it with a continue that rules F1 in scope.\nThe fixes for F3 to F7 go to the next round's review as they stand.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-probe-wsl-only-on-wsl --in-scope F1 --why \"Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-probe-wsl-only-on-wsl/_lym/shed/farm-probe-wsl-only-on-wsl/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-probe-wsl-only-on-wsl/_lym/shed/farm-probe-wsl-only-on-wsl/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-probe-wsl-only-on-wsl --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the rebuilt lymnet/testkit/farmkit/probes/septim-osrelease byte for byte as it stands (one line, 6.6.87.2-microsoft-standard-WSL2), marked as rebuilt. The fixer corrects only its entry in lymnet/testkit/farmkit/probes/sources.yaml. Set date to 2026-12-19. Replace command with a statement that no command ran and that the file was rebuilt by hand from the kernel release in the version lines of the septim-mounts and septim-wsl.conf entries. Keep machine and version. Keep a note saying it is rebuilt, not recorded, and that the operator recorded that version on Septim on 2026-11-29. No other file changes for F1.",
+      "follow_up": {
+        "title": "Record Septim's kernel release from the real machine",
+        "body": "lymnet/testkit/farmkit/probes/septim-osrelease was rebuilt by hand from the kernel release named in the version lines of the other Septim recordings, because no run agent can run a command on Septim. The operator runs cat /proc/sys/kernel/osrelease in Septim's WSL2 distribution. The file then takes that output byte for byte, and its sources.yaml entry takes the real command and date and drops the rebuilt note, as PATTERN-test-stand-ins asks of a recording of the operating system.",
+        "labels": [
+          "farm"
+        ]
+      }
+    }
+  ]
+}
