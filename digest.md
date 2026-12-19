@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-landing-fabric
 
+- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
