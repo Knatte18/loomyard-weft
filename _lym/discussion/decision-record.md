@@ -13,7 +13,7 @@ No behaviour of a webster verb changes.
 In:
 
 - A new leaf package `internal/webstercore` (new) holding the moved rules, with tier0 table tests.
-- `internal/websterengine`: rule moves, one shared rig, broad flows, deletion of narrow tests, `fakeGit` and the `planindex` fakes.
+- `internal/websterengine`: rule moves, one shared rig, broad flows, deletion of narrow tests, `fakeGit` and the `planindex` fakes, bar what the tests kept as standing fakes build on (D3).
 - `internal/webstercli`: rule moves into the same core, one shared rig, broad flows, deletion of narrow tests.
 - A builder-call cap test in each of the two packages.
 - A `webstercore` section in the leaf-packages background.
@@ -52,6 +52,8 @@ The plan maps each one; at least these families move:
 - the merge rules: parent-merge rejection, report-head reconcile (equal, fast-forward over accepted merges, refuse), fix-commit rejection, mid-merge refusal;
 - the verify gate's choices: dirty tree, retry since the first failure, earlier pre-fix head takeover, pass record;
 - record-batch's post-batch outcome: only `websterengine`'s reading of the delta and bindings `planindex` computes (which result is a scope breach, a drift or a removed target, and what the batch answers), never the delta itself;
+- record-batch's secret-path outcome: which added paths fail the batch and under which pattern, ahead of the report's status and of a correctness finding;
+- the run level's outcomes after the Master spawn, which no flow reaches (D5);
 - rebaseline after a handle binding moved a recorded hash;
 - violation classification over whether a path is tracked or ignored;
 - the CLI's outcome choices: `fabricSync`'s committed answer when its record fails, recover-batch's done, failed or running choice, validate's scope, the batch-pause refusal.
@@ -62,15 +64,19 @@ Rationale: The fabric method moves exactly the rules whose tests need git.
 
 ### D3 — No stand-in for git or another module
 
-Decision: `fakeGit` in `internal/websterengine/gitfake_test.go` is deleted, and so are `fakeIndex` and `fakeDelta`, which stand in for `planindex`.
-Every test that exercised a git or `planindex` behaviour through them is replaced by a `webstercore` row or a step of a broad flow over real git.
+Decision: `fakeGit` in `internal/websterengine/gitfake_test.go` is deleted, and so are `fakeIndex` and `fakeDelta`, which stand in for `planindex`,
+except what a test kept as a standing fake builds on:
+`TestRun_RefusesBeforeSpawn` (`internal/websterengine/runlevel_test.go`) through `newRunFixture`,
+and the record, recover and parent-merge tests D5 keeps through `newRecordFixtureOver`, `newRecoverFixtureOver` and `newBeginFixture`.
+That part stays with those tests, at their tiers, as a standing fake until the LLM stand-in exists, and no new test uses it.
+Every other test that exercised a git or `planindex` behaviour through them is replaced by a `webstercore` row or a step of a broad flow over real git.
 These stay, as `PATTERN-test-stand-ins` names them not stand-ins:
 a clock, a sleeper and an id source;
 `gateFake`'s `outcome`, `head`, `recordPreFix` and `commitLog` seams, the module's own closures.
 The scripted master, starter and stopper behind `websterengine.MasterHandle` (`runFakeStarter`, `runFakeHandle`, `erroringStarter`, `recordingStopper`),
 the scripted gate fixers (`fakeFixer`, `fixerScript`)
 and `gateFake`'s `verify`, `readLog` and `changedPaths` seams are stand-ins for `shuttleengine`, for `gatefixer` and for `verifytree` and git.
-`shuttlefake.Reed` and `shuttlefake.Engine` are stand-ins for `reedengine` and `claudeengine`.
+`shuttlefake.Reed`, `shuttlefake.Engine` and the engine tests' scripted fork audits `recordAudit` and `writesEngine` are stand-ins for `reedengine` and `claudeengine`.
 The CLI's `verbsFakeMasterStarter` and `verbsDiedMaster`, its `failingInstructionFiles`, `reedUp` and `openFabric` error closures,
 its hand-written gate and fabric config text, and its hand-written report, `outcome.yaml` and fixer reply text
 are stand-ins for `shuttleengine`, for `websterengine`, `reedengine` and `fabricengine`, for `gateslot` and `fabricengine` config, and for agent output.
@@ -101,7 +107,8 @@ The rig copies a hub template built once per test binary through `internal/hubfo
 and holds the package's assertion helpers.
 Since `internal/hubforge` imports `internal/websterengine`, the engine's rig and flows live in the external test package `websterengine_test`.
 It replaces every hub, scratch-repository and seed fixture builder of its package,
-bar those of the kept tier2 and tier3 tests and the git wrapper's boundary tests.
+bar those of the kept tier2 and tier3 tests, the git wrapper's boundary tests
+and the tests kept as standing fakes (D3, D5, D6), `newRunFixture` (`internal/websterengine/runlevel_helper_test.go`) among them.
 The wrapper's boundary tests are the tests of `gitwrap_test.go` and `gitwrap_unix_test.go`, in `package websterengine`,
 that pin the module's own unexported `Git` implementation in `gitwrap.go` through its probes, such as `headSHA`, `dirty` and `otherWorktrees`;
 they keep one internal scratch-repository builder, `gitwrapNewScratchRepo`, since the wrapper is I/O no core row reaches.
@@ -120,24 +127,34 @@ so the wrapper's own tests keep their builder.
 
 Decision: `internal/websterengine` keeps a few tier1 flow tests, each one family run end to end through the package's exported API over a rig hub, with `t.Run` steps:
 
-- the batch bracket: begin, record, recover and accept-audit, with suspect evidence and the uncommitted-paths prompt;
+- the batch bracket: begin-batch, the failed-batch re-check (`websterengine.RecheckFailedBatch`) and accept-audit;
+  accept-audit runs over seeded findings that name no contract file, so it reads no session transcript (`contractWritesFor` in `internal/websterengine/contractevidence.go`);
 - the verify gate, running `verifytree.Verify` over the rig's repository: dirty tree, clean pass, a parent merge above the fix base, an earlier pre-fix head, the geometry hold;
-- reset and archive, with their refusals reached through real state;
-- the run level: a run driven through `realMasterStarter` (`internal/websterengine/runlevel_test.go`) over a real `shuttleengine.Runner`, across its batches and its gate;
-  a Master outcome that runner cannot reach without an LLM goes to a core row instead;
-- a parent merge between the fork commit and record-batch that must not wedge the run.
+- reset and archive, with their refusals reached through real state.
 
 A new git effect extends its family's flow, never a test of its own.
 A flow asserts outcomes the API returns and the repository state it leaves, never the text of a message.
 
+The run level has no flow: every run-level outcome after the spawn is a `webstercore` row, and the pre-spawn refusals stay in `TestRun_RefusesBeforeSpawn`.
+Record-batch, recover-batch's spawn and attach, accept-audit on a contract file, suspect evidence, the uncommitted-paths prompt and the parent-merge wedge are in no flow either:
+record-batch needs a fork audit, accept-audit on a contract file reads session transcripts,
+and the recover spawn or attach needs a starter or a reed, which a test reaches only through `shuttlefake` or a scripted fork audit.
+The choices among them that D2 lists, suspect evidence, audit acceptance and recover-batch's done, failed or running choice, are `webstercore` rows;
+the prompt's wording is no rule (D7).
+Their wiring stays held by the existing tests, kept as standing fakes until the LLM stand-in exists:
+`internal/websterengine/recordbatch_git_test.go`, `recoverbatch_git_test.go` and `parentmerge_test.go` on `recordAudit` and `shuttlefake`,
+and `TestAcceptPendingAudit_ContractFiles` (`internal/websterengine/contractevidence_test.go`) on `writesEngine`.
+Moving one of them onto the rig is no new use of its stand-ins.
+The parent-merge wedge leaves the flow list on this ground, so D5 keeps three flows, not the four the added entry 'D5 drops the run-level flow' names.
+
 Rationale: The flows prove that reads, core choices and effects wire together; the rows prove each choice.
-The parent-merge wedge stays because it broke before and a wedged run is a corrupted run state.
+`TestParentMergeBetweenForkCommitAndRecordBatch` is kept because the wedge broke before and a wedged run is a corrupted run state.
 
 ### D6 — Broad flows of the CLI
 
 Decision: `internal/webstercli` keeps a few tier1 flow tests entering through the `lym webster` cobra verbs over its rig hub:
 
-- the bracket verbs: begin-batch, record-batch, recover-batch and accept-audit, with the secret-path guard;
+- the bracket verbs: begin-batch, recover-batch on its re-check path and accept-audit;
 - reset: host and tented, the pair's own branch only, planted links refused, the records push;
 - wiring and pre-run: standalone, a wrongly entered hub, a stale stamp, `fabricSync` at several path depths;
 - the `verify` verb against real shell processes, folded from its own scratch repository onto the rig.
@@ -145,6 +162,10 @@ Decision: `internal/webstercli` keeps a few tier1 flow tests entering through th
 fix-plan and fix-verify are in no flow: each starts a fixer agent through the CLI's starter and reed (`internal/webstercli/fixplan.go`, `internal/webstercli/fixverify.go`),
 which their tests reach only through a hand-written reply and a scripted `shuttlefake.Reed`.
 Their existing tests stay as standing fakes until a `webstercore` row or a flow without an agent holds their rule, per D7's last-but-one sentence.
+record-batch and its secret-path guard, whose matcher sits in `RecordDeps.SecretPaths`, are in no flow either: a recorded batch needs a fork audit, which a test reaches only through `shuttlefake.Engine`.
+record-batch's post-batch outcome and the guard's secret-path outcome are D2 rows;
+the wiring of both stays held by `TestRecordBatchCmd_Envelope` in `internal/webstercli/verbs_test.go` and `TestRecordBatchCmd_SecretPaths` in `internal/webstercli/secretpaths_test.go`,
+kept as standing fakes until the LLM stand-in exists.
 The verify-parity test, which holds the three verify gates to one verdict, stays.
 The tier0 cobra and wiring tests fold into table tests over the verbs and modes.
 The tier3 smoke tests and the tier2 tmux test stay as they are.
@@ -286,17 +307,24 @@ Rationale: No LLM stand-in exists and the operator bars imitations, so outcomes 
 
 - `baseline-stale-branch` changes `internal/webstercli/verify.go`; a rule move there may meet its change at merge.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 3: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-3-review.md; fixer report: _lym/reviews/discussion/round-3-fixer-report.md.
+  - d5-run-level-flow-unbuildable (class consistency, severity MEDIUM, open in rounds 2, 3)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - Each moved rule of D1 and D2 has tier0 table rows in `internal/webstercore` (new) whose expected values are literals, and `websterengine` or `webstercli` calls the core function for that choice.
 - Review: `internal/webstercore` (new) imports only the standard library (D1).
 - The kept flows of D5 and D6 and the kept tests pass, and no kept test's expected value changes.
 - Review: each refusal and way forward moved into `webstercore` keeps its words, read from the diff (D1).
-- No test file of `internal/websterengine` or `internal/webstercli` declares a hand-written implementation of the engine's `Git` interface or a stand-in for `planindex`;
-  no new test uses the scripted master, starter or stopper, the scripted gate fixers, `gateFake`'s `verify`, `readLog` or `changedPaths` seams, `shuttlefake.Reed` or `shuttlefake.Engine`, or the CLI's stand-ins D3 names, and the only exemptions kept are the clock, sleeper and id source and `gateFake`'s `outcome`, `head`, `recordPreFix` and `commitLog` seams;
+- No test file of `internal/websterengine` or `internal/webstercli` declares a hand-written implementation of the engine's `Git` interface or a stand-in for `planindex`, bar what the tests kept as standing fakes build on (D3);
+  no new test uses the scripted master, starter or stopper, the scripted gate fixers, `gateFake`'s `verify`, `readLog` or `changedPaths` seams, `shuttlefake.Reed` or `shuttlefake.Engine`, `recordAudit` or `writesEngine`, or the CLI's stand-ins D3 names, and the only exemptions kept are the clock, sleeper and id source, `gateFake`'s `outcome`, `head`, `recordPreFix` and `commitLog` seams, and the standing fakes D3, D5 and D6 keep;
   no tier0 test reaches a git read through the geometry, shown by each package's tier0 `git_calls` of 0 in `lym gate report --slug test-cut-webster`'s `package_costs`, read right after a whole-package `lym gate test --no-carry --tier 0 <package>` call on the final tree, with the row's `latest.measured` equal, to the second, to the `start` of that call's tier0 row in the report's `tier_runs`, named beside the figure (D3).
-- Each of the two packages has one rig file, and no other fixture builder of a hub or scratch repository bar those of the kept tier2 and tier3 tests and the git wrapper's boundary tests (D4).
-- The engine's tier1 flows of D5 pass, the parent-merge wedge among them; each flow enters through the exported API.
+- Each of the two packages has one rig file, and no other fixture builder of a hub or scratch repository bar those of the kept tier2 and tier3 tests, the git wrapper's boundary tests and the tests kept as standing fakes (D4).
+- The engine's tier1 flows of D5 pass; each flow enters through the exported API.
+  `TestParentMergeBetweenForkCommitAndRecordBatch` is kept and passes with unchanged expected values.
 - The CLI's tier1 flows of D6 pass through the cobra verbs; the verify-parity test, the tier2 tmux test and the tier3 smoke tests are kept.
 - Review: no rule is left untested: each rule a deleted test proved has a `webstercore` row or a kept flow step, checked per deleted test file (D7).
 - Each builder-call cap test of D8 is tier0 and passes at the post-cut count.
