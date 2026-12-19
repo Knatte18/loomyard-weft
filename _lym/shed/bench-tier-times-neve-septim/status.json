@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T08:58:18Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/bench-tier-times-neve-septim/_lym/landing/summary.md",
+      "at": "2026-12-19T09:22:38Z",
+      "started_at": "2026-12-19T08:58:20Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T09:21:41.337458987Z",
+          "end": "2026-12-19T09:21:41.35920333Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T09:21:41.449377098Z",
+          "end": "2026-12-19T09:22:37.015689952Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T09:22:37.068164892Z",
+          "end": "2026-12-19T09:22:37.073590298Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T09:22:37.127678334Z",
+          "end": "2026-12-19T09:22:37.287610694Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T09:22:37.354651482Z",
+          "end": "2026-12-19T09:22:37.356221478Z"
+        }
+      ]
     }
   ],
   "product": {
