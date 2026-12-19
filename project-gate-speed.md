@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-19 10:38 UTC; every age below is as of then.
+Rendered 2026-12-19 10:40 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
@@ -13,24 +13,29 @@ The project measures where gate time goes, states the few-broad-tests rule once 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Layer B (2)
+## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T14 |  |  | 13h<br>13h | dobby, batten |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 51m<br>51m | gate |
+
+## Layer B (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 53m<br>53m | gate |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T6<br>T3 |  |  | 51m<br>51m | gate, testkit |
+| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T6<br>T3 |  |  | 53m<br>53m | gate, testkit |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 46m<br>46m | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 48m<br>48m | gate, farm, deploy |
 
 ## Enhancements (1)
 
