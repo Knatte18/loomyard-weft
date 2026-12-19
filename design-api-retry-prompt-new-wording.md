@@ -1,6 +1,6 @@
 # Revive misreads Claude Code's new API-error retry prompt as a draft
 
-`api-retry-prompt-new-wording` · Task · bug, shuttle, tender · running · Drift-Verify
+`api-retry-prompt-new-wording` · Task · bug, shuttle, tender · running · Code-Bouncer
 
 ## What was seen
 
