@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-19 17:43 UTC; every age below is as of then.
+Rendered 2026-12-19 17:44 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
@@ -17,4 +17,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 54m<br>53m | git |
+| T2 | **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 55m<br>54m | git |
