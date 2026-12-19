@@ -1,40 +1,52 @@
-# Contain a panic in a goroutine a dobby's in-process pass starts
+# Contain a panic in a goroutine an in-process batten pass starts
 
-The dobby runs each batten pass inside its own process through `RunPassInProcess`, which recovered a panic only on the pass's own goroutine.
-A panic in a goroutine the pass started, such as the cancel watch in `internal/battencli/inprocess.go`, ended the dobby and every run it drove.
-A recovered panic was no better off: the file locks the pass held without a defer, such as the board write lock `fabricengine.Bolt.runPull` takes inside `runRule`, stayed held by the long-lived dobby, and each probe tick gave the run another pass.
+The dobby runs each batten pass inside its own process, but recovered a panic only on the pass's own goroutine.
+A panic in a goroutine the pass started ended the dobby and every run it drove.
+A recovered panic left every file lock the pass held without a defer to the long-lived dobby,
+and the run got another pass on each probe tick.
 
-What changes:
+Now a panic in a goroutine that the pass's `battencli` or `shedverbs` code starts, or in a `fabricengine` origin probe,
+ends that pass alone.
+The dobby halts the run, sends a notice, and re-execs itself once nothing else is in flight, which frees the locks.
 
-- New leaf package `internal/gopanic`, standard library only: `gopanic.Go(ctx, fn)` runs `fn` on a goroutine and hands a panic to the catcher `gopanic.WithCatcher` put on `ctx`.
-  With no catcher on the context the goroutine panics again, so a pass run in a process of its own still crashes as before.
-- `RunPassInProcess` puts a catcher on the pass's context and runs the pass itself through `gopanic.Go`.
-  The goroutines the pass's batten and shed code starts in the dobby use it too: the cancel watch, and the shed loop waiter's keeper reaper and file-watch forwarder.
-  On a panic the pass logs the stack, ends its context, writes an error envelope and returns the new `dobbyengine.PassExitPanicked` (84) at once.
-  It waits for none of its other goroutines, since they may hold locks only the end of the process frees.
-  The in-process run record is removed even when a goroutine of the pass registers it after the pass returned.
-- The dobby reads `PassExitPanicked` as no failing pass.
-  It marks the run halted in its state record (`RunState.PassPanic`), posts a notice with the way forward, and holds every pass, first passes and parked resumes included.
-  Once no other pass is in flight it re-execs onto its binary through the new `Deps.Reexec` seam (`selfexec.Watcher.Reexec`, which execs whether or not the binary changed), so the end of the old process image frees the panicked pass's locks.
-  On the prime the hibernate carrier holds this re-exec as it holds the binary check's.
-- The halt holds against every trigger, probe ticks included.
-  A status write while the panicked image still runs lifts nothing, since a goroutine of that pass may have made it.
-  The first tick of the next image records the status file's modification time as a baseline, and a write past it lifts the halt.
-  The way forward the notice names is to fix the cause, then run `lym batten run <slug>` by hand.
+## Design decisions
 
-Design decisions:
+- The new leaf package `internal/gopanic` starts goroutines whose panic goes to a catcher carried on their context.
+  With no catcher on the context the goroutine panics again, so a pass started by hand crashes as before.
+  `gopanic.Group` covers goroutines with no pass context: it raises their panic on the goroutine that waits for them.
+  The origin probes of the pair add and the origin reconcile in `fabricengine` use it.
+- Tests in `battencli` and `shedverbs` refuse a bare `go` statement in their production files.
+  The `shedverbs` files that run only in the loop and keeper processes are exempt.
+- A panicked in-process pass returns the new exit code `dobbyengine.PassExitPanicked` in place of 2.
+  It does not wait for the pass's other goroutines, which may hold the locks only a re-exec frees.
+- The halt is stored in the dobby's state record as `pass_panic`, and no trigger gives a halted run a pass,
+  a parked run's resume included.
+  It lifts once a later process image finds the run's detached shed loop ended
+  and batten's status file is then written again, as by a hand `lym batten run <slug>`.
+- A first pass that panics before it leaves a status file is handled as a refused start, not marked as halted.
+  The dobby still re-execs.
+- The re-exec uses the new `selfexec.Watcher.Reexec`, which execs the binary whether it changed or not.
+  No pass starts while the re-exec is owed.
+  A failed attempt lets passes run through the next probe tick and is retried, with one notice.
+- A panic of a goroutine that comes after its pass returned is only logged: it halts nothing and owes no re-exec.
 
-- Only the goroutines the batten and shed code of the pass starts inside the dobby are wrapped.
-  The shed loop, its keeper and its step children run in processes of their own, where a crash already frees every lock.
-  Goroutines inside shared library packages (`proc`, `gitexec`, `fswatch`, `fabricengine`'s origin probes, the creel client) are left as they are: they take no context to carry a catcher, and a panic there still ends the dobby.
-- A first pass that panics before its run has a status file has no run to halt.
-  It owes the re-exec like any panicked pass, and its start is read as a refused start, which backs off.
-- A re-exec that fails releases the hold on passes and posts a notice whose way forward is `lym beam stop`, then `lym beam start`.
-  The halted run stays halted until a fresh start, since its pass's goroutines may still run.
-- The in-process panic exit code moves from 2 to 84, beside the other pass exit codes the dobby reads by code.
+## Not covered
 
-To check by hand: no test drives a real panicking pass through a running dobby.
-After deploying, a pass forced to panic in a goroutine should leave the dobby log with a `pass <slug> panicked` line and a `re-exec to free the locks of a panicked pass` line, and the run should get no pass until its status moves on.
+Goroutines started by other packages a pass calls, such as `proc`, `gitexec`, `fswatch` and the creel client,
+are still unrecovered, so a panic in one still ends the dobby.
+Whether a pass reaches the bare `go` statements in `internal/loomshed/samplersession.go`
+and `internal/verifytree/verify.go` was not established.
+
+## To check by hand
+
+- Goroutine panic in an in-process pass, `internal/battencli/inprocess.go`:
+  the tests drive `runPassInProcess` with an injected body.
+  None drives `RunPassInProcess` with the real batten command,
+  so check that its cancel watch starts under the catcher's context,
+  and that a panicked pass's in-process record is still removed.
+- `panicHalt` in `internal/dobbyengine/passpanic.go`:
+  a shed loop keeper the panicked pass spawned, whose loop has not yet taken its lock, reads as no loop.
+  A later image could then record the halt's baseline too early, and a write by that loop would lift the halt.
 
 ## Merge danger
 
