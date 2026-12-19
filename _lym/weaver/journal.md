@@ -103,3 +103,16 @@ smoke_proctree_test.go holds only its package clause.
 
 Reads:
 - `internal/reedcli/smoke_test.go`: the shared rig: newRigHub, newRigHubAndServer, probes, deferHubRelease, fakeStrandOps and the Linux process probes
+
+## Batch 15-reedcli-window-flow, attempt 1
+
+Card 15 is committed; the card gate passed with tier0 and tier1.
+The gate's cold fixer rewrapped comments in windowflow_integration_test.go and committed them as 85aa42f45, not under the card's "(fix)" subject.
+Comment lint wants one sentence per line in a moved comment too.
+`GOOS=windows go vet ./internal/reedcli` passes now that fileExists lives in the untagged flow file.
+The hub helpers setMachineDesktop, upsertBoardEntry, eventually and fileExists now sit in windowflow_integration_test.go.
+The gate lists changed reedcli tier2 tests it did not run; card 15 touched no tier2 test.
+
+Reads:
+- `internal/reedcli/windowflow_integration_test.go` lines 67-240: the window flow and its subtest list; TestWindowVerbsSerial_OnAHub follows the two subtest bodies after it
+- `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer

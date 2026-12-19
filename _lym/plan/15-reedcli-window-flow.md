@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/reedcli/windowflow_integration_test.go`
-- `plan:internal/reedcli#TestWindowVerbs_OnAHub` -> `func TestWindowVerbs_OnAHub(t *testing.T)`
-- `plan:internal/reedcli#TestWindowVerbsSerial_OnAHub` -> `func TestWindowVerbsSerial_OnAHub(t *testing.T)`
+- `internal/reedcli#TestWindowVerbs_OnAHub`
+- `internal/reedcli#TestWindowVerbsSerial_OnAHub`
 
 **Delete:**
 - `internal/reedcli/terminalwindowtitle_integration_test.go`
