@@ -1,0 +1,483 @@
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 2f8d41a54..46caa0c00 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -426,7 +426,7 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 				return
+ 			},
+ 			func() error {
+-				driving, err := childDriving(prime, view.Run, records, parentLocks, pair, slug)
++				driving, err := childDriving(prime, view.Run, records, parentLocks, pair, slug, now)
+ 				if err != nil {
+ 					unreadableChildDriving.Fail(slug, "battencli: whether a running run's child drives is unreadable, so it keeps its probe passes", "slug", slug, "error", err)
+ 					return nil
+@@ -527,12 +527,14 @@ var unreadableChildDriving logger.EpisodeSet
+ // It is keyed by slug, so a persistent failure logs one Warn, not one line per dobby tick.
+ var unreadableChildHalt logger.EpisodeSet
+ 
+-// childDriving reports whether the child in pair of slug's run, in state run, drives.
++// childDriving reports whether the child in pair of slug's run, in state run, drives at now.
+ // It does when the run is running, the child's status in records reads running,
+-// and the child's Go driver lock or its run lock is held; a step of an llm driver holds the run lock.
++// and the child's Go driver lock or its run lock is held, or its driver beat is live.
++// A step of an llm driver holds the run lock.
++// The beat is live only while a loop waiter runs and for the beat's stale window after it.
+ // No parent lock record in locks may name its run, and the run's batten-watched marker must be in step.
+ // A child that drives needs no batten pass until a status write, since a pass would only find it at work.
+-func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string) (bool, error) {
++func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Records, locks *parentlock.Store, pair *lymcwd.Location, slug string, now time.Time) (bool, error) {
+ 	if run != runfsm.Running || !records.ChildFound || records.Child.State != shedengine.StateRunning {
+ 		return false, nil
+ 	}
+@@ -545,7 +547,11 @@ func childDriving(prime *lymcwd.Location, run runfsm.State, records runfsm.Recor
+ 			return passWatchesNothing(prime, locks, pair, slug)
+ 		}
+ 	}
+-	return false, nil
++	live, err := battenshed.DriverBeatLive(shedrun.DriverBeat(pair, shedrun.SelfRunID), now)
++	if err != nil || !live {
++		return false, err
++	}
++	return passWatchesNothing(prime, locks, pair, slug)
+ }
+ 
+ // childHaltQuiet reports whether the blocked or failed child in pair of slug's run, in state run, has a quiet halt.
+@@ -556,7 +562,7 @@ func childHaltQuiet(prime *lymcwd.Location, run runfsm.State, records runfsm.Rec
+ 	if run != runfsm.Halted || !records.ChildFound {
+ 		return false, nil
+ 	}
+-	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, childModified, now)
++	quiet, err := battenshed.HaltQuiet(shedrun.ScratchDir(prime, slug), battenrecipe.NameRunShed, records.Child, childModified, shedrun.DriverBeat(pair, shedrun.SelfRunID), now)
+ 	if err != nil || !quiet {
+ 		return false, err
+ 	}
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 4c3ed2e10..ef0d7398a 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -67,6 +67,9 @@
+ // HaltQuiet reads for such a reader whether a blocked or failed child's pass has work yet.
+ // It has none once a pass saw the halt, spent its revive and sent its notices.
+ // It has work again once the halt's binary or resume re-step is due, or a failed resume stop is written again.
++// A revive spent by finding no driver strand is unspent again once the child's driver beat is written after that finding.
++// DriverBeatLive reads that beat, spawning no process.
++// A fresh one tells that a process ran the child's `--until-stop` waiter within shedverbs.DriverBeatStale.
+ //
+ // The InnerRun row notifies through the injected Notify seam (notice.go).
+ // A notice is one line, sent once per episode and informational: a delivery failure is only warned about.
+diff --git a/internal/battenshed/innerrun_halted_test.go b/internal/battenshed/innerrun_halted_test.go
+index 968846518..07eab6f58 100644
+--- a/internal/battenshed/innerrun_halted_test.go
++++ b/internal/battenshed/innerrun_halted_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -804,6 +805,7 @@ func TestInnerRun_ResumeStopRestepsAFailedChild(t *testing.T) {
+ // It then reads the record they leave as a reader outside the row does.
+ // A halt is quiet once a pass saw it, spent its revive and sent its notices.
+ // It stays quiet until its binary or resume re-step is due or a failed resume stop is written again.
++// A revive spent by finding no driver strand stays spent only until a driver beat is written after that finding.
+ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -821,7 +823,9 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		rewritten bool
+ 		// read changes the child status the record is read against.
+ 		read func(status *shedengine.Status)
+-		want bool
++		// beatAt, when non-zero, dates a driver beat this far from the wall clock at the read.
++		beatAt time.Duration
++		want   bool
+ 	}{
+ 		{name: "ASpentHaltBeforeItsReStepIsQuiet", passes: 1, want: true},
+ 		{name: "AHaltWhoseReStepIsDueIsNot", passes: 1, after: 2 * time.Second},
+@@ -835,6 +839,8 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 		{name: "ARefusedResumeReStepNotYetDueIsQuiet", handBack: true, refusedResume: true, passes: 1, want: true},
+ 		{name: "ARefusedResumeReStepDueIsNot", handBack: true, refusedResume: true, passes: 1, after: 2 * time.Second},
+ 		{name: "AResumeStopWrittenAgainIsNot", handBack: true, refusedResume: true, passes: 1, rewritten: true},
++		{name: "ADriverBeatBeforeTheNoStrandFindingLeavesItQuiet", passes: 1, beatAt: -time.Hour, want: true},
++		{name: "ADriverBeatAfterTheNoStrandFindingUnspendsTheRevive", passes: 1, beatAt: time.Hour},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -872,8 +878,19 @@ func TestHaltQuiet_ReadsWhetherAHaltsPassHasWorkBeforeItsReStep(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
++			beat := filepath.Join(t.TempDir(), "driver.beat")
++			if tt.beatAt != 0 {
++				// The revived marker carries the wall clock's time, so the beat is dated against it.
++				if err := os.WriteFile(beat, nil, 0o644); err != nil {
++					t.Fatal(err)
++				}
++				at := time.Now().Add(tt.beatAt)
++				if err := os.Chtimes(beat, at, at); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 
+-			got, err := HaltQuiet(h.scratchDir, "innerrun", child, info.ModTime(), h.clock.Now().Add(tt.after))
++			got, err := HaltQuiet(h.scratchDir, "innerrun", child, info.ModTime(), beat, h.clock.Now().Add(tt.after))
+ 
+ 			if err != nil || got != tt.want {
+ 				t.Errorf("HaltQuiet() = %v, %v; want %v, nil", got, err, tt.want)
+diff --git a/internal/battenshed/innerrun_haltquiet.go b/internal/battenshed/innerrun_haltquiet.go
+index 5d2d2a65c..877928b60 100644
+--- a/internal/battenshed/innerrun_haltquiet.go
++++ b/internal/battenshed/innerrun_haltquiet.go
+@@ -13,9 +13,47 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shedverbs"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ )
+ 
++// DriverBeatLive reports whether the beat at beatPath was written within shedverbs.DriverBeatStale of now.
++// Such a beat shows that a process ran the child's --until-stop waiter in that window.
++// The beat is the file that waiter rewrites while it waits.
++// Reading it costs no process and no multiplexer round trip.
++// For an llm driver the process running the waiter is its session, or the strand broker when the driver is tented.
++// A Go driver runs the waiter in its own process.
++// A missing beat, or one as old as that window or as far ahead of now, reads as not live.
++// That says only that the beat cannot vouch for a driver.
++func DriverBeatLive(beatPath string, now time.Time) (bool, error) {
++	at, found, err := shedverbs.ReadDriverBeat(beatPath)
++	if err != nil || !found {
++		return false, err
++	}
++	// A beat far ahead of now, left before the wall clock stepped back, must not stay live until the clock passes it.
++	age := now.Sub(at)
++	return age > -shedverbs.DriverBeatStale && age < shedverbs.DriverBeatStale, nil
++}
++
++// strandSeenSinceNone reports whether the driver beat at beatPath is newer than the revived marker of producer.
++// The marker lies under scratchDir.
++// Such a beat shows that a waiter ran after a pass recorded that the child had no driver strand.
++// A marker gone since it was read reads true, so the caller reads the halt as having work.
++func strandSeenSinceNone(scratchDir, producer, beatPath string) (bool, error) {
++	at, found, err := shedverbs.ReadDriverBeat(beatPath)
++	if err != nil || !found {
++		return false, err
++	}
++	marker, err := os.Stat(revivedFile(scratchDir, producer))
++	if os.IsNotExist(err) {
++		return true, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	return at.After(marker.ModTime()), nil
++}
++
+ // The results a revived marker records.
+ const (
+ 	// reviveResultOK is a revive that left the driver strand live.
+@@ -56,11 +94,13 @@ func (p *innerRunProducer) writeRevivedMarker(result string) {
+ // HaltQuiet reports whether the record under scratchDir shows nothing for a pass of producer to do at now.
+ // child is the blocked or failed child's status as the reader read it,
+ // and childModified is the modification time of the status file it was read from.
++// driverBeat is the path of the child's driver beat.
+ // A scheduler that reads it true can hold the next pass until the child's status is written or the reading turns false.
+ // It reads true only when every one of these holds:
+ //   - a pass saw this halt: the record's episode is in child's state and the halt-warned marker holds child's history length;
+ //   - no other machine stands as the run's owner and no owner check is due;
+-//   - the episode's revive is spent: it was tried, or the child had no driver strand to revive;
++//   - the episode's revive is spent: it was tried, or the child had no driver strand to revive
++//     and the driver beat was not written since a pass recorded that;
+ //   - the episode's state-changed notice went or was dropped, and so did its driver-dead notice after a failed revive;
+ //   - the binary re-step of this halt is off, or its next check is due after now;
+ //   - no resume re-step of this halt is owed by now: the halt is no resume stop,
+@@ -68,7 +108,7 @@ func (p *innerRunProducer) writeRevivedMarker(result string) {
+ //     and its spawn went, its attempts ran out or its next check is due after now.
+ //
+ // A missing record or marker reads as false, and a read that fails for another reason is returned.
+-func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModified, now time.Time) (bool, error) {
++func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModified time.Time, driverBeat string, now time.Time) (bool, error) {
+ 	if child.State != shedengine.StateBlocked && child.State != shedengine.StateFailed {
+ 		return false, nil
+ 	}
+@@ -103,6 +143,12 @@ func HaltQuiet(scratchDir, producer string, child shedengine.Status, childModifi
+ 	if !tried {
+ 		return false, nil
+ 	}
++	if result == reviveResultNone {
++		seen, err := strandSeenSinceNone(scratchDir, producer, driverBeat)
++		if err != nil || seen {
++			return false, err
++		}
++	}
+ 	stamp := episode.Since.UnixNano()
+ 	owed := []string{noticeKey(noticeStateChanged, child.State, stamp)}
+ 	if result == reviveResultFailed {
+@@ -131,6 +177,8 @@ type driverRevival struct {
+ // A child with no driver strand has nothing to revive, which it never tells from a Go-driven child by the seed.
+ // The attempt, or the finding of no strand, is recorded in the revived marker, which stands until the episode ends;
+ // a marker recording an attempt says the episode was tried, since each pass builds a new producer.
++// A finding of no strand is written again at each pass that finds none, and an attempt is never overwritten by one.
++// A driver strand that comes up later and dies is then revived once, like one the halt began with.
+ // It changes no run state and removes no park marker.
+ // Every failure is warned about and never fails the row; a repeating strand is read once per episode.
+ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+@@ -142,7 +190,8 @@ func (p *innerRunProducer) reviveDeadDriver(ctx context.Context) driverRevival {
+ 	p.seamRecovered(failDriverStrandRead)
+ 	switch strand {
+ 	case ChildDriverNone:
+-		if _, found := readReviveResult(p.scratchDir, p.name); !found {
++		// Writing the finding again dates it after any driver beat a strand gone since then left.
++		if result, found := readReviveResult(p.scratchDir, p.name); !found || result == reviveResultNone {
+ 			p.writeRevivedMarker(reviveResultNone)
+ 		}
+ 		return driverRevival{startFallback: true}
+diff --git a/internal/battenshed/seam_enforcement_test.go b/internal/battenshed/seam_enforcement_test.go
+index 794d170c4..37d94e856 100644
+--- a/internal/battenshed/seam_enforcement_test.go
++++ b/internal/battenshed/seam_enforcement_test.go
+@@ -27,6 +27,7 @@ var battenshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/parentlock",
+ 	"github.com/Knatte18/loomyard/internal/pauserecord",
+ 	"github.com/Knatte18/loomyard/internal/sheddriver",
++	"github.com/Knatte18/loomyard/internal/shedverbs",
+ 	"github.com/Knatte18/loomyard/internal/state",
+ }
+ 
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8ded77597..0f79e6a52 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -91,7 +91,7 @@
+ //   - A continue pass needs the run at Run-Shed with no full pass owed and no lift to answer; every other pass is full.
+ //     The state record keeps a full pass owed until one exits 0.
+ //   - A probe tick alone gives no continue pass to a run whose child drives (RunView.ChildDriving):
+-//     the child's status reads running under its held Go driver lock or the run lock a step of its llm driver holds,
++//     the child's status reads running under its held Go driver lock, its run lock or its live driver beat,
+ //     no parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
+ //     Such a pass would only find the child at work, so the next pass waits for a status write or another trigger.
+ //     Nor does it give one to a run whose child's halt is quiet (RunView.ChildHaltQuiet):
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index c3c5727ee..1139dd42b 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -69,9 +69,10 @@ type RunView struct {
+ 	// It is read for a parked run only.
+ 	ChildDriverLockHeld bool
+ 	// ChildDriving reports whether the child of a running run is driving:
+-	// its status reads running, its Go driver lock or its run lock is held, no parent lock record names its run,
+-	// and the run's batten-watched marker is as a pass would leave it.
+-	// A step of an llm driver holds the run lock, so between two of its steps the child does not read as driving.
++	// its status reads running, and its Go driver lock or its run lock is held or its driver beat is live.
++	// No parent lock record names its run, and the run's batten-watched marker is as a pass would leave it.
++	// A step of an llm driver holds the run lock.
++	// The beat is live only while a loop waiter runs and for the beat's stale window after it.
+ 	ChildDriving bool
+ 	// ChildHaltQuiet reports whether the child of a halted run has nothing for a pass to do yet:
+ 	// it is blocked or failed, and a pass saw the halt, spent its revive and sent its notices.
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index 8e9500a28..971d145cb 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -48,6 +48,7 @@ func loopSpecFor(loc *lymcwd.Location, runID, executable string, idle time.Durat
+ 		PIDPath:      shedrun.LoopPIDFile(loc, runID),
+ 		LogPath:      shedrun.LoopLog(loc, runID),
+ 		EnvelopePath: shedrun.LoopEnvelope(loc, runID),
++		BeatPath:     shedrun.DriverBeat(loc, runID),
+ 		JobName:      shedrun.LoopJobName(loc, runID),
+ 		Delivered:    func(loopID string) string { return shedrun.LoopDelivered(loc, runID, loopID) },
+ 		StopFiles: func(traceID string) (string, string) {
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index a8b0035f0..2c79fe2a7 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -653,6 +653,14 @@ func LoopEnvelope(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(StepsDir(l, runID), "loop-envelope.json")
+ }
+ 
++// DriverBeat returns the path to driver.beat under StepsDir(l, runID), the beat the run's --until-stop waiter rewrites.
++// A fresh beat shows, to a reader that spawns no process, that a process ran the waiter within the stale window.
++// For an llm driver that process is its session, or the strand broker when the driver is tented.
++// A Go driver runs the waiter in its own process.
++func DriverBeat(l *lymcwd.Location, runID string) string {
++	return filepath.Join(StepsDir(l, runID), "driver.beat")
++}
++
+ // LoopDelivered returns the path a retired loop envelope is renamed into, one slot per loop id under StepsDir(l, runID).
+ // Every waiter on that loop can still print it, and a later loop's delivery never replaces it.
+ func LoopDelivered(l *lymcwd.Location, runID, loopID string) string {
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index 262b7b3c2..68763aece 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -79,6 +79,10 @@
+ // so a free lock seen before the new loop took it never reads as a gone loop.
+ // Printing an envelope retires it by renaming it onto the delivered record of its loop id:
+ // the next invocation spawns a fresh loop, and a second waiter on the same loop still prints the envelope.
++// A waiter rewrites the beat at Spec.Loop.BeatPath at its start and at every wake, at least once per poll ceiling.
++// The process running an llm driver's waiter is the driver's session, or the strand broker for a tented driver.
++// A Go driver runs its waiter in its own process.
++// ReadDriverBeat and DriverBeatStale let a reader see from a file that a process ran the waiter within DriverBeatStale.
+ //
+ // The loop kills a child step that shows no activity for Spec.Loop.IdleTimeout, and a zero window disarms the watch.
+ // Activity is a write to any trace file of the child, or a newer reading of Spec.Loop.Activity.
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index f074475f7..41a0947f7 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -124,6 +124,9 @@ type LoopSpec struct {
+ 	Watch func(dir string, names ...string) (<-chan struct{}, func(), error)
+ 	// Sleep waits for the given duration, and replaces the waiter's timer wait when set.
+ 	Sleep func(ctx context.Context, delay time.Duration) error
++	// BeatPath is the file the waiter rewrites at its start and at each wake, so its modification time shows a waiter alive.
++	// Empty writes no beat.
++	BeatPath string
+ 	// Signals reports the terminating signals the loop receives through the channel it returns, with the function that stops reporting; nil selects SIGINT, SIGTERM and SIGHUP through os/signal.
+ 	Signals func() (<-chan os.Signal, func())
+ 	// Raise ends the loop process by sig once the loop has recorded it in the loop log; nil restores sig's default action and sends it to the process again, and exits with status 128 plus sig's number if the process outlives a second.
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index 77195d8d9..6b4288f79 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -14,6 +14,7 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -33,8 +34,42 @@ const (
+ 	waitPollFloor = time.Second
+ 	// waitPollCeiling is the longest wait the waiter backs off to while nothing changes.
+ 	waitPollCeiling = 30 * time.Second
++	// DriverBeatStale is the age past which a waiter's beat no longer shows the waiter alive.
++	// A live waiter rewrites its beat at least once per waitPollCeiling, so its beat never gets this old.
++	DriverBeatStale = 3 * waitPollCeiling
+ )
+ 
++// ReadDriverBeat returns the time a waiter last rewrote the beat at path, and found false when there is none.
++// Any other read error is returned.
++func ReadDriverBeat(path string) (at time.Time, found bool, err error) {
++	info, err := os.Stat(path)
++	if os.IsNotExist(err) {
++		return time.Time{}, false, nil
++	}
++	if err != nil {
++		return time.Time{}, false, err
++	}
++	return info.ModTime(), true, nil
++}
++
++// writeBeat rewrites the waiter's beat at path with this process's pid, so its modification time is now.
++// An empty path writes nothing.
++// A failed write is logged through failures and never ends the wait, since a stale beat only costs its reader a probe.
++func writeBeat(path string, failures *logger.Episode) {
++	if path == "" {
++		return
++	}
++	err := os.MkdirAll(filepath.Dir(path), 0o755)
++	if err == nil {
++		err = os.WriteFile(path, []byte(strconv.Itoa(os.Getpid())+"\n"), 0o644)
++	}
++	if err != nil {
++		failures.Fail("shed: the waiter could not write its beat", "path", path, "error", err.Error())
++		return
++	}
++	failures.Recover("shed: the waiter writes its beat again", "path", path)
++}
++
+ // loopFollow is the loop a waiter follows.
+ type loopFollow struct {
+ 	// id is the followed loop's id, empty until a loop is adopted.
+@@ -75,12 +110,15 @@ type loopWaitResult struct {
+ // a held lock follows the loop the pid file names, or waits for a pid file;
+ // a free lock beside an envelope delivers it while it is current and retires it undelivered otherwise;
+ // anything else spawns a loop and follows it.
++// It writes the waiter's beat before its first read and at every wake of its waits.
+ func runUntilStop(ctx context.Context, spec *Spec, argv []string, out io.Writer) int {
+ 	loop := spec.Loop
+ 	rerun := fmt.Sprintf("lym shed step %s --until-stop", spec.RunID)
+ 	if err := os.MkdirAll(filepath.Dir(loop.EnvelopePath), 0o755); err != nil {
+ 		return output.Err(out, fmt.Sprintf("shedverbs: create the loop directory: %v; way forward: re-run %s", err, rerun))
+ 	}
++	var beatFailures logger.Episode
++	writeBeat(loop.BeatPath, &beatFailures)
+ 	for {
+ 		lockFree := loopLockFree(loop.LockPath)
+ 		record, hasRecord, err := ReadLoopPIDRecord(loop.PIDPath)
+@@ -119,7 +157,7 @@ func runUntilStop(ctx context.Context, spec *Spec, argv []string, out io.Writer)
+ 			follow = loopFollow{id: loopID, spawned: spawned}
+ 		}
+ 
+-		result, err := waitLoopEnvelope(ctx, spec, &follow)
++		result, err := waitLoopEnvelope(ctx, spec, &follow, &beatFailures)
+ 		if err != nil {
+ 			return output.Err(out, fmt.Sprintf("shedverbs: stopped waiting for the loop of run %s: %v; way forward: the loop keeps running, re-run %s to wait for it again", spec.RunID, err, rerun))
+ 		}
+@@ -379,8 +417,9 @@ func (s loopSnapshot) key(followedID string) string {
+ // waitLoopEnvelope waits on the followed loop until it can say how the wait ended.
+ // It looks again on a timer that starts at waitPollFloor, doubles up to waitPollCeiling while nothing changes and returns to the floor on a change;
+ // a file event in the steps directory, or the exit of the waiter's own spawn, only cuts the current wait short, so a loop that dies without touching a file is still seen at the next tick.
++// Each look first rewrites the waiter's beat, logging a failed write through beatFailures.
+ // It returns the context's error when the wait is cancelled.
+-func waitLoopEnvelope(ctx context.Context, spec *Spec, follow *loopFollow) (loopWaitResult, error) {
++func waitLoopEnvelope(ctx context.Context, spec *Spec, follow *loopFollow, beatFailures *logger.Episode) (loopWaitResult, error) {
+ 	loop := spec.Loop
+ 	events, stopWatching := watchLoopFiles(ctx, loop)
+ 	defer stopWatching()
+@@ -389,6 +428,7 @@ func waitLoopEnvelope(ctx context.Context, spec *Spec, follow *loopFollow) (loop
+ 	previous := ""
+ 	var pidFileFailures logger.Episode
+ 	for {
++		writeBeat(loop.BeatPath, beatFailures)
+ 		snap := takeSnapshot(loop, *follow, &pidFileFailures)
+ 		if result, done := judgeSnapshot(follow, snap); done {
+ 			return result, nil
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index 027182e20..231048c70 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -236,8 +236,16 @@ func TestUntilStop_SecondWaiterAdoptsTheLiveLoop(t *testing.T) {
+ 					t.Error("the waiter spawned a loop beside a live one")
+ 					return nil, errors.New("unexpected spawn")
+ 				}
++				w.spec.Loop.BeatPath = filepath.Join(w.stepsDir, "driver.beat")
+ 				live := w.startLiveLoop("live-1")
+-				w.onSleep = func(call int) { tt.onSleep(w, live, call) }
++				var beatsSeen int
++				w.onSleep = func(call int) {
++					// Each wait follows a look, so the beat is new at every one.
++					if err := os.Remove(w.spec.Loop.BeatPath); err == nil {
++						beatsSeen++
++					}
++					tt.onSleep(w, live, call)
++				}
+ 
+ 				env, code := w.wait()
+ 
+@@ -247,6 +255,9 @@ func TestUntilStop_SecondWaiterAdoptsTheLiveLoop(t *testing.T) {
+ 				if got := w.recordedSleeps(); !reflect.DeepEqual(got, tt.wantSleeps) {
+ 					t.Errorf("waits = %v; want %v", got, tt.wantSleeps)
+ 				}
++				if beatsSeen != len(tt.wantSleeps) {
++					t.Errorf("waits that found a new beat = %d; want %d", beatsSeen, len(tt.wantSleeps))
++				}
+ 				if !fileExists(w.spec.Loop.Delivered("live-1")) || fileExists(w.spec.Loop.EnvelopePath) || fileExists(w.spec.Loop.PIDPath) {
+ 					t.Errorf("after delivery the envelope should sit in the delivered record with no pid file left")
+ 				}
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 65ada44ae..34208d3f7 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -21,7 +21,7 @@ The Rule names the exceptions, each in a bullet below.
+ - `.lym` holds only caches.
+   The cancel and pause intents live in the batten record, and the pull-request record and the fixer attempt counts live in the pair's tracked records.
+   Everything else run-related under `.lym` is a cache:
+-  the merge record, the driver park marker and resume report, batten's per-row marks, the dobby's `beam/state.json` and `beam/listing.json`,
++  the merge record, the driver park marker and resume report, the driver beat, batten's per-row marks, the dobby's `beam/state.json` and `beam/listing.json`,
+   the run relay's `relay/tick.json`, `relay/relay.json`, `relay/forwards` and `relay/answerers` files,
+   the autonomy module's `autonomy/cache.json` and `autonomy/forwards` files,
+   the intake agent's `beam/intake.json` and its reports, the triage agent's `beam/triage.json` and its attempts,
