@@ -3,7 +3,7 @@
 **Create:**
 - `internal/battencli/rig_test.go`
 - `internal/battencli/wiring_test.go`
-- `plan:internal/battencli#TestBattenCLI_ActsOnEachMovedRule` -> `func TestBattenCLI_ActsOnEachMovedRule(t *testing.T)`
+- `internal/battencli#TestBattenCLI_ActsOnEachMovedRule`
 
 **Move:**
 - `internal/battencli#newFakeReceiver`

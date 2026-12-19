@@ -111,3 +111,15 @@ Reads:
 - `internal/battencli/continue_pass_test.go`: continue-pass and resume-parked wired tests
 - `internal/battencli/reopen_window_test.go`: root-driven beam and window reopen wired tests
 - `internal/battencli/pausehold_test.go` lines 27-161: act verdict wired test
+
+## Batch 14-batten-tier0-rig-wiring, attempt 1
+
+battencli's tier0 rig is rig_test.go (fake, pre-drive and wired receivers, writeStatus, writeBoardHub, intentionallyNil);
+inProcessUntilStop and stopEnvelope stay in run_test.go.
+wiring_test.go has TestBattenCLI_ActsOnEachMovedRule and local helpers (recordWindow, pauseVerdict, writeDobbyRuns, statusPast).
+The narrow tests left in pausehold, continue_pass, predrive, step and reopen_window test files are for the cut card to judge;
+their file headers now name only what remains.
+
+Reads:
+- `internal/battencli/rig_test.go`: the package's tier0 receivers and arranging helpers
+- `internal/battencli/wiring_test.go`: the wiring test, one subtest per rule caller
