@@ -25,6 +25,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Before from the farm baseline, after from one farm call
+
+Decision: Take the before figures from lym gate report package_costs, the tier2 baseline of internal/machinecli on septim (870 processes, 870 git calls). Take the after figures from one call, lym gate test --tier tier2 --host farm ./internal/machinecli, on the branch tip. No base checkout and no call on this host. A failed call is fixed and reported before any second call.
+
+Rationale: Process and git call counts do not depend on the host, and the farm baseline is the measured before on septim; a base checkout and local calls cost Neve for nothing.
+
 ## Constraints
 
 ## Auto-mode assumptions
