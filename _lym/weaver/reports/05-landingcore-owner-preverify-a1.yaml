@@ -1,0 +1,18 @@
+status: OK
+head_sha: 924e7566664ed05fe624c196561086a7a0c51e86
+journal: |
+  The owner, lock recheck, pre-verify and hand-off choices are in internal/landingcore/owner.go; landingshed keeps every read and effect.
+  Beyond the planned names, owner.go exports OwnerStep, and stuck.go gained reportStop, the reconcile report's verdict as a landingcore.Stop.
+  pushParent moved to internal/landingshed/finalize_handoff.go; handedOverHalt and ownerHaltReason are gone from landingshed.
+  finalize.go is 1313 lines, and cmd/lym's fileLengthRatchet says so.
+  The card gate's cold fixer reworded three comments in owner.go (lint comments): end wrapped comment lines on a sentence or clause.
+  The farm ran short of free space on one tier0 run, and the gate reran it locally by itself.
+reads:
+  - path: internal/landingcore/owner.go
+    holds: "OwnerCheck, LockRecheck, NextPreVerifyStep, HandOffSteps and their facts"
+  - path: internal/landingshed/finalize_owner.go
+    holds: "ownerChecks, ownerFacts, handOver and handedOverStop asking the core"
+  - path: internal/landingshed/finalize_preverify.go
+    holds: "the pre-verify's reads asking the core"
+  - path: internal/landingshed/finalize_handoff.go
+    holds: "decideHandOff and pushParent"

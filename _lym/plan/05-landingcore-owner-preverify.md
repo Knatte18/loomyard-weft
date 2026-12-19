@@ -3,21 +3,21 @@
 **Create:**
 - `internal/landingcore/owner.go`
 - `internal/landingcore/owner_test.go`
-- `plan:internal/landingcore#OwnerFacts` -> `type OwnerFacts struct`
-- `plan:internal/landingcore#OwnerAnswer` -> `type OwnerAnswer struct`
-- `plan:internal/landingcore#OwnerCheck` -> `func OwnerCheck(f OwnerFacts) OwnerAnswer`
-- `plan:internal/landingcore#LockRecheckFacts` -> `type LockRecheckFacts struct`
-- `plan:internal/landingcore#LockRecheck` -> `func LockRecheck(f LockRecheckFacts) Stop`
-- `plan:internal/landingcore#PreVerifyFacts` -> `type PreVerifyFacts struct`
-- `plan:internal/landingcore#PreVerifyStep` -> `type PreVerifyStep int`
-- `plan:internal/landingcore#NextPreVerifyStep` -> `func NextPreVerifyStep(f PreVerifyFacts) PreVerifyStep`
-- `plan:internal/landingcore#HandOffFacts` -> `type HandOffFacts struct`
-- `plan:internal/landingcore#HandOffStep` -> `type HandOffStep int`
-- `plan:internal/landingcore#HandOffSteps` -> `func HandOffSteps(f HandOffFacts) []HandOffStep`
-- `plan:internal/landingcore_test#TestOwnerCheck` -> `func TestOwnerCheck(t *testing.T)`
-- `plan:internal/landingcore_test#TestLockRecheck` -> `func TestLockRecheck(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextPreVerifyStep` -> `func TestNextPreVerifyStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestHandOffSteps` -> `func TestHandOffSteps(t *testing.T)`
+- `internal/landingcore#OwnerFacts`
+- `internal/landingcore#OwnerAnswer`
+- `internal/landingcore#OwnerCheck`
+- `internal/landingcore#LockRecheckFacts`
+- `internal/landingcore#LockRecheck`
+- `internal/landingcore#PreVerifyFacts`
+- `internal/landingcore#PreVerifyStep`
+- `internal/landingcore#NextPreVerifyStep`
+- `internal/landingcore#HandOffFacts`
+- `internal/landingcore#HandOffStep`
+- `internal/landingcore#HandOffSteps`
+- `internal/landingcore_test#TestOwnerCheck`
+- `internal/landingcore_test#TestLockRecheck`
+- `internal/landingcore_test#TestNextPreVerifyStep`
+- `internal/landingcore_test#TestHandOffSteps`
 
 **Edit:**
 - `internal/landingshed#Finalize.ownerChecks`

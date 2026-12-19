@@ -53,3 +53,18 @@ Reads:
 - `internal/landingcore/fixer.go`: NextFixStep, FixerTurn, JudgeFixReview and FixReviewAcceptance
 - `internal/landingshed/verifygate.go` lines 323-520: checkResult, resultFacts, judge, the flaky rerun and the failed-test probe
 - `internal/landingshed/finalize_fixer.go`: judging the fixer's change and the capped and spent halts
+
+## Batch 05-landingcore-owner-preverify, attempt 1
+
+The owner, lock recheck, pre-verify and hand-off choices are in internal/landingcore/owner.go; landingshed keeps every read and effect.
+Beyond the planned names, owner.go exports OwnerStep, and stuck.go gained reportStop, the reconcile report's verdict as a landingcore.Stop.
+pushParent moved to internal/landingshed/finalize_handoff.go; handedOverHalt and ownerHaltReason are gone from landingshed.
+finalize.go is 1313 lines, and cmd/lym's fileLengthRatchet says so.
+The card gate's cold fixer reworded three comments in owner.go (lint comments): end wrapped comment lines on a sentence or clause.
+The farm ran short of free space on one tier0 run, and the gate reran it locally by itself.
+
+Reads:
+- `internal/landingcore/owner.go`: OwnerCheck, LockRecheck, NextPreVerifyStep, HandOffSteps and their facts
+- `internal/landingshed/finalize_owner.go`: ownerChecks, ownerFacts, handOver and handedOverStop asking the core
+- `internal/landingshed/finalize_preverify.go`: the pre-verify's reads asking the core
+- `internal/landingshed/finalize_handoff.go`: decideHandOff and pushParent
