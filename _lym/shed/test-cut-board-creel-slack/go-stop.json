@@ -1,15 +1,18 @@
 {
   "stop": {
-    "id": "20261219T155539.154889383Z-1",
+    "id": "20261219T173953.101100416Z-2",
     "stop_key": {
-      "current_producer": "Plan-Bouncer",
-      "history_length": 22,
-      "state": "awaiting"
+      "current_producer": "Weave",
+      "history_length": 29,
+      "state": "failed"
     },
-    "history_index": 21,
-    "class": "budget-escalation",
-    "facts": {}
+    "class": "stale-build",
+    "facts": {
+      "class": "stale-build",
+      "settle": "orch",
+      "halt": "Weave/20261219T173953.101100416Z-2"
+    }
   },
   "open": true,
-  "opened": 1
+  "opened": 2
 }
