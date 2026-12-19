@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:24:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:25:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 20:25 settle by ly:RELAY: relayed ly:orch's answer to question #10369 to ly:test-cut-gate-report:weaver, because the orch answered the forward of the question
 - 12-19 20:24 settle by ly:RELAY: handed question #10369 on to ly:orch, because the answerer escalated: The weaver of run test-cut-gate-report reports that the farm on septim refuses this hub (farm build 5853f43432d0, hub build 301f399c17cb, no verified release on this machine) and that it is waiting for septim to take the hub. Card 9 is committed; card 10 is edited, uncommitted, and no test of it has run. Ending that wait needs a view across machines and runs, and possibly a step only the operator can take; neither the board entry nor the decision record says how to resolve it. The message names no command. For the parent's decision: docs/gate-farm.md lines 779-780 say a hub whose build differs from the farm's and that holds no verified release runs its gates on its own machine, and lines 233-235 say that a hub whose language row this machine keeps off has no such fallback. I have not checked which applies to this hub. Decision record line 184 names `--host local` for the D7 before and after cost calls only, not for card gates.
 - 12-19 20:24 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
