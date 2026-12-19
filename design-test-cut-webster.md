@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · starting · Worktree-Create
+`test-cut-webster` · Task · enhancement, testkit · starting · Seed-Child
 
 ## Goal
 
