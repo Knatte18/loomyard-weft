@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Aggregate goal: the decision record asks that neither package gain test lines or top-level tests and that internal/gatecli lose both. Settle whether 00-overview.md's Shared Decisions and the cards say how the line goal is reached (which cards cut, each one's line budget, the tests kept), and whether cards that add rigs, table fields, rows or assertions fit inside it."
+  - "D4 and D5 coverage: list every test in internal/gatecli's test files, tier0 and tier1, and settle for each which card folds, moves or deletes it, or why it stays. Check the narrow tier0 one-assert tests and their concern tables, the narrow tier1 tests beside card 8's list and its two named exceptions, and whether card 11's candidate set and kept reasons hold on the tree the earlier cards leave."
+  - "D2 coverage: read each step of the kept tier1 flows and the TestFallbacksOverAScriptedFarm rows against the gatecli, gatecore and farmcore tier0 tables. Settle whether a non-farm rule proven only through a real hub is left unmoved, and whether each step or row that cards 3, 6, 7 and 10 remove is held by the row the card names, over the same branch and outcome."
+  - "Card 11 against D5: D5 gives TestGateLoadRefusal_NamesTheStepAndTheWayForward as an example of a wording pin, while card 11 keeps it with some fixed phrases. Settle what each kept assertion checks. For each test card 11 and card 14 delete or narrow, read the whole test and its named cover."
+  - "Cards 8 and 10, merges and step moves: read each moved body and its file whole. Settle that markers, skips, t.Parallel and process-env use stay as the card says, that no file a card removes holds anything else, that the edit targets named are where the subtests and rows actually live, and that the card's Intent and ImpactSummary counts agree."
+  - "Test counts: recompute the figures of cards 4, 5, 8, 9, 10, 11 and 13 and of the overview's 'test counts only fall' decision the way internal/testreach counts, including the loops and subtest calls that new tables and widened tables add or remove."
+  - "Cards 1 and 12, rig moves: settle from the code that every hub builder, seeder, config writer and step runner of both packages is in a card's move list or has a reason to stay (D3 acceptance), that build constraints let each moved helper compile where it lands, and that no tier0 test reaches a rig helper that starts git, a hub or lym."
+  - "Card 2: read narrowTiersByDir and shareUnderTierFilter with their callers. Settle that the extracted facts and outcome order keep behaviour unchanged, that no gatecore test of the concern already exists, and that the dotnet step keeps only what the new table cannot prove."
+  - "Card order and cross-card references: card 11 relies on results of cards 4 to 10 and declares only card 8 under After; cards 13 and 14 rely on the rig and tables before them. Settle whether each reliance is shown by a ref or an After line."
+---
+
+Seed focus only; nothing here is a verdict. The entries point at the plan's aggregate goal, the completeness of its enumerations against the decision record, and the claims its removals rest on.
