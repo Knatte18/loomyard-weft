@@ -1,6 +1,6 @@
 # Replace board, creel and Slack narrow tests with broad flows
 
-`test-cut-board-creel-slack` · Task · enhancement, testkit · running · Dependency-Await
+`test-cut-board-creel-slack` · Task · enhancement, testkit · running · Drift-Await
 
 Decision record: [Sketch](decision-test-cut-board-creel-slack.md)
 
