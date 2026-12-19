@@ -1,0 +1,212 @@
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8ae80569e..49f3a7977 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -46,7 +46,8 @@
+ //     A failed step logs once per episode and keeps the dobby up to retry.
+ //     So does a hand-over waiting on a run's detached code worktree.
+ //   - A tick's failure is logged once per episode and the loop goes on.
+-//   - Between ticks the binary check re-execs onto a changed lym binary once no pass is in flight; no pass starts till then.
++//   - Between ticks the binary check re-execs onto a changed lym binary once no pass is in flight, holding new passes.
++//     A hold lasts a fixed bound at most, then passes start again; a further deploy or failed stat restarts the bound.
+ //   - Any existing path of Geometry.MoveRecords means an anchor change stands.
+ //     While it stands, a tick spawns no pass, starts no task, runs no tidy or landing step and sends no notice.
+ //     An owed full pass stays owed, and an empty list gates nothing.
+@@ -497,8 +498,7 @@
+ //   - A remembered run whose landing changed no code path on its parent branch owes its landing line
+ //     whatever `beam.land_notice` reads, since none of its work landed.
+ //     The line names the run's committed change description in the run's records and the verb that restores it.
+-//   - A landed line asks the orch for nothing:
+-//     a member landing under a recorded pull request gets the description rewrite.
++//   - A landed line asks the orch for nothing: a member landing under a recorded pull request gets the description rewrite.
+ //   - An owed line stays in the state record and is posted every tick until a post succeeds.
+ //   - A landing line whose delivery reads batched is recorded as a batched landing event and not posted.
+ //     Its memory is dropped only once that append succeeded; a failed one posts the line at once.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 5d8d92d30..eedbc68e4 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -94,7 +94,8 @@ type Deps struct {
+ 	// It calls beforeExec right before an exec and failed with the error of an exec that failed.
+ 	CheckBinary func(beforeExec func(), failed func(error))
+ 	// BinaryReplaced reports whether the lym binary on disk differs from the one the dobby runs, on two calls in a row.
+-	// While it does, no pass starts, so the passes in flight end before the re-exec that waits for them; nil holds none.
++	// While it does, no pass starts for a bounded time, so the passes in flight end before the re-exec that waits for them.
++	// A nil BinaryReplaced holds none.
+ 	BinaryReplaced func() bool
+ 	// StartTicks returns the start time `proc.StartTime` reads, empty when unreadable; nil reads this process's pid.
+ 	StartTicks func() string
+@@ -677,8 +678,10 @@ type daemon struct {
+ 	archiveTagExpiryFailures logger.Episode
+ 	// passesHeld reports that the tick starts no pass, since a replaced binary's re-exec waits for the passes in flight.
+ 	// reexecFailed reports that a re-exec failed, after which a replaced binary holds no pass in this process.
+-	passesHeld   bool
+-	reexecFailed bool
++	// reexecHeldSince is when a replaced binary's hold on the passes started, zero while the binary reads unchanged.
++	passesHeld      bool
++	reexecFailed    bool
++	reexecHeldSince time.Time
+ 	// heldExits holds, by slug, the exit of a pass whose run's next pass a hold refused, until that run is given a pass.
+ 	heldExits map[string]passEnd
+ }
+@@ -870,12 +873,12 @@ func (d *daemon) standingMove() string {
+ // A sleep the watch sees owes the catch-up from origin, which runs first, before any scheduling.
+ // While it stands owed the tick holds the scheduling and the landing step as under an anchor change.
+ // The push summary runs whatever else is held, bar an anchor change, since an unreachable origin holds the catch-up.
+-// A replaced binary holds every pass, a task's first and a parked run's resume included, until the re-exec.
++// A replaced binary holds every pass, a task's first and a parked run's resume included, until the re-exec or its bound.
+ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if d.deps.TickStarts != nil {
+ 		d.deps.TickStarts()
+ 	}
+-	d.passesHeld = d.deps.BinaryReplaced != nil && !d.reexecFailed && d.deps.BinaryReplaced()
++	d.passesHeld = d.holdsPassesForReexec(now)
+ 	d.sleepWatch.Observe(now, d.deps.Awake())
+ 	seen := d.sleepWatch.Sleeps()
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 5a19880b2..2a0145440 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -310,6 +310,17 @@ func (h *passHarness) recordLog() *[]string {
+ 	return &lines
+ }
+ 
++// recordOwnLog makes the harness's daemon record its own log lines without their timestamps, and returns the recording.
++// It takes either rotate value, since the daemon rotates its own lines only while it holds its lock.
++func (h *passHarness) recordOwnLog() *[]string {
++	var lines []string
++	h.d.deps.Log = func(_, line string, _ bool) {
++		_, text, _ := strings.Cut(line, " ")
++		lines = append(lines, text)
++	}
++	return &lines
++}
++
+ //testtiming:keep pins the changes-only log lines of the pass loop, which the covering tests never assert
+ func TestLog_ChangesOnly(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -718,6 +729,7 @@ func TestDrivePasses_ExitHandling(t *testing.T) {
+ 		h := newPassHarness(t, runningRun("task"))
+ 		h.tick(true)
+ 
++		logged := h.recordOwnLog()
+ 		replaced := true
+ 		h.d.deps.BinaryReplaced = func() bool { return replaced }
+ 		advanced := runningRun("task")
+@@ -734,6 +746,63 @@ func TestDrivePasses_ExitHandling(t *testing.T) {
+ 		if got := h.fake.spawnsOf("task"); len(got) != 2 {
+ 			t.Errorf("passes on the first tick after the hold lifted = %+v; want the run's next pass", got)
+ 		}
++		want := []string{
++			"a replaced lym binary holds every pass until the re-exec, for 5m0s at most",
++			"the hold for the re-exec ended after 20s: the lym binary did not read replaced on this tick",
++		}
++		if !slices.Equal(*logged, want) {
++			t.Errorf("log lines of the hold = %q; want %q", *logged, want)
++		}
++	})
++
++	t.Run("a replaced binary's hold lasts five minutes at most, and one tick that does not read it replaced starts a fresh bound", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("task"))
++		h.tick(true)
++
++		logged := h.recordOwnLog()
++		replaced := true
++		h.d.deps.BinaryReplaced = func() bool { return replaced }
++		advanced := runningRun("task")
++		advanced.HistoryLen = 1
++		h.fake.runs = []RunView{advanced}
++		h.tick(false)
++		h.clock.sleep(context.Background(), 3*time.Minute+50*time.Second)
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 1 {
++			t.Fatalf("passes after the hold stood 4m0s = %+v; want only the first", got)
++		}
++
++		replaced = false
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 2 {
++			t.Fatalf("passes on the tick that did not read the binary replaced =%+v; want the run's next pass", got)
++		}
++
++		replaced = true
++		advanced.HistoryLen = 2
++		h.fake.runs = []RunView{advanced}
++		h.tick(false)
++		h.clock.sleep(context.Background(), 4*time.Minute)
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 2 {
++			t.Fatalf("passes after the fresh hold stood 4m10s = %+v; want none since it started", got)
++		}
++
++		h.clock.sleep(context.Background(), time.Minute)
++		h.tick(false)
++		if got := h.fake.spawnsOf("task"); len(got) != 3 {
++			t.Errorf("passes after the fresh hold stood 5m20s = %+v; want the run's next pass", got)
++		}
++		want := []string{
++			"a replaced lym binary holds every pass until the re-exec, for 5m0s at most",
++			"the hold for the re-exec ended after 4m10s: the lym binary did not read replaced on this tick",
++			"a replaced lym binary holds every pass until the re-exec, for 5m0s at most",
++			"passes start again: the hold for the re-exec stood 5m20s; the re-exec waits for a moment with no pass in flight",
++		}
++		if !slices.Equal(*logged, want) {
++			t.Errorf("log lines of the hold = %q; want %q", *logged, want)
++		}
+ 	})
+ 
+ 	t.Run("an origin-wait or owned-elsewhere exit owes the catch-up", func(t *testing.T) {
+diff --git a/internal/dobbyengine/reexechold.go b/internal/dobbyengine/reexechold.go
+new file mode 100644
+index 000000000..b3bac536f
+--- /dev/null
++++ b/internal/dobbyengine/reexechold.go
+@@ -0,0 +1,46 @@
++// reexechold.go bounds how long a replaced lym binary holds every pass while the re-exec waits for the passes in flight.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"time"
++)
++
++// reexecHoldBound is how long one hold of a replaced lym binary on every pass lasts at most.
++// A tick that does not read the binary replaced, as after a further deploy or a failed stat, ends the hold,
++// and the next replaced reading starts a fresh bound.
++// A deploy follows every landing, and the re-exec waits for every pass in flight.
++// Without a bound, each landing would hold every run's next pass until the longest pass in flight ends.
++const reexecHoldBound = 5 * time.Minute
++
++// holdsPassesForReexec reports whether a replaced lym binary holds the passes of the tick at now.
++// A hold starts at a tick that reads the binary replaced and lasts reexecHoldBound at most.
++// A tick that does not read the binary replaced, as after a further deploy or a failed stat, ends the hold,
++// and the next replaced reading starts a fresh bound.
++// Past the bound the re-exec waits for the next moment with no pass in flight.
++// A failed re-exec holds nothing.
++// The hold's start, its lift at the bound and its end on a tick that does not read the binary replaced each log one line,
++// and each of the two ending lines names how long the hold stood.
++func (d *daemon) holdsPassesForReexec(now time.Time) bool {
++	if d.deps.BinaryReplaced == nil || d.reexecFailed {
++		d.reexecHeldSince = time.Time{}
++		return false
++	}
++	if !d.deps.BinaryReplaced() {
++		if d.passesHeld {
++			d.logOwn(now, fmt.Sprintf("the hold for the re-exec ended after %s: the lym binary did not read replaced on this tick", now.Sub(d.reexecHeldSince).Round(time.Second)))
++		}
++		d.reexecHeldSince = time.Time{}
++		return false
++	}
++	if d.reexecHeldSince.IsZero() {
++		d.reexecHeldSince = now
++		d.logOwn(now, fmt.Sprintf("a replaced lym binary holds every pass until the re-exec, for %s at most", reexecHoldBound))
++	}
++	held := now.Sub(d.reexecHeldSince) < reexecHoldBound
++	if !held && d.passesHeld {
++		d.logOwn(now, fmt.Sprintf("passes start again: the hold for the re-exec stood %s; the re-exec waits for a moment with no pass in flight", now.Sub(d.reexecHeldSince).Round(time.Second)))
++	}
++	return held
++}
