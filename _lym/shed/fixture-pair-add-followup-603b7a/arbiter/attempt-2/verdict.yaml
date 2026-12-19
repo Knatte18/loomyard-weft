@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 2, at the perch's hard cap, with the task's scope closed and no refusal named. Round 2's one BLOCKING finding, F1 (inprocess-ref-write-zero-sha), is closed: the verification names commit 71985e2c0, which adds sha == zeroSHA1 to the opening guard of updateTrackingRefInProcess so a null value falls back to git update-ref, and the ledger marks it resolved. The brief reads live_red false, so the gate is not red. The one open finding is decision finding F2 (measured-add-differs-from-record-entry, LOW). Neither the board entry nor the decision record settles it, so I ruled on it. The board entry's Scope asks the run to measure "a pair add's git processes before and after", and the 37 before-figure is the pair add with its two pushes. The pushing add's 31 is therefore the like-for-like after-figure. The summary also gives 19 for the test's first Add, which makes no push, and says the 37 was reused and not measured again, as the Added after Discussion entry orders. The ruling leaves no fixer work and keeps the task within its goal. At the hard cap that means accept.
+verbs:
+  - |-
+    lym loom circling accept fixture-pair-add-followup-603b7a --why "Round 2 at the hard cap with no open BLOCKING finding (F1 closed by the verifier, commit 71985e2c0) and a live gate not red. Arbiter ruling F2: the 31-process count of the pushing pair add, against the reused 37 of the same add, meets the measurement order; the summary also gives the 19 of the non-pushing first Add and says the before figure was reused. No fixer work left."
+rulings:
+  - finding: F2
+    call: Accept the 31 git processes of the pushing pair add, against the reused 37 of the same add, as the measurement the record entry orders; the summary's figures stay as they are, the 19 of the non-pushing first Add included.
