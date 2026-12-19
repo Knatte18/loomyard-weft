@@ -1,7 +1,7 @@
 # Card 12 — reportengine-rig
 
 **Create:**
-- `plan:internal/reportengine#world.taggedRun` -> `func (w *world) taggedRun(slug, sha string, hour int, seed string, loom []shedengine.HistoryEntry, extra map[string]string, batten ...shedengine.Status)`
+- `internal/reportengine#world.taggedRun`
 
 **Edit:**
 - `internal/reportengine#world.fullRun`

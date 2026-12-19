@@ -58,3 +58,17 @@ Reads:
 - `internal/gatecli/farmchoice_test.go`: TestPlacement, the one table of placeTier, placeRun and placed, with the farm leaser fakes above it
 - `internal/gatecli/farm_test.go`: TestListener, the one table of the listener leaser, rereadListenerConfig and listenerDrainCause
 - `internal/gatecli/farmpeerlink_integration_linux_test.go`: TestPeerLinkFlows and the peerLink steps
+
+## Batch 11-gatecli-deletions, attempt 1
+
+Cards 11 and 12 are committed, and the batch gate passed.
+internal/gatecli's test lines stand 582 below the merge base ee8554667; its test count fell by seven in card 11.
+The card 11 redundancy run completed; every candidate it listed is one the card deletes or names as kept.
+internal/reportengine's test lines fell by 6 net in card 12 (ceiling +10).
+The farm on septim refused the hub during card 12 (lym build mismatch), so its card gate and the batch gate ran with `--host auto`,
+which placed every tier on this machine; hub config is unchanged.
+The farm and .NET tests the gate names as not run were not run, since no card here changes their rig.
+Every timing and cost row now builds its run with world.taggedRun; fake_test.go holds every run builder.
+
+Reads:
+- `internal/reportengine/fake_test.go` lines 404-460: the run builders world.taggedRun, wakeRun, motifRun, exactRun and fullRun
