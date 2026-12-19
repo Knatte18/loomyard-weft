@@ -1,0 +1,17 @@
+status: OK
+head_sha: 932aa98a7300ddca33909a012732758bc836f885
+journal: |
+  lymnet/farmserve after card 15: 10326 test lines and 92 top-level tests, against 10334 and 94 before.
+  Card 15 removed 471 lines, under its floor of 500: the remaining tests are each the only holder of their rules or are kept by name.
+  Change description, lymnet/farmserve list: the deleted tests and what holds each rule are in the card 15 commit message,
+  with Loosened-Check trailers on the card 14 and card 15 commits.
+  TestACallerWhoseUpdateTheFarmCannotReceiveIsClosedWhenTheRetrySpanPasses is kept although the card names it as covered by TestRun:
+  TestRun does not reach an update the farm cannot receive.
+  The farm rig's connectedServer is gone; startFarm in rig_linux_test.go replaces it.
+  A card gate can start a cold fixer that rewraps a comment and leaves it uncommitted: check the diff before committing.
+reads:
+  - path: lymnet/farmserve/rig_linux_test.go
+    holds: "farm server start, lease, run, refusal and wait helpers of the run-session flow"
+  - path: lymnet/farmserve/runsession_integration_linux_test.go
+    lines: 186-500
+    holds: "TestRunSession, the tier1 flow with the listener socket rows"

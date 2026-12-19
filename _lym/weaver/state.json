@@ -917,6 +917,34 @@
         "7edd0026c0f17527a0dac7e453af0c97f5904baf"
       ]
     },
+    "13": {
+      "slug": "farm-run-session-flow",
+      "cards": [
+        "13-farm-run-session-flow",
+        "14-farm-cited-tests",
+        "15-farm-cut"
+      ],
+      "cardHashes": {
+        "13-farm-run-session-flow": "9808d0d4df183ec6d00c07ce2ea5b9f0453d96b529fd945fd6676221c073ab4a",
+        "14-farm-cited-tests": "e307d3c5f1d062439c99af19c684420e8d65b51666f801a797345eef23fe47c2",
+        "15-farm-cut": "768a8b399331ce9e30578f461d578056b78ceabdd0ca3fd4aff9e687d35b2664"
+      },
+      "startSha": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T18:44:52Z",
+      "begunAt": "2026-12-19T18:44:52Z",
+      "endedAt": "2026-12-19T19:06:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-farm-run-session-flow",
+        "status": "done",
+        "head_sha": "932aa98a7300ddca33909a012732758bc836f885"
+      },
+      "cardShas": [
+        "932aa98a7300ddca33909a012732758bc836f885"
+      ]
+    },
     "2": {
       "slug": "drift-rig",
       "cards": [
@@ -1123,15 +1151,26 @@
         "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
       ],
       "beganAt": "2026-12-19T17:40:04Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/13-farm-run-session-flow-a1.yaml",
+      "strandGuid": "e1d775810bbd91535ab83626803c8884",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:44:52Z"
     }
   ],
   "batchEnds": {
     "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
     "10": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
+    "13": "932aa98a7300ddca33909a012732758bc836f885",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "7edd0026c0f17527a0dac7e453af0c97f5904baf"
+  "lastEnd": "932aa98a7300ddca33909a012732758bc836f885"
 }

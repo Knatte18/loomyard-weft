@@ -87,3 +87,18 @@ Reads:
 - `lymnet/farmserve/update_test.go` lines 56-412: other-build, release push, broken update, pending update and drain cases
 - `lymnet/farmserve/scheduler_test.go` lines 99-200: TestScheduler's pressureFacts, weighFacts and busyFacts tables
 - `lymnet/farmserve/exitcodes_test.go`: TestModeExitCodes over serveExitFacts and probeExitFacts
+
+## Batch 13-farm-run-session-flow, attempt 1
+
+lymnet/farmserve after card 15: 10326 test lines and 92 top-level tests, against 10334 and 94 before.
+Card 15 removed 471 lines, under its floor of 500: the remaining tests are each the only holder of their rules or are kept by name.
+Change description, lymnet/farmserve list: the deleted tests and what holds each rule are in the card 15 commit message,
+with Loosened-Check trailers on the card 14 and card 15 commits.
+TestACallerWhoseUpdateTheFarmCannotReceiveIsClosedWhenTheRetrySpanPasses is kept although the card names it as covered by TestRun:
+TestRun does not reach an update the farm cannot receive.
+The farm rig's connectedServer is gone; startFarm in rig_linux_test.go replaces it.
+A card gate can start a cold fixer that rewraps a comment and leaves it uncommitted: check the diff before committing.
+
+Reads:
+- `lymnet/farmserve/rig_linux_test.go`: farm server start, lease, run, refusal and wait helpers of the run-session flow
+- `lymnet/farmserve/runsession_integration_linux_test.go` lines 186-500: TestRunSession, the tier1 flow with the listener socket rows
