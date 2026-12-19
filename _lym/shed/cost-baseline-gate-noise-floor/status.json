@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T08:50:43Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cost-baseline-gate-noise-floor/_lym/landing/summary.md",
+      "at": "2026-12-19T08:59:14Z",
+      "started_at": "2026-12-19T08:50:45Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T08:55:31.693911633Z",
+          "end": "2026-12-19T08:55:31.752682921Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T08:55:31.924558164Z",
+          "end": "2026-12-19T08:59:11.293609577Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T08:59:11.372595601Z",
+          "end": "2026-12-19T08:59:12.897760938Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T08:59:12.962208733Z",
+          "end": "2026-12-19T08:59:13.18971268Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T08:59:13.240881961Z",
+          "end": "2026-12-19T08:59:13.241128682Z"
+        }
+      ]
     }
   ],
   "product": {
