@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3380ca655b7f3261f0d19f50c8480e528be38a4d",
+  "added_decisions": [
+    {
+      "title": "The hub orch applies the tier5 gate config after landing",
+      "digest": "a94fbe905c77d6fe7b4a8ecfd9a7275ee1778149cf73aeeb95b01dbc3c3d2be5"
+    }
+  ]
+}
