@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:13:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:17:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reedcli-ctrlc-smoke-flaky
+
+- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
+- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
+- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
+- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
@@ -52,14 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
 - 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
 - 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
-
-## reedcli-ctrlc-smoke-flaky
-
-- 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
-- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
-- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
-- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## gatecli-test-cost-cut
 
@@ -1496,7 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: handed question #9313 on to ly:orch, because the answerer escalated: The record covers part of the request and is silent on the rest, so I am in doubt, and the orch should decide. Calls (5) to (10), the measurements after the cuts, rest on the record. The D6 criterion requires records at most 700 and history at most 500 git calls, stated in E's change description. The D7 criterion requires await at most 1,000 and pusher at most 723. The D10 criterion requires the whole-package tier1 and tier2 figures in G's change description. The Constraints section measured them in the same form, `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`. Calls (1) to (4), run before the cuts to calibrate them, are in no line of the entry or the record. The Auto-mode assumptions line says the bars are set "not from a trial cut". Whether a calibration run is allowed, and how many gate calls the run may spend, is a choice the record leaves open. The orch should say whether (1) to (4) may run. Calls (5) to (10) are git-call counts, not times compared across hosts. `lym gate timed-host-rule` therefore does not apply to them, and no `--host` value is needed.
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 13:14 run-start by ly:DOBBY: started the run's first pass
 
 ## run-relay-split
 
@@ -1507,14 +1507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-shared-code-rules
 
 - 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
-
-## loomcli-core-landing-wiring
-
-- 12-18 13:16 landing by ly:DOBBY: loomcli-core-landing-wiring: landed as 7aa097684969
-
-## gate-package-rat-followup-6a6f0c
-
-- 12-18 13:15 landing by ly:DOBBY: gate-package-rat-followup-6a6f0c: landed as 8e23250ff96c
 
 ## Events with no entry
 
@@ -1723,6 +1715,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:20 board-write by operator: changed T44 stencil-shared-run-calls: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T43 stencil-shared-code-rules
 - 12-18 13:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 13:15 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T6 gate-package-rat-followup-6a6f0c; removed T28 loomcli-core-landing-wiring
-- 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
