@@ -1,20 +1,20 @@
 # Card 18 — shed-innerrun-rules
 
 **Create:**
-- `plan:internal/battenshed#restepAction` -> `type restepAction int`
-- `plan:internal/battenshed#binaryRestepAction` -> `func binaryRestepAction(changed, recorded, dirty bool, attempts int) restepAction`
-- `plan:internal/battenshed#awaitingFacts` -> `type awaitingFacts struct`
-- `plan:internal/battenshed#awaitingAction` -> `type awaitingAction int`
-- `plan:internal/battenshed#awaitingActionOf` -> `func awaitingActionOf(f awaitingFacts) awaitingAction`
-- `plan:internal/battenshed#resumeFailure` -> `type resumeFailure int`
-- `plan:internal/battenshed#resumeFailureEnd` -> `func resumeFailureEnd(kind resumeFailure) (retry, hold bool)`
-- `plan:internal/battenshed#doneAction` -> `type doneAction int`
-- `plan:internal/battenshed#doneActionOf` -> `func doneActionOf(known, alive, seenRead bool, seen, now time.Time, grace time.Duration) doneAction`
-- `plan:internal/battenshed#respawnFacts` -> `type respawnFacts struct`
-- `plan:internal/battenshed#respawnStep` -> `func respawnStep(f respawnFacts) (respawns int, capped bool)`
-- `plan:internal/battenshed#stopHoldFacts` -> `type stopHoldFacts struct`
-- `plan:internal/battenshed#stopHoldEligibleOf` -> `func stopHoldEligibleOf(f stopHoldFacts) bool`
-- `plan:internal/battenshed#TestInnerRunRules` -> `func TestInnerRunRules(t *testing.T)`
+- `internal/battenshed#restepAction`
+- `internal/battenshed#binaryRestepAction`
+- `internal/battenshed#awaitingFacts`
+- `internal/battenshed#awaitingAction`
+- `internal/battenshed#awaitingActionOf`
+- `internal/battenshed#resumeFailure`
+- `internal/battenshed#resumeFailureEnd`
+- `internal/battenshed#doneAction`
+- `internal/battenshed#doneActionOf`
+- `internal/battenshed#respawnFacts`
+- `internal/battenshed#respawnStep`
+- `internal/battenshed#stopHoldFacts`
+- `internal/battenshed#stopHoldEligibleOf`
+- `internal/battenshed#TestInnerRunRules`
 
 **Edit:**
 - `internal/battenshed#innerRunProducer.binaryRestep`

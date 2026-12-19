@@ -1,7 +1,7 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "be5d27f4a61eba751396eb12999ba198d3852501bb945ab7e3c3bc4bb3a49750",
+  "planFingerprint": "4e47e5c3021c4ab6945bf7ed85df2d3641db7a2fba1ddf0f40e75d9a5bf71e20",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
@@ -21,8 +21,8 @@
     "15-batten-flowrig-outliers.md": "32eedd6168e879999f2a194af3ddb9ce825f7cfed01a07ef81882f9e6618166d",
     "16-batten-flow-cut.md": "98bc2eea6932824c02c000c6a746a869f2205842b94fe746aacb94f9ed1ff3af",
     "17-batten-cut.md": "ab024673265c3add671912a4745b10942bac228e68cfca321895e85fadc2ca5c",
-    "18-shed-innerrun-rules.md": "4cfff95c8d2831131beac7653b9c1dbf75ad7d598ea724fef01bf42c83921c03",
-    "19-shed-producer-rules.md": "3500a6b980190af6896e488c3366f6aa18664e796b1cb2084162d711af06a916",
+    "18-shed-innerrun-rules.md": "6cd5907e2d210966fa6a4c9508298898fc1a3170b64d0de3c257e0a63063136f",
+    "19-shed-producer-rules.md": "a12aff4b3a0391c0a8d8ba0e28db3f4aeffa943975d1aeae9aee69182c0dbd4f",
     "20-shed-rig.md": "2971ac9ca77975caa62725169f226d5ee8526968dd799d1ce5a97910027215f6",
     "21-shed-flows.md": "eb9af4f68e7bab7fa275ef2a35e29f5d1bc7e552cf239ddad2ebae3f113bc19a",
     "22-shed-cut.md": "5240ce5058cf7ca243205019498035e0c02fe2b98e61864e9dd0db5fc0ebafc3",
@@ -1022,6 +1022,36 @@
         "1543a855f97b54aa1229f4d72f73547f53c5bd9e"
       ]
     },
+    "18": {
+      "slug": "shed-innerrun-rules",
+      "cards": [
+        "18-shed-innerrun-rules",
+        "19-shed-producer-rules"
+      ],
+      "cardHashes": {
+        "18-shed-innerrun-rules": "6cd5907e2d210966fa6a4c9508298898fc1a3170b64d0de3c257e0a63063136f",
+        "19-shed-producer-rules": "a12aff4b3a0391c0a8d8ba0e28db3f4aeffa943975d1aeae9aee69182c0dbd4f"
+      },
+      "startSha": "1543a855f97b54aa1229f4d72f73547f53c5bd9e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:48:36Z",
+      "begunAt": "2026-12-19T19:48:36Z",
+      "endedAt": "2026-12-19T20:03:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "18-shed-innerrun-rules",
+        "status": "done",
+        "head_sha": "ef403c09b723588633fda95c7ac3b80bdecf7377",
+        "deviations": [
+          "internal/battenshed/innerrun_rules.go",
+          "internal/battenshed/producer_rules.go"
+        ]
+      },
+      "cardShas": [
+        "ef403c09b723588633fda95c7ac3b80bdecf7377"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1288,6 +1318,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:29:15Z"
+    },
+    {
+      "batch": 18,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/18-shed-innerrun-rules-a1.yaml",
+      "strandGuid": "d28016eb875e1c31e332cf2d98cc1bd9",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:48:36Z"
     }
   ],
   "batchEnds": {
@@ -1297,11 +1337,12 @@
     "14": "9b0be2e9a568952a2b8c0009965fa99345a58d1f",
     "15": "a9597b7633aff8a16713b956da217e29b9f438eb",
     "17": "1543a855f97b54aa1229f4d72f73547f53c5bd9e",
+    "18": "ef403c09b723588633fda95c7ac3b80bdecf7377",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "1543a855f97b54aa1229f4d72f73547f53c5bd9e"
+  "lastEnd": "ef403c09b723588633fda95c7ac3b80bdecf7377"
 }

@@ -1,10 +1,10 @@
 # Card 19 — shed-producer-rules
 
 **Create:**
-- `plan:internal/battenshed#producerVerdict` -> `type producerVerdict int`
-- `plan:internal/battenshed#createVerdict` -> `func createVerdict(err error, cancelled bool) producerVerdict`
-- `plan:internal/battenshed#teardownVerdict` -> `func teardownVerdict(reason string, err error) producerVerdict`
-- `plan:internal/battenshed#TestProducerVerdicts` -> `func TestProducerVerdicts(t *testing.T)`
+- `internal/battenshed#producerVerdict`
+- `internal/battenshed#createVerdict`
+- `internal/battenshed#teardownVerdict`
+- `internal/battenshed#TestProducerVerdicts`
 
 **Edit:**
 - `internal/battenshed#worktreeCreateProducer.Call`

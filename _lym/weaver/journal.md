@@ -149,3 +149,22 @@ Reads:
 - `internal/battencli/rig_test.go`: the tier0 receivers and the package's tier0 fakes and recorders
 - `internal/battencli/flowrig_integration_test.go`: the tier1 hub templates, helpers and recorders
 - `internal/battencli/wiring_test.go`: the wiring test, one subtest per rule caller
+
+## Batch 18-shed-innerrun-rules, attempt 1
+
+The farm peer septim runs another lym build and takes no run of this hub, so gate calls were refused
+until run with `--host local`.
+A test count rise is now recorded for internal/battenshed (`lym gate baseline raise`), for TestInnerRunRules
+and TestProducerVerdicts.
+The card gate does not run TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet; run it with --tier 0 ./cmd/lym.
+innerrun.go's ratchet entry is now 1222; respawnCap moved to innerrun_rules.go so the file could shrink.
+stopHoldEligibleOf decides the state and readable-stop part only; the episode's first-seen-off mark stays in eligibleStopHold.
+The narrow tests the new tables cover are still in place for the package's cut card.
+
+Reads:
+- `internal/battenshed/innerrun_rules.go`: the re-step, awaiting, resume-failure, done-wait, respawn and stop-hold rules
+- `internal/battenshed/producer_rules.go`: createVerdict and teardownVerdict
+- `internal/battenshed/innerrun_halted_test.go` lines 546-672: the binary re-step tests, including the skips that stay in the method
+- `internal/battenshed/stophold_test.go` lines 35-310: TestNotice_EligibleStopHold's scenarios
+- `internal/battenshed/create_test.go` lines 88-460: the TestWorktreeCreate_* tests
+- `internal/battenshed/teardown_test.go` lines 76-420: the TestWorktreeTeardown_* tests
