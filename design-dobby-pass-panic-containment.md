@@ -2,7 +2,7 @@
 
 `dobby-pass-panic-containment` · Task · bug, dobby, batten
 
-Depends on: [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md), [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
+Depends on: [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
 
 ## Seen
 
