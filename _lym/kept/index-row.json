@@ -1,0 +1,17 @@
+{
+  "slug": "testtiming-redundancy-capped",
+  "handle": "T7",
+  "title": "Run testtiming -redundancy in a memory-capped scope on any machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cb51aebd6a239e0f09ce4d362357fee5de6f9977",
+  "landing_time": "2026-12-19T18:40:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
