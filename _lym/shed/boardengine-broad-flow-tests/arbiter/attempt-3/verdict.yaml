@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  This is a budget escalation at code round 2, which is at the perch's hard cap. The only open BLOCKING ledger entry is git-calls-halving-bar-not-met (F1). The round-2 fixer report defers no BLOCKING finding. The budget facts say the accept is closed, the continue is open and every input read.
+
+  The call-rules budget rule says:
+  - Accept only when every open BLOCKING finding is deferred. None is.
+  - Otherwise continue while the continue is open.
+  - At the hard cap, continue only through the segment's extra round, which is open and not yet granted.
+
+  The extra round is worth spending, for two reasons:
+  - After attempt 2 handed on, the parent recorded ruling parent-1224e1 in the decision record's Rulings section. It accepts 4,090 tier1 git calls (24% under 5,382) in place of the halving, and files the rest of the cut as the board note boardengine-git-calls-rest. Round 2's review kept F1 open only because "The decision record's `## Rulings` section is empty, so no ruling accepts 4,799", so a fresh review round can close F1 against that ruling with no fixer work.
+  - Round 2 reviewed d8202fee2. HEAD is 2346c0cec, so the round-2 fixer's commits e1f4d9cc1 and 2346c0cec have not been reviewed. e1f4d9cc1 makes gitkit.CommitOnBare use one git fast-import, which changes every package that calls it. Accepting now would land those commits unreviewed.
+
+  I ran continue with --extra-round. No finding is ruled in scope, because the parent's ruling leaves the fixer no work on F1. I list no rulings of my own, because the parent already ruled F1. I made no commit.
+verbs:
+  - |-
+    lym loom circling continue boardengine-broad-flow-tests --extra-round --why "Budget escalation at round 2 (hard cap) with F1 (git-calls-halving-bar-not-met) open and not deferred; the continue is open and the accept closed, so the budget rule continues. Extra round granted: the parent's ruling parent-1224e1 in the decision record's Rulings accepts 4,090 tier1 git calls in place of the halving, which answers F1 with no fixer work left, and the round-2 fixer's commits e1f4d9cc1 (gitkit.CommitOnBare via one git fast-import, shared by other packages) and 2346c0cec are not yet reviewed, since round 2 reviewed d8202fee2. Round 3 re-reviews HEAD against that ruling. No finding ruled in scope."
