@@ -1,13 +1,12 @@
 {
   "current_producer": "Weave",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "blocked",
+  "error": "the plan-level verify stopped: every verify fixer is spent (2 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test. Full log: /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/.lym/verify/verify-18.log; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/21-cli-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
-    "last": "Drift-Expect → skipped",
-    "wait": ""
+    "last": "Weave → stuck",
+    "wait": "the plan-level verify stopped: every verify fixer is spent (2 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test. Full log: /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/.lym/verify/verify-18.log; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/21-cli-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
   },
   "history": [
     {
@@ -466,6 +465,66 @@
       "output": "",
       "at": "2026-12-19T16:03:06Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-19T20:04:32Z",
+      "started_at": "2026-12-19T17:40:34Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:02:36.493592975Z",
+          "end": "2026-12-19T20:02:53.336774369Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:02:53.336814955Z",
+          "end": "2026-12-19T20:03:02.552247259Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-19T20:03:10.639621948Z",
+          "end": "2026-12-19T20:03:23.392642209Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:03:23.399806881Z",
+          "end": "2026-12-19T20:03:35.597346679Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:03:35.597367187Z",
+          "end": "2026-12-19T20:03:45.964080947Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-19T20:04:02.917427293Z",
+          "end": "2026-12-19T20:04:15.151629547Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:04:15.157525235Z",
+          "end": "2026-12-19T20:04:23.906754707Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T20:04:23.906769114Z",
+          "end": "2026-12-19T20:04:32.239583562Z"
+        }
+      ],
+      "budget_exempt": true,
+      "by": "shed",
       "block": "Arras"
     }
   ],
