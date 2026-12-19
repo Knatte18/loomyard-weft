@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 14:04 UTC; every age below is as of then.
+Rendered 2026-12-19 14:05 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 3d · Owner `neve`
 
-## [P2 Make the gates fast again](project-gate-speed.md) (5)
+## [P2 Make the gates fast again](project-gate-speed.md) (6)
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
 
@@ -39,13 +39,19 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Darn-Write | neve | `B [2]` | 19m<br>19m | git, gate, testkit |
 | T4 | **Cut the git processes of loomcli, pairteardown and beamcli in production code and tests** | [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md) | darn | Darn-Write | neve | `A [1]` | 19m<br>19m | git, gate, testkit |
-| T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Bouncer | neve | `A [1]` | 10m<br>10m | gate |
+| T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Bouncer | neve | `B [2]` | 10m<br>10m | gate |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6 |  |  | 1h<br>50m | dobby, batten |
+| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6 |  |  | 1h<br>51m | dobby, batten |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn |  |  |  | 0m<br>0m | git, gate, landing |
 
 ### Enhancements (1)
 
