@@ -1441,6 +1441,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-gate-remaining-calls, because the note-to-task row gives the module the line's notes
 - 12-19 09:39 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; changed T5 tent-session-bytes-overrun: depends_on; changed R1 trial-step3-rer-c9a015-decisions: depends_on; changed T8 tenter-bytes-notice-names-no-run: depends_on; changed F2 bench-tier-time-b4678b-decisions: depends_on; removed T4 tent-local-tcp-blocks-vstest; removed T2 cost-baseline-gate-noise-floor; removed T12 bench-tier-times-neve-septim
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
