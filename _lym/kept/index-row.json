@@ -1,0 +1,16 @@
+{
+  "slug": "git-call-census",
+  "handle": "T7",
+  "title": "Count which git commands lym and its tests run, and which can batch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "86bc945a08a92e9fde3a578156d292111fed49dc",
+  "landing_time": "2026-12-19T10:21:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
