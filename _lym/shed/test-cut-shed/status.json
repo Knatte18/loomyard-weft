@@ -1,12 +1,13 @@
 {
   "current_producer": "Run-Shed",
-  "state": "failed",
-  "error": "battenshed: Run-Shed: spawn inner shed run (resuming this run retries the spawn): battenshed: the task worktree's driver has not parked yet: exit status 1: {\"error\":\"loom: the driver has not parked yet (the run is failed and its driver is still writing its stop report and committing its records); retry `lym loom start` in a few seconds\",\"kind\":\"driver_not_parked\",\"ok\":false}",
+  "state": "running",
+  "error": "",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Run-Shed → bounced to Run-Shed",
-    "wait": "battenshed: Run-Shed: spawn inner shed run (resuming this run retries the spawn): battenshed: the task worktree's driver has not parked yet: exit status 1: {\"error\":\"loom: the driver has not parked yet (the run is failed and its driver is still writing its stop report and committing its records); retry `lym loom start` in a few seconds\",\"kind\":\"driver_not_parked\",\"ok\":false}"
+    "wait": ""
   },
   "history": [
     {
