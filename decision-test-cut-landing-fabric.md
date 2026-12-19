@@ -268,6 +268,12 @@ Decision: Drop the redundancy re-run from cut cards 20 to 23; D9's one run per p
 
 Rationale: Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
 
+### Added after Discussion (arbiter, 2026-12-19): Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule
+
+Decision: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test under the same rule as its step 1: only when a TestTeardownRules row (card 15, 15-pairteardown-rules), a kept pure function's table or a TestTeardown_EndedPairFlow step (card 16, 16-pairteardown-rig-flow) holds every check it makes. TestEndBeforeSessionDown (internal/pairteardown/sessiondown_test.go), which alone checks that the session-down end refuses a running unpaused run and spares the dobby, and TestRemovePair_ClearStray (internal/pairteardown/teardown_test.go), which alone checks when a stray directory is deleted, therefore stay over fakeSubstrates unless those rows and that flow hold all their checks, and fakeSubstrates keeps what they build on. Card 20 (20-landingshed-cut) step 1 already keeps a test whose rule no row or flow holds yet, such as the autorun_test.go, TestParentMergeTip and finalize_landingrecord_test.go tests no landingcore card moves. Each kept test is named in the figures file's Deleted tests part as kept, with its reason.
+
+Rationale: The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
+
 ## Constraints
 
 - `PATTERN-test-speed`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-test-stand-ins` and `PATTERN-refusal-way-forward` hold for every card.
