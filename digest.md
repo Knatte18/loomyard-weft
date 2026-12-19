@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:10:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:10:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 tenter-bytes-notice-names-no-run
+## tenter-bytes-notice-names-no-run
 
+- 12-19 12:10 landing by ly:DOBBY: tenter-bytes-notice-names-no-run: landed as 6ff74f0f3627
 - 12-19 12:10 board-write by operator: removed T8 tenter-bytes-notice-names-no-run
 - 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9884 to ly:tenter-bytes-notice-names-no-run:darn, because the orch answered the forward of the question
 - 12-19 11:01 settle by ly:orch: decision add: Scope: sender, start id and shared file; no daily cap, because Tenter already writes one session_bytes event per start, which is what the entry asked for, so a per-day cap goes beyond the entry and changes a stated behaviour; per-start attribution needs a tenter release, so it waits for its own note rather than this run.
