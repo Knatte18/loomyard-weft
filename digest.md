@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-followup-0ae4d0
 
+- 12-19 12:58 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-19 12:58 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-19 12:56 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
