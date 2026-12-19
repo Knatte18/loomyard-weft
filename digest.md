@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:45:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:45:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 testtiming-redundancy-memory
+
+- 12-19 17:45 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, profile solid → speed, because Operator: solid takes too long; cut scope to the root cause and a one-at-a-time lock
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, because Operator: the same runaway can start on Septim
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
+- 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
 
 ## test-cut-gate-report
 
@@ -110,13 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## T6 testtiming-redundancy-memory
-
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, because Operator: the same runaway can start on Septim
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
-- 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
 
 ## test-cut-landing-fabric
 
