@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:52:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:52:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 farmlive-release-only
 
+- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
 - 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## peer-machines-live-trial
