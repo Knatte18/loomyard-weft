@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:46:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:47:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## P1 peer-machines
@@ -1638,6 +1638,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 14:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 14:35 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T20 test-growth-guard: depends_on; removed T7 baseline-stale-branch
 - 12-19 14:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 14:31 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T17 test-cut-loom-plan: depends_on; changed T19 test-cut-cli-misc: depends_on; removed T4 loomcli-pair-beam-git-cut
