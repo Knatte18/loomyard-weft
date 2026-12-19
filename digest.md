@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:38:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:38:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-battencli
+
+- 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:37 settle by ly:RELAY: handed question #9762 on to ly:orch, because the answerer escalated: The records do not say whether to drop this task or narrow it, so this is a design choice the record leaves open, and a narrower change or a drop alters the run's scope. I am not permitted to record the decision the asker requests. The decision record only repeats the board entry (support-log.md: "written from the board entry, with no interview"), and its Scope and Decisions sections are empty. What bears on the choice: the entry's Goal asks to cut battencli's git processes by copying shared hubforge templates. 6c4319841 (2026-12-18, an ancestor of the run's HEAD) already shares battencli's test hubs, lists the tests that keep their own builds, measures 9,345 -> 9,300 git calls, and says "its restructure goes no further here, and the remaining work on its code-under-test share is left open". Its ruling on F1 names task battencli-code-share-restructure as the carrier of that restructure. The entry was created 2026-12-19, after that commit. One difference from the asker's report: a grep of internal/battencli/hubtemplates_integration_test.go shows 8 registrations, not 9. I did not check the claim that every other test copies a template, nor the latest package_costs figures.
+- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-fabriccli
 
@@ -36,16 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
 - 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
 - 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
-
-## hub-templates-battencli
-
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: handed question #9762 on to ly:orch, because the answerer escalated: The records do not say whether to drop this task or narrow it, so this is a design choice the record leaves open, and a narrower change or a drop alters the run's scope. I am not permitted to record the decision the asker requests. The decision record only repeats the board entry (support-log.md: "written from the board entry, with no interview"), and its Scope and Decisions sections are empty. What bears on the choice: the entry's Goal asks to cut battencli's git processes by copying shared hubforge templates. 6c4319841 (2026-12-18, an ancestor of the run's HEAD) already shares battencli's test hubs, lists the tests that keep their own builds, measures 9,345 -> 9,300 git calls, and says "its restructure goes no further here, and the remaining work on its code-under-test share is left open". Its ruling on F1 names task battencli-code-share-restructure as the carrier of that restructure. The entry was created 2026-12-19, after that commit. One difference from the asker's report: a grep of internal/battencli/hubtemplates_integration_test.go shows 8 registrations, not 9. I did not check the claim that every other test copies a template, nor the latest package_costs figures.
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-loomcli
 
