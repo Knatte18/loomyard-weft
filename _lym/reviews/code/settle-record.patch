@@ -1,0 +1,1101 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 8ab865055..e3f849eec 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -25,8 +25,8 @@ var fileLengthRoots = scankit.SourceRoots()
+ // A listed file may only shrink: its entry is lowered to its new count as it does,
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+-	"internal/battencli/arm.go":               1107,
+-	"internal/battencli/wire.go":              1691,
++	"internal/battencli/arm.go":               1106,
++	"internal/battencli/wire.go":              1689,
+ 	"internal/battenshed/innerrun.go":         1225,
+ 	"internal/beamcli/dobbydeps.go":           1137,
+ 	"internal/boardcli/cli.go":                1444,
+diff --git a/cmd/lym/stencilseed.go b/cmd/lym/stencilseed.go
+index d42b234d2..de47e2416 100644
+--- a/cmd/lym/stencilseed.go
++++ b/cmd/lym/stencilseed.go
+@@ -141,7 +141,7 @@ func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildv
+ 	}
+ 
+ 	boltDir := fabriclayout.BoltDir(hub)
+-	res, err := fabricengine.NewBolt(boltDir).PullThenCommitWritten(writes, fabricengine.NewMutations(hub))
++	res, err := fabricengine.NewBolt(boltDir).PullThenCommitWritten(context.Background(), writes, fabricengine.NewMutations(hub))
+ 	if err != nil {
+ 		logger.Warn("stencilseed: seeding the board failed", "error", err)
+ 		return
+diff --git a/docs/overview.md b/docs/overview.md
+index 40a35acc6..8e9cf80d7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2300,7 +2300,9 @@ User-facing modules each get one `lym <module>` namespace:
+   It does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+   A run is one pass after another.
+   The dobby that drives the run runs each pass inside its own process, one goroutine per pass.
+-  A pass carries a network gate of its own on its context, so a pause holds the network git calls of its catch-up and verdict fetches under its run's slug, and marks them in flight.
++  A pass carries a network gate of its own on its context, set before its start's owner check.
++  Under that gate a pause holds the pass's board pulls and writes, its records push, catch-up and verdict fetches.
++  It marks them in flight under its run's slug.
+   The dobby's own loop carries none and stays ungated.
+   `lym batten run <slug>` runs one pass by hand, in a process of its own, and exits.
+   A hand pass makes sure that dobby is live once it is over.
+diff --git a/internal/adoptcli/deps.go b/internal/adoptcli/deps.go
+index 49f8af437..11018ddb6 100644
+--- a/internal/adoptcli/deps.go
++++ b/internal/adoptcli/deps.go
+@@ -60,7 +60,7 @@ func hubDepsAs(prime *lymcwd.Location, machine func() (string, error)) (adoptDep
+ 		Machine:    machine,
+ 		Identity:   identity,
+ 		ReadOwners: func() (boardengine.Owners, error) { return boardengine.ReadOwners(boardDir) },
+-		PullBolt:   func() error { return boardengine.PullBolt(boardDir) },
++		PullBolt:   func() error { return boardengine.PullBolt(context.Background(), boardDir) },
+ 		ParentOf: func(slug string) (string, error) {
+ 			return hubgeom.ParentOf(prime, slug)
+ 		},
+diff --git a/internal/adoptcli/holdcheck.go b/internal/adoptcli/holdcheck.go
+index 732020aea..a84a1e7cc 100644
+--- a/internal/adoptcli/holdcheck.go
++++ b/internal/adoptcli/holdcheck.go
+@@ -290,7 +290,7 @@ func hubHoldCheckDeps(prime *lymcwd.Location, terminal io.Writer, noOrch bool) (
+ 		return holdCheckDeps{}, err
+ 	}
+ 	return holdCheckDeps{
+-		PullBolt: func() error { return boardengine.PullBolt(boardDir) },
++		PullBolt: func() error { return boardengine.PullBolt(context.Background(), boardDir) },
+ 		Hold:     func(first string) (boardengine.Hold, bool, bool, error) { return readOwnHold(boardDir, first) },
+ 		Check: func(ctx context.Context, subject, rerun string) (CheckRecord, bool, error) {
+ 			deps, err := hubCheckDeps(prime, subject, terminal)
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index e5513d037..2c750a5ff 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -257,13 +257,9 @@ func (c *battenCLI) armSeed(location *lymcwd.Location, runID, verb string) error
+ }
+ 
+ // refuseBattenOwnDriverLLM refuses driver when it is shedrun.DriverLLM and BootstrapVerb is empty.
+-// Batten without a bootstrap verb cannot be driven by an LLM.
+ // BootstrapVerb is read from this package, because importing `internal/shedcli` here would create an import cycle.
+ func refuseBattenOwnDriverLLM(driver string) error {
+-	if driver != shedrun.DriverLLM {
+-		return nil
+-	}
+-	if BootstrapVerb != "" {
++	if driver != shedrun.DriverLLM || BootstrapVerb != "" {
+ 		return nil
+ 	}
+ 	return fmt.Errorf("battencli: batten has no bootstrap verb, so it cannot be driven by an LLM")
+@@ -279,8 +275,7 @@ func (c *battenCLI) arm(cwd string, verb string, args []string) (shedverbs.Spec,
+ 		return shedverbs.Spec{}, err
+ 	}
+ 
+-	// The reconcile must precede a config load and a run's seeding.
+-	// It must also precede the Worktree-Create row's fork of the pair from the prime.
++	// The reconcile must precede a config load, a run's seeding and the Worktree-Create row's fork from the prime.
+ 	hubgeom.ReconcileBeforeLoad(location)
+ 
+ 	runID, explicit := resolveBattenRunID(args)
+@@ -315,8 +310,12 @@ func (c *battenCLI) armAt(location *lymcwd.Location, runID string, explicit bool
+ 	c.location = location
+ 	c.slug = runID
+ 	c.caller = agentname.CallerLabel(os.Getenv(agentname.StrandNameEnv))
++	// An in-process pass's gate is set ahead of the start's board pull and owner claim, so a pause holds those calls.
++	if c.inProcess != nil {
++		c.gateNetworkCalls(location, runID)
++	}
+ 	if c.owner.Machine == nil {
+-		c.owner = hubOwnerSeams(location)
++		c.owner = hubOwnerSeams(location, c.networkContext)
+ 	}
+ 	if c.guard.Marker == nil {
+ 		c.guard = hubStartGuard(location, runID)
+@@ -325,7 +324,7 @@ func (c *battenCLI) armAt(location *lymcwd.Location, runID string, explicit bool
+ 		c.runVerdict = hubRunVerdict(c.networkContext, location, runID, c.actAside())
+ 	}
+ 	if verb == "run" && c.readopt.Add == nil {
+-		c.readopt = hubReadoptSeams(location, c.reconcileOptions)
++		c.readopt = hubReadoptSeams(location, c.reconcileOptions, c.networkContext)
+ 	}
+ 	c.preDrive = c.preDriveCheck
+ 
+diff --git a/internal/battencli/cancelcmd.go b/internal/battencli/cancelcmd.go
+index 01a6c7022..47a017d4a 100644
+--- a/internal/battencli/cancelcmd.go
++++ b/internal/battencli/cancelcmd.go
+@@ -236,7 +236,7 @@ func hubCancelDeps(location *lymcwd.Location, slug string) (cancelDeps, error) {
+ 		Reconcile: func() (fabriclayout.OriginReport, error) {
+ 			return reconcileRun(location, slug, true, fabricengine.ReconcileOptions{})
+ 		},
+-		PullBolt: func() error { return boardengine.PullBolt(boltDir) },
++		PullBolt: func() error { return boardengine.PullBolt(context.Background(), boltDir) },
+ 		Owner: func() (string, string, bool, error) {
+ 			identity, err := machinename.ReadIdentity()
+ 			if err != nil {
+@@ -368,7 +368,7 @@ func hubCancelDeps(location *lymcwd.Location, slug string) (cancelDeps, error) {
+ 			return shedrun.WriteCancelIntent(location, slug, shedengine.CancelIntent{StartedAt: time.Now().Format(time.RFC3339), Machine: machine, Remove: remove})
+ 		},
+ 		CommitRecord: func() (bool, error) {
+-			return commitCancelRecord(battenCommitStatusDeps(location, slug), slug)
++			return commitCancelRecord(battenCommitStatusDeps(location, slug, context.Background()), slug)
+ 		},
+ 		FinishCancel: func(remove bool) (bool, error) {
+ 			if err := os.MkdirAll(filepath.Dir(shedrun.StatusLock(location, slug)), 0o755); err != nil {
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 97ae0b907..73bba9e12 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -246,7 +246,7 @@ func (c *battenCLI) ownerAndSubject() (owner, subject string, ok bool) {
+ // The catch-up removes the hub's desktop launcher once this machine owns nothing there.
+ // A hub with no shortname keeps none.
+ // NoticeDetachOnce keeps one record per detach of a run, which every notice of that detach in the hub shares.
+-// The Bolt pull, the fetches, the pushes and a hand-over go through the network gate ctx carries.
++// The Bolt pull, the registration, the fetches, the pushes and a hand-over go through the network gate ctx carries.
+ // That gate goes ahead of the installed one.
+ func HubCatchUp(ctx context.Context, prime *lymcwd.Location, runs func() ([]string, error)) dobbyengine.CatchUpDeps {
+ 	shortname, _ := fabricengine.ReadShortname(fabriclayout.BoltDir(prime.HubPath))
+@@ -260,7 +260,7 @@ func HubCatchUp(ctx context.Context, prime *lymcwd.Location, runs func() ([]stri
+ 	return dobbyengine.CatchUpDeps{
+ 		Launcher: dobbyengine.Launcher{BoardDir: fabriclayout.BoardDir(prime.HubPath), Shortname: shortname},
+ 		PullBolt: func() error { return pullBoltForCatchUp(ctx, prime) },
+-		Register: func() error { return registerThisMachine(prime) },
++		Register: func() error { return registerThisMachine(ctx, prime) },
+ 		Runs:     runs,
+ 		FetchRun: func(slug string) error { return fetchRunForCatchUp(ctx, prime, slug) },
+ 		ReadRun:  func(slug string) (dobbyengine.CatchUpRun, error) { return readRunForCatchUp(prime, slug) },
+@@ -316,7 +316,8 @@ func pullBoltForCatchUp(ctx context.Context, prime *lymcwd.Location) error {
+ 
+ // registerThisMachine registers this machine in the hub's registry.
+ // It writes the machine's id into the machine file first when the file has none.
+-func registerThisMachine(prime *lymcwd.Location) error {
++// The registration's pull and push go through the network gate ctx carries.
++func registerThisMachine(ctx context.Context, prime *lymcwd.Location) error {
+ 	stands, err := boltStands(prime)
+ 	if err != nil || !stands {
+ 		return err
+@@ -325,7 +326,7 @@ func registerThisMachine(prime *lymcwd.Location) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	if _, err := boardengine.RegisterMachine(fabriclayout.BoardDir(prime.HubPath), boardengine.Registration{Identity: identity}); err != nil {
++	if _, err := boardengine.RegisterMachine(fabriclayout.BoardDir(prime.HubPath), boardengine.Registration{Identity: identity, Context: ctx}); err != nil {
+ 		if errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
+ 			return fmt.Errorf("%w: %v", dobbyengine.ErrOriginUnreachable, err)
+ 		}
+diff --git a/internal/battencli/commitstatus.go b/internal/battencli/commitstatus.go
+index 3d3e83cd5..04422489a 100644
+--- a/internal/battencli/commitstatus.go
++++ b/internal/battencli/commitstatus.go
+@@ -28,6 +28,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"os"
+ 	"slices"
+@@ -157,8 +158,9 @@ func commitRunRecords(deps commitStatusDeps, slug string) error {
+ // It then starts the prime's pusher and logs a failed start at warn.
+ // Push runs from the prime, so it covers only the prime's records side,
+ // and a hand-over it triggers removes the local pair.
++// Push goes out under network, so a pause holds it at the gate network carries.
+ // SetBoardStatus writes the hub board's entry runID names, a batten run's id being its task's slug.
+-func battenCommitStatusDeps(location *lymcwd.Location, runID string) commitStatusDeps {
++func battenCommitStatusDeps(location *lymcwd.Location, runID string, network context.Context) commitStatusDeps {
+ 	return commitStatusDeps{
+ 		MergeActive: func() (bool, error) {
+ 			return fabricengine.MergeStateActive(location)
+@@ -183,7 +185,7 @@ func battenCommitStatusDeps(location *lymcwd.Location, runID string) commitStatu
+ 			return started
+ 		},
+ 		Push: func() error {
+-			_, err := pairteardown.PushRun(location, location, runID, pairteardown.RunPush{LockWait: fabriclayout.StatusPushLockWait})
++			_, err := pairteardown.PushRun(location, location, runID, pairteardown.RunPush{LockWait: fabriclayout.StatusPushLockWait, Context: network})
+ 			return err
+ 		},
+ 		SetBoardStatus: func(status string) error {
+@@ -272,7 +274,8 @@ func newCommitStatusSeam(deps commitStatusDeps, markerPath, markerLockPath strin
+ 
+ // battenCommitStatusSeam builds the status-commit hook for a run, backed by the real fabric pair at location.
+ // Its marker is the run's last-commit marker, locked through a sibling file with a ".lock" suffix.
++// The seam never pushes, so its deps carry no network gate.
+ func battenCommitStatusSeam(location *lymcwd.Location, runID string) func(producer, st string) error {
+ 	markerPath := shedrun.LastCommitMarker(location, runID)
+-	return newCommitStatusSeam(battenCommitStatusDeps(location, runID), markerPath, markerPath+".lock")
++	return newCommitStatusSeam(battenCommitStatusDeps(location, runID, context.Background()), markerPath, markerPath+".lock")
+ }
+diff --git a/internal/battencli/commitstatus_test.go b/internal/battencli/commitstatus_test.go
+index 518ab5eb5..8f242cda6 100644
+--- a/internal/battencli/commitstatus_test.go
++++ b/internal/battencli/commitstatus_test.go
+@@ -3,6 +3,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -198,7 +199,7 @@ func TestBattenCommitStatusDeps_SetBoardStatusWritesTheRunsEntry(t *testing.T) {
+ 	location := &lymcwd.Location{HubPath: hub, WorktreeName: "code", AnchorRel: "."}
+ 
+ 	status := boardengine.RunStatus("running", "Worktree-Create")
+-	if err := battenCommitStatusDeps(location, slug).SetBoardStatus(status); err != nil {
++	if err := battenCommitStatusDeps(location, slug, context.Background()).SetBoardStatus(status); err != nil {
+ 		t.Fatalf("SetBoardStatus(%q) = %v; want nil", status, err)
+ 	}
+ 
+diff --git a/internal/battencli/createflow_integration_test.go b/internal/battencli/createflow_integration_test.go
+index 333e0e77b..52f9732a9 100644
+--- a/internal/battencli/createflow_integration_test.go
++++ b/internal/battencli/createflow_integration_test.go
+@@ -243,7 +243,7 @@ func TestBattenRun_RefusesWhatItMustThenCreatesSeedsRunsLandsAndTearsDownATask(t
+ 			t.Fatal("ReadStatus must not be called: the create row must fail before the poll row ever runs")
+ 			return shedengine.Status{}, false, nil
+ 		})
+-		c.owner = hubOwnerSeams(h.Location)
++		c.owner = hubOwnerSeams(h.Location, context.Background)
+ 		recorder := &accountResolutionRecorder{}
+ 		recorder.wrap(c)
+ 
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index 1ff6361e3..022f008d4 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -408,7 +408,7 @@ func (c *battenCLI) driverDepsFor() (sheddriver.Deps, error) {
+ 		// Worktree-Create's board claim is the one board push a batten row makes, and a refused one is synced before its re-step.
+ 		BoardSync: func() error {
+ 			skip := boardengine.ApplySkipEnv(boardengine.Config{})
+-			return boardengine.Sync(fabriclayout.BoardDir(location.HubPath), skip.SkipGit, skip.SkipPush)
++			return boardengine.Sync(c.networkContext(), fabriclayout.BoardDir(location.HubPath), skip.SkipGit, skip.SkipPush)
+ 		},
+ 	}, nil
+ }
+@@ -419,7 +419,7 @@ func (c *battenCLI) runRecordsDeps() commitStatusDeps {
+ 	if c.recordsDeps != nil {
+ 		return c.recordsDeps()
+ 	}
+-	return battenCommitStatusDeps(c.location, c.slug)
++	return battenCommitStatusDeps(c.location, c.slug, c.networkContext())
+ }
+ 
+ // arbiterSeam builds batten's arbiter seam, whose deps load on its first `Judge` call.
+diff --git a/internal/battencli/owner.go b/internal/battencli/owner.go
+index b56590b41..8a6362f7a 100644
+--- a/internal/battencli/owner.go
++++ b/internal/battencli/owner.go
+@@ -4,6 +4,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -45,7 +46,8 @@ type ownerSeams struct {
+ 
+ // hubOwnerSeams builds the owner seams over the Bolt of the hub location sits in.
+ // A hub with no Bolt checkout has no owners, so it gets the zero seams.
+-func hubOwnerSeams(location *lymcwd.Location) ownerSeams {
++// The pull and each owner write go out under the context network returns at the call.
++func hubOwnerSeams(location *lymcwd.Location, network func() context.Context) ownerSeams {
+ 	boltDir := fabriclayout.BoltDir(location.HubPath)
+ 	boardDir := fabriclayout.BoardDir(location.HubPath)
+ 	if _, err := os.Stat(boltDir); errors.Is(err, fs.ErrNotExist) {
+@@ -55,7 +57,7 @@ func hubOwnerSeams(location *lymcwd.Location) ownerSeams {
+ 	return ownerSeams{
+ 		Machine:  machinename.Name,
+ 		Identity: machinename.ReadIdentity,
+-		Pull:     func() error { return boardengine.PullBolt(boltDir) },
++		Pull:     func() error { return boardengine.PullBolt(network(), boltDir) },
+ 		Read:     func() (boardengine.Owners, error) { return boardengine.ReadOwners(boardDir) },
+ 		ParentOf: parentOf,
+ 		Set: func(req boardengine.OwnerRequest) (boardengine.OwnerWrite, error) {
+@@ -67,6 +69,7 @@ func hubOwnerSeams(location *lymcwd.Location) ownerSeams {
+ 				return boardengine.OwnerWrite{}, err
+ 			}
+ 			req.Identity, req.Machine = identity, identity.Name
++			req.Context = network()
+ 			return boardengine.SetOwners(boardDir, req)
+ 		},
+ 	}
+diff --git a/internal/battencli/passgate_integration_test.go b/internal/battencli/passgate_integration_test.go
+index 13d68d085..e1e888563 100644
+--- a/internal/battencli/passgate_integration_test.go
++++ b/internal/battencli/passgate_integration_test.go
+@@ -141,13 +141,39 @@ func TestPassNetworkGate(t *testing.T) {
+ 		name string
+ 		call func(c *battenCLI) error
+ 	}{
+-		{"A_cancelled_passs_wired_catch_up_stops_at_the_gate", func(c *battenCLI) error {
++		// The start's owner check pulls the board and claims the prime ahead of the wiring.
++		{"A_cancelled_passs_start_claim_stops_at_the_gate", func(c *battenCLI) error {
++			_, err := c.armAt(h.Location, slug, true, "run")
++			return err
++		}},
++		{"A_cancelled_passs_catch_up_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
+ 			if err := c.wire(h.Location, slug); err != nil {
+ 				return err
+ 			}
+ 			_, err := c.catchUp()
+ 			return err
+ 		}},
++		{"A_cancelled_passs_machine_registration_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			return HubCatchUp(c.networkContext(), h.Location, nil).Register()
++		}},
++		{"A_cancelled_passs_board_sync_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			if err := c.wire(h.Location, slug); err != nil {
++				return err
++			}
++			c.location, c.slug = h.Location, slug
++			deps, err := c.driverDepsFor()
++			if err != nil {
++				return err
++			}
++			return deps.BoardSync()
++		}},
++		{"A_cancelled_passs_records_push_stops_at_the_gate", func(c *battenCLI) error {
++			c.gateNetworkCalls(h.Location, slug)
++			return battenCommitStatusDeps(h.Location, slug, c.networkContext()).Push()
++		}},
+ 		{"A_cancelled_passs_hand_over_stops_at_the_gate", func(c *battenCLI) error {
+ 			c.gateNetworkCalls(h.Location, slug)
+ 			return pairteardown.HandOver(h.Location, "ghost", fabriclayout.TakeoverEntry{Machine: "oslo"}, pairteardown.RunPush{Context: c.networkContext()})
+diff --git a/internal/battencli/readopt.go b/internal/battencli/readopt.go
+index 3b413d7f0..234b82a0d 100644
+--- a/internal/battencli/readopt.go
++++ b/internal/battencli/readopt.go
+@@ -5,6 +5,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -66,7 +67,8 @@ func hubTaskBranch(location *lymcwd.Location, slug string) (string, fabricengine
+ 
+ // hubReadoptSeams builds the re-adoption seams over the prime location of a hub.
+ // opts bounds the run-scope reconcile's remote calls and its retries of an unreachable origin.
+-func hubReadoptSeams(location *lymcwd.Location, opts fabricengine.ReconcileOptions) readoptSeams {
++// The failed-stop commit's push goes out under the context network returns at the call.
++func hubReadoptSeams(location *lymcwd.Location, opts fabricengine.ReconcileOptions, network func() context.Context) readoptSeams {
+ 	return readoptSeams{
+ 		Gone: func(slug string) (bool, error) {
+ 			present, err := taskWorktreePresent(location, slug)
+@@ -102,7 +104,7 @@ func hubReadoptSeams(location *lymcwd.Location, opts fabricengine.ReconcileOptio
+ 			return err
+ 		},
+ 		CommitFailed: func(slug, producer string) error {
+-			deps := battenCommitStatusDeps(location, slug)
++			deps := battenCommitStatusDeps(location, slug, network())
+ 			if _, err := deps.Commit(statuscommit.Message(failedStopCommitPrefix, producer, string(shedengine.StateFailed))); err != nil {
+ 				return err
+ 			}
+diff --git a/internal/battencli/readoptflow_integration_test.go b/internal/battencli/readoptflow_integration_test.go
+index a6a72bd1d..7c398b66e 100644
+--- a/internal/battencli/readoptflow_integration_test.go
++++ b/internal/battencli/readoptflow_integration_test.go
+@@ -4,6 +4,7 @@
+ package battencli
+ 
+ import (
++	"context"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -68,7 +69,7 @@ func requireStatusState(t *testing.T, c *battenCLI, want shedengine.State) {
+ // It returns the receiver with the report its resume reconcile judged last.
+ func readoptReceiver(h *hubforge.Hub, slug string) (*battenCLI, *fabriclayout.OriginReport) {
+ 	c := &battenCLI{location: h.Location, slug: slug}
+-	c.readopt = hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{})
++	c.readopt = hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{}, context.Background)
+ 	var second fabriclayout.OriginReport
+ 	c.reconcile = func(slug string) (fabriclayout.OriginReport, error) {
+ 		report, err := reconcileRun(h.Location, slug, false, fabricengine.ReconcileOptions{})
+@@ -321,7 +322,7 @@ func TestBattenReadoptFlowWalksOnePairThroughEveryReadoption(t *testing.T) {
+ 	// The fabric config is seeded back to an empty prefix so that the removal after this step names the bare branch.
+ 	t.Run("APrefixSetOverALiveBareSlugPairKeepsItsBranch", func(t *testing.T) {
+ 		hubforge.SeedFabricConfig(t, h, "branch_prefix: hanf/\npathspec: \"\"\n")
+-		seams := hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{})
++		seams := hubReadoptSeams(h.Location, fabricengine.ReconcileOptions{}, context.Background)
+ 
+ 		if got, err := seams.TaskBranch(slug); err != nil || got != slug {
+ 			t.Errorf("TaskBranch(%q) = %q, %v; want the bare slug %q", slug, got, err, slug)
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 4756ea51c..68c11fa1f 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -949,8 +949,7 @@ func (c *battenCLI) commandDeps(location *lymcwd.Location, slug, executable stri
+ 	}
+ }
+ 
+-// wire builds and stores the shedrecipe.Env and shedbuild.ShedPaths the run and status verbs
+-// need, over the resolved prime location and slug.
++// wire stores the shedrecipe.Env and shedbuild.ShedPaths the run and status verbs need over the prime location and slug.
+ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	// Batten runs in the prime on behalf of one pair, so its network git and GitHub calls wait under that pair's pause entry.
+ 	c.gateNetworkCalls(location, slug)
+@@ -959,8 +958,7 @@ func (c *battenCLI) wire(location *lymcwd.Location, slug string) error {
+ 	primeLock := battenshed.PrimeLock{
+ 		Path: primeRunLockPath,
+ 		Acquire: func() (release func() error, ok bool, err error) {
+-			// The prime lock's own directory is created first, since it is the lock being acquired.
+-			// The per-slug scratch directory comes next: the producers holding this lock write their stuck-reason files there.
++			// Producers holding this lock write their stuck-reason files in the per-slug scratch directory, so it is made here.
+ 			// The two shedrun constructors state no relationship, so neither may be left to the other's MkdirAll.
+ 			if err := os.MkdirAll(filepath.Dir(primeRunLockPath), 0o755); err != nil {
+ 				return nil, false, err
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index c7cee6739..51f2e2954 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -945,7 +945,7 @@ func TestWire_CreateWorktreeClaimsTheBoardEntry(t *testing.T) {
+ 			if err := c.wire(location, slug); err != nil {
+ 				t.Fatalf("wire() error = %v; want nil", err)
+ 			}
+-			c.owner = hubOwnerSeams(location)
++			c.owner = hubOwnerSeams(location, context.Background)
+ 			c.owner.Machine = func() (string, error) { return machine, nil }
+ 			if tt.beam != "" {
+ 				c.owner.Read = func() (boardengine.Owners, error) {
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index e34b15d13..ba5d5fddc 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -3,6 +3,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -489,7 +490,7 @@ func (b *Board) writePushed(message, what string, mutate func(store *Store) (cha
+ 		return err
+ 	}
+ 	rec := fabricengine.NewMutations(filepath.Dir(b.boardPath))
+-	result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++	result, err := bolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
+ 	AppendReplayLosses(b.boardPath, b.eventActor(), rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+@@ -602,7 +603,7 @@ func (b *Board) Rerender() error {
+ // Sync backs up pending local changes to the remote (commit and push), looping until nothing is left.
+ // It forces a synchronous backup.
+ func (b *Board) Sync() error {
+-	return Sync(b.boardPath, b.skipGit, b.skipPush)
++	return Sync(context.Background(), b.boardPath, b.skipGit, b.skipPush)
+ }
+ 
+ // HealthCheck verifies the board directory exists and holds a readable board.json.
+diff --git a/internal/boardengine/boltreplay_integration_test.go b/internal/boardengine/boltreplay_integration_test.go
+index 6b7bf21f4..124d48be2 100644
+--- a/internal/boardengine/boltreplay_integration_test.go
++++ b/internal/boardengine/boltreplay_integration_test.go
+@@ -8,6 +8,7 @@
+ package boardengine_test
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"os"
+@@ -399,7 +400,7 @@ func TestBoltReplayByEntry(t *testing.T) {
+ 					return []string{"notes.md"}, os.WriteFile(filepath.Join(f.board, "notes.md"), []byte("a\n"), 0o644)
+ 				}}
+ 
+-				res, err := fabricengine.NewBolt(f.board).PullThenCommitWritten([]fabricengine.BoltWrite{write}, fabricengine.NewMutations(f.hub.Path))
++				res, err := fabricengine.NewBolt(f.board).PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{write}, fabricengine.NewMutations(f.hub.Path))
+ 
+ 				if err != nil || res.Skipped != "" || runs != 1 {
+ 					t.Fatalf("PullThenCommitWritten() = (%+v, %v) after %d write runs; want one write and no skip", res, err, runs)
+diff --git a/internal/boardengine/holdwrite.go b/internal/boardengine/holdwrite.go
+index 76b1ca7b1..c1b25dc11 100644
+--- a/internal/boardengine/holdwrite.go
++++ b/internal/boardengine/holdwrite.go
+@@ -8,6 +8,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"slices"
+ 	"strings"
+@@ -85,7 +86,7 @@ func WriteHold(boardDir string, hold Hold) (HoldWrite, error) {
+ 		return paths, nil
+ 	}
+ 	message := fmt.Sprintf("board: %s hold by %s", hold.Kind, hold.Machine)
+-	if err := commitBoardWriteAndPush(boardDir, message, write, nil); err != nil {
++	if err := commitBoardWriteAndPush(context.Background(), boardDir, message, write, nil); err != nil {
+ 		return HoldWrite{}, err
+ 	}
+ 	return result, nil
+@@ -184,7 +185,7 @@ func WriteAdopt(boardDir string, req AdoptRequest) (AdoptWrite, error) {
+ 		return saveAndRenderOwnerWrite(boardDir, store)
+ 	}
+ 	message := fmt.Sprintf("board: adopt by %s of %s", req.Machine, strings.Join(subjects, ", "))
+-	if err := commitBoardWriteAndPush(boardDir, message, write, req.BeforePush); err != nil {
++	if err := commitBoardWriteAndPush(context.Background(), boardDir, message, write, req.BeforePush); err != nil {
+ 		return AdoptWrite{}, err
+ 	}
+ 	owners, err := ReadOwners(boardDir)
+@@ -218,7 +219,7 @@ func FixHold(boardDir string, here machinename.Identity, fixTask string, tries m
+ 		return saveAndRenderOwnerWrite(boardDir, store)
+ 	}
+ 	message := fmt.Sprintf("board: adopt-fix hold by %s for %s", here.Name, fixTask)
+-	if err := commitBoardWriteAndPush(boardDir, message, write, func() { runHoldSetterHook(boardDir) }); err != nil {
++	if err := commitBoardWriteAndPush(context.Background(), boardDir, message, write, func() { runHoldSetterHook(boardDir) }); err != nil {
+ 		return Hold{}, err
+ 	}
+ 	owners, err := ReadOwners(boardDir)
+@@ -250,7 +251,7 @@ func ClearHold(boardDir string, here machinename.Identity) (bool, error) {
+ 		return saveAndRenderOwnerWrite(boardDir, store)
+ 	}
+ 	message := fmt.Sprintf("board: clear hold by %s", here.Name)
+-	if err := commitBoardWriteAndPush(boardDir, message, write, func() { runHoldSetterHook(boardDir) }); err != nil {
++	if err := commitBoardWriteAndPush(context.Background(), boardDir, message, write, func() { runHoldSetterHook(boardDir) }); err != nil {
+ 		return false, err
+ 	}
+ 	if !cleared {
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 9b1c47abf..c1cce1811 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -7,6 +7,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -52,14 +53,16 @@ var ErrPushDeferred = errors.New("board: a held board lock deferred the push of
+ // BOARD_SKIP_GIT and BOARD_SKIP_PUSH skip the pull, as they skip the owner write's.
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable.
+ // A Bolt that cannot be brought level returns an error naming the detail.
+-func PullBolt(boardDir string) error {
++// The pull goes through the pause gate ctx carries, else the process's,
++// and a wait there that the carried gate's context ends returns that context's error.
++func PullBolt(ctx context.Context, boardDir string) error {
+ 	skip := ApplySkipEnv(Config{})
+ 	if skip.SkipGit || skip.SkipPush {
+ 		return nil
+ 	}
+ 	nothing := fabricengine.BoltWrite{Message: "board: pull", Write: func() ([]string, error) { return nil, nil }}
+ 	rec := fabricengine.NewMutations(filepath.Dir(boardDir))
+-	result, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten([]fabricengine.BoltWrite{nothing}, rec)
++	result, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten(ctx, []fabricengine.BoltWrite{nothing}, rec)
+ 	AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+@@ -118,6 +121,9 @@ type OwnerRequest struct {
+ 	BackoffSleep func(time.Duration)
+ 	// BeforePush runs once between the commit and the first push; nil in production.
+ 	BeforePush func()
++	// Context carries the network gate the write's pull and pushes go through, ahead of the process's; nil carries none.
++	// A wait there that the carried gate's context ends fails the write with that context's error.
++	Context context.Context
+ }
+ 
+ // OwnerWrite reports the entries an owner write recorded, and those that another owner keeps.
+@@ -168,7 +174,7 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 	}
+ 
+ 	cfg := ApplySkipEnv(Config{Path: boardDir})
+-	opts := fabricengine.SyncOptions{SkipGit: cfg.SkipGit, SkipPush: cfg.SkipPush, BackoffSleep: req.BackoffSleep}
++	opts := fabricengine.SyncOptions{SkipGit: cfg.SkipGit, SkipPush: cfg.SkipPush, BackoffSleep: req.BackoffSleep, Context: req.Context}
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 
+ 	var written []string
+@@ -187,7 +193,7 @@ func SetOwners(boardDir string, req OwnerRequest) (OwnerWrite, error) {
+ 		}
+ 	} else {
+ 		rec := fabricengine.NewMutations(filepath.Dir(boardDir))
+-		result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++		result, err := bolt.PullThenCommitWritten(networkContext(req.Context), []fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
+ 		AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 		if err != nil {
+ 			return OwnerWrite{}, err
+@@ -280,11 +286,22 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+ // For a claim, a push rejected over a moved ref also wraps ErrClaimPushRefused.
++// A push that the end of its context stopped starts the board's background pusher to carry the commit,
++// and it still returns its error.
+ // A push that leaves the board level with origin removes the board's entry from the hub's push ledger.
+ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
++	startBoardPusher := func() {
++		if err := SpawnSync(boardDir); err != nil {
++			logger.Warn("boardengine: the board pusher did not start, so the commit stays for the board's next push", "path", boardDir, "error", err)
++		}
++	}
+ 	for attempt := 1; ; attempt++ {
+ 		if err := pushOwnerAttempt(boardDir, bolt, opts, rec, attempt); err != nil {
+ 			AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
++			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
++				logger.Info("boardengine: the context of the push ended, so the board pusher is started", "path", boardDir)
++				startBoardPusher()
++			}
+ 			return ownerPushError(err, claim)
+ 		}
+ 		ahead, err := bolt.HasUnpushed()
+@@ -299,9 +316,7 @@ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine
+ 		retry, startPusher, err := afterOwnerPush(attempt, ahead, claim)
+ 		if startPusher {
+ 			logger.Info("boardengine: the claim's push stays deferred after its retry, so the board pusher is started", "path", boardDir)
+-			if err := SpawnSync(boardDir); err != nil {
+-				logger.Warn("boardengine: the board pusher for a deferred claim did not start, so the commit stays for the board's next push", "path", boardDir, "error", err)
+-			}
++			startBoardPusher()
+ 		}
+ 		if !retry {
+ 			return err
+@@ -317,7 +332,7 @@ func pushOwnerAttempt(boardDir string, bolt *fabricengine.Bolt, opts fabricengin
+ 	if attempt <= 2 {
+ 		return bolt.PushRecorded(opts, rec)
+ 	}
+-	err := syncBoard(boardDir, opts.SkipGit, opts.SkipPush, ownerPushRetryWait, fabricengine.SyncOptions{BackoffSleep: opts.BackoffSleep})
++	err := syncBoard(boardDir, opts.SkipGit, opts.SkipPush, ownerPushRetryWait, fabricengine.SyncOptions{BackoffSleep: opts.BackoffSleep, Context: opts.Context})
+ 	if errors.Is(err, fabricengine.ErrPushLockBusy) {
+ 		return nil
+ 	}
+diff --git a/internal/boardengine/pushreplay_integration_test.go b/internal/boardengine/pushreplay_integration_test.go
+index a576182ab..644b3d919 100644
+--- a/internal/boardengine/pushreplay_integration_test.go
++++ b/internal/boardengine/pushreplay_integration_test.go
+@@ -5,6 +5,7 @@
+ package boardengine_test
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"slices"
+ 	"strings"
+@@ -163,7 +164,7 @@ func TestPush_BoardReplay(t *testing.T) {
+ 			gitkit.CommitFile(t, board, boardengine.BoardFileRel(), titled("local"), "retitle a locally")
+ 			gitkit.CommitOnBare(t, h.RecordsBare, branch, boardengine.BoardFileRel(), titled("origin"), "retitle a on origin")
+ 
+-			if err := boardengine.Sync(board, false, false); err != nil {
++			if err := boardengine.Sync(context.Background(), board, false, false); err != nil {
+ 				t.Fatalf("Sync() error = %v; want nil", err)
+ 			}
+ 
+diff --git a/internal/boardengine/registrysetter.go b/internal/boardengine/registrysetter.go
+index 41dfe1ca4..c2ad9e189 100644
+--- a/internal/boardengine/registrysetter.go
++++ b/internal/boardengine/registrysetter.go
+@@ -6,6 +6,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"maps"
+ 	"path/filepath"
+@@ -22,6 +23,10 @@ type Registration struct {
+ 	Identity machinename.Identity
+ 	// Forget lists the former names `lym machine name --forget-former` drops from this machine's entry.
+ 	Forget []string
++	// Context carries the network gate the registration's pull and push go through, ahead of the process's;
++	// nil carries none.
++	// A wait there that the carried gate's context ends fails the registration with that context's error.
++	Context context.Context
+ }
+ 
+ // RegistrationError is the refusal of a registration or of a missing machine file directory.
+@@ -152,7 +157,7 @@ func RegisterMachine(boardDir string, reg Registration) (bool, error) {
+ 		return append([]string{boardFile}, rendered...), nil
+ 	}
+ 	message := fmt.Sprintf("board: register machine %s", reg.Identity.Name)
+-	if err := commitBoardWriteAndPush(boardDir, message, write, nil); err != nil {
++	if err := commitBoardWriteAndPush(networkContext(reg.Context), boardDir, message, write, nil); err != nil {
+ 		return false, err
+ 	}
+ 	return wrote, nil
+@@ -161,11 +166,12 @@ func RegisterMachine(boardDir string, reg Registration) (bool, error) {
+ // commitBoardWriteAndPush runs write as one pull-first Bolt commit with message and pushes it synchronously.
+ // It is the owner write's commit path for a write that has no retry hook of its own.
+ // beforePush runs once between the commit and the first push, and a nil one runs nothing.
++// The pull and the pushes go through the pause gate ctx carries, else the process's.
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail;
+ // a pull that cannot bring the board up to date and a push that stays deferred are refused with their way forward.
+-func commitBoardWriteAndPush(boardDir, message string, write func() ([]string, error), beforePush func()) error {
++func commitBoardWriteAndPush(ctx context.Context, boardDir, message string, write func() ([]string, error), beforePush func()) error {
+ 	cfg := ApplySkipEnv(Config{Path: boardDir})
+-	opts := fabricengine.SyncOptions{SkipGit: cfg.SkipGit, SkipPush: cfg.SkipPush}
++	opts := fabricengine.SyncOptions{SkipGit: cfg.SkipGit, SkipPush: cfg.SkipPush, Context: ctx}
+ 	bolt := fabricengine.NewBolt(boardDir)
+ 
+ 	if cfg.SkipGit || cfg.SkipPush {
+@@ -173,7 +179,7 @@ func commitBoardWriteAndPush(boardDir, message string, write func() ([]string, e
+ 		return err
+ 	}
+ 	rec := fabricengine.NewMutations(filepath.Dir(boardDir))
+-	result, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++	result, err := bolt.PullThenCommitWritten(ctx, []fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
+ 	AppendReplayLosses(boardDir, "", rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index b95ff1565..bfe8b1cc3 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -9,6 +9,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -33,8 +34,10 @@ const writeLockFile = fabriclayout.BoardWriteLockFile
+ // skipPush commits locally but skips the push.
+ // A push that leaves the board level with origin removes the board's entry from the hub's push ledger,
+ // and a failure to remove it is logged, since the push already landed.
+-func Sync(boardPath string, skipGit, skipPush bool) error {
+-	if err := syncBoard(boardPath, skipGit, skipPush, fabriclayout.LockWaitUnbounded, fabricengine.SyncOptions{}); err != nil || skipGit || skipPush {
++// It passes the pause gate ctx carries, else the process's, before it waits for the push lock,
++// and a wait there that the carried gate's context ends returns that context's error.
++func Sync(ctx context.Context, boardPath string, skipGit, skipPush bool) error {
++	if err := syncBoard(boardPath, skipGit, skipPush, fabriclayout.LockWaitUnbounded, fabricengine.SyncOptions{Context: ctx}); err != nil || skipGit || skipPush {
+ 		return err
+ 	}
+ 	SettleOwedPush(boardPath)
+@@ -92,7 +95,16 @@ func (b *Board) PusherSync() error {
+ 	return syncBoard(b.boardPath, b.skipGit, b.skipPush, lockWait, fabricengine.SyncOptions{OwedUnrecorded: true, SingleAttempt: true})
+ }
+ 
++// networkContext returns ctx, or the background, which carries no network gate, when ctx is nil.
++func networkContext(ctx context.Context) context.Context {
++	if ctx == nil {
++		return context.Background()
++	}
++	return ctx
++}
++
+ // syncBoard is Sync with the wait for the push lock and the board write lock, and the options of its push.
++// The push lock's pause admission goes through the network gate push.Context carries.
+ func syncBoard(boardPath string, skipGit, skipPush bool, lockWait time.Duration, push fabricengine.SyncOptions) error {
+ 	if skipGit {
+ 		return nil
+@@ -121,7 +133,7 @@ func syncBoard(boardPath string, skipGit, skipPush bool, lockWait time.Duration,
+ 		return committed || len(losses) > 0, nil
+ 	}
+ 
+-	return bolt.Sync(lockWait, step)
++	return bolt.Sync(networkContext(push.Context), lockWait, step)
+ }
+ 
+ // commitDirty stages and commits the working tree when it has changes, holding the board's write lock.
+diff --git a/internal/boardengine/sync_integration_test.go b/internal/boardengine/sync_integration_test.go
+index 7bd7ca12d..c380dd38c 100644
+--- a/internal/boardengine/sync_integration_test.go
++++ b/internal/boardengine/sync_integration_test.go
+@@ -13,6 +13,7 @@
+ package boardengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -119,7 +120,7 @@ func TestSync_Scenario(t *testing.T) {
+ func stepSyncSkipPushCommitsLocallyButDoesNotPush(t *testing.T, f *syncFixture) {
+ 	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":[]}`)
+ 
+-	if err := Sync(f.boardPath, false, true); err != nil {
++	if err := Sync(context.Background(), f.boardPath, false, true); err != nil {
+ 		t.Fatalf("Sync() (skipPush) error = %v; want nil", err)
+ 	}
+ 
+@@ -153,7 +154,7 @@ func stepSyncDirtyBoardCommitsAndPushes(t *testing.T, f *syncFixture) {
+ 	}
+ 	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":["dirty"]}`)
+ 
+-	if err := Sync(f.boardPath, false, false); err != nil {
++	if err := Sync(context.Background(), f.boardPath, false, false); err != nil {
+ 		t.Fatalf("Sync() error = %v; want nil", err)
+ 	}
+ 
+@@ -170,7 +171,7 @@ func stepSyncGitignoreIgnoresManifest(t *testing.T, f *syncFixture) {
+ 	gitignorePath := filepath.Join(f.boardPath, ".gitignore")
+ 	writeBoardFile(t, f.boardPath, ".gitignore", "other\n")
+ 
+-	if err := Sync(f.boardPath, false, false); err != nil {
++	if err := Sync(context.Background(), f.boardPath, false, false); err != nil {
+ 		t.Fatalf("Sync() error = %v; want nil", err)
+ 	}
+ 
+@@ -197,7 +198,7 @@ func stepSyncConcurrentCallSerializesOnBoardPushLock(t *testing.T, f *syncFixtur
+ 	done := make(chan error, 1)
+ 	go func() {
+ 		writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":["one"]}`)
+-		done <- Sync(f.boardPath, false, false)
++		done <- Sync(context.Background(), f.boardPath, false, false)
+ 	}()
+ 
+ 	select {
+@@ -274,7 +275,7 @@ func stepSyncBoardWriteCommitsEveryFileItMadeWithNoLockFile(t *testing.T, f *syn
+ 	if _, err := b.UpsertTask(map[string]any{"slug": "alpha", "title": "Alpha", "kind": "task", "labels": []any{"bug"}}); err != nil {
+ 		t.Fatalf("UpsertTask() error = %v", err)
+ 	}
+-	if err := Sync(f.boardPath, false, false); err != nil {
++	if err := Sync(context.Background(), f.boardPath, false, false); err != nil {
+ 		t.Fatalf("Sync() after the write error = %v", err)
+ 	}
+ 
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 67cd43928..ed38b1cfc 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -697,7 +697,7 @@ func runReconcile(ctx context.Context, out io.Writer, _ []string) int {
+ 	var hubWideResults []configsync.Result
+ 	var reconcileErr error
+ 	hubConfigBolt := fabricengine.NewBolt(boltDir)
+-	healed, commitErr := hubConfigBolt.PullThenCommitWritten([]fabricengine.BoltWrite{{
++	healed, commitErr := hubConfigBolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{{
+ 		Message: "fabric reconcile: hub-wide config",
+ 		Write: func() ([]string, error) {
+ 			results, written, err := writeHubWideConfig(boltDir, primeBaseDir)
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index c74838c9b..ea2c0dca6 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -3,6 +3,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -176,10 +177,18 @@ func (b *Bolt) Push(opts SyncOptions) ([]ReplayLoss, error) {
+ // and a pull it skips defers the push to the next one.
+ // A failed push is recorded and returned as a *PushFailedError.
+ // A push honoring SkipGit or SkipPush does nothing.
++// Before it pushes, it passes the pause gate opts.Context carries, else the process's.
++// It stays admitted until it returns.
++// A wait there that the carried gate's context ends returns that context's error, with nothing pushed.
+ func (b *Bolt) PushRecorded(opts SyncOptions, rec *Mutations) error {
+ 	if opts.SkipGit || opts.SkipPush {
+ 		return nil
+ 	}
++	leaveGate, err := pauserecord.AdmitContext(opts.callContext(), pushLockGateOp)
++	if err != nil {
++		return fmt.Errorf("fabricengine: push the board at %s: %w", b.path, err)
++	}
++	defer leaveGate()
+ 	retry := func(reader *snapshotReader, path string) (bool, error) { return retryBoltPush(rec, reader, path) }
+ 	return pushClassified(rec, filepath.Dir(b.path), fabriclayout.RepoBolt, b.path, opts, retry)
+ }
+@@ -187,12 +196,14 @@ func (b *Bolt) PushRecorded(opts SyncOptions, rec *Mutations) error {
+ // Sync drives step to completion under an absorbing push lock, looping while step reports progress.
+ // It waits at most lockWait for the lock, and fabriclayout.LockWaitUnbounded waits until the lock is free.
+ // A lock still held once the wait runs out returns an error wrapping ErrPushLockBusy, with step never run.
+-func (b *Bolt) Sync(lockWait time.Duration, step func() (progressed bool, err error)) error {
++// Before it waits for the lock, it passes the pause gate ctx carries, else the process's.
++// A wait there that the carried gate's context ends returns that context's error, with step never run.
++func (b *Bolt) Sync(ctx context.Context, lockWait time.Duration, step func() (progressed bool, err error)) error {
+ 	lockPath, err := BoltLockPath(b.path, fabriclayout.BoardPushLockFile)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return coalescePush(lockPath, lockWait, step)
++	return coalescePush(ctx, lockPath, lockWait, step)
+ }
+ 
+ // HasUnpushed reports whether the Bolt's current branch is ahead of its upstream as last fetched.
+@@ -243,7 +254,8 @@ type BoltWrite struct {
+ // Before the pull moves the board, it commits each uncommitted file that a registered Bolt replayer claims.
+ // A board write that ended before its commit then never keeps the board from being brought up to date.
+ //
+-// It passes the process's pause gate before it fetches and stays admitted until it returns.
++// It passes the pause gate ctx carries, else the process's, before it fetches and stays admitted until it returns.
++// A wait there that the carried gate's context ends returns that context's error, with nothing fetched or written.
+ // It fetches holding no lock and never holds the board write lock while it waits on the push lock.
+ // The board write lock is held across the replay and every write.
+ // A write or commit error stops the sequence and is returned with the commits already landed kept in the result.
+@@ -255,8 +267,11 @@ type BoltWrite struct {
+ // The board write lock is then taken and held across every write, and each commit goes to the host as a board commit.
+ // A write can then follow a commit that another writer landed after the pull.
+ // It never pushes.
+-func (b *Bolt) PullThenCommitWritten(writes []BoltWrite, rec *Mutations) (res fabriclayout.BoltWriteResult, err error) {
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++func (b *Bolt) PullThenCommitWritten(ctx context.Context, writes []BoltWrite, rec *Mutations) (res fabriclayout.BoltWriteResult, err error) {
++	leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
++	if err != nil {
++		return fabriclayout.BoltWriteResult{}, fmt.Errorf("fabricengine: pull the board at %s: %w", b.path, err)
++	}
+ 	defer leaveGate()
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 
+diff --git a/internal/fabricengine/coalesce.go b/internal/fabricengine/coalesce.go
+index bac18ce9a..6e0456588 100644
+--- a/internal/fabricengine/coalesce.go
++++ b/internal/fabricengine/coalesce.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
+@@ -26,9 +27,13 @@ const pushLockGateOp = "push-lock"
+ // It waits at most lockWait for the lock, and fabriclayout.LockWaitUnbounded waits until the lock is free.
+ // A lock still held once the wait runs out returns an error wrapping ErrPushLockBusy, with step never run.
+ // It returns on the first false or error from step and releases the lock.
+-// It stays admitted through the process's pause gate until the release.
+-func coalescePush(lockPath string, lockWait time.Duration, step func() (progressed bool, err error)) error {
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++// It stays admitted through the pause gate ctx carries, else the process's, until the release.
++// A wait there that the carried gate's context ends returns that context's error, with no lock taken.
++func coalescePush(ctx context.Context, lockPath string, lockWait time.Duration, step func() (progressed bool, err error)) error {
++	leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
++	if err != nil {
++		return fmt.Errorf("fabricengine: take the push lock %s: %w", lockPath, err)
++	}
+ 	defer leaveGate()
+ 	l, acquired, err := acquirePushLock(lockWait)(lockPath)
+ 	if err != nil {
+diff --git a/internal/hardencli/cli.go b/internal/hardencli/cli.go
+index 38562a075..15fe3e936 100644
+--- a/internal/hardencli/cli.go
++++ b/internal/hardencli/cli.go
+@@ -3,6 +3,7 @@
+ package hardencli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -330,7 +331,7 @@ func commitSandboxConfig(primeCwd string) error {
+ 			return []string{configengine.ConfigFileRel("loom")}, nil
+ 		},
+ 	}
+-	res, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten([]fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
++	res, err := fabricengine.NewBolt(boardDir).PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
+ 	if err != nil {
+ 		return fmt.Errorf("commit the sandbox hub's loom.yaml: %w", err)
+ 	}
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index 8b712b7fb..456b21cdd 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -5,6 +5,7 @@ package hubreconcile
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -329,7 +330,7 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			return written, nil
+ 		},
+ 	}
+-	res, err := bolt.PullThenCommitWritten([]fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
++	res, err := bolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{write}, fabricengine.NewMutations(filepath.Dir(boardDir)))
+ 	if err != nil {
+ 		failure := boardErrorFor(boardDir, err)
+ 		if restoreErr := restoreConfig(primeBefore); restoreErr != nil {
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 6fb71c516..8dc6328a7 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -4,6 +4,7 @@
+ package loomcli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
+@@ -132,8 +133,7 @@ func landingDeps(
+ 		// The Shed.CommitStatus seam already keeps that file current on the ordinary path.
+ 		// Both landing producers call this before they merge, which protects the file only when a product wires that seam as nil.
+ 		//
+-		// The commit discards the (sha, committed) pair and returns the error alone.
+-		// A second call over an already-committed, clean path is therefore a no-op, not a failure.
++		// Only the commit's error is returned, so a second call over an already-committed, clean path is a no-op.
+ 		// The pathspec is shedrun.StatusRel(l, shedrun.SelfRunID).
+ 		// It gains shedrun.KeptDirRel() when the kept directory holds a file.
+ 		// It is never a hand-built join naming the _lym literal, which the Lymdirs Single-Declarer Invariant forbids.
+@@ -170,7 +170,7 @@ func landingDeps(
+ 		ParentOwner: parentOwner(l, seedSlug(l.WorktreeName)),
+ 		// OwnedElsewhere pulls the board first, so a takeover another machine recorded is seen before the landing acts.
+ 		OwnedElsewhere: func() (string, string, bool, error) {
+-			if err := boardengine.PullBolt(fabriclayout.BoardDir(l.HubPath)); err != nil {
++			if err := boardengine.PullBolt(context.Background(), fabriclayout.BoardDir(l.HubPath)); err != nil {
+ 				return "", "", false, err
+ 			}
+ 			owner, subject, err := ownerOfSubject(l, seedSlug(l.WorktreeName))
+diff --git a/internal/pairteardown/runread.go b/internal/pairteardown/runread.go
+index e65afa2fa..16c0211d3 100644
+--- a/internal/pairteardown/runread.go
++++ b/internal/pairteardown/runread.go
+@@ -4,6 +4,7 @@
+ package pairteardown
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -87,7 +88,7 @@ func ReadRun(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.Inputs
+ func ReadRunPulled(prime *lymcwd.Location, slug string) (runfsm.Records, runfsm.Inputs, error) {
+ 	boltDir := fabriclayout.BoltDir(prime.HubPath)
+ 	if _, err := os.Stat(boltDir); err == nil {
+-		if err := boardengine.PullBolt(boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
++		if err := boardengine.PullBolt(context.Background(), boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
+ 			return runfsm.Records{}, runfsm.Inputs{}, fmt.Errorf(
+ 				"read the run of %s: the board could not be pulled: %w; way forward: bring the board level as it names, then run the verb again",
+ 				slug, err)
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index b9a11b776..083739077 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -208,7 +208,7 @@ func parentSeams(t Target) ParentDeps {
+ 	var refresh func() error
+ 	if isPrimeParent {
+ 		pushStep = fmt.Sprintf("`git push` in %s", parentPath)
+-		refresh = func() error { return boardengine.PullBolt(boardDir) }
++		refresh = func() error { return boardengine.PullBolt(context.Background(), boardDir) }
+ 	}
+ 
+ 	return ParentDeps{
+diff --git a/internal/tendercli/runintents.go b/internal/tendercli/runintents.go
+index b822e5707..d88f7483b 100644
+--- a/internal/tendercli/runintents.go
++++ b/internal/tendercli/runintents.go
+@@ -5,6 +5,7 @@
+ package tendercli
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io"
+@@ -169,7 +170,7 @@ func ownerElsewhere(prime *lymcwd.Location, slug string) (owner, subject string,
+ 	if _, err := os.Stat(boltDir); errors.Is(err, os.ErrNotExist) {
+ 		return "", "", nil
+ 	}
+-	if err := boardengine.PullBolt(boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
++	if err := boardengine.PullBolt(context.Background(), boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
+ 		return "", "", fmt.Errorf("pause: read who owns %s: %w; way forward: bring the board level as it names, then run the verb again", slug, err)
+ 	}
+ 	here, err := machinename.ReadIdentity()
+@@ -203,7 +204,7 @@ func pullBolt(hubPath string) error {
+ 	if _, err := os.Stat(boltDir); errors.Is(err, os.ErrNotExist) {
+ 		return nil
+ 	}
+-	if err := boardengine.PullBolt(boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
++	if err := boardengine.PullBolt(context.Background(), boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
+ 		return fmt.Errorf("the board could not be pulled: %w", err)
+ 	}
+ 	return nil

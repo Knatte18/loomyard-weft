@@ -2,11 +2,11 @@
   "number": 1,
   "judge_subject": {
     "kind": "code",
-    "merge_base": "88e7148e827da2865cbe7f6128a80e00454554a8",
-    "head": "0dc24a8f17ead3c25c60381fc9f08e37d898c379",
-    "full_hash": "996a2d208efb35c73ffd43dd7ba7ad23630360e441c993bcc2fbd4244245889a",
-    "patch_id": "1e6ac2b1b5d91dca4b244a32ded0510de53dedd6"
+    "merge_base": "100899c56edba2873ea7e341b7957010004d3ed1",
+    "head": "a0a71168c503eb76d332958b39b5d71188da5a96",
+    "full_hash": "b8e52559bbd9dc23cce280d2be62db07558fd04515c4ca93bfc7e90844fb8ba0",
+    "patch_id": "271d2cadf8bee45c03d081a202dbff9cca53d126"
   },
-  "judge_base": "88e7148e827da2865cbe7f6128a80e00454554a8",
-  "judge_at": "2026-12-19T13:41:35Z"
+  "judge_base": "100899c56edba2873ea7e341b7957010004d3ed1",
+  "judge_at": "2026-12-19T13:54:10Z"
 }
