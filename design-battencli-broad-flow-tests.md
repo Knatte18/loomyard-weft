@@ -1,6 +1,6 @@
 # Rewrite internal/battencli tests as broad flow tests
 
-`battencli-broad-flow-tests` · Task · enhancement, testkit · starting · Open-Window
+`battencli-broad-flow-tests` · Task · enhancement, testkit · starting · Seed-IDE
 
 ## Aim
 
