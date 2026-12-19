@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:37:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:37:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 test-cut-second-wave
 
+- 12-19 19:37 board-write by ly:orch: changed U1 test-cut-second-wave: body, because Operator: few broad tests over many narrow ones still holds; time only orders the work
 - 12-19 19:37 board-write by ly:orch: changed U1 test-cut-second-wave: body, because Operator chose to let wave one finish and aim a second wave at gate time
 - 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
 - 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
@@ -1463,7 +1464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
-- 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## gitrepo-empty-ref-race
 
