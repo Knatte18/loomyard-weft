@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-reed
 
+- 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
 - 12-19 15:58 settle by arbiter: circling accept: Plan-Bouncer round 2
 - 12-19 15:57 board-write by operator: replaced the decision record of T11 test-cut-reed
