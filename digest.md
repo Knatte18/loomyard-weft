@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:56:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:57:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T12 bench-tier-times-neve-septim
-
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
-- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-19 08:57 settle by ly:orch: decision add: No test seam: the fault is in policy data the red-first overlay never swaps, because The defect is network.local_tcp: deny in grants.yaml plus go.mod's tenter version; the red-first overlay swaps only a base's non-test Go files and embedded files, so the base run reads the fixed file. The assertion does fail on the base's real tree, and embedding the policy only for the gate adds production code with no other use.
 - 12-19 08:56 settle by ly:RELAY: handed question #9728 on to ly:orch, because the answerer escalated: The asker asks the parent to record a "No test seam" decision, which waives the red-first gate for this bug. The run's records do not state it, and an answerer records no decision and grants nothing the record does not state. The latest entry, "Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change", says the task "adds the red-first assertion in one commit", so it expects a red-first assertion, and dropping that is the parent's call. The cases that apply are a choice the record leaves open, and doubt. Checked in the run's worktree: the branch diff against main touches no non-test .go file (docs/tenter-network.md, go.mod, go.sum, internal/tenting/agentpolicy/grants.yaml, internal/tenting/agentpolicy_test.go), and a grep of internal/tenting shows no go:embed of grants.yaml. The asker's account of redfirst.go's baseOverlay was not checked.
 - 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:56 settle by ly:RELAY: started an answerer for question #9728 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
@@ -32,6 +27,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
 - 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
+
+## T12 bench-tier-times-neve-septim
+
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
+- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## red-first-prose-only-pass
 
