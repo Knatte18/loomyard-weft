@@ -1,6 +1,6 @@
 # Red-first gate passes a bug fix whose diff changes only prose
 
-`red-first-prose-only-pass` · Task · bug, loom, stencil · running · Code-Burler-Fix
+`red-first-prose-only-pass` · Task · bug, loom, stencil · running · Code-Bouncer
 
 ## What is wrong
 
