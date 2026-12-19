@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:38:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:38:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-broad-flow-tests
 
+- 12-19 12:38 settle by ly:orch: resume
 - 12-19 12:38 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 12:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
