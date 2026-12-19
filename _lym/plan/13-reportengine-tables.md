@@ -1,16 +1,16 @@
 # Card 13 — reportengine-tables
 
 **Create:**
-- `plan:internal/reportengine#computeCase` -> `type computeCase struct`
-- `plan:internal/reportengine#TestCompute` -> `func TestCompute(t *testing.T)`
-- `plan:internal/reportengine#repairCases` -> `func repairCases() []computeCase`
-- `plan:internal/reportengine#fullRunCases` -> `func fullRunCases() []computeCase`
-- `plan:internal/reportengine#wakeCases` -> `func wakeCases() []computeCase`
-- `plan:internal/reportengine#weekCases` -> `func weekCases() []computeCase`
-- `plan:internal/reportengine#selectionCases` -> `func selectionCases() []computeCase`
-- `plan:internal/reportengine#landingCases` -> `func landingCases() []computeCase`
-- `plan:internal/reportengine#TestArchivedRecords` -> `func TestArchivedRecords(t *testing.T)`
-- `plan:internal/reportengine#TestReportReads` -> `func TestReportReads(t *testing.T)`
+- `internal/reportengine#computeCase`
+- `internal/reportengine#TestCompute`
+- `internal/reportengine#repairCases`
+- `internal/reportengine#fullRunCases`
+- `internal/reportengine#wakeCases`
+- `internal/reportengine#weekCases`
+- `internal/reportengine#selectionCases`
+- `internal/reportengine#landingCases`
+- `internal/reportengine#TestArchivedRecords`
+- `internal/reportengine#TestReportReads`
 
 **Edit:**
 - `internal/reportengine#TestComputeCost`

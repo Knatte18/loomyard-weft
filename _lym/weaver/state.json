@@ -1,7 +1,7 @@
 {
   "runGuid": "9591ba371de754d2024d5b42b43eea76",
   "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
-  "planFingerprint": "aaf9759950417ec0252d4f335150c7f1907fdf97a39624a9124eade48a7b314c",
+  "planFingerprint": "30b00c2cea396d561bc1ef992d3d0c19ff531339df1b46c5d569c5e5b895f072",
   "planFileHashes": {
     "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
     "01-gatecli-rig.md": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d",
@@ -16,7 +16,7 @@
     "10-farm-tier1-flows.md": "42fbf524478810c165cbceb6d8063eefc6d657e601959416552d91dcb28502da",
     "11-gatecli-deletions.md": "651ade4a943f282ac7031cb63fe1ba99582f6bba34b1aa2ee520b14e4fe2b787",
     "12-reportengine-rig.md": "e9abf57f6a6ac963e578a77d9289b53f36a1bc207eb487bddf05c5e2e65bb757",
-    "13-reportengine-tables.md": "5f6e0c9a01a02c4f8d8db02ac80779fffa61a5275d9e0ab67f848fea2f72ce3c",
+    "13-reportengine-tables.md": "6d060017c2bb8caf7a76a4679d8c6f75a7744ed2fed1ecfc662e55a65f37fb7c",
     "14-reportengine-deletions.md": "c6e18f4bfc60e9d16eae55788d31f2fbf7d98a82a840fff89c9b455185e22e6c"
   },
   "planOverviewFrameHash": "38435e920af5b6efee5af7cb37f1a586bb3b1e0737bbde23fac299676e30b227",
@@ -331,7 +331,7 @@
         "14-reportengine-deletions"
       ],
       "profile": "dag",
-      "estimate": 107798,
+      "estimate": 107678,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -347,14 +347,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 9896,
+        "read_union": 9776,
         "cards": [
           {
             "card": 14,
             "card_text": 672,
             "reads": {
               "file:.scratch/test-cut-gate-report-figures.md": 192,
-              "file:.scratch/test-redundancy-test-cut-gate-report.md": 1032,
+              "file:.scratch/test-redundancy-test-cut-gate-report.md": 912,
               "package:.scratch": 2000,
               "package:internal/reportengine": 2000,
               "tests:.scratch": 2000,
@@ -416,6 +416,37 @@
       },
       "cardShas": [
         "3095bc7bebf4190c3d2b7dc08d7c519ef1dd8fd8"
+      ]
+    },
+    "13": {
+      "slug": "reportengine-tables",
+      "cards": [
+        "13-reportengine-tables"
+      ],
+      "cardHashes": {
+        "13-reportengine-tables": "6d060017c2bb8caf7a76a4679d8c6f75a7744ed2fed1ecfc662e55a65f37fb7c"
+      },
+      "startSha": "3095bc7bebf4190c3d2b7dc08d7c519ef1dd8fd8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:05:53Z",
+      "begunAt": "2026-12-19T21:05:53Z",
+      "endedAt": "2026-12-19T21:13:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-reportengine-tables",
+        "status": "done",
+        "head_sha": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6",
+        "deviations": [
+          "internal/reportengine/cost_test.go",
+          "internal/reportengine/fixers_test.go",
+          "internal/reportengine/landings_test.go",
+          "internal/reportengine/rounds_test.go",
+          "internal/reportengine/runs_test.go"
+        ]
+      },
+      "cardShas": [
+        "dbea00fd995ffa6daf088ab88d063a97b0e1dba6"
       ]
     },
     "2": {
@@ -568,14 +599,25 @@
       "strandName": "ly:test-cut-gate-report:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:35:20Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/13-reportengine-tables-a1.yaml",
+      "strandGuid": "ba2629eb5b3f6a9ddb70da446302fb64",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:05:53Z"
     }
   ],
   "batchEnds": {
     "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
     "11": "3095bc7bebf4190c3d2b7dc08d7c519ef1dd8fd8",
+    "13": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6",
     "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59",
     "5": "176a96bab1c7b596087e1ad48c26d5f9c0993640",
     "9": "31acab23f32a8f8610107c1cdc4e5a2bf4db9734"
   },
-  "lastEnd": "3095bc7bebf4190c3d2b7dc08d7c519ef1dd8fd8"
+  "lastEnd": "dbea00fd995ffa6daf088ab88d063a97b0e1dba6"
 }

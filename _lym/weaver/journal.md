@@ -72,3 +72,14 @@ Every timing and cost row now builds its run with world.taggedRun; fake_test.go 
 
 Reads:
 - `internal/reportengine/fake_test.go` lines 404-460: the run builders world.taggedRun, wakeRun, motifRun, exactRun and fullRun
+
+## Batch 13-reportengine-tables, attempt 1
+
+Card 13 is committed and the batch gate passed. internal/reportengine's test lines rose by 8 net in card 13 (ceiling +20)
+and stand at 6296 by wc before the cold fixer's comment edits, against 6294 at the merge base; card 14 must cut at least 30.
+The first gate run failed once on a farm lym build mismatch and then passed; the cold fixer rewrote long comment lines in
+cost_test.go and runs_test.go, which are in the commit.
+
+Reads:
+- `internal/reportengine/report_test.go`: computeCase and TestCompute, which concatenates the per-concern row functions
+- `internal/reportengine/runs_test.go`: selectionCases, readCase, TestReportReads and battenReadCases

@@ -1,0 +1,12 @@
+status: OK
+head_sha: dbea00fd995ffa6daf088ab88d063a97b0e1dba6
+journal: |
+  Card 13 is committed and the batch gate passed. internal/reportengine's test lines rose by 8 net in card 13 (ceiling +20)
+  and stand at 6296 by wc before the cold fixer's comment edits, against 6294 at the merge base; card 14 must cut at least 30.
+  The first gate run failed once on a farm lym build mismatch and then passed; the cold fixer rewrote long comment lines in
+  cost_test.go and runs_test.go, which are in the commit.
+reads:
+  - path: internal/reportengine/report_test.go
+    holds: "computeCase and TestCompute, which concatenates the per-concern row functions"
+  - path: internal/reportengine/runs_test.go
+    holds: "selectionCases, readCase, TestReportReads and battenReadCases"
