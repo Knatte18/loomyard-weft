@@ -35,3 +35,9 @@ The change is wide: split the work by area and hand each to its own subagent, th
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-4c461b -->
+- Ruled by parent on 2026-12-19, on finding F1: Accept about 5,400 tier1 git calls for internal/fabricengine, a fall of about 36% from 8,418, as the outcome; the run moves no more reads to chase the 4,209 bar.
+<!-- /lym:ruling parent-4c461b -->
