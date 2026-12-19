@@ -1,0 +1,1 @@
+{"stop_key":{"current_producer":"Finalize","history_length":14,"state":"failed"},"settler":"go-rule","action":"restep","outcome":"an interrupted step under the reinvoke policy: re-step","at":"2026-12-19T18:39:56.596799186+01:00","stop_id":"20261219T173956.595556427Z-1"}
