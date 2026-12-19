@@ -1,0 +1,422 @@
+diff --git a/internal/dotgit/dotgit.go b/internal/dotgit/dotgit.go
+index 3e117358a..770ea9ed9 100644
+--- a/internal/dotgit/dotgit.go
++++ b/internal/dotgit/dotgit.go
+@@ -101,7 +101,7 @@ func Read(dir string) (Geometry, error) {
+ 
+ 	gitDir := entry
+ 	if !info.IsDir() {
+-		target, err := readGitFile(entry)
++		target, err := ReadGitFile(entry)
+ 		if err != nil {
+ 			return Geometry{}, err
+ 		}
+@@ -191,8 +191,9 @@ func ParseMergeHead(content []byte) []string {
+ 	return strings.Fields(string(content))
+ }
+ 
+-// readGitFile returns the path on the `gitdir:` line of the gitfile at path, as written.
+-func readGitFile(path string) (string, error) {
++// ReadGitFile returns the path on the `gitdir:` line of the gitfile at path, as written.
++// A file that cannot be read or has no such line is ErrNotRepository.
++func ReadGitFile(path string) (string, error) {
+ 	content, err := os.ReadFile(path)
+ 	if err != nil {
+ 		return "", fmt.Errorf("%w: %s: %v", ErrNotRepository, path, err)
+diff --git a/internal/fabricengine/landing.go b/internal/fabricengine/landing.go
+index 470fee8fa..3a4442dcf 100644
+--- a/internal/fabricengine/landing.go
++++ b/internal/fabricengine/landing.go
+@@ -149,49 +149,63 @@ func UnsettledLandings(l *lymcwd.Location) (map[string]string, error) {
+ }
+ 
+ func unsettledOf(reader *snapshotReader, hubPath string, landings map[string]string) (map[string]string, error) {
++	if len(landings) == 0 {
++		return landings, nil
++	}
++	done, err := landingRunsDone(reader, hubPath, slices.Sorted(maps.Keys(landings)))
++	if err != nil {
++		return nil, err
++	}
+ 	for run := range landings {
+-		done, err := landingRunDone(reader, hubPath, run)
+-		if err != nil {
+-			return nil, err
+-		}
+-		if done {
++		if done[run] {
+ 			delete(landings, run)
+ 		}
+ 	}
+ 	return landings, nil
+ }
+ 
+-// landingRunDone reports whether the hub's local board holds the entry slug as done.
+-// The board's file is read first, since it holds a done mark not yet committed; an entry it lacks is read from history.
+-func landingRunDone(reader *snapshotReader, hubPath, slug string) (bool, error) {
++// landingRunsDone returns the entries among slugs that the hub's local board holds as done.
++// The board's file is read first, since it holds a done mark not yet committed.
++// The entries it lacks are read from history in one walk, however many there are.
++func landingRunsDone(reader *snapshotReader, hubPath string, slugs []string) (map[string]bool, error) {
++	done := map[string]bool{}
+ 	boardDir := fabriclayout.BoltDir(hubPath)
+ 	if _, err := os.Stat(boardDir); errors.Is(err, fs.ErrNotExist) {
+-		return false, nil
++		return done, nil
+ 	}
+ 	ledger, _, err := runLedger()
+ 	if err != nil {
+-		return false, err
++		return nil, err
+ 	}
+ 	data, err := os.ReadFile(filepath.Join(boardDir, filepath.FromSlash(ledger.File())))
+ 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+-		return false, fmt.Errorf("fabricengine: read the board for the run %q: %w", slug, err)
++		return nil, fmt.Errorf("fabricengine: read the board for the runs %q: %w", slugs, err)
+ 	}
++	inFile := map[string]bool{}
+ 	if err == nil {
+ 		runs, err := ledger.Runs(data)
+ 		if err != nil {
+-			return false, fmt.Errorf("fabricengine: read the board for the run %q: %w", slug, err)
++			return nil, fmt.Errorf("fabricengine: read the board for the runs %q: %w", slugs, err)
+ 		}
+ 		for _, run := range runs {
+-			if run.Slug == slug {
+-				return run.Ended, nil
++			// The first entry of a slug decides.
++			if slices.Contains(slugs, run.Slug) && !inFile[run.Slug] {
++				inFile[run.Slug], done[run.Slug] = true, run.Ended
+ 			}
+ 		}
+ 	}
+-	ended, err := readEndedSet(reader.repo(boardDir), "HEAD", []string{slug}, nil, "")
++	unread := slices.DeleteFunc(slices.Clone(slugs), func(slug string) bool { return inFile[slug] })
++	if len(unread) == 0 {
++		return done, nil
++	}
++	ended, err := readEndedSet(reader.repo(boardDir), "HEAD", unread, nil, "")
+ 	if err != nil {
+-		return false, err
++		return nil, err
++	}
++	for _, slug := range unread {
++		done[slug] = ended[slug] == fabriccore.EndedDone
+ 	}
+-	return ended[slug] == fabriccore.EndedDone, nil
++	return done, nil
+ }
+ 
+ // AheadByOnly reports whether the branch at l is ahead of its tracking ref by commits among tips alone.
+@@ -306,8 +320,8 @@ func heldByRefOrLanding(reader *snapshotReader, hubPath, slug string) (hold stri
+ 	if _, landed := landings[slug]; !landed {
+ 		return "", false, nil
+ 	}
+-	done, err := landingRunDone(reader, hubPath, slug)
+-	if err != nil || done {
++	done, err := landingRunsDone(reader, hubPath, []string{slug})
++	if err != nil || done[slug] {
+ 		return "", false, err
+ 	}
+ 	hold, err = oldestUnpushed(reader.repo(records), records)
+diff --git a/internal/fabricengine/post-checkout.sh b/internal/fabricengine/post-checkout.sh
+index f6ab8767e..6c831fc33 100644
+--- a/internal/fabricengine/post-checkout.sh
++++ b/internal/fabricengine/post-checkout.sh
+@@ -24,13 +24,16 @@ fi
+ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
+ 
+ # Resolve the current worktree root.
+-WORKTREE_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
++# git runs a non-bare repository's hooks from the root of its work tree,
++# so the shell's physical working directory names it with no git call.
++WORKTREE_ROOT="$(pwd -P)"
+ if [ -z "$WORKTREE_ROOT" ]; then
+     exit 0
+ fi
+ 
+ # Derive the weft sibling path: parent-dir/<basename>-weft.
+-# git answers an absolute path with no trailing slash, so parameter expansion splits it as dirname and basename would,
++# The working directory is an absolute path with no trailing slash,
++# so parameter expansion splits it as dirname and basename would,
+ # without spawning either on every checkout.
+ PARENT="${WORKTREE_ROOT%/*}"
+ BASE="${WORKTREE_ROOT##*/}"
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 7dff76aa8..6fffeac91 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -9,6 +9,8 @@
+ //
+ // Reads of local objects and refs go through go-git (gogit.go) and spawn no git.
+ // Anything that authenticates to a remote or mutates the working tree runs the git CLI through internal/gitexec.
++// One write in the git dir is made in process: the registration of a moved linked worktree.
++// It is made only where git's repair would write the same one line.
+ // PATTERN-gitrepo-client-boundary states the enforced split and the review obligation of a new CLI call.
+ // gitexec stays a low-level package that imports no gitrepo or feature package.
+ //
+diff --git a/internal/gitrepo/push.go b/internal/gitrepo/push.go
+index cba4fa213..6d8121b01 100644
+--- a/internal/gitrepo/push.go
++++ b/internal/gitrepo/push.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/go-git/go-git/v5/config"
+ 	"github.com/go-git/go-git/v5/plumbing"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -237,13 +238,23 @@ const configKeyNotSetExit = 5
+ // DropRemoteTracking deletes the remote-tracking ref refs/remotes/<remote>/<branch>.
+ // It unsets branch.<branch>.remote and branch.<branch>.merge, all in one hold of the remote-refs lock.
+ // An absent tracking ref and an absent upstream setting are no error, so a repeated call succeeds; any other git failure is returned.
++// A setting that a read in process finds absent costs no git process.
++// Neither does an absent tracking ref, where this handle's reads run in process.
+ // It touches no remote and no local branch.
+ func (r *Repo) DropRemoteTracking(remote, branch string) error {
+ 	return r.withRemoteRefs(func() error {
+-		if _, err := r.runChecked("update-ref", "-d", "refs/remotes/"+remote+"/"+branch); err != nil {
+-			return fmt.Errorf("gitrepo: drop remote-tracking ref %s/%s: %w", remote, branch, err)
++		trackingRef := "refs/remotes/" + remote + "/" + branch
++		if _, err := r.RefSHA(trackingRef); !r.readsInProcess() || !errors.Is(err, ErrRefNotFound) {
++			if _, err := r.runChecked("update-ref", "-d", trackingRef); err != nil {
++				return fmt.Errorf("gitrepo: drop remote-tracking ref %s/%s: %w", remote, branch, err)
++			}
+ 		}
+-		for _, key := range []string{"branch." + branch + ".remote", "branch." + branch + ".merge"} {
++		keys := []string{"branch." + branch + ".remote", "branch." + branch + ".merge"}
++		held, answered := r.localConfigHolds(keys)
++		for _, key := range keys {
++			if answered && !held[key] {
++				continue
++			}
+ 			_, err := r.runChecked("config", "--unset", key)
+ 			var gitErr *gitexec.GitError
+ 			if err != nil && !(errors.As(err, &gitErr) && gitErr.ExitCode == configKeyNotSetExit) {
+@@ -524,6 +535,28 @@ func (r *Repo) headOutsideUpstreamInProcess(headAhead bool) (outside, answered b
+ 	return !reachable, answered
+ }
+ 
++// headLacksUpstreamInProcess reports, read in process, whether HEAD has no upstream for `@{u}` to name.
++// That holds for a detached HEAD and for a branch no config scope gives a merge ref.
++// It is false wherever this handle's reads go through git, and wherever HEAD or the config does not read in process.
++func (r *Repo) headLacksUpstreamInProcess() bool {
++	if !r.readsInProcess() {
++		return false
++	}
++	branch, detached, err := r.HeadRef()
++	if err != nil {
++		return false
++	}
++	if detached {
++		return true
++	}
++	listing, answered := r.configListingInProcess()
++	if !answered {
++		return false
++	}
++	mergeKey := "branch." + branch + ".merge"
++	return !slices.ContainsFunc(listing, func(entry dotgit.ConfigEntry) bool { return entry.Key == mergeKey })
++}
++
+ // upstreamMappedByRefspec reports whether a fetch refspec of the upstream remote of HEAD's branch maps its merge ref.
+ // It is false for a detached HEAD and for a config that does not read in process.
+ func (r *Repo) upstreamMappedByRefspec() bool {
+@@ -550,6 +583,7 @@ func (r *Repo) upstreamMappedByRefspec() bool {
+ // No upstream configured is treated as unpushed (true), so the first push still happens.
+ // A HEAD and an upstream that resolve in process to one commit answer false with no git.
+ // A HEAD within a few hundred commits of its upstream is answered in process where the read can answer as git would.
++// Where reads run in process, a detached HEAD or a branch the config gives no upstream answers true with no git.
+ // A spawn failure returns (false, err);
+ // a non-zero git exit folds into (true, nil).
+ func (r *Repo) HasUnpushed() (bool, error) {
+@@ -559,6 +593,9 @@ func (r *Repo) HasUnpushed() (bool, error) {
+ 	if unpushed, answered := r.headOutsideUpstreamInProcess(true); answered {
+ 		return unpushed, nil
+ 	}
++	if r.headLacksUpstreamInProcess() {
++		return true, nil
++	}
+ 	stdout, err := r.runChecked("rev-list", "--count", "@{u}..HEAD")
+ 	if err == nil {
+ 		return strings.TrimSpace(stdout) != "0", nil
+diff --git a/internal/gitrepo/refscan.go b/internal/gitrepo/refscan.go
+index 629d6f0ea..ce57ebb2b 100644
+--- a/internal/gitrepo/refscan.go
++++ b/internal/gitrepo/refscan.go
+@@ -11,8 +11,10 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"regexp"
++	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+@@ -304,8 +306,8 @@ func (r *Repo) configEntriesInProcess(pattern string) (entries []ConfigEntry, an
+ 	if err != nil {
+ 		return nil, false
+ 	}
+-	listing, err := gitexec.RepositoryConfig(r.gitDirArgs, r.path)
+-	if err != nil {
++	listing, answered := r.configListingInProcess()
++	if !answered {
+ 		return nil, false
+ 	}
+ 	for _, entry := range listing {
+@@ -316,6 +318,33 @@ func (r *Repo) configEntriesInProcess(pattern string) (entries []ConfigEntry, an
+ 	return entries, true
+ }
+ 
++// configListingInProcess returns every config setting of the checkout, from every scope, read in process.
++// answered is unset for a handle that runs git through a wrapper, and where the read cannot answer as git would.
++func (r *Repo) configListingInProcess() (listing []dotgit.ConfigEntry, answered bool) {
++	if r.wrapped != nil {
++		return nil, false
++	}
++	listing, err := gitexec.RepositoryConfig(r.gitDirArgs, r.path)
++	return listing, err == nil
++}
++
++// localConfigHolds reports, read in process, which of keys the repository's own config file sets.
++// Each key is spelt as a config listing spells it, its section and variable lower-cased.
++// answered is unset where the config does not read in process, and held is nil then.
++func (r *Repo) localConfigHolds(keys []string) (held map[string]bool, answered bool) {
++	listing, answered := r.configListingInProcess()
++	if !answered {
++		return nil, false
++	}
++	held = map[string]bool{}
++	for _, entry := range listing {
++		if entry.Scope == dotgit.ConfigScopeLocal && slices.Contains(keys, entry.Key) {
++			held[entry.Key] = true
++		}
++	}
++	return held, true
++}
++
+ // RemoteNames returns the names of the checkout's remotes, sorted.
+ func (r *Repo) RemoteNames() ([]string, error) {
+ 	stdout, err := r.runChecked("remote")
+diff --git a/internal/gitrepo/revwalk.go b/internal/gitrepo/revwalk.go
+index 091eb8be5..b37fe562a 100644
+--- a/internal/gitrepo/revwalk.go
++++ b/internal/gitrepo/revwalk.go
+@@ -141,10 +141,14 @@ func (r *Repo) RecentMessages(rev string, limit int) ([]string, error) {
+ 
+ // FirstParentMessages returns the SHA and full message of each commit on rev's first-parent chain, newest first.
+ // rev may be a range such as `A..B`, which leaves out the commits reachable from A.
++// A range whose two ends resolve in process to one commit lists none, with no git.
+ func (r *Repo) FirstParentMessages(rev string) ([]CommitMessage, error) {
+ 	if strings.HasPrefix(rev, "-") {
+ 		return nil, ErrInvalidSHA
+ 	}
++	if r.rangeEndsMeetInProcess(rev) {
++		return nil, nil
++	}
+ 	stdout, err := r.runChecked("log", "--first-parent", "--no-show-signature", "-z", "--format=%H%x00%B", rev, "--")
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: read the first-parent messages of %s in %s: %w", rev, r.path, err)
+@@ -157,6 +161,22 @@ func (r *Repo) FirstParentMessages(rev string) ([]CommitMessage, error) {
+ 	return commits, nil
+ }
+ 
++// rangeEndsMeetInProcess reports whether rev is a two-dot range `A..B` whose ends resolve in process to one commit.
++// Such a range holds no commit.
++// It is false for any other revision and wherever either end does not resolve in process.
++func (r *Repo) rangeEndsMeetInProcess(rev string) bool {
++	from, to, isRange := strings.Cut(rev, "..")
++	if !isRange || from == "" || to == "" || strings.HasPrefix(to, ".") {
++		return false
++	}
++	fromSHA, err := r.ResolveSHA(from)
++	if err != nil {
++		return false
++	}
++	toSHA, err := r.ResolveSHA(to)
++	return err == nil && fromSHA == toSHA
++}
++
+ // CommitTrailers is one commit of a trailer scan: its SHA and the values of each scanned trailer key.
+ type CommitTrailers struct {
+ 	SHA string
+diff --git a/internal/gitrepo/worktreewrites.go b/internal/gitrepo/worktreewrites.go
+index 9c9b4028c..c1fcec01b 100644
+--- a/internal/gitrepo/worktreewrites.go
++++ b/internal/gitrepo/worktreewrites.go
+@@ -3,7 +3,22 @@
+ 
+ package gitrepo
+ 
+-import "fmt"
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++)
++
++// worktreeRegistrationFileName is the file in a linked worktree's git dir that names the worktree's `.git` entry.
++const worktreeRegistrationFileName = "gitdir"
++
++// relativeWorktreePathsKey makes git write a worktree's registration as a relative path.
++// It is spelt lower-cased, as a config listing holds it.
++const relativeWorktreePathsKey = "worktree.userelativepaths"
+ 
+ // WorktreeAdd selects what AddWorktree checks out and which branch it makes.
+ // Its zero value checks out the current HEAD detached.
+@@ -48,9 +63,48 @@ func (r *Repo) AddWorktree(path string, add WorktreeAdd) error {
+ // RepairWorktree rewrites the registration of the linked worktree standing at path so that it names path.
+ // It serves a worktree whose directory moved after git registered it.
+ // This Repo's checkout must belong to the worktree's repository.
++// A worktree needs no git when its `.git` file still names its git dir by an absolute path,
++// and its registration holds an absolute path.
+ func (r *Repo) RepairWorktree(path string) error {
++	if r.repairMovedWorktreeInProcess(path) {
++		return nil
++	}
+ 	if _, err := r.runChecked("worktree", "repair", path); err != nil {
+ 		return fmt.Errorf("gitrepo: repair the worktree at %s from %s: %w", path, r.path, err)
+ 	}
+ 	return nil
+ }
++
++// repairMovedWorktreeInProcess writes into the registration of the linked worktree at path the path git would write:
++// the real path of the worktree's `.git` entry.
++// It reports false, having written nothing, wherever git's repair could do more or write otherwise.
++// That covers a `.git` entry that does not name a git dir of this Repo's repository by an absolute path.
++// It also covers a registration that is missing or relative, and a config that asks for relative worktree paths.
++func (r *Repo) repairMovedWorktreeInProcess(path string) bool {
++	worktree, err := dotgit.Read(path)
++	if err != nil || worktree.GitDir == worktree.CommonDir {
++		return false
++	}
++	// git's repair rewrites a relative gitdir line as absolute.
++	if named, err := dotgit.ReadGitFile(filepath.Join(path, ".git")); err != nil || !filepath.IsAbs(named) {
++		return false
++	}
++	if own, err := r.CommonDir(); err != nil || own != worktree.CommonDir {
++		return false
++	}
++	listing, answered := r.configListingInProcess()
++	if !answered || slices.ContainsFunc(listing, func(entry dotgit.ConfigEntry) bool { return entry.Key == relativeWorktreePathsKey }) {
++		return false
++	}
++	registration := filepath.Join(worktree.GitDir, worktreeRegistrationFileName)
++	current, err := os.ReadFile(registration)
++	if err != nil || !filepath.IsAbs(strings.TrimSpace(string(current))) {
++		return false
++	}
++	realPath, err := filepath.EvalSymlinks(path)
++	if err != nil {
++		return false
++	}
++	entry := filepath.ToSlash(filepath.Join(realPath, ".git")) + "\n"
++	return os.WriteFile(registration, []byte(entry), 0o666) == nil
++}
