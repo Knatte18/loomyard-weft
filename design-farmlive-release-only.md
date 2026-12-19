@@ -2,7 +2,7 @@
 
 `farmlive-release-only` · Task · enhancement, gate, farm, deploy
 
-Depends on: [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md), [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md), [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
+Depends on: [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md)
 
 ## Goal
 
