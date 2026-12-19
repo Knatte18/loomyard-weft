@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:45:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:46:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-rank-by-cost
@@ -1486,7 +1486,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:59 settle by ly:RELAY: handed question #9610 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record says anything about the CPU cost baseline of internal/loomshed, a baseline raise, or filing a note for a cost outside the bug. The record's Scope, Decisions and Constraints sections are empty, and the run has no plan. The entry's touches are internal/haltnote and internal/loomcli/halt.go, so changing a loomshed baseline would widen the run's scope. Choosing between raising the baseline and filing the cost as a note is a design choice the record leaves open.
 - 12-18 19:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
 
 ## flaky-startcapture-wait-record
 
@@ -1498,8 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: released, status draft → none, because triage agent release: no waits, no overlapping open task found
-- 12-18 19:46 board-write by ly:triage: changed T12 flaky-startcapture-wait-record: handle B3 → T12, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B3 alone, bug note becomes darn light task by entry-types
 
 ## gate-place-ignores-host-load
 
@@ -1545,7 +1542,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:51 settle by ly:RELAY: handed question #9568 on to ly:orch, because the answerer escalated: The entry and the decision record leave all three questions open, and two of them reach beyond this run. 1) Who runs the trial and from where: the entry's Idea says only "Turn `shuttle.tenting` on in `cs` and `sbone` again and rerun step 3 of the trial on both, one run each and at most one repeat." It names no runner, no way into the other hubs, and no task shapes. Running `lym config shuttle --layer default` and filing tasks inside two other hubs is a view and action across runs, and the proposed C# and Go changes are a design choice the record leaves open. The record has no plan and its Scope, Decisions and Constraints sections are empty. 2) Approval of the new agent policy: the entry's Built section says "each machine needs the new agent policy installed and approved before the rerun", but no record states that this machine has done it. Approval needs the operator's terminal, so this is the operator-only case. The question gives no approval command with arguments, so none is named here. 3) The halted run sb-closed-reach in sbone is another run's state, outside this entry and record. The orch decides whether it is cancelled.
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:50 settle by ly:RELAY: started an answerer for question #9568 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
 
 ## burler-fix-no-review-on-resume
 
