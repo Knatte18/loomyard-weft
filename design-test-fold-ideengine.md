@@ -1,6 +1,6 @@
 # Fold ideengine narrow tests into a few broad flows that build hubs once
 
-`test-fold-ideengine` · Task · enhancement, testkit · running · Motif
+`test-fold-ideengine` · Task · enhancement, testkit · running · Discussion-Write
 
 ## Why
 
