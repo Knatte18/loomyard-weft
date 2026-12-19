@@ -52,13 +52,23 @@ Every lens fork returned a report: interactions, existing-paths, bound-breaker, 
 - Pure functions inside `landingshed` instead of a leaf core: rejected, since `finalize.go` is over the length cap and a leaf makes "no I/O" checkable.
 - A `pairteardowncore` or `gitrepocore` package: rejected; each has too few rules.
 - A full second pass over `fabricengine` and `fabriccore`: rejected; the model commits already took the method there.
-- New GitHub or LLM stand-ins so PR, fixer and conflict paths get flows: rejected as out of scope; the tests stay as standing fakes.
-- A builder cap for `gitrepo`: rejected; the helper counts only `hubforge` and `gitkit` calls.
+  D3's `fabricengine` rule moves are no second pass: they take only the rules engine code still decides that a broad flow alone holds.
+- New GitHub or LLM stand-ins so PR, fixer and conflict paths get flows: rejected as out of scope.
+  `internal/testkit/ghrec` holds only the pull-request-edit recording, and a recording is made only against real GitHub, so `fakePullRequestAPI` and `closeRecordingAPI` stay;
+  the PR session tests already run `shuttleengine.Runner` over `tmuxrec`, and `fakeFixerSeats` stays since no seat runs over `tmuxrec`.
 - A PATTERN entry for the cut: rejected; the parent ruled the same for the sibling runs.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1: the batch and narrowed-gate flows are dropped for rows, since only `loomcli`'s unexported builders fill their seams; the local-landing flow builds its Deps in a new rig builder, and the Auto-mode assumption bullet is gone.
+- F2: `fakePRSessions` is gone from the kept fakes; the rationale rests on `ghrec`'s one recording and `tmuxrec`.
+- F4: `gitrepo` takes a builder cap, reversing the rejected alternative.
+- F5, F12: D8 states the test-count raise and pins the `latest.git_calls` read.
+- F7: D3 names the `fabricengine` rules that move.
+- F6, F8, F10, F11, F13: the criteria, inventory states, move lists and notes are corrected.
+- F3, F9: decisions for the parent.
 
 ## Question ledger
 
@@ -66,7 +76,7 @@ _No rounds yet._
 - Q2 (auto-pick): `landingshed`'s rules go to a new leaf `internal/landingcore`; the PR resolver stays (D2).
 - Q3 (auto-pick): `fabriccli`'s verb rules go to `fabriccore`, its CLI-only choices stay pure in place; `pairteardown` and `gitrepo` keep pure functions in place (D3).
 - Q4 (auto-pick): stand-ins a real module can replace go; LLM and GitHub ones stay as standing fakes with no new use (D4).
-- Q5 (auto-pick): builder caps for `landingshed`, `pairteardown`, `fabriccli`; `fabricengine`'s lowered; none for `gitrepo` (D7).
+- Q5 (auto-pick): builder caps for `landingshed`, `pairteardown`, `fabriccli` and `gitrepo`; `fabricengine`'s lowered (D7).
 - Q6 (auto-pick): redundancy runs one package at a time because of `testtiming-redundancy-memory` (D9).
 - Q7 (auto-pick): no PATTERN entry; a `landingcore` leaf section (D10).
 - Q8 (auto-pick): the stand-in inventory rows follow the cut (D11).
