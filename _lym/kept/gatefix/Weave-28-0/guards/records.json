@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "84bf9e658d36c088b1bd8d776e827adf",
+    "sessionId": "263e8d0d-7b5e-4db2-93b8-5223f00db80a",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T20:52:02Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/.lym/shuttle/343de8d419b172f9196164bb645e9fad",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/.lym/shuttle/343de8d419b172f9196164bb645e9fad/events.jsonl",
+    "eventsOffset": 2190,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/kept/gatefix/Weave-28-0/guards/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/kept/gatefix/Weave-28-0/guards/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T20:52:25Z",
+    "verdict": "passed"
+  }
+]
