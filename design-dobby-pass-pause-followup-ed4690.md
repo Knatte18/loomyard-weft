@@ -1,6 +1,6 @@
 # Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile
 
-`dobby-pass-pause-followup-ed4690` · Task · enhancement, dobby, batten, landing · running · Record-Write
+`dobby-pass-pause-followup-ed4690` · Task · enhancement, dobby, batten, landing · running · Drift-Baseline
 
 Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md)
 
