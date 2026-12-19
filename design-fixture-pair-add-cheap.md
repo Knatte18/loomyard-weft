@@ -1,6 +1,6 @@
 # Cut the git processes of a pair add in the fabric engine and the hub builder
 
-`fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit · draft
+`fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit
 
 Depends on: [`git-reads-in-process`](design-git-reads-in-process.md), [`finalize-read-sharing`](design-finalize-read-sharing.md)
 
