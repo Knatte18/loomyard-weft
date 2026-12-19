@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:28:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:28:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-machine-mail-link-gate
+
+- 12-19 09:28 landing by ly:DOBBY: creel-machine-mail-link-gate: landed as 775fbf87df4f
+- 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
+- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## red-first-prose-only-pass
 
@@ -115,14 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: depends_on, because B1 listing names a wait on dobby-catchup-board-ahead.
 - 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
 - 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
-
-## creel-machine-mail-link-gate
-
-- 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## cost-baseline-gate-noise-floor
 
