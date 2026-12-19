@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:04:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:04:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-pair-beam-git-cut
 
+- 12-19 14:04 settle by ly:orch: decision add: Land the in-scope cuts; production git goes to separate tasks, because The rest of the git cost lives in landingshed, hubforge and fabricengine, outside this run's touches and partly under git-reads-in-process; a separate task per area keeps runs from colliding.
 - 12-19 14:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 14:04 settle by ly:RELAY: handed question #10039 on to ly:orch, because the answerer escalated: The records do not answer this, and two of the hand-on cases hold. Option (b) widens the run's scope. It adds read sharing in landingshed's Finalize and/or a cheaper hubforge/fabricengine pair add, outside the entry's touches (internal/loomcli, internal/pairteardown, internal/beamcli). It also adds census calls beyond the record's "The six census calls are allowed as asked, one package each at tier1, before on the base and after on the final commit". Option (a) ends the run below the entry's "Done when": "Each package's tier1 git calls fall by at least a third, with no rule left untested." The asker reports -28% pairteardown, -29% beamcli and -7% loomcli. Neither the entry nor the record says the run may end short of that bar. Accepting the shortfall is a choice the record leaves open. The record's scope ruling (callers and fixtures in the three packages, no internal/gitrepo edit, a board note for a read only gitrepo can serve) does not settle what happens when the bar is missed for reasons outside those packages. For the orch's decision: the asker says pairteardown's true "after" figure is unmeasured, because its census run had a failing subtest and the fix in 578ad1e5b also drops one more pair. The record allows the "after" call "on the final commit". The asker asks for leave for one more census call per package under (b), and says pairteardown needs a re-run in any case. These figures are the asker's and were not re-measured here.
 - 12-19 14:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
