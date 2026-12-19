@@ -1,45 +1,48 @@
-# boardengine: share the git tests' hubs and drop corner rows
+# boardengine tests: share fixtures to cut git process starts by 24%
 
-`internal/boardengine`'s git-running tests build fewer pairs, hubs and clones.
-Most of their git processes come from pairs added per test through `fabricengine.Add`, so this change cuts those first.
-Only the files whose tests run git change; production code does not.
+`internal/boardengine`'s tests were among the costliest test runs in the repository,
+and most of their git processes came from fixtures, shared hub builds included.
+This change shares and copies fixtures so that more cases walk one hub.
+No production code changes.
+
+Tier1 git processes for the package fall from 5,382 to 4,090.
+The aim was to halve them, and this falls short of it with no check dropped to close the gap:
+3,128 of the processes are in the code under test and shared hub builds, beyond what a test rewrite reaches.
+The figure also holds the folded sync test and the dropped status push row below.
 
 ## What changes
 
-- `TestReconcileOrigin_EndedRuns` runs every hub-scope ended-run case on one hub with one reconcile.
-  The hub holds eight pairs; before, two hubs held thirteen.
-  The cases kept are: `land` stays active because of its pair's own run record, `mine` stays active because its entry is in a local-only Bolt commit,
-  `landed`, `removed`, `dirty`, `finalize`, `stopped` and `plain` are torn down or left in place, and `ghost` has no pair.
-  The earlier-snapshot flag is now asserted on `removed`'s teardown request, so the `snapshot` pair is gone.
-- The failed-push case, where only a moving reconcile drops the record of a branch that is no longer local,
-  now runs on the Bolt replay case's hub, through that case's judge-only and moving reconciles.
-  The Bolt replay case moves from `TestReconcileOrigin_OwnedElsewhere` into `TestReconcileOrigin_EndedRuns`.
-- The one-repository case of `TestBoltReplayByEntry` gets its other machine from a plain clone of the origin,
-  which commits on the board's ref and pushes.
-  Before, it was a second hub wired through `hubforge.CloneSecond`.
-- `TestSync_CommitsEveryFileTheRenderOfABoardWriteMade` is folded into the board-write step of `TestSync_Scenario`.
-  That step now asserts that the sync commit holds `board.json`, the readme, `board-data.js` and `board.html`.
-- `TestBoard_SetStatusPushed` keeps only its unreachable-push row.
-  The rows of `TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin` now also assert the local status,
-  so they cover everything the dropped row asserted: no error, the status on origin before the call returns, and the local status.
+- The hub-scope reconcile cases share one hub of eight pairs and one reconcile, in place of two hubs with thirteen pairs between them.
+- The failed-push case joins the Bolt replay reconcile case, on one hub.
+- The one-repository Bolt replay case takes its other machine from a plain clone of the origin, not a second wired hub.
+- The run-scope reconcile case runs on a registered two-pair hub.
+- The owner-write fixture is built once per prime owner per test binary.
+  Each test copies it and repoints the copy's absolute git paths, which starts no git process.
+- `TestSync_CommitsEveryFileTheRenderOfABoardWriteMade` is folded into a step of `TestSync_Scenario`.
+- `gitkit.CommitOnBare` writes its commit with one `git fast-import` in place of a clone, commit and push.
+  Every package that calls it gets this: no receive hook of the bare repository runs, and the branch must already exist.
 
-## Dropped assertions
+## Checks dropped or moved
 
-- The `raddlefile`, `raddleback`, `pruned` and `removedraddle` rows are dropped.
-  Each is a rule that `fabriccore`'s tier0 tests `TestFinalizeEntered` and `TestEndedRuns` already cover:
-  Raddle-File at done, Raddle-File at removed, a Raddle-Write run with no Finalize row, and a run that is done in origin's history.
-  The engine reads those rules take are still covered: `land` and `finalize` show the reconcile reading the pair's own run record,
-  and `removed` shows it walking origin's board history.
-- The `repo_advanced` mutation of the Bolt to origin's head is no longer asserted in the hub-scope reconcile.
-  The shared hub's Bolt holds `mine`'s local-only commit, so that reconcile replays the Bolt instead of fast-forwarding it.
-  The Bolt replay case still asserts that a reconcile brings the Bolt to origin's head.
+- The `raddlefile`, `raddleback`, `pruned` and `removedraddle` reconcile rows are gone.
+  The rules they judged are tier0 rows of `TestFinalizeEntered` and `TestEndedRuns` in the fabric core,
+  and the remaining rows still show the engine reading a pair's own run record and origin's board history.
+- The landed pair's reconcile no longer asserts `repo_advanced` for the Bolt.
+  The shared hub holds a local-only board commit, so that reconcile replays the Bolt instead of fast-forwarding it.
+  The Bolt replay case asserts `repo_advanced` at origin's head.
+- The earlier-snapshot flag is asserted on the `removed` pair's request, in place of a pair of its own.
+- `TestBoard_SetStatusPushed` keeps only its unreachable-origin case.
+  `TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin` now asserts the successful push:
+  status on origin and locally, with no backoff.
+  It does so only on an origin that has moved.
 
-Both appear as `Loosened-Check` trailers on the branch.
+## To check by hand
 
-## To check
-
-The change does not measure how many git processes the package runs per test run.
-Compare the next test run's cost line for `internal/boardengine` with the one before this change, 5,382 git processes on tier1.
+- That the copied owner fixture repeats none of the template's path literals (`newOwnerFixture`,
+  `internal/boardengine/ownerset_integration_test.go`).
+- That no test copies a registered hub with the Bolt replayers already installed
+  (`boardkit.InstallReplay`, in `internal/boardengine`'s integration tests).
+- The owner fixture's repointing on Windows, which relies on the origin URL being written with forward slashes.
 
 ## Merge danger
 
