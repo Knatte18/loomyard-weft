@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 16:45 UTC; every age below is as of then.
+Rendered 2026-12-19 16:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | git, gate, testkit |
+| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | Code-Bouncer | neve | `B [2]` | 2h<br>1h | git, gate, testkit |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (4)
 
@@ -49,25 +49,25 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>1h | gate, farm |
+| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>2h | gate, farm |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T8 |  |  | 6h<br>1h | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T8 |  |  | 6h<br>2h | dobby, batten, landing |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T12<br>T15 |  |  | 3h<br>1h | dobby, batten |
+| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T12<br>T15 |  |  | 3h<br>2h | dobby, batten |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>1h | dobby, batten |
+| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>2h | dobby, batten |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (11)
 
@@ -97,7 +97,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 51m<br>51m | testkit |
+| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 53m<br>52m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -131,7 +131,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 22m<br>22m |  |
+| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 23m<br>23m |  |
 
 ### Enhancements (1)
 
