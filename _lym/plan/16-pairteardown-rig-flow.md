@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/pairteardown/broadrig_test.go`
+- `internal/pairteardown/endedpair_integration_test.go`
 - `plan:internal/pairteardown_test#copyTeardownHub` -> `func copyTeardownHub(t *testing.T) *hubforge.Hub`
 - `plan:internal/pairteardown_test#requirePairState` -> `func requirePairState(t *testing.T, h *hubforge.Hub, slug string, stands bool)`
 - `plan:internal/pairteardown_test#TestTeardown_EndedPairFlow` -> `func TestTeardown_EndedPairFlow(t *testing.T)`
@@ -39,7 +40,9 @@ since `internal/hubforge` depends on `pairteardown` (D5).
 their callers keep calling them, and card 21's deletions leave them standing in the rig.
 `copyTeardownHub` copies the plain pair template, which has an origin; `requirePairState` asserts whether a pair's two worktrees and branches stand.
 
-`TestTeardown_EndedPairFlow` is a tier1 test of `pairteardown_test` (`tiergate.Require(t, 1)`), entering through `pairteardown.New` and the exported verbs, with `t.Run` steps over one hub:
+`TestTeardown_EndedPairFlow` is a tier1 test of `pairteardown_test` (`tiergate.Require(t, 1)`), entering through `pairteardown.New` and the exported verbs.
+It lives in `internal/pairteardown/endedpair_integration_test.go`, a `tier1` file with the `!windows` constraint, since the rig's support file holds no test function.
+It runs `t.Run` steps over one hub:
 an ended pair torn down over a hub with an origin, its tips archived and its worktrees and branches gone;
 the busy refusals reached through real state (a live process holding the run lock through `holdRunLockFromLiveProcess`, a held driver lock), each leaving the pair standing;
 the skip of the driver checks for a pair whose board claim is `done`, and the claim's settlement after a removal, asserting the status `settleBoardClaim` writes, since a claim refuses nothing;

@@ -64,6 +64,10 @@ The CLI's own choices stay pure functions in `fabriccli` with their tables: the 
 - `RemoveRequest` holds `remover.run`'s and `remover.settleGonePair`'s choices over what they read:
   a verdict of ended or owned elsewhere asks a local removal and drops `--remote` with its notice; any other asks the ordinary request with `QuietWait`, `RefuseWhenBusy` and `QuietAtQuestion`;
   and a pair not found with `--remote` goes to the gone pair's settle, whose failure keeps its rerun words.
+  It is staged over `remover.run`'s reads (remove.go:63-94): a gone task worktree asks no reconcile and reads as unreachable;
+  an unreachable report asks the local reading;
+  a reconcile or local-reading error is refused, in its words, with its `lym fabric remove <slug>` rerun, the facts carrying the read's error so the refusal still wraps it.
+  `TestRemoveVerdict`'s table holds a row for each of these three choices.
 - `RemoveOriginUnreachable` holds `reconcileForRemove`'s rule that a remote not configured reads as unreachable; any other error is still refused by the CLI,
   which `TestReconcileForRemove_FailsWhenTheRecordsRepositoryIsMissing` keeps testing.
 - `fabriccore#RefuseRemoval`, `Removal` and `ClassifyEntry` already hold the neighbouring rules and stay.

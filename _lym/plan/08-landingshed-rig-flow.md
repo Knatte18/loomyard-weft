@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/landingshed/broadrig_test.go`
+- `internal/landingshed/localflow_integration_test.go`
 - `plan:internal/landingshed_test#newLandingDeps` -> `func newLandingDeps(t *testing.T, h *hubforge.Hub, slug string) landingshed.Deps`
 - `plan:internal/landingshed_test#landingRigParentSlug` -> `const landingRigParentSlug = "parent"`
 - `plan:internal/landingshed_test#requireParentHolds` -> `func requireParentHolds(t *testing.T, h *hubforge.Hub, slug, rel, content string)`
@@ -52,7 +53,7 @@ It follows `internal/fabricengine/broadrig_test.go`.
   and for `Shuttle` the `shuttleengine.Runner` of a `tmuxrec.IdleSession`, the session stand-in for seams a test builds but never drives, since the flow reaches no conflict.
   `Queue` and `MemberDeps` stay nil, so the run lands alone; `LandLocally`, `ParentOwner`, `HandOver`, `OwnedElsewhere` and `AdoptSubject` stay nil with `PushSkipped` false;
   `VerifyCommand` stays nil, so no gate runs.
-  `TaskHead`, which `rebaseAfterParentMerge` and `mergeParent` call with no nil guard (`finalize.go:1182`, `finalize.go:1426`), reads the task branch's tip
+  `TaskHead`, which `readMergeBefore` (`internal/landingshed/parentmerge.go:34`), called from `mergeParent` (`finalize.go:1394`), calls with no nil guard, reads the task branch's tip
   through `gitrepo.New(<task worktree>).RefSHA` of the task branch's local ref, the exported reader production's seam calls.
   The other seams the path reads stay nil, each with the meaning its nil guard states:
   `ParentHoldsTaskWork` reads as not held (`parentHoldsWork`, `finalize_owner.go:24-29`), `IsAncestor` holds no commit (`parentHoldsCommit`, `landingrecord.go:23-28`),
@@ -63,6 +64,7 @@ It follows `internal/fabricengine/broadrig_test.go`.
 - `requireParentHolds` asserts that the parent's code branch holds a file at a content, read through git.
 
 `TestFinalize_LandsALocalLandingAlone` is a tier1 test of `landingshed_test` (it opens with `tiergate.Require(t, 1)`), entering through the exported `NewFinalize` and its `Call`.
+It lives in `internal/landingshed/localflow_integration_test.go`, a `tier1` file, since the rig's support file holds no test function.
 Its `t.Run` steps: the task commits a change, and Finalize lands it alone (the merge, the guarded fast-forward of the parent's checkout, the records hand-off down the records branch),
 asserting the outcome `Done`, the parent's tip and the file it holds.
 A second call on the landed parent is no step of it: `TestFinalize_OverRealHub`'s "an already landed parent is idempotent" holds that and stays.

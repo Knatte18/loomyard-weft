@@ -34,6 +34,7 @@
 - `plan:internal/landingcore_test#TestLandHalt` -> `func TestLandHalt(t *testing.T)`
 - `plan:internal/landingcore_test#TestParentMergeOutcome` -> `func TestParentMergeOutcome(t *testing.T)`
 - `plan:internal/landingcore#TestLeafInvariant_StandardLibraryOnly` -> `func TestLeafInvariant_StandardLibraryOnly(t *testing.T)`
+- `plan:internal/landingshed#stopEnding` -> `func stopEnding(ctx context.Context, producer string, s landingcore.Stop) *ending`
 
 **Edit:**
 - `internal/landingshed#Finalize.Call`
@@ -56,12 +57,6 @@
 - `internal/landingshed#Finalize.rebaseAfterParentMerge`
 - `internal/landingshed#Finalize.landedDiffEmpty`
 - `internal/landingshed#landingshedAllowedImports`
-- `internal/landingshed#halt`
-- `internal/landingshed#stuck`
-- `internal/landingshed#fail`
-- `internal/landingshed#landingHalt`
-- `internal/landingshed#lockEnding`
-- `internal/landingshed#gateEnding`
 - `internal/landingshed/doc.go`
 - `cmd/lym#fileLengthRatchet`
 - `docs/overview.md`
@@ -91,8 +86,14 @@ Package and its guards:
   It imports only the standard library, runs no git, starts no process, touches no filesystem and takes no lock.
   Each later core card adds one paragraph naming its family.
 - `Stop` and `StopKind` (in `stop.go`) are the ending every core rule returns where Finalize ends a call: none, halt, stuck, transient or fail, with the reason text and the halt kind's name as a string.
-  `landingshed`'s ending helpers in `stuck.go` (`halt`, `stuck`, `fail`, `landingHalt`, `lockEnding` and `gateEnding`) take a `Stop` and map it to its `*ending`; the mapping adds no wording.
-  `landingshed.HaltKind` is a string type, so a `Stop`'s halt kind name converts to it as `HaltKind(name)` with no table, and the core's names are the `HaltKind` constants' values.
+  `landingshed.HaltKind` is a string type, so a `Stop`'s halt kind name converts to it as `HaltKind(name)` with no table,
+  and the caller hands each name in as a fact, `string(HaltX)`, so the core declares none.
+- `stopEnding`, new in `landingshed`'s `stuck.go`, maps a `Stop` onto `halt`, `stuck`, `fail` or `landingHalt` by its kind and adds no wording; a none `Stop` gives nil.
+  A fail or transient `Stop` ends in `fail` with `errors.New` of the reason, the transient one first marked `shedengine.TransientGitTransport`;
+  where the moved code wraps an error it read, the caller keeps building that error, so its chain stays.
+  Each moved choice's caller hands `stopEnding` the core's `Stop`,
+  except where the moved code logs a field with its warning, such as `"error", err`: that caller keeps calling `stuck` with the core's reason and the field.
+  The helpers `halt`, `stuck`, `fail`, `landingHalt`, `lockEnding` and `gateEnding`, and every caller of them outside the moved functions, stay as they are.
 - `internal/landingshed/doc.go` gains one line: `internal/landingcore` decides the rules this package reads the facts for, and this package reads the hub and acts on the answer.
 - `internal/landingcore/leaf_enforcement_test.go` is tier0, package `landingcore`, modelled on `internal/fabriccore/leaf_enforcement_test.go`:
   `TestLeafInvariant_StandardLibraryOnly` calls `scankit.AssertImportAllowlistNoStale` over `internal/landingcore` with no module import allowed,

@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/gitrepo/broadrig_test.go`
+- `internal/gitrepo/flows_integration_test.go`
 - `plan:internal/gitrepo#NewRigRepo` -> `func NewRigRepo(t testing.TB) string`
 - `plan:internal/gitrepo#NewRigRemote` -> `func NewRigRemote(t testing.TB) (remote, clone string)`
 - `plan:internal/gitrepo#RigClone` -> `func RigClone(t testing.TB, remote string) string`
@@ -35,12 +36,15 @@ its exported names are visible to the external test package `gitrepo_test` too.
 `RigCommit` writes and commits a file through `gitkit.CommitFile` and returns the commit; `RigRefSHA` reads a ref's commit through git.
 They take the shapes of `newRepo`, `newRepoWithRemote`, `cloneFromBare`, `publishedClone` and `featureClone`, which card 23 replaces with them.
 
+The five flows live in `internal/gitrepo/flows_integration_test.go`, a `tier1` file of package `gitrepo_test`, since the rig's support file holds no test function.
 Flows, each a tier1 test of `gitrepo_test` (`tiergate.Require(t, 1)`) over the rig with `t.Run` steps, entering through the exported `gitrepo` API and asserting outcomes and repository state, never message text (D6):
 
 - `TestReadsFlow`: the reads of `ancestry_integration_test.go`, `blobread_integration_test.go`, `firstparentreads_integration_test.go`, `gitreads_integration_test.go`, `reportreads_integration_test.go`, `remote_integration_test.go`, `worktree_test.go` and `gitrepo_test.go`,
   bar a read `parity_test.go` holds, which is no step (D6).
 - `TestLocalWritesFlow`: commit, empty commit, path commit, stage, merge, replay and history writes, reset, and the own-branch plumbing's local half.
-- `TestPushAndFetchFlow`: push, leased push, retry, the push round, the destination (with the in-process tracking writes as `7fb00112a` leaves them once merged), remote branch and tag delete, fetch and pull.
+- `TestPushAndFetchFlow`: push, leased push, the push round, the destination (with the in-process tracking writes as `7fb00112a` leaves them once merged), remote branch and tag delete, fetch and pull.
+  D6 lists retry in this flow, but it is no step: an external test reaches neither the unexported `pushSleep` nor `pushMaxAttempts`,
+  so `internal/gitrepo/pushretry_integration_test.go`, in package `gitrepo`, stays and holds it.
 - `TestRemoteRefsLockFlow`: the remote-refs lock's interleavings, keeping the child-process entry points `push_test.go` declares.
 - `TestTreeStreamFlow`: tree streaming and packing.
 

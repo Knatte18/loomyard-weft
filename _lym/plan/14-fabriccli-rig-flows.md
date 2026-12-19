@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/fabriccli/broadrig_test.go`
+- `internal/fabriccli/pairlife_integration_test.go`
 - `plan:internal/fabriccli_test#copyCLIHub` -> `func copyCLIHub(t *testing.T) *hubforge.Hub`
 - `plan:internal/fabriccli_test#runFabricVerb` -> `func runFabricVerb(t *testing.T, dir string, args ...string) (map[string]any, int)`
 - `plan:internal/fabriccli_test#TestCommand_PairLifeFlow` -> `func TestCommand_PairLifeFlow(t *testing.T)`
@@ -40,12 +41,13 @@ Card 22 moves the remaining hub and repository builders of the package's test fi
 
 Flows, each a tier1 test of `fabriccli_test` that enters through the verbs with `t.Run` steps and asserts outcomes and repository state, never message text (D6):
 
-- `TestCommand_PairLifeFlow` (new): a pair's life through the verbs, clone, add, reconcile, sync status, push, remove and cleanup `--remote`,
+- `TestCommand_PairLifeFlow` (new, in `internal/fabriccli/pairlife_integration_test.go`, a `tier1` file of `fabriccli_test`): a pair's life through the verbs, clone, add, reconcile, sync status, push, remove and cleanup `--remote`,
   with the remove verdict's ended and stopped cases and the reconcile-for-remove unreachable case reached through real hub state.
   It holds the steps of `TestCommand_CloneFlow`, `TestCommand_AddAndReconcileOverOneHub`, `TestCommand_PushAndSyncFlow`, `TestCommand_RemoveScenario` and `TestCommand_CleanupRemoveScenario` that card 22 deletes.
 - The merge scenario's envelope and exit code: `TestCommand_MergeScenario` is already that flow and stays as it is.
 - An anchor change through the verbs and its queue: `TestCommand_Anchor` gains steps for the refusals card 13 moved that real state reaches,
   a foreign owner through the board, an unfinished run and a held driver lock, and the landing queue mark of `TestAcquireBranchLock_WritesTheLandingsAStandingMarkOwes`.
+  The mark steps name each parent shape of that test's table that they reach through the verb.
   A standing move record is no step: only a failed apply or finish leaves one, which no real hub state reaches, so card 13's `TestAnchorOwnerRefusal` rows hold its exemption.
   A refusal whose fact only reed, a dobby, hibernation, the relay or a gate answers stays with `TestChangeAnchor`'s standing-fake rows (D4).
 

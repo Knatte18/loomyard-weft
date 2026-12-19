@@ -56,7 +56,9 @@ The broker's admission rules in `internal/strandbroker/decidegit.go` are another
   whether routes are installed is no fact of it.
   When `HostRoutes` answers true, the engine still calls `installedRoutes`, which refuses with its words ("this process installed no routes to the host … way forward: run the verb through the lym binary") when none are installed, as `ownRecordsRoute` and `tentBoardRoute` do today;
   so a tented write with no routes refuses and never falls back to the local `StageAndCommit`.
-  `commitRecordsPathsHeld` and `commitBoardPaths` take the host route or the local `StageAndCommit` by the answer; a skipped git or empty path list still returns first.
+  `commitRecordsPathsHeld` and `commitBoardPaths` take the host route or the local `StageAndCommit` by the answer.
+  `commitRecordsPaths` keeps its skipped-git and empty-path returns ahead of `commitRecordsPathsHeld`,
+  and `commitBoardPaths` keeps its order: the local `StageAndCommit` when no host route applies, and the empty-paths return only on the host route.
 
 Tests, tier0 in package `fabriccore_test`, literal expected values:
 the refusal texts (`HostCommitRefusal`, `HostOwnBranchRefusal`, `HostRecordsBranchRefusal`, `HostBoltHeadRefusal` and `HostRecordsPull`'s refusal text) join `internal/fabriccore_test#TestHostRunRules` as rows of its `{name, got, want}` table, the wanted substrings naming the refusal and its way forward;

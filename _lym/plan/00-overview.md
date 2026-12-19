@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -60,6 +60,12 @@ so the `Describe` writer reads it in the task branch's diff and copies the figur
   The caller keeps every read, seam call, write, lock and sleep, keeps its own signature, and asks the function at each choice.
   A refusal or way forward that moves keeps its words, character for character; a row asserts the kind, the step and the verb a way forward names, not the whole text (D2, D7).
   Expected values are literals.
+  A moved rule declares no name another package owns: where its home cannot import the declaring package, the name is a field of its facts,
+  which the caller fills from the declaring constant or helper, and a row hands its own literal in.
+  In `landingcore` that covers names such as halt kind names (`string(HaltX)`), reason prefixes (`LandingStopPrefix`, `OwnerHaltPrefix`), the producer name and resume step (`gotoResumeStep`),
+  config and beam key names (`keyName`, `gateKeyName`, `beamPullRequestName`), the `beamsetting` keys and mode values, `configengine.AbsentValue`,
+  a declared error's text such as `ErrNoFixReviewHalt`'s, and a path list rendered under a cap (`dirtyPathList`).
+  The root's adopt subject, which `ownerHaltReason` writes as the literal `"root"`, stays that literal in `landingshed`, handed in as a fact, so `landingshed` gains no import for it.
 - **Rationale:** D2, D3 and `PATTERN-loom-core`'s model.
 - **Applies to:** cards 2 to 7, 10 to 13, 15 and 17
 
@@ -83,7 +89,8 @@ so the `Describe` writer reads it in the task branch's diff and copies the figur
 - **Decision:** Every redundancy run is `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package> -out .scratch/test-redundancy-test-cut-landing-fabric-<package base name>.md`,
   with `tier2` added for `internal/pairteardown` alone, one run and one file per package, one at a time (D9).
   Card 19 runs them and quotes each `redundancy: <pkg> (<n> tests)` line; a cut card deletes only what a kept row or flow covers, only the report's removable set together,
-  keeps every test whose rule no row or flow holds yet, and runs its package's report again as the proof that no rule was left untested (D7).
+  and keeps every test whose rule no row or flow holds yet (D7).
+  Each package's report runs once, in card 19; no cut card runs it again (D9).
   `fabriccore` and `fabricengine` get the report for the figures alone: `fabriccore`'s cut is card 9's fold, and no `fabricengine` flow is cut (D1).
 - **Rationale:** D7 and D9.
 - **Applies to:** cards 19 to 23
@@ -109,7 +116,9 @@ so the `Describe` writer reads it in the task branch's diff and copies the figur
 ### Decision: the push tracking writes of 7fb00112a
 
 - **Decision:** `7fb00112a` reaches this branch only when Finalize merges the parent, so card 17 reads the files it touches as that commit left them and moves only the choices that version still decides inline,
-  keeping the in-process tracking-ref and upstream writes and their fallbacks out of the move; the push tests it added or changed are left to the push flow's fold on D7's terms.
+  keeping the in-process tracking-ref and upstream writes and their fallbacks out of the move.
+  The push tests it changed are not folded, since the commit reaches the branch only after the cut cards; the builders they call move onto the rig,
+  and `newBareRemote`, `newRepoWithRemote` and `cloneFromBare`, which `TestPush` and `TestOwnBranchPlumbing` call, keep their old names as bindings.
 - **Rationale:** the record's added entry on D3's push-destination moves.
 - **Applies to:** cards 17, 18 and 23
 

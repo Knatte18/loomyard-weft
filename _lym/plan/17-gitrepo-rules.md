@@ -38,7 +38,9 @@ Per the decision record's added entry on the push tracking writes, the branch do
 Before editing, read `pushdestination.go`, `push_test.go`, `push_destination_integration_test.go` and `ownbranch_integration_test.go` as that commit left them, with `git show 7fb00112a:<path>`, and `trackingwrites.go` it adds.
 Move only the choices that version still decides inline: the push-remote choice, the tracking ref's refspec match, the record-skip guard and the keep-newer, absent and no-op switch.
 Keep the in-process tracking-ref and upstream writes and their fallbacks to git out of the move, and write the move so it merges onto that version: change the decision lines, not the write calls around them.
-The push tests that commit added or changed are left to the push flow's fold on D7's terms (card 18 and card 23).
+That commit inserts its in-process write between the close of `moveTrackingRef`'s keep-newer block and its last `runChecked`,
+so write the `chooseTrackingRefMove` call with the lines from that block's close to that `runChecked` byte for byte as they are.
+The push tests that commit changed are not folded (card 23).
 
 - `choosePushDestination` holds `resolvePushDestination`'s choice over config values: the remote (the branch's push remote, `remote.pushDefault`, the upstream remote, else `origin`),
   whether the push sets the upstream (no upstream, remote or merge, and not when the remote is not configured), and the tracking ref (the destination of the first fetch refspec matching the branch ref, else none).

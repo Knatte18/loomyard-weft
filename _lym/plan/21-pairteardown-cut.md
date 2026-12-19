@@ -7,6 +7,7 @@
 **Edit:**
 - `internal/pairteardown#`
 - `docs/research/no-fake-other-modules/loom-landing.md`
+- `pattern/PATTERN-run-fsm.md`
 
 **Extends:**
 - `docs/benchmarks/test-cut-landing-fabric.md`
@@ -22,7 +23,7 @@
 
 **Intent:**
 Cut `internal/pairteardown`'s narrow tests (D1, D4, D7) by the saved report `.scratch/test-redundancy-test-cut-landing-fabric-pairteardown.md`.
-This card touches the package's `_test.go` files, its `doc.go`, and production code only by deleting what nothing calls after the cut.
+This card touches the package's `_test.go` files, its `doc.go`, the comments step 6 names, `pattern/PATTERN-run-fsm.md`, and production code only by deleting what nothing calls after the cut.
 
 1. Delete a test when a row of `TestTeardownRules` (card 15), a kept pure function's table or the flow of card 16 holds its rule, when it re-checks a lower package's rule, when it pins wording, or when it pins a past finding a row or flow covers (D7).
    The existing tier1 tests `TestRemoveOrphanPair`, `TestRemovalsOfAReviewPair`, `TestRemoveBenchPairs`, `TestHandOverOwnedElsewhere`, `TestPushRun_*`, `TestReadRunPulled` and `TestReadRun_ListingAndCache` go where `TestTeardown_EndedPairFlow` holds their steps.
@@ -34,10 +35,12 @@ This card touches the package's `_test.go` files, its `doc.go`, and production c
 5. `builderbudget_test.go` (tier0, package `pairteardown_test`, `!windows` like the package's other external files):
    `TestPairteardownTests_StayWithinTheBuilderCallCap` calls `scankit.RequireFixtureBuilderCap` over `internal/pairteardown` with `builderCallCap` at the post-cut count (the `0` is a placeholder), advising a `TestTeardownRules` row or a flow step. It adds under 0.3 seconds to one tier0 run.
 6. `internal/pairteardown/doc.go` gains a paragraph on the rig, the flow, the rule rows and the kept fakes, naming no deleted fake; `teardown.go`'s comment on `Teardown`'s function fields no longer says the untagged tests drive the sequence with fakes.
+   The comment at `internal/pairteardown/followup.go:21` names the test that keeps the `runShedRow` pin: `TestReadRun_RowNamesMatchTheBattenRecipe` when step 2 keeps it, else the `TestTeardownRules` row that replaces it.
+   In `pattern/PATTERN-run-fsm.md`, the holders `TestReadRun` and `TestPushRun_HandsOverOnATakeover` become the `TestTeardownRules` row or `TestTeardown_EndedPairFlow` step that replaces each.
 7. In `docs/research/no-fake-other-modules/loom-landing.md`'s `pairteardown` section (D11): `runFakes`, `removeRecorder` and `recordingRemover` say done and name what replaced them;
    `fakeSubstrates` says it is removed elsewhere and kept only for `TestTeardown_CallSequence` and `TestEndForCancel`; `closeRecordingAPI` stays, naming `TestCloseOpenPullRequest`.
-8. Run the report again with the same command and add a `### pairteardown` part to the figures file's `## Deleted tests`, naming for each deleted test file the row or flow step now holding each rule (D7).
+8. Add a `### pairteardown` part to the figures file's `## Deleted tests`, naming for each deleted test file the row or flow step now holding each rule (D7).
 
-**ImpactSummary:** Test-only across internal/pairteardown's test files and doc.go, plus its inventory rows; production changes only by deleting code nothing calls after the cut.
+**ImpactSummary:** Test-only across internal/pairteardown's test files and doc.go, plus its inventory rows and the test names in one pattern entry; production changes only by deleting code nothing calls after the cut.
 
 **Commit:** 21: Cut pairteardown's narrow tests to the rule rows and the ended-pair flow
