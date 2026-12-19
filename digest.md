@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## wait-process-live-after-figures
 
+- 12-19 20:16 settle by ly:RELAY: relayed ly:orch's answer to question #10353 to ly:wait-process-live-after-figures:darn, because the orch answered the forward of the question
 - 12-19 20:16 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:16 settle by ly:orch: decision add: Measure the new image now and again at the run's end, because The orch never restarts the dobby for a measurement, and a run never waits for a quiet or aged machine; two snapshots with ages show the growth the run can see, and the pusher already shows it.
 - 12-19 20:16 settle by ly:RELAY: handed question #10353 on to ly:orch, because the answerer escalated: The records do not answer it. Option (1) restarts the beam dobby and waits for other runs to start on the new binary, which needs a view across runs and goes beyond the read-only measurement in the Scope line of the board entry and decision record ('Once both changes are installed, read the anonymous memory (/proc/<pid>/smaps_rollup) of a waiting loom step, the dobby and the pusher, and of all of one Go-driven run's processes'). Option (2) does not clearly meet the Problem line ('The heap a process grows while it works was not measured after the change'), since the processes on the new image are minutes old. Neither record states a minimum process age, a restart, or whether early figures are acceptable, so the choice is open. For the orch to decide: whether the dobby is restarted (or has since restarted), and whether the run waits for grown processes (the asker suggests at least an hour of work) or reports early figures with ages named. The asker's reported state: binary 2cf93d863 installed at 21:12:55, and the dobby and other runs' loom steps still on the old image.
@@ -1518,7 +1519,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
-- 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
 
 ## tent-probe-private-home
 
