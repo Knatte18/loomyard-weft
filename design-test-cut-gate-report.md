@@ -1,6 +1,6 @@
 # Replace gatecli's and the report engine's narrow tests with broad flows
 
-`test-cut-gate-report` · Task · enhancement, testkit · starting · Worktree-Create
+`test-cut-gate-report` · Task · enhancement, testkit · starting · Seed-Child
 
 Depends on: [`test-growth-guard`](design-test-growth-guard.md)
 
