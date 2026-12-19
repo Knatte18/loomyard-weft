@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:00:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:00:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-machinecli
+
+- 12-19 21:00 settle by ly:RELAY: started an answerer for question #10388 from ly:test-fold-machinecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T21 farm-gate-drops-update-files
 
@@ -45,12 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
 - 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
-
-## test-fold-machinecli
-
-- 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-reed
 
@@ -1058,8 +1059,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:58 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-19 12:56 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
 
 ## gatecli-test-cost-cut
 
