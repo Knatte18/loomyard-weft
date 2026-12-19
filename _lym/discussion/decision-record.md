@@ -11,6 +11,12 @@ A fix sets the budget from what a tented session sends in a normal run, or names
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Budget change rides on a tenter v0.13.2 fixture
+
+Decision: Raise session_bytes to 1048576 in internal/tenting/agentpolicy/grants.yaml and bump go.mod to tenter v0.13.2, which the orch asked ten:orch to cut with the same fixture change; record the measured basis in the policy comment and docs/tenter-network.md. Until the tag exists, write the change and docs and wait on the tag for the gate.
+
+Rationale: Option (a): the pin test stays honest, T5 lands before T6 which depends on it, and T6's later bump takes tenter main, which carries the same figure.
+
 ## Constraints
 
 ## Auto-mode assumptions
