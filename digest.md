@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:23:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:23:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-report-slowest-tests
+
+- 12-19 12:23 landing by ly:DOBBY: gate-report-slowest-tests: landed as c01609a3df63
+- 12-19 11:23 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
+- 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
+- 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
+- 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
 
 ## gatecli-test-cost-cut
 
@@ -174,14 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
 - 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
 - 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
-
-## gate-report-slowest-tests
-
-- 12-19 11:23 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
-- 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
-- 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
-- 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
 
 ## tent-policy-lag-claude-notice
 
