@@ -1,0 +1,16 @@
+{
+  "slug": "cost-baseline-gate-noise-floor",
+  "handle": "T2",
+  "title": "Cost-baseline gate halts a run for a 0.1 s CPU overshoot",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "052ec8f85e5d0c93b4350289a08f968b2e95faba",
+  "landing_time": "2026-12-19T09:31:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
