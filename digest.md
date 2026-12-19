@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-ideengine
+
+- 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:16 settle by ly:RELAY: started an answerer for question #10355 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10347 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## wait-process-live-after-figures
 
@@ -16,22 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
 - 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
-
-## test-fold-ideengine
-
-- 12-19 20:16 settle by ly:RELAY: started an answerer for question #10355 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10347 from ly:test-fold-ideengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## B1 farm-refuses-during-deploy-gap
 
