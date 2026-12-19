@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:48:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:48:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## git-reads-in-process
@@ -1647,6 +1647,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 14:48 settle by ly:AUTONOMY: started the intake agent ly:intake over #512, because the intake row gives the module the timed intake
 - 12-19 14:48 settle by ly:RELAY: dropped ly:orch's reply #10072, because its forward has no entry in the relay record
 - 12-19 14:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 14:35 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T20 test-growth-guard: depends_on; removed T7 baseline-stale-branch

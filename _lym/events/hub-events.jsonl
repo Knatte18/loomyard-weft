@@ -10375,3 +10375,4 @@
 {"time":"2026-12-19T14:48:26.08794571Z","id":"ca73491e5770987b","machine":"neve","actor":"ly:orch","slug":"git-reads-in-process","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-19T14:48:28.322409396Z","id":"82702c384138e2fb","machine":"neve","actor":"ly:RELAY","slug":"git-reads-in-process","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T14:48:31.024634904Z","id":"e616afc6eab4a2ef","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"dropped ly:orch's reply #10072","why":"its forward has no entry in the relay record","class":"lym-settle"}
+{"time":"2026-12-19T14:48:45.668471972Z","id":"f353f13b620f112b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"started the intake agent ly:intake over #512","why":"the intake row gives the module the timed intake","class":"lym-settle"}
