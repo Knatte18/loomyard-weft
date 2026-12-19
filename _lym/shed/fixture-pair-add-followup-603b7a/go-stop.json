@@ -1,0 +1,13 @@
+{
+  "stop": {
+    "id": "20261219T173951.802558886Z-1",
+    "stop_key": {
+      "current_producer": "Code-Burler-Fix",
+      "history_length": 9,
+      "state": "failed"
+    },
+    "facts": {}
+  },
+  "open": false,
+  "opened": 1
+}

@@ -7,5 +7,6 @@
       "title": "Git-dir ref and upstream-config writes may run in process under git's lock files",
       "digest": "a8eefe3ae607fa112f7ef2c5efe7cb8350935017eba8a626735099a3c4b47171"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
