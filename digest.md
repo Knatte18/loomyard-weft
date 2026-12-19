@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:13:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:14:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-wait-process-fold
 
+- 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
 - 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
 - 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
