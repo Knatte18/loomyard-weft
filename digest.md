@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:23:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:23:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
@@ -1623,6 +1623,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 16:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-cold-restore-sent-32a623a0, because the note-to-task row gives the module the line's notes
 - 12-19 15:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `test-cut-second-wave`; notes waiting: none; notes gone: none; tasks released: none, because test-cut-second-wave is a user note, which is never a task; it is a decision to take after test-cut-shuttle lands, so I set triage_skip on it and made nothing.
 - 12-19 15:54 settle by ly:AUTONOMY: started the triage agent ly:triage over test-cut-second-wave, because the note-to-task row gives the module the line's notes
 - 12-19 15:51 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
