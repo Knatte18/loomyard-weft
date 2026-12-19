@@ -33,3 +33,9 @@ Rationale: A loomcli redundancy run is what hung Neve; the agent shell refuses g
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-602679 -->
+- Ruled by arbiter on 2026-12-19, on finding F2, at round 1 at Code-Bouncer of run testtiming-redundancy-capped: Option (a): on a Linux host that cannot cap a scope, the per-process data-segment limit from internal/proc is Goal item 2's cap there, the same cap the child test already gets; no tree-wide cap is built, and the code and the F3 wording that states the weaker bound stay as they are.
+<!-- /lym:ruling arbiter-r1-602679 -->
