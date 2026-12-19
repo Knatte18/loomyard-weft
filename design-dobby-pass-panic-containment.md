@@ -1,6 +1,6 @@
 # Contain a panic in a goroutine an in-process pass starts
 
-`dobby-pass-panic-containment` · Task · bug, dobby, batten · starting · Worktree-Create
+`dobby-pass-panic-containment` · Task · bug, dobby, batten · starting · Seed-Child
 
 Depends on: [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
 
