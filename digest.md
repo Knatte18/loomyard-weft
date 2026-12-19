@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:04:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:04:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-pair-beam-git-cut
 
+- 12-19 14:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 14:04 settle by ly:RELAY: started an answerer for question #10039 from ly:loomcli-pair-beam-git-cut:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 13:48 settle by ly:RELAY: relayed ly:orch's answer to question #10025 to ly:loomcli-pair-beam-git-cut:darn, because the orch answered the forward of the question
 - 12-19 13:48 settle by ly:orch: decision add: Measure with the git census; leave internal/gitrepo to git-reads-in-process, because git-reads-in-process owns internal/gitrepo; two runs editing the same methods would conflict at landing.
