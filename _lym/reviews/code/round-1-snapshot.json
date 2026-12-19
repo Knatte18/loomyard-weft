@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c1639fed3d1009807a536295d430a38a4680f06c",
+  "added_decisions": [
+    {
+      "title": "Measure from the dobby log as it stands",
+      "digest": "808680741ac3fcdfc81f1a9e11d2cfdb82a96cd2bac800f873cbd9523a787e47"
+    }
+  ]
+}
