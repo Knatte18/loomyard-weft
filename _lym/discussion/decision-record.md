@@ -166,6 +166,12 @@ Rationale: the entry's done-when; `PATTERN-test-speed` states a cheaper-test aim
 
 Rationale: a name left pointing at a deleted test or file misleads the next reader, and a stale ratchet entry fails the length guard.
 
+### Added after Discussion (parent, 2026-12-19): Deletion goes by the redundancy report, one card per package
+
+Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
+
+Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ffbdc9460`, 2026-12-19, for scale; D7's measurements are the figures the change states:
