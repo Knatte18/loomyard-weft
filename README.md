@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 17:44 UTC; every age below is as of then.
+Rendered 2026-12-19 17:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -108,7 +108,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Record-Write | neve |  | 41m<br>40m | deploy, landing |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Drift-Baseline | neve |  | 41m<br>40m | deploy, landing |
 
 ### Ready (1)
 
