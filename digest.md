@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:01:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:01:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-0ae4d0
@@ -1513,6 +1513,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 13:01 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-a0c69b, because the note-to-task row gives the module the line's notes
 - 12-19 12:57 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:56 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:56 board-write by operator: changed T10 farmlive-release-only: depends_on; changed T3 boardengine-git-calls-rest: depends_on; removed T9 gatecli-test-cost-cut; removed T16 boardengine-broad-flow-tests
