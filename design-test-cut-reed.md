@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · starting · Seed-Child
+`test-cut-reed` · Task · enhancement, testkit · starting · Open-Window
 
 ## Goal
 
