@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:45:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:45:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 test-cut-rank-by-cost
 
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
@@ -1547,7 +1548,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
 
 ## burler-fix-no-review-on-resume
 
@@ -1786,5 +1786,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:52 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-gate, dobby-pass-panic-containment, because the note-to-task row gives the module the line's notes
 - 12-18 19:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-sandbox-agent-policy`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, which `lym board entry-types` never makes a task, and it needs the operator to run `lym tenter approve` from a host shell, so I set a `triage_skip` on it.
 - 12-18 19:49 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 19:45 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-only-gate-failure-loops, halt-note-flattens-stop-report, flaky-startcapture-wait-record, because the note-to-task row gives the module the line's notes
 
