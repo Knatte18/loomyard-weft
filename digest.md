@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:23:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:25:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 test-growth-guard
+
+- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## loomcli-pair-beam-git-cut
 
@@ -1603,10 +1607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-board-module
 
 - 12-18 14:42 landing by ly:DOBBY: autonomy-board-module: landed as e9d3b762221b
-- 12-18 14:25 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
 
 ## planparser-extensionless-targets
 
@@ -1617,7 +1617,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
 - 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
 
 ## fork-git-guard-heredoc-data
 
