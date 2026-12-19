@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:05:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:05:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-reed
 
+- 12-19 15:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:05 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 - 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
