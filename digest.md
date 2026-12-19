@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:18:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:18:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 test-cut-landing-fabric
+
+- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## T10 test-cut-gate-report
 
@@ -191,14 +200,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
 - 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
 - 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
-
-## T16 test-cut-landing-fabric
-
-- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## tent-policy-agent-cache
 
