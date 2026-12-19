@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:33:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:33:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 land-notice-missing-on-landing
-
-- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
-- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## test-cut-cli-misc
 
+- 12-19 18:33 settle by ly:RELAY: started an answerer for question #10277 from ly:test-cut-cli-misc:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:32 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
 - 12-19 17:47 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
 - 12-19 17:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -36,6 +30,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
 - 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
+
+## T2 land-notice-missing-on-landing
+
+- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
+- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## test-cut-loom-plan
 
