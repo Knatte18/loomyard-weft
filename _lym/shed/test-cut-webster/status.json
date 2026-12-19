@@ -1,11 +1,11 @@
 {
-  "current_producer": "Dependency-Await",
+  "current_producer": "Drift-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
+    "now": "Drift-Await",
+    "last": "Dependency-Await → done",
     "wait": ""
   },
   "history": [
@@ -441,6 +441,14 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/reviews/plan/round-2-bouncer-ledger.md",
       "at": "2026-12-19T16:02:46Z",
       "started_at": "2026-12-19T16:02:24Z",
+      "block": "Arras"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-19T16:02:57Z",
+      "started_at": "2026-12-19T16:02:48Z",
       "block": "Arras"
     }
   ],
