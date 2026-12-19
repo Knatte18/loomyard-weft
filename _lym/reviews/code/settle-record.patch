@@ -1,0 +1,363 @@
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 356c19ecc..0ac234f3d 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -141,8 +141,9 @@ producers:
+         # existing behaviour, recorded the same way under a title opening "No bug fixed".
+         # The check judges the tests by the red-first kind of the hub's language row, and a hub whose
+         # row names the kind none passes it, since the check cannot judge the tests there.
+-        # A diff that adds no test holds the run without spending an attempt until a new commit or that
+-        # record lands. It has no fixer: only the writer can make a test show the bug.
++        # A diff from the merge base that changes only prose, every path a .md file, passes with no record.
++        # Otherwise a diff that adds no test holds the run without spending an attempt until a new commit
++        # or the parent's record lands. It has no fixer: only the writer can make a test show the bug.
+         - name: red-first
+           attempts: 3
+         # The drift gate runs the drift check over the committed code against the sealed expectation and
+diff --git a/contracts/specs/loom-discussion-spec.md b/contracts/specs/loom-discussion-spec.md
+index f723db3ed..2ee1fca49 100644
+--- a/contracts/specs/loom-discussion-spec.md
++++ b/contracts/specs/loom-discussion-spec.md
+@@ -145,13 +145,15 @@ The Discussion-Write lead's record for a `bug` entry states up front what the re
+ - `## Goal` names the observed fault and the steps that reproduce it.
+ - `## Constraints` states the root cause and the evidence it rests on, or names what is still unknown about it.
+ - An `## Acceptance criteria` bullet names the test that fails on the merge base and passes after the fix,
+-  states why no test seam exists, or states that the entry fixes no bug.
++  states why no test seam exists, states that the entry fixes no bug, or states that the fix changes only prose.
+   The test reaches the bug through code the merge base already has.
+ 
+ A record's statement that no test seam exists does not lift the red-first gate;
+ only the parent's `### Added after Discussion` entry whose title opens `No test seam` does.
+ A `bug` entry that fixes no bug, such as one that only adds tests pinning existing behaviour,
+ is lifted the same way by the parent's added entry whose title opens `No bug fixed`.
++A fix whose diff from the merge base changes only prose, every changed path a `.md` file, passes the gate with no added entry:
++lym judges the paths, so no one asks the parent.
+ 
+ ### Parts no writer authors
+ 
+diff --git a/contracts/stencils/darn/darn-fragment-bug-entry.md b/contracts/stencils/darn/darn-fragment-bug-entry.md
+index 75137650e..41dda039d 100644
+--- a/contracts/stencils/darn/darn-fragment-bug-entry.md
++++ b/contracts/stencils/darn/darn-fragment-bug-entry.md
+@@ -4,8 +4,9 @@
+ 
+ ## A bug entry
+ 
+-The task's board entry is labelled `bug`, so the fix's test must fail before the fix.
+-Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
++The task's board entry is labelled `bug`, so a fix that changes code needs a test that fails before the fix.
++For such a fix, write a test that reaches the bug through code the merge base already has,
++so it fails on the merge base and passes with the fix.
+ Where an existing test covers the behaviour the bug breaks, the failing case goes into that test, as a row or an assertion;
+ a new test function is written only as `## Test economy` below allows.
+ Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
+@@ -13,15 +14,18 @@ It fails when every one of them passes there.
+ The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
+ A test that does not build or load there counts as failing where the kind sees it, as one that reads a member only your change adds.
+ On a hub whose row names the red-first kind `none` the check cannot judge the tests, and the gate passes.
+-When the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
++A fix whose diff from the merge base changes only prose, every changed path a `.md` file, needs no test:
++the gate passes it, so ask your parent nothing about a test.
++Otherwise, when the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
+ When the bug has no seam a test can reach, send your parent `lym creel post --parent --expect-reply "<text>"` naming why,
+ and ask it to record that with `lym loom decision add` under a title opening `No test seam`; then end your turn to wait.
+ When the entry fixes no bug, as one that only adds tests pinning existing behaviour, its tests pass on the merge base by design:
+ invent no bug, and before you write code ask your parent the same way to record that under a title opening `No bug fixed`.
+ 
+-The commit that fixes the bug records the cause its test confirmed as a trailer line in the last paragraph of its commit message:
++The commit that fixes the bug records the cause its test confirmed, or for a prose-only fix the defect in the prose,
++as a trailer line in the last paragraph of its commit message:
+ 
+-`Root-Cause: <the defect in the code that the failing test confirmed>`
++`Root-Cause: <the defect the fix removes: in the code, as the failing test confirmed, or in the prose>`
+ 
+ Name the defect, never the symptom the entry reports.
+ Code-Review reads this line.
+diff --git a/docs/overview.md b/docs/overview.md
+index e893b4e35..29154dae9 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1557,6 +1557,7 @@ User-facing modules each get one `lym <module>` namespace:
+   its `drift` gate entry checks the code's changes against that expectation.
+   For an entry labelled `bug`, its `red-first` gate entry runs `lym gate red-first` and holds the handoff until a test the diff adds or changes fails on the merge base,
+   unless the parent recorded an added decision titled `No test seam`, or `No bug fixed` for a change that only adds tests pinning existing behaviour;
++  a diff from the merge base that changes only prose, every path a `.md` file, passes with no decision;
+   a diff with no test holds the handoff without spending an attempt until a new commit or that record;
+   the check judges the tests by the red-first kind of the hub's language row,
+   and a hub whose row names the kind `none` passes the gate, since the check cannot judge the tests there;
+diff --git a/internal/gateslot/redfirst.go b/internal/gateslot/redfirst.go
+index 9ddffdda7..4fcb63acf 100644
+--- a/internal/gateslot/redfirst.go
++++ b/internal/gateslot/redfirst.go
+@@ -3,7 +3,10 @@
+ 
+ package gateslot
+ 
+-import "strings"
++import (
++	"path"
++	"strings"
++)
+ 
+ // RedFirstGreenExit is the exit code of a `lym gate red-first` call.
+ // Every test the diff adds or changes passed on the base in that call.
+@@ -39,6 +42,24 @@ func LiftsRedFirst(title string) bool {
+ 	return strings.HasPrefix(lower, strings.ToLower(NoTestSeamTitle)) || strings.HasPrefix(lower, strings.ToLower(NoBugFixedTitle))
+ }
+ 
++// proseExtension is the extension of a prose file, which holds no code a test could show failing before a fix.
++const proseExtension = ".md"
++
++// ProseOnly reports whether a diff that changes the slash-separated paths changes only prose.
++// Such a fix has no code a red-first test could reach, so the red-first gate passes it without a record.
++// An empty diff changes nothing and is not prose-only.
++func ProseOnly(paths []string) bool {
++	if len(paths) == 0 {
++		return false
++	}
++	for _, changed := range paths {
++		if path.Ext(changed) != proseExtension {
++			return false
++		}
++	}
++	return true
++}
++
+ // RedFirstCall renders the call a site runs to check that the diff's tests fail on the merge base.
+ // It is `lym gate red-first --gate <key>`, and runs the tiers of the named gate key.
+ func RedFirstCall(key string) string {
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 89331b04b..006189933 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -83,6 +83,7 @@
+ // An entry without the `bug` label (gateslot.BugLabel) passes at once and runs nothing.
+ // So does a decision record holding an added entry whose title opens gateslot.NoTestSeamTitle.
+ // So does one whose title opens gateslot.NoBugFixedTitle, for a change that only adds tests pinning existing behaviour.
++// So does a committed diff from the merge base that changes only prose, as gateslot.ProseOnly judges its paths.
+ // The check judges the tests by the red-first kind of the hub's language row.
+ // A hub whose row names the kind none passes too, since no check can show the test red there.
+ // So does a change whose tests the row's kind cannot select or run.
+diff --git a/internal/loomshed/redfirstgate.go b/internal/loomshed/redfirstgate.go
+index 2d239def4..70066be79 100644
+--- a/internal/loomshed/redfirstgate.go
++++ b/internal/loomshed/redfirstgate.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+@@ -31,6 +32,10 @@ type RedFirstGate struct {
+ // It then reads the decision record at recordPath.
+ // An added entry there whose title opens with gateslot.NoTestSeamTitle or gateslot.NoBugFixedTitle passes the same way.
+ // The title is compared case-insensitively.
++// mergeBase reads the task branch's merge base.
++// A diff from it to HEAD that gateslot.ProseOnly judges prose-only passes too:
++// a fix that changes no code has no test to show red, and no agent need ask for a record.
++// A nil mergeBase skips that check.
+ // Otherwise it runs command through verifytree.Verify over worktreeRoot, keeping its record, marker and log in verifyDir.
+ // command is the site's own `lym gate red-first --gate <key>` call.
+ // siteLabel names the call site in the running marker, and the closures' shared count of their calls is the attempt.
+@@ -50,8 +55,9 @@ type RedFirstGate struct {
+ // On that same tree it runs no command again.
+ // Any other failed run, a timeout or an unjudged run included, judged none of the diff's tests and fails terminally:
+ // no change to the code mends it, and resuming the run runs the check again.
+-// A labels read error, a record read or parse error, a HEAD read error and a verify error are returned errors.
+-func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels func() ([]string, error), recordPath string, hold *verifytree.PauseHold) RedFirstGate {
++// A labels read error, a record read or parse error and a merge base or diff read error are returned errors.
++// So are a HEAD read error and a verify error.
++func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels func() ([]string, error), recordPath string, mergeBase func() (string, error), hold *verifytree.PauseHold) RedFirstGate {
+ 	g := &redFirstGate{
+ 		paths:        verifytree.NewPaths(worktreeRoot, verifyDir),
+ 		worktreeRoot: worktreeRoot,
+@@ -59,6 +65,7 @@ func NewRedFirstGate(worktreeRoot, verifyDir, siteLabel, command string, labels
+ 		command:      command,
+ 		labels:       labels,
+ 		recordPath:   recordPath,
++		mergeBase:    mergeBase,
+ 		hold:         hold,
+ 	}
+ 	return RedFirstGate{Gate: g.arrival, Final: g.final}
+@@ -72,6 +79,7 @@ type redFirstGate struct {
+ 	command      string
+ 	labels       func() ([]string, error)
+ 	recordPath   string
++	mergeBase    func() (string, error)
+ 	hold         *verifytree.PauseHold
+ 	// attempt counts the closures' calls.
+ 	attempt int
+@@ -170,7 +178,8 @@ func (g *redFirstGate) final() (shuttleengine.GateResult, error) {
+ }
+ 
+ // exempt reports whether the entry needs no red-first check:
+-// it is not labelled a bug, or the parent recorded that the bug has no test seam or that the change fixes no bug.
++// it is not labelled a bug, the parent recorded that the bug has no test seam or that the change fixes no bug,
++// or the committed diff from the merge base changes only prose.
+ func (g *redFirstGate) exempt() (bool, error) {
+ 	entryLabels, err := g.labels()
+ 	if err != nil {
+@@ -193,6 +202,21 @@ func (g *redFirstGate) exempt() (bool, error) {
+ 			return true, nil
+ 		}
+ 	}
++	if g.mergeBase == nil {
++		return false, nil
++	}
++	base, err := g.mergeBase()
++	if err != nil {
++		return false, fmt.Errorf("loomshed: red-first gate: read the merge base: %w", err)
++	}
++	changed, err := gitrepo.New(g.worktreeRoot).ChangedPaths(base, "HEAD", gitrepo.DiffQuery{})
++	if err != nil {
++		return false, fmt.Errorf("loomshed: red-first gate: %w", err)
++	}
++	if gateslot.ProseOnly(changed) {
++		logger.Info("loomshed: red-first gate ran nothing, the diff from the merge base changes only prose", "gate", g.siteLabel, "attempt", g.attempt, "base", base)
++		return true, nil
++	}
+ 	return false, nil
+ }
+ 
+diff --git a/internal/loomshed/redfirstgate_test.go b/internal/loomshed/redfirstgate_test.go
+index 4baa2ca05..d94e6650b 100644
+--- a/internal/loomshed/redfirstgate_test.go
++++ b/internal/loomshed/redfirstgate_test.go
+@@ -34,10 +34,12 @@ func TestRedFirstGate_VerdictPerLabelRecordAndExitCode(t *testing.T) {
+ 	}
+ 
+ 	tests := []struct {
+-		name         string
+-		labels       func() ([]string, error)
+-		record       string
+-		command      string
++		name    string
++		labels  func() ([]string, error)
++		record  string
++		command string
++		// changed are the files a commit on top of the merge base changes.
++		changed      []string
+ 		wantErr      error
+ 		wantPassed   bool
+ 		wantPending  bool
+@@ -76,6 +78,23 @@ func TestRedFirstGate_VerdictPerLabelRecordAndExitCode(t *testing.T) {
+ 			command:    "exit 3",
+ 			wantPassed: true,
+ 		},
++		{
++			name:       "a diff from the merge base that changes only prose passes with no record and runs nothing",
++			labels:     bugLabels,
++			record:     validDecisionRecord,
++			command:    "exit 4",
++			changed:    []string{"README.md", "stencil.md"},
++			wantPassed: true,
++		},
++		{
++			name:        "a diff that changes code beside prose still runs the check and holds",
++			labels:      bugLabels,
++			record:      validDecisionRecord,
++			command:     "exit 4",
++			changed:     []string{"README.md", "fix.go"},
++			wantPending: true,
++			wantRan:     true,
++		},
+ 		{
+ 			name:    "a bug entry whose decision record cannot be read is the gate's error",
+ 			labels:  bugLabels,
+@@ -231,14 +250,19 @@ func TestRedFirstGate_VerdictPerLabelRecordAndExitCode(t *testing.T) {
+ 			gitkit.Git(t, worktree, "config", "user.email", "test@test.com")
+ 			gitkit.Git(t, worktree, "config", "user.name", "Test")
+ 			gitkit.CommitFile(t, worktree, "a.txt", "a\n", "init")
++			base := gitkit.Git(t, worktree, "rev-parse", "HEAD")
++			for _, changed := range tt.changed {
++				gitkit.CommitFile(t, worktree, changed, "changed\n", "change "+changed)
++			}
+ 			recordPath := filepath.Join(t.TempDir(), "decision-record.md")
+ 			if tt.record != "" {
+ 				if err := os.WriteFile(recordPath, []byte(tt.record), 0o644); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
++			mergeBase := func() (string, error) { return base, nil }
+ 
+-			gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", tt.command, tt.labels, recordPath, nil)
++			gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", tt.command, tt.labels, recordPath, mergeBase, nil)
+ 			closure := gate.Gate
+ 			if tt.final {
+ 				closure = gate.Final
+@@ -296,7 +320,7 @@ func TestRedFirstGate_FinalOnTheHeldTreeFailsFromTheHoldWithoutRunningTheCheck(t
+ 		t.Fatal(err)
+ 	}
+ 	bugLabels := func() ([]string, error) { return []string{gateslot.BugLabel}, nil }
+-	gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", "exit 4", bugLabels, recordPath, nil)
++	gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", "exit 4", bugLabels, recordPath, nil, nil)
+ 	if held, err := gate.Gate(); err != nil || !held.Pending {
+ 		t.Fatalf("Gate() = %+v, %v; want a pending hold", held, err)
+ 	}
+@@ -347,7 +371,7 @@ func TestRedFirstGate_HoldRunsNothingUntilACommitOrTheRecordLands(t *testing.T)
+ 		}
+ 	}
+ 	writeExitCode("4")
+-	gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", "exit $(cat "+exitCodePath+")", bugLabels, recordPath, nil).Gate
++	gate := NewRedFirstGate(worktree, verifyDir, "Darn-Write red-first gate", "exit $(cat "+exitCodePath+")", bugLabels, recordPath, nil, nil).Gate
+ 
+ 	steps := []struct {
+ 		name        string
+diff --git a/internal/shedrecipe/doc.go b/internal/shedrecipe/doc.go
+index 72b41f47d..2bdfa695d 100644
+--- a/internal/shedrecipe/doc.go
++++ b/internal/shedrecipe/doc.go
+@@ -85,6 +85,7 @@
+ // It holds until a test the diff adds or changes fails on the merge base.
+ // The parent may instead record a decision titled `No test seam`, for a bug no test can reach.
+ // A decision titled `No bug fixed` passes it too, for a change that only adds tests pinning existing behaviour.
++// A diff from the merge base that changes only prose, every path a `.md` file, passes with no decision.
+ // The check judges the tests by the red-first kind of the hub's language row.
+ // A hub whose row names the kind none passes it, since the check cannot judge the tests there.
+ // A diff that adds no test holds the run without spending an attempt.
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 7e3e18766..30c57d580 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -66,6 +66,7 @@ const gateVerify = "verify"
+ // "red-first" requires the absolute env.WorktreeRoot, env.VerifyDir and env.DecisionRecordPath,
+ // and the non-nil env.EntryLabels and env.RedFirstCommand;
+ // it returns loomshed.NewRedFirstGate's closures over the call env.RedFirstCommand renders for the row's gate key;
++// the optional env.VerifyMergeBase is the base of its prose-only pass;
+ // the site label is "<row name> red-first gate" and the hold is env.VerifyHold;
+ // its entry is MayHold, since the gate holds the run on a refusal its writer may not lift, and carries the gate's Final;
+ // any other value is an error naming the key and every legal value.
+@@ -344,6 +345,7 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 
+ // resolveRedFirstGate checks the Env the "red-first" gate requires and returns its closures.
+ // They run the call env.RedFirstCommand renders for gateKey, labelled "<row> red-first gate" and held by env.VerifyHold.
++// They pass a diff from the base env.VerifyMergeBase reads that changes only prose; a nil reader skips that pass.
+ func resolveRedFirstGate(entry, row, gateKey string, env Env) (loomshed.RedFirstGate, error) {
+ 	for _, root := range []struct{ field, value string }{
+ 		{"WorktreeRoot", env.WorktreeRoot}, {"VerifyDir", env.VerifyDir}, {"DecisionRecordPath", env.DecisionRecordPath},
+@@ -358,5 +360,5 @@ func resolveRedFirstGate(entry, row, gateKey string, env Env) (loomshed.RedFirst
+ 	if err := requireSeam(entry, "RedFirstCommand", env.RedFirstCommand); err != nil {
+ 		return loomshed.RedFirstGate{}, err
+ 	}
+-	return loomshed.NewRedFirstGate(env.WorktreeRoot, env.VerifyDir, row+" red-first gate", env.RedFirstCommand(gateKey), env.EntryLabels, env.DecisionRecordPath, env.VerifyHold), nil
++	return loomshed.NewRedFirstGate(env.WorktreeRoot, env.VerifyDir, row+" red-first gate", env.RedFirstCommand(gateKey), env.EntryLabels, env.DecisionRecordPath, env.VerifyMergeBase, env.VerifyHold), nil
+ }
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 2938fbc8e..6fe594284 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -115,9 +115,10 @@ type Env struct {
+ 	// GuardCommand is the told lookup of the call of a guard pass's gate key, read by a fixer element's "guards" key.
+ 	// It answers "" when the hub's gate.yaml declares no such key, which turns the guard pass off.
+ 	GuardCommand func(gateKey string) (string, error)
+-	// VerifyMergeBase is the told reader of the task branch's merge base, read by the "verify" gate.
++	// VerifyMergeBase is the told reader of the task branch's merge base, read by the "verify" and "red-first" gates.
+ 	// It is the base of the headroom lint and the notebook lint, or of all three lints when VerifyTreeScope is set.
+-	// Nil skips the headroom and notebook lints.
++	// It is also the base of the red-first gate's pass of a diff that changes only prose.
++	// Nil skips the headroom and notebook lints and that pass.
+ 	VerifyMergeBase func() (string, error)
+ 	// VerifyTreeScope is the told lookup, keyed by a row's gate key, of the task diff's tree classification.
+ 	// It answers the tree-scoped command and true for a diff wholly under the configured trees, and false otherwise.
