@@ -1,0 +1,841 @@
+diff --git a/docs/benchmarks/running-tests.md b/docs/benchmarks/running-tests.md
+index a2353a9d2..b27a5d67a 100644
+--- a/docs/benchmarks/running-tests.md
++++ b/docs/benchmarks/running-tests.md
+@@ -1,17 +1,18 @@
+ # Running the tests
+ 
+-How to run Loomyard's Go test suite, what the five tiers mean,
++How to run Loomyard's Go test suite, what the six tiers mean,
+ and the timing harness that produces the tables in [test-suite-timing.md](test-suite-timing.md).
+ For the recorded numbers themselves, see that file — this one is the "how", not the "how fast".
+ 
+-## The five tiers
++## The six tiers
+ 
+-The suite is split into five tiers, and which tier a test belongs to is decided by one rule: **a test earns a tier above `tier0` for touching a real substrate, never merely for being slow.**
++The suite is split into six tiers, and which tier a test belongs to is decided by one rule: **a test earns a tier above `tier0` for touching a real substrate, never merely for being slow.**
++`tier5` is the one exception: release tests, which need what `tier1` needs, run there because they matter at release, not on each change.
+ A test names its tier in its opening `tiergate.Require(t, N)` call, and one test binary per package holds every tier: `LYM_TEST_TIER`, which each tier in `gate.yaml` sets, chooses at run time which tier's tests run, and an unset variable runs `tier0`.
+ "Substrate" means one of a fixed set of categories a hermetic, in-process unit test cannot fake: real `git` subprocess spawning, real filesystem junction/symlink creation, real `tmux` sessions, real cross-compilation, and a real network service.
+ A test that is merely slow — a big table-driven case, a large in-memory fixture — stays in `tier0`.
+ 
+-The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and `lym gate test --tier <n>` runs one over a scope lym computes or `--all`.
++The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier5`, and `lym gate test --tier <n>` runs one over a scope lym computes or `--all`.
+ 
+ - **`tier0` — the default offline loop** (`lym gate test --tier 0`): pure-unit and static-guard tests only.
+   No `git init` / `git worktree add` / fixture-tree copies anywhere in a `tier0` test — that is the tier's **premise** (a cheap, expected-to-fail `git rev-parse` on an error path, e.g. via `hubgeometry.Resolve`, is still allowed and does not violate it).
+@@ -26,7 +27,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and
+ 
+ > **`tier1` is not a regression of `tier0`.** The heavy git work used to run inside the default loop and made it slow (~82 s historically); the two-tier split moved that work behind `-tags integration`. Same work, now off the default path. When reading a timing table, compare _down_ a column (is this package fast in the loop I run?), never _across_ (`tier0` vs `tier1` are not comparable — `tier1` is the superset).
+ 
+-Further opt-in tiers exist alongside `integration`, each gating a distinct kind of live substrate rather than widening `integration` itself:
++Further opt-in tiers exist alongside `integration`, each but `tier5` gating a distinct kind of live substrate rather than widening `integration` itself:
+ 
+ - **`tier2` — `tmux`** (`lym gate test --tier 2`): tests that start a real tmux server and drive real panes.
+   It needs `tmux` on `$PATH` and spends no tokens.
+@@ -37,6 +38,10 @@ Further opt-in tiers exist alongside `integration`, each gating a distinct kind
+ - **`tier4` — the network** (`lym gate test --tier 4 <package>`): tests that reach a real GitHub repository over the network.
+   It spends no tokens.
+   Finalize runs it over the packages a landing's change reaches.
++- **`tier5` — the release** (`lym gate test --tier 5`): `internal/farmlive`'s tests, which install, update and probe a built `lym` and serve it to a peer.
++  The production deploy runs it before it signs a release, and signs none when it fails.
++  A task's gate runs it only when the change touches a path the tier's `watch_paths` names, or under `--no-carry`.
++  Finalize never runs it.
+ 
+ The tiers do not nest: `LYM_TEST_TIER=1` does not run `tier0`'s tests and does not include a higher tier, and a run that wants several names a range (`LYM_TEST_TIER=1-2`).
+ `cmd/lym/tierpurity_test.go` holds `tier0` to its premise and `cmd/lym/llmtier_test.go` keeps LLM spawns inside `tier3`.
+@@ -62,6 +67,9 @@ lym gate test --tier 3 ./internal/<package> -- -run <TestName>
+ # tier4 — a real GitHub repository over the network, one package by hand.
+ lym gate test --tier 4 ./internal/reviewtask
+ 
++# tier5 — the release tests: a built lym installed, updated, probed and served to a peer.
++lym gate test --tier 5
++
+ # One package of a tier, verbose, with per-test seconds.
+ lym gate test --tier 0 ./internal/fabricengine -- -v
+ ```
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 20bbd4acf..144fa020d 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -323,7 +323,9 @@ At each of its syncs, once a minute and at each change of the peer record, it co
+ into `/var/lib/lymfarm-release`, which the peer setup script makes owned by the operator and readable by the farm user.
+ It shares only a release that verifies against the key the machine trusts and whose `lym` is the installed one,
+ so a dev build or a hand deploy shares nothing.
+-A production deploy on a machine that holds the release key signs a release.
++A production deploy on a machine that holds the release key first runs the hub's `release` gate key,
++`lym gate test --wait --gate release`, with the `lym` it installed.
++It signs a release only when that call passes; when it fails, `lym` stays installed and no release is written.
+ That release, or one the machine's peer service installs, so reaches the farm user's server within a minute.
+ A deploy on a machine without the key signs no release,
+ so the `lym` it installs is shared only when it matches a release the machine already holds.
+diff --git a/docs/overview.md b/docs/overview.md
+index f78a054d8..40a35acc6 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1409,8 +1409,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate farm replace-listener` brings the listener onto the installed `lym`:
+   it ends a live listener of another binary or farm config that records no active run and starts another,
+   and leaves one with an active run to drain.
+-  A production deploy (`go run ./tools/deploy`) on a machine that holds a release key also writes a signed release,
+-  and runs `replace-listener` in each hub whose farm is on.
++  A production deploy (`go run ./tools/deploy`) on a machine that holds a release key also runs the hub's `release`
++  gate key, `lym gate test --wait --gate release`, with the `lym` it installed.
++  Only when that call passes does it write a signed release and run `replace-listener` in each hub whose farm is on;
++  when it fails, `lym` stays installed and no release is written.
+   A linked machine that trusts that key has its listener install the release its farm offers.
+   Each peer link carries releases both ways, so a deploy reaches a machine through any peer that holds its release.
+   The listener provisions the farm it holds for the hub's language, Go, .NET or Python as `gate.scoper` names it:
+diff --git a/internal/farmlive/commands_integration_linux_test.go b/internal/farmlive/commands_integration_linux_test.go
+index 688be5d69..859c62f4e 100644
+--- a/internal/farmlive/commands_integration_linux_test.go
++++ b/internal/farmlive/commands_integration_linux_test.go
+@@ -177,7 +177,7 @@ func spawnLine(log, message string) string {
+ }
+ 
+ func TestTheCommandsModeRunsTheGatesOwnAttempt(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	bin := lymbin.Build(t)
+ 
+diff --git a/internal/farmlive/crashreport_integration_linux_test.go b/internal/farmlive/crashreport_integration_linux_test.go
+index 6ead5773f..09c9a4246 100644
+--- a/internal/farmlive/crashreport_integration_linux_test.go
++++ b/internal/farmlive/crashreport_integration_linux_test.go
+@@ -20,10 +20,8 @@ import (
+ // TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime runs a C# program that fails fast in a .NET run.
+ // The runtime writes a crash report, and the run copies it into its output and names it in the result.
+ // The run builds the program offline, with the SDK's own targeting pack.
+-//
+-//lym:only upkeep
+ func TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime(t *testing.T) {
+-	tiergate.Require(t, 2)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	dotnet, err := exec.LookPath("dotnet")
+ 	if err != nil {
+diff --git a/internal/farmlive/doc.go b/internal/farmlive/doc.go
+index a4670556a..16ee74528 100644
+--- a/internal/farmlive/doc.go
++++ b/internal/farmlive/doc.go
+@@ -2,4 +2,9 @@
+ // those that install or push a release, whose `lym` is probed before it replaces another,
+ // and those of what a run does around its commands.
+ // It holds tests alone, and no production code imports it.
++//
++// Its tests matter when a release goes out, so they run in tier5, apart from every other package's tests.
++// The production deploy runs that tier before it signs a release, and it runs by hand with `lym gate test --tier 5`.
++// A task's gate runs it only when the change touches the farm, release or peer code they test.
++// The tier's watched paths in the hub's gate config name that code.
+ package farmlive
+diff --git a/internal/farmlive/ownuser_integration_linux_test.go b/internal/farmlive/ownuser_integration_linux_test.go
+index 6f00c654a..672010635 100644
+--- a/internal/farmlive/ownuser_integration_linux_test.go
++++ b/internal/farmlive/ownuser_integration_linux_test.go
+@@ -108,7 +108,7 @@ func awaitRestart(t *testing.T, ended <-chan error) {
+ // TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes deploys on the serving machine while its server runs.
+ // The release then travels from the server to the sender, the way that no push of the sender's covers.
+ func TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	bin := lymbin.Build(t)
+ 	signer := netkit.Signer(1)
+@@ -147,7 +147,7 @@ func TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes(t *testing.T) {
+ }
+ 
+ func TestOwnUserFarmInstallsAReleaseAsItsMachineDoes(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	bin := lymbin.Build(t)
+ 	build := buildIDOf(t, bin)
+diff --git a/internal/farmlive/peerservice_integration_linux_test.go b/internal/farmlive/peerservice_integration_linux_test.go
+index 1d5605d61..8121b2315 100644
+--- a/internal/farmlive/peerservice_integration_linux_test.go
++++ b/internal/farmlive/peerservice_integration_linux_test.go
+@@ -202,7 +202,7 @@ func (m *peerMachine) stayLinked(t *testing.T) {
+ }
+ 
+ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	bin := lymbin.BuildWithLDFlags(t, "-X github.com/Knatte18/loomyard/internal/buildinfo.Channel="+buildinfo.ChannelProduction)
+ 	commit := netkit.ProbedCommit(t, bin)
+diff --git a/internal/farmlive/releaseprobe_integration_linux_test.go b/internal/farmlive/releaseprobe_integration_linux_test.go
+index 9015269be..f955ce347 100644
+--- a/internal/farmlive/releaseprobe_integration_linux_test.go
++++ b/internal/farmlive/releaseprobe_integration_linux_test.go
+@@ -74,7 +74,7 @@ func probedReceiver(t *testing.T) receiver {
+ }
+ 
+ func TestAProbedReleaseIsInstalled(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 
+ 	t.Run("AVerifiedOfferIsFetchedAndInstalled", func(t *testing.T) {
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index e9b16c192..2856ca56d 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -217,7 +217,7 @@ func heldSleep(name, marker string) string {
+ // TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn drives one server through a release's whole route.
+ // Its steps run in order, each on what the ones before it left.
+ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	r0 := lymbin.BuildWithLDFlags(t,
+ 		"-X github.com/Knatte18/loomyard/internal/buildinfo.Channel="+buildinfo.ChannelProduction)
+@@ -531,7 +531,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ }
+ 
+ func TestUpdate(t *testing.T) {
+-	tiergate.Require(t, 1)
++	tiergate.Require(t, 5)
+ 	t.Parallel()
+ 	bin := lymbin.Build(t)
+ 	built := buildIDOf(t, bin)
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index d7df9d2cc..040fd3495 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -87,6 +87,10 @@
+ // On every key of scope `all`, one touching `gate.risk.high_paths` narrows none.
+ // A change of inert files alone leaves every tier of the key that carries nothing to run, this one included.
+ // It runs whole with no parent branch, when the share falls back, under `--no-carry` and when it takes no targets.
++// A key of scope `card`, `diff` or `own` runs a `gate.tiers.<tier>.watch_paths` tier only for a change it watches.
++// It runs the tier whole when the task's change touches a file a pattern matches, and runs no test of it otherwise.
++// A change that cannot be read runs it whole, and a key of scope `all` or explicit targets run it as any other tier.
++// Under `--no-carry` or a tier's `carry: false`, a key of scope `card`, `diff` or `own` runs it whole on any change.
+ // A key of scope `marked` runs only the tests marked for it, as the Held tests section says.
+ // Explicit `<targets>` beside `--gate` replace the key's scope, bar a key of scope `marked`, whose call they narrow.
+ // Each run record carries the key as `gate_key`.
+diff --git a/internal/gatecli/keynames.go b/internal/gatecli/keynames.go
+index 52938cbc8..9ff5a90a2 100644
+--- a/internal/gatecli/keynames.go
++++ b/internal/gatecli/keynames.go
+@@ -27,6 +27,7 @@ const (
+ 	tierTimeoutMinLeaf = "timeout_min"
+ 	tierFilterLeaf     = "filter"
+ 	tierDiffOnlyLeaf   = gateslot.TierDiffOnlyLeaf
++	tierWatchPathsLeaf = gateslot.TierWatchPathsLeaf
+ 	tierResultsLeaf    = "results"
+ 	tierFarmLeaf       = "farm"
+ )
+diff --git a/internal/gatecli/scope.go b/internal/gatecli/scope.go
+index 32e4b8754..fe045b228 100644
+--- a/internal/gatecli/scope.go
++++ b/internal/gatecli/scope.go
+@@ -304,6 +304,7 @@ func printLines(w io.Writer, lines []string) {
+ // A scope that runs the change's packages alone names their importers, which a vet run compiles:
+ // a --card scope under the card key, a key of scope own, and a key a low-risk change narrows.
+ // A guard or watch scan error refuses with its file, line and way forward.
++// Every computed, --base and --card scope then takes withWatchPathTiers's share of each watched tier.
+ // ctx bounds the derivation, so a stalled `go list` is killed when it ends.
+ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, green *greenRun) (scope, error) {
+ 	request = withGateScope(cfg, request)
+@@ -340,7 +341,11 @@ func computeScope(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	if len(request.cards) > 0 {
+ 		form = scopeCard
+ 	}
+-	return scopeKindOf(cfg).derive(ctx, scopeCall{cfg: cfg, location: location, root: root, request: request, form: form, green: green})
++	sc, err := scopeKindOf(cfg).derive(ctx, scopeCall{cfg: cfg, location: location, root: root, request: request, form: form, green: green})
++	if err != nil {
++		return scope{}, err
++	}
++	return withWatchPathTiers(ctx, cfg, location, root, request, sc), nil
+ }
+ 
+ // goPackagesScope returns the computed, --base or --card scope over the Go packages a change reaches.
+@@ -483,7 +488,7 @@ func mergedModules(modules []moduleTargets) []moduleTargets {
+ func highRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest) bool {
+ 	facts := gatecore.RiskFacts{Applies: true, Patterns: len(cfg.Risk.HighPaths) > 0, Gate: request.gate, KeyName: gateslot.RiskHighPathsKeyName()}
+ 	if facts.NeedsChange() {
+-		paths, ok := taskChangePaths(ctx, location, root, request, facts.KeyName, "scope own")
++		paths, ok := taskChangePaths(ctx, location, root, request, facts.KeyName, "keeps scope own")
+ 		facts.ChangeRead = ok
+ 		facts.Ranked = ok && cfg.RiskOf(paths) == gateslot.RiskHigh
+ 	}
+@@ -507,7 +512,7 @@ func lowRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.Lo
+ 		Patterns: len(cfg.Risk.LowPaths) > 0, Gate: request.gate, KeyName: gateslot.RiskLowPathsKeyName(),
+ 	}
+ 	if facts.NeedsChange() {
+-		paths, ok := taskChangePaths(ctx, location, root, request, facts.KeyName, "scope diff")
++		paths, ok := taskChangePaths(ctx, location, root, request, facts.KeyName, "keeps scope diff")
+ 		facts.ChangeRead = ok
+ 		facts.Ranked = ok && cfg.RiskOf(paths) == gateslot.RiskLow
+ 	}
+@@ -521,11 +526,11 @@ func lowRiskChange(ctx context.Context, cfg gateslot.Config, location *lymcwd.Lo
+ // taskChangePaths returns the paths of the task's change, from the merge base with the parent branch to the working tree.
+ // Untracked files are included.
+ // It reports false for a worktree with no parent branch and for a diff that cannot be read, which is logged at Warn.
+-// The warning names rankKey, the key the change is ranked under, and kept, the scope the gate key keeps.
+-func taskChangePaths(ctx context.Context, location *lymcwd.Location, root string, request testRequest, rankKey, kept string) ([]string, bool) {
++// The warning names key, the config key the change is matched against, and outcome, what the gate key does without it.
++func taskChangePaths(ctx context.Context, location *lymcwd.Location, root string, request testRequest, key, outcome string) ([]string, bool) {
+ 	base, ok, err := parentMergeBase(location)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read the merge base with the parent branch to rank the change under "+rankKey+"; the key keeps "+kept, "gate", request.gate, "cause", err)
++		logger.Warn("gate test: could not read the merge base with the parent branch to match the change against "+key+"; the key "+outcome, "gate", request.gate, "cause", err)
+ 		return nil, false
+ 	}
+ 	if !ok {
+@@ -533,7 +538,7 @@ func taskChangePaths(ctx context.Context, location *lymcwd.Location, root string
+ 	}
+ 	paths, err := impactset.ChangedPaths(ctx, root, base)
+ 	if err != nil {
+-		logger.Warn("gate test: could not read the changed files to rank them under "+rankKey+"; the key keeps "+kept, "gate", request.gate, "base", base, "cause", err)
++		logger.Warn("gate test: could not read the changed files to match them against "+key+"; the key "+outcome, "gate", request.gate, "base", base, "cause", err)
+ 		return nil, false
+ 	}
+ 	return paths, true
+@@ -840,7 +845,7 @@ func diffOnlyRisk(ctx context.Context, cfg gateslot.Config, location *lymcwd.Loc
+ 	if len(cfg.Risk.HighPaths) == 0 && len(cfg.Risk.LowPaths) == 0 {
+ 		return risk
+ 	}
+-	paths, ok := taskChangePaths(ctx, location, root, request, gateslot.RiskKeyName(), "its diff_only tiers as they are")
++	paths, ok := taskChangePaths(ctx, location, root, request, gateslot.RiskKeyName(), "keeps its diff_only tiers as they are")
+ 	if ok {
+ 		level := cfg.RiskOf(paths)
+ 		risk.High = level == gateslot.RiskHigh
+diff --git a/internal/gatecli/watchpaths.go b/internal/gatecli/watchpaths.go
+new file mode 100644
+index 000000000..db848bc1a
+--- /dev/null
++++ b/internal/gatecli/watchpaths.go
+@@ -0,0 +1,56 @@
++// watchpaths.go gives each tier that sets gate.tiers.<tier>.watch_paths its share of a task gate's call.
++
++package gatecli
++
++import (
++	"context"
++	"maps"
++
++	"github.com/Knatte18/loomyard/internal/gatecore"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// withWatchPathTiers returns sc with the share of each kept tier of request that sets gate.tiers.<tier>.watch_paths.
++// A --gate call of a key of scope card, diff or own runs such a tier whole for a change that touches a matched file.
++// It runs none of the tier otherwise, and a line on request.stderr says which.
++// Under --no-carry or a tier's carry false the tier runs whole on any change.
++// The change is the diff from the merge base with the parent branch to the working tree, untracked files included,
++// and a change that cannot be read runs the tier whole.
++// Explicit targets, a call without --gate and a key of any other scope leave sc as it is.
++func withWatchPathTiers(ctx context.Context, cfg gateslot.Config, location *lymcwd.Location, root string, request testRequest, sc scope) scope {
++	facts := gatecore.WatchPathsFacts{
++		Gate:       request.gate,
++		KeyScope:   cfg.Gates[request.gate].Scope,
++		HasTargets: len(request.targets) > 0,
++		KeyName:    tierKeyName("<tier>", tierWatchPathsLeaf),
++	}
++	watching := map[int]gateslot.Tier{}
++	for _, number := range keptTiers(cfg, request) {
++		if tier, err := cfg.Tier(number); err == nil && len(tier.WatchPaths) > 0 {
++			watching[number] = tier
++		}
++	}
++	if !facts.Narrows() || len(watching) == 0 {
++		return sc
++	}
++	paths, read := taskChangePaths(ctx, location, root, request, facts.KeyName, "runs its watch_paths tiers whole")
++	facts.ChangeRead = read
++	for _, number := range keptTiers(cfg, request) {
++		if tier, ok := watching[number]; ok {
++			touched, _ := tier.WatchedChange(paths)
++			facts.Tiers = append(facts.Tiers, gatecore.WatchPathsTier{Number: number, Touched: touched, NoCarry: request.noCarry || tier.NoCarry})
++		}
++	}
++	shares, lines := gatecore.WatchPathsShares(facts)
++	printLines(request.stderr, lines)
++	tiers := maps.Clone(sc.tiers)
++	if tiers == nil {
++		tiers = map[int]tierScope{}
++	}
++	for number, share := range shares {
++		tiers[number] = scopeShare(share)
++	}
++	sc.tiers = tiers
++	return sc
++}
+diff --git a/internal/gatecore/watchpaths.go b/internal/gatecore/watchpaths.go
+new file mode 100644
+index 000000000..510b554d4
+--- /dev/null
++++ b/internal/gatecore/watchpaths.go
+@@ -0,0 +1,66 @@
++// watchpaths.go decides what a task gate's call runs of each tier that sets gate.tiers.<tier>.watch_paths.
++
++package gatecore
++
++// WatchPathsTier is one kept tier of a call that sets gate.tiers.<tier>.watch_paths.
++type WatchPathsTier struct {
++	// Number is the tier number.
++	Number int
++	// Touched is the first changed path a pattern of the tier matches, empty when none does.
++	Touched string
++	// NoCarry means the call or the tier keeps nothing carried, so the tier runs every test each time.
++	NoCarry bool
++}
++
++// WatchPathsFacts are the facts that decide the shares of a call's watch_paths tiers.
++type WatchPathsFacts struct {
++	// Gate is the call's --gate key, empty for a call without one.
++	Gate string
++	// KeyScope is the scope of that key.
++	KeyScope string
++	// HasTargets means the call names explicit targets.
++	HasTargets bool
++	// ChangeRead means the task's change, the diff from the merge base with the parent branch, was read.
++	ChangeRead bool
++	// Tiers are the kept tiers of the call that set the key.
++	Tiers []WatchPathsTier
++	// KeyName is the full name of the key the lines cite.
++	KeyName string
++}
++
++// Narrows reports whether the call runs its watch_paths tiers by the task's change:
++// it runs a --gate key of scope card, diff or own, with no explicit targets.
++func (f WatchPathsFacts) Narrows() bool {
++	return f.Gate != "" && !f.HasTargets && (f.KeyScope == "card" || f.KeyScope == "diff" || f.KeyScope == "own")
++}
++
++// WatchPathsShares returns the share of each watch_paths tier of a call, and the lines the call prints.
++// A tier whose patterns match a changed path runs whole, and one whose patterns match none takes the empty share.
++// A tier that keeps nothing carried runs whole on any change.
++// A call whose change cannot be read runs every such tier whole, so no change passes untested for want of a diff.
++// A call that does not narrow returns no share, and its tiers run as any other tier.
++func WatchPathsShares(facts WatchPathsFacts) (map[int]TierShare, []string) {
++	if !facts.Narrows() || len(facts.Tiers) == 0 {
++		return nil, nil
++	}
++	shares := make(map[int]TierShare, len(facts.Tiers))
++	lines := make([]string, 0, len(facts.Tiers))
++	for _, tier := range facts.Tiers {
++		runs := "gate test: --gate " + facts.Gate + " runs " + tierName(tier.Number)
++		switch {
++		case !facts.ChangeRead:
++			shares[tier.Number] = TierShare{Whole: true}
++			lines = append(lines, runs+" whole, since the task's change cannot be read to match against "+facts.KeyName)
++		case tier.Touched != "":
++			shares[tier.Number] = TierShare{Whole: true}
++			lines = append(lines, runs+" whole, since the change touches "+tier.Touched+", which "+facts.KeyName+" matches")
++		case tier.NoCarry:
++			shares[tier.Number] = TierShare{Whole: true}
++			lines = append(lines, runs+" whole, since the call or the tier keeps nothing carried")
++		default:
++			shares[tier.Number] = TierShare{}
++			lines = append(lines, "gate test: --gate "+facts.Gate+" runs no test of "+tierName(tier.Number)+", since the change touches no file "+facts.KeyName+" matches")
++		}
++	}
++	return shares, lines
++}
+diff --git a/internal/gatecore/watchpaths_test.go b/internal/gatecore/watchpaths_test.go
+new file mode 100644
+index 000000000..b784298f3
+--- /dev/null
++++ b/internal/gatecore/watchpaths_test.go
+@@ -0,0 +1,77 @@
++// watchpaths_test.go covers what a task gate's call runs of a tier that sets gate.tiers.<tier>.watch_paths.
++
++package gatecore_test
++
++import (
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++	"github.com/google/go-cmp/cmp/cmpopts"
++
++	"github.com/Knatte18/loomyard/internal/gatecore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestWatchPathsShares(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const key = "gate.tiers.<tier>.watch_paths"
++	touched := []gatecore.WatchPathsTier{{Number: 5, Touched: "lymnet/farmserve/update.go"}}
++	untouched := []gatecore.WatchPathsTier{{Number: 5}}
++	uncarried := []gatecore.WatchPathsTier{{Number: 5, NoCarry: true}}
++	tests := []struct {
++		name      string
++		facts     gatecore.WatchPathsFacts
++		want      map[int]gatecore.TierShare
++		wantLines []string
++	}{
++		{
++			name:      "AChangeTouchingAWatchedFileRunsTheTierWhole",
++			facts:     gatecore.WatchPathsFacts{Gate: "darn-write", KeyScope: "own", ChangeRead: true, Tiers: touched, KeyName: key},
++			want:      map[int]gatecore.TierShare{5: {Whole: true}},
++			wantLines: []string{"gate test: --gate darn-write runs tier5 whole, since the change touches lymnet/farmserve/update.go, which gate.tiers.<tier>.watch_paths matches"},
++		},
++		{
++			name:      "AChangeTouchingNoWatchedFileRunsNoTestOfTheTier",
++			facts:     gatecore.WatchPathsFacts{Gate: "webster-fix", KeyScope: "diff", ChangeRead: true, Tiers: untouched, KeyName: key},
++			want:      map[int]gatecore.TierShare{5: {}},
++			wantLines: []string{"gate test: --gate webster-fix runs no test of tier5, since the change touches no file gate.tiers.<tier>.watch_paths matches"},
++		},
++		{
++			name:      "ATierThatKeepsNothingCarriedRunsWholeOnAnUntouchedChange",
++			facts:     gatecore.WatchPathsFacts{Gate: "card", KeyScope: "card", ChangeRead: true, Tiers: uncarried, KeyName: key},
++			want:      map[int]gatecore.TierShare{5: {Whole: true}},
++			wantLines: []string{"gate test: --gate card runs tier5 whole, since the call or the tier keeps nothing carried"},
++		},
++		{
++			name:      "AChangeThatCannotBeReadRunsTheTierWhole",
++			facts:     gatecore.WatchPathsFacts{Gate: "darn-write", KeyScope: "own", Tiers: untouched, KeyName: key},
++			want:      map[int]gatecore.TierShare{5: {Whole: true}},
++			wantLines: []string{"gate test: --gate darn-write runs tier5 whole, since the task's change cannot be read to match against gate.tiers.<tier>.watch_paths"},
++		},
++		{
++			name:  "AKeyOfScopeAllLeavesTheTierAsItIs",
++			facts: gatecore.WatchPathsFacts{Gate: "release", KeyScope: "all", ChangeRead: true, Tiers: untouched, KeyName: key},
++		},
++		{
++			name:  "ExplicitTargetsLeaveTheTierAsItIs",
++			facts: gatecore.WatchPathsFacts{Gate: "darn-write", KeyScope: "own", HasTargets: true, ChangeRead: true, Tiers: untouched, KeyName: key},
++		},
++		{
++			name:  "ACallWithoutAGateKeyLeavesTheTierAsItIs",
++			facts: gatecore.WatchPathsFacts{KeyScope: "own", ChangeRead: true, Tiers: untouched, KeyName: key},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, lines := gatecore.WatchPathsShares(tt.facts)
++			if diff := cmp.Diff(tt.want, got, cmpopts.EquateEmpty()); diff != "" {
++				t.Errorf("WatchPathsShares() mismatch (-want +got):\n%s", diff)
++			}
++			if diff := cmp.Diff(tt.wantLines, lines, cmpopts.EquateEmpty()); diff != "" {
++				t.Errorf("WatchPathsShares() lines mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 9ced7691c..2bf1b9428 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -554,6 +554,14 @@ inert_paths: ["*.md", "docs/*"]
+ 		},
+ 		{"test_cache on a vstest tier", baseKeys + `tiers: {tier0: {command: x, test_cache: true, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.test_cache": true, but the counter "vstest" keeps no test result cache; want counter go-json, or no test_cache` + fixIt},
+ 		{"diff_only beside carry false", baseKeys + `tiers: {tier0: {command: x, diff_only: true, carry: false, timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.diff_only": true beside gate.tiers.tier0.carry false, which runs the tier whole; want one of the two dropped` + fixIt},
++		{
++			"watch_paths loads in order", baseKeys + `tiers: {tier0: {command: x, timeout_min: 5, counter: vstest}, tier5: {command: x, manual: true, watch_paths: ["lymnet/farm*/*", "*.sum"], timeout_min: 5, counter: vstest}}`,
++			hubWith(func(c *Config) {
++				c.Tiers["tier0"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1}
++				c.Tiers["tier5"] = Tier{Command: "x", Parallel: 1, TimeoutMin: 5, Counter: "vstest", Slots: 1, Manual: true, WatchPaths: []string{"lymnet/farm*/*", "*.sum"}}
++			}), "",
++		},
++		{"a malformed watch_paths pattern", baseKeys + `tiers: {tier0: {command: x, watch_paths: ["lymnet/["], timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.watch_paths": "lymnet/[" is malformed: syntax error in pattern; want path.Match patterns` + fixIt},
+ 		{"filter on a command with no {filter}", baseKeys + `tiers: {tier0: {command: x, filter: "A", timeout_min: 5, counter: vstest}}`, Config{}, `config key "gate.tiers.tier0.filter": set, but the command holds no {filter}; want {filter} in the command or no filter` + fixIt},
+ 		{
+ 			"test_timeout_min defaults or loads on a command with {test_timeout}", baseKeys + `tiers: {tier0: {command: "go test -timeout {test_timeout}", timeout_min: 30, counter: go-json}, tier1: {command: "go test -timeout {test_timeout}", test_timeout_min: 25, timeout_min: 30, counter: go-json}}`,
+@@ -1001,20 +1009,22 @@ func TestConfig_Inert(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	// A tier's watch_paths match as inert_paths do, so each row also holds the first path the patterns match as a tier's.
+ 	tests := []struct {
+-		name      string
+-		patterns  []string
+-		paths     []string
+-		wantInert []bool
+-		wantAll   bool
++		name        string
++		patterns    []string
++		paths       []string
++		wantInert   []bool
++		wantAll     bool
++		wantWatched string
+ 	}{
+-		{"a base-name pattern matches at any depth", []string{"*.md"}, []string{"docs/a.md", "a.md", "a.cs"}, []bool{true, true, false}, false},
+-		{"a slash pattern matches the whole path", []string{"docs/*"}, []string{"docs/a.md", "src/docs/a.md"}, []bool{true, false}, false},
+-		{"a malformed pattern matches nothing", []string{"[", "*.md"}, []string{"a.cs", "a.md"}, []bool{false, true}, false},
+-		{"every path inert", []string{"*.md", "docs/*"}, []string{"a.md", "docs/b.png"}, []bool{true, true}, true},
+-		{"one non-inert path among inert ones", []string{"*.md"}, []string{"a.md", "b.cs"}, []bool{true, false}, false},
+-		{"an empty list is never all inert", nil, []string{"a.md"}, []bool{false}, false},
+-		{"an empty path set is never all inert", []string{"*.md"}, nil, nil, false},
++		{"a base-name pattern matches at any depth", []string{"*.md"}, []string{"docs/a.md", "a.md", "a.cs"}, []bool{true, true, false}, false, "docs/a.md"},
++		{"a slash pattern matches the whole path", []string{"docs/*"}, []string{"src/docs/a.md", "docs/a.md"}, []bool{false, true}, false, "docs/a.md"},
++		{"a malformed pattern matches nothing", []string{"[", "*.md"}, []string{"a.cs", "a.md"}, []bool{false, true}, false, "a.md"},
++		{"every path inert", []string{"*.md", "docs/*"}, []string{"a.md", "docs/b.png"}, []bool{true, true}, true, "a.md"},
++		{"one non-inert path among inert ones", []string{"*.md"}, []string{"b.cs", "a.md"}, []bool{false, true}, false, "a.md"},
++		{"an empty list is never all inert", nil, []string{"a.md"}, []bool{false}, false, ""},
++		{"an empty path set is never all inert", []string{"*.md"}, nil, nil, false, ""},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+@@ -1028,6 +1038,10 @@ func TestConfig_Inert(t *testing.T) {
+ 			if got := cfg.AllInert(tc.paths); got != tc.wantAll {
+ 				t.Errorf("AllInert(%q) = %v; want %v", tc.paths, got, tc.wantAll)
+ 			}
++			watched, ok := Tier{WatchPaths: tc.patterns}.WatchedChange(tc.paths)
++			if watched != tc.wantWatched || ok != (tc.wantWatched != "") {
++				t.Errorf("WatchedChange(%q) = %q, %v; want %q", tc.paths, watched, ok, tc.wantWatched)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index a47978a4a..737761847 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -208,6 +208,8 @@
+ // A Tier's `manual: true` keeps it out of a `lym gate test --upto` range.
+ // A Tier's `gate.tiers.<tier>.diff_only: true` makes a gate key of scope all run it over the tests its change reaches.
+ // A tier may not set it beside `gate.tiers.<tier>.carry: false`.
++// A Tier's `gate.tiers.<tier>.watch_paths` lists the paths whose change runs it at a key of scope card, diff or own.
++// ReleaseGateKey names the key the production deploy runs before it signs a release, which the template leaves out.
+ // A Tier's `carry: false` keeps a green run from being carried over an unchanged tree.
+ // A Tier's `gate.tiers.<tier>.counter` names a counter kind `internal/langtable` declares,
+ // and its `gate.tiers.<tier>.results` the results format that kind reads, or none where the kind lets it be none.
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 1727363ce..42d37e539 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -30,6 +30,9 @@ const tiersKey = "tiers"
+ // TierDiffOnlyLeaf is the key of one tier's mapping that narrows the tier to its change under a gate key of scope all.
+ const TierDiffOnlyLeaf = "diff_only"
+ 
++// TierWatchPathsLeaf is the key of one tier's mapping that lists the paths whose change runs the tier at a task gate.
++const TierWatchPathsLeaf = "watch_paths"
++
+ // tierCommandLeaf is the key of one tier's mapping that holds the tier's command.
+ const tierCommandLeaf = "command"
+ 
+@@ -139,6 +142,11 @@ func FarmSSHKeyName() string {
+ 	return keyName(FarmSSHKey)
+ }
+ 
++// ReleaseGateKeyName returns the full name of the gate.yaml key the production deploy runs before it signs a release.
++func ReleaseGateKeyName() string {
++	return keyName(GatesKey + "." + ReleaseGateKey)
++}
++
+ // RiskKeyName returns the full name of the gate.yaml mapping that holds the path risk ranking.
+ func RiskKeyName() string {
+ 	return keyName(RiskKey)
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 69bea7c77..46feaac6f 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -25,6 +25,7 @@ package_budget_exempt: []
+ # It may also hold about, dir (absolute or relative to the worktree root, the base drift.capture.dir uses too; default the worktree's anchor; a hub write refuses one that is no existing directory in the prime), env, parallel (at least 1, default 1), covers (lower tier numbers whose tests its run executes too), slots (a count of at least 1, or all; default 1), prebuilt_lym and manual (true keeps a tier above tier0 out of lym gate test --upto, so it runs only when --tier names it).
+ # More keys: filter (the tier's own test-filter expression, allowed only when the command holds {filter}), shared_build (true runs the hub's gate.build step first, once per call on this machine, once more there when it crashes, and once per call on the farm, as the first command of the call's first such run sent there), carry (false keeps a green run from being carried over an unchanged tree; default true), test_timeout_min (the minutes {test_timeout} renders as, such as 20m for go test -timeout {test_timeout}, at least 1, allowed only when the command holds {test_timeout}; default 20), memory_mb (the megabytes the tier's command may hold with every process it starts, its builds and test binaries together, before the kernel kills the largest of them and the run fails; at least 1; default no cap of the tier's own, so the command keeps the cap of the session that runs it; on a host whose user manager cannot cap a scope, each process gets memory_mb alone as its data segment limit, nothing is killed and no cap line prints), test_cache (true lets go test keep and reuse the tier's test results instead of running every test with -count=1, each tier under a cache entry of its own; a tier whose covers names this one runs each package whose tests all belong to this tier under this tier's command and env, so it reuses the same results, when this tier's command holds {targets} and {args}, bar an invocation whose packages would all go so, which runs unsplit under the covering tier's command; a carry: false or manual tier, the billed tier, a --no-carry call, a --copies call and a call of a gate key with reuse: false still run with -count=1; only with a counter that may keep a test cache, which is go-json; default false) and farm (false keeps the tier's runs on the calling machine whatever beam.gate_host says, while a call's --host farm, or a call of the upkeep key with no --host, still sends them to the farm; default true).
+ # A tier may hold gate.tiers.<tier>.diff_only: true, which makes a gate key of scope all run it over the scoper's share of the diff from the merge base with the parent branch, never over the whole tree: the impacted Go packages, the Cargo workspace crates, or the test projects and classes or test files the change reaches; a share that selects no test runs the tier not at all, though under the dotnet, python and typescript scopers a tier with gate.tiers.<tier>.shared_build still runs its build, so there a compile break is caught only by a tier that runs whole or has that key (a --diff call takes the computed scope's rule instead, under which those scopers run a tier without gate.tiers.<tier>.shared_build whole over a share that selects no test); under the dotnet scoper a share that selects classes in more than one test project counts as a shared-type change and keeps its tiers whole, a rule a --diff call does not apply, and a tier whose gate.tiers.<tier>.filter, or the call's own --filter, may select none of the test classes the change reaches runs no test; such a call runs it whole under the none scoper, when that share cannot be derived, when its command takes no targets, under --no-carry and for a change gate.risk.high_paths ranks high; refused beside gate.tiers.<tier>.carry: false; default false; it fits a slow tier, or one whose tests reach a network service, listed on gate.gates.finalize so it runs only on a landing whose change reaches its tests.
++# A tier may hold gate.tiers.<tier>.watch_paths, glob patterns matched as inert_paths patterns match: a gate key of scope card, diff or own then runs the tier whole when the task's change, the diff from the merge base with the parent branch, touches a file a pattern matches, and runs none of it otherwise, and whole when that change cannot be read, under --no-carry or with the tier's carry false; a key of scope all and a call without --gate run it as any other tier; set manual and left off every key of scope all but release, it fits tests that matter only when the code they test changes, such as a release's tests; default none.
+ # A tier with counter vstest and {args} in its command may hold results: trx, which makes the gate put the options that write a TRX results file at the front of {args} and take the run's counts, failed tests and a crashed test host's cause from that file; a call's own words after -- may then hold no results directory and no trx logger.
+ # A tier with counter pytest must set results: junit and hold {args} in its command; the gate then puts --junit-xml=<file> at the front of {args} and takes the run's counts and failed tests, collection errors included, from that file; a call's own words after -- may then hold no --junit-xml or --junitxml option.
+ # A tier with counter vitest must set results: junit and hold {args} in its command; the gate then puts --reporter=default --reporter=junit --outputFile.junit=<file> at the front of {args}, adds --passWithNoTests on a narrowed share of the tier's test files, and takes the run's counts and failed tests from that file; a call's own words after -- may then hold no --outputFile option.
+@@ -35,6 +36,7 @@ tiers: {}
+ 
+ # gate.gates maps a gate key to the tiers that site runs and the scope it runs them over, written {tiers: [<n>...], scope: card|diff|own|all|marked}.
+ # The keys lym reads: card and batch (scope card: card runs the cards' packages alone, then the guard tests of the tiers it lists or they cover; batch runs them and the packages that depend on them, then the guard step, bar a tier above tier0 that does not cover tier0, which runs the cards' packages alone), webster, finalize and adopt (scope all, the whole tree, or no tier once gate.inert_paths is set and every changed file matches it; a finalize call Finalize narrows with --tier0-base runs tier0 over the diff from the task's merge base with the parent before its merge-in and its other tiers whole; a gate.tiers.<tier>.diff_only tier, and on the finalize key every tier on a change inside gate.risk.low_paths, runs over the diff from the merge base), webster-fix, harden-burler-fix, harden-live and pr-review (scope diff, the packages the diff from the merge base changes and every package whose build or tests reach them), darn-write and code-burler-fix (scope own, the packages that diff changes alone, leaving the packages that depend on them to finalize, bar a Go package whose tests name a variable a //go:embed directive fills from a changed file; the guard step still runs every guard test outside them; like card, a call also runs tier1 over a changed package whose test files the change edits and names each changed test it leaves unrun, with the call that runs it), and upkeep (scope marked, run under the go scoper by the board-tidy agent on the main branch).
++# A hub that signs releases also declares release, of scope all, which the template leaves out: the production deploy runs its call before it signs a release, and signs none when the call fails.
+ # A hub may also declare darn-guards, of scope marked, which the template leaves out: each time Darn-Write's verify gate passes, the row runs the key's call, and a failure goes to its cold gate fixer alone, never to the writer; Weave runs the same call once its implementer is done, before Code-Review, with its failure going to a cold gate fixer the same way; a hub without the key runs no such pass.
+ # Under the go scoper a Go test marked //lym:only <key>... runs only in a --gate call whose key the marker names, and a call without --gate; every other key's call skips it.
+ # Scope marked runs only the tests marked for the key, each under its file's tier whatever tiers the key lists, so gate.gates.upkeep needs no tier1 to run marked tier1 tests; a manual tier's marked tests run only when the key lists that tier or one that covers it; a marked test of a manual tier the key names in neither way or of a tier the hub does not declare, and a key no test is marked for, refuse the call.
+diff --git a/internal/gateslot/tiers.go b/internal/gateslot/tiers.go
+index 831fe6504..7b41cfca9 100644
+--- a/internal/gateslot/tiers.go
++++ b/internal/gateslot/tiers.go
+@@ -5,6 +5,7 @@ package gateslot
+ import (
+ 	"cmp"
+ 	"fmt"
++	"path"
+ 	"regexp"
+ 	"slices"
+ 	"sort"
+@@ -74,6 +75,23 @@ type Tier struct {
+ 	// DiffOnly makes a gate key of scope all run the tier over the tests its change reaches, never the whole tree.
+ 	// It fits a tier whose tests cost too much to run on every landing, such as one that reaches a network service.
+ 	DiffOnly bool
++	// WatchPaths are glob patterns, matched as gate.inert_paths patterns match, of the files whose change runs the tier.
++	// A gate key of scope card, diff or own runs the tier whole when the task's change touches such a file.
++	// Such a key runs none of it for any other change, unless the tier or the call keeps nothing carried.
++	// A key of scope all and a call without a gate key run it as any other tier.
++	// It fits a tier whose tests matter only when the code they test changes, such as a release's tests.
++	WatchPaths []string
++}
++
++// WatchedChange returns the first of paths, worktree-relative slash paths, that a pattern of WatchPaths matches.
++// It reports false when no pattern matches any of them.
++func (t Tier) WatchedChange(paths []string) (string, bool) {
++	for _, rel := range paths {
++		if matchesPattern(t.WatchPaths, rel) {
++			return rel, true
++		}
++	}
++	return "", false
+ }
+ 
+ // MemoryLimit returns the tier's memory cap in bytes, 0 for a tier with no cap of its own.
+@@ -117,6 +135,7 @@ type tierFile struct {
+ 	MemoryMB       *int              `yaml:"memory_mb"`
+ 	Farm           *bool             `yaml:"farm"`
+ 	DiffOnly       bool              `yaml:"diff_only"`
++	WatchPaths     []string          `yaml:"watch_paths"`
+ }
+ 
+ // TestTimeoutPlaceholder is the tier command placeholder a run fills with the tier's TestTimeoutMin followed by `m`.
+@@ -180,6 +199,11 @@ const FinalizeGateKey = "finalize"
+ // An adopt runs it before it holds the hub.
+ const AdoptGateKey = "adopt"
+ 
++// ReleaseGateKey is the name of the gate.yaml key the production deploy runs before it signs a release.
++// A failed call refuses the release.
++// The template leaves the key out, so a hub that signs releases declares it.
++const ReleaseGateKey = "release"
++
+ // Scope values a gate key may hold.
+ const (
+ 	scopeCard = "card"
+@@ -272,6 +296,7 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 		TestCache:   file.TestCache,
+ 		NoFarm:      file.Farm != nil && !*file.Farm,
+ 		DiffOnly:    file.DiffOnly,
++		WatchPaths:  file.WatchPaths,
+ 	}
+ 	if tier.Manual && number == 0 {
+ 		return Tier{}, refuse("manual", "true; want false, since tier0 is the tier a call with no tier flag runs")
+@@ -325,6 +350,11 @@ func decodeTier(key string, number int, file tierFile) (Tier, error) {
+ 	if tier.DiffOnly && tier.NoCarry {
+ 		return Tier{}, refuse("diff_only", "true beside "+keyName("tiers."+key+".carry")+" false, which runs the tier whole; want one of the two dropped")
+ 	}
++	for _, pattern := range tier.WatchPaths {
++		if _, err := path.Match(pattern, ""); err != nil {
++			return Tier{}, refuse(TierWatchPathsLeaf, fmt.Sprintf("%q is malformed: %v; want path.Match patterns", pattern, err))
++		}
++	}
+ 	for _, covered := range tier.Covers {
+ 		if covered < 0 || covered >= number {
+ 			return Tier{}, refuse("covers", fmt.Sprintf("%d; want tier numbers lower than %d", covered, number))
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 3d01a0e7b..320fac40f 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -3,9 +3,9 @@
+ Tests stay fast: `tier0` is offline and spawns nothing, no test waits out a production duration,
+ and tests run in parallel.
+ 
+-## Five tiers
++## Six tiers
+ 
+-The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and `lym gate test --tier <n>` runs one.
++The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier5`, and `lym gate test --tier <n>` runs one.
+ 
+ | Tier | Needs | Costs |
+ |---|---|---|
+@@ -14,6 +14,7 @@ The hub declares its tiers in `gate.yaml`, numbered `tier0` through `tier4`, and
+ | `tier2` | a real tmux server, no LLM | slower, runs in the keys that list it and by hand |
+ | `tier3` | a real LLM session or a real desktop session | billed for an LLM, compiled by every gate and run by hand only |
+ | `tier4` | the network and a real GitHub repository, no LLM | run by Finalize over the packages a landing's change reaches, as `gate.tiers.tier4.diff_only` sets |
++| `tier5` | what `tier1` needs, for the tests of a release: a built `lym` installed, updated, probed and served to a peer | run by the production deploy before it signs a release, by hand, and by a task key only for a change `gate.tiers.tier5.watch_paths` matches or under `--no-carry` |
+ 
+ - A package builds one test binary that holds every tier's tests, and the tier is chosen at run time.
+   `internal/testkit/tiergate` reads `LYM_TEST_TIER`, one tier (`1`) or a range up to a tier (`0-2`),
+@@ -68,6 +69,7 @@ No site spells a tier list, a scope or a test command.
+ | `pr-review` | PR-Review's gate over the agent's commits | `diff` |
+ | `upkeep` | the board-tidy agent of the prime's dobby, on the main branch | `marked` |
+ | `darn-guards` | Darn-Write's guard pass, each time its verify gate passes, and Weave's guard pass once its implementer is done; a failure goes to the row's cold gate fixer, never to the writer | `marked`, declared by the hub, since the template leaves the key out |
++| `release` | the production deploy, before it signs a release; a failed call refuses the release | `all`, declared by the hub, since the template leaves the key out |
+ | By hand | the `tier3` tier | |
+ 
+ ### No gate runs `tier3`
+@@ -85,6 +87,21 @@ A `finalize` call then runs it over the impacted set of the diff from the merge
+ so a landing that does not reach a `tier4` test's package runs none.
+ A change on GitHub's side shows at the next landing that reaches the verb.
+ 
++### `tier5` runs at release
++
++`internal/farmlive`'s tests install, update and probe a built `lym` and serve it to a peer.
++They matter when a release goes out, and their package imports `internal/testkit/lymbin`, which puts it in nearly every impacted set.
++
++- The package's tests name `tier5`, and no other package's do.
++- The hub sets `gate.tiers.tier5.manual`, and lists `tier5` on the task keys of scope `card`, `diff` and `own` it wants to prove a farm change,
++  and on no key of scope `all` but `release`.
++- `gate.tiers.tier5.watch_paths` names the farm, release and peer code the tests reach, and the tests themselves.
++  A task key's call runs `tier5` whole when the change touches one of those paths, and runs no test of it otherwise.
++  A call under `--no-carry` runs it whole on any change.
++- The production deploy runs `lym gate test --wait --gate release` before it signs a release, and signs none when the call fails.
++- Bound: a change that breaks the farm through a path the patterns miss passes every task gate and Finalize,
++  and fails at the next release.
++
+ ### Every gate run takes a slot
+ 
+ Every gate build or test run holds slots of the hub's gate-slot pool,
+@@ -199,7 +216,10 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   The tier guard does so through the `tiers` lint step.
+ - A check that need not stop a task names `upkeep`:
+   the dead-code guard of [PATTERN-test-only-code](PATTERN-test-only-code.md),
+-  and every test that builds a real .NET project, whatever its package and whether or not it is watched.
++  and every test that builds a real .NET project, whatever its package and whether or not it is watched,
++  bar one in `tier5`.
++  Such a .NET test runs at a task key whose change touches a `gate.tiers.tier5.watch_paths` path, or under `--no-carry`.
++  That is accepted because a farm change must be proved before it lands.
+   The dead-code guard names `darn-guards` beside it, so the guard pass runs it once per implementation,
+   where a card gate would fail a card whose new function only a later card calls.
+   The `upkeep` key's scope `marked` runs only the tests marked for it,
+@@ -395,6 +415,8 @@ no rule asks to cover every path, case or edge.
+ This section keeps only this repository's own parts.
+ 
+ - A behavior is tested at the lowest tier its real modules run in.
++  The one exception is the release tests of [`tier5` runs at release](#tier5-runs-at-release),
++  which need what `tier1` needs and run in `tier5` because they matter at release, not on each change.
+   An in-memory or temp-dir fixture of the module's own state, or a stand-in for something outside the repository,
+   keeps it at `tier0`; such a behavior is never tested through a real hub.
+   Another module is never faked to lower a tier:
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index 0faa77789..db3d0e288 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -12,7 +12,8 @@
+ // so a process starting it while it deploys never finds the file open for writing.
+ // No pointer on origin records the deployed commit, since machines take a new build at different times.
+ //
+-// On a machine that holds a release key, a production deploy also signs a release:
++// On a machine holding a release key, a production deploy runs the hub's release gate key with the lym it installed.
++// When that call passes, it signs a release:
+ // a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+ // The key is the release's authority.
+ // A linked machine that pinned its public half installs the release its farm listener is offered.
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 3b2e63249..31283995c 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -14,6 +14,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/tools/internal/devbin"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+@@ -116,6 +117,17 @@ func run(dev bool) error {
+ 	if !signing {
+ 		return nil
+ 	}
++	// The release tests run on the installed lym before the release is signed, so a failure leaves no release to send.
++	releaseGate := exec.Command(filepath.Join(destDir, name), "gate", "test", "--wait", "--gate", gateslot.ReleaseGateKey)
++	releaseGate.Dir = root
++	releaseGate.Stdout, releaseGate.Stderr = os.Stdout, os.Stderr
++	fmt.Printf("Running the %s gate before signing the release\n", gateslot.ReleaseGateKey)
++	if err := releaseGate.Run(); err != nil {
++		return fmt.Errorf("lym is installed and no release is written: the %[1]s gate failed: %[2]w; "+
++			"way forward: if lym refused the call because the hub's gate.yaml declares no %[3]s, "+
++			"declare it from the prime with `lym config gate`; if a test failed, fix it and land the fix; "+
++			"then deploy again", gateslot.ReleaseGateKey, err, gateslot.ReleaseGateKeyName())
++	}
+ 	if err := writeRelease(root, releaseDirs, destDir, hubs); err != nil {
+ 		return fmt.Errorf("lym is installed and no release is written: %w", err)
+ 	}
