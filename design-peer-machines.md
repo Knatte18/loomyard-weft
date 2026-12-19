@@ -1,6 +1,6 @@
 # Approved lym machines run each other's gate tier runs
 
-`peer-machines` · Project · feature, farm, gate, cwd, process, testkit, pattern, docs, heddle
+`peer-machines` · Project · feature, farm, gate, cwd, process, testkit, pattern, docs, heddle · done
 
 Decision record: [Sketch](decision-peer-machines.md)
 

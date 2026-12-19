@@ -81,6 +81,7 @@
       "isolated": false,
       "brief": "",
       "body": "Groups the entries filed from the Sketch `lym-peer-mesh`: peer-link-core, peer-own-user-runner, peer-ssh-entry-link, peer-placement-keep-off, peer-watch-release-docs.\n",
+      "status": "done",
       "created": "2026-12-15T15:36:00Z",
       "revised": "2026-12-15T15:36:00Z",
       "discussed": true,
