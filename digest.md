@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:57:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:58:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 test-cut-dobby-batten
+
+- 12-19 14:58 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
+- 12-19 14:57 board-write by operator: changed T12 test-cut-dobby-batten: discussed, record_body_sha256
+- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## test-cut-webster
 
@@ -30,16 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## T12 test-cut-dobby-batten
-
-- 12-19 14:57 board-write by operator: changed T12 test-cut-dobby-batten: discussed, record_body_sha256
-- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## tent-policy-agent-cache
 
@@ -1590,8 +1591,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:18 settle by ly:RELAY: relayed the answerer's answer to question #9379 to ly:hubforge-batten-beam-board-fab:describe, because the answerer answered within the run's records
 - 12-18 15:17 settle by ly:RELAY: started an answerer for question #9379 from ly:hubforge-batten-beam-board-fab:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-18 14:57 settle by ly:RELAY: relayed ly:orch's answer to question #9353 to ly:hubforge-batten-beam-board-fab:darn, because the orch answered the forward of the question
-- 12-18 14:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## scoper-none-silent-nested-module
 
@@ -1846,5 +1845,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:58 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed P3 unattended-nights: order; changed T51 answerer-swallows-operator-step: depends_on; changed T11 autonomy-two-lev-followup-a5f6b1: depends_on; changed T10 burler-fix-rerun-no-review: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T13 stall-watch-open-concerns; removed T54 burler-fork-audit-bare-repo-push
-- 12-18 14:58 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T18 arras-hint-lacks-motif-reason
 
