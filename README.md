@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 15:25 UTC; every age below is as of then.
+Rendered 2026-12-19 15:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -86,7 +86,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md)<br>[Sketch](decision-test-cut-shuttle.md) | tapestry · light | Plan-Burler-Review | neve | `B [2]` | 1h<br>1h | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md)<br>[Sketch](decision-test-cut-webster.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
-| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Plan-Bouncer | neve | `A [1]` | 1h<br>1h | testkit |
+| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Plan-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
@@ -137,7 +137,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T10 |  |  | 36m<br>35m | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T10 |  |  | 37m<br>35m | gate, farm |
 
 ### Enhancements (1)
 
