@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:58:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:00:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-0ae4d0
 
+- 12-19 13:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: the waiter-written driver beat stands as the board entry's live-or-dead record (the entry's 'such as a heartbeat the driver writes'). childDriving only skips passes for a child whose shed state is running, and every halting stop leaves that state, so the beat's stale window matters only while a driver handles a yield or an error stop, and in the halt only for a strand that dies before its first waiter; that gap is accepted and filed as a follow-up note. F2 and F3 were fixed in round 1 (d739d90f8, 0da6a7b2a); no fixer work is left and the live gate is not red.
 - 12-19 12:58 settle by arbiter: driver restep at blocked of Code-Burler-Fix: arbiter resume of the tackler's hand-back, to Code-Burler-Fix
 - 12-19 12:58 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-19 12:56 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
@@ -1405,8 +1406,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 stencil-shared-c-followup-992085
 
 - 12-18 15:03 board-write by ly:orch: removed E2 stencil-shared-c-followup-992085
-- 12-18 12:58 board-write by ly:triage: changed E2 stencil-shared-c-followup-992085: triage_skip, because Skip of E2: needs the operator's decision (triage rules: much manual input from the operator).
-- 12-18 12:58 board-write by operator: created E2 stencil-shared-c-followup-992085 (note)
 
 ## stall-watch-open-concerns
 
@@ -1492,8 +1491,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-shared-code-rules
 
 - 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
-- 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## loomcli-core-landing-wiring
 
@@ -1715,5 +1712,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:15 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T48 loomcli-core-records-await: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T6 gate-package-rat-followup-6a6f0c; removed T28 loomcli-core-landing-wiring
 - 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
 
