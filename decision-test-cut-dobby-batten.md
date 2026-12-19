@@ -167,6 +167,12 @@ neither a `calls` entry nor a `package_costs` row records a filter or a command.
 dobbyengine, holding no `tier1` test after D4, reports none.
 The description names any task that landed on the parent and was merged in between, since `git-reads-in-process` and `loomcli-pair-beam-git-cut` also cut git calls of these flows.
 
+### Added after Discussion (parent, 2026-12-19): Deletion goes by the redundancy report, one card per package
+
+Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
+
+Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+
 ## Constraints
 
 - Production behaviour does not change: a moved rule keeps its inputs and answers, as in `836cd4121`.
