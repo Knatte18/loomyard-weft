@@ -116,3 +116,15 @@ The gate lists changed reedcli tier2 tests it did not run; card 15 touched no ti
 Reads:
 - `internal/reedcli/windowflow_integration_test.go` lines 67-240: the window flow and its subtest list; TestWindowVerbsSerial_OnAHub follows the two subtest bodies after it
 - `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer
+
+## Batch 16-reedcli-recovery-flow, attempt 1
+
+Card 16 is committed; the card gate passed, and a tier2 run of the changed reedcli tests the gate listed passed (29 discovered, 0 skipped).
+The gate's cold fixer rewrapped two comments in recovery_integration_test.go and committed them as 579ea9237, not under the card's "(fix)" subject.
+A reed CLI refusal is JSON-escaped in the output, so assert on its text through envelopeError: a quoted phrase never matches the raw bytes.
+TestSmokeSessionReconcile has lost its scrubbed-state subtest; smoke_lifecycle_test.go no longer imports os or path/filepath.
+
+Reads:
+- `internal/reedcli/recovery_integration_test.go` lines 25-50: TestRecovery_RealTmux and its four subtests
+- `internal/reedcli/smoke_lifecycle_test.go`: TestSmokeSessionReconcile and TestSmokeUpRefusesAWorktreeNameTmuxWouldRewrite
+- `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer

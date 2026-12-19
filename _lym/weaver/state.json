@@ -1,7 +1,7 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "78365dd9cab60006eeb5e99b3b8419ec6f0f50009d343f107bb4f907f6bea4f8",
+  "planFingerprint": "69f1c5f052a3fb9aa2f564fdd45987789a9277e9d7347c32743c797d8e43cc95",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
     "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
@@ -19,7 +19,7 @@
     "13-reedcli-tented-and-validator-tables.md": "123de837ab2d3a7979b8fb51a86428b0c7ca5c36c5c0c30d6ecbb715d92ecf9e",
     "14-reedcli-rig.md": "1f3e5225a1d878049a5ce28af504d2595baaf82c3698fd51ee1a98afef20531b",
     "15-reedcli-window-flow.md": "119c8f24809b313ffb151857b26d9195b3ac1cd9c169c6948bf1de2bebe583d1",
-    "16-reedcli-recovery-flow.md": "14d93ca0673a3c29cf976571db64e2b474785fe752470f918fcfe0ab4c304648",
+    "16-reedcli-recovery-flow.md": "731cc058da6644ed782c1999f4cc1cdd5136b2445c12d2a0d5111fcf2a77d060",
     "17-reedcli-cli-lifecycle-flow.md": "6542eec54b91465b18e834798af555e4eff994cb71f2622c5360fe61da32110d",
     "18-reedcli-watchdog-flow.md": "53ecf22c370790d8c569259f08b0ee030adec1cb8030ec92e0acea6245acd9f2",
     "19-reedcli-redundancy-cut.md": "94e7681edabcd305db11d5cf4c15bc2b21a015bd4c782399c27639d1fe31f44c"
@@ -689,6 +689,33 @@
         "85aa42f45a661153d1bd8aac594601dcba71bbe2"
       ]
     },
+    "16": {
+      "slug": "reedcli-recovery-flow",
+      "cards": [
+        "16-reedcli-recovery-flow"
+      ],
+      "cardHashes": {
+        "16-reedcli-recovery-flow": "731cc058da6644ed782c1999f4cc1cdd5136b2445c12d2a0d5111fcf2a77d060"
+      },
+      "startSha": "85aa42f45a661153d1bd8aac594601dcba71bbe2",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:24:40Z",
+      "begunAt": "2026-12-19T19:24:40Z",
+      "endedAt": "2026-12-19T19:30:07Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-reedcli-recovery-flow",
+        "status": "done",
+        "head_sha": "579ea923760ca05b8a45b091b3be7e35cccafed8",
+        "deviations": [
+          "docs/research/no-fake-other-modules/shuttle-reed.md"
+        ]
+      },
+      "cardShas": [
+        "579ea923760ca05b8a45b091b3be7e35cccafed8"
+      ]
+    },
     "6": {
       "slug": "reedengine-tier2-rig",
       "cards": [
@@ -900,6 +927,16 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:13:12Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/16-reedcli-recovery-flow-a1.yaml",
+      "strandGuid": "87e01a726589d8303ee0e49ce032ade9",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:24:40Z"
     }
   ],
   "batchEnds": {
@@ -907,10 +944,11 @@
     "10": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693",
     "14": "606f4c2f9b4d06be826c7998c23aec10bc9852b4",
     "15": "85aa42f45a661153d1bd8aac594601dcba71bbe2",
+    "16": "579ea923760ca05b8a45b091b3be7e35cccafed8",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
     "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
     "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
     "9": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
   },
-  "lastEnd": "85aa42f45a661153d1bd8aac594601dcba71bbe2"
+  "lastEnd": "579ea923760ca05b8a45b091b3be7e35cccafed8"
 }

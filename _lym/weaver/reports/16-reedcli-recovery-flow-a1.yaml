@@ -1,0 +1,16 @@
+status: OK
+head_sha: 579ea923760ca05b8a45b091b3be7e35cccafed8
+journal: |
+  Card 16 is committed; the card gate passed, and a tier2 run of the changed reedcli tests the gate listed passed (29 discovered, 0 skipped).
+  The gate's cold fixer rewrapped two comments in recovery_integration_test.go and committed them as 579ea9237, not under the card's "(fix)" subject.
+  A reed CLI refusal is JSON-escaped in the output, so assert on its text through envelopeError: a quoted phrase never matches the raw bytes.
+  TestSmokeSessionReconcile has lost its scrubbed-state subtest; smoke_lifecycle_test.go no longer imports os or path/filepath.
+reads:
+  - path: internal/reedcli/recovery_integration_test.go
+    lines: 25-50
+    holds: "TestRecovery_RealTmux and its four subtests"
+  - path: internal/reedcli/smoke_lifecycle_test.go
+    holds: "TestSmokeSessionReconcile and TestSmokeUpRefusesAWorktreeNameTmuxWouldRewrite"
+  - path: internal/reedcli/smoke_test.go
+    lines: 89-102
+    holds: "newRigHub and newRigHubAndServer"

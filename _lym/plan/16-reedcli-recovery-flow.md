@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/reedcli/recovery_integration_test.go`
-- `plan:internal/reedcli#TestRecovery_RealTmux` -> `func TestRecovery_RealTmux(t *testing.T)`
+- `internal/reedcli#TestRecovery_RealTmux`
 
 **Edit:**
 - `internal/reedcli#TestSmokeSessionReconcile`
