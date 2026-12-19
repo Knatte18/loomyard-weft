@@ -1,20 +1,19 @@
 {
   "stop": {
-    "id": "20261219T173051.318124491Z-3",
+    "id": "20261219T174019.474832030Z-4",
     "stop_key": {
       "current_producer": "Weave",
       "history_length": 30,
-      "state": "blocked"
+      "state": "failed"
     },
-    "history_index": 29,
     "class": "unnamed",
     "facts": {
       "class": "unnamed",
-      "settle": "orch",
-      "halts_at_row": 2,
-      "halt": "Weave/20261219T173051.318124491Z-3"
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Weave/20261219T174019.474832030Z-4"
     }
   },
-  "open": false,
-  "opened": 3
+  "open": true,
+  "opened": 4
 }
