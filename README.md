@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 15:17 UTC; every age below is as of then.
+Rendered 2026-12-19 15:18 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -143,7 +143,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 28m<br>27m | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 29m<br>27m | gate, farm |
 
 ### Enhancements (1)
 
