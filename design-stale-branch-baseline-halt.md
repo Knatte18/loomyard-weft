@@ -1,6 +1,6 @@
 # Cost gate halts a run on baselines set by landings the branch lacks
 
-`stale-branch-baseline-halt` · Task · bug, gate, loom · draft
+`stale-branch-baseline-halt` · Task · bug, gate, loom
 
 Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-idle-process-memory`](design-lym-idle-process-memory.md), [`release-gate-farm-deadlock`](design-release-gate-farm-deadlock.md)
 
