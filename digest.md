@@ -3,6 +3,21 @@
 The important events of the 24 hours up to 2026-12-19T15:18:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-cut-loom-plan
+
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:14 board-write by operator: changed T17 test-cut-loom-plan: discussed, record_body_sha256
+- 12-19 15:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 15:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
+- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
+
 ## T15 test-cut-shed
 
 - 12-19 15:18 board-write by operator: replaced the decision record of T15 test-cut-shed
@@ -136,20 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 16:04 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## T17 test-cut-loom-plan
-
-- 12-19 15:14 board-write by operator: changed T17 test-cut-loom-plan: discussed, record_body_sha256
-- 12-19 15:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 15:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
-- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
 ## git-reads-in-process
 
