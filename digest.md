@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## answerer-records-decision
 
+- 12-19 09:43 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-19 09:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
