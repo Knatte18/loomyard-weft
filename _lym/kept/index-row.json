@@ -1,0 +1,16 @@
+{
+  "slug": "lym-idle-process-memory",
+  "handle": "T8",
+  "title": "Make every long-lived lym process a lightweight CLI process",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5b909d441284b2c067dcd23a14f7e11597ad1192",
+  "landing_time": "2026-12-19T19:01:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
