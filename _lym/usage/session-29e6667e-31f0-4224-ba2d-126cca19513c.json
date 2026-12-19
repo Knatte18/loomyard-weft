@@ -1,0 +1,122 @@
+{
+  "session_id": "29e6667e-31f0-4224-ba2d-126cca19513c",
+  "row": "Plan-Write",
+  "role": "plan",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 290,
+  "cache_write_tokens": 670140,
+  "cache_read_tokens": 32999657,
+  "output_tokens": 194097,
+  "cost_usd": 13.3711224,
+  "started": "2026-12-19T13:44:58Z",
+  "ended": "2026-12-19T14:09:28Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 258,
+      "cache_write_tokens": 562742,
+      "cache_read_tokens": 32500624,
+      "output_tokens": 174692,
+      "cost_usd": 12.808706800000001
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 32,
+      "cache_write_tokens": 107398,
+      "cache_read_tokens": 499033,
+      "output_tokens": 19405,
+      "cost_usd": 0.5624156
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a1f17008dec5ea036.jsonl",
+      "role": "plan-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 63607,
+      "cache_read_tokens": 263178,
+      "output_tokens": 11932,
+      "cost_usd": 0.3310011
+    },
+    {
+      "id": "agent-a240fc49a6e56a6f1.jsonl",
+      "role": "plan-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 18,
+      "cache_write_tokens": 43791,
+      "cache_read_tokens": 235855,
+      "output_tokens": 7473,
+      "cost_usd": 0.23141450000000002
+    },
+    {
+      "id": "agent-a5167e08c4c9f51ba.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 7958,
+      "cache_read_tokens": 899057,
+      "output_tokens": 6853,
+      "cost_usd": 0.35669340000000005
+    },
+    {
+      "id": "agent-a56e0869c566882ed.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 8,
+      "cache_write_tokens": 10988,
+      "cache_read_tokens": 902901,
+      "output_tokens": 9808,
+      "cost_usd": 0.4317122
+    },
+    {
+      "id": "agent-a7268a27dd877d7a4.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 88,
+      "cache_write_tokens": 108818,
+      "cache_read_tokens": 13986110,
+      "output_tokens": 63489,
+      "cost_usd": 4.611443999999999
+    },
+    {
+      "id": "agent-a8ffca55ff011edff.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 12,
+      "cache_write_tokens": 12638,
+      "cache_read_tokens": 1518314,
+      "output_tokens": 12213,
+      "cost_usd": 0.6111608
+    },
+    {
+      "id": "agent-aa76096bb37deaca6.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 13536,
+      "cache_read_tokens": 1819615,
+      "output_tokens": 9907,
+      "cost_usd": 0.629799
+    },
+    {
+      "id": "agent-adb233ec17e74e634.jsonl",
+      "role": "plan-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 14,
+      "cache_write_tokens": 26167,
+      "cache_read_tokens": 1856906,
+      "output_tokens": 14386,
+      "cost_usd": 0.7899921999999999
+    }
+  ]
+}
