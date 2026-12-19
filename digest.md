@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## boardengine-git-calls-rest
 
+- 12-19 13:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 13:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:27 settle by arbiter: circling continue: Code-Bouncer round 1, because budget cause: open BLOCKING gc-off-pairs-repeated-literal-in-initquietbare (F5) is not deferred and the continue is open, so one more round; the fixer's commit 82bc47326 already makes initQuietBare range over autoGCOffSettings, for round 2 to confirm
 - 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
