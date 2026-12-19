@@ -1,6 +1,9 @@
 {
   "number": 1,
   "judge_subject": {
-    "kind": ""
-  }
+    "kind": "document",
+    "hash": "c783609f562bac3e61c0076d5eb58edd984d5bc38a443a56750842c188e09924"
+  },
+  "judge_base": "f0132a211f371fe796ef260100e4bab443080eeb",
+  "judge_at": "2026-12-19T14:47:19Z"
 }
