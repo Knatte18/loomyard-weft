@@ -1,6 +1,6 @@
 # Replace the dobby's and batten's narrow tests with broad flows
 
-`test-cut-dobby-batten` · Task · enhancement, testkit · draft
+`test-cut-dobby-batten` · Task · enhancement, testkit
 
 Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md)
 
