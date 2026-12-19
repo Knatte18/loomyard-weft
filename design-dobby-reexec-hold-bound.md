@@ -1,6 +1,6 @@
 # Bound how long a replaced binary holds every pass
 
-`dobby-reexec-hold-bound` · Task · enhancement, dobby · running · PR-Review
+`dobby-reexec-hold-bound` · Task · enhancement, dobby · landing · Finalize
 
 ## Seen
 
