@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:09:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:09:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-landing-fabric
+## T16 test-cut-landing-fabric
 
+- 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:09 settle by ly:orch: decision add: F10: per-file accounting at run time, because Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
 - 12-19 19:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
