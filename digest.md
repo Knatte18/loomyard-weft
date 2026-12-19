@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:09:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:11:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 test-cut-webster
@@ -1337,9 +1337,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
 - 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: released, status draft → none, because Release of the task made from note B2 by the triage release write.
 - 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Chain after the B1 task, which already waits on the rest of its note waits.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: depends_on, because Waits its note B2 named, the last being the task made from B1.
-- 12-18 15:11 board-write by ly:triage: changed T16 round-check-unpadded-card-names: handle B2 → T16, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B2 made a darn task by the bug rule of lym board entry-types; it touches burlerengine apart from B1.
-- 12-18 15:10 board-write by ly:orch: created B2 round-check-unpadded-card-names (note)
 
 ## B2 restore-recipe-missing-path
 
@@ -1355,12 +1352,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 18:15 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at round 1 (decision): F1 accept the claim-based link identity as inside D12's WSL bound, build no key-possession proof, and state the bound in lymnet/peerservice/doc.go under Link and pattern/PATTERN-peer-join.md under The WSL bound; F2 keep the loopback-only -test-listen/-test-peer/-test-recheck flags, which D3 and D16's lymbin-built release test ask for, and state that test-only loopback exception in pattern/PATTERN-peer-join.md under Discovery; F3 accept that the last good tailnet status stands across failed reads, no change.
-- 12-18 15:10 settle by ly:orch: resume
-- 12-18 15:10 settle by ly:orch: circling accept: Plan-Bouncer round 4
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:10 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:10 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1543,9 +1534,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:47 board-write by ly:orch: changed T13 circling-continue-ignores-grant: touches
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: released, status draft → none, because Release of the task made from note B1 by the triage release write.
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Chain after the last of its note waits; the others come before these two.
-- 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Waits its note B1 named.
-- 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note B1 made a darn task by the bug rule of lym board entry-types.
-- 12-18 15:10 board-write by ly:orch: created B1 circling-continue-ignores-grant (note)
 
 ## intake-untrusted-flood
 
@@ -1654,6 +1642,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:11 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T2 finalize-read-sharing: depends_on; changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T3 git-reads-in-process
 - 12-19 15:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:03 settle by ly:triage: the triage agent settled its line: tasks made: `git-reads-in-pro-followup-da5076` (`git-reads-in-pro-followup-da5076`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E4 into the draft darn task T22, profile solid as a wide change to the test rig. It stays a draft with no depends_on set, since it sits in project gate-speed and the draft offer releases it with its project; the line's waits for that release are git-reads-in-process, finalize-read-sharing and fixture-pair-add-cheap.
 - 12-19 15:03 settle by ly:AUTONOMY: started the triage agent ly:triage over git-reads-in-pro-followup-da5076, because the note-to-task row gives the module the line's notes
@@ -1851,5 +1840,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:42 settle by ly:AUTONOMY: started the intake agent ly:intake over #498, #497, #496, because the intake row gives the module the timed intake
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:11 settle by ly:triage: the triage agent settled its line: tasks made: `circling-continue-ignores-grant` (`circling-continue-ignores-grant`), `round-check-unpadded-card-names` (`round-check-unpadded-card-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `circling-continue-ignores-grant`, `round-check-unpadded-card-names`, because B1 and B2 touch different packages (loomcli and shedadapters versus burlerengine), so each became its own darn task of profile light; both were released, chained B2 after B1 and B1 after the last of its listed waits.
-- 12-18 15:10 settle by ly:AUTONOMY: started the triage agent ly:triage over circling-continue-ignores-grant, round-check-unpadded-card-names, because the note-to-task row gives the module the line's notes
 
