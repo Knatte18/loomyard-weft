@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:17:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:28:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## testtiming-redundancy-capped
+
+- 12-19 18:28 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the per-process data-segment limit on a Linux host that cannot cap a scope is Goal item 2's cap there, since item 1 asks for the parent to be capped as the child test already is, through the same internal/proc cap, which on such a host is that limit; a tree-wide cap without a scope is a new means outside the entry's touches and unverified on a farm host. The ruling leaves no fixer work, as round 1's F3 fix already states the weaker bound. Continue, not accept, because the judge's verdict was CONTINUE over F4 (MEDIUM design) and the fixer's F1 and F4 changes (RunMemoryCappedVia, signal forwarding, Pdeathsig with a locked thread) are unreviewed; round 2's focus covers them.
+- 12-19 18:13 settle by ly:RELAY: relayed ly:orch's answer to question #10266 to ly:testtiming-redundancy-capped:darn, because the orch answered the forward of the question
+- 12-19 18:13 settle by ly:orch: decision add: Peak RSS left unmeasured, because A loomcli redundancy run is what hung Neve; the agent shell refuses go run ./cmd/testtiming, and a before checkout outside the worktree needs a cross-run view the run lacks.
+- 12-19 18:13 settle by ly:RELAY: handed question #10266 on to ly:orch, because the answerer escalated: Two "hand the question on" cases hold. First, the entry asks: "Measure the peak RSS of a loomcli redundancy run before and after, and state both in the change description." The before figure needs a checkout of another commit (dea5cc256) outside the run's worktree, which needs a view across runs. Second, the records state the measurement but no way for an agent session to run it, and no limits: docs/benchmarks/test-suite-timing.md line 396 of the run's worktree says `go run ./cmd/testtiming` is refused to an agent's session. The decision record has no Decisions, Constraints or Added after Discussion entry, and the run has no plan. Recording the figures as unmeasured would drop something the entry asks for, so it does not follow from the records and is not settled here. For the orch to choose: provide the before checkout and a permitted way to run both measurements (or have the operator run them), or allow the run to hand off with both figures named as unmeasured and a Check by hand step.
+- 12-19 18:13 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 18:13 settle by ly:RELAY: started an answerer for question #10266 from ly:testtiming-redundancy-capped:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
+- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
+- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## test-cut-landing-fabric
 
@@ -18,18 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
-
-## testtiming-redundancy-capped
-
-- 12-19 18:13 settle by ly:RELAY: relayed ly:orch's answer to question #10266 to ly:testtiming-redundancy-capped:darn, because the orch answered the forward of the question
-- 12-19 18:13 settle by ly:orch: decision add: Peak RSS left unmeasured, because A loomcli redundancy run is what hung Neve; the agent shell refuses go run ./cmd/testtiming, and a before checkout outside the worktree needs a cross-run view the run lacks.
-- 12-19 18:13 settle by ly:RELAY: handed question #10266 on to ly:orch, because the answerer escalated: Two "hand the question on" cases hold. First, the entry asks: "Measure the peak RSS of a loomcli redundancy run before and after, and state both in the change description." The before figure needs a checkout of another commit (dea5cc256) outside the run's worktree, which needs a view across runs. Second, the records state the measurement but no way for an agent session to run it, and no limits: docs/benchmarks/test-suite-timing.md line 396 of the run's worktree says `go run ./cmd/testtiming` is refused to an agent's session. The decision record has no Decisions, Constraints or Added after Discussion entry, and the run has no plan. Recording the figures as unmeasured would drop something the entry asks for, so it does not follow from the records and is not settled here. For the orch to choose: provide the before checkout and a permitted way to run both measurements (or have the operator run them), or allow the run to hand off with both figures named as unmeasured and a Check by hand step.
-- 12-19 18:13 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 18:13 settle by ly:RELAY: started an answerer for question #10266 from ly:testtiming-redundancy-capped:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 18:07 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
-- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
-- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## deploy-race-two-landings
 
@@ -1503,7 +1504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
 - 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-own-user-test-leftover
 
@@ -1579,7 +1579,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## round-check-unpadded-card-names
 
 - 12-18 18:47 landing by ly:DOBBY: round-check-unpadded-card-names: landed as 670fd1b75213
-- 12-18 18:21 run-start by ly:DOBBY: started the run's first pass
 
 ## B2 restore-recipe-missing-path
 
@@ -1588,10 +1587,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-service-pairing
 
 - 12-18 18:44 landing by ly:DOBBY: peer-service-pairing: landed as 5ae7103978c0
-- 12-18 18:27 settle by ly:RELAY: dropped the run-watch item of peer-service-pairing, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 18:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 18:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
-- 12-18 18:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, at hard cap): F10 ruled - accept the gap, after a failed tailnet status read other than no-tailscale the last good status, listeners and links stand until a read succeeds, as D12's re-read on failure allows; no change, no fixer work. F8 and F9 fixed in 46240ebfc and b5451fd2d as the round-1 rulings asked; no BLOCKING finding, gate not red.
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1601,15 +1596,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:34 landing by ly:DOBBY: battencli-code-share-restructure: landed as 0b4ff936bbfe
 - 12-18 18:33 board-write by operator: removed T12 battencli-code-share-restructure
-
-## beam-stop-strands-runs
-
-- 12-18 18:23 landing by ly:DOBBY: beam-stop-strands-runs: landed as b4786d675170
-
-## typing-lag-no-status-job
-
-- 12-18 18:18 landing by ly:DOBBY: typing-lag-no-status-job: landed as 0ce0b066d5d4
-- 12-18 18:18 board-write by operator: removed T25 typing-lag-no-status-job
 
 ## Events with no entry
 
@@ -1802,6 +1788,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 18:36 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 18:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 18:23 board-write by operator: changed T8 dobby-runs-in-process: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T16 round-check-unpadded-card-names: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; removed T4 beam-stop-strands-runs; removed T13 circling-continue-ignores-grant
 
