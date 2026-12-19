@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/boardengine/broadrig_test.go`
-- `plan:internal/boardengine_test#TestSyncFlow` -> `func TestSyncFlow(t *testing.T)`
+- `internal/boardengine_test#TestSyncFlow`
 
 **Delete:**
 - `internal/boardengine/boardtest/sync_test.go`

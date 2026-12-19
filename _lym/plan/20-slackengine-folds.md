@@ -1,8 +1,8 @@
 # Card 20 — slackengine-folds
 
 **Create:**
-- `plan:internal/slackengine#TestLoopWait` -> `func TestLoopWait(t *testing.T)`
-- `plan:internal/slackengine#TestOperatorMentionsDue` -> `func TestOperatorMentionsDue(t *testing.T)`
+- `internal/slackengine#TestLoopWait`
+- `internal/slackengine#TestOperatorMentionsDue`
 
 **Edit:**
 - `internal/slackengine_test#TestChannelMap`

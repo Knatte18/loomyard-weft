@@ -1,0 +1,20 @@
+status: OK
+head_sha: d79ad762360f17a40f3832b67a7ef9dcba1d85c5
+journal: |
+  Before figures and the rule map are in .scratch/test-cut-figures.md. Git calls were measured with
+  `lym gate test --tier 1 --host local --no-carry ./<package>` (without --no-carry the run is carried and runs nothing),
+  and `lym gate report` piped through jq on `.package_costs[]` with tier 1.
+  Package arguments need the leading "./".
+  A tier0 table adds to the test count, and the card gate fails until
+  `lym gate baseline raise <full package path> --reason <why>`; raised for internal/boardengine and internal/slackengine.
+  internal/boardengine/broadrig_test.go is the shared rig of the external test package; mustGetEntry (sketch_test.go) and
+  tipOf already exist there. newBareRemote, newBoardRepo and writeBoardFile stay in sync_integration_test.go.
+reads:
+  - path: internal/boardengine/broadrig_test.go
+    holds: "rig helpers: commitCount, refOf, boardEntryAt, boardLedgerEntry, dirtyBoardFile"
+  - path: internal/boardengine/syncflow_test.go
+    holds: "TestSyncFlow, one hub from hubforge.CopyHub with PrimeRecords pushed to set upstream"
+  - path: internal/boardengine/holdwrite.go
+    holds: "WriteHold, the pure judgeHoldWrite, the hold setters"
+  - path: internal/boardengine/sync.go
+    holds: "Sync, settleOwedPush, owedEntryStands, syncStepProgressed, PusherSync, syncBoard"

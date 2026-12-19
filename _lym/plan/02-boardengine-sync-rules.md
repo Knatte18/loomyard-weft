@@ -1,9 +1,9 @@
 # Card 2 — boardengine-sync-rules
 
 **Create:**
-- `plan:internal/boardengine#syncStepProgressed` -> `func syncStepProgressed(committed bool, losses int) bool`
-- `plan:internal/boardengine#owedEntryStands` -> `func owedEntryStands(cur pushledger.Entry, found bool, owed pushledger.Entry) bool`
-- `plan:internal/boardengine#TestSyncRules` -> `func TestSyncRules(t *testing.T)`
+- `internal/boardengine#syncStepProgressed`
+- `internal/boardengine#owedEntryStands`
+- `internal/boardengine#TestSyncRules`
 
 **Edit:**
 - `internal/boardengine#syncBoard`

@@ -2,8 +2,8 @@
 
 **Create:**
 - `.scratch/test-cut-figures.md`
-- `plan:internal/boardengine#judgeHoldWrite` -> `func judgeHoldWrite(holds []Hold, sameMachine func(a, b string) bool, hold Hold) (standing *Hold, repeated bool)`
-- `plan:internal/boardengine#TestJudgeHoldWrite` -> `func TestJudgeHoldWrite(t *testing.T)`
+- `internal/boardengine#judgeHoldWrite`
+- `internal/boardengine#TestJudgeHoldWrite`
 
 **Edit:**
 - `internal/boardengine#WriteHold`
