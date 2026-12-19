@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:05:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:09:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 api-retry-prompt-new-wording
+
+- 12-19 09:09 board-write by operator: removed T11 api-retry-prompt-new-wording
+- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, because Every API error otherwise stalls a run by hand
+- 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
+- 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
 
 ## answerer-records-decision
 
@@ -90,13 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
-
-## T11 api-retry-prompt-new-wording
-
-- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, because Every API error otherwise stalls a run by hand
-- 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
-- 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
 
 ## cost-baseline-gate-noise-floor
 
@@ -998,7 +999,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
 - 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
 - 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
-- 12-18 09:07 board-write by operator: created E5 autonomy-two-lev-followup-a5f6b1 (note)
 
 ## E2 stencil-shared-c-followup-992085
 
@@ -1329,9 +1329,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 09:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 09:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, round 2, cause decision: F1 accepted as a gap, as ruling arbiter-r1-6cca84 already reads (drift is registered HubWide in internal/configreg/configreg.go, so no hub worktree holds a tracked drift.yaml layer to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file). F3 accepted as a gap, as ruling arbiter-r1-a5f6b1 already reads (operatorStepLine names the hold and Slack post this build makes; D3's user note is outside this part's Delivers, follow-up board note autonomy-two-lev-followup-a5f6b1). Neither ruling leaves fixer work; the round holds no BLOCKING finding, its judge verdict is CONVERGED and its live gate is green. Note for landing: the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture (noticestamp_integration_test.go:129,138) still writes and expects autonomy off, which D1 removes.
-- 12-18 09:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 09:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 09:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (drift is hub-wide, so no hub worktree holds a tracked drift.yaml to carry; D10's per-worktree drift bullet and the fabriclayout marker export reach no file); F6 accepted as a gap (the notice names only the hold and Slack post this build makes; the user note is D3's, outside this part's Delivers). No fixer work from the rulings. Continuing, not accepting: the Bouncer's own verdict is CONTINUE so round 2 re-reviews the F1 fix of a gating MEDIUM, and the fixer's tier1 guard run reports internal/battencli TestNotifyRunParent_CarriesTheRunsAutonomy failing because its fixture still writes and expects autonomy off, which this change removes.
 
 ## unattended-nights
 
