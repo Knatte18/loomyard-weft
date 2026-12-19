@@ -1,0 +1,120 @@
+diff --git a/contracts/stencils/autonomy/autonomy-answerer.md b/contracts/stencils/autonomy/autonomy-answerer.md
+index f6c2cdda8..d1d9da5aa 100644
+--- a/contracts/stencils/autonomy/autonomy-answerer.md
++++ b/contracts/stencils/autonomy/autonomy-answerer.md
+@@ -75,7 +75,7 @@ Your launch refuses those commands and writes.
+ 
+ ## The verdict
+ 
+-Write `{{.verdict_path}}` last, as YAML with these keys, then end your turn:
++Write `{{.verdict_path}}` last, as YAML with these keys, each value one string and never a list, then end your turn:
+ 
+ - `verdict`: `answer` when the run's records answer the question,
+   `decide` when they settle a decision for lym to record, or `escalate` to hand it on to the orch.
+diff --git a/contracts/stencils/jobtexts_list_test.go b/contracts/stencils/jobtexts_list_test.go
+index d8129f3d7..05028ad62 100644
+--- a/contracts/stencils/jobtexts_list_test.go
++++ b/contracts/stencils/jobtexts_list_test.go
+@@ -6,7 +6,6 @@ package stencils
+ // A key is the set's text names, sorted and joined by repeatedSetSeparator.
+ // An entry is only ever lowered or removed: a change that merges a job's copies takes its lines off.
+ var repeatedLineList = map[string]int{
+-	"autonomy-answerer + beam-template-piecer":                                  1,
+ 	"autonomy-kind-notice + orch-role":                                          1,
+ 	"autonomy-verdict-info + autonomy-verdict-operator + autonomy-verdict-orch": 1,
+ 	"autonomy-verdict-operator + autonomy-verdict-orch":                         1,
+diff --git a/internal/relayengine/answerer.go b/internal/relayengine/answerer.go
+index 8de3e65f6..6719a9fd0 100644
+--- a/internal/relayengine/answerer.go
++++ b/internal/relayengine/answerer.go
+@@ -195,6 +195,48 @@ type answererVerdict struct {
+ 	OperatorStep string `yaml:"operator_step"`
+ }
+ 
++// verdictListSeparator joins the items of a list an answerer gave for a text key.
++const verdictListSeparator = "; "
++
++// UnmarshalYAML implements yaml.Unmarshaler.
++// A key whose value is a list reads as one string, its items joined by verdictListSeparator.
++// An answerer agent may list the lines a decision rests on where the verdict takes one string.
++func (v *answererVerdict) UnmarshalYAML(node *yaml.Node) error {
++	if node.Kind == yaml.MappingNode {
++		for i := 1; i < len(node.Content); i += 2 {
++			joinSequence(node.Content[i])
++		}
++	}
++	type plainVerdict answererVerdict
++	return node.Decode((*plainVerdict)(v))
++}
++
++// joinSequence turns node, when it is a list, into one string scalar of its items, each rendered as text.
++// An unquoted item holding a colon and a space parses as a mapping, so an item that is no scalar renders as its YAML.
++// An alias item reads as what it refers to.
++// Any other node, and a list with an item that does not render, is left as it is.
++func joinSequence(node *yaml.Node) {
++	if node.Kind != yaml.SequenceNode {
++		return
++	}
++	items := make([]string, 0, len(node.Content))
++	for _, item := range node.Content {
++		if item.Kind == yaml.AliasNode {
++			item = item.Alias
++		}
++		text := item.Value
++		if item.Kind != yaml.ScalarNode {
++			rendered, err := yaml.Marshal(item)
++			if err != nil {
++				return
++			}
++			text = string(rendered)
++		}
++		items = append(items, strings.TrimSpace(text))
++	}
++	*node = yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: strings.Join(items, verdictListSeparator), Line: node.Line, Column: node.Column}
++}
++
+ // offerAnswerer starts an answerer on the question item, at every autonomy level.
+ // orch is the orch the question goes to when the answerer hands it on.
+ // It reports whether an answerer took the question, so the caller forwards nothing.
+diff --git a/internal/relayengine/answerer_test.go b/internal/relayengine/answerer_test.go
+index cbbb2ff50..64c325e7b 100644
+--- a/internal/relayengine/answerer_test.go
++++ b/internal/relayengine/answerer_test.go
+@@ -146,6 +146,7 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 	assertRemoved(t, filepath.Dir(spec.OutputFiles[0]), "the answerer's answer was relayed")
+ 
+ 	// An escalate hands the question on to the orch, its reason quoted under the question.
++	// A reason given as a list reads as one reason, its items joined.
+ 	// The held-turn notice batched while the answerer worked goes to the orch with it.
+ 	w.post("which schema?", true)
+ 	w.tick(module)
+@@ -154,7 +155,7 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 	if mail := w.readAll(orchStrand); len(mail) != 0 {
+ 		t.Errorf("the orch holds %+v while the answerer works; want nothing", mail)
+ 	}
+-	writeVerdict(t, shuttle, "verdict: escalate\nreason: the record leaves the schema open\n")
++	writeVerdict(t, shuttle, "verdict: escalate\nreason:\n  - the record leaves the schema open\n  - the plan: names none\n")
+ 	w.tick(module)
+ 	handedOn := w.readAll(orchStrand)
+ 	if held := forwardFileOf(t, lineOpening(t, handedOn, runPostPrefix), runPostPrefix); !strings.Contains(held, "waiting for the schema") {
+@@ -164,7 +165,7 @@ func TestRelay_AnswersAQuestionAtEveryLevel(t *testing.T) {
+ 	if header, _, _ := strings.Cut(escalated, "\n"); header != "kind: question; verdict: orch" {
+ 		t.Errorf("escalated forward's first line = %q; want %q", header, "kind: question; verdict: orch")
+ 	}
+-	for _, want := range []string{"which schema?", "the answerer escalated: the record leaves the schema open", "with the narrower reading"} {
++	for _, want := range []string{"which schema?", "the answerer escalated: the record leaves the schema open; the plan: names none", "with the narrower reading"} {
+ 		if !strings.Contains(escalated, want) {
+ 			t.Errorf("escalated forward lacks %q:\n%s", want, escalated)
+ 		}
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index 9be5fd2b6..e3552b7be 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -47,6 +47,7 @@
+ // Its launch is read-only, so its shell guard and edit denies refuse every write but the verdict.
+ // The relay record keeps each answerer in flight, so a restarted relay settles it.
+ // Tick reads each verdict.
++// A list the answerer gave where the verdict takes one string reads as that string, its items joined into one.
+ // An answer goes to the asker as a reply signed as the question's holder.
+ // The reply's instruction names the answer as the answerer's reading of the run's records.
+ // The answer is quoted under it.
