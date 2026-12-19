@@ -273,7 +273,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/lym-idle-process-memory/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-19T18:55:01Z",
-      "started_at": "2026-12-19T18:54:40Z"
+      "started_at": "2026-12-19T18:54:40Z",
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261219T185503.423801044Z-3"
     }
   ],
   "product": {

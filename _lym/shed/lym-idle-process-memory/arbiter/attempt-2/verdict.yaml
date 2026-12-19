@@ -1,0 +1,47 @@
+verdict: hand-on
+reason: |-
+  Review escalation, cause budget, round 2, at the perch's hard cap; live gate green; every input read.
+  Two BLOCKING ledger entries are open: goal-waiting-process-fixes-unbuilt (review finding F1, scope class)
+  and goal-profiles-and-before-after-figures-missing (review finding F2, decision class).
+  The fixer report defers only F1, so the accept is closed. The segment's one continue past a spent budget
+  was spent in attempt 1, so the continue is closed too.
+  The segment's extra round is open, but I am not granting it. Neither finding is one fixer round from closing:
+  - F1 asks to fold the processes that only wait for another (`loom drive`, and the `--until-stop` keeper with
+    its detached waiter, in internal/shedverbs and internal/loomcli/drivewiring.go) and to make waiting verbs load
+    less. That changes how a run is supervised and how a dead loop is reported. The fixer deferred it two rounds
+    running because a fix round cannot design it, and no heap profile yet says what a waiting verb could skip loading.
+  - F2 asks for heap profiles and before/after anonymous-memory figures for every kind and for one run. The before
+    figures need a build of merge base 8f03d951, which the fixer cannot make, and the after figures need this build
+    installed and running under live runs.
+  The cause is budget, I grant no extra round, and the scope is closed, so I list no rulings and record no decision.
+  The worktree is clean and I made no commit.
+verbs: []
+question: |-
+  Run lym-idle-process-memory, review segment Code-Bouncer, is at round 2 at its hard cap with two BLOCKING
+  findings open and a green gate. Accept and continue are both closed to me. I did not grant the extra round,
+  because neither finding is one fixer round from closing.
+  - F1 (goal-waiting-process-fixes-unbuilt): the board entry's Goal point 2 is unbuilt. No process that only
+    waits for another is folded away (`loom drive`, the `--until-stop` keeper and its detached waiter), and no
+    verb loads less.
+  - F2 (goal-profiles-and-before-after-figures-missing): there are no heap profiles, no figures for the `gate`
+    kinds, no per-run total and no after figures. The before table comes from an installed binary with no named
+    commit, and the summary gives "a few tens of MB each" as the target where the Goal says a few MB per waiting
+    process and tens of MB per run.
+  What the branch builds (commits 09dccd84a..9f1dd58e7): the go-git object cache is bounded to 16 MiB and cleared
+  after 30 s idle with debug.FreeOSMemory, and waiting commands set GOGC to 50 (a GOGC already set in the
+  environment wins).
+
+  Which way should the run go?
+  (1) Recommended: accept the round with `lym loom circling accept lym-idle-process-memory`, after recording
+      two rulings with `lym loom decision rule lym-idle-process-memory --by parent`: F1's Goal point 2 (folding
+      the waiting processes, loading less per verb) is outside this change, and F2's measurement (heap profiles,
+      the gate kinds, after figures, a per-run total) is outside it too. File each as a board note labelled
+      loom/shed (and gate for the measurement): "Fold lym's wait-only processes into the ones they wait on" and
+      "Heap-profile and measure every long-lived lym process kind before and after the cache bound".
+      Why: the summary's before table puts the wait-only processes at 9-15 MB anonymous each, close to the
+      binary's start-up floor. The large holders are `loom step` (167-227 MB), `beam dobby` (264 MB) and the
+      pusher, which is what this change's cache bound and idle release target. The rest is design and
+      measurement work that no fixer round can do.
+  (2) Send the run back to plan the folding of waiting processes and per-verb loading as new cards. Before
+      figures from a merge-base build would still need a measurement no run agent can take.
+  (3) Hold the run for the operator to widen what this task delivers.

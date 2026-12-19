@@ -1,15 +1,20 @@
 {
   "stop": {
-    "id": "20261219T185026.518109058Z-2",
+    "id": "20261219T185503.423801044Z-3",
     "stop_key": {
       "current_producer": "Code-Bouncer",
-      "history_length": 12,
+      "history_length": 16,
       "state": "awaiting"
     },
-    "history_index": 11,
+    "history_index": 15,
     "class": "budget-escalation",
-    "facts": {}
+    "facts": {
+      "class": "budget-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261219T185503.423801044Z-3"
+    }
   },
   "open": true,
-  "opened": 2
+  "opened": 3
 }
