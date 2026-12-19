@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "docs/tenter-network.md, new bullet under `## What the block bounds`: it says a `session_bytes` below about 31 KB cuts every .NET restore. Settle whether that is true and supported, given that the trial report says `dotnet build` succeeded and the run kept going through six overruns. Check what tenter actually does when `session_bytes` is spent, against this page's own alert wording and whatever tenter source or fixture the pinned version ships."
+  - "Measured basis: the figures (about 31 KB before the first package request, 16 tunnels to api.nuget.org, about 2 KB for a tented Claude Code session, overruns of about 16.7k) appear in the doc, the trial report preamble and docs/research/README.md. Settle whether a reader can trace each to a recorded measurement (when, where, how), whether 31 KB and 16.7k per overrun agree with each other, and whether each new claim is worded no more strongly than its evidence."
+  - "Consistency with the unchanged policy: internal/tenting/agentpolicy/grants.yaml still ships `session_bytes: 16384`, while docs/tenter-network.md shows 1048576 in its example block. Settle whether the changed docs leave a reader able to tell what the shipped value is now and that the budget change is still to come, as the last ruling in the decision record has it."
+  - "docs/research/trial-step3-rer-1b9c97-decisions.md: the `outcome` preamble now attributes the overruns to .NET restores, while the body still says the report did not find them in the logs and lists the overrun as a finding asking for a decision. Settle whether preamble, body and the docs/research/README.md entry agree and follow the repository's rules for research reports."
+  - "Commit messages in the reviewed range: the first commit says the policy now sets 1048576 and the second takes it out, with a `Root-Cause:` trailer on both. Settle whether the messages, their trailers and any change description state what the net docs-only diff does, without claiming the budget is fixed."
+---
+
+Seed for a docs-only net diff (three files). The decision record's last ruling moves the budget, the go.mod bump and the tests to `tent-policy-agent-cache`, so their absence is settled and is not a finding.
