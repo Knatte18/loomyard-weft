@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:59:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:00:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 farm-refuses-during-deploy-gap
+
+- 12-19 21:00 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: depends_on, because Operator: T1 goes first; the deploy gap stalls runs at every landing
+- 12-19 20:56 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: released, because The deploy gap stalls a run at every landing, Finalize included
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-fold-ideengine
 
@@ -33,14 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T1 farm-refuses-during-deploy-gap
-
-- 12-19 20:56 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: released, because The deploy gap stalls a run at every landing, Finalize included
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
-- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-cut-reed
 
@@ -478,7 +479,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:49 board-write by ly:orch: removed P2 gate-speed, because Operator: P2 gate-speed is done; it has no open or done members
 - 12-19 15:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## T13 test-cut-rank-by-cost
 
@@ -1631,7 +1631,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
-- 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -1660,10 +1659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-wave-followup-5af1cb
 
 - 12-18 21:01 landing by ly:DOBBY: dobby-pass-wave-followup-5af1cb: landed as a39616c1cecb
-
-## tent-probe-private-home
-
-- 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
 
 ## Events with no entry
 
@@ -1837,5 +1832,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:11 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-local-tcp-blocks-vstest, because the note-to-task row gives the module the line's notes
 - 12-18 21:10 board-write by operator: changed P3 unattended-nights: order; removed U1 septim-unattended-setup; removed T24 creel-broker-smoke-load-flake
 - 12-18 21:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 21:00 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T6 tent-policy-agent-cache: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed R1 trial-step3-rer-1b9c97-decisions: depends_on; removed T52 dobby-pass-wave-followup-5af1cb; removed T16 tent-probe-private-home
 
