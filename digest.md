@@ -1,7 +1,35 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:06:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:06:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-loom-plan
+
+- 12-19 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #10324 to ly:test-cut-loom-plan:weaver, because the orch answered the forward of the question
+- 12-19 20:04 settle by ly:RELAY: handed question #10324 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry of test-cut-loom-plan says only "Every gate passes" (Done when), and no line found in the decision record or plan names a host for an untimed card gate or covers a farm/hub build mismatch. It also needs a view beyond this run: the farm on septim runs lym build 3c205b29df1f, this hub runs eb04cb4e8217, and the asker reports no verified release on this machine, so fixing that is a peer or release step for the orch or operator. For the orch: `lym help gate test` lists `--host local` as a per-call override of beam.gate_host, which may let the card 18 gate (commit e67562a4b) run on this machine without the release step; `lym gate timed-host-rule` governs only timed calls whose times are compared, so it does not settle this. The weaver is waiting to hear when or how to rerun the gate.
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:RELAY: batched the held-turn notice #10325 of ly:test-cut-loom-plan:weaver, because an answerer works on its question #10324
+- 12-19 20:03 settle by ly:RELAY: started an answerer for question #10324 from ly:test-cut-loom-plan:weaver, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:32 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
+- 12-19 17:47 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
+- 12-19 17:46 settle by ly:orch: hold: Waits for testtiming-redundancy-memory: its loomcli redundancy run hung Neve on 2026-12-19
+- 12-19 17:46 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797693291321780309 with respawn, because The notice said run test-cut-loom-plan was running at Weave with its driver strand dead. Status showed state running at Weave, step 17 of 23, with the driver dead. I ran `lym loom start`, which reported ok with the driver go. The last step's trace id and revision then changed, so a new step attempt began, but progress stayed at Weave step 17, so the run has not visibly advanced yet. Settled on respawn; if Weave does not progress, the next look should check the driver again.
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:18 board-write by operator: replaced the decision record of T17 test-cut-loom-plan
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:14 board-write by operator: changed T17 test-cut-loom-plan: discussed, record_body_sha256
+- 12-19 15:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 15:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
+- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
 ## lym-wait-process-fold
 
@@ -144,33 +172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
-
-## test-cut-loom-plan
-
-- 12-19 20:04 settle by ly:RELAY: handed question #10324 on to ly:orch, because the answerer escalated: The records do not answer this. The board entry of test-cut-loom-plan says only "Every gate passes" (Done when), and no line found in the decision record or plan names a host for an untimed card gate or covers a farm/hub build mismatch. It also needs a view beyond this run: the farm on septim runs lym build 3c205b29df1f, this hub runs eb04cb4e8217, and the asker reports no verified release on this machine, so fixing that is a peer or release step for the orch or operator. For the orch: `lym help gate test` lists `--host local` as a per-call override of beam.gate_host, which may let the card 18 gate (commit e67562a4b) run on this machine without the release step; `lym gate timed-host-rule` governs only timed calls whose times are compared, so it does not settle this. The weaver is waiting to hear when or how to rerun the gate.
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:RELAY: batched the held-turn notice #10325 of ly:test-cut-loom-plan:weaver, because an answerer works on its question #10324
-- 12-19 20:03 settle by ly:RELAY: started an answerer for question #10324 from ly:test-cut-loom-plan:weaver, because an answerer reads the run's records before its question reaches the orch
-- 12-19 18:32 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
-- 12-19 17:47 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
-- 12-19 17:46 settle by ly:orch: hold: Waits for testtiming-redundancy-memory: its loomcli redundancy run hung Neve on 2026-12-19
-- 12-19 17:46 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797693291321780309 with respawn, because The notice said run test-cut-loom-plan was running at Weave with its driver strand dead. Status showed state running at Weave, step 17 of 23, with the driver dead. I ran `lym loom start`, which reported ok with the driver go. The last step's trace id and revision then changed, so a new step attempt began, but progress stayed at Weave step 17, so the run has not visibly advanced yet. Settled on respawn; if Weave does not progress, the next look should check the driver again.
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:18 board-write by operator: replaced the decision record of T17 test-cut-loom-plan
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:14 board-write by operator: changed T17 test-cut-loom-plan: discussed, record_body_sha256
-- 12-19 15:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 15:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 15:14 settle by arbiter: decision add: The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named, because Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:33 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T17 test-cut-loom-plan: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
-- 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
 ## cold-restore-bytes-in-lym
 
@@ -1554,9 +1555,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:43 landing by ly:DOBBY: farm-release-swa-followup-73d2f5: landed as aef95feacdff
 - 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
-- 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1574,8 +1572,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:09 settle by ly:RELAY: started an answerer for question #9628 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:09 settle by ly:RELAY: relayed the answerer's answer to question #9626 to ly:burler-fix-no-review-on-resume:darn, because the answerer answered within the run's records
 - 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
-- 12-18 20:06 settle by ly:orch: decision add: Close as overtaken by d2661462a, because The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
 
 ## dobby-runs-in-process
 
