@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "4dc1347ae97d1e9f87271e1937f65184aa54579e",
+  "added_decisions": [
+    {
+      "title": "Approve's default slots: shown and confirmed, never silent",
+      "digest": "8d450c7c56466ca46287dbb94c95da3a764abd1db53df1d5d6327fa9ed5facf0"
+    }
+  ]
+}
