@@ -2,8 +2,6 @@
 
 `dobby-pass-pause-gate` · Task · bug, dobby, tender · starting · Worktree-Create
 
-Depends on: [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md)
-
 ## Seen
 
 With passes running inside the dobby (`dobby-runs-in-process`), the dobby starts in the hub root, so `InstallNetworkGate` installs no gate.
