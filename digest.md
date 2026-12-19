@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:37:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:42:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 test-cut-second-wave
@@ -533,7 +533,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
-- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## R1 cold-restore-measure
 
@@ -574,8 +573,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
 - 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
-- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
-- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## U2 step-cold-restore-sent-32a623a0
 
@@ -1363,10 +1360,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:54 landing by ly:DOBBY: raddle-cross-hub-depends: landed as 0ff86b5f2720
 - 12-19 08:54 board-write by operator: removed T7 raddle-cross-hub-depends
 - 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: released, status draft → none, because Release of the task made from B1 under the triage agent release write.
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: depends_on, because B1 listing names a wait on dobby-catchup-board-ahead.
-- 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
-- 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
 
 ## budget-findings-halt-landing
 
@@ -1600,18 +1593,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:45 landing by ly:DOBBY: tenter-bump-v0-12-0: landed as ef2ddaa2b1eb
 
-## tent-grants-by-c0d30c-decisions
-
-- 12-18 19:41 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: landed, commit unknown
-- 12-18 19:41 board-write by operator: removed T4 tent-grants-by-c0d30c-decisions
-- 12-18 19:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:41 board-write by operator: changed T4 tent-grants-by-c0d30c-decisions: status running · Raddle-File → done
-- 12-18 19:40 settle by ly:RELAY: relayed ly:orch's answer to question #9554 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
-- 12-18 19:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:39 settle by ly:RELAY: relayed ly:orch's answer to question #9544 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
-- 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-
 ## Events with no entry
 
 - 12-19 19:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -1797,7 +1778,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:45 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:44 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed T6 tent-policy-agent-cache: depends_on; removed T23 tenter-bump-v0-12-0
 - 12-18 19:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #507, #506, #505, because the intake row gives the module the timed intake
-- 12-18 19:42 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-cross-hub-depends` (`raddle-cross-hub-depends`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-cross-hub-depends`, because Made B1 a darn task of profile solid (parser and Raddle-File change), touches set, waiting on dobby-catchup-board-ahead as the listing says, then released it. The upsert warned that its body names creating tasks on another hub; the task only changes depends_on parsing, so I judged it a false positive.
-- 12-18 19:41 settle by ly:AUTONOMY: started the triage agent ly:triage over raddle-cross-hub-depends, because the note-to-task row gives the module the line's notes
-- 12-18 19:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
