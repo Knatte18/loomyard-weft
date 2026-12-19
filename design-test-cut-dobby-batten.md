@@ -1,6 +1,6 @@
 # Replace the dobby's and batten's narrow tests with broad flows
 
-`test-cut-dobby-batten` · Task · enhancement, testkit · running · Plan-Burler-Fix
+`test-cut-dobby-batten` · Task · enhancement, testkit · running · Plan-Bouncer
 
 Decision record: [Sketch](decision-test-cut-dobby-batten.md)
 
