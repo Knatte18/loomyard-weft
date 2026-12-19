@@ -727,6 +727,7 @@
       "isolated": false,
       "brief": "",
       "body": "Agent `ly:test-cut-gate-report:weaver` of run `test-cut-gate-report` asked, in its question #10332, for a step only the operator can take.\n\nThe step: `lym peer start   # on septim, then run the peer setup script it prints (inside the distribution), with a lym that takes hub build eb04cb4e8217`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-test-cut-gate-repo-f9c01ed5\",\"status\":\"done\"}'`.\n",
+      "status": "done",
       "created": "2026-12-19T20:05:17Z",
       "revised": "2026-12-19T20:05:17Z",
       "triage_skip": "triage agent 2026-12-19: an operator step on another machine (lym peer start on septim); a user note is never a task."
