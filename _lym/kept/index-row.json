@@ -1,0 +1,16 @@
+{
+  "slug": "farm-probe-wsl-only-on-wsl",
+  "handle": "T17",
+  "title": "Farm start probe asks a native Linux machine for WSL settings",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "57c226c714c4e97a45098c711d3d6b956fa26076",
+  "landing_time": "2026-12-19T10:47:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
