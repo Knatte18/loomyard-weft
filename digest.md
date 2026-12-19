@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:59:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:59:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-19 14:59 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
 - 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
