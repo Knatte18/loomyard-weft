@@ -168,7 +168,7 @@
       "isolated": false,
       "brief": "Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log",
       "body": "## Why\n\nOnce each hub has one agent cache, a hub's first restore with a cold cache fetches every package.\nEvery request line and header counts against tenter's `session_bytes`.\nIf a hub's first cold restore sends more than that, tenter refuses it, and the restore fails until the operator raises the budget and approves the copy again on each machine.\nOn the record's figures that would hold for every TypeScript hub.\n\n## Work\n\nIn each sandbox hub (`lyt`, `cs`, `sbone`), start a tented session with an empty agent cache and run the language's restore under a tenter policy with `mode: log`.\nRecord the sent bytes the log reports against `session_bytes`.\nThe orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.\nReport a table of hub, language, sent bytes and the budget, and a proposed budget for each language whose restore passes the budget.\n",
-      "status": "halted · Darn-Write",
+      "status": "draft",
       "created": "2026-12-18T19:41:49Z",
       "revised": "2026-12-19T10:50:30Z",
       "released": "2026-12-19T10:50:33Z"
