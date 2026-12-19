@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:25:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:25:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
 
+- 12-19 13:25 settle by ly:RELAY: dropped the run-watch item of farmlive-release-only, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 13:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 13:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: option (a). Keep the crash-report .NET test in tier5 with no upkeep marker, since the board entry asks that a diff touching internal/farmlive runs its tests in that run's gate, and a marker naming release refuses every gate until gates.release is declared. The fixer rewords pattern/PATTERN-test-speed.md's upkeep carve-out to say plainly that this tier5 .NET test runs at a task key whose change touches a gate.tiers.tier5.watch_paths path and why that is accepted, and replaces the false reason in _lym/landing/summary.md (tier5 already keeps the test out of every task gate) with that account.
