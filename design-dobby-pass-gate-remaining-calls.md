@@ -1,6 +1,6 @@
 # Carry an in-process pass's gate to its board sync, records push, owner pull and registration
 
-`dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing · draft
+`dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing
 
 Depends on: [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md), [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md), [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md)
 
