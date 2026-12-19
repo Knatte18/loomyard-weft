@@ -10505,3 +10505,4 @@
 {"time":"2026-12-19T15:37:42.455617945Z","id":"9126a97967086845","machine":"neve","actor":"ly:RELAY","slug":"test-cut-webster","kind":"settle","what":"relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan","why":"the answerer answered within the run's records","class":"lym-settle"}
 {"time":"2026-12-19T15:38:41.086743789Z","id":"884c7f98d79ebe55","machine":"neve","actor":"ly:DOBBY","slug":"farm-keep-runs-on-septim","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T15:38:45.628121751Z","id":"0d35a7e2b31cc0aa","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-gate-report","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T15:39:02.80302116Z","id":"0979120a2a381039","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
