@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation of the Plan-Bouncer segment at round 2, below the hard cap, with every input read and a green live gate.\nThe one open BLOCKING ledger entry, hand-written-tenter-refusal-in-test, tracks review finding F10 (class decision): card 3's rows ARequiredLayerMissingStartsNoSession and ALayerMissingSinceTheApprovalStartsNoSession hand-write tenter's refusal lines, which PATTERN-test-stand-ins forbids.\nThe fixer report defers no finding, so the accept is closed; the continue is open, so the budget rule in the call rules gives a continue.\nThe decision record already settles F10: its entry \"Added after Discussion (parent, 2026-12-19): Card 3's missing-layer rows inject an opaque error, not tenter's text\" takes option (a), narrowed. The two rows inject an opaque check error that copies no tenter wording, assert only that lym starts no session and passes the error on, and no recording of a tenter refusal is made.\nSo there is no new call to record. The task's scope is still open (plan review, before Code-Review), so no --in-scope ruling applies. The next round's fixer rewrites card 3's two rows to match that entry.\nThe round 3 focus also carries the review's below-the-bar note on card 4's TestForAgent writing gate.yaml by hand. The next round handles it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tent-policy-agent-cache"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/shed/tent-policy-agent-cache/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/shed/tent-policy-agent-cache/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tent-policy-agent-cache --until-stop --arbiter-attempt 1"
+}
