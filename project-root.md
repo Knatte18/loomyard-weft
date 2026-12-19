@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 18:34 UTC; every age below is as of then.
+Rendered 2026-12-19 18:35 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | Describe | neve | `B [2]` | 47m<br>47m | tools, gate |
-| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 44m<br>42m | loom, shed, dobby, creel, gate |
+| T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | Describe | neve | `B [2]` | 48m<br>48m | tools, gate |
+| T8 | **Make every long-lived lym process a lightweight CLI process**<br>• lym held about 10 GB on Neve with 12 runs; a CLI with no graphics should hold a few MB per waiting process | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 45m<br>44m | loom, shed, dobby, creel, gate |
 
 ## Layer A (1)
 
@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5<br>T8 |  |  | 2m<br>1m | dobby, creel |
+| T2 | **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5<br>T8 |  |  | 3m<br>2m | dobby, creel |
 
 ## Research (1)
 
