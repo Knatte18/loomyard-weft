@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-shuttle
 
+- 12-19 19:50 settle by ly:RELAY: dropped the run-watch item of test-cut-shuttle, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 19:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 19:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 19:50 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: keep the !windows constraint on hookcmd_integration_test.go and accept the lost Windows compile of the env-file and status-line rows; every rule still sits in a row that runs on every host (the windows-rendered env-file rows take goos as a row parameter), card 13 and the plan review chose the constraint, and PATTERN-test-speed allows the platform term. The ruling leaves no fixer work, the round has no open BLOCKING finding and its live gate is not red.
