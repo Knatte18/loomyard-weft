@@ -1,7 +1,7 @@
 {
   "runGuid": "141314baddc953c387b0b3ecb4202027",
   "planRecordsCommit": "861ebe2d382fc05b8cea533112679c201181881b",
-  "planFingerprint": "85e607521e61ef5666c870c712445560f873c2b7350c472e9084f7e25352c514",
+  "planFingerprint": "a7a18a20cb5e68b77bc7e70712b6e64820438bbd383b746f58cac7581bbe24e2",
   "planFileHashes": {
     "00-overview.md": "4335068850a2c6bce2bd661f2fa0df9ed4b182d86cefdf260cf30ace88e923aa",
     "01-core-leaf.md": "e9374ed9d4b6ae651f8f75e25a898a0cb0a1295c19c0dd34fe19714ca9e6a4cc",
@@ -13,7 +13,7 @@
     "07-run-level-rules.md": "55ddd6b0e2a9a4d90ee93cb96350e032f2481214a2c663f1c31e4a0f8c9f7fb8",
     "08-classify-rebaseline-rules.md": "705be9b5b102297c68b09137d0c8f8637d37b65585c70d9df1369a8af3e0e74e",
     "09-cli-reset-rules.md": "e9377a1593909c63162725143627f97854ef72d960ba40788505cf48ca0d9c48",
-    "10-cli-outcome-rules.md": "ae0a7bcdbf325123f81e23bedfcf54d1a2677744abcde44128b01f9c537bc861",
+    "10-cli-outcome-rules.md": "2c77dda8f04c81da09ca0eb6c5dc6bef9c7a0b7e9c342d82254a20110a47dcbb",
     "11-engine-rig.md": "d06b803b79ccdef3c2b82db362829db5f6e715aa3bff0e9d2afdb9955cc5af62",
     "12-engine-bracket-flow.md": "3e14559cec11244c9e34748f833b7e0e607151f6e6f229fe68319c5eddd38921",
     "13-engine-verify-flow.md": "77fe5668b49bb154c111533d32f5ceb561caf0152525cecffbc15e51de238363",
@@ -380,7 +380,7 @@
         "10-cli-outcome-rules"
       ],
       "profile": "dag",
-      "estimate": 156752,
+      "estimate": 156824,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -396,14 +396,14 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 10256,
+        "read_union": 10328,
         "cards": [
           {
             "card": 10,
             "card_text": 828,
             "reads": {
               "file:internal/webstercli/doc.go": 1080,
-              "file:internal/webstercore/doc.go": 348,
+              "file:internal/webstercore/doc.go": 420,
               "package:internal/webstercli": 2000,
               "package:internal/webstercore": 2000,
               "tests:internal/webstercli": 2000,
@@ -677,6 +677,30 @@
         "a9de11c4d911c977e1ee4a79077aa63d3c8ffd2d"
       ]
     },
+    "10": {
+      "slug": "cli-outcome-rules",
+      "cards": [
+        "10-cli-outcome-rules"
+      ],
+      "cardHashes": {
+        "10-cli-outcome-rules": "2c77dda8f04c81da09ca0eb6c5dc6bef9c7a0b7e9c342d82254a20110a47dcbb"
+      },
+      "startSha": "f19eee9602e966b6b2a9794123ce7c23289238bc",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:06:55Z",
+      "begunAt": "2026-12-19T17:06:55Z",
+      "endedAt": "2026-12-19T17:11:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-cli-outcome-rules",
+        "status": "done",
+        "head_sha": "0208432206409a384c0880df712e071f49104c47"
+      },
+      "cardShas": [
+        "0208432206409a384c0880df712e071f49104c47"
+      ]
+    },
     "2": {
       "slug": "reset-rules",
       "cards": [
@@ -940,10 +964,21 @@
       "strandName": "ly:test-cut-webster:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:53:07Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/10-cli-outcome-rules-a1.yaml",
+      "strandGuid": "f28f97c0d5324005c6b26850db54bad1",
+      "strandName": "ly:test-cut-webster:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:06:55Z"
     }
   ],
   "batchEnds": {
     "1": "a9de11c4d911c977e1ee4a79077aa63d3c8ffd2d",
+    "10": "0208432206409a384c0880df712e071f49104c47",
     "2": "746e4a94163b64dd347d9a54d445a8501eb79040",
     "3": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e",
     "4": "36b6c205d4f828dae3577abc75ad7772ced4b8b0",
@@ -952,5 +987,5 @@
     "7": "5a841458c23e546da1a146841e883e58a890454c",
     "8": "f19eee9602e966b6b2a9794123ce7c23289238bc"
   },
-  "lastEnd": "f19eee9602e966b6b2a9794123ce7c23289238bc"
+  "lastEnd": "0208432206409a384c0880df712e071f49104c47"
 }

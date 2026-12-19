@@ -1,0 +1,20 @@
+status: OK
+head_sha: 0208432206409a384c0880df712e071f49104c47
+journal: |
+  The CLI outcome rules (records sync, recover-batch answer, validate scope, pause refusal) are in internal/webstercore/clioutcome.go.
+  BatchPauseRefusal returns "" until Covered is set, so refuseCovered claims Master only under a covering pause.
+  The card gate reported no count-budget finding for TestCLIOutcomeRules.
+  `lym gate test --tier 1 ./internal/webstercli` passed on the card 10 tree (274 passed, 6 skipped, the farm's one skip rerun here), beyond the card gate.
+reads:
+  - path: internal/webstercore/clioutcome.go
+    holds: StepFabricSync, AnswerRecover, ChooseValidateScope and BatchPauseRefusal with their facts types
+  - path: internal/webstercore/clioutcome_test.go
+    holds: TestCLIOutcomeRules, the tier0 table of the verb outcome family
+  - path: internal/webstercli/recoverbatch.go
+    lines: 248-450
+    holds: recoverBatchCmd's re-check, spawn, await and persist phases with the answer switch
+  - path: internal/webstercli/sync.go
+    holds: fabricSync, returning the commit's Committed beside its error
+  - path: internal/webstercli/batchpause.go
+    lines: 38-90
+    holds: refuseCovered, which gathers PauseFacts

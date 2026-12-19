@@ -98,3 +98,17 @@ Reads:
 - `internal/webstercore/clireset_test.go`: TestCLIResetRules, the tier0 table of the reset verb family
 - `internal/webstercli/reset.go` lines 101-460: websterCLI.reset, resetTented and pushResetRecords with their core calls
 - `internal/webstercli/reset_test.go` lines 268-330: TestResetCmd_SyncFailureAndTheRecordsPush, whose rules TestCLIResetRules holds
+
+## Batch 10-cli-outcome-rules, attempt 1
+
+The CLI outcome rules (records sync, recover-batch answer, validate scope, pause refusal) are in internal/webstercore/clioutcome.go.
+BatchPauseRefusal returns "" until Covered is set, so refuseCovered claims Master only under a covering pause.
+The card gate reported no count-budget finding for TestCLIOutcomeRules.
+`lym gate test --tier 1 ./internal/webstercli` passed on the card 10 tree (274 passed, 6 skipped, the farm's one skip rerun here), beyond the card gate.
+
+Reads:
+- `internal/webstercore/clioutcome.go`: StepFabricSync, AnswerRecover, ChooseValidateScope and BatchPauseRefusal with their facts types
+- `internal/webstercore/clioutcome_test.go`: TestCLIOutcomeRules, the tier0 table of the verb outcome family
+- `internal/webstercli/recoverbatch.go` lines 248-450: recoverBatchCmd's re-check, spawn, await and persist phases with the answer switch
+- `internal/webstercli/sync.go`: fabricSync, returning the commit's Committed beside its error
+- `internal/webstercli/batchpause.go` lines 38-90: refuseCovered, which gathers PauseFacts

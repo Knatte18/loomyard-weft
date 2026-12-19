@@ -3,17 +3,17 @@
 **Create:**
 - `internal/webstercore/clioutcome.go`
 - `internal/webstercore/clioutcome_test.go`
-- `plan:internal/webstercore#SyncStep` -> `type SyncStep int`
-- `plan:internal/webstercore#StepFabricSync` -> `func StepFabricSync(standalone, skipGit bool) SyncStep`
-- `plan:internal/webstercore#RecoverAnswerFacts` -> `type RecoverAnswerFacts struct`
-- `plan:internal/webstercore#RecoverAnswer` -> `type RecoverAnswer int`
-- `plan:internal/webstercore#AnswerRecover` -> `func AnswerRecover(f RecoverAnswerFacts) RecoverAnswer`
-- `plan:internal/webstercore#ValidateScopeFacts` -> `type ValidateScopeFacts struct`
-- `plan:internal/webstercore#ValidateScope` -> `type ValidateScope int`
-- `plan:internal/webstercore#ChooseValidateScope` -> `func ChooseValidateScope(f ValidateScopeFacts) ValidateScope`
-- `plan:internal/webstercore#PauseFacts` -> `type PauseFacts struct`
-- `plan:internal/webstercore#BatchPauseRefusal` -> `func BatchPauseRefusal(f PauseFacts) string`
-- `plan:internal/webstercore#TestCLIOutcomeRules` -> `func TestCLIOutcomeRules(t *testing.T)`
+- `internal/webstercore#SyncStep`
+- `internal/webstercore#StepFabricSync`
+- `internal/webstercore#RecoverAnswerFacts`
+- `internal/webstercore#RecoverAnswer`
+- `internal/webstercore#AnswerRecover`
+- `internal/webstercore#ValidateScopeFacts`
+- `internal/webstercore#ValidateScope`
+- `internal/webstercore#ChooseValidateScope`
+- `internal/webstercore#PauseFacts`
+- `internal/webstercore#BatchPauseRefusal`
+- `internal/webstercore_test#TestCLIOutcomeRules`
 
 **Edit:**
 - `internal/webstercli#fabricSync`
