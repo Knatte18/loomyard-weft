@@ -10314,3 +10314,4 @@
 {"time":"2026-12-19T14:23:30.042732906Z","id":"8ed1cb42d1c75642","machine":"neve","actor":"ly:orch","kind":"config-change","what":"arras.plan.hard_max_bounces changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-19T14:23:30.042732907Z","id":"d28c7a4d4c0a6ba7","machine":"neve","actor":"ly:orch","kind":"config-change","what":"arras.plan.max_bounces changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-19T14:25:28.848554014Z","id":"9fe40718633cd524","machine":"neve","actor":"ly:orch","handle":"T20","slug":"test-growth-guard","kind":"board-write","what":"created T20 test-growth-guard (task)","why":""}
+{"time":"2026-12-19T14:25:32.668276229Z","id":"54be0439ca5bce57","machine":"neve","actor":"ly:orch","handle":"T20","slug":"test-growth-guard","kind":"board-write","what":"changed T20 test-growth-guard: depends_on","why":""}
