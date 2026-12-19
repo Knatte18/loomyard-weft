@@ -27,3 +27,13 @@ Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under 
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the sheddriver Deleted tests section as a model for later cut cards
+
+## Batch 06-shedrecipe-rig, attempt 1
+
+The shared env builders, config builders, stencil writers and seam fakes now live in internal/shedrecipe/fixture_test.go.
+Their value tables (commandTestSettings, aheadCheckTestSettings, newTestCampaign, circlingOpenLedger, nilFabricOpener) stay in the entry files.
+writeStencil now sits in the same file as writeStencilFile; folding them is the cut card's.
+The package's test files total 9686 lines after this card (merge base 9696).
+
+Reads:
+- `internal/shedrecipe/fixture_test.go`: the package's test rig: newTestEnv, the per-entry env and config builders, stencil writers, seam shuttles

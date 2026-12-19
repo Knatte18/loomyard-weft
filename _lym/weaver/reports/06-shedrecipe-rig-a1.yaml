@@ -1,0 +1,10 @@
+status: OK
+head_sha: 952873ef43118879b94fdba2fee9b141a6879690
+journal: |
+  The shared env builders, config builders, stencil writers and seam fakes now live in internal/shedrecipe/fixture_test.go.
+  Their value tables (commandTestSettings, aheadCheckTestSettings, newTestCampaign, circlingOpenLedger, nilFabricOpener) stay in the entry files.
+  writeStencil now sits in the same file as writeStencilFile; folding them is the cut card's.
+  The package's test files total 9686 lines after this card (merge base 9696).
+reads:
+  - path: internal/shedrecipe/fixture_test.go
+    holds: "the package's test rig: newTestEnv, the per-entry env and config builders, stencil writers, seam shuttles"
