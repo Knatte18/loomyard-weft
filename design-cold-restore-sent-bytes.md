@@ -1,6 +1,6 @@
 # Measure a cold restore's sent bytes in each sandbox hub
 
-`cold-restore-sent-bytes` · Task · research, shuttle · running · Drift-Baseline
+`cold-restore-sent-bytes` · Task · research, shuttle · running · Drift-Await
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
