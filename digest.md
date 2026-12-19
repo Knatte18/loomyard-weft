@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:40:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:40:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 trial-step3-rer-c9a015-decisions
@@ -1441,6 +1441,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:40 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-gate-remaining-calls` (`dobby-pass-gate-remaining-calls`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-gate-remaining-calls`, because Made the one listed bug note a darn task with profile solid, since its change spans several packages, and released it waiting on dobby-pass-pause-gate (the note's own wait), dobby-pass-panic-containment and dobby-pass-wave-followup-0ae4d0 (chained on internal/battencli, as the board notices asked).
 - 12-19 09:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-gate-remaining-calls, because the note-to-task row gives the module the line's notes
 - 12-19 09:39 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; changed T5 tent-session-bytes-overrun: depends_on; changed R1 trial-step3-rer-c9a015-decisions: depends_on; changed T8 tenter-bytes-notice-names-no-run: depends_on; changed F2 bench-tier-time-b4678b-decisions: depends_on; removed T4 tent-local-tcp-blocks-vstest; removed T2 cost-baseline-gate-noise-floor; removed T12 bench-tier-times-neve-septim
