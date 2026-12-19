@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-gate-report
 
+- 12-19 20:05 settle by ly:RELAY: handed question #10332 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about restoring a farm that refuses this hub's lym build, or about when it takes the hub again. Two hand-on cases hold: the question asks for a step only the operator can take (a run of the peer setup script on septim), and saying when the farm takes this hub needs a view across runs and machines. docs/gate-farm.md in the run's worktree says the farm's lym changes by a signed release or by a run of the peer setup script with the operator's lym. The weaver reports cards 5, 7 and 8 committed at 176a96bab, a clean worktree, and verify gate evaluation 1 refused at tier1 with no failing test (farm lym build 3c205b29df1f, hub eb04cb4e8217, no verified release on that machine). The weaver is waiting to rerun the gate.
 - 12-19 20:05 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:05 settle by ly:RELAY: filed the user note step-test-cut-gate-repo-f9c01ed5 for test-cut-gate-report, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 20:05 settle by ly:RELAY: started an answerer for question #10332 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
