@@ -1,6 +1,6 @@
 # Copy fabriccli's test hubs from shared hubforge templates
 
-`hub-templates-fabriccli` · Task · enhancement, gate, testkit · running · Drift-Baseline
+`hub-templates-fabriccli` · Task · enhancement, gate, testkit · running · Drift-Await
 
 ## Goal
 
