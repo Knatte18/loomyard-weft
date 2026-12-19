@@ -1,6 +1,6 @@
 # No landing notice reached the orch when a task landed
 
-`land-notice-missing-on-landing` · Note · bug, dobby, creel
+`land-notice-missing-on-landing` · Task · bug, dobby, creel · draft
 
 ## What happened
 
