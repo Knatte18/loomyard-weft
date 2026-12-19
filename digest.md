@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:57:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:58:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 test-cut-reed
+## test-cut-reed
 
+- 12-19 15:58 settle by arbiter: circling accept: Plan-Bouncer round 2
 - 12-19 15:57 board-write by operator: replaced the decision record of T11 test-cut-reed
 - 12-19 15:57 settle by arbiter: decision add: Reedengine's tier0 tests of no admitted kind are folded, not admitted, because Plan review round 2 finding F1 offered two fixes; the round 2 fixer took the second, which keeps the criterion true without widening it, so the review segment ends at its hard cap with that fix in place.
 - 12-19 15:39 board-write by operator: replaced the decision record of T11 test-cut-reed
