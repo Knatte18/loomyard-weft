@@ -23,6 +23,12 @@ Decision: Supersedes 'Budget change rides on a tenter v0.13.2 fixture': tenter h
 
 Rationale: ten:orch moved past v0.13 without the fixture change; a v0.13.2 tag on an old branch would leave loomyard behind tenter's current releases.
 
+### Added after Discussion (parent, 2026-12-19): Budget folds into tent-policy-agent-cache; this run lands docs only
+
+Decision: Option (b): drop this run's go.mod bump and grants.yaml and test edits, and land only the docs (the tenter-network.md basis and the trial report preamble). tent-policy-agent-cache bumps to tenter v0.16.0, whose lym-agent fixture already carries session_bytes 1048576, as part of its D1 copy.
+
+Rationale: v0.16.0 carries all of tent-policy-agent-cache's fixture changes, so copying it here is that task's half-done D1 and breaks every tented start without its cache code; cutting a v0.13.2 was already dropped, and the budget reaches main in the same landing that copies the fixture.
+
 ## Constraints
 
 ## Auto-mode assumptions
