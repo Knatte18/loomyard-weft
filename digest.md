@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:29:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:29:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## battencli-broad-flow-tests
 
+- 12-19 11:29 settle by ly:orch: decision add: No per-group measurement calls; tier1 only, because Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
 - 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
 - 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
@@ -1525,7 +1526,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:30 settle by ly:orch: decision add: The probe fix goes to the tenter hub, because The narrower reading: (b) would edit another hub's repository from this run, and (c) changes the stderr of every interactive session for a cause whose sound fix is in tenter.
 - 12-18 11:29 settle by ly:AUTONOMY: handed question #9241 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and each option widens or redirects the run's scope. The Goal in the decision record offers two fixes joined by "Either ... or": make the probe independent of the binary's path in the tenter module, or route pane starts through the same retry. It does not pick one. The Scope, Decisions and Constraints sections of the record are empty, and the run has no plan. Option (a) ends the run or defers it to a tenter release, option (b) grants edit rights in a tenter worktree, and option (c) accepts a stderr pipe on every pane start. The record grants none of these, and (a) and (b) also need a view across runs (the tenter hub's repo and worktrees). The orch decides.
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
