@@ -34,5 +34,6 @@
       "title": "New flows write gate and fabric config through configengine.Set",
       "digest": "47325990e5a96b552d8eccb8137c30c61fce6fa5562a327aa39eca1faee96448"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
