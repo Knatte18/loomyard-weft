@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:24:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:24:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 boardengine-broad-flow-tests
+
+- 12-19 11:24 board-write by ly:orch: created T16 boardengine-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T11 battencli-broad-flow-tests
 
