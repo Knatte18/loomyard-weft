@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:22:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:22:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 test-cut-dobby-batten
+
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## T19 test-cut-cli-misc
 
@@ -37,13 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T14 test-cut-board-creel-slack: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: created T14 test-cut-board-creel-slack (task)
-
-## T12 test-cut-dobby-batten
-
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## T11 test-cut-reed
 
