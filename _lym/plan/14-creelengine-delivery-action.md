@@ -1,12 +1,12 @@
 # Card 14 — creelengine-delivery-action
 
 **Create:**
-- `plan:internal/creelengine#deliveryStep` -> `type deliveryStep int`
-- `plan:internal/creelengine#deliveryAction` -> `func deliveryAction(snap deliverySnapshot, creelHooks bool) (step deliveryStep, inject QueuedInject, notice Message)`
-- `plan:internal/creelengine#hookWakeFacts` -> `type hookWakeFacts struct`
-- `plan:internal/creelengine#hookWakeStep` -> `type hookWakeStep int`
-- `plan:internal/creelengine#judgeHookWake` -> `func judgeHookWake(facts hookWakeFacts) (next hookWakeStep, answered bool)`
-- `plan:internal/creelengine#TestDeliveryAction` -> `func TestDeliveryAction(t *testing.T)`
+- `internal/creelengine#deliveryStep`
+- `internal/creelengine#deliveryAction`
+- `internal/creelengine#hookWakeFacts`
+- `internal/creelengine#hookWakeStep`
+- `internal/creelengine#judgeHookWake`
+- `internal/creelengine#TestDeliveryAction`
 
 **Edit:**
 - `internal/creelengine#worker.probe`

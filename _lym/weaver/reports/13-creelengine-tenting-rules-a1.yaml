@@ -1,0 +1,17 @@
+status: OK
+head_sha: 4e9c4154ba4138a1c7be4b685e34299d5e968134
+journal: |
+  Cards 13 and 14 committed; the batch gate passed.
+  The test-count baseline of internal/creelengine is raised for TestTentingRules and TestDeliveryAction.
+  Both are internal tier0 tables (tentingrules_test.go, deliveryaction_test.go).
+  The batch gate waited over four minutes for farm slots and answered done: false once.
+reads:
+  - path: internal/creelengine/tenting.go
+    holds: "judgeSenderTented, judgeTentedSend, judgeSlackBudget and the methods that read for them"
+  - path: internal/creelengine/deliver.go
+    lines: 236-440
+    holds: "worker.probe, deliveryAction, judgeHookWake, wakeHookStrand and typeBell"
+  - path: internal/creelengine/tentingrules_test.go
+    holds: "TestTentingRules sub-tables Send, SlackBudget and Sender"
+  - path: internal/creelengine/deliveryaction_test.go
+    holds: "TestDeliveryAction sub-tables Dispatch and Wake"

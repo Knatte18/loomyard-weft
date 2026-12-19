@@ -59,3 +59,16 @@ docs/benchmarks/test-redundancy.md still names deleted intake tests; it is a rec
 
 Reads:
 - `internal/boardcli/intake_test.go` lines 360-658: TestIntakeFlow, the intake verb rows and their assertions
+
+## Batch 13-creelengine-tenting-rules, attempt 1
+
+Cards 13 and 14 committed; the batch gate passed.
+The test-count baseline of internal/creelengine is raised for TestTentingRules and TestDeliveryAction.
+Both are internal tier0 tables (tentingrules_test.go, deliveryaction_test.go).
+The batch gate waited over four minutes for farm slots and answered done: false once.
+
+Reads:
+- `internal/creelengine/tenting.go`: judgeSenderTented, judgeTentedSend, judgeSlackBudget and the methods that read for them
+- `internal/creelengine/deliver.go` lines 236-440: worker.probe, deliveryAction, judgeHookWake, wakeHookStrand and typeBell
+- `internal/creelengine/tentingrules_test.go`: TestTentingRules sub-tables Send, SlackBudget and Sender
+- `internal/creelengine/deliveryaction_test.go`: TestDeliveryAction sub-tables Dispatch and Wake

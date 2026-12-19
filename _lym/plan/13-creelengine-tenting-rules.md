@@ -1,13 +1,13 @@
 # Card 13 — creelengine-tenting-rules
 
 **Create:**
-- `plan:internal/creelengine#tentedSendFacts` -> `type tentedSendFacts struct`
-- `plan:internal/creelengine#judgeTentedSend` -> `func judgeTentedSend(facts tentedSendFacts, sender, receiver string, wayForward func(receiver string) string) (readReceiver bool, err error)`
-- `plan:internal/creelengine#judgeSlackBudget` -> `func judgeSlackBudget(budget slackBudget, day string, size, limit int64, key string) (slackBudget, error)`
-- `plan:internal/creelengine#senderTentFacts` -> `type senderTentFacts struct`
-- `plan:internal/creelengine#senderTentRead` -> `type senderTentRead int`
-- `plan:internal/creelengine#judgeSenderTented` -> `func judgeSenderTented(facts senderTentFacts) (next senderTentRead, tented bool)`
-- `plan:internal/creelengine#TestTentingRules` -> `func TestTentingRules(t *testing.T)`
+- `internal/creelengine#tentedSendFacts`
+- `internal/creelengine#judgeTentedSend`
+- `internal/creelengine#judgeSlackBudget`
+- `internal/creelengine#senderTentFacts`
+- `internal/creelengine#senderTentRead`
+- `internal/creelengine#judgeSenderTented`
+- `internal/creelengine#TestTentingRules`
 
 **Edit:**
 - `internal/creelengine#Store.refuseTentedReceiver`

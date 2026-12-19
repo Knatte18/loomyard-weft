@@ -1,7 +1,7 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "3cc6bcd47b8993bb33d0d76bd888fe141144e5e138e5e7cdac86aea5ffb68114",
+  "planFingerprint": "ffd9e9b7738f4fc0e14c6a9aa6f9b2a1e628529c6b77b00b3c99c8597e6916d3",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
@@ -16,8 +16,8 @@
     "10-boardcli-intake-rules.md": "1616f07be8b1b475027da12ed897d28ea06b2c6c86a89cb8f81d3ff1562eaef8",
     "11-boardcli-intake-flow.md": "e4080309d08bfeddc1a6f3c7c749d4c09e076b077fafefa3341699f3456d717e",
     "12-boardcli-cut.md": "fd2ef20d1d7f96b996229435037f57e21e2f38409ceab3d5f623468749f0aea9",
-    "13-creelengine-tenting-rules.md": "b174a1c3d7931bb6d1ac27877d9dbc88e23aee45dfeed9bbd1f898b1e350c7d3",
-    "14-creelengine-delivery-action.md": "bdca9be66c4e011920f0b820325e907c7d2ab717cf4a3afc7472a8adc6f86dff",
+    "13-creelengine-tenting-rules.md": "abfb254db651f9cb171f0c8e757e8cff10a5b238a7eda4728643d51789decddc",
+    "14-creelengine-delivery-action.md": "e95db06085273063ceb242f0a73224388c61be3aea64da2a6b6a19834926a1c2",
     "15-creelengine-mail-rules.md": "885dba458ce4df2c66a25ddfc337650001b886c165ac6fabe44fc64b087a33f0",
     "16-creelengine-rig.md": "17e7dcdad2aa0b62704d5a6663ec212681f9ca58ba539849014d4e6f8b72c0ca",
     "17-creelengine-cut.md": "3ef04d2ff01e0016aa77397c8eec39f03debe53554cee967db02886fb0726fac",
@@ -668,6 +668,36 @@
         "25aa7c2be51dc20e4866375014f093089ed40806"
       ]
     },
+    "13": {
+      "slug": "creelengine-tenting-rules",
+      "cards": [
+        "13-creelengine-tenting-rules",
+        "14-creelengine-delivery-action"
+      ],
+      "cardHashes": {
+        "13-creelengine-tenting-rules": "abfb254db651f9cb171f0c8e757e8cff10a5b238a7eda4728643d51789decddc",
+        "14-creelengine-delivery-action": "e95db06085273063ceb242f0a73224388c61be3aea64da2a6b6a19834926a1c2"
+      },
+      "startSha": "25aa7c2be51dc20e4866375014f093089ed40806",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:41:14Z",
+      "begunAt": "2026-12-19T17:41:14Z",
+      "endedAt": "2026-12-19T18:42:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-creelengine-tenting-rules",
+        "status": "done",
+        "head_sha": "4e9c4154ba4138a1c7be4b685e34299d5e968134",
+        "deviations": [
+          "internal/creelengine/deliver.go",
+          "internal/creelengine/tenting.go"
+        ]
+      },
+      "cardShas": [
+        "4e9c4154ba4138a1c7be4b685e34299d5e968134"
+      ]
+    },
     "4": {
       "slug": "boardengine-writer-flow",
       "cards": [
@@ -791,13 +821,24 @@
       "strandName": "ly:test-cut-board-creel-slack:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:40:00Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/13-creelengine-tenting-rules-a1.yaml",
+      "strandGuid": "0451fd95b0eeec7cae12542ffc845a2a",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:41:14Z"
     }
   ],
   "batchEnds": {
     "1": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5",
     "10": "25aa7c2be51dc20e4866375014f093089ed40806",
+    "13": "4e9c4154ba4138a1c7be4b685e34299d5e968134",
     "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
     "7": "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
   },
-  "lastEnd": "25aa7c2be51dc20e4866375014f093089ed40806"
+  "lastEnd": "4e9c4154ba4138a1c7be4b685e34299d5e968134"
 }
