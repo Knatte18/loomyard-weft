@@ -141,3 +141,16 @@ TestSmokeRemoveLastStrandThenAddRunsTheNewCommand is Windows-only and did not ru
 Reads:
 - `internal/reedcli/cli_integration_test.go` lines 33-85: TestCLILifecycle_RealTmux, its scenario table and downOnCleanup
 - `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer
+
+## Batch 18-reedcli-watchdog-flow, attempt 1
+
+Cards 18 and 19 are committed; the batch card gate passed (--host local), and the uncached tier2 run of internal/reedcli passed.
+The farm on septim takes no run of this hub since the hub's lym build changed: pass --host local to every gate call.
+The figures table is in card 19's commit message. reedcli's tier1 git_calls fell 655 -> 544,
+but its tier2 counts rose (git_calls 782 -> 870, tmux_servers 25 -> 28, processes 1035 -> 1131); the change description should say so.
+Card 18's reap sibling is now a pair whose session name extends the orphan's, since the prime session shared no prefix.
+The Windows-only TestSmokeRemoveLastStrandThenAddRunsTheNewCommand is deleted.
+
+Reads:
+- `internal/reedcli/watchdog_integration_test.go`: TestWatchdog_RealTmux with its Daemon and ReapByExactName subtests, listingLog and the reap helpers
+- `internal/reedcli/smoke_test.go` lines 89-102: newRigHub and newRigHubAndServer

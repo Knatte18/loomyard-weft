@@ -1,7 +1,7 @@
 # Card 18 — reedcli-watchdog-flow
 
 **Create:**
-- `plan:internal/reedcli#TestWatchdog_RealTmux` -> `func TestWatchdog_RealTmux(t *testing.T)`
+- `internal/reedcli#TestWatchdog_RealTmux`
 
 **Delete:**
 - `internal/reedcli#TestWatchdogDaemon`
