@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Weave · Weaver
+`test-cut-reed` · Task · enhancement, testkit · running · Drift-Verify
 
 Decision record: [Sketch](decision-test-cut-reed.md)
 
