@@ -3,7 +3,7 @@
 Rendered 2026-12-19 14:20 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`test-cut`](design-test-cut.md) · Age 8m · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 9m · Owner `neve`
 
 Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.
 The operator asked to delete most of it: about two thirds, keeping a few broad flows per package.
