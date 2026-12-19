@@ -1,0 +1,373 @@
+diff --git a/cmd/lym/spawnobservability_test.go b/cmd/lym/spawnobservability_test.go
+index 3f9147d63..527dc41bb 100644
+--- a/cmd/lym/spawnobservability_test.go
++++ b/cmd/lym/spawnobservability_test.go
+@@ -65,7 +65,7 @@ var spawnObservabilityAllowedSpawners = []scankit.Entry{
+ 	{
+ 		Key: "internal/proc/memorycap_linux.go",
+ 		Why: "structurally barred: internal/logger imports internal/proc, so importing logger here would " +
+-			"close an import cycle; the callers of RunMemoryCapped and RunScopedVia log the command and its end, " +
++			"close an import cycle; the callers of RunMemoryCapped, RunMemoryCappedVia and RunScopedVia log the command and its end, " +
+ 			"and the systemd-run spawns of the one-time probe and of the scope check ahead of an uncapped command go unlogged, " +
+ 			"since a caller sees only their outcome",
+ 	},
+@@ -107,10 +107,6 @@ var spawnObservabilityAllowedSpawners = []scankit.Entry{
+ 		Key: "cmd/testtiming/main.go",
+ 		Why: "not governed: a test-timing harness, not a code path reachable from a lym command",
+ 	},
+-	{
+-		Key: "cmd/testtiming/redundancy.go",
+-		Why: "not governed: the redundancy mode of the test-timing harness, not a code path reachable from a lym command",
+-	},
+ 	{
+ 		Key: "cmd/testtiming/resources.go",
+ 		Why: "not governed: the resource mode of the test-timing harness, not a code path reachable from a lym command",
+diff --git a/cmd/testtiming/main.go b/cmd/testtiming/main.go
+index ff253900c..9e256cc9d 100644
+--- a/cmd/testtiming/main.go
++++ b/cmd/testtiming/main.go
+@@ -72,6 +72,12 @@
+ // and the run exits 1 after writing the others.
+ // One -redundancy run at a time measures on a machine:
+ // a second waits on a machine-wide file lock before it takes a gate slot.
++// The measurement runs as this program started again, under a memory cap.
++// Where the host's user manager can cap a scope, the process tree runs under one cap with no swap,
++// so a runaway is killed inside it instead of pushing the machine into swap.
++// On a Linux host that cannot, a headless farm host included, each process's data segment is limited to the cap:
++// an allocation past it fails in that process, and the tree as a whole and its swap use stay unbounded.
++// On Windows the cap is the memory limit of a job object.
+ // For each package it runs every top-level test alone through internal/testcover's runner.
+ // Each such run is bounded in time and memory, and a test past either bound is listed as failed.
+ // Each run keeps only the blocks it covered, so the parent's memory grows with covered blocks, not the module's blocks.
+@@ -171,7 +177,7 @@ func main() {
+ 		case *resources:
+ 			err = runResources(tags, *pkg)
+ 		case *redundancy:
+-			err = runRedundancy(tags, *pkg, *out)
++			err = runRedundancyCapped(tags, *pkg, *out)
+ 		default:
+ 			err = run(tags, *top)
+ 		}
+diff --git a/cmd/testtiming/redundancy.go b/cmd/testtiming/redundancy.go
+index 9f8cbc058..1a1a88020 100644
+--- a/cmd/testtiming/redundancy.go
++++ b/cmd/testtiming/redundancy.go
+@@ -6,14 +6,19 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"os/exec"
++	"os/signal"
+ 	"path/filepath"
++	"slices"
+ 	"sort"
+ 	"strings"
++	"syscall"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testcover"
+ )
+@@ -32,6 +37,15 @@ const (
+ 	redundancyGrace       = 10 * time.Second
+ )
+ 
++// redundancyRunMemory is the memory cap of the redundancy measurement, in bytes.
++// It holds the process tree as one where the host can, and each process alone on a Linux host that cannot cap a scope.
++// The tree holds the module's go builds and the one timing `go test` run, which need several GiB on their own.
++// Each test the measurement runs alone has a lower limit of its own, outside this cap where it is a scope.
++const redundancyRunMemory = 8 << 30
++
++// redundancyCappedEnv names the environment variable that marks a -redundancy process as the one under its memory cap.
++const redundancyCappedEnv = "LYM_TESTTIMING_REDUNDANCY_CAPPED"
++
+ // verdict is the redundancy classification of one test, judged by the blocks of its own package's files.
+ type verdict struct {
+ 	name string
+@@ -200,6 +214,94 @@ type moduleLayout struct {
+ 	dirs map[string]string // import path -> directory, every package of the module
+ }
+ 
++// runRedundancyCapped runs the redundancy measurement in a process capped at redundancyRunMemory.
++// The capped process is this program run again with the same arguments; it holds the lock and writes the report.
++// Where the host's user manager can cap a scope, the cap holds the whole process tree with no swap,
++// so a measurement that grows past it is killed inside it, before it drives the machine into swap.
++// A kill of any process of the tree at the cap is returned as an error.
++// On a Linux host that cannot, a headless one included, the cap limits each process's data segment alone.
++// On Windows it is the memory limit of a job object.
++// SIGINT, SIGTERM and SIGHUP sent to this process are forwarded to the capped one.
++// On Linux the capped one is also killed when this process dies.
++// A process already under the cap measures in place.
++func runRedundancyCapped(tags, pkgFlag, outPath string) error {
++	executable, err := os.Executable()
++	if err != nil {
++		return fmt.Errorf("locate this program to run it under its memory cap: %w", err)
++	}
++	cmd := cappedRedundancyCommand(executable, os.Args[1:], os.Environ())
++	if cmd == nil {
++		return runRedundancy(tags, pkgFlag, outPath)
++	}
++	logger.Info("testtiming: spawning the redundancy measurement under its memory cap", "binary", executable, "memory_limit", redundancyRunMemory)
++	untie := tieToThisProcess(cmd)
++	defer untie()
++	signals := make(chan os.Signal, 1)
++	for _, forwarded := range []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP} {
++		// Catching an ignored signal, as nohup's SIGHUP, would give the capped process its default action.
++		if !signal.Ignored(forwarded) {
++			signal.Notify(signals, forwarded)
++		}
++	}
++	defer signal.Stop(signals)
++	killed, treeKilled, err := proc.RunMemoryCappedVia(cmd, redundancyRunMemory, startForwarding(signals))
++	logger.Info("testtiming: the capped redundancy measurement ended", "killed", killed, "tree_killed", treeKilled, "error", err)
++	if killed {
++		return fmt.Errorf("the redundancy measurement was killed, as at its memory cap of %d MiB, and wrote no report", redundancyRunMemory>>20)
++	}
++	if treeKilled {
++		return fmt.Errorf("a process of the redundancy measurement was killed at its memory cap of %d MiB; do not trust a report it wrote", redundancyRunMemory>>20)
++	}
++	var exitErr *exec.ExitError
++	if errors.As(err, &exitErr) {
++		return fmt.Errorf("the redundancy measurement under its memory cap ended with %s", exitErr.ProcessState)
++	}
++	if err != nil {
++		return fmt.Errorf("run the redundancy measurement under its memory cap: %w", err)
++	}
++	return nil
++}
++
++// startForwarding returns a start of a command that sends it every signal received on signals until its wait returns.
++func startForwarding(signals <-chan os.Signal) proc.StartFunc {
++	return func(cmd *exec.Cmd) (func() error, error) {
++		if err := cmd.Start(); err != nil {
++			return nil, err
++		}
++		ended := make(chan struct{})
++		go func() {
++			for {
++				select {
++				case received := <-signals:
++					// The send fails only for a process already gone, or on Windows, which delivers no such signal.
++					_ = cmd.Process.Signal(received)
++				case <-ended:
++					return
++				}
++			}
++		}()
++		return func() error {
++			defer close(ended)
++			return cmd.Wait()
++		}, nil
++	}
++}
++
++// cappedRedundancyCommand returns the command that runs this -redundancy invocation again under the memory cap.
++// executable is the program's path, args its arguments after the program name, and environ its environment.
++// The command carries the cap's mark in its environment, and this process's standard streams.
++// It returns nil when environ already carries the mark, since the process is then the capped run itself.
++func cappedRedundancyCommand(executable string, args, environ []string) *exec.Cmd {
++	mark := redundancyCappedEnv + "=1"
++	if slices.Contains(environ, mark) {
++		return nil
++	}
++	cmd := exec.Command(executable, args...)
++	cmd.Env = append(slices.Clone(environ), mark)
++	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
++	return cmd
++}
++
+ // runRedundancy writes the redundancy report for the packages matching pkgFlag.
+ // pkgFlag is a comma-separated list of package patterns.
+ // A missing report, or a run over every package of the module, writes the whole report.
+@@ -399,6 +501,7 @@ func coversModule(layout moduleLayout, targets []string) bool {
+ // runPackageTimings runs the packages matching the patterns once under `go test -json`.
+ // It folds the stream with `parseLine`.
+ // A failing test is recorded on its package and does not fail this call.
++// A `go test` ended by a signal does fail it, since its timings are partial.
+ func runPackageTimings(tags string, patterns []string, env []string) (map[string]*pkgResult, error) {
+ 	args := []string{"test"}
+ 	if tags != "" {
+@@ -412,7 +515,8 @@ func runPackageTimings(tags string, patterns []string, env []string) (map[string
+ 	cmd.Stdout = &stdout
+ 	cmd.Stderr = os.Stderr
+ 	var exitErr *exec.ExitError
+-	if err := cmd.Run(); err != nil && !errors.As(err, &exitErr) {
++	// ExitCode is -1 for a process a signal ended.
++	if err := cmd.Run(); err != nil && (!errors.As(err, &exitErr) || exitErr.ExitCode() == -1) {
+ 		return nil, fmt.Errorf("go test: %w", err)
+ 	}
+ 	pkgs := map[string]*pkgResult{}
+diff --git a/cmd/testtiming/redundancy_test.go b/cmd/testtiming/redundancy_test.go
+index 729484fdb..40a002f06 100644
+--- a/cmd/testtiming/redundancy_test.go
++++ b/cmd/testtiming/redundancy_test.go
+@@ -1,7 +1,9 @@
+ package main
+ 
+ import (
++	"os"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -56,6 +58,54 @@ func TestJudgePackage(t *testing.T) {
+ 	}
+ }
+ 
++func TestCappedRedundancyCommand(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	args := []string{"-redundancy", "-pkg", "./internal/loomcli"}
++	tests := []struct {
++		name    string
++		environ []string
++		// wantEnv is the command's environment, nil for a process that measures in place.
++		wantEnv []string
++	}{
++		{
++			name:    "AnUncappedRunStartsItselfAgainUnderTheCap",
++			environ: []string{"HOME=/home/u"},
++			wantEnv: []string{"HOME=/home/u", "LYM_TESTTIMING_REDUNDANCY_CAPPED=1"},
++		},
++		{
++			name:    "TheCappedRunMeasuresInPlace",
++			environ: []string{"HOME=/home/u", "LYM_TESTTIMING_REDUNDANCY_CAPPED=1"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			cmd := cappedRedundancyCommand("/opt/testtiming", args, tt.environ)
++			if tt.wantEnv == nil {
++				if cmd != nil {
++					t.Fatalf("cappedRedundancyCommand() = %v; want nil", cmd.Args)
++				}
++				return
++			}
++			if cmd == nil {
++				t.Fatal("cappedRedundancyCommand() = nil; want a command")
++			}
++			wantArgs := []string{"/opt/testtiming", "-redundancy", "-pkg", "./internal/loomcli"}
++			if cmd.Path != "/opt/testtiming" || !slices.Equal(cmd.Args, wantArgs) {
++				t.Errorf("cappedRedundancyCommand() runs %s %q; want /opt/testtiming %q", cmd.Path, cmd.Args, wantArgs)
++			}
++			if !slices.Equal(cmd.Env, tt.wantEnv) {
++				t.Errorf("cappedRedundancyCommand().Env = %q; want %q", cmd.Env, tt.wantEnv)
++			}
++			if cmd.Stdout != os.Stdout || cmd.Stderr != os.Stderr || cmd.Stdin != os.Stdin {
++				t.Error("cappedRedundancyCommand() does not pass this process's standard streams through")
++			}
++		})
++	}
++}
++
+ func TestRenderPackage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/cmd/testtiming/tie_linux.go b/cmd/testtiming/tie_linux.go
+new file mode 100644
+index 000000000..37a7c1068
+--- /dev/null
++++ b/cmd/testtiming/tie_linux.go
+@@ -0,0 +1,19 @@
++// tie_linux.go ties the capped redundancy process to the life of the process that started it.
++
++package main
++
++import (
++	"os/exec"
++	"runtime"
++	"syscall"
++)
++
++// tieToThisProcess makes the kernel kill cmd's process when this process dies.
++// The parent-death signal follows the thread that starts cmd.
++// The calling goroutine therefore stays locked to its thread until it calls untie.
++// It must start and wait for cmd itself.
++func tieToThisProcess(cmd *exec.Cmd) (untie func()) {
++	runtime.LockOSThread()
++	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
++	return runtime.UnlockOSThread
++}
+diff --git a/cmd/testtiming/tie_other.go b/cmd/testtiming/tie_other.go
+new file mode 100644
+index 000000000..7f0c72381
+--- /dev/null
++++ b/cmd/testtiming/tie_other.go
+@@ -0,0 +1,12 @@
++// tie_other.go leaves the capped redundancy process untied where the kernel has no parent-death signal.
++
++//go:build !linux
++
++package main
++
++import "os/exec"
++
++// tieToThisProcess does nothing, and its untie does nothing.
++func tieToThisProcess(*exec.Cmd) (untie func()) {
++	return func() {}
++}
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index e2c846c57..0173c2b23 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -46,6 +46,8 @@
+ // They find none on Windows or a cgroup v1 host.
+ //
+ // RunMemoryCapped runs a command with the memory of its process tree capped.
++// RunMemoryCappedVia does so through a caller's own start and wait.
++// It also reports a kill of any process of the tree at the cap.
+ // On Linux the command runs in a transient scope of the systemd user manager, started through `systemd-run`.
+ // The scope's `MemoryMax` is the cap and it has no swap, so the kernel kills the command alone.
+ // The scope checks its own `memory.max` before it runs the command, and a scope not held to the cap never runs it.
+diff --git a/internal/proc/memorycap.go b/internal/proc/memorycap.go
+index 3c9eb8d14..e7450e11d 100644
+--- a/internal/proc/memorycap.go
++++ b/internal/proc/memorycap.go
+@@ -33,10 +33,21 @@ var ErrNoUserBus = errors.New("no user bus is reachable")
+ // In a scope cmd.ExtraFiles is replaced, so cmd sets none.
+ // The error is cmd.Run's, or wraps ErrMemoryCap for a cap that could not be set, a scope that never ran cmd included.
+ func RunMemoryCapped(cmd *exec.Cmd, limit int64) (killed bool, err error) {
+-	killed, _, err = runMemoryCappedPlatform(cmd, limit, startDirect)
++	killed, _, err = RunMemoryCappedVia(cmd, limit, startDirect)
+ 	return killed, err
+ }
+ 
++// RunMemoryCappedVia runs cmd capped at limit bytes as RunMemoryCapped does, starting it through start.
++// It waits through the wait start returns, on the goroutine that called start,
++// so a caller can tie the child to its own life or signal it once started.
++// killed reports that the kernel ended cmd itself with SIGKILL when no cancel of cmd sent one, as at the cap.
++// treeKilled reports that the kernel killed a process of cmd's tree at the scope's memory limit.
++// That process may be cmd itself or one it started.
++// It stays false where the cap fails an allocation instead of killing.
++func RunMemoryCappedVia(cmd *exec.Cmd, limit int64, start StartFunc) (killed, treeKilled bool, err error) {
++	return runMemoryCappedPlatform(cmd, limit, start)
++}
++
+ // RunScopedVia runs cmd in a scope of its own at a low CPU weight.
+ // It starts cmd through start and waits through the wait start returns.
+ // It exists so a heavy command, such as a test run, yields the CPU to other cgroups' programs, a desktop's included.
+diff --git a/internal/proc/memorycap_linux_test.go b/internal/proc/memorycap_linux_test.go
+index e5d5e4486..bf8eaa800 100644
+--- a/internal/proc/memorycap_linux_test.go
++++ b/internal/proc/memorycap_linux_test.go
+@@ -93,9 +93,10 @@ func TestRunMemoryCapped_AKillOfAChildLeavesTheCommandRunningAndEndsItsScope(t *
+ 	cmd.Env = hog.Env
+ 	var out bytes.Buffer
+ 	cmd.Stdout = &out
+-	killed, err := proc.RunMemoryCapped(cmd, testMemoryCap)
+-	if killed || err != nil {
+-		t.Fatalf("capped run of a shell whose child keeps %d MB under %d = killed %v, %v; want no kill and no error", hogOverCap, testMemoryCap, killed, err)
++	start := func(cmd *exec.Cmd) (func() error, error) { return cmd.Wait, cmd.Start() }
++	killed, treeKilled, err := proc.RunMemoryCappedVia(cmd, testMemoryCap, start)
++	if killed || !treeKilled || err != nil {
++		t.Fatalf("capped run of a shell whose child keeps %d MB under %d = killed %v, tree killed %v, %v; want only a kill in the tree and no error", hogOverCap, testMemoryCap, killed, treeKilled, err)
+ 	}
+ 	printedPid, rest, found := strings.Cut(out.String(), "\n")
+ 	if !found || rest != "survived\n" {
