@@ -1,0 +1,16 @@
+{
+  "slug": "loomcli-pair-beam-git-cut",
+  "handle": "T4",
+  "title": "Cut the git processes of loomcli, pairteardown and beamcli in production code and tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1775c4d8e0406193624ab5b21caed9346bd4728c",
+  "landing_time": "2026-12-19T14:28:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
