@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -121,6 +121,31 @@
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Review",
       "by": "shed",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/reviews/discussion/round-2-review.md",
+      "at": "2026-12-19T18:24:34Z",
+      "started_at": "2026-12-19T18:17:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T18:24:33.543309696Z",
+          "end": "2026-12-19T18:24:33.54399612Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T18:24:33.614073171Z",
+          "end": "2026-12-19T18:24:33.614521149Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
       "block": "Motif"
     }
   ],

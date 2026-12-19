@@ -1,0 +1,18 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "74d635b7874324efcddeaea21ae8fbb26792ebe0d30ae4002f2c4249f5449070",
+  "added_decisions": [
+    {
+      "title": "D3's push-destination moves stand over the landed push tracking writes (F3)",
+      "digest": "299aa2098606c9129d70df07fff031106eef8cf933a9451021178d6d873e59d2"
+    },
+    {
+      "title": "D9's redundancy runs go ahead serially with no wait (F9)",
+      "digest": "fbe78165553b3d0071abee9605e558190ee45007afb892980566af5b5033d5ac"
+    }
+  ]
+}
