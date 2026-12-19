@@ -1,0 +1,1 @@
+Review segment of task `test-cut-gate-report` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept test-cut-gate-report".
