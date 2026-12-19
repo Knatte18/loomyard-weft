@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-policy-agent-cache
 
+- 12-19 14:50 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 14:50 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
 - 12-19 14:50 settle by arbiter: circling continue: Plan-Bouncer round 3, its segment's extra round past the hard cap granted, because F10 (hand-written-tenter-refusal-in-test) is one mechanical fixer round from closing: the decision record's entry 'Card 3's missing-layer rows inject an opaque error, not tenter's text' settles it and the round 3 review states the full card 3 edit; no fixer ran in round 3 because F10 is decision-class, so it is ruled in scope here. The card 4 configengine.Set edit is recorded as an arbiter decision for the same round.
 - 12-19 14:50 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
