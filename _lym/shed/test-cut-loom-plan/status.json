@@ -71,9 +71,5 @@
       "reason": "child awaiting → running at Discussion-Bouncer",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-12-19T18:47:06+01:00"
-  }
+  ]
 }
