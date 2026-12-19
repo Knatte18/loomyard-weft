@@ -49,7 +49,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T9<br>T14 |  |  | 11h<br>11h | dobby, batten |
+| T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T9<br>T14 |  |  | 12h<br>11h | dobby, batten |
 
 ### Enhancements (1)
 
@@ -103,7 +103,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Raddle proposals refuse a cross-hub depends_on**<br>• raddle-propose finds depends-unknown for a <hub>:<slug> wait the board itself holds | [`raddle-cross-hub-depends`](design-raddle-cross-hub-depends.md) | darn · solid | landing · Finalize | neve | `B [2]` | 13h<br>13h | board |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 14h<br>14h | dobby |
-| T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | Code-Bouncer | neve | `B [2]` | 11h<br>11h | burler, stencil |
+| T10 | **Review fix proposed a login-file placement that tenter refuses** | [`review-fix-login-file-rule`](design-review-fix-login-file-rule.md) | darn · light | Drift-Recheck | neve | `B [2]` | 11h<br>11h | burler, stencil |
 
 ### Layer A (1)
 
