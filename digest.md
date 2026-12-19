@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:32:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:33:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 boardengine-git-calls-rest
@@ -1494,6 +1494,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:33 settle by ly:triage: the triage agent settled its line: tasks made: `boardengine-git-calls-rest` (`boardengine-git-calls-rest`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made boardengine-git-calls-rest a draft darn task (profile solid, project gate-speed, touches internal/hubforge and internal/boardengine) and left it a draft with no depends_on, because triage-rules leaves a task in gate-speed for the draft offer; at release it should wait on gatecli-test-cost-cut, loomcli-broad-flow-tests, battencli-broad-flow-tests, boardengine-broad-flow-tests (halted at Code-Bouncer) and fabriccli-broad-flow-tests. The upsert's hub-config warning on the body looks like a false match on "config and remote reads".
 - 12-19 12:32 settle by ly:AUTONOMY: started the triage agent ly:triage over boardengine-git-calls-rest, because the note-to-task row gives the module the line's notes
 - 12-19 12:30 board-write by operator: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T14 dobby-pass-panic-containment
 - 12-19 12:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
