@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 10:11 UTC; every age below is as of then.
+Rendered 2026-12-19 10:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -106,7 +106,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Code-Burler-Fix | neve | `A [1]` | 52m<br>52m | loom, stencil |
-| T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 14h<br>14h | dobby, tender |
+| T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 14h<br>14h | dobby, tender |
 
 ### Layer A (1)
 
