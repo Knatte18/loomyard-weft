@@ -16,6 +16,12 @@ Once both changes are installed, read the anonymous memory (/proc/<pid>/smaps_ro
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Measure the new image now and again at the run's end
+
+Decision: Take the smaps_rollup snapshot now of every process on the new image, ages named, and a second snapshot of the same kinds as the last step before the write-up; report both with ages. Restart nothing, and do not wait an hour.
+
+Rationale: The orch never restarts the dobby for a measurement, and a run never waits for a quiet or aged machine; two snapshots with ages show the growth the run can see, and the pusher already shows it.
+
 ## Constraints
 
 ## Auto-mode assumptions
