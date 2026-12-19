@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:33:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:33:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T19 test-cut-cli-misc
+## test-cut-cli-misc
 
+- 12-19 18:33 settle by ly:RELAY: recorded the answerer's decision "No test seam for a granted or waited lease through farmserve's Run in tier0" on question #10277 from ly:test-cut-cli-misc:weaver, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record, Scope: 'Production code of the six packages only where a rule moves into a pure function (D2), with no change of behaviour.' D5 'Deleted': 'the kept row or flow asserts the same outcome over a case that reaches the same branch; otherwise the case becomes a row of the kept test.' D4: the farmserve tier0 serve flow over a pipe dial covers admission, lease, refusal and update.
 - 12-19 18:33 board-write by operator: replaced the decision record of T19 test-cut-cli-misc
 - 12-19 18:33 settle by ly:RELAY: batched the held-turn notice #10278 of ly:test-cut-cli-misc:weaver, because an answerer works on its question #10277
 - 12-19 18:33 settle by ly:RELAY: started an answerer for question #10277 from ly:test-cut-cli-misc:weaver, because an answerer reads the run's records before its question reaches the orch
@@ -1625,7 +1626,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## battencli-code-share-restructure
 
 - 12-18 18:34 landing by ly:DOBBY: battencli-code-share-restructure: landed as 0b4ff936bbfe
-- 12-18 18:33 board-write by operator: removed T12 battencli-code-share-restructure
 
 ## Events with no entry
 
