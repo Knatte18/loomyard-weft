@@ -10,3 +10,4 @@ triage_types: bug,enhancement,research
 triage_wait_h: 1
 triage_batch_min: 30
 triage_cadence: immediate
+orch_wake_batched: lym-settle
