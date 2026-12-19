@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-cleanupcli",
+  "handle": "T22",
+  "title": "Fold cleanupcli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8114de8ba5eb955c4efdac5cbd88c73981898c7d",
+  "landing_time": "2026-12-19T21:36:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
