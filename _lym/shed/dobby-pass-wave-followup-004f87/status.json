@@ -49,5 +49,9 @@
       "reason": "batten.open_ide = false",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:piecer",
+    "at": "2026-12-19T21:43:06+01:00"
+  }
 }
