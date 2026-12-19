@@ -1,6 +1,6 @@
 # An account keeps a stale five-hour reading after its plan dropped the window
 
-`stale-five-hour-window-shown` · Task · bug, shuttle, claude · running · Code-Burler-Review
+`stale-five-hour-window-shown` · Task · bug, shuttle, claude · running · Code-Burler-Fix
 
 ## What happened
 
