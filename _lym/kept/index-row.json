@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-reexec-hol-followup-ef7bb3",
+  "handle": "T19",
+  "title": "Measure the re-exec hold over a day and retune its bound",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8f4581ce0d7e502d4ee04fe8cf5d6070d86bba3e",
+  "landing_time": "2026-12-19T12:09:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
