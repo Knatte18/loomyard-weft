@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:17:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:17:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reedcli-ctrlc-smoke-flaky
 
+- 12-19 13:17 settle by ly:orch: decision add: No test seam: the Ctrl-C smoke flake is a scheduling race, because The failure depends on scheduling under load on Septim, so no test fails on the merge base every time.
 - 12-19 13:17 settle by ly:RELAY: handed question #9996 on to ly:orch, because the answerer's verdict does not read: yaml: unmarshal errors: line 16: cannot unmarshal !!seq into string
 - 12-19 13:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
