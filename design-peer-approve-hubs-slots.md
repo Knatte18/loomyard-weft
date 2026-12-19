@@ -1,6 +1,6 @@
 # lym peer approve always asks for hubs and slots, and shows the pairing code
 
-`peer-approve-hubs-slots` · Task · bug, farm · starting · Open-Window
+`peer-approve-hubs-slots` · Task · bug, farm · starting · Seed-IDE
 
 ## Finding
 
