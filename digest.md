@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:45:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:45:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 testtiming-redundancy-capped
+## testtiming-redundancy-capped
 
+- 12-19 18:45 landing by ly:DOBBY: testtiming-redundancy-capped: landed as cb51aebd6a23
 - 12-19 18:45 board-write by operator: removed T7 testtiming-redundancy-capped
 - 12-19 18:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 18:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
