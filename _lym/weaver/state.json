@@ -391,7 +391,6 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/01-gatecli-rig-a1.yaml",
       "strandGuid": "668d857aa7513e1d6d613080a63adbed",
       "strandName": "ly:test-cut-gate-report:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:29:38Z"

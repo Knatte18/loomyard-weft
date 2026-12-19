@@ -22,13 +22,8 @@
 - `internal/gatecli#TestScanGuards_AWholeScopeKeepsTheWatchedGuardTestsItsChangesLeaveAlone`
 - `internal/gatecli#TestScanGuards_RunsTheRecordingTestsBesideTheGuardTests`
 
-**Uses:**
-- `internal/gatecli#verifyCard`
-- `internal/gatecli#newStrayRepo`
-- `internal/gatecli#strayRequest`
-- `internal/gatecli#strayRun`
-- `internal/gatecli#writeTierModule`
-- `internal/gatecli#standaloneWorktree`
+**After:**
+- `1-gatecli-rig`
 
 **Intent:** Make each narrow `internal/gatecli` `tier1` test a step of a kept flow, or fold it into one table, as D4 asks of a narrow `tier1` test whose rule no row of D2 holds.
 Each keeps every check it makes today, and its own setup: a step that builds its own repository or hub builds it inside the step.

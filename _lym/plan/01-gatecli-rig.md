@@ -1,76 +1,28 @@
 # Card 1 — gatecli-rig
 
-**Create:**
+**Custom:**
 - `.scratch/test-cut-gate-report-figures.md`
 - `internal/gatecli/rig_test.go`
-- `plan:internal/gatecli#requireSlotsFree` -> `func requireSlotsFree(t *testing.T, pool *gateslot.Pool, waitDir string)`
-
-**Move:**
-- `internal/gatecli#scenarioConfig`
-- `internal/gatecli#scenarioHub`
-- `internal/gatecli#newScenarioHub`
-- `internal/gatecli#standaloneWorktree`
-- `internal/gatecli#withSharedBuild`
-- `internal/gatecli#gateRun`
-- `internal/gatecli#runningGate`
-- `internal/gatecli#startGate`
-- `internal/gatecli#runGate`
-- `internal/gatecli#callGate`
-- `internal/gatecli#passGate`
-- `internal/gatecli#eventually`
-- `internal/gatecli#scopesConfig`
-- `internal/gatecli#scopesConfigWith`
-- `internal/gatecli#scopesHub`
-- `internal/gatecli#newScopesHub`
-- `internal/gatecli#scopesSharedBuild`
-- `internal/gatecli#detachRig`
-- `internal/gatecli#newDetachRig`
-- `internal/gatecli#startCappedGate`
-- `internal/gatecli#seedRedFirstModule`
-- `internal/gatecli#editRedFirstCalc`
-- `internal/gatecli#newStrayRepo`
-- `internal/gatecli#strayRequest`
-- `internal/gatecli#strayRun`
-- `internal/gatecli#strayLinePrefix`
-- `internal/gatecli#peerLink.approve`
-- `internal/gatecli#peerLink.callOn`
-- `internal/gatecli#peerLink.writeHoldingFixture`
-- `internal/gatecli#peerLink.startFarm`
-- `internal/gatecli#peerLink.setPolicy`
-- `internal/gatecli#verifyCard`
-- `internal/gatecli#writeTierModule`
-- `internal/gatecli#writeFixtureFile`
-- `internal/gatecli#writeDotnetFixture`
-- `internal/gatecli#runDotnetProbe`
-- `internal/gatecli#runInDir`
-- `internal/gatecli#runPytest`
-- `internal/gatecli#pythonCallFixture`
-- `internal/gatecli#pythonCallConfig`
-- `internal/gatecli#typescriptCallFixture`
-- `internal/gatecli#setGateKey`
-- `internal/gatecli#farmStatusDoc`
-- `internal/gatecli#requireRefusal`
-- `internal/gatecli#waitFarmStatus`
-- `internal/gatecli#freePort`
-- `internal/gatecli#captureStderr`
-- `internal/gatecli#endProcess`
-- `internal/gatecli#reflectingClient`
-- `internal/gatecli#flipConn`
-- `internal/gatecli#dotnetFarmRig`
-- `internal/gatecli#newDotnetFarmRig`
-- `internal/gatecli#runTierShell`
-- `internal/gatecli#runBuildShell`
-- `internal/gatecli#dotnetFixtureFiles`
-- `internal/gatecli#writeProxyModule`
-- `internal/gatecli#peerLink.setKeys`
-- `internal/gatecli#farmRig.onFarm`
-- `internal/gatecli#farmRig.makeUnreadable`
-- `internal/gatecli#farmRig.awaitProvisioned`
-- `internal/gatecli#sshPairing`
-
-**Edit:**
-- `internal/gatecli#scenarioHub.requireFree`
-- `internal/gatecli#detachRig.requireFree`
+- `internal/gatecli/cardverify_integration_test.go`
+- `internal/gatecli/detachfront_integration_test.go`
+- `internal/gatecli/dotnetfixture_integration_test.go`
+- `internal/gatecli/farm_integration_linux_test.go`
+- `internal/gatecli/farmattempt_integration_linux_test.go`
+- `internal/gatecli/farmdotnet_integration_linux_test.go`
+- `internal/gatecli/farmmodules_integration_linux_test.go`
+- `internal/gatecli/farmpeerlink_integration_linux_test.go`
+- `internal/gatecli/farmrun_integration_linux_test.go`
+- `internal/gatecli/junit_integration_test.go`
+- `internal/gatecli/pair_integration_linux_test.go`
+- `internal/gatecli/redfirst_integration_test.go`
+- `internal/gatecli/redfirstdotnet_test.go`
+- `internal/gatecli/redfirstpython_integration_test.go`
+- `internal/gatecli/redfirsttypescript_integration_test.go`
+- `internal/gatecli/scopes_integration_test.go`
+- `internal/gatecli/strayfiles_integration_test.go`
+- `internal/gatecli/test_integration_test.go`
+- `internal/gatecli/testtargets_test.go`
+- `internal/gatecli/tierrun_memorycap_linux_test.go`
 
 **Uses:**
 - `internal/gatecli/doc.go`
@@ -96,6 +48,11 @@
   and the call's `tier_runs` entry, its `call_id`, `tier: 1` and host, whose `start` falls in the same second as that `latest` entry's `measured` time.
   Write every figure and that evidence into the file.
 - `internal/reportengine` holds no `tier1` test, so its `tier1` figures are written as none, with that reason.
+
+**A move already begun.**
+The tree may hold part of this move.
+The card keeps what is there and finishes it, and a name declared both in a rig file and in its old file ends up in the rig file alone.
+A before figure already in the draft stands.
 
 **The rig.**
 `internal/gatecli/rig_test.go` is a new support file, `untagged`: it holds no test function and calls no `tiergate.Require`.
