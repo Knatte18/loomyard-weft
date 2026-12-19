@@ -1,0 +1,20 @@
+status: OK
+head_sha: 9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4
+journal: |
+  A test count rise is now recorded for internal/battencli too (`lym gate baseline raise`), open until this task's work lands.
+  The raise takes the package's import path, not its directory path.
+  Deps.FreshLockWait exists for the loop flow; lockWait and TestLockWait are in lockwait.go and lockwait_test.go.
+  The beam land and catch-up rules are in beamcatchuprules.go (TestBeamAndCatchUpRules).
+reads:
+  - path: internal/dobbyengine/loop.go
+    lines: 317-432
+    holds: "reexecLockWait, Run and the start of daemon.run"
+  - path: internal/battencli/beamland.go
+    lines: 95-170
+    holds: "beamLandRefusal, beamMembers and beamChildPairs"
+  - path: internal/battencli/catchup.go
+    lines: 180-200
+    holds: "catchUpFailure"
+  - path: internal/battencli/catchup.go
+    lines: 355-390
+    holds: "fetchRunForCatchUp"

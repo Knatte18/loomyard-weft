@@ -1,14 +1,14 @@
 # Card 11 — batten-beam-catchup-rules
 
 **Create:**
-- `plan:internal/battencli#landEntry` -> `type landEntry struct`
-- `plan:internal/battencli#landCandidate` -> `func landCandidate(beam string, entry landEntry) bool`
-- `plan:internal/battencli#childPairCandidate` -> `func childPairCandidate(beam, name string, main, prunable bool) bool`
-- `plan:internal/battencli#fetchFailure` -> `type fetchFailure int`
-- `plan:internal/battencli#fetchEnd` -> `func fetchEnd(kind fetchFailure) (passThrough, unreachable bool)`
-- `plan:internal/battencli#catchUpFailureKind` -> `type catchUpFailureKind int`
-- `plan:internal/battencli#catchUpRefusalOf` -> `func catchUpRefusalOf(kind catchUpFailureKind, slug, cause string) string`
-- `plan:internal/battencli#TestBeamAndCatchUpRules` -> `func TestBeamAndCatchUpRules(t *testing.T)`
+- `internal/battencli#landEntry`
+- `internal/battencli#landCandidate`
+- `internal/battencli#childPairCandidate`
+- `internal/battencli#fetchFailure`
+- `internal/battencli#fetchEnd`
+- `internal/battencli#catchUpFailureKind`
+- `internal/battencli#catchUpRefusalOf`
+- `internal/battencli#TestBeamAndCatchUpRules`
 
 **Edit:**
 - `internal/battencli#beamMembers`

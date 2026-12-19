@@ -39,3 +39,16 @@ Reads:
 - `internal/dobbyengine/reportflush.go` lines 51-145: deliversBatched, reportFlush and readReportMark
 - `internal/dobbyengine/triageagent.go` lines 165-215: concludeTriageAgent
 - `internal/dobbyengine/intake.go` lines 66-130: concludeIntake
+
+## Batch 06-dobby-lock-wait, attempt 1
+
+A test count rise is now recorded for internal/battencli too (`lym gate baseline raise`), open until this task's work lands.
+The raise takes the package's import path, not its directory path.
+Deps.FreshLockWait exists for the loop flow; lockWait and TestLockWait are in lockwait.go and lockwait_test.go.
+The beam land and catch-up rules are in beamcatchuprules.go (TestBeamAndCatchUpRules).
+
+Reads:
+- `internal/dobbyengine/loop.go` lines 317-432: reexecLockWait, Run and the start of daemon.run
+- `internal/battencli/beamland.go` lines 95-170: beamLandRefusal, beamMembers and beamChildPairs
+- `internal/battencli/catchup.go` lines 180-200: catchUpFailure
+- `internal/battencli/catchup.go` lines 355-390: fetchRunForCatchUp

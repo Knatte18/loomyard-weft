@@ -21,7 +21,7 @@
 - `internal/battencli#TestTeardownRefusal_RecordsRemedyNamesCommitRecordsNeverForce`
 - `internal/battencli#TestTaskPair_ServesEverySeamAndRowThenTearsDownOnAResumedRun`
 - `internal/battencli#TestBattenReadoptFlowWalksOnePairThroughEveryReadoption`
-- `plan:internal/battencli#TestBeamAndCatchUpRules`
+- `internal/battencli#TestBeamAndCatchUpRules`
 - `plan:internal/battencli#TestDobbyReadRules`
 
 **After:**

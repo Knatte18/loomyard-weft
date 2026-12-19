@@ -1,8 +1,8 @@
 # Card 6 — dobby-lock-wait
 
 **Create:**
-- `plan:internal/dobbyengine#lockWait` -> `func lockWait(reexec bool, fresh, reexecWait time.Duration) time.Duration`
-- `plan:internal/dobbyengine#TestLockWait` -> `func TestLockWait(t *testing.T)`
+- `internal/dobbyengine#lockWait`
+- `internal/dobbyengine#TestLockWait`
 
 **Edit:**
 - `internal/dobbyengine#Deps`
