@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Arras",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
+    "now": "Arras",
+    "last": "Discussion-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -232,6 +232,14 @@
       ],
       "budget_exempt": true,
       "routed_to": "Discussion-Bouncer",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/reviews/discussion/round-3-bouncer-ledger.md",
+      "at": "2026-12-19T15:09:57Z",
+      "started_at": "2026-12-19T15:08:34Z",
       "block": "Motif"
     }
   ],
