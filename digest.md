@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:30:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 reedcli-ctrlc-smoke-flaky
+## reedcli-ctrlc-smoke-flaky
 
+- 12-19 13:30 landing by ly:DOBBY: reedcli-ctrlc-smoke-flaky: landed as 14742590d0dc
 - 12-19 13:30 board-write by operator: removed T4 reedcli-ctrlc-smoke-flaky
 - 12-19 13:17 settle by ly:RELAY: relayed ly:orch's answer to question #9996 to ly:reedcli-ctrlc-smoke-flaky:darn, because the orch answered the forward of the question
 - 12-19 13:17 settle by ly:orch: decision add: No test seam: the Ctrl-C smoke flake is a scheduling race, because The failure depends on scheduling under load on Septim, so no test fails on the merge base every time.
