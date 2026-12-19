@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## hub-templates-loomcli
+## T3 hub-templates-loomcli
 
+- 12-19 09:41 board-write by ly:orch: removed T3 hub-templates-loomcli, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
 - 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
