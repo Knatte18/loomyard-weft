@@ -10230,3 +10230,4 @@
 {"time":"2026-12-19T13:54:06.487660203Z","id":"a040a7eb3beb37fd","machine":"neve","actor":"ly:orch","slug":"dobby-pass-gate-remaining-calls","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-19T13:54:15.181129999Z","id":"b6f8f64aa0a0b2af","machine":"neve","actor":"ly:orch","handle":"T7","slug":"baseline-stale-branch","kind":"board-write","what":"created T7 baseline-stale-branch (task)","why":""}
 {"time":"2026-12-19T13:54:17.910195106Z","id":"e622bb08a4671f02","machine":"neve","actor":"ly:orch","handle":"T7","slug":"baseline-stale-branch","kind":"board-write","what":"changed T7 baseline-stale-branch: released, status draft → none","why":"Halted two runs today; full auto, gate speed first."}
+{"time":"2026-12-19T13:54:18.887665797Z","id":"8676ecdb940ea1a5","machine":"neve","actor":"ly:DOBBY","slug":"baseline-stale-branch","kind":"run-start","what":"started the run's first pass","why":""}
