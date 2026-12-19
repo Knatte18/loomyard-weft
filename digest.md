@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:08:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:08:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 beam-orch-strand-unlisted-name
@@ -1676,6 +1676,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 21:08 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-orch-strand-unlisted-name, because the note-to-task row gives the module the line's notes
 - 12-19 20:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 20:53 settle by ly:triage: the triage agent settled its line: tasks made: `merge-in-landing-old-commit` (`merge-in-landing-old-commit`), `gate-test-output-hint` (`gate-test-output-hint`), `preflight-untracked-dot-lym` (`preflight-untracked-dot-lym`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `merge-in-landing-old-commit`, `gate-test-output-hint`, `preflight-untracked-dot-lym`, because The three notes touch different packages, so each became its own darn task (B1 solid for data risk, B2 and E3 light), got the waits the line names, and was released.
 - 12-19 20:52 board-write by operator: changed F1 dobby-pass-wave-c21aa2-decisions: depends_on; removed T18 dobby-pass-wave-followup-004f87
