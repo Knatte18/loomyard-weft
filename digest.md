@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## git-call-census
 
+- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
 - 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
