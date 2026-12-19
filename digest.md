@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-fold-machinecli
 
+- 12-19 21:01 settle by ly:RELAY: handed question #10388 on to ly:orch, because the answerer escalated: The question asks the answerer to provide a checkout of the merge base a4c89e3b1 outside the run's worktree, which needs a view across runs (a checkout of another commit). The entry's Measure section requires the before and after figures "from the gate's cost figures, measured on the same host", so the asker's fallback to the septim tier2 figure from lym gate report does not meet it for a run on neve. The record has no Added after Discussion entry and no plan, and names neither a base checkout nor local times. For the orch's answer, `lym gate timed-host-rule` asks every compared timed call to pass one --host value: farm when a farm peer serves Go, local only when none does or the record names local times.
 - 12-19 21:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 21:00 settle by ly:RELAY: started an answerer for question #10388 from ly:test-fold-machinecli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
