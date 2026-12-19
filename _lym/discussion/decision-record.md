@@ -38,3 +38,18 @@ Split the work by area and hand each to its own subagent.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-603b7a -->
+- Ruled by arbiter on 2026-12-19, on finding F2, at round 1 at Code-Bouncer of run fixture-pair-add-cheap: Accept one pair add at 37 git processes (from 49) as a gap against the at-most-half bar of 24; the bar assumed the push fold and probe drop that F3 and F4 show cannot be built.
+  Follow-up work outside the run, filed as the board note fixture-pair-add-followup-603b7a (Make a first push's tracking-ref and upstream-config writes in process).
+<!-- /lym:ruling arbiter-r1-603b7a -->
+
+<!-- lym:ruling arbiter-r1-bd7284 -->
+- Ruled by arbiter on 2026-12-19, on finding F3, at round 1 at Code-Bouncer of run fixture-pair-add-cheap: Drop the Change bullet that folds the pair add's two pushes into one: the code and records stores are two local repositories in both layouts, and one push sends from one object store.
+<!-- /lym:ruling arbiter-r1-bd7284 -->
+
+<!-- lym:ruling arbiter-r1-a4b247 -->
+- Ruled by arbiter on 2026-12-19, on finding F4, at round 1 at Code-Bouncer of run fixture-pair-add-cheap: Drop the Change bullet that removes the ls-remote probe where the add makes the branch: the probe runs exactly then, to find a branch a removed pair left on origin, and production behaviour stays the same.
+<!-- /lym:ruling arbiter-r1-a4b247 -->
