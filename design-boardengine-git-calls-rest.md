@@ -1,6 +1,6 @@
 # Cut the git calls of the hub builder, the board engine and the landing code
 
-`boardengine-git-calls-rest` · Task · enhancement, testkit, board · running · Darn-Write
+`boardengine-git-calls-rest` · Task · enhancement, testkit, board · running · Drift-Verify
 
 internal/boardengine still runs 4,090 tier1 git calls after boardengine-broad-flow-tests (from 5,382).
 The run's census: 2,046 by the code under test, 543 by hub template builds, 539 by the fixtures of the shared eight-pair reconcile hub.
