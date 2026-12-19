@@ -1,0 +1,3025 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 116e1cdf0..33487e43a 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -8,7 +8,7 @@ A hub neither overrides a row nor adds one: only a lym release changes the table
+ ## What a row holds
+ 
+ A row has a `name`, a `files` group, a `gate` group, an optional `plan` group, an optional `session` group,
+-an optional `preset` and a `machine` block,
++an optional `tent` group, an optional `preset` and a `machine` block,
+ and either a `farm` block of its own, a `farm_from` naming the row whose block it uses, or neither.
+ `internal/langtable` parses it and refuses an unknown key, so a misspelt fact never reads as its zero value.
+ Every extension is a dot followed by lowercase letters and digits.
+@@ -109,6 +109,7 @@ They reach the commands a session runs, and the children of a gate call that run
+ which start from the session's environment.
+ A gate shell run inside tenter gets only the names the gate sets itself,
+ and a farm run drops an entry the session holds unchanged.
++Inside a tented start, a tent setting of the same name takes a session setting's place.
+ 
+ The `typescript` row sets `npm_config_yes=false` and `npm_config_cache=~/.npm/agent-sessions`.
+ A fresh task worktree holds no `node_modules` until the gate's build installs the lock,
+@@ -116,6 +117,17 @@ and npx there would otherwise run whatever registry package bears the name.
+ With `yes` off npx fetches none unasked, and the sessions' own cache starts with none.
+ [typescript-hub.md](typescript-hub.md) states the bounds.
+ 
++## The tent group
++
++`tent.settings` are the `NAME=value` environment entries every tented start of a hub of the row sets, each name once.
++They point a build or package tool's writes at a place a confined process may write.
++A value may open with `{agent_cache}`, the hub's agent cache directory, followed by its end or a `/`.
++No other placeholder is allowed, and no value holds a `..` path component.
++A value that opens with `~/` names a path under the user's home directory,
++and it is set only when that path exists at the start.
++A tent setting wins over a session setting of the same name in a tented start alone;
++an untented session keeps the session setting.
++
+ ## The preset
+ 
+ A row's `preset` is the hub config a new hub of the language starts from, which `lym config preset <language>` writes.
+diff --git a/docs/overview.md b/docs/overview.md
+index 40a35acc6..ab38e255c 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -460,7 +460,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+ ├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+ ├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row, or inside a tent sends the request to its hub's strand broker
+-├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the Go caches the policy's env names, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
++├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the hub's agent cache, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, the seam the daemon's broker verbs go to, the dial through which a tented verb reaches reed only through the daemon's strand broker, the Go client with its reply probe, and the peer service's machine mail over the hubs' daemons
+ ├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, whose broker verbs `broker-start`, `broker-list`, `broker-end`, `broker-relaunch`, `broker-git` and `broker-sandbox` go to a broker seam with the connecting peer, the client's retry of those verbs under a keep-warm cap while no daemon answers, and the resolve of a tented post's parent, over a delivery seam
+@@ -881,11 +881,17 @@ User-facing modules each get one `lym <module>` namespace:
+   and a tent writes nothing there.
+   That directory goes first on a tented session's PATH, so the `git` the session finds is the shim,
+   and it is off the PATH of every code run lym starts.
++  The rest of a launch's or code run's PATH is lym's own, with every link resolved and missing entries dropped;
++  a revival keeps the pane shell's.
+   A start at `shim` makes the directory too and puts it first on that session's PATH.
+   A tented start also sets `SHLVL`, so no non-interactive bash inside on a socket reads `~/.bashrc`, which the shipped policy does not grant.
+-  It also creates the Go build and module caches that `GOCACHE` and `GOMODCACHE` name in the policy's `env.set`.
+-  The shipped policy points them at the sessions' own caches under `~/.cache/lym-agent`, apart from the host's,
+-  so no session plants a cache entry or an extracted module that a host build links.
++  lym fills `${agent_cache}` with one directory per hub under `~/.cache/lym-agent/`, apart from the host's caches,
++  and creates it before each start.
++  A tented start also sets the tent block of the hub's language row, placing that language's build and package caches beneath that directory;
++  a setting that names a host path is set only where the path exists.
++  A nested start's tools write their temporary files beneath the `TMPDIR` tenter names and their caches beneath the agent cache.
++  A policy without that placeholder, or a cache directory that is a link, is refused until the operator acts.
++  The shipped policy sets `required: true`, an `except` list on `/etc` and a size on each private place.
+   The shipped policy keeps the editor and direnv files at the worktree's root that run on open, as `internal/autorunfiles` lists them, read-only,
+   and one missing at the start cannot appear; a test holds the policy to that list.
+   It grants lym's per-user state entry by entry, leaving out the credential directory,
+@@ -896,6 +902,8 @@ User-facing modules each get one `lym <module>` namespace:
+   except in the prime, where no session starts tented and the way forward is a host shell or the switch off,
+   and one tenter lets go on without some layers warns, tells the run's parent where the launching program sends it notices,
+   and names the layers on the strand's status bar button.
++  A start refused for a missing layer, under a policy that sets `required: true` or one whose approval had the layer,
++  names the layer and `shuttle.tenting` off as the way forward, and both refusals halt the run for the operator.
+   A launch or revival in a hub is also refused while the hub's host git policy, which the host runs a tented session's commits under,
+   is missing or not approved, and the refusal names its directory and how the operator installs and approves it.
+   An approved policy whose approval had a layer the machine lacks now is refused under a text of its own, naming the layer and its repair.
+@@ -1008,7 +1016,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The provider is swappable behind an **engine** seam;
+   the engine is picked from the registry by the `shuttle.engine` key, or per run by a model-spec naming it.
+   The registered engines are `claude` and `codex`.
+-  `codex` drives the Codex CLI's TUI under one shared lym Codex home (`codex.home`, linked to the operator's own login and sessions, its folder trust rendered by lym), with `-a never -s` and the mode `codex.sandbox_mode` settles (`auto`, the template's, probes Codex's sandbox at each launch and runs `workspace-write` when it starts, `danger-full-access` with a warning when it refuses to start, as on a machine whose bubblewrap cannot create a user namespace, and refuses the launch when the probe itself cannot run; an explicit `workspace-write` refuses the launch there, naming the cause; a machine key the hub's machine override may pin) and, under `workspace-write`, as writable roots, the records checkout it is told through its config dirs (none outside a hub), the checkout's git dir and the common git dir it links to, so a session in a linked worktree can commit, and the folders of `codex.writable_roots` that exist (template: the host's Go build cache, and the Go build and module caches the agent policy's `env.set` names);
++  `codex` drives the Codex CLI's TUI under one shared lym Codex home (`codex.home`, linked to the operator's own login and sessions, its folder trust rendered by lym), with `-a never -s` and the mode `codex.sandbox_mode` settles (`auto`, the template's, probes Codex's sandbox at each launch and runs `workspace-write` when it starts, `danger-full-access` with a warning when it refuses to start, as on a machine whose bubblewrap cannot create a user namespace, and refuses the launch when the probe itself cannot run; an explicit `workspace-write` refuses the launch there, naming the cause; a machine key the hub's machine override may pin) and, under `workspace-write`, as writable roots, the records checkout it is told through its config dirs (none outside a hub), the checkout's git dir and the common git dir it links to, so a session in a linked worktree can commit, the folders of `codex.writable_roots` that exist (template: the host's Go build cache), and, for a launch confined in a tent, the hub's agent cache lym adds once it exists;
+   it loads skills as SKILL.md files the model reads by absolute path under `codex.skill_roots`, and installs the shell guard rows of the `shellguard` table as `PreToolUse` hooks matching `Bash` with Codex's own steer and notice texts (`apply_patch` in place of Read, Edit and Write), the python row in every launch, asking the hidden `lym shuttle hook-python-allowed` on a match, with its notice following `shuttle.deny_python` at launch, the publish row following its switch, the refuse-raw row a non-empty `gate.refuse_raw` list and the `lym-dir-outside-anchor` row an anchor that is a subdirectory of the worktree root, while the `foreign-script` row is installed and announced in every launch that is not interactive when the hub's gate config names a language row that lists source extensions;
+   an autonomous Codex launch also denies `request_user_input` and `request_user_input_async` through a `*`-matcher `PreToolUse` entry,
+   and while the `codex.batching_nudge` block is on, a `*`-matcher `PostToolUse` hook runs `lym shuttle hook-batching codex`,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 003668687..930267de1 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -448,7 +448,7 @@ and leaves the rest of the report as it was.
+   that walk took 0.14 to 0.17 s, far under the check's time limit;
+   lym writes no policy, and the other proposed changes are not made.
+ - [tent-grants-by-tool-query](tent-grants-by-tool-query.md) — whether every tented agent can run on one fixed read of the system directories, writes in the worktree and tenter's private `/tmp` and home alone, and a read-only grant on each tool's package cache at the path the tool names: per language the cache command, its time on Neve and whether the tool reads a read-only cache and writes elsewhere; the home files a tool still reads; the shipped grants the design removes and keeps; what the read on `/etc` opens; what breaks; and a verdict with the open questions.
+-  Outcome: open; the shipped agent policy took tenter v0.13.0's private `/tmp` and home, a nested start's own temp directory under the session's `/tmp`, and a read-only grant on `~/.nuget/packages`.
++  Outcome: acted-on; lym moved to tenter v0.16.0 and took its lym-agent fixture whole, `session_bytes` 1048576 included, with the per-hub `${agent_cache}`, the tent blocks of the language rows, the toolchain exec grants, the resolved `PATH`, the npmrc probe, the `/etc` `except` list, the removed git config grants, `required: true` and the private places' sizes.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/tent-grants-by-tool-query.md b/docs/research/tent-grants-by-tool-query.md
+index b89800e54..9927d0ce0 100644
+--- a/docs/research/tent-grants-by-tool-query.md
++++ b/docs/research/tent-grants-by-tool-query.md
+@@ -4,10 +4,12 @@
+ date: 2026-12-18
+ commit: 39b04d1b9
+ by: tent-grants-by-tool-query, darn writer on claude-fable-5-2
+-status: open
++status: acted-on
+ outcome: >-
+-  open; the shipped agent policy took tenter v0.13.0's private `/tmp` and home, a nested start's own temp directory
+-  under the session's `/tmp`, and a read-only grant on `~/.nuget/packages`.
++  acted-on; lym moved to tenter v0.16.0 and took its lym-agent fixture whole, `session_bytes` 1048576 included,
++  with the per-hub `${agent_cache}`, the tent blocks of the language rows, the toolchain exec grants,
++  the resolved `PATH`, the npmrc probe, the `/etc` `except` list, the removed git config grants,
++  `required: true` and the private places' sizes.
+ ```
+ 
+ The shipped agent policy, `internal/tenting/agentpolicy/grants.yaml`, names by hand each path a tented session reaches.
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index a65ed86f2..62e82fab0 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -121,7 +121,12 @@ network:
+   21 of the 27 starts cut this way ended with status 0.
+   The other 6 began during the test runs that [a trial](research/trial-step3-rer-1b9c97-decisions.md) records
+   as failing on a refused loopback bind.
+-  A restore that must download a package is expected to fail under such a budget, which was not measured.
++  A restore that must download a package is expected to fail under the old budget of 16384, which was not measured.
++  The shipped policy now sets `session_bytes` to 1048576, tenter v0.16.0's figure,
++  which leaves room for the 16 parallel NuGet tunnels it measured.
++- A download a budget refuses shows as tenter's budget event, which the prime's dobby sends to the orch.
++  The operator raises the budget in the hub's `_tenter/` copy from a host shell and approves it again on each machine.
++  No language has a trusted route for a credentialed feed, so a hub whose restore needs one keeps `shuttle.tenting` off.
+ - A tented Claude Code session sent about 2 KB to untrusted hosts on those two days,
+   and at most about 4.2 KB in the same proxy events file from 2026-12-13 on.
+ - The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index ff82b63bf..8c7004edb 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -92,6 +92,8 @@ A session type checks its work by running a gate call, whose build installs the
+ Bound: the sessions' cache starts empty, so the first install on a machine downloads every package again.
+ It also replaces a cache location an npmrc file sets.
+ An `npm_config_cache` in `env.vars` moves it, and npx then runs whatever that cache holds under `_npx`.
++A tented session's cache lies beneath the hub's agent cache instead, which the `typescript` row's tent settings name,
++and an `npm_config_cache` in `env.vars` does not move it there.
+ 
+ Bound: a package a session fetches with `npx --yes` stays in the sessions' cache,
+ and a later bare npx of its name runs it.
+diff --git a/go.mod b/go.mod
+index 44c9bb385..c0e3a8757 100644
+--- a/go.mod
++++ b/go.mod
+@@ -6,7 +6,7 @@ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/lymnet v0.0.0
+ 	github.com/Knatte18/quarry v0.8.0
+-	github.com/Knatte18/tenter v0.13.1
++	github.com/Knatte18/tenter v0.16.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 7e8393c79..883a0103a 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,10 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME=
+ github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+-github.com/Knatte18/tenter v0.13.0 h1:g2cwRNCjoI84ROUgdw6DNqLWbdUclxGWYJfU4j/2zR8=
+-github.com/Knatte18/tenter v0.13.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+-github.com/Knatte18/tenter v0.13.1 h1:8iwPohRT84yoJhkSBOPS5+tVvDkx179mBKOsU3fUJSg=
+-github.com/Knatte18/tenter v0.13.1/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.16.0 h1:cUM4EUXi93EHxKAz/iwfQXDx/B1ulKVOC29LH57YlNE=
++github.com/Knatte18/tenter v0.16.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 9e2a030b9..951e2853d 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -374,7 +374,7 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but this process's run directory, whose life bounds the session's temp directory, cannot be created, so the session does not start: %w; way forward: fix what it names", switchName, err)
+ 	}
+-	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir, sessionOwner, placeholders)
++	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir, sessionOwner, placeholders, nil)
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
+diff --git a/internal/claudecli/machine_test.go b/internal/claudecli/machine_test.go
+index 126953653..94c1bcade 100644
+--- a/internal/claudecli/machine_test.go
++++ b/internal/claudecli/machine_test.go
+@@ -24,7 +24,8 @@ import (
+ // It pins a refusal of a start asked for from inside a tent.
+ // It pins a refusal in place of an unconfined start once the config fails to load.
+ // On a kernel that cannot enforce tenter's grants it pins the unchanged launch with no warning instead.
+-// It is not parallel: it puts a stand-in for tenter on PATH and sets the tent mark.
++// It is not parallel: it sets PATH to reach a stand-in for tenter, and it sets the tent mark.
++// It also sets HOME, under which a start creates the hub's agent cache.
+ func TestOperatorLaunchInTenter(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	stubDir := t.TempDir()
+@@ -44,9 +45,10 @@ func TestOperatorLaunchInTenter(t *testing.T) {
+ 	if err := os.MkdirAll(configDir, 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  records: {kind: dir}\n"), 0o644); err != nil {
++	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  agent_cache: {kind: dir}\n  records: {kind: dir}\n"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
++	t.Setenv("HOME", t.TempDir())
+ 	var startWarnings bytes.Buffer
+ 	launch := shuttleengine.OperatorLaunch{Binary: "claude", TentEnv: map[string]string{"ENGINE_QUIET": "1"}}
+ 	confined, err := operatorLaunchInTenter(launch, h.Location, &startWarnings)
+diff --git a/internal/creelcli/smoke_broker_sandbox_test.go b/internal/creelcli/smoke_broker_sandbox_test.go
+index 5b70479b2..063f3b16c 100644
+--- a/internal/creelcli/smoke_broker_sandbox_test.go
++++ b/internal/creelcli/smoke_broker_sandbox_test.go
+@@ -108,7 +108,7 @@ func (h *brokerHub) confined(t *testing.T, pane, line string) (int, string) {
+ 		return tenting.Account{ConfigDir: accountDir, LoginFile: filepath.Join(home, accountkit.AccountDirName, accountkit.CredentialsFileName)}, nil
+ 	}
+ 	confinement, err := shuttleengine.AgentConfinement(h.lym, fabriclayout.BoltDir(h.hub.Path),
+-		h.hub.PairCodeWorktree(brokerPairSlug), h.hub.PairRecordsSibling(brokerPairSlug), t.TempDir(), account)
++		h.hub.PairCodeWorktree(brokerPairSlug), h.hub.PairRecordsSibling(brokerPairSlug), t.TempDir(), account, nil)
+ 	if err != nil {
+ 		t.Fatalf("AgentConfinement() = %v", err)
+ 	}
+diff --git a/internal/creelcli/smoke_broker_test.go b/internal/creelcli/smoke_broker_test.go
+index 5422de3c8..f067c2a38 100644
+--- a/internal/creelcli/smoke_broker_test.go
++++ b/internal/creelcli/smoke_broker_test.go
+@@ -270,9 +270,10 @@ func (h *brokerHub) approveTenter(t *testing.T) {
+ 	if !ok {
+ 		t.Fatalf("tenter approve asked no confirmation; pane:\n%s", capture)
+ 	}
+-	if strings.Contains(capture, "landlock: missing") {
++	// The policy sets required: true, so tenter refuses every start on a machine that lacks a layer.
++	if strings.Contains(capture, ": missing: ") {
+ 		h.typeLine(t, pane, "no")
+-		t.Skip("this kernel lacks the Landlock ABI tenter needs, so a start would not be confined as the test asserts")
++		t.Skipf("this machine lacks a layer tenter needs, so no start under the policy goes on; pane:\n%s", capture)
+ 	}
+ 	h.typeLine(t, pane, "yes")
+ 	if code, ok := awaitFile(codePath, smokePaneWindow); !ok || strings.TrimSpace(code) != "0" {
+@@ -300,8 +301,8 @@ func (h *brokerHub) fittedAgentPolicy(t *testing.T) string {
+ 	const writableTempRoot = "    path: \"${lym_temp}\"\n    access: [read, write]\n"
+ 	const readableTempRoot = "    path: \"${lym_temp}\"\n    access: [read]\n"
+ 	const readOnlySection = "\nread_only:\n"
+-	const connectingPrivateTmp = "  tmp: {access: [read, write, exec, connect]}\n"
+-	const privateTmp = "  tmp: {access: [read, write, exec]}\n"
++	const connectingPrivateTmp = "  tmp: {access: [read, write, exec, connect], size: 8GiB}\n"
++	const privateTmp = "  tmp: {access: [read, write, exec], size: 8GiB}\n"
+ 	policy := string(shipped)
+ 	if !strings.Contains(policy, writableTempRoot) || !strings.Contains(policy, readOnlySection) || !strings.Contains(policy, connectingPrivateTmp) {
+ 		t.Fatalf("lym's agent policy no longer holds the lym_temp grant, the read_only section or the private /tmp this test fits")
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 877e91e6c..8eb85dc8d 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -1,6 +1,7 @@
+ // Package langtable holds lym's language table: one row per language, read from one YAML file embedded in the binary.
+-// A row holds a language's files facts, gate facts and plan facts,
+-// and the environment settings every agent session of a hub of the language exports.
++// A row holds a language's files facts, gate facts and plan facts.
++// It also holds the environment settings every agent session of a hub of the language exports.
++// Its tent settings are those a tented start of the hub sets.
+ // It names one adapter kind per concern for what data cannot say.
+ // A plan names a row by the row's name or by its glyph alphabet's name.
+ // A row may also own a farm block, or name the row whose block its farm runs use;
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index bd6449b18..3ced4f440 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -304,6 +304,8 @@ type Row struct {
+ 	Plan Plan
+ 	// Session are the facts about the language's agent sessions.
+ 	Session Session
++	// Tent are the facts about the language's tented starts.
++	Tent Tent
+ 	// Farm is the farm block the language's farm runs use: the row's own, or that of the row it names.
+ 	// It is nil for a language no farm runs.
+ 	Farm *Farm
+@@ -644,6 +646,8 @@ type rowFile struct {
+ 	Plan planFile `yaml:"plan"`
+ 	// Session is the row's session group, absent for a language whose sessions export no setting.
+ 	Session sessionFile `yaml:"session"`
++	// Tent is the row's tent block, absent for a language whose tented starts set no variable.
++	Tent tentFile `yaml:"tent"`
+ 	// Farm is the row's own farm block.
+ 	Farm *farmFile `yaml:"farm"`
+ 	// FarmFrom names the row whose farm block the row's runs use.
+@@ -713,6 +717,7 @@ var interpreterPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+ // A block must name a program, a version pattern that compiles and a relative program path.
+ // Its run settings must be of the form NAME=value, with no placeholder but {home}, {temp}, {root} and {toolchain}.
+ // A row's session settings must be of the form NAME=value too, each name once.
++// So must its tent settings, with no placeholder but {agent_cache} at a value's start and no .. path component.
+ // A row's preset must map module names to dotted keys and their values, each name once.
+ // A row's machine block, which a row may leave out, must name each program's docs and a route or the fact it requires.
+ // Its probe_env entries must be of the form NAME=value too.
+@@ -818,6 +823,10 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+ 	}
++	tent, err := parseTent(spelled.Tent)
++	if err != nil {
++		return Row{}, refusal("%w", err)
++	}
+ 	preset, err := parsePreset(spelled.Preset)
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+@@ -836,6 +845,7 @@ func parseRow(spelled rowFile) (Row, error) {
+ 		},
+ 		Plan:    plan,
+ 		Session: session,
++		Tent:    tent,
+ 		Preset:  preset,
+ 		Machine: machine,
+ 	}
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 7d7b58c1d..95f8fa81f 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -180,20 +180,38 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 	}
+ }
+ 
+-// TestShipped_SessionSettingsOfEachRow pins the variables each shipped row's agent sessions export.
++// TestShipped_SessionSettingsOfEachRow pins each shipped row's session variables and tent settings.
+ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		row  string
+-		want map[string]string
++		row      string
++		want     map[string]string
++		wantTent map[string]string
+ 	}{
+-		{"go", nil},
+-		{"none", nil},
+-		{"dotnet", nil},
+-		{"python", nil},
+-		{"typescript", map[string]string{"npm_config_yes": "false", "npm_config_cache": "~/.npm/agent-sessions"}},
+-		{"rust", nil},
++		{"go", nil, map[string]string{
++			"GOCACHE": "{agent_cache}/go-build", "GOMODCACHE": "{agent_cache}/go-mod", "GOTOOLCHAIN": "local",
++		}},
++		{"none", nil, nil},
++		{"dotnet", nil, map[string]string{
++			"NUGET_PACKAGES":                            "{agent_cache}/nuget-packages",
++			"NUGET_HTTP_CACHE_PATH":                     "{agent_cache}/nuget-http",
++			"NUGET_PLUGINS_CACHE_PATH":                  "{agent_cache}/nuget-plugins",
++			"DOTNET_CLI_HOME":                           "{agent_cache}/dotnet-home",
++			"NUGET_FALLBACK_PACKAGES":                   "~/.nuget/packages",
++			"DOTNET_CLI_TELEMETRY_OPTOUT":               "1",
++			"DOTNET_NOLOGO":                             "1",
++			"DOTNET_SKIP_FIRST_TIME_EXPERIENCE":         "1",
++			"DOTNET_GENERATE_ASPNET_CERTIFICATE":        "false",
++			"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH":           "false",
++			"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "true",
++			"DOTNET_MULTILEVEL_LOOKUP":                  "0",
++			"MSBUILDDISABLENODEREUSE":                   "1",
++		}},
++		{"python", nil, map[string]string{"UV_CACHE_DIR": "{agent_cache}/uv"}},
++		{"typescript", map[string]string{"npm_config_yes": "false", "npm_config_cache": "~/.npm/agent-sessions"},
++			map[string]string{"npm_config_cache": "{agent_cache}/npm"}},
++		{"rust", nil, map[string]string{"CARGO_HOME": "{agent_cache}/cargo"}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().Lookup(tt.row)
+@@ -204,6 +222,9 @@ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 		if diff := cmp.Diff(tt.want, row.Session.Settings, cmpopts.EquateEmpty()); diff != "" {
+ 			t.Errorf("Shipped().Lookup(%q).Session.Settings mismatch (-want +got):\n%s", tt.row, diff)
+ 		}
++		if diff := cmp.Diff(tt.wantTent, row.Tent.Settings); diff != "" {
++			t.Errorf("Shipped().Lookup(%q).Tent.Settings mismatch (-want +got):\n%s", tt.row, diff)
++		}
+ 	}
+ }
+ 
+@@ -463,6 +484,12 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"ASessionSettingWithNoName", "languages:\n" + validRow + "    session: {settings: [=false]}\n", `its session setting "=false"; want NAME=value`},
+ 		{"ASessionSettingWithNoValue", "languages:\n" + validRow + "    session: {settings: [npm_config_yes]}\n", `its session setting "npm_config_yes"`},
+ 		{"ASessionSettingNamedTwice", "languages:\n" + validRow + "    session: {settings: [A=1, A=2]}\n", "its session settings name A twice"},
++		{"ATentSettingWithAnUnknownPlaceholder", "languages:\n" + validRow + "    tent: {settings: [\"A={home}/x\"]}\n",
++			`its tent setting "A={home}/x" holds the placeholder {home}`},
++		{"ATentSettingWithTheCachePlaceholderInside", "languages:\n" + validRow + "    tent: {settings: [\"A=/x{agent_cache}\"]}\n",
++			`its tent setting "A=/x{agent_cache}"; want {agent_cache} only at the value's start`},
++		{"ATentSettingLeavingTheCache", "languages:\n" + validRow + "    tent: {settings: [\"A={agent_cache}/../x\"]}\n",
++			`its tent setting "A={agent_cache}/../x" holds a .. path component`},
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 		{"AnUndeclaredPlanKind", "languages:\n" + validRow + "    plan: {kind: rust}\n", `its plan kind "rust"`},
+ 		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: clang-format}\n", `its formatter kind "clang-format"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index dd01f5c72..58aae9400 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -40,6 +40,12 @@ languages:
+         dir_suffixes: []
+       kind: go
+       formatter: go-format
++    # These variables apply in tented starts alone, and their values win over session settings of the same name.
++    tent:
++      settings:
++        - GOCACHE={agent_cache}/go-build
++        - GOMODCACHE={agent_cache}/go-mod
++        - GOTOOLCHAIN=local
+     farm:
+       toolchain: go-env
+       programs: [go]
+@@ -112,6 +118,22 @@ languages:
+       kind: csharp
+       formatter: dotnet-whitespace
+       import_remover: dotnet-style
++    # These variables apply in tented starts alone, and their values win over session settings of the same name.
++    tent:
++      settings:
++        - NUGET_PACKAGES={agent_cache}/nuget-packages
++        - NUGET_HTTP_CACHE_PATH={agent_cache}/nuget-http
++        - NUGET_PLUGINS_CACHE_PATH={agent_cache}/nuget-plugins
++        - DOTNET_CLI_HOME={agent_cache}/dotnet-home
++        - NUGET_FALLBACK_PACKAGES=~/.nuget/packages
++        - DOTNET_CLI_TELEMETRY_OPTOUT=1
++        - DOTNET_NOLOGO=1
++        - DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
++        - DOTNET_GENERATE_ASPNET_CERTIFICATE=false
++        - DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false
++        - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
++        - DOTNET_MULTILEVEL_LOOKUP=0
++        - MSBUILDDISABLENODEREUSE=1
+     farm:
+       toolchain: dotnet-sdk
+       programs: [dotnet]
+@@ -177,6 +199,10 @@ languages:
+         dir_suffixes: [tests]
+       kind: python
+       formatter: ruff-format
++    # These variables apply in tented starts alone, and their values win over session settings of the same name.
++    tent:
++      settings:
++        - UV_CACHE_DIR={agent_cache}/uv
+     farm:
+       toolchain: uv-python
+       programs: [python3, uv]
+@@ -272,6 +298,10 @@ languages:
+       settings:
+         - npm_config_yes=false
+         - npm_config_cache=~/.npm/agent-sessions
++    # These variables apply in tented starts alone, and their values win over session settings of the same name.
++    tent:
++      settings:
++        - npm_config_cache={agent_cache}/npm
+     farm:
+       toolchain: node-dist
+       programs: [node, npm]
+@@ -351,6 +381,10 @@ languages:
+       # A card names a Rust file by its path or by a glyph whose unit is that path; the none kind seeds that file.
+       kind: none
+       formatter: rustfmt
++    # These variables apply in tented starts alone, and their values win over session settings of the same name.
++    tent:
++      settings:
++        - CARGO_HOME={agent_cache}/cargo
+     farm:
+       toolchain: rustup
+       programs: [rustc, cargo, cargo-nextest]
+diff --git a/internal/langtable/tent.go b/internal/langtable/tent.go
+new file mode 100644
+index 000000000..1e3364160
+--- /dev/null
++++ b/internal/langtable/tent.go
+@@ -0,0 +1,64 @@
++// tent.go declares a row's tent block, the variables a tented start of a hub of the row sets, and parses it.
++
++package langtable
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++)
++
++// Tent are the facts about the tented starts of a hub of one language.
++type Tent struct {
++	// Settings map the name of each environment variable every tented start of the hub sets to its value.
++	// They place what a build or package tool writes where a confined process may write it.
++	// A value may open with AgentCachePlaceholder, which lym fills with the hub's agent cache directory.
++	// It may instead open with ~/, which names a path under the home directory of the start's user.
++	// It is nil for a language whose tented starts set none.
++	Settings map[string]string
++}
++
++// AgentCachePlaceholder stands in a tent setting's value for the hub's agent cache directory.
++const AgentCachePlaceholder = "{agent_cache}"
++
++// tentFile is a row's tent block as it is spelled, each setting a NAME=value entry.
++type tentFile struct {
++	Settings []string `yaml:"settings"`
++}
++
++// parseTent resolves a row's tent settings into variable names and values.
++// It refuses an entry that is not NAME=value and a name given twice.
++// It refuses a placeholder other than AgentCachePlaceholder, and that one anywhere but as a value's first path component.
++// It refuses a value with a .. path component, so a value under the agent cache never leaves it.
++func parseTent(spelled tentFile) (Tent, error) {
++	if len(spelled.Settings) == 0 {
++		return Tent{}, nil
++	}
++	settings := make(map[string]string, len(spelled.Settings))
++	for _, setting := range spelled.Settings {
++		name, value, ok := strings.Cut(setting, "=")
++		if !ok || name == "" {
++			return Tent{}, fmt.Errorf("its tent setting %q; want NAME=value", setting)
++		}
++		if _, repeated := settings[name]; repeated {
++			return Tent{}, fmt.Errorf("its tent settings name %s twice; want each variable once", name)
++		}
++		for _, placeholder := range placeholderPattern.FindAllString(value, -1) {
++			if placeholder != AgentCachePlaceholder {
++				return Tent{}, fmt.Errorf("its tent setting %q holds the placeholder %s; want only %s", setting, placeholder, AgentCachePlaceholder)
++			}
++		}
++		if strings.Contains(value, AgentCachePlaceholder) {
++			rest, opens := strings.CutPrefix(value, AgentCachePlaceholder)
++			if !opens || (rest != "" && !strings.HasPrefix(rest, "/")) || strings.Contains(rest, AgentCachePlaceholder) {
++				return Tent{}, fmt.Errorf("its tent setting %q; want %s only at the value's start, followed by its end or a /",
++					setting, AgentCachePlaceholder)
++			}
++		}
++		if slices.Contains(strings.Split(value, "/"), "..") {
++			return Tent{}, fmt.Errorf("its tent setting %q holds a .. path component; want a path without one", setting)
++		}
++		settings[name] = value
++	}
++	return Tent{Settings: settings}, nil
++}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 98c9c7c39..d28efe6f5 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -7,7 +7,11 @@
+ 
+ package lymdirs
+ 
+-import "github.com/Knatte18/lymnet/netdirs"
++import (
++	"path/filepath"
++
++	"github.com/Knatte18/lymnet/netdirs"
++)
+ 
+ // LymDirName is the durable, fabric-synced, git-tracked lym directory within a worktree.
+ const LymDirName = "_lym"
+@@ -34,6 +38,14 @@ const BoltDirName = "_bolt"
+ // The operator writes it from outside tenter; lym and its agents only read it.
+ const TenterConfigDirName = "_tenter"
+ 
++// AgentCacheDirName is the directory under the user's `.cache` that holds the agent caches, one directory per hub.
++const AgentCacheDirName = "lym-agent"
++
++// AgentCacheRoot returns the directory under the user's home directory home that holds every hub's agent cache.
++func AgentCacheRoot(home string) string {
++	return filepath.Join(home, ".cache", AgentCacheDirName)
++}
++
+ // CredentialDirName is the directory under the per-user lym state directory that holds lym's secrets.
+ // These are GitHub's token cache, the Slack token file, the release private key and this machine's SSH key for each peer.
+ // No tent may read it.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 4f814e0fc..b85058be3 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -10,6 +10,8 @@
+ // HandOverDirName sits beside the other hub-level names and holds a machine's hand-over marks.
+ // HubsDirName and ClaudeRegistryDirName sit under the per-user lym state directory, outside every hub.
+ // HubViewDirName sits there too and holds the files of the machine-wide hub view server.
++// AgentCacheRoot answers the directory that holds one agent cache per hub.
++// That directory lies under the user's `.cache`, outside the state directory.
+ // CredentialDirName sits there too and holds lym's token files and the release private key, which no tent may read.
+ // ClaudeRegistryDirName is the machine-wide Claude account directory:
+ // the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index ec78bdae8..6110c3939 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // LymBinary resolves the absolute path of the lym binary that Prepare names in the python guard hook.
+@@ -211,7 +212,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 		})
+ 	}
+ 	items = append(items, passageItems(standing.Passages)...)
+-	home, writableRoots, found, err := c.readyHome(codex)
++	home, writableRoots, found, err := c.readyHome(codex, spec.Confined)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+@@ -360,7 +361,7 @@ func (c *Codex) OpenLaunch(_ string, spec shuttleengine.OpenSpec, _ shuttleengin
+ 	if err := validateChoice(spec.ModelChoice, spec.PermissionMode, codex); err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+-	home, writableRoots, _, err := c.readyHome(codex)
++	home, writableRoots, _, err := c.readyHome(codex, spec.Confined)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
+@@ -389,11 +390,13 @@ func (c *Codex) OpenLaunch(_ string, spec shuttleengine.OpenSpec, _ shuttleengin
+ // The roots are each symlink-resolved, in this order:
+ // the records checkout the engine is told, or none outside a hub;
+ // the checkout's git dir and the common git dir it links to;
+-// then codex.writable_roots that exist.
++// then codex.writable_roots that exist;
++// then, for a confined launch in a hub, the hub's agent cache once it exists.
+ // A records checkout that cannot be resolved is kept as told, with a warning logged.
+ // The git dirs are listed because a linked worktree's git dirs lie under the main checkout, outside the workspace,
+ // and a commit writes its index lock, objects and refs there.
+-func (c *Codex) readyHome(codex Config) (home string, writableRoots []string, found checkout, err error) {
++// A confined launch in a hub with no home directory to be found is refused before anything is written.
++func (c *Codex) readyHome(codex Config, confined bool) (home string, writableRoots []string, found checkout, err error) {
+ 	homes, err := resolveHomes(codex)
+ 	if err != nil {
+ 		return "", nil, checkout{}, err
+@@ -413,6 +416,17 @@ func (c *Codex) readyHome(codex Config) (home string, writableRoots []string, fo
+ 	if err != nil {
+ 		return "", nil, checkout{}, err
+ 	}
++	var agentCache string
++	if confined && c.dirs.Board != "" {
++		userHome, err := os.UserHomeDir()
++		if err != nil {
++			return "", nil, checkout{}, fmt.Errorf("codexengine: find the home directory the hub's agent cache lies under: %w; way forward: set HOME", err)
++		}
++		agentCache, err = tenting.AgentCacheDir(c.dirs.Board, userHome)
++		if err != nil {
++			return "", nil, checkout{}, fmt.Errorf("codexengine: %w", err)
++		}
++	}
+ 	if err := c.prepareHome(homes, found.trustRoots()); err != nil {
+ 		return "", nil, checkout{}, err
+ 	}
+@@ -426,7 +440,15 @@ func (c *Codex) readyHome(codex Config) (home string, writableRoots []string, fo
+ 		writableRoots = []string{records}
+ 	}
+ 	writableRoots = append(writableRoots, found.gitDirs()...)
+-	return homes.lym, append(writableRoots, configured...), found, nil
++	writableRoots = append(writableRoots, configured...)
++	if agentCache != "" {
++		// A cache that cannot be resolved is left out, not refused here:
++		// the start checks the same path, and its refusal halts the run for the operator.
++		if resolved, err := filepath.EvalSymlinks(agentCache); err == nil {
++			writableRoots = append(writableRoots, resolved)
++		}
++	}
++	return homes.lym, writableRoots, found, nil
+ }
+ 
+ // PromptCacheLifetime returns zero: Codex has no warm lifetime for its prompt cache, so a caller keeps nothing warm.
+diff --git a/internal/shuttleengine/codexengine/doc.go b/internal/shuttleengine/codexengine/doc.go
+index 7ab66b375..d2109b97d 100644
+--- a/internal/shuttleengine/codexengine/doc.go
++++ b/internal/shuttleengine/codexengine/doc.go
+@@ -20,6 +20,7 @@
+ //
+ // The workspace-write line adds writable roots: the records checkout and the checkout's git dirs.
+ // It adds codex.writable_roots that exist, which a local override may not set.
++// For a confined launch in a hub it adds the hub's agent cache.
+ // It also sets `sandbox_workspace_write.network_access`.
+ // Codex's Linux sandbox refuses every socket connect without it, a Unix socket's included.
+ // Codex has no setting that opens Unix sockets alone.
+diff --git a/internal/shuttleengine/codexengine/prepare_test.go b/internal/shuttleengine/codexengine/prepare_test.go
+index d87a84931..6af01fa56 100644
+--- a/internal/shuttleengine/codexengine/prepare_test.go
++++ b/internal/shuttleengine/codexengine/prepare_test.go
+@@ -21,9 +21,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/shellguard"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -272,9 +274,10 @@ func TestPrepare_SandboxMode(t *testing.T) {
+ }
+ 
+ // TestPrepare_ExpandsHomeInWritableRoots pins that a leading ~/ in codex.writable_roots expands to the user's home.
++// It also pins that a confined launch in a hub adds the hub's agent cache once it exists.
+ // It sets the home environment variables, so it does not run in parallel.
+ //
+-//testtiming:keep pins the leading tilde expansion in the launch line, the only test that sets a tilde writable root
++//testtiming:keep pins the leading tilde expansion in the launch line, the only test that sets a tilde writable root, and the agent cache root
+ func TestPrepare_ExpandsHomeInWritableRoots(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 
+@@ -310,6 +313,42 @@ func TestPrepare_ExpandsHomeInWritableRoots(t *testing.T) {
+ 	if launch.Cmd != want {
+ 		t.Errorf("Prepare() launch line = %q; want %q", launch.Cmd, want)
+ 	}
++
++	hubDir := filepath.Join(repo.base, "hub")
++	engine.dirs.Board = filepath.Join(hubDir, lymdirs.BoltDirName)
++	hash, err := standalonestate.Hash8(hubDir)
++	if err != nil {
++		t.Fatalf("Hash8() error: %v", err)
++	}
++	agentCache := filepath.Join(userHome, ".cache", "lym-agent", hash)
++	openedRoots := append(repo.wantGitDirs(anchor), cache)
++	for _, wantRoots := range [][]string{openedRoots, append(openedRoots, agentCache)} {
++		opened, err := engine.OpenLaunch(t.TempDir(), shuttleengine.OpenSpec{Confined: true}, shuttleengine.Config{})
++		if err != nil {
++			t.Fatalf("OpenLaunch() error: %v", err)
++		}
++		wantOpened := codexCommand(shell.ForGOOS(), launchLine{bin: "codex", home: repo.lymHome, sandboxMode: sandboxWorkspaceWrite, writableRoots: wantRoots})
++		if opened.Cmd != wantOpened {
++			t.Errorf("OpenLaunch() launch line = %q; want %q", opened.Cmd, wantOpened)
++		}
++		mkdirAll(t, agentCache)
++	}
++
++	// A cache that cannot be resolved is left out, so the start's own check is the one that refuses it.
++	if err := os.Remove(agentCache); err != nil {
++		t.Fatalf("Remove(%s) error: %v", agentCache, err)
++	}
++	if err := os.Symlink(agentCache, agentCache); err != nil {
++		t.Fatalf("Symlink(%s) error: %v", agentCache, err)
++	}
++	opened, err := engine.OpenLaunch(t.TempDir(), shuttleengine.OpenSpec{Confined: true}, shuttleengine.Config{})
++	if err != nil {
++		t.Fatalf("OpenLaunch() over a self-link agent cache error: %v", err)
++	}
++	wantOpened := codexCommand(shell.ForGOOS(), launchLine{bin: "codex", home: repo.lymHome, sandboxMode: sandboxWorkspaceWrite, writableRoots: openedRoots})
++	if opened.Cmd != wantOpened {
++		t.Errorf("OpenLaunch() over a self-link agent cache launch line = %q; want %q", opened.Cmd, wantOpened)
++	}
+ }
+ 
+ // TestPrepare_InstallsGuardsFromItsInputs pins which inputs reach the installed guard rows.
+@@ -962,7 +1001,7 @@ func TestCheckAfterStartup(t *testing.T) {
+ // TestLoadConfig_Template pins codex.yaml's template:
+ // the codex binary on PATH, the homes under ~/, the efforts low to high;
+ // the Claude plugin cache as the skill root and the auto sandbox mode.
+-// The writable roots are the host's Go build cache and the build and module caches under ~/.cache/lym-agent.
++// The one writable root is the host's Go build cache.
+ //
+ //testtiming:keep pins the template's whole resolved key set, including the subagent and plugin hook defaults, which TestPrepare_InstallsGuardsFromItsInputs does not assert
+ func TestLoadConfig_Template(t *testing.T) {
+@@ -974,7 +1013,7 @@ func TestLoadConfig_Template(t *testing.T) {
+ 		t.Fatalf("LoadConfig() error: %v", err)
+ 	}
+ 	want := Config{
+-		Home: "~/.lym/codex", OperatorHome: "~/.codex", Efforts: []string{"low", "medium", "high"}, SkillRoots: []string{"~/.claude/plugins/cache"}, SandboxMode: sandboxAuto, WritableRoots: []string{"~/.cache/go-build", "~/.cache/lym-agent/go-build", "~/.cache/lym-agent/go-mod"}, MaxSubagentThreads: 16, PluginHookTimeout: "10s",
++		Home: "~/.lym/codex", OperatorHome: "~/.codex", Efforts: []string{"low", "medium", "high"}, SkillRoots: []string{"~/.claude/plugins/cache"}, SandboxMode: sandboxAuto, WritableRoots: []string{"~/.cache/go-build"}, MaxSubagentThreads: 16, PluginHookTimeout: "10s",
+ 		BatchingNudge: BatchingNudgeConfig{Enabled: true, LookupChain: true, ReadSlice: true, EditChain: true, ContextTokens: 150000, LookupRun: 3, EditRun: 2, SliceLines: 2000, MaxNudges: 5},
+ 	}
+ 	if !reflect.DeepEqual(got, want) {
+diff --git a/internal/shuttleengine/codexengine/template.yaml b/internal/shuttleengine/codexengine/template.yaml
+index 91a39efcf..a2541333f 100644
+--- a/internal/shuttleengine/codexengine/template.yaml
++++ b/internal/shuttleengine/codexengine/template.yaml
+@@ -4,7 +4,7 @@ operator_home: ~/.codex  # the operator's own Codex home, which lym never writes
+ efforts: [low, medium, high]  # the reasoning efforts a Codex launch may take; a run whose model-spec names another effort is refused when it starts
+ skill_roots: [~/.claude/plugins/cache]  # the directories a skill <plugin>:<name> is looked up under, newest version first, when a Codex session loads skills; a leading ~/ is the user's home directory
+ sandbox_mode: auto  # the sandbox every Codex launch runs in: workspace-write bounds the session's writes to the workspace, the codex.writable_roots folders and the temporary folders, and refuses the launch, naming the cause, when Codex's sandbox cannot start on the machine; danger-full-access runs it with no sandbox, as a Claude seat runs; auto probes Codex's sandbox at each launch and runs workspace-write when it starts, danger-full-access with a warning when it refuses to start, and refuses the launch when the probe itself cannot run (a missing executable, a timeout), as on a machine whose bubblewrap may not create a user namespace (Ubuntu's AppArmor restriction of unprivileged user namespaces; every shell command would fail with "bwrap: setting up uid map: Permission denied"); pin it on one machine with lym config codex --layer machine from the hub's prime worktree; a local override may not set it
+-writable_roots: [~/.cache/go-build, ~/.cache/lym-agent/go-build, ~/.cache/lym-agent/go-mod]  # folders outside the workspace every Codex session's sandbox may write, such as a build cache, besides the records checkout and the checkout's git dirs lym adds itself; a leading ~/ is the user's home directory, a folder that does not exist is left out, and a local override may not set it
++writable_roots: [~/.cache/go-build]  # folders outside the workspace every Codex session's sandbox may write, such as a build cache, besides the records checkout, the checkout's git dirs and, for a session inside a tent, the hub's agent cache, all of which lym adds itself; a leading ~/ is the user's home directory, a folder that does not exist is left out, and a local override may not set it
+ max_subagent_threads: 16  # the most child agents one Codex session runs at once; it raises Codex's default cap of three concurrent children per session, which stalls a session that fans out wider; at least 1
+ plugin_hook_timeout: 10s  # the longest each plugin SessionStart hook runs when a Codex launch collects the context of the plugins the session scope turns on, unless the hook sets its own timeout; a Go duration above zero
+ batching_nudge:  # the after-tool-call hook that adds one line to the calling thread's context when its recent top-level calls break the batching rules, and never denies a call; one exec cell counts as one call; read when a run starts, so a running session keeps the values it started with; a value below its least refuses the load while the hook is on
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 556aeebbf..0e7cd0863 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -61,6 +61,7 @@
+ // `git_shim_dir`, the directory holding the lym binary's `git` script;
+ // `lym_temp`, lym's per-user temp root; `creel_dir`, creel's socket root under it;
+ // `account_dir`, the confined config directory of the account the start runs on, which holds a stand-in login;
++// `agent_cache`, the hub's agent cache;
+ // and `login_file`, that account's real login file, which the policy's trusted route reads and no grant reaches.
+ // The policy's private `/tmp` and home give a session its temporary files.
+ // Code started from inside a tent runs in a nested start, which tenter gives a directory of its own under that `/tmp`.
+@@ -69,8 +70,15 @@
+ // Each directory under the temp root is created when absent.
+ // So are Bolt's `.lym/config/`, the gate's prebuilt binaries and the farm listener's directory.
+ // A policy names those read-only, and tenter refuses a start without them.
++// The hub's agent cache, one directory per hub under `~/.cache/lym-agent/`, is created when absent too.
++// A policy that does not declare `agent_cache` refuses the start until the operator acts.
++// So does a link where that directory belongs.
++// Both refusals halt the run for the operator.
+ // A check start of tenter from the same directory comes before each launch.
+ // A start tenter refuses fails the launch with `lym tenter approve` as the operator's way forward, and no session starts.
++// A refusal for a missing layer names that layer and `shuttle.tenting` off as the way forward.
++// Where the policy requires every layer, those replace the approval;
++// where the layer was enforced at the approval, the approval stays beside them for a policy that does not require it.
+ // A policy not approved, or approved on a layer missing now, is refused.
+ // A policy changed by a pull therefore stops the next launch until the operator approves it.
+ // The host runs a session's commits under the hub's host git policy.
+@@ -99,6 +107,9 @@
+ // The shipped agent policy lets a session write none of them, so a policy that does differs from it.
+ // The error names that policy's copy over the start's grants file and `lym tenter approve` as the way forward,
+ // and a report of the error where the approved policy already is the shipped one.
++// The check start also probes for reading the npm config files of each Node install fnm keeps under the user's home.
++// They are the install's `etc/npmrc` and `lib/node_modules/npm/npmrc`, and such a file can hold a registry token.
++// A readable one refuses the start, naming the file, for the operator to remove it or turn `shuttle.tenting` off.
+ // A launch or revival in the prime is refused whatever the probes find, and however tenter's check start fails:
+ // the prime's git dir is the code store's common dir, which the policy's grant on a checkout's git dir writes.
+ // That error names the host shell or `shuttle.tenting` off as the way forward.
+@@ -203,12 +214,15 @@
+ // A strand or code run shuttle neither ran nor opened runs on the account a fresh launch takes now.
+ // A start that needs the account and names none, or names one the machine does not register, refuses.
+ // The program inside tenter gets the variables the engine gives every start there, and the account's own.
++// It gets the tent settings of the hub's language, which place build and package caches in the hub's agent cache.
+ // It also gets a shell level, so no non-interactive bash it starts on a socket reads the user's ~/.bashrc.
+ //
+-// A session's program also gets the lym binary's git shim directory ahead of its pane's own PATH.
++// A session's program also gets the lym binary's git shim directory first on PATH.
+ // `tenting.GitShimDirEnv` names that directory.
+ // So the `git` that the program and those its shells start find is the shim.
+-// Code lym runs gets a PATH with every shim directory removed, and no such variable.
++// The rest of a launch's PATH is lym's own, with every link resolved and missing entries dropped;
++// a revival keeps the pane's.
++// Code lym runs gets lym's PATH resolved the same way with every shim directory removed, and no such variable.
+ //
+ // The switch's third value, shim, starts a session outside tenter with that same shim directory first on its PATH.
+ // The session gets the shim, worktree and code store variables a tented session gets, through `tenting.ShimLine`,
+@@ -234,6 +248,7 @@
+ // so a timeout or cancel that kills the caller's shell leaves that group running.
+ // tenter passes on only the variables its policy keeps.
+ // The variables lym sets for the code it runs are set again inside tenter.
++// The tent settings are set there too, and their values win over the caller's variables of the same name.
+ // That holds for a card's line, a drift step, a rename check, a gate's tier command and a build step.
+ // Any other variable the code needs, one a gate call inherited included, is one the policy keeps.
+ //
+diff --git a/internal/shuttleengine/fixture_test.go b/internal/shuttleengine/fixture_test.go
+index cad327d1d..0c3e07370 100644
+--- a/internal/shuttleengine/fixture_test.go
++++ b/internal/shuttleengine/fixture_test.go
+@@ -100,15 +100,21 @@ func withTenterCheck(check tenting.Check, err error) fixtureOpt {
+ // lym's binary is fixtureLymBinary, and the user's tmux socket directories lie under a fresh temp directory.
+ // The socket check reaches nothing, and this process runs outside every tent.
+ // The reed server's socket lies in the first tmux socket directory.
+-// This process's PATH is /usr/bin:/bin, and every lym binary's git shim directory is /shim/x.
++// This process's PATH is /usr/bin, a directory no Linux makes a link, so it resolves to itself.
++// Every lym binary's git shim directory is /shim/x.
+ // The kernel enforces tenter's grants, whatever the host's kernel does.
++// The user's home, which holds the agent caches, is a fresh temp directory, so no test writes the real one.
+ func quietTentSockets(t *testing.T, seams tenterSeams) tenterSeams {
+ 	t.Helper()
++	if seams.home == nil {
++		home := t.TempDir()
++		seams.home = func() (string, error) { return home, nil }
++	}
+ 	if seams.kernel == nil {
+ 		seams.kernel = func() bool { return true }
+ 	}
+ 	if seams.path == nil {
+-		seams.path = func() string { return "/usr/bin:/bin" }
++		seams.path = func() string { return "/usr/bin" }
+ 	}
+ 	if seams.gitShimDir == nil {
+ 		seams.gitShimDir = func(string) (string, error) { return "/shim/x", nil }
+diff --git a/internal/shuttleengine/tentaccount.go b/internal/shuttleengine/tentaccount.go
+index cdd9a1a21..a9e136abf 100644
+--- a/internal/shuttleengine/tentaccount.go
++++ b/internal/shuttleengine/tentaccount.go
+@@ -181,16 +181,30 @@ func withoutAccountVariables(resolve func() (TentAccount, error)) func() (TentAc
+ 
+ // tentPath is how a program inside tenter gets its PATH.
+ type tentPath struct {
+-	// Path is the literal PATH of a program with no shim directory; empty removes the variable.
++	// Path is the literal PATH of a program with no shim directory, where empty removes the variable.
++	// Beside a shim directory it is the literal PATH after that directory, where empty stands for the pane shell's own.
+ 	Path string
+-	// ShimDir is the git shim directory that goes ahead of the pane shell's own PATH, empty for a program that gets none.
++	// ShimDir is the git shim directory that goes first on PATH, empty for a program that gets none.
+ 	ShimDir string
+ }
+ 
+-// sessionPath names the git shim directory that a session started in the tenter at tenterPath gets first on PATH.
+-// The rest of that PATH is the pane shell's own.
++// sessionPath returns the PATH of a session launched in the tenter at tenterPath:
++// the git shim directory, then this process's PATH without any shim directory and with every link resolved.
+ // It fails when no shim directory can be named for the binary.
+ func sessionPath(seams tenterSeams, tenterPath string) (tentPath, error) {
++	path, err := revivalPath(seams, tenterPath)
++	if err != nil {
++		return tentPath{}, err
++	}
++	path.Path = codeRunPath(seams).Path
++	return path, nil
++}
++
++// revivalPath returns the PATH of a session revived in the tenter at tenterPath:
++// the git shim directory, then the pane shell's own PATH.
++// A revival thereby takes nothing of the reviving process's PATH.
++// It fails when no shim directory can be named for the binary.
++func revivalPath(seams tenterSeams, tenterPath string) (tentPath, error) {
+ 	shimDirOf := seams.gitShimDir
+ 	if shimDirOf == nil {
+ 		shimDirOf = tenting.GitShimDir
+@@ -202,7 +216,8 @@ func sessionPath(seams tenterSeams, tenterPath string) (tentPath, error) {
+ 	return tentPath{ShimDir: shimDir}, nil
+ }
+ 
+-// codeRunPath returns the PATH of code lym runs: this process's PATH without any git shim directory.
++// codeRunPath returns the PATH of code lym runs:
++// this process's PATH without any git shim directory, with every link resolved and missing entries dropped.
+ func codeRunPath(seams tenterSeams) tentPath {
+ 	processPath := os.Getenv("PATH")
+ 	if seams.path != nil {
+@@ -213,7 +228,7 @@ func codeRunPath(seams tenterSeams) tentPath {
+ 		// With no root, a shim directory is still known by its script.
+ 		root = ""
+ 	}
+-	return tentPath{Path: tenting.StripGitShimDirs(processPath, root)}
++	return tentPath{Path: tenting.ResolvedPath(tenting.StripGitShimDirs(processPath, root))}
+ }
+ 
+ // tentConfinement returns AgentConfinement's answer under tenterPath for a start from worktreeRoot in cfg's hub.
+@@ -225,7 +240,8 @@ func codeRunPath(seams tenterSeams) tentPath {
+ // It also gets the worktree root and, when the worktree's git data resolves, the git common dir it belongs to.
+ // Its PATH and shim variable are those of path.
+ // Inside a tent the empty directory it takes for the account's lasts as long as sessionOwner.
+-func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner string, reader TentAccountReader, resolve func() (TentAccount, error), path tentPath) (tenting.Confinement, error) {
++// home answers the user's home directory, which holds the hub's agent cache; nil takes the process's own.
++func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner string, reader TentAccountReader, resolve func() (TentAccount, error), path tentPath, home func() (string, error)) (tenting.Confinement, error) {
+ 	var account TentAccount
+ 	var placeholders func() (tenting.Account, error)
+ 	if resolve != nil {
+@@ -235,7 +251,7 @@ func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner s
+ 			return tenting.Account{ConfigDir: account.Dir, LoginFile: account.LoginFile}, err
+ 		}
+ 	}
+-	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir, sessionOwner, placeholders)
++	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir, sessionOwner, placeholders, home)
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+@@ -247,6 +263,8 @@ func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner s
+ 	env[tenting.WorktreeEnv] = worktreeRoot
+ 	if path.ShimDir == "" {
+ 		env["PATH"] = path.Path
++	} else {
++		confinement.OuterPath = path.Path
+ 	}
+ 	confinement.PathPrefix = path.ShimDir
+ 	env[tenting.GitShimDirEnv] = path.ShimDir
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index f3a274aba..d15460f64 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -11,6 +11,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+@@ -22,6 +23,7 @@ import (
+ // They refuse one whose tent could read a token file an older lym left in lym's config directory too.
+ // An old-place file's way forward is deploying the current lym, and any other path's is granting no path that covers it.
+ // A credential directory the tent cannot read, with no old-place file, starts the session.
++// They refuse one whose tent could read a Node install's npm config, a refusal that waits for the operator.
+ // The check runs the real probe outside tenter with this user's own reach, so file modes decide what is readable.
+ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -38,6 +40,8 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 	const oldPlaceName = "lym"
+ 	// credentialName is the credential directory under the state base the cases set, root/state.
+ 	credentialName := filepath.Join("state", "lym", lymdirs.CredentialDirName)
++	// nodeConfigName is a Node install's global npm config under the user's home, which the cases set to root.
++	nodeConfigName := filepath.Join(".local", "share", "fnm", "node-versions", "v22.24.0", "installation", "etc", "npmrc")
+ 	leaveOldPlaceTokens := func(t *testing.T, root string) {
+ 		t.Helper()
+ 		oldPlaceDir := filepath.Join(root, oldPlaceName)
+@@ -68,6 +72,8 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 		wantErrPaths []string
+ 		// wantErrText holds the other texts a refusal names; with no path either, the start goes on.
+ 		wantErrText []string
++		// wantRefusal is the mark the refusal carries; the zero value asserts none.
++		wantRefusal shedengine.RefusalKind
+ 	}{
+ 		{
+ 			// The credential directory cannot be locked, so the check's own migration leaves the old-place files.
+@@ -96,6 +102,22 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			wantErrPaths: []string{credentialName},
+ 			wantErrText:  []string{"grant no path that covers it"},
+ 		},
++		{
++			name: "ANodeInstallsNpmConfigRefusesTheLaunch",
++			setup: func(t *testing.T, root string) {
++				makeCredentialDirUnreadable(t, root)
++				path := filepath.Join(root, nodeConfigName)
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatalf("create %s: %v", filepath.Dir(path), err)
++				}
++				if err := os.WriteFile(path, []byte("token"), 0o600); err != nil {
++					t.Fatalf("write %s: %v", path, err)
++				}
++			},
++			wantErrPaths: []string{nodeConfigName},
++			wantErrText:  []string{"remove the file from a host shell"},
++			wantRefusal:  shedengine.RefusalOperatorApproval,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -105,18 +127,20 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			t.Setenv("HOME", root)
+ 			t.Setenv("GH_CONFIG_DIR", filepath.Join(root, "gh-missing"))
+ 			tt.setup(t, root)
++			home := func() (string, error) { return root, nil }
+ 
+ 			var err error
+ 			var line string
+ 			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+-				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach})
++				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach, home: home})
+ 				line, _, _, err = reviveLine(shell.Posix(), Config{Tenting: TentingSwitchOn}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+ 				fx.Runner.tenter.check = probeWithOwnReach
++				fx.Runner.tenter.home = home
+ 				readyStart(reed, engine)
+ 				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
+ 			}
+@@ -142,6 +166,9 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 					t.Errorf("start error = %q; want it to name %q", err, want)
+ 				}
+ 			}
++			if tt.wantRefusal != "" && shedengine.RefusalOf(err) != tt.wantRefusal {
++				t.Errorf("RefusalOf(%v) = %q; want %q", err, shedengine.RefusalOf(err), tt.wantRefusal)
++			}
+ 			if line != "" {
+ 				t.Errorf("revival line = %q; want nothing replayed", line)
+ 			}
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 6df2785f6..0596d03f1 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -94,8 +94,9 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot, anchorPath string,
+ // A start inside a tent takes an empty file in the real login file's place.
+ // sessionOwner is the absolute path whose life bounds the empty directory a start inside a tent takes for the account's:
+ // the temp root's sweep removes that directory once the path is gone.
++// home answers the user's home directory, which holds the hub's agent cache; nil takes the process's own.
+ // It fails when a directory cannot be created, or the policy or a placeholder's value cannot be resolved.
+-func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (tenting.Account, error)) (tenting.Confinement, error) {
++func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (tenting.Account, error), home func() (string, error)) (tenting.Confinement, error) {
+ 	if boltDir != "" {
+ 		gatePool := gateslot.Pool{Dir: gateslot.Dir(boltDir)}
+ 		hubDirs := []struct {
+@@ -113,7 +114,7 @@ func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwn
+ 			}
+ 		}
+ 	}
+-	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account)
++	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account, home)
+ }
+ 
+ // loadTentingConfig loads the shuttle config under dirs for a read of the tenting switch.
+@@ -155,9 +156,9 @@ func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader Te
+ 	if seams.insideTent() {
+ 		account = withoutAccountVariables(account)
+ 	}
+-	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account, codeRunPath(seams))
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account, codeRunPath(seams), seams.userHome)
+ 	if err != nil {
+-		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
++		return tenting.Confinement{}, markOperatorStep(fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err))
+ 	}
+ 	guard, err := outsideTentGuards(cfg, worktreeRoot, tenterPath, seams)
+ 	if err != nil {
+@@ -181,7 +182,7 @@ func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader Te
+ // It probes each token file an older lym left in lym's config directory, and gh's hosts file, the same way.
+ // Resolving the credential directory first moves those token files into it.
+ // With guard's socket check set, a second start then probes which sockets the start reaches through seams' reach.
+-// A start tenter refuses is an error matching tenting.ErrRefused that names the operator's approval as the way forward;
++// A start tenter refuses is an error matching tenting.ErrRefused that names the way forward its refusal calls for;
+ // stopped names what the refusal stops.
+ // A socket probe that fails inside tenter, the first start having passed, is an error matching it too.
+ // That error names no approval: its way forward is to fix what the wrapped tenter output names.
+@@ -193,7 +194,9 @@ func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader Te
+ // A failed check start of such a guard names that way forward too, in place of the approval.
+ // A check its time limit ended is an error matching tenting.ErrCheckTimedOut;
+ // its way forward is a start once the machine is less busy.
+-// A check that cannot start tenter, or cannot resolve the credential paths, is an error too.
++// So is one whose tent could read the npm config of a Node install under the user's home.
++// A readable credential is refused ahead of such a config.
++// A check that cannot start tenter, or cannot resolve the credential paths or the user's home, is an error too.
+ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, seams tenterSeams, stopped string) (tenting.Check, error) {
+ 	check := seams.check
+ 	if check == nil {
+@@ -203,7 +206,12 @@ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, se
+ 	if err != nil {
+ 		return tenting.Check{}, err
+ 	}
+-	report, err := check(confinement, dir, guard.paths, credentials.paths())
++	home, err := seams.userHome()
++	if err != nil {
++		return tenting.Check{}, fmt.Errorf("shuttle: find the user's home, whose Node installs' npm config no tent may read: %w; way forward: set HOME to the user's home directory", err)
++	}
++	nodeConfigs := tenting.NodeConfigFiles(home)
++	report, err := check(confinement, dir, guard.paths, append(credentials.paths(), nodeConfigs...))
+ 	// A start in the prime names the prime's way forward however the check ends, since that way clears it on every host.
+ 	if err != nil && guard.primeGitDir != "" {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: %w; %s", err, primeRefusal(guard.primeGitDir, stopped))
+@@ -220,8 +228,19 @@ func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, se
+ 	if guard.primeGitDir != "" {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: %s", primeRefusal(guard.primeGitDir, stopped))
+ 	}
+-	if len(report.Readable) > 0 {
+-		return tenting.Check{}, credentials.refusal(confinement, report.Readable, stopped)
++	var readableCredentials, readableNodeConfigs []string
++	for _, path := range report.Readable {
++		if slices.Contains(nodeConfigs, path) {
++			readableNodeConfigs = append(readableNodeConfigs, path)
++		} else {
++			readableCredentials = append(readableCredentials, path)
++		}
++	}
++	if len(readableCredentials) > 0 {
++		return tenting.Check{}, credentials.refusal(confinement, readableCredentials, stopped)
++	}
++	if len(readableNodeConfigs) > 0 {
++		return tenting.Check{}, nodeConfigRefusal(readableNodeConfigs, stopped)
+ 	}
+ 	writable := report.Writable
+ 	gitWritable := slices.DeleteFunc(slices.Clone(writable), func(path string) bool { return !slices.Contains(guard.gitWrites, path) })
+@@ -256,11 +275,43 @@ func primeRefusal(gitDir, stopped string) string {
+ 	return fmt.Sprintf("the git dir %s of this checkout is the code store's common dir, whose objects, refs and logs the %s policy's grant on a checkout's git dir writes, so %s; way forward: do the prime's work from a host shell, or turn %s off", gitDir, tenting.Program, stopped, keyName(TentingKey))
+ }
+ 
++// nodeConfigRefusal answers the error that refuses a start whose tent can read each npm config file of readable.
++// stopped names what the refusal stops.
++// It carries the mark of a refusal that waits for the operator, who alone can clear it.
++func nodeConfigRefusal(readable []string, stopped string) error {
++	return shedengine.MarkRefusal(shedengine.RefusalOperatorApproval, fmt.Errorf("shuttle: the %s policy lets the tent read %s, and a Node install's npm config can hold a registry token, so %s; way forward: remove the file from a host shell, or turn %s off for the hub", tenting.Program, strings.Join(readable, ", "), stopped, keyName(TentingKey)))
++}
++
+ // refusedStart returns the error of a check start tenter refused with err; stopped names what the refusal stops.
+-// It names the operator's approval as the way forward,
+-// and it carries the mark of a refusal that waits for that approval, so the run it fails halts for the operator.
++// The way forward depends on the refusal's text.
++// For layers the grants file requires and the machine lacks, it names restoring them or turning tenting off.
++// For a layer enforced at the approval and missing now, it names the same,
++// and the approval for a copy that does not require every layer.
++// Any other refusal names the approval, or fixing what tenter names.
++// Every refusal carries the mark of one that waits for the operator, so the run it fails halts for the operator.
+ func refusedStart(confinement tenting.Confinement, err error, stopped string) error {
+-	return shedengine.MarkRefusal(shedengine.RefusalOperatorApproval, fmt.Errorf("shuttle: %w, so %s; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, stopped, confinement.ApproveLine()))
++	required := tenting.LayerNames(tenting.RequiredLayerMissing(err.Error()))
++	missing := tenting.MissingLayer(err.Error())
++	turnOff := fmt.Sprintf("or turn %s off for the hub from a host shell", keyName(TentingKey))
++	var wayForward string
++	switch {
++	case len(required) > 0:
++		wayForward = fmt.Sprintf("restore %s on this machine, %s", strings.Join(required, ", "), turnOff)
++	case missing != "":
++		wayForward = fmt.Sprintf("restore %s on this machine, %s; for a copy that does not set required: true, you can instead review and approve it with %s from your own terminal, outside tenter, and it then starts; a copy that sets required: true, the shipped one included, does not start on a re-approval while the layer is missing", missing, turnOff, confinement.ApproveLine())
++	default:
++		wayForward = fmt.Sprintf("for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", confinement.ApproveLine())
++	}
++	return shedengine.MarkRefusal(shedengine.RefusalOperatorApproval, fmt.Errorf("shuttle: %w, so %s; way forward: %s", err, stopped, wayForward))
++}
++
++// markOperatorStep marks a confinement resolution error that only the operator clears,
++// so the run it fails halts for the operator, and returns any other error unchanged.
++func markOperatorStep(err error) error {
++	if errors.Is(err, tenting.ErrNeedsOperator) {
++		return shedengine.MarkRefusal(shedengine.RefusalOperatorApproval, err)
++	}
++	return err
+ }
+ 
+ // checkFunc makes a check start of tenter under a confinement from a directory.
+@@ -291,6 +342,8 @@ type tenterSeams struct {
+ 	gitShimDir func(lymBinary string) (string, error)
+ 	// kernel reports whether the kernel enforces tenter's file grants, which tenting state on needs.
+ 	kernel func() bool
++	// home answers the user's home directory, which holds the agent caches.
++	home func() (string, error)
+ 	// required makes a launch or revival that finds no lym binary at tenting on or shim an error instead of a warning.
+ 	// The zero value keeps the warning and starts the session without tenter or the git shim.
+ 	required bool
+@@ -304,6 +357,14 @@ func tenterRequiredError(value TentingSwitch, what string) error {
+ 		keyName(TentingKey), value, tenting.Absence(), what, keyName(TentingKey))
+ }
+ 
++// userHome answers the user's home directory through home, or the process's own while home is nil.
++func (s tenterSeams) userHome() (string, error) {
++	if s.home != nil {
++		return s.home()
++	}
++	return os.UserHomeDir()
++}
++
+ // look answers the path of the binary that runs tenter through find, or the running lym binary while find is nil;
+ // "" for none.
+ func (s tenterSeams) look() string {
+@@ -562,13 +623,13 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner,
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return unwrapped, revivalUntented, false, nil
+ 	}
+-	path, err := sessionPath(seams, tenterPath)
++	path, err := revivalPath(seams, tenterPath)
+ 	if err != nil {
+ 		return "", revivalStartsNothing, false, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+-	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account, path)
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account, path, seams.userHome)
+ 	if err != nil {
+-		return "", revivalStartsNothing, false, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
++		return "", revivalStartsNothing, false, markOperatorStep(fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err))
+ 	}
+ 	guard, err := outsideTentGuards(cfg, worktreeRoot, tenterPath, seams)
+ 	if err != nil {
+@@ -647,9 +708,9 @@ func (r *Runner) tentingStateNow(logFailure bool) TentingState {
+ 	return r.tenter.state(value)
+ }
+ 
+-// createGoCachesAhead makes the Go caches of the hub's tent policy while tenting is on.
+-// It runs before an engine prepares a launch, since an engine may name only the folders that exist as writable.
+-// Resolving the start's confinement makes them too and reports a failure, so a failure here is only logged.
++// createGoCachesAhead makes the hub's agent cache while tenting is on, where the hub's tent policy declares it.
++// It runs before an engine prepares a launch, so the cache exists before the engine lists its writable roots.
++// Resolving the start's confinement makes it too and reports a failure, so a failure here is only logged.
+ func (r *Runner) createGoCachesAhead() {
+ 	on, err := r.cfg.tentingNow()
+ 	if err != nil {
+@@ -658,8 +719,8 @@ func (r *Runner) createGoCachesAhead() {
+ 	if r.tenter.state(on) != TentingOn {
+ 		return
+ 	}
+-	if err := tenting.CreateGoCaches(r.cfg.BoltDir); err != nil {
+-		logger.Warn("shuttle: the Go caches of the "+tenting.Program+" policy could not be made before the launch was prepared", "error", err)
++	if err := tenting.CreateAgentCache(r.cfg.BoltDir, r.tenter.userHome); err != nil {
++		logger.Warn("shuttle: the hub's agent cache could not be made before the launch was prepared", "error", err)
+ 	}
+ }
+ 
+@@ -669,7 +730,7 @@ func (r *Runner) createGoCachesAhead() {
+ // It runs on the account engine's launch recorded in recordDir.
+ // It gets the variables engine gives every start inside tenter, and that account's own.
+ // A check start of tenter comes first.
+-// A start it refuses, such as one on a config not approved, is an error naming the operator's approval.
++// A start it refuses, such as one on a config not approved, is an error naming the way forward.
+ // In the prime that error names the host shell or the switch off instead.
+ // So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
+ // So is one whose program could reach a guarded socket.
+@@ -748,7 +809,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ // It then makes a check start of tenter under it from the pane's working directory, probing guard from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+-// That error names the operator's approval as the way forward, or in the prime the host shell or the switch off.
++// That error names the way forward its refusal calls for, or in the prime the host shell or the switch off.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+ // So is every refusal of checkStart.
+ // So, outside every tent and from a git checkout in a hub, is a host git policy missing or not approved.
+@@ -758,9 +819,9 @@ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Eng
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+-	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, recordDir, reader, launchedTentAccount(reader, recordDir), path)
++	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, recordDir, reader, launchedTentAccount(reader, recordDir), path, r.tenter.userHome)
+ 	if err != nil {
+-		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
++		return tenting.Confinement{}, tenting.Check{}, markOperatorStep(fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err))
+ 	}
+ 	confinement.Session = true
+ 	report, err := checkStart(confinement, r.paneCwd, guard, r.tenter, sessionStartRefused)
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 48d867827..d745ab019 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -13,7 +13,9 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+@@ -21,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/hostrunkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ func TestLaunchInTenter(t *testing.T) {
+@@ -71,10 +74,10 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		return `'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' ` + vars + `'sh' -c '` + line + `'`
+ 	}
+ 	wrappedCmd := func(worktree, codeStore string) string {
+-		return wrappedLine("launch-cmd", tentVars(worktree, codeStore))
++		return wrappedLine("launch-cmd", launchVars(worktree, codeStore))
+ 	}
+ 	wrappedResumeCmd := func(worktree, codeStore string) string {
+-		return wrappedLine("resume-cmd", tentVars(worktree, codeStore))
++		return wrappedLine("resume-cmd", launchVars(worktree, codeStore))
+ 	}
+ 	tentingCfg := fastConfig
+ 	tentingCfg.Tenting = TentingSwitchOn
+@@ -101,7 +104,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		}
+ 	}
+ 	for path, content := range map[string]string{
+-		filepath.Join(configDir, "grants.yaml"):      "placeholders:\n  worktree: {kind: dir}\n  bolt: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\ngrants: {}\n",
++		filepath.Join(configDir, "grants.yaml"):      cacheOnly + "  worktree: {kind: dir}\n  bolt: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\ngrants: {}\n",
+ 		filepath.Join(bolt, ".git"):                  "gitdir: " + boltGitDir + "\n",
+ 		filepath.Join(boltGitDir, "commondir"):       "../..\n",
+ 		filepath.Join(store, "config.worktree"):      "",
+@@ -121,7 +124,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		t.Fatalf("create %s: %v", gitCheckConfigDir, err)
+ 	}
+ 	for path, content := range map[string]string{
+-		filepath.Join(gitCheckConfigDir, "grants.yaml"): "git_check:\n  trees: [src]\ngrants: {}\n",
++		filepath.Join(gitCheckConfigDir, "grants.yaml"): cacheOnly + "git_check:\n  trees: [src]\ngrants: {}\n",
+ 		filepath.Join(gitCheckBolt, ".git"):             "gitdir: " + boltGitDir + "\n",
+ 	} {
+ 		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+@@ -134,7 +137,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		hostrunkit.InstallHostGitPolicy(t, hubOfBolt(dir))
+ 	}
+ 	inHubWithNoHostGitPolicy := inHub
+-	inHubWithNoHostGitPolicy.BoltDir = boltWithNoHostGitPolicy(t, "grants: {}\n")
++	inHubWithNoHostGitPolicy.BoltDir = boltWithNoHostGitPolicy(t, cacheOnly+"grants: {}\n")
+ 	shimInHubWithNoHostGitPolicy := inHubWithNoHostGitPolicy
+ 	shimInHubWithNoHostGitPolicy.Tenting = TentingSwitchShim
+ 	// hostGitRefusal holds the texts that refuse a start for the host git policy of the hub whose Bolt checkout is at dir.
+@@ -144,17 +147,21 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	gitCheckLine := func(line string) func(string, string) string {
+ 		return func(worktree, codeStore string) string {
+-			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + wrappedLine(line, tentVars(worktree, codeStore))
++			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + withAgentCacheSet(wrappedLine(line, launchVars(worktree, codeStore)))
+ 		}
+ 	}
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+ 	hubLine := func(line string) func(string, string) string {
+ 		return func(worktree, codeStore string) string {
+-			return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' " + tentVars(worktree, codeStore) + "'sh' -c '" + line + "'"
++			return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' " + launchVars(worktree, codeStore) + "'sh' -c '" + line + "'"
+ 		}
+ 	}
+ 	userStateDir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym")
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
++	opaque := errors.New("opaque check failure")
++	// oldPolicyHub's approved copy predates the agent cache, so it declares no agent_cache.
++	oldPolicyHub := inHub
++	oldPolicyHub.BoltDir = boltWithPolicy(t, "placeholders:\n  worktree: {kind: dir}\ngrants: {}\n")
+ 	timedOut := fmt.Errorf("tenting: the check was killed at its limit of 2m0s: %w", tenting.ErrCheckTimedOut)
+ 
+ 	tests := []struct {
+@@ -239,6 +246,9 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			wantWarning:   "tenter lacks terminal",
+ 		},
+ 		{name: "ARefusedStartStartsNoSession", cfg: inHub, tenter: tenter, checkErr: refusal, wantErr: tenting.ErrRefused, wantErrText: []string{"tenter approve"}, wantRefusal: shedengine.RefusalOperatorApproval},
++		{name: "ARequiredLayerMissingStartsNoSession", cfg: inHub, tenter: tenter, checkErr: errors.Join(tenting.ErrRefused, opaque), wantErr: opaque, wantErrText: []string{"opaque check failure"}, wantRefusal: shedengine.RefusalOperatorApproval},
++		{name: "ALayerMissingSinceTheApprovalStartsNoSession", cfg: inHub, tenter: tenter, checkErr: errors.Join(tenting.ErrRefused, opaque), wantErr: opaque, wantErrText: []string{"opaque check failure"}, wantRefusal: shedengine.RefusalOperatorApproval},
++		{name: "AnOldPolicyCopyStartsNoSession", cfg: oldPolicyHub, tenter: tenter, wantErr: tenting.ErrNeedsOperator, wantErrText: []string{filepath.Join(oldPolicyHub.BoltDir, lymdirs.TenterConfigDirName, "grants.yaml"), "lym tenter approve"}, wantRefusal: shedengine.RefusalOperatorApproval},
+ 		{name: "AHubWithNoHostGitPolicyStartsNoSession", cfg: inHubWithNoHostGitPolicy, tenter: tenter, wantErrText: hostGitRefusal(inHubWithNoHostGitPolicy.BoltDir), wantRefusal: shedengine.RefusalOperatorApproval},
+ 		{name: "AHubWhoseHostGitPolicyIsNotApprovedStartsNoSession", cfg: inHub, tenter: tenter, hostGitErr: refusal, wantErr: tenting.ErrRefused, wantErrText: hostGitRefusal(bolt), wantRefusal: shedengine.RefusalOperatorApproval},
+ 		{name: "ATimedOutCheckStartsNoSessionAndNamesALessBusyMachine", cfg: tentingCfg, tenter: tenter, checkErr: timedOut, wantErr: tenting.ErrCheckTimedOut, wantErrText: []string{"limit of 2m0s", "way forward: start it again once the machine is less busy"}},
+@@ -308,7 +318,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
+ 			}
+ 			got := reed.AddStrandCalls[0]
+-			wantCmd, wantResumeCmd := tt.wantCmd(fx.Worktree, codeStore), tt.wantResumeCmd(fx.Worktree, codeStore)
++			wantCmd := fillAgentCache(t, fx.Runner.tenter, tt.wantCmd(fx.Worktree, codeStore))
++			wantResumeCmd := fillAgentCache(t, fx.Runner.tenter, tt.wantResumeCmd(fx.Worktree, codeStore))
+ 			if got.Cmd != wantCmd || got.ResumeCmd != wantResumeCmd {
+ 				t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want %q and %q", got.Cmd, got.ResumeCmd, wantCmd, wantResumeCmd)
+ 			}
+@@ -357,8 +368,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		}
+ 		got := reed.AddStrandCalls[0]
+ 		// This fixture's worktree has no git data, so the session is told no code store.
+-		wantOpen := wrappedLine("launch-cmd", tentVars(fx.Worktree, ""))
+-		wantResume := wrappedLine("resume-cmd", tentVars(fx.Worktree, ""))
++		wantOpen := wrappedLine("launch-cmd", launchVars(fx.Worktree, ""))
++		wantResume := wrappedLine("resume-cmd", launchVars(fx.Worktree, ""))
+ 		if !strings.HasPrefix(got.Cmd, wantOpen+"; ") || !strings.HasPrefix(got.ResumeCmd, wantResume+"; ") {
+ 			t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want them to open with %q and %q and end the strand after", got.Cmd, got.ResumeCmd, wantOpen, wantResume)
+ 		}
+@@ -445,6 +456,12 @@ func TestCodeRunConfinement(t *testing.T) {
+ 	t.Parallel()
+ 	const tenter = "/opt/bin/lym"
+ 	bolt := boltDeclaringRecords(t)
++	if err := os.Mkdir(filepath.Join(bolt, lymdirs.LymDirName), 0o755); err != nil {
++		t.Fatalf("create the Bolt checkout's config directory: %v", err)
++	}
++	if _, err := configengine.Set(configengine.Dirs{Board: bolt}, gateslot.ConfigSpec(), configengine.LayerDefault, []yamlengine.KV{{Key: gateslot.ScoperKey, Value: "go"}}); err != nil {
++		t.Fatalf("write the gate config: %v", err)
++	}
+ 	records := t.TempDir()
+ 	worktree := t.TempDir()
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+@@ -499,7 +516,16 @@ func TestCodeRunConfinement(t *testing.T) {
+ 			if got.Values["records"] != records {
+ 				t.Errorf("codeRunConfinement() records = %q; want %q", got.Values["records"], records)
+ 			}
+-			if want := map[string]string{tenting.WorktreeEnv: worktree, "PATH": "/usr/bin:/bin", "SHLVL": "1", tenting.GitShimDirEnv: ""}; !reflect.DeepEqual(got.Env, want) {
++			home, err := seams.userHome()
++			if err != nil {
++				t.Fatalf("userHome() error = %v", err)
++			}
++			cache := agentCacheOf(t, home)
++			want := map[string]string{
++				tenting.WorktreeEnv: worktree, "PATH": "/usr/bin", "SHLVL": "1", tenting.GitShimDirEnv: "",
++				"GOCACHE": filepath.Join(cache, "go-build"), "GOMODCACHE": filepath.Join(cache, "go-mod"), "GOTOOLCHAIN": "local",
++			}
++			if !reflect.DeepEqual(got.Env, want) {
+ 				t.Errorf("codeRunConfinement() env = %v; want %v", got.Env, want)
+ 			}
+ 		})
+@@ -522,8 +548,8 @@ func TestRevivalLine(t *testing.T) {
+ 		t.Fatalf("create the prime's git dir: %v", err)
+ 	}
+ 	bolt := boltDeclaringRecords(t)
+-	gitCheckBolt := boltWithPolicy(t, "git_check:\n  trees: [src]\ngrants: {}\n")
+-	noHostGitBolt := boltWithNoHostGitPolicy(t, "grants: {}\n")
++	gitCheckBolt := boltWithPolicy(t, cacheOnly+"git_check:\n  trees: [src]\ngrants: {}\n")
++	noHostGitBolt := boltWithNoHostGitPolicy(t, cacheOnly+"grants: {}\n")
+ 	records := t.TempDir()
+ 	// rewrapped is a revived line under a fresh wrap.
+ 	rewrapped := func(line string) string {
+@@ -606,7 +632,7 @@ func TestRevivalLine(t *testing.T) {
+ 			inHub:  true,
+ 			tenter: tenter,
+ 			line:   "claude --resume s1",
+-			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, codeStore) + "'sh' -c 'claude --resume s1'",
++			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, codeStore) + "'sh' -c 'claude --resume s1'",
+ 		},
+ 		{
+ 			name:              "AGitCheckPolicyRequiresThePanesScopeWhateverTheStrandLaunchedUnder",
+@@ -614,7 +640,7 @@ func TestRevivalLine(t *testing.T) {
+ 			gitCheck:          true,
+ 			tenter:            tenter,
+ 			line:              "claude --resume s1",
+-			want:              "TENTER_CONFIG_DIR='" + filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName) + "' " + rewrapped("claude --resume s1"),
++			want:              "TENTER_CONFIG_DIR='" + filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName) + "' " + withAgentCacheSet(rewrapped("claude --resume s1")),
+ 			wantScopeRequired: true,
+ 		},
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
+@@ -704,8 +730,8 @@ func TestRevivalLine(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("reviveRecordingTented(%q) error = %v", tt.line, err)
+ 			}
+-			if got != tt.want {
+-				t.Errorf("reviveRecordingTented(%q) = %q; want %q", tt.line, got, tt.want)
++			if want := fillAgentCache(t, seams, tt.want); got != want {
++				t.Errorf("reviveRecordingTented(%q) = %q; want %q", tt.line, got, want)
+ 			}
+ 			if scopeRequired != tt.wantScopeRequired {
+ 				t.Errorf("reviveRecordingTented(%q) scope required = %v; want %v", tt.line, scopeRequired, tt.wantScopeRequired)
+@@ -727,6 +753,7 @@ func TestRevivalLine(t *testing.T) {
+ // The program gets the account's variables and the engine's own inside tenter.
+ // Each tented start also names its worktree and that worktree's code store.
+ // A session and a revival get the git shim directory first on PATH, and a code run gets a PATH without it.
++// A launch and a code run get the starting process's PATH with its links resolved, and a revival keeps the pane shell's.
+ func TestTentAccount(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -735,7 +762,7 @@ func TestTentAccount(t *testing.T) {
+ 	}
+ 	const (
+ 		tenter   = "/opt/bin/lym"
+-		declares = "placeholders:\n  account_dir: {kind: dir}\n  login_file: {kind: file}\n"
++		declares = cacheOnly + "  account_dir: {kind: dir}\n  login_file: {kind: file}\n"
+ 		session  = "session"
+ 		revival  = "revival"
+ 		codeRun  = "code run"
+@@ -767,6 +794,8 @@ func TestTentAccount(t *testing.T) {
+ 		// shimOnPath opens the starting process's PATH with a shim directory.
+ 		// A code run strips it, and a revival never reads that PATH.
+ 		shimOnPath bool
++		// linkedPath gives the starting process a PATH of a link to a directory, a missing directory and /usr/bin.
++		linkedPath bool
+ 		// inside starts from inside a tent.
+ 		inside bool
+ 		// wantSet is the account whose directory and login file fill account_dir and login_file; nil wants no --set.
+@@ -787,12 +816,20 @@ func TestTentAccount(t *testing.T) {
+ 			wantSet:  &onDefault, wantEnv: `'env' '-u' 'ACCOUNT_HOME' 'LYM_TENTED=1' 'ENGINE_QUIET=1'`,
+ 		},
+ 		{
+-			name: "ACodeRunStartedWithTheShimDirectoryOnPathGetsAPathWithoutIt", start: codeRun, grants: "grants: {}\n",
++			name: "ACodeRunStartedWithTheShimDirectoryOnPathGetsAPathWithoutIt", start: codeRun, grants: cacheOnly + "grants: {}\n",
+ 			shimOnPath: true, wantEnv: `'env' '-u' 'LYM_GIT_SHIM_DIR' 'ENGINE_QUIET=1'`,
+ 			accounts: &scriptedTentAccounts{next: onDefault},
+ 		},
+ 		{
+-			name: "ARevivalTakesNothingFromTheStartingProcesssPath", start: revival, grants: "grants: {}\n",
++			name: "ASessionLaunchGetsItsPathWithEachLinkResolved", start: session, grants: cacheOnly + "grants: {}\n",
++			linkedPath: true, wantEnv: `'env' 'LYM_TENTED=1'`,
++		},
++		{
++			name: "ACodeRunGetsItsPathWithEachLinkResolved", start: codeRun, grants: cacheOnly + "grants: {}\n",
++			linkedPath: true, wantEnv: `'env' '-u' 'LYM_GIT_SHIM_DIR'`,
++		},
++		{
++			name: "ARevivalTakesNothingFromTheStartingProcesssPath", start: revival, grants: cacheOnly + "grants: {}\n",
+ 			shimOnPath: true, wantEnv: `'env' 'ENGINE_QUIET=1'`,
+ 			accounts: &scriptedTentAccounts{next: onDefault},
+ 		},
+@@ -801,7 +838,7 @@ func TestTentAccount(t *testing.T) {
+ 			accounts: &scriptedTentAccounts{launched: map[string]TentAccount{"": numbered}},
+ 		},
+ 		{
+-			name: "APolicyThatDeclaresNoAccountGetsNoSetAndResolvesNoAccount", start: session, grants: "grants: {}\n",
++			name: "APolicyThatDeclaresNoAccountGetsNoSetAndResolvesNoAccount", start: session, grants: cacheOnly + "grants: {}\n",
+ 			accounts: &scriptedTentAccounts{launchedErr: notRegistered},
+ 			wantEnv:  `'env' 'LYM_TENTED=1' 'ENGINE_QUIET=1'`,
+ 		},
+@@ -945,7 +982,21 @@ func TestTentAccount(t *testing.T) {
+ 				if err != nil {
+ 					t.Fatalf("EnsureGitShimDir() error = %v", err)
+ 				}
+-				seams.path = func() string { return shimDir + ":/usr/bin:/bin" }
++				seams.path = func() string { return shimDir + ":/usr/bin" }
++			}
++			linkedDir := ""
++			if tt.linkedPath {
++				target := t.TempDir()
++				link := filepath.Join(t.TempDir(), "link")
++				if err := os.Symlink(target, link); err != nil {
++					t.Fatalf("link %s to %s: %v", link, target, err)
++				}
++				missing := filepath.Join(t.TempDir(), "missing")
++				seams.path = func() string { return link + ":" + missing + ":/usr/bin" }
++				var err error
++				if linkedDir, err = filepath.EvalSymlinks(target); err != nil {
++					t.Fatalf("resolve %s: %v", target, err)
++				}
+ 			}
+ 
+ 			worktree := t.TempDir()
+@@ -954,7 +1005,7 @@ func TestTentAccount(t *testing.T) {
+ 			var err error
+ 			switch tt.start {
+ 			case session:
+-				got, worktree, codeStore, err = startTentSession(t, cfg, tenter, tt.accounts)
++				got, worktree, codeStore, err = startTentSession(t, cfg, tenter, tt.accounts, seams.home, seams.path)
+ 			case revival:
+ 				got, _, _, err = reviveLine(shell.Posix(), cfg, worktree, worktree, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
+ 			case codeRun:
+@@ -979,24 +1030,36 @@ func TestTentAccount(t *testing.T) {
+ 			}
+ 			want := inner[tt.start]
+ 			if tt.wantEnv != "" {
+-				set := ""
++				set := " --set 'agent_cache=" + agentCacheToken + "'"
+ 				if tt.wantSet != nil {
+-					set = " --set 'account_dir=" + tt.wantSet.Dir + "' --set 'login_file=" + tt.wantSet.LoginFile + "'"
++					set = " --set 'account_dir=" + tt.wantSet.Dir + "'" + set + " --set 'login_file=" + tt.wantSet.LoginFile + "'"
+ 				}
+ 				vars := tentVars(worktree, codeStore)
+-				if tt.start == codeRun {
++				switch tt.start {
++				case session:
++					vars = launchVars(worktree, codeStore)
++				case codeRun:
+ 					vars = codeRunVars(worktree, codeStore)
+ 				}
++				if linkedDir != "" {
++					vars = strings.Replace(vars, "/usr/bin'", linkedDir+":/usr/bin'", 1)
++				}
+ 				want = "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run" + set + " -- " + tt.wantEnv + " " + vars + "'sh' -c '" + inner[tt.start] + "'"
+ 			}
+-			if got != want {
++			if want = fillAgentCache(t, seams, want); got != want {
+ 				t.Errorf("%s start line = %q; want %q", tt.start, got, want)
+ 			}
+ 		})
+ 	}
+ }
+ 
+-// tentVars returns the words a tented session gets for its worktree, shim directory, shell level and PATH.
++// launchVars returns the words a tented session's launch gets for its worktree, shim directory, shell level and PATH.
++// Each word is followed by a space, and codeStore is read as tentVars reads it.
++func launchVars(worktree, codeStore string) string {
++	return strings.Replace(tentVars(worktree, codeStore), "'PATH=/shim/x':\"$PATH\" ", "'PATH=/shim/x:/usr/bin' ", 1)
++}
++
++// tentVars returns the words a revived tented session gets for its worktree, shim directory, shell level and PATH.
+ // Each word is followed by a space.
+ // A worktree with git data names its code store in codeStore, and the words name it too; "" is a worktree with none.
+ func tentVars(worktree, codeStore string) string {
+@@ -1016,14 +1079,15 @@ func shimLine(worktree, codeStore, line string) string {
+ // codeRunVars returns the words a tented code run gets for its worktree, code store, PATH and shell level.
+ // Each word is followed by a space.
+ func codeRunVars(worktree, codeStore string) string {
+-	return "'LYM_CODE_STORE=" + codeStore + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin:/bin' 'SHLVL=1' "
++	return "'LYM_CODE_STORE=" + codeStore + "' 'LYM_WORKTREE=" + worktree + "' 'PATH=/usr/bin' 'SHLVL=1' "
+ }
+ 
+ // startTentSession starts a session through a Runner under cfg, in a linked worktree.
+ // It answers the pane line the session's strand runs, that worktree and its code store.
+ // The session's engine reads accounts through accounts, and reads none while accounts is nil.
++// The runner takes the user's home from home, and its process's PATH from path, where nil keeps the fixture's.
+ // It fails t unless the engine was told the launch runs inside tenter exactly when cfg turns tenting on.
+-func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts) (string, string, string, error) {
++func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scriptedTentAccounts, home func() (string, error), path func() string) (string, string, string, error) {
+ 	t.Helper()
+ 	runnerCfg := fastConfig
+ 	runnerCfg.Tenting, runnerCfg.BoltDir, runnerCfg.RecordsDir = cfg.Tenting, cfg.BoltDir, cfg.RecordsDir
+@@ -1035,6 +1099,10 @@ func startTentSession(t *testing.T, cfg Config, tenter string, accounts *scripte
+ 	}
+ 	fx := newFixture(t, reed, engine, withConfig(runnerCfg), withTenter(tenter))
+ 	codeStore := linkedCheckout(t, fx.Worktree)
++	fx.Runner.tenter.home = home
++	if path != nil {
++		fx.Runner.tenter.path = path
++	}
+ 	fx.Runner.tenter.check = func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 		return tenting.Check{}, nil
+ 	}
+@@ -1088,10 +1156,46 @@ func (s scriptedTentAccounts) NextTentAccount() (TentAccount, error) {
+ 	return s.next, nil
+ }
+ 
+-// boltDeclaringRecords returns a Bolt checkout whose policy declares the records placeholder alone.
++// cacheOnly opens a policy's placeholders with the agent cache, which every policy that resolves declares;
++// a policy adds its own beneath it.
++const cacheOnly = "placeholders:\n  agent_cache: {kind: dir}\n"
++
++// agentCacheToken stands in an expected pane line for the agent cache, which is known once the start has made it.
++const agentCacheToken = "{agent_cache}"
++
++// withAgentCacheSet gives a tenter line with no placeholder values the agent cache's value.
++func withAgentCacheSet(line string) string {
++	return strings.Replace(line, " -- ", " --set 'agent_cache="+agentCacheToken+"' -- ", 1)
++}
++
++// fillAgentCache returns line with agentCacheToken replaced by the agent cache under seams' home.
++func fillAgentCache(t *testing.T, seams tenterSeams, line string) string {
++	t.Helper()
++	if !strings.Contains(line, agentCacheToken) {
++		return line
++	}
++	home, err := seams.userHome()
++	if err != nil {
++		t.Fatalf("userHome() error = %v", err)
++	}
++	return strings.ReplaceAll(line, agentCacheToken, agentCacheOf(t, home))
++}
++
++// agentCacheOf answers the one agent cache under the home directory home, failing t when there is not exactly one.
++func agentCacheOf(t *testing.T, home string) string {
++	t.Helper()
++	root := filepath.Join(home, ".cache", "lym-agent")
++	entries, err := os.ReadDir(root)
++	if err != nil || len(entries) != 1 {
++		t.Fatalf("ReadDir(%s) = %v, %v; want exactly one agent cache", root, entries, err)
++	}
++	return filepath.Join(root, entries[0].Name())
++}
++
++// boltDeclaringRecords returns a Bolt checkout whose policy declares the agent cache and records placeholders alone.
+ func boltDeclaringRecords(t *testing.T) string {
+ 	t.Helper()
+-	return boltWithPolicy(t, "placeholders:\n  records: {kind: dir}\n")
++	return boltWithPolicy(t, cacheOnly+"  records: {kind: dir}\n")
+ }
+ 
+ // boltWithPolicy returns the Bolt checkout of a hub of its own whose policy's grants file holds grants.
+diff --git a/internal/tenting/agentcache.go b/internal/tenting/agentcache.go
+new file mode 100644
+index 000000000..06d0af684
+--- /dev/null
++++ b/internal/tenting/agentcache.go
+@@ -0,0 +1,158 @@
++// agentcache.go creates the agent cache of a hub, one directory under the user's home.
++// The hub's tented starts write their build and package caches in it.
++// It resolves the variables of the hub's language that place those caches there.
++// It follows no link a session could have left there.
++
++package tenting
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"maps"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++)
++
++// PlaceholderAgentCache is the agent cache of the agent's hub, one directory every start of the hub writes.
++const PlaceholderAgentCache = "agent_cache"
++
++// ErrNeedsOperator marks a refusal of a start that only the operator clears.
++var ErrNeedsOperator = errors.New("the start waits on the operator")
++
++// AgentCacheDir returns the agent cache of the hub whose Bolt checkout is boltDir, under the home directory home.
++// Every start of one hub gets the same directory, and two hubs get two.
++// It fails when the hub directory is no absolute path.
++func AgentCacheDir(boltDir, home string) (string, error) {
++	hash, err := standalonestate.Hash8(filepath.Dir(boltDir))
++	if err != nil {
++		return "", fmt.Errorf("tenting: name the agent cache of the hub of %s: %w", boltDir, err)
++	}
++	return filepath.Join(lymdirs.AgentCacheRoot(home), hash), nil
++}
++
++// CreateAgentCache creates, when absent, the agent cache of the hub at boltDir, where the hub's policy declares it.
++// It also creates each directory in the cache that a tent setting of the hub's language names.
++// It serves a caller that lists the folders that exist before it resolves the start's confinement.
++// home answers the user's home directory.
++// An empty boltDir, for a start outside a hub, creates nothing.
++// It fails when the grants file cannot be read or parsed, or when the hub's gate config does not load.
++// It also fails when the home cannot be found or a directory cannot be created.
++// A link beneath the cache's root is an error matching ErrNeedsOperator, and nothing is created beneath it.
++func CreateAgentCache(boltDir string, home func() (string, error)) error {
++	if boltDir == "" {
++		return nil
++	}
++	sections, err := readGrantsSections(ConfigDirOf(boltDir))
++	if err != nil {
++		return err
++	}
++	if !sections.declared[PlaceholderAgentCache] {
++		return nil
++	}
++	dir, homeDir, err := createHubAgentCache(boltDir, home)
++	if err != nil {
++		return err
++	}
++	_, _, err = tentSettings(boltDir, dir, homeDir)
++	return err
++}
++
++// createHubAgentCache creates, when absent, the agent cache of the hub at boltDir.
++// It answers the cache's path and the home directory it lies under, which home answers.
++func createHubAgentCache(boltDir string, home func() (string, error)) (dir, homeDir string, err error) {
++	homeDir, err = home()
++	if err != nil {
++		return "", "", fmt.Errorf("tenting: find the home directory the agent cache lies under: %w; way forward: set HOME", err)
++	}
++	dir, err = AgentCacheDir(boltDir, homeDir)
++	if err != nil {
++		return "", "", err
++	}
++	if err := ensureBeneath(lymdirs.AgentCacheRoot(homeDir), dir); err != nil {
++		return "", "", err
++	}
++	return dir, homeDir, nil
++}
++
++// tentSettings answers the variables every tented start of the hub at boltDir sets for the hub's language.
++// It also answers their names in order.
++// cache is the hub's agent cache under the home directory home.
++// A setting placed in the cache has its directory created there.
++// A setting that names a path under the home is left out while that path does not exist.
++// A hub whose gate config is not written has no language, so it answers none.
++// It fails when the gate config does not load or a directory in the cache cannot be created.
++// A link there is an error matching ErrNeedsOperator, and nothing is created beneath it.
++func tentSettings(boltDir, cache, home string) (map[string]string, []string, error) {
++	cfg, err := gateslot.LoadConfig(configengine.Dirs{Board: boltDir})
++	if errors.Is(err, gateslot.ErrConfigAbsent) {
++		return nil, nil, nil
++	}
++	if err != nil {
++		wayForward := ""
++		if !strings.Contains(err.Error(), "way forward:") {
++			wayForward = "; way forward: fix the gate config file the error names from a host shell, then start again"
++		}
++		return nil, nil, fmt.Errorf("tenting: read the tent settings from the gate config of the hub at %s: %w%s", boltDir, err, wayForward)
++	}
++	settings := cfg.Language().Tent.Settings
++	env := map[string]string{}
++	var names []string
++	for _, name := range slices.Sorted(maps.Keys(settings)) {
++		value := settings[name]
++		if rest, ok := strings.CutPrefix(value, langtable.AgentCachePlaceholder); ok {
++			value = filepath.Join(cache, rest)
++			if err := ensureBeneath(lymdirs.AgentCacheRoot(home), value); err != nil {
++				return nil, nil, fmt.Errorf("tenting: create the directory of the tent setting %s: %w", name, err)
++			}
++		} else if below, ok := strings.CutPrefix(value, "~/"); ok {
++			value = filepath.Join(home, below)
++			if _, err := os.Stat(value); err != nil {
++				continue
++			}
++		}
++		env[name] = value
++		names = append(names, name)
++	}
++	return env, names, nil
++}
++
++// ensureBeneath creates dir, which lies beneath root, and each missing directory between the two.
++// root is created first where absent, and a link at root or above it is followed.
++// Beneath root no link is followed.
++// A component that is a link or no directory is an error matching ErrNeedsOperator.
++// Nothing is created beneath such a component.
++// It panics when dir does not lie beneath root.
++func ensureBeneath(root, dir string) error {
++	rel, err := filepath.Rel(root, dir)
++	if err != nil || rel == "." || !filepath.IsLocal(rel) {
++		panic(fmt.Sprintf("tenting: %s does not lie beneath %s", dir, root))
++	}
++	if err := os.MkdirAll(root, 0o755); err != nil {
++		return fmt.Errorf("tenting: create %s, which holds the agent caches: %w; way forward: make its parent directory writable for this user", root, err)
++	}
++	path := root
++	for _, name := range strings.Split(rel, string(filepath.Separator)) {
++		path = filepath.Join(path, name)
++		// Mkdir follows no link: anything already at the path answers that it exists.
++		if err := os.Mkdir(path, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
++			return fmt.Errorf("tenting: create %s in the agent cache: %w; way forward: make its parent directory writable for this user", path, err)
++		}
++		info, err := os.Lstat(path)
++		if err != nil {
++			return fmt.Errorf("tenting: read %s in the agent cache: %w; way forward: make its parent directory readable for this user", path, err)
++		}
++		if !info.IsDir() {
++			return fmt.Errorf("tenting: %w: %s in the agent cache is a link or no directory; way forward: remove it from a host shell, since a re-approval does not clear it", ErrNeedsOperator, path)
++		}
++	}
++	return nil
++}
+diff --git a/internal/tenting/agentpolicy/grants.yaml b/internal/tenting/agentpolicy/grants.yaml
+index a3b322ea7..53a6c4e44 100644
+--- a/internal/tenting/agentpolicy/grants.yaml
++++ b/internal/tenting/agentpolicy/grants.yaml
+@@ -8,7 +8,7 @@
+ # which tenter's escape tests run against, and a test fails when the two differ:
+ # a change here goes with the same change in tenter's copy.
+ # lym fills every placeholder at a start, creates each directory under its temp root that a placeholder names,
+-# and creates the Go caches ~/.cache/lym-agent/go-build and ~/.cache/lym-agent/go-mod.
++# and creates the hub's ${agent_cache}; the tools create their caches inside it.
+ # lym sets no TMPDIR and creates no session temp directory: the session's programs use the private /tmp.
+ #
+ # The session holds no real login: the anthropic route sets Authorization from ${login_file}, which no grant reaches,
+@@ -20,6 +20,7 @@
+ #
+ # The code store is read-only to a linked worktree's session, which runs git through lym's git shim on the host.
+ # The records store under Bolt's common dir is read-only too: lym's commits and pulls of it run on the host.
++# No grant reaches the user's git config, so a session's git finds no global config in the private home.
+ #
+ # What a session can still reach, beyond what each grant's comment says:
+ # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
+@@ -35,8 +36,9 @@
+ # - TCP on the session's own lo, which lies in its network namespace and holds none of the host's loopback services:
+ #   every port a process of the start binds there;
+ # - the hub scratch under ${bolt}/.lym and the run dirs under ${lym_temp}, which processes outside every start read;
+-# - the sessions' own Go caches under ~/.cache/lym-agent, which every later start builds with,
+-#   so a session can plant a build-cache entry or an extracted module that a later session's build links;
++# - the hub's ${agent_cache}, which every later start of the hub reads and runs from,
++#   so a session can plant a build-cache entry, a package or a tool config file there,
++#   which the hub's later starts follow;
+ # - the host's NuGet package cache, read-only, so a restore reads every package a host restore put there;
+ # - the private places, each an empty tmpfs per start that holds what the grants and read_only entries name beneath it,
+ #   and nothing else of the host's /tmp or home;
+@@ -49,10 +51,13 @@
+ # The mount flags hold write and exec to the grants: a bind is read-only unless a write grant covers it,
+ # and noexec unless a grant at or above it gives exec.
+ #
+-# A start of this policy without the namespaces layer has no writable temporary directory,
+-# so go test, go run and Claude Code's own temporary files fail there.
+-# A nested start gets a directory of its own under the session's /tmp, named in TMPDIR, and removed at its end.
+-# A nested tenter that is killed with SIGKILL leaves that directory in place.
++# Each private place's size bounds one start: many sessions running at once can still pass the machine's RAM together.
++# A nested start gets a directory of its own under the session's /tmp, named in TMPDIR, and removed at its end;
++# the session's /tmp size bounds it. A nested tenter that is killed with SIGKILL leaves that directory in place.
++
++# A start on a machine that lacks one of tenter's layers is refused;
++# a nested start counts the outer start's namespaces and /proc as its own.
++required: true
+ 
+ placeholders:
+   # The task worktree the session works in.
+@@ -83,6 +88,8 @@ placeholders:
+   lym_temp: {kind: dir}
+   # The creel root under lym_temp, which holds one dir per hub with that hub's creel socket.
+   creel_dir: {kind: dir}
++  # The hub's cache dir for its sessions, where lym points the build and package tools' cache variables.
++  agent_cache: {kind: dir}
+ 
+ grants:
+   # The system's programs and libraries.
+@@ -103,10 +110,14 @@ grants:
+     path: /lib64
+     access: [exec]
+   # The system's configuration, such as the name service, locale, TLS roots and git's system config.
++  # except leaves out the login environment, the package, service, network and print setup and the machine's id,
++  # which a session has no use for; a child of /etc made during the start is unread too.
+   etc:
+     kind: path
+     path: /etc
+     access: [read]
++    except: [environment, environment.d, profile.d, default, fstab, apt, systemd, openvpn, samba, NetworkManager,
++      cups, ppp, chatscripts, machine-id, sudoers.d]
+   # /proc, which Claude Code's runtime and go read about their own processes.
+   proc:
+     kind: path
+@@ -141,17 +152,13 @@ grants:
+     kind: path
+     path: "${lym_temp}"
+     access: [read, write]
+-  # The sessions' own Go build and module caches, which env.set points go at;
+-  # GOTOOLCHAIN=auto runs a toolchain it downloads into the module cache.
++  # The hub's cache for its sessions' build and package tools, whose cache variables lym sets inside the start.
++  # A Go hub's tented start sets GOTOOLCHAIN=local, so go downloads no toolchain there.
+   # The host's own caches, which host builds link from, stay outside every grant.
+-  # tenter gives a grant on a missing path no rule, so lym creates both before every start.
+-  agent-go-build-cache:
+-    kind: path
+-    path: ~/.cache/lym-agent/go-build
+-    access: [read, write, exec]
+-  agent-go-module-cache:
++  # tenter gives a grant on a missing path no rule, so lym creates it before every start.
++  agent-cache:
+     kind: path
+-    path: ~/.cache/lym-agent/go-mod
++    path: "${agent_cache}"
+     access: [read, write, exec]
+   # The host's module download cache, which GOPROXY reads before proxy.golang.org.
+   # go checks each module it fetches against go.sum and the checksum database, so a planted zip fails the build.
+@@ -207,6 +214,24 @@ grants:
+     kind: path
+     path: ~/.local/bin
+     access: [exec]
++  # The toolchains installed in the home at their default paths: uv's Pythons, fnm's Node versions, rustup and cargo's.
++  # A toolchain missing on the host binds nothing.
++  uv-python:
++    kind: path
++    path: ~/.local/share/uv/python
++    access: [exec]
++  fnm-node:
++    kind: path
++    path: ~/.local/share/fnm/node-versions
++    access: [exec]
++  rustup:
++    kind: path
++    path: ~/.rustup
++    access: [exec]
++  cargo-bin:
++    kind: path
++    path: ~/.cargo/bin
++    access: [exec]
+   lym-bin:
+     kind: path
+     path: "${lym_bin_dir}"
+@@ -298,15 +323,6 @@ grants:
+     kind: path
+     path: ~/.local/state/lym/host-wait
+     access: [read]
+-  # The user's git config.
+-  gitconfig:
+-    kind: path
+-    path: ~/.gitconfig
+-    access: [read]
+-  git-user-config:
+-    kind: path
+-    path: ~/.config/git
+-    access: [read]
+   # Programs open /dev/null to discard output.
+   dev-null:
+     kind: path
+@@ -443,9 +459,9 @@ read_only:
+ private:
+   # The session's temporary directory, where go test and go run run the binaries they link.
+   # connect reaches the sockets under ${lym_temp}.
+-  tmp: {access: [read, write, exec, connect]}
++  tmp: {access: [read, write, exec, connect], size: 8GiB}
+   # The session's home, which holds the grants beneath it at their own paths and nothing else of the host's.
+-  home: {access: [read, write, exec]}
++  home: {access: [read, write, exec], size: 1GiB}
+ 
+ env:
+   # Each XDG_*_HOME name is exact, so XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS are dropped, as are TMUX*,
+@@ -454,13 +470,12 @@ env:
+     XDG_STATE_HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_DATA_HOME, MSBUILDDISABLENODEREUSE, DOTNET_CLI_USE_MSBUILD_SERVER,
+     GOPATH, GOFLAGS, GOTOOLCHAIN]
+   # lym hands the started program the account's CLAUDE_CONFIG_DIR itself, so the file sets none.
++  # lym sets GOCACHE, GOMODCACHE and the other tools' cache variables under ${agent_cache} inside the start.
+   set:
+     # The port is network.proxy.port: change both together.
+     ANTHROPIC_BASE_URL: http://127.0.0.1:3128/anthropic
+     DISABLE_AUTOUPDATER: "1"
+     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+-    GOCACHE: ~/.cache/lym-agent/go-build
+-    GOMODCACHE: ~/.cache/lym-agent/go-mod
+     GOPROXY: file://~/go/pkg/mod/cache/download,https://proxy.golang.org
+ 
+ network:
+@@ -468,7 +483,7 @@ network:
+   # vstest binds a TCP port on loopback to talk to its test host, which deny's Landlock TCP layer refuses,
+   # so under deny no .NET test runs in a session.
+   # The trade: the start loses the Landlock TCP layer, and its network namespace is its only network fence,
+-  # which tenter keeps in every start: it refuses local_tcp: allow without the namespaces layer.
++  # which required: true keeps in every start.
+   local_tcp: allow
+   proxy:
+     port: 3128
+@@ -477,7 +492,10 @@ network:
+     untrusted:
+       ports: [443]
+       mode: enforce
+-      budgets: {host_bytes: 50000000, session_bytes: 16384, new_hosts: 50, daily_bytes: 1000000000}
++      # A cold .NET restore opens parallel tunnels to api.nuget.org, each sending about 1.9k before its first
++      # package request, so session_bytes leaves room for them.
++      # The trade: a start can send up to that many bytes to untrusted hosts on the allowed ports.
++      budgets: {host_bytes: 50000000, session_bytes: 1048576, new_hosts: 50, daily_bytes: 1000000000}
+       daily: {key: lym-agent, state: ~/.local/state/tenter/daily.json}
+     trusted:
+       # The route sets Authorization to the login's access token over the stand-in's the session sends.
+diff --git a/internal/tenting/agentpolicy_hub_linux_test.go b/internal/tenting/agentpolicy_hub_linux_test.go
+index e6388ee79..cd9181a83 100644
+--- a/internal/tenting/agentpolicy_hub_linux_test.go
++++ b/internal/tenting/agentpolicy_hub_linux_test.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ // TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree is not parallel:
+@@ -72,7 +73,6 @@ func TestAgentPolicy_ATaskSessionReadsTheHubAndWritesNoOtherWorktree(t *testing.
+ 	if err != nil {
+ 		t.Fatalf("Check() = %v", err)
+ 	}
+-	skipUnenforced(t, got)
+ 	if !slices.Equal(got.Readable, paths) {
+ 		t.Errorf("Check().Readable = %q; want %q", got.Readable, paths)
+ 	}
+@@ -96,11 +96,6 @@ func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore(t *testing.
+ 		t.Fatalf("LookPath(git) = %v", err)
+ 	}
+ 	confinement := confineTaskStart(t, h, task)
+-	started, err := confinement.CheckLine(worktree, "true")
+-	if err != nil {
+-		t.Fatalf("CheckLine(true) = %v", err)
+-	}
+-	skipUnenforced(t, started)
+ 
+ 	for store, checkout := range map[string]string{"code store": worktree, "records store": records} {
+ 		_, err = confinement.CheckLine(worktree, git+" -C "+checkout+" update-ref refs/heads/"+branch+" HEAD")
+@@ -125,22 +120,24 @@ func TestAgentPolicy_ATaskSessionWritesItsIndexAndNoRefOfEitherStore(t *testing.
+ // it sets HOME, XDG_STATE_HOME, PATH and the tent mark, which are process-wide.
+ // The code runs in a start nested in the session's own, as a test run the session asks for does.
+ // Like a test run, it writes a program in the TMPDIR the nested start names and runs it.
++// It writes its build cache in the hub's agent cache, where the nested start points it again.
+ func TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	const task, built = "task", "built.txt"
+ 	hubforge.AddPair(t, h, task)
+ 	worktree, records := h.PairCodeWorktree(task), h.PairRecordsSibling(task)
++	if _, err := configengine.Set(configengine.Dirs{Board: h.BoardDir()}, gateslot.ConfigSpec(), configengine.LayerDefault, []yamlengine.KV{{Key: gateslot.ScoperKey, Value: "go"}}); err != nil {
++		t.Fatalf("name the hub's language row: %v", err)
++	}
+ 	session := confineTaskStart(t, h, task)
+ 	account := tenting.Account{
+ 		ConfigDir: session.Values[tenting.PlaceholderAccountDir], LoginFile: session.Values[tenting.PlaceholderLoginFile],
+ 	}
+ 	writeAccount := "echo probe >>" + filepath.Join(account.ConfigDir, "probe")
+-	started, err := session.CheckLine(worktree, writeAccount)
+-	if err != nil {
++	if _, err := session.CheckLine(worktree, writeAccount); err != nil {
+ 		t.Fatalf("CheckLine(%s) in the session = %v; want its account directory written", writeAccount, err)
+ 	}
+-	skipUnenforced(t, started)
+ 	// The process that starts the code owns its start, not the session, so the two have different owners.
+ 	runDir := t.TempDir()
+ 	t.Setenv(tenting.InsideEnv, "1")
+@@ -173,6 +170,14 @@ func TestAgentPolicy_CodeATaskSessionStartsWritesTheWorktreeAndNotTheAccount(t *
+ 	if _, err := os.Stat(filepath.Join(worktree, built)); err != nil {
+ 		t.Errorf("Stat(%s) = %v; want the file the code wrote", built, err)
+ 	}
++	probeCaches := `case "$TMPDIR" in /tmp/?*) ;; *) exit 1;; esac && echo probe >"$GOCACHE/probe"`
++	if _, err := session.CheckLine(worktree, nest(probeCaches)); err != nil {
++		t.Errorf("the code's write in its build cache, with its TMPDIR beneath /tmp = %v; want both", err)
++	}
++	cacheProbe := filepath.Join(agentCacheUnder(t, h.Path, os.Getenv("HOME")), "go-build", "probe")
++	if _, err := os.Stat(cacheProbe); err != nil {
++		t.Errorf("Stat(%s) = %v; want the file the code wrote in the hub's agent cache", cacheProbe, err)
++	}
+ 	_, err = session.CheckLine(worktree, nest(writeAccount))
+ 	if !errors.Is(err, tenting.ErrRefused) || !strings.Contains(err.Error(), "Permission denied") {
+ 		t.Errorf("the code's write in the session's account directory = %v; want permission denied", err)
+@@ -199,12 +204,11 @@ func TestAgentPolicy_ATaskSessionRunsTheRmWrapperClaudeCodeWrites(t *testing.T)
+ 			" && chmod 700 "+wrapper+" && "+wrapper+" "+victim)
+ 	}
+ 
+-	started, err := removeWith(filepath.Join(accountDir, "rm-guard", "session"))
++	_, err := removeWith(filepath.Join(accountDir, "rm-guard", "session"))
+ 
+ 	if err != nil {
+ 		t.Fatalf("rm through the wrapper = %v; want it to run", err)
+ 	}
+-	skipUnenforced(t, started)
+ 	if _, err := os.Stat(victim); !errors.Is(err, os.ErrNotExist) {
+ 		t.Errorf("Stat(%s) = %v; want the file removed", victim, err)
+ 	}
+@@ -226,11 +230,6 @@ func TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser(t *testing.T) {
+ 	worktree := h.PairCodeWorktree(task)
+ 	session := confineTaskStart(t, h, task)
+ 	writeTestFile(t, filepath.Join(os.Getenv("HOME"), ".bashrc"), "echo the startup file ran\n")
+-	started, err := session.CheckLine(worktree, "true")
+-	if err != nil {
+-		t.Fatalf("CheckLine(true) = %v", err)
+-	}
+-	skipUnenforced(t, started)
+ 	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
+ 	if err != nil {
+ 		t.Fatalf("Socketpair: %v", err)
+@@ -258,16 +257,9 @@ func TestAgentPolicy_ABashOnASocketReadsNoStartupFileOfTheUser(t *testing.T) {
+ 	}
+ }
+ 
+-// skipUnenforced skips the test where check says tenter enforces no confinement of file access.
+-func skipUnenforced(t *testing.T, check tenting.Check) {
+-	t.Helper()
+-	if strings.Contains(check.NotEnforced, "namespaces") || strings.Contains(check.NotEnforced, "landlock") {
+-		t.Skipf("tenter does not enforce here: %s", check.NotEnforced)
+-	}
+-}
+-
+ // confineTaskStart installs tenter and approves the shipped agent policy in h's Bolt checkout, under a test home.
+ // It answers the confinement of a start in the code worktree of the pair task.
++// It skips the test on a machine that lacks one of tenter's layers, where the policy lets no start go on.
+ func confineTaskStart(t *testing.T, h *hubforge.Hub, task string) tenting.Confinement {
+ 	t.Helper()
+ 	worktree, records, bolt := h.PairCodeWorktree(task), h.PairRecordsSibling(task), h.BoardDir()
+@@ -310,6 +302,12 @@ func confineTaskStart(t *testing.T, h *hubforge.Hub, task string) tenting.Confin
+ 	if err != nil {
+ 		t.Fatalf("ForAgent() = %v", err)
+ 	}
++	if _, err := confinement.CheckLine(worktree, "true"); err != nil {
++		if errors.Is(err, tenting.ErrRefused) && strings.Contains(err.Error(), "the grants file sets required: true, and a layer is missing") {
++			t.Skipf("tenter lacks a layer here: %v", err)
++		}
++		t.Fatalf("CheckLine(true) = %v", err)
++	}
+ 	return confinement
+ }
+ 
+diff --git a/internal/tenting/export_test.go b/internal/tenting/export_test.go
+index 9f77ed84f..153260fc7 100644
+--- a/internal/tenting/export_test.go
++++ b/internal/tenting/export_test.go
+@@ -1,6 +1,6 @@
+ // export_test.go exposes to the external tests the reading of a check start's exit status and output,
+ // and the resolving of an agent's confinement and of the events path under a temp root and a home of the test's own.
+-// An agent's confinement creates the Go caches its policy names under that home.
++// An agent's confinement creates its hub's agent cache under that home.
+ // It also lets a test set the time limit of a confinement's check starts.
+ 
+ package tenting
+diff --git a/internal/tenting/grantssections.go b/internal/tenting/grantssections.go
+index 4b25b7d94..97a39a891 100644
+--- a/internal/tenting/grantssections.go
++++ b/internal/tenting/grantssections.go
+@@ -1,42 +1,32 @@
+ // grantssections.go reads the sections of a grants file that lym acts on itself for a start under that file:
+-// an agent's start, and a host git child for env.keep.
+-// It also creates the Go caches the file's env section points the started program at.
++// an agent's start, its agent cache included, and a host git child for env.keep.
+ 
+ package tenting
+ 
+ import (
+ 	"errors"
+ 	"fmt"
+-	"maps"
+ 	"os"
+ 	"path/filepath"
+-	"slices"
+ 
+-	"github.com/Knatte18/tenter/tenter"
+ 	"gopkg.in/yaml.v3"
+ )
+ 
+-// The variables of a grants file's env.set whose values name the Go caches the started program builds with.
+-const (
+-	goBuildCacheEnv  = "GOCACHE"
+-	goModuleCacheEnv = "GOMODCACHE"
+-)
+-
+ // grantsSections holds what lym reads from a grants file itself:
+ // for an agent's start before tenter reads the file, and for a host git child the variables env.keep names.
+ type grantsSections struct {
++	// found reports that the config directory holds a grants file.
++	found bool
+ 	// declared holds the name of each placeholder the file declares.
+ 	declared map[string]bool
+ 	// gitCheck reports that the file holds a `git_check` section; one whose value is null holds none.
+ 	gitCheck bool
+-	// envSet maps each variable the file's env.set gives the started program to its value, as the file writes it.
+-	envSet map[string]string
+ 	// envKeep lists the names, or the prefixes ending in `*`, of the variables the file's env.keep passes on.
+ 	envKeep []string
+ }
+ 
+ // readGrantsSections reads the grants file in configDir.
+-// It answers the file's placeholders, its `git_check` section and its env section.
++// It answers the file's placeholders, its `git_check` section and its env.keep.
+ // It reads those sections alone and leaves every other check of the file to tenter.
+ // A missing config directory or grants file declares nothing and holds no section.
+ // Tenter refuses the start that finds either one missing.
+@@ -53,8 +43,7 @@ func readGrantsSections(configDir string) (grantsSections, error) {
+ 		Placeholders map[string]yaml.Node `yaml:"placeholders"`
+ 		GitCheck     yaml.Node            `yaml:"git_check"`
+ 		Env          struct {
+-			Set  map[string]string `yaml:"set"`
+-			Keep []string          `yaml:"keep"`
++			Keep []string `yaml:"keep"`
+ 		} `yaml:"env"`
+ 	}
+ 	if err := yaml.Unmarshal(data, &file); err != nil {
+@@ -65,58 +54,9 @@ func readGrantsSections(configDir string) (grantsSections, error) {
+ 		declared[name] = true
+ 	}
+ 	return grantsSections{
++		found:    true,
+ 		declared: declared,
+ 		gitCheck: !file.GitCheck.IsZero() && file.GitCheck.ShortTag() != "!!null",
+-		envSet:   file.Env.Set,
+ 		envKeep:  file.Env.Keep,
+ 	}, nil
+ }
+-
+-// CreateGoCaches creates, when absent, the Go caches the policy of the hub at boltDir points a started program at.
+-// They are the directories GOCACHE and GOMODCACHE name in the policy's env.set, an opening `~/` standing for the home.
+-// It serves a caller that lists the folders that exist before it resolves the start's confinement.
+-// An empty boltDir, for a start outside a hub, creates nothing.
+-// It fails when the grants file cannot be read or parsed, or a cache cannot be created.
+-func CreateGoCaches(boltDir string) error {
+-	if boltDir == "" {
+-		return nil
+-	}
+-	sections, err := readGrantsSections(ConfigDirOf(boltDir))
+-	if err != nil {
+-		return err
+-	}
+-	return createGoCaches(sections.envSet, os.UserHomeDir)
+-}
+-
+-// createGoCaches creates, when absent, the directory each Go cache variable of envSet names.
+-// tenter gives a grant on a missing path no rule, so go inside the start could not open a cache nobody made.
+-// A value is expanded as tenter expands it, an opening `~/` standing for the directory home answers.
+-// A value that is no absolute path once expanded is left to go, which refuses it.
+-// home is called only when envSet names a Go cache.
+-// It fails when the home directory cannot be found or a directory cannot be created.
+-func createGoCaches(envSet map[string]string, home func() (string, error)) error {
+-	caches := map[string]string{}
+-	for _, name := range []string{goBuildCacheEnv, goModuleCacheEnv} {
+-		if value, found := envSet[name]; found {
+-			caches[name] = value
+-		}
+-	}
+-	if len(caches) == 0 {
+-		return nil
+-	}
+-	homeDir, err := home()
+-	if err != nil {
+-		return fmt.Errorf("tenting: find the home directory the policy's Go caches lie under: %w; way forward: set HOME", err)
+-	}
+-	expanded := tenter.ExpandEnvSet(tenter.EnvPolicy{Set: caches}, tenter.GrantPlaces{Home: homeDir}).Set
+-	for _, name := range slices.Sorted(maps.Keys(expanded)) {
+-		dir := expanded[name]
+-		if !filepath.IsAbs(dir) {
+-			continue
+-		}
+-		if err := os.MkdirAll(dir, 0o755); err != nil {
+-			return fmt.Errorf("tenting: create %s, the Go cache the policy's %s names: %w; way forward: make its parent directory writable for this user", dir, name, err)
+-		}
+-	}
+-	return nil
+-}
+diff --git a/internal/tenting/missinglayer.go b/internal/tenting/missinglayer.go
+index e6c2cc454..829d437d3 100644
+--- a/internal/tenting/missinglayer.go
++++ b/internal/tenting/missinglayer.go
+@@ -1,4 +1,5 @@
+-// missinglayer.go reads tenter's refusal of a start that lacks a layer its approval had.
++// missinglayer.go reads tenter's refusals of a start that lacks a layer:
++// one its approval had, or one its grants file requires.
+ 
+ package tenting
+ 
+@@ -7,6 +8,22 @@ import "regexp"
+ // missingLayerLine matches the line tenter refuses a start with when a layer enforced at the approval is missing.
+ var missingLayerLine = regexp.MustCompile(`tenter: ([a-z]+) was enforced when config .* was approved and is missing now`)
+ 
++// requiredLayerLine matches tenter's refusal of a start over a layer its grants file requires.
++// It captures the list of missing layers.
++var requiredLayerLine = regexp.MustCompile("tenter: the grants file sets required: true, and a layer is missing: (.*); way forward: restore the layer, or drop required: true and approve again")
++
++// RequiredLayerMissing answers the list of missing layers that output, a refused start's standard error, names.
++// Each layer in the list carries its reason in parentheses.
++// The list is read from tenter v0.16.0's line `tenter: the grants file sets required: true, and a layer is missing:`.
++// It answers "" for every other output.
++func RequiredLayerMissing(output string) string {
++	match := requiredLayerLine.FindStringSubmatch(output)
++	if match == nil {
++		return ""
++	}
++	return match[1]
++}
++
+ // MissingLayer answers the layer whose absence output, a refused start's standard error, names as the refusal's cause.
+ // The start's config directory is then approved, and the approval had the layer.
+ // It answers "" for every other output.
+diff --git a/internal/tenting/paneline.go b/internal/tenting/paneline.go
+index 48b10dce8..d08e9cda8 100644
+--- a/internal/tenting/paneline.go
++++ b/internal/tenting/paneline.go
+@@ -5,6 +5,7 @@ package tenting
+ 
+ import (
+ 	"maps"
++	"os"
+ 	"slices"
+ 	"strings"
+ 
+@@ -24,9 +25,11 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ // The returned line holds each name alone, so a log of it shows no value:
+ // the value is the one the outer shell holds, which the caller sets in that shell's environment.
+ // A name the shell cannot expand is left out.
++// So is a name c's TentNames holds: the entries are set after c's Env, so one of them would replace c's value.
+ // A Session start also sets InsideEnv inside the confinement.
+ // c's Env is applied there with its values, each removal ahead of every assignment.
+-// A non-empty PathPrefix sets PATH there to that directory followed by the outer shell's PATH.
++// A non-empty PathPrefix sets PATH there to that directory followed by another PATH.
++// That other PATH is OuterPath, or the outer shell's PATH when OuterPath is empty.
+ // A non-empty ConfigDir is set for tenter alone.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+@@ -55,12 +58,16 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ 				words = append(words, sh.Quote(name+"="+c.Env[name]))
+ 			}
+ 		}
+-		if c.PathPrefix != "" {
++		switch {
++		case c.PathPrefix == "":
++		case c.OuterPath == "":
+ 			words = append(words, sh.Quote("PATH="+c.PathPrefix)+outerPathTail)
++		default:
++			words = append(words, sh.Quote("PATH="+c.PathPrefix+string(os.PathListSeparator)+c.OuterPath))
+ 		}
+ 		for _, entry := range env {
+ 			// The name is checked before it goes into the line unquoted.
+-			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) {
++			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) && !slices.Contains(c.TentNames, name) {
+ 				words = append(words, name+`="$`+name+`"`)
+ 			}
+ 		}
+diff --git a/internal/tenting/probe_test.go b/internal/tenting/probe_test.go
+index d46b80a14..c5c91995e 100644
+--- a/internal/tenting/probe_test.go
++++ b/internal/tenting/probe_test.go
+@@ -277,6 +277,24 @@ func TestConfinement_CheckProbesReads(t *testing.T) {
+ 	if want := []string{openDir}; !slices.Equal(got.Writable, want) {
+ 		t.Errorf("Check().Writable = %q; want %q", got.Writable, want)
+ 	}
++
++	install := filepath.Join(base, ".local", "share", "fnm", "node-versions", "v22.24.0", "installation")
++	globalConfig := filepath.Join(install, "etc", "npmrc")
++	builtinConfig := filepath.Join(install, "lib", "node_modules", "npm", "npmrc")
++	for _, file := range []string{globalConfig, builtinConfig} {
++		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
++			t.Fatalf("create %s: %v", filepath.Dir(file), err)
++		}
++		if err := os.WriteFile(file, []byte("kept"), 0o600); err != nil {
++			t.Fatalf("write %s: %v", file, err)
++		}
++	}
++	if want := []string{globalConfig, builtinConfig}; !slices.Equal(tenting.NodeConfigFiles(base), want) {
++		t.Errorf("NodeConfigFiles(%s) = %q; want %q", base, tenting.NodeConfigFiles(base), want)
++	}
++	if got := tenting.NodeConfigFiles(t.TempDir()); len(got) != 0 {
++		t.Errorf("NodeConfigFiles(a home with no install) = %q; want none", got)
++	}
+ }
+ 
+ // TestConfinement_CheckLineEndedByItsLimit pins the error of a check start its time limit kills.
+diff --git a/internal/tenting/readprobe.go b/internal/tenting/readprobe.go
+index 31cae0ce2..c395e46bb 100644
+--- a/internal/tenting/readprobe.go
++++ b/internal/tenting/readprobe.go
+@@ -6,12 +6,36 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ )
+ 
+ // readLinePrefix opens each line on which the probe script names a read path the started program can read.
+ const readLinePrefix = "read "
+ 
++// NodeConfigFiles answers the npm config files of the Node installs fnm keeps under home, an absolute directory.
++// Such a file can hold a registry token.
++// They are each install's global `etc/npmrc` and npm's builtin `lib/node_modules/npm/npmrc`, where they exist, sorted.
++func NodeConfigFiles(home string) []string {
++	versions := filepath.Join(home, ".local", "share", "fnm", "node-versions")
++	// A machine with no fnm, or one whose directory the user cannot list, has no install to look in.
++	entries, _ := os.ReadDir(versions)
++	var files []string
++	for _, entry := range entries {
++		install := filepath.Join(versions, entry.Name(), "installation")
++		for _, path := range []string{
++			filepath.Join(install, "etc", "npmrc"),
++			filepath.Join(install, "lib", "node_modules", "npm", "npmrc"),
++		} {
++			if _, err := os.Lstat(path); err == nil {
++				files = append(files, path)
++			}
++		}
++	}
++	slices.Sort(files)
++	return files
++}
++
+ // readTargets answers each path of readGuarded, and after a directory every file and directory beneath it.
+ // A path that is a link to a directory is walked at its target, and each path beneath it is named under the link.
+ // The walk beneath follows no further link, and what lies under a directory this process cannot list is left out.
+diff --git a/internal/tenting/resolvedpath.go b/internal/tenting/resolvedpath.go
+new file mode 100644
+index 000000000..e7248e1ec
+--- /dev/null
++++ b/internal/tenting/resolvedpath.go
+@@ -0,0 +1,28 @@
++// resolvedpath.go resolves the symbolic links of a PATH list.
++// A tent then finds each program at the directory it is installed in.
++
++package tenting
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// ResolvedPath returns path, a PATH list, with every symbolic link in each entry resolved.
++// A tent grants a toolchain at its install directory.
++// A PATH entry may reach that directory only through a link outside every grant.
++// An entry that is empty or resolves nowhere is dropped, and the others keep their order, duplicates included.
++func ResolvedPath(path string) string {
++	var resolved []string
++	for _, entry := range filepath.SplitList(path) {
++		// EvalSymlinks reads an empty entry as the working directory.
++		if entry == "" {
++			continue
++		}
++		if target, err := filepath.EvalSymlinks(entry); err == nil {
++			resolved = append(resolved, target)
++		}
++	}
++	return strings.Join(resolved, string(os.PathListSeparator))
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 589606dd0..9d69b2f23 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -8,7 +8,10 @@
+ // Another is the account's real login file, which the policy's trusted route reads and no grant reaches.
+ // A start made inside a tent takes an empty file in that one's place.
+ // It creates each directory under lym's temp root that a declared placeholder names.
+-// It also creates the Go caches the policy's env points the agent at.
++// It also creates the hub's agent cache, one directory per hub under the user's home.
++// The policy lets a start write that cache.
++// It sets in the start the variables of the hub's language that place build and package caches there.
++// It refuses a policy that does not declare that cache, and a link in it, until the operator acts.
+ // It writes the directory whose `git` script stands in for git in the agent's session.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+ // It asks the kernel whether it offers the Landlock ABI tenter needs to enforce file grants at all.
+@@ -189,9 +192,16 @@ type Confinement struct {
+ 	// Env holds the variables the program inside the confinement gets, by name, whatever tenter's policy passes on;
+ 	// an empty value removes its variable.
+ 	Env map[string]string
+-	// PathPrefix is a directory the program inside a line's confinement gets ahead of the PATH of the line's shell.
++	// TentNames names the variables of Env that the hub's language sets in every tented start.
++	// A line's confinement keeps their values over a caller's entry of the same name.
++	TentNames []string
++	// PathPrefix is a directory the program inside a line's confinement gets first on PATH.
++	// It goes ahead of OuterPath, or ahead of the PATH of the line's shell when OuterPath is empty.
+ 	// Argv ignores it, since an argument list has no shell whose PATH it would go ahead of.
+ 	PathPrefix string
++	// OuterPath is a literal PATH that replaces the PATH of the line's shell after PathPrefix.
++	// A line reads it only beside a PathPrefix, and Argv ignores it.
++	OuterPath string
+ 	// GitCheck reports that the policy holds a `git_check` section.
+ 	// tenter then runs the program in a child cgroup of its own cgroup, which it freezes and kills,
+ 	// so the start needs a cgroup it may make children in.
+@@ -304,13 +314,15 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // It is passed only for a placeholder the config directory declares: it fills what the policy names and grants nothing.
+ // The Confinement's GitCheck tells whether the policy holds a `git_check` section.
+ // Its Env is never nil and holds the shell level of the program, to which a caller adds its own variables.
++// Where the policy declares the agent cache, Env also holds the tent settings of the hub's language, named in TentNames.
+ // The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
+ // They also hold the hub directory, the Bolt checkout's parent, which holds the prime and every task worktree.
+ // They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
+ // The rest are lym's per-user temp root and creel's socket root under it.
+ // Each directory under the temp root is created when absent, so no grant names a missing path.
+-// So is the directory each of GOCACHE and GOMODCACHE names in the policy's env.set.
+-// An opening `~/` there stands for the user's home directory.
++// The agent cache placeholder takes the hub's own directory under the cache root in the user's home directory.
++// home answers that home directory, and a nil home takes the process's own.
++// The cache directory is created when absent, and so is each directory in it that a tent setting names.
+ // The git shim placeholder takes the shim directory of the binary at tenterPath.
+ // Outside a tent its `git` script is written first; inside one nothing is written,
+ // and a directory that already exists is taken where there is one.
+@@ -327,7 +339,10 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // the session's config directory holds only a stand-in login, which such a policy would hand the provider.
+ // An empty boltDir, for a start outside a hub, leaves tenter to find its own config directory.
+ // It fails when the grants file cannot be read or parsed, or when a declared git directory cannot be found.
+-// It fails when a Go cache the policy names cannot be created.
++// A grants file that does not declare the agent cache placeholder is older than the shipped one, and is refused.
++// So is a link, or a file, where the hub's agent cache belongs.
++// Both errors match ErrNeedsOperator.
++// It fails when the agent cache cannot be created, or the hub's gate config, which names its language, does not load.
+ // It fails when a records placeholder is declared and recordsRoot is empty.
+ // It fails when an account placeholder is declared and the start names no account, or names one that does not resolve.
+ // It fails when the policy declares the account's config directory without its login file, naming the shipped policy.
+@@ -336,8 +351,11 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // It also fails when a declared directory under the temp root cannot be created or is not the user's private one.
+ // It fails when the start takes an empty directory inside a tent and sessionOwner does not exist,
+ // or its session directory is already taken by another owner whose path hashes to the same name.
+-func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (Account, error)) (Confinement, error) {
+-	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account, processTempRoot, os.UserHomeDir)
++func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (Account, error), home func() (string, error)) (Confinement, error) {
++	if home == nil {
++		home = os.UserHomeDir
++	}
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account, processTempRoot, home)
+ }
+ 
+ // processTempRoot answers the path of lym's per-user temp root, creating it when absent.
+@@ -362,14 +380,15 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner strin
+ 		return Confinement{}, err
+ 	}
+ 	declared := sections.declared
++	if sections.found && !declared[PlaceholderAgentCache] {
++		return Confinement{}, fmt.Errorf("tenting: %w: the policy in %s is older than the shipped one, which declares the placeholder %s; way forward: once every machine that runs the hub has the deploy, %s; then approve it on each of those machines",
++			ErrNeedsOperator, confinement.GrantsFile(), PlaceholderAgentCache, confinement.OutdatedAgentPolicyWayForward())
++	}
+ 	if declared[removedPlaceholderTmpdir] {
+ 		return Confinement{}, fmt.Errorf("tenting: the policy in %s declares the placeholder %s, which no start fills; way forward: %s",
+ 			confinement.GrantsFile(), removedPlaceholderTmpdir, confinement.OutdatedAgentPolicyWayForward())
+ 	}
+ 	confinement.GitCheck = sections.gitCheck
+-	if err := createGoCaches(sections.envSet, home); err != nil {
+-		return Confinement{}, err
+-	}
+ 	// An empty root is no path to grant, and its git data would be read from this process's working directory.
+ 	for _, name := range []string{PlaceholderRecords, PlaceholderRecordsGitDir} {
+ 		if recordsRoot == "" && declared[name] {
+@@ -389,6 +408,19 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner strin
+ 			values[name] = path
+ 		}
+ 	}
++	if declared[PlaceholderAgentCache] {
++		dir, homeDir, err := createHubAgentCache(boltDir, home)
++		if err != nil {
++			return Confinement{}, err
++		}
++		values[PlaceholderAgentCache] = dir
++		env, names, err := tentSettings(boltDir, dir, homeDir)
++		if err != nil {
++			return Confinement{}, err
++		}
++		maps.Copy(confinement.Env, env)
++		confinement.TentNames = names
++	}
+ 	if declared[PlaceholderAccountDir] && !declared[PlaceholderLoginFile] {
+ 		return Confinement{}, fmt.Errorf("tenting: the policy in %s declares the placeholder %s and not %s, so it would hand the provider the stand-in login of the account's config directory; way forward: %s",
+ 			confinement.GrantsFile(), PlaceholderAccountDir, PlaceholderLoginFile, confinement.OutdatedAgentPolicyWayForward())
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index 6ad0004e6..65dee3432 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -12,10 +12,14 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ func TestPolicyFingerprint(t *testing.T) {
+@@ -178,6 +182,20 @@ func TestConfinement_Line(t *testing.T) {
+ 			[]string{"FEED_TOKEN=secret"},
+ 			`'/opt/bin/lym' tenter run -- 'env' '-u' 'HOME_DIR' 'LYM_TENTED=1' 'QUIET=1' FEED_TOKEN="$FEED_TOKEN" 'sh' -c 'claude'`,
+ 		},
++		{
++			"DropsAnEntryATentSettingSets",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Env: map[string]string{"GOCACHE": "/c"}, TentNames: []string{"GOCACHE"}},
++			"go test ./x",
++			[]string{"GOCACHE=/host", "A=1"},
++			`'/opt/bin/lym' tenter run -- 'env' 'GOCACHE=/c' A="$A" 'sh' -c 'go test ./x'`,
++		},
++		{
++			"WritesALiteralPathInPlaceOfTheShells",
++			tenting.Confinement{Tenter: "/opt/bin/lym", PathPrefix: "/shim/x", OuterPath: "/usr/bin"},
++			"go test ./x",
++			nil,
++			`'/opt/bin/lym' tenter run -- 'env' 'PATH=/shim/x:/usr/bin' 'sh' -c 'go test ./x'`,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -339,7 +357,9 @@ func TestForAgent(t *testing.T) {
+ 	}
+ 	records := t.TempDir()
+ 	recordsGitDir := filepath.Join(linkToCommonDir(t, records), "worktrees", "linked")
+-	const accountPlaceholders = "placeholders:\n  account_dir: {kind: dir}\n  login_file: {kind: file}\n"
++	// cachePlaceholder opens a policy's placeholders with the agent cache; a row adds its own beneath it.
++	const cachePlaceholder = "placeholders:\n  agent_cache: {kind: dir}\n"
++	const accountPlaceholders = cachePlaceholder + "  account_dir: {kind: dir}\n  login_file: {kind: file}\n"
+ 	tentAccount := tenting.Account{ConfigDir: "/home/u/.local/state/lym/claude-tent/2", LoginFile: "/home/u/.claude-account2/.credentials.json"}
+ 	// boltWith returns a hub directory and the Bolt checkout in it.
+ 	// The checkout's config directory holds grants, or none when grants is empty.
+@@ -375,66 +395,142 @@ func TestForAgent(t *testing.T) {
+ 		// accountErr is the error the account's resolution answers.
+ 		accountErr error
+ 		// wantValues maps each placeholder to its value.
+-		// "hub", "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
+-		// any other value is the path itself.
++		// "hub", "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths.
++		// "agent_cache" stands for the hub's agent cache under the home.
++		// Any other value is the path itself.
++		// A row that fills the agent cache creates it under the home, and no other row creates anything there.
+ 		wantValues map[string]string
++		// gate names the language row the hub's gate config names; empty writes no gate config.
++		gate string
++		// wantEnv are the variables the start sets besides its shell level.
++		// A value opening with "agent_cache/" or "home/" lies under the hub's agent cache or the home.
++		wantEnv map[string]string
++		// wantHomeDirs are the directories under the home besides the hub's agent cache and those above it.
++		// "agent_cache/" opens one in the cache.
++		wantHomeDirs []string
++		// linked is the link beneath the hub's agent cache that setup makes, empty for the cache itself.
++		linked string
+ 		// wantGitCheck is the GitCheck the start's Confinement carries.
+ 		wantGitCheck bool
+-		// wantHomeDirs holds each directory, by slash path under the home, the start creates there;
+-		// no other path under the home exists after it.
+-		wantHomeDirs []string
+-		wantErr      bool
++		// secondHub starts a second hub under the same home, which fills its own agent cache.
++		secondHub bool
++		// setup prepares the home before the start.
++		setup   func(t *testing.T, hub, home string)
++		wantErr bool
++		// wantErrText holds the texts the error names.
++		// "agent_cache" stands for the hub's agent cache, and "grants" for the grants file.
++		wantErrText []string
++		// wantOperator wants an error matching ErrNeedsOperator, for a row with wantErrText.
++		wantOperator bool
+ 	}{
+ 		{name: "OutsideAHubLeavesTenterItsOwnConfig", outsideHub: true},
+ 		{name: "NoGrantsFileSetsNoPlaceholder"},
+-		{name: "NoPlaceholdersSetsNone", grants: "grants: {}\n"},
++		{
++			name: "NoOtherPlaceholderSetsNoOtherValue", grants: cachePlaceholder + "grants: {}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache"},
++		},
+ 		{
+ 			name:       "SetsTheDeclaredPlaceholdersAlone",
+-			grants:     "placeholders:\n  worktree: {kind: dir}\n  git_common_dir: {kind: dir}\n  notes: {kind: file}\ngrants: {}\n",
+-			wantValues: map[string]string{"worktree": "worktree", "git_common_dir": "worktree/.git"},
++			grants:     cachePlaceholder + "  worktree: {kind: dir}\n  git_common_dir: {kind: dir}\n  notes: {kind: file}\ngrants: {}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache", "worktree": "worktree", "git_common_dir": "worktree/.git"},
+ 		},
+-		{name: "SetsTheBolt", grants: "placeholders:\n  bolt: {kind: dir}\n", wantValues: map[string]string{"bolt": "bolt"}},
+-		{name: "SetsTheHubThatHoldsTheBolt", grants: "placeholders:\n  hub_dir: {kind: dir}\n", wantValues: map[string]string{"hub_dir": "hub"}},
++		{name: "SetsTheBolt", grants: cachePlaceholder + "  bolt: {kind: dir}\n", wantValues: map[string]string{"agent_cache": "agent_cache", "bolt": "bolt"}},
++		{name: "SetsTheHubThatHoldsTheBolt", grants: cachePlaceholder + "  hub_dir: {kind: dir}\n", wantValues: map[string]string{"agent_cache": "agent_cache", "hub_dir": "hub"}},
+ 		{
+-			name: "SetsTheBoltsGitCommonDir", grants: "placeholders:\n  bolt_git_common_dir: {kind: dir}\n", boltLinked: true,
+-			wantValues: map[string]string{"bolt_git_common_dir": "bolt/common"},
++			name: "SetsTheBoltsGitCommonDir", grants: cachePlaceholder + "  bolt_git_common_dir: {kind: dir}\n", boltLinked: true,
++			wantValues: map[string]string{"agent_cache": "agent_cache", "bolt_git_common_dir": "bolt/common"},
+ 		},
+ 		{
+ 			name:       "SetsTheGitDirsOfTheWorktreeAndItsRecords",
+-			grants:     "placeholders:\n  git_dir: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\n",
+-			wantValues: map[string]string{"git_dir": "worktree/.git", "records": "records", "records_git_dir": "records/gitdir"},
++			grants:     cachePlaceholder + "  git_dir: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache", "git_dir": "worktree/.git", "records": "records", "records_git_dir": "records/gitdir"},
+ 		},
+ 		{
+ 			name:       "SetsTheDirOfTheBinaryThatRunsTenter",
+-			grants:     "placeholders:\n  lym_bin_dir: {kind: dir}\n  tenter_bin_dir: {kind: dir}\n",
+-			wantValues: map[string]string{"lym_bin_dir": "/opt/bin", "tenter_bin_dir": "/opt/bin"},
++			grants:     cachePlaceholder + "  lym_bin_dir: {kind: dir}\n  tenter_bin_dir: {kind: dir}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache", "lym_bin_dir": "/opt/bin", "tenter_bin_dir": "/opt/bin"},
+ 		},
+ 		{
+ 			name:       "CreatesTheDirsUnderTheTempRoot",
+-			grants:     "placeholders:\n  lym_temp: {kind: dir}\n  creel_dir: {kind: dir}\n",
+-			wantValues: map[string]string{"lym_temp": "temp", "creel_dir": "temp/creel"},
++			grants:     cachePlaceholder + "  lym_temp: {kind: dir}\n  creel_dir: {kind: dir}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache", "lym_temp": "temp", "creel_dir": "temp/creel"},
+ 		},
+ 		{
+ 			name: "SetsTheAccountsConfigDirAndLoginFile", grants: accountPlaceholders, account: tentAccount,
+-			wantValues: map[string]string{"account_dir": tentAccount.ConfigDir, "login_file": tentAccount.LoginFile},
++			wantValues: map[string]string{"agent_cache": "agent_cache", "account_dir": tentAccount.ConfigDir, "login_file": tentAccount.LoginFile},
+ 		},
+ 		{
+-			name: "AnUndeclaredAccountIsNeverResolved", grants: "placeholders:\n  worktree: {kind: dir}\n", accountErr: errors.New("account 5 is not registered"),
+-			wantValues: map[string]string{"worktree": "worktree"},
++			name: "AnUndeclaredAccountIsNeverResolved", grants: cachePlaceholder + "  worktree: {kind: dir}\n", accountErr: errors.New("account 5 is not registered"),
++			wantValues: map[string]string{"agent_cache": "agent_cache", "worktree": "worktree"},
+ 		},
+ 		{name: "ADeclaredAccountWithNoAccountToNameFails", grants: accountPlaceholders, wantErr: true},
+ 		{name: "ADeclaredAccountWithNoLoginFileFails", grants: accountPlaceholders, account: tenting.Account{ConfigDir: tentAccount.ConfigDir}, wantErr: true},
+ 		{name: "ADeclaredAccountThatDoesNotResolveFails", grants: accountPlaceholders, accountErr: errors.New("account 5 is not registered"), wantErr: true},
+-		{name: "AnAccountDirWithoutTheLoginFileFailsAsAnOlderPolicy", grants: "placeholders:\n  account_dir: {kind: dir}\n", account: tentAccount, wantErr: true},
+-		{name: "ADeclaredTmpdirFailsAsAnOlderPolicy", grants: "placeholders:\n  tmpdir: {kind: dir}\n", wantErr: true},
+-		{name: "ADeclaredRecordsWorktreeThatIsMissingFails", grants: "placeholders:\n  records: {kind: dir}\n", noRecords: true, wantErr: true},
++		{name: "AnAccountDirWithoutTheLoginFileFailsAsAnOlderPolicy", grants: cachePlaceholder + "  account_dir: {kind: dir}\n", account: tentAccount, wantErr: true},
++		{
++			name: "APolicyWithoutTheAgentCacheFailsAsAnOlderPolicy", grants: "placeholders:\n  worktree: {kind: dir}\n",
++			wantErr: true, wantErrText: []string{"grants", "lym tenter approve"}, wantOperator: true,
++		},
++		{name: "ADeclaredTmpdirFailsAsAnOlderPolicy", grants: cachePlaceholder + "  tmpdir: {kind: dir}\n", wantErr: true},
++		{name: "ADeclaredRecordsWorktreeThatIsMissingFails", grants: cachePlaceholder + "  records: {kind: dir}\n", noRecords: true, wantErr: true},
+ 		{name: "AnUnparsableGrantsFileFails", grants: "placeholders: [\n", wantErr: true},
+-		{name: "AGitCheckSectionMarksTheStart", grants: "git_check:\n  trees: [src]\ngrants: {}\n", wantGitCheck: true},
+-		{name: "ANullGitCheckSectionLeavesTheStartUnmarked", grants: "git_check:\ngrants: {}\n"},
+ 		{
+-			name:         "CreatesTheGoCachesTheEnvNames",
+-			grants:       "env:\n  set:\n    GOCACHE: ~/caches/build\n    GOMODCACHE: ~/caches/mod\n    GOPROXY: file://~/downloads,direct\n    OTHER: ~/other\n",
+-			wantHomeDirs: []string{"caches", "caches/build", "caches/mod"},
++			name: "AGitCheckSectionMarksTheStart", grants: cachePlaceholder + "git_check:\n  trees: [src]\ngrants: {}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache"}, wantGitCheck: true,
++		},
++		{
++			name: "ANullGitCheckSectionLeavesTheStartUnmarked", grants: cachePlaceholder + "git_check:\ngrants: {}\n",
++			wantValues: map[string]string{"agent_cache": "agent_cache"},
++		},
++		{
++			name: "FillsAndCreatesTheHubsAgentCache", grants: cachePlaceholder, secondHub: true,
++			wantValues: map[string]string{"agent_cache": "agent_cache"},
++		},
++		{
++			name: "AnAgentCacheThatIsALinkIsRefused", grants: cachePlaceholder,
++			setup: func(t *testing.T, hub, home string) {
++				t.Helper()
++				cache := agentCacheUnder(t, hub, home)
++				if err := os.MkdirAll(filepath.Dir(cache), 0o755); err != nil {
++					t.Fatalf("create the cache root: %v", err)
++				}
++				if err := os.Symlink(t.TempDir(), cache); err != nil {
++					t.Fatalf("link the agent cache: %v", err)
++				}
++			},
++			wantErr: true, wantErrText: []string{"agent_cache", "host shell"}, wantOperator: true,
++		},
++		{
++			name: "SetsTheRowsTentSettingsBeneathTheAgentCache", grants: cachePlaceholder, gate: "dotnet",
++			wantValues:   map[string]string{"agent_cache": "agent_cache"},
++			wantEnv:      dotnetTentEnv,
++			wantHomeDirs: dotnetCacheDirs,
++		},
++		{
++			name: "SetsAHostPathSettingThatExists", grants: cachePlaceholder, gate: "dotnet",
++			setup: func(t *testing.T, _, home string) {
++				t.Helper()
++				if err := os.MkdirAll(filepath.Join(home, ".nuget", "packages"), 0o755); err != nil {
++					t.Fatalf("create the host's package folder: %v", err)
++				}
++			},
++			wantValues:   map[string]string{"agent_cache": "agent_cache"},
++			wantEnv:      withEntry(dotnetTentEnv, "NUGET_FALLBACK_PACKAGES", "home/.nuget/packages"),
++			wantHomeDirs: append(slices.Clone(dotnetCacheDirs), ".nuget", ".nuget/packages"),
++		},
++		{
++			name: "ATentSettingBeneathALinkIsRefused", grants: cachePlaceholder, gate: "go", linked: "go-build",
++			setup: func(t *testing.T, hub, home string) {
++				t.Helper()
++				cache := agentCacheUnder(t, hub, home)
++				if err := os.MkdirAll(cache, 0o755); err != nil {
++					t.Fatalf("create the agent cache: %v", err)
++				}
++				if err := os.Symlink(t.TempDir(), filepath.Join(cache, "go-build")); err != nil {
++					t.Fatalf("link the setting's directory: %v", err)
++				}
++			},
++			wantErr: true, wantErrText: []string{"agent_cache/go-build", "host shell"}, wantOperator: true,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -458,16 +554,19 @@ func TestForAgent(t *testing.T) {
+ 			if tt.account != (tenting.Account{}) || tt.accountErr != nil {
+ 				account = func() (tenting.Account, error) { return tt.account, tt.accountErr }
+ 			}
+-			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, worktree, account, tempRoot, home)
+-			if tt.wantErr {
+-				if err == nil {
+-					t.Errorf("ForAgent() = %+v; want an error", got)
+-				}
+-				return
++			if tt.setup != nil {
++				tt.setup(t, hub, home)
+ 			}
+-			if err != nil {
+-				t.Fatalf("ForAgent() error = %v", err)
++			if tt.gate != "" {
++				if err := os.Mkdir(filepath.Join(bolt, lymdirs.LymDirName), 0o755); err != nil {
++					t.Fatalf("create the Bolt checkout's config directory: %v", err)
++				}
++				if _, err := configengine.Set(configengine.Dirs{Board: bolt}, gateslot.ConfigSpec(), configengine.LayerDefault, []yamlengine.KV{{Key: gateslot.ScoperKey, Value: tt.gate}}); err != nil {
++					t.Fatalf("write the gate config: %v", err)
++				}
+ 			}
++			agentCache := agentCacheUnder(t, hub, home)
++			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, worktree, account, tempRoot, home)
+ 			wantConfigDir := ""
+ 			if bolt != "" {
+ 				wantConfigDir = filepath.Join(bolt, lymdirs.TenterConfigDirName)
+@@ -476,6 +575,36 @@ func TestForAgent(t *testing.T) {
+ 				"hub": hub, "bolt": bolt, "bolt/common": boltCommon, "worktree": worktree, "worktree/.git": filepath.Join(worktree, ".git"),
+ 				"records": records, "records/gitdir": recordsGitDir,
+ 				"temp": tempRoot, "temp/creel": filepath.Join(tempRoot, "creel"),
++				"agent_cache": agentCache, "grants": filepath.Join(wantConfigDir, "grants.yaml"),
++				"agent_cache/go-build": filepath.Join(agentCache, "go-build"),
++			}
++			if tt.wantErr {
++				if err == nil {
++					t.Fatalf("ForAgent() = %+v; want an error", got)
++				}
++				if len(tt.wantErrText) == 0 {
++					return
++				}
++				for _, want := range tt.wantErrText {
++					if path, found := stands[want]; found {
++						want = path
++					}
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("ForAgent() error = %q; want it to name %q", err, want)
++					}
++				}
++				if errors.Is(err, tenting.ErrNeedsOperator) != tt.wantOperator {
++					t.Errorf("errors.Is(%v, ErrNeedsOperator) = %v; want %v", err, !tt.wantOperator, tt.wantOperator)
++				}
++				if tt.setup != nil {
++					if entries, err := os.ReadDir(filepath.Join(agentCache, tt.linked)); err != nil || len(entries) != 0 {
++						t.Errorf("the link's target holds %v, %v; want nothing", entries, err)
++					}
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("ForAgent() error = %v", err)
+ 			}
+ 			var wantValues map[string]string
+ 			for name, stand := range tt.wantValues {
+@@ -490,6 +619,25 @@ func TestForAgent(t *testing.T) {
+ 			if got.Tenter != "/opt/bin/lym" || got.ConfigDir != wantConfigDir || !maps.Equal(got.Values, wantValues) {
+ 				t.Errorf("ForAgent() = %+v; want tenter /opt/bin/lym, config dir %q and values %v", got, wantConfigDir, wantValues)
+ 			}
++			// under spells out a wanted path that lies under the agent cache or the home.
++			under := func(stand string) string {
++				if rest, found := strings.CutPrefix(stand, "agent_cache/"); found {
++					return filepath.Join(agentCache, rest)
++				}
++				if rest, found := strings.CutPrefix(stand, "home/"); found {
++					return filepath.Join(home, rest)
++				}
++				return stand
++			}
++			wantEnv := map[string]string{}
++			for name, stand := range tt.wantEnv {
++				wantEnv[name] = under(stand)
++			}
++			gotEnv := maps.Clone(got.Env)
++			delete(gotEnv, "SHLVL")
++			if wantNames := slices.Sorted(maps.Keys(wantEnv)); !maps.Equal(gotEnv, wantEnv) || !slices.Equal(got.TentNames, wantNames) {
++				t.Errorf("ForAgent() env = %v, tent names %q; want %v, named %q", gotEnv, got.TentNames, wantEnv, wantNames)
++			}
+ 			if got.GitCheck != tt.wantGitCheck {
+ 				t.Errorf("ForAgent() GitCheck = %v; want %v", got.GitCheck, tt.wantGitCheck)
+ 			}
+@@ -510,13 +658,69 @@ func TestForAgent(t *testing.T) {
+ 				homeDirs = append(homeDirs, filepath.ToSlash(rel))
+ 				return err
+ 			})
+-			if err != nil || !slices.Equal(homeDirs, tt.wantHomeDirs) {
+-				t.Errorf("ForAgent() left under the home %q, walk error %v; want the directories %q", homeDirs, err, tt.wantHomeDirs)
++			var wantHomeDirs []string
++			if wantValues["agent_cache"] != "" {
++				cacheDir := ".cache/lym-agent/" + filepath.Base(agentCache)
++				wantHomeDirs = []string{".cache", ".cache/lym-agent", cacheDir}
++				for _, dir := range tt.wantHomeDirs {
++					wantHomeDirs = append(wantHomeDirs, strings.Replace(dir, "agent_cache", cacheDir, 1))
++				}
++			}
++			if err != nil || !slices.Equal(homeDirs, wantHomeDirs) {
++				t.Errorf("ForAgent() left under the home %q, walk error %v; want the directories %q", homeDirs, err, wantHomeDirs)
++			}
++			if !tt.secondHub {
++				return
++			}
++			otherHub, otherBolt := boltWith(t, tt.grants)
++			other, err := tenting.ForAgentUnder("/opt/bin/lym", otherBolt, worktree, recordsRoot, worktree, account, tempRoot, home)
++			want := agentCacheUnder(t, otherHub, home)
++			if err != nil || other.Values["agent_cache"] != want || want == agentCache {
++				t.Errorf("ForAgent() of a second hub = %v, %v; want its own agent cache %s, not %s", other.Values, err, want, agentCache)
++			}
++			if info, err := os.Stat(want); err != nil || !info.IsDir() {
++				t.Errorf("%s: stat error %v; want a directory created", want, err)
+ 			}
+ 		})
+ 	}
+ }
+ 
++// dotnetTentEnv are the tent settings of the shipped dotnet row on a machine with no host package folder.
++var dotnetTentEnv = map[string]string{
++	"NUGET_PACKAGES":                            "agent_cache/nuget-packages",
++	"NUGET_HTTP_CACHE_PATH":                     "agent_cache/nuget-http",
++	"NUGET_PLUGINS_CACHE_PATH":                  "agent_cache/nuget-plugins",
++	"DOTNET_CLI_HOME":                           "agent_cache/dotnet-home",
++	"DOTNET_CLI_TELEMETRY_OPTOUT":               "1",
++	"DOTNET_NOLOGO":                             "1",
++	"DOTNET_SKIP_FIRST_TIME_EXPERIENCE":         "1",
++	"DOTNET_GENERATE_ASPNET_CERTIFICATE":        "false",
++	"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH":           "false",
++	"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "true",
++	"DOTNET_MULTILEVEL_LOOKUP":                  "0",
++	"MSBUILDDISABLENODEREUSE":                   "1",
++}
++
++// dotnetCacheDirs are the directories those settings place in the agent cache, in the order a walk meets them.
++var dotnetCacheDirs = []string{"agent_cache/dotnet-home", "agent_cache/nuget-http", "agent_cache/nuget-packages", "agent_cache/nuget-plugins"}
++
++// withEntry returns a copy of env that also sets name to value.
++func withEntry(env map[string]string, name, value string) map[string]string {
++	extended := maps.Clone(env)
++	extended[name] = value
++	return extended
++}
++
++// agentCacheUnder spells out the agent cache of the hub directory hub under the home directory home.
++func agentCacheUnder(t *testing.T, hub, home string) string {
++	t.Helper()
++	hash, err := standalonestate.Hash8(hub)
++	if err != nil {
++		t.Fatalf("Hash8(%s): %v", hub, err)
++	}
++	return filepath.Join(home, ".cache", "lym-agent", hash)
++}
++
+ // TestForAgent_FillsTheGitShimDir is not parallel.
+ // It sets environment variables, and its subtests share one state directory in order.
+ func TestForAgent_FillsTheGitShimDir(t *testing.T) {
+@@ -535,7 +739,7 @@ func TestForAgent_FillsTheGitShimDir(t *testing.T) {
+ 	if err := os.Mkdir(configDir, 0o755); err != nil {
+ 		t.Fatalf("create the config directory: %v", err)
+ 	}
+-	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  git_shim_dir: {kind: dir}\n"), 0o644); err != nil {
++	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  agent_cache: {kind: dir}\n  git_shim_dir: {kind: dir}\n"), 0o644); err != nil {
+ 		t.Fatalf("write the grants file: %v", err)
+ 	}
+ 	fill := func(t *testing.T, lymBinary string) string {
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index b079ded4b..dd3de66ab 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -34,7 +34,7 @@ Each on-disk format has one parser; consumers read only its model.
+   through `ParseLocalEntry` and `ReadLocalOverview`, with `RenderLocal` the one render.
+ - The language table file: `internal/langtable`, through `Parse`.
+ - The placeholders a tenter grants file declares, and whether it holds a `git_check` section:
+-  `internal/tenting`, through `ForAgent`;
++  `internal/tenting`, through `ForAgent` and `CreateAgentCache`;
+   the keys where a hub's grants file differs from the shipped agent policy: `internal/tenting`, through `AgentPolicyLag`;
+   every other check of the file is tenter's own.
+ - A pane line that starts a program inside tenter, as a stored strand line holds it: `internal/tenting`, through `Unwrap`;
+diff --git a/pattern/PATTERN-tent-exits.md b/pattern/PATTERN-tent-exits.md
+index 0666b699a..2f1e9bd99 100644
+--- a/pattern/PATTERN-tent-exits.md
++++ b/pattern/PATTERN-tent-exits.md
+@@ -33,6 +33,7 @@ which a tent granted that directory reads until the next start's check moves it
+ - Inside a tent, resolving it reads neither place and creates nothing.
+ - Each start's check probes the credential directory, the token files still at the old place and gh's `hosts.yml` for reading, and any readable path refuses the start.
+   A file a failed move leaves at the old place is probed at every start.
++- Each start's check also probes for reading the `etc/npmrc` and `lib/node_modules/npm/npmrc` of every Node install fnm keeps, which can hold a registry token, and a readable one refuses the start.
+ 
+ Held by `TestCredentialDir_MovesOldPlaceTokens`, `TestCredentialDir_UnreadableOldPlace` and `TestCredentialDir_LinkedOldPlaceTokens`
+ in `internal/githubclient/credentialdir_test.go`,
