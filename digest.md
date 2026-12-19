@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:24:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:24:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
@@ -1625,6 +1625,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-cold-restore-sent-32a623a0`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which `lym board entry-types` makes never a task, so I set a triage_skip on it, since only the operator can take its step (`lym tenter approve`).
 - 12-19 16:24 settle by ly:RELAY: dropped ly:cold-restore-sent-bytes:darn's reply #10164, because its forward has no entry in the relay record
 - 12-19 16:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-cold-restore-sent-32a623a0, because the note-to-task row gives the module the line's notes
 - 12-19 15:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `test-cut-second-wave`; notes waiting: none; notes gone: none; tasks released: none, because test-cut-second-wave is a user note, which is never a task; it is a decision to take after test-cut-shuttle lands, so I set triage_skip on it and made nothing.
