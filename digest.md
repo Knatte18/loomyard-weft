@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:00:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:00:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
@@ -1574,9 +1574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gates-skip-guards-and-new-tests
 
 - 12-18 17:37 landing by ly:DOBBY: gates-skip-guards-and-new-tests: landed as 73bfd911bc9c
-- 12-18 17:00 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 17:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 17:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## abandon-held-run-hangs
 
@@ -1600,6 +1597,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 17:00 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 16:49 settle by ly:AUTONOMY: started the triage agent ly:triage over fixture-pair-add-followup-603b7a, because the note-to-task row gives the module the line's notes
 - 12-19 16:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
