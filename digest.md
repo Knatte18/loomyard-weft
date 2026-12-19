@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:31:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:33:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## land-notice-missing-on-landing
+
+- 12-19 20:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:28 board-write by ly:orch: changed T2 land-notice-missing-on-landing: depends_on, because Deps audit: shares no path with dobby-pass-wave-followup-a0c69b and needs nothing it makes
+- 12-19 19:46 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, because Cause found: the shipped orch_wake_batched default batches landing
+- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
+- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
+- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## test-fold-hubreconcile
 
@@ -17,16 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
-
-## T2 land-notice-missing-on-landing
-
-- 12-19 20:28 board-write by ly:orch: changed T2 land-notice-missing-on-landing: depends_on, because Deps audit: shares no path with dobby-pass-wave-followup-a0c69b and needs nothing it makes
-- 12-19 19:46 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, because Cause found: the shipped orch_wake_batched default batches landing
-- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
-- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
-- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## T37 test-fold-configcli
 
@@ -1592,7 +1593,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: released, status draft → none, because research-note row: release the trial rerun; no operator hold
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
-- 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
 
 ## closed-area
 
@@ -1842,5 +1842,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:43 board-write by operator: removed T21 farm-release-swa-followup-73d2f5; removed T12 flaky-startcapture-wait-record
 - 12-18 20:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 20:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
