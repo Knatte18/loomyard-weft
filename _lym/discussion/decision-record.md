@@ -43,6 +43,12 @@ and commits a report of what ran and what it recorded.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Step 4 revoke dropped
+
+Decision: Step 4 (revoke on Septim, then a refused --host farm call from Neve) is not run. The report states that revoke was not tried live.
+
+Rationale: The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
+
 ## Constraints
 
 ## Auto-mode assumptions
