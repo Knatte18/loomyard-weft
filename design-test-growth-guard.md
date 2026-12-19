@@ -1,6 +1,6 @@
 # Keep test suites from regrowing: fix rows over new tests, and a test count baseline
 
-`test-growth-guard` · Task · enhancement, gate, testkit, pattern, heddle, docs · landing · Finalize
+`test-growth-guard` · Task · enhancement, gate, testkit, pattern, heddle, docs · done
 
 ## Why
 
