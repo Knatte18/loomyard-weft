@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:43:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:43:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tent-policy-agent-cache
+## T6 tent-policy-agent-cache
 
+- 12-19 14:43 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
 - 12-19 14:43 settle by ly:orch: decision add: Card 3's missing-layer rows inject an opaque error, not tenter's text, because The rows test lym's reaction to a failed check, not tenter's wording, so a neutral error covers them without imitating tenter; the operator bars pre-recorded behaviour that mimics a real tool, which rules out option (b).
 - 12-19 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 14:07 settle by ly:RELAY: relayed the answerer's answer to question #10048 to ly:tent-policy-agent-cache:plan, because the answerer answered within the run's records
