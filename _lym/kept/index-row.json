@@ -1,0 +1,16 @@
+{
+  "slug": "farmlive-release-only",
+  "handle": "T10",
+  "title": "Run internal/farmlive at release, not in every gate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "100899c56edba2873ea7e341b7957010004d3ed1",
+  "landing_time": "2026-12-19T13:43:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
