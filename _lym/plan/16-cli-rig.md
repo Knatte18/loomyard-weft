@@ -5,6 +5,8 @@
 - `plan:internal/webstercli#cliRigTemplate` -> `var cliRigTemplate *hubforge.Registration`
 - `plan:internal/webstercli#cliRig` -> `type cliRig struct`
 - `plan:internal/webstercli#newCLIRig` -> `func newCLIRig(t *testing.T) *cliRig`
+- `plan:internal/webstercli#cliRigSubpathTemplate` -> `var cliRigSubpathTemplate *hubforge.Registration`
+- `plan:internal/webstercli#newCLIRigAtSubpath` -> `func newCLIRigAtSubpath(t *testing.T) *cliRig`
 - `plan:internal/webstercli#cliRig.run` -> `func (r *cliRig) run(t *testing.T, args ...string) map[string]any`
 - `plan:internal/webstercli#cliRig.commit` -> `func (r *cliRig) commit(t *testing.T, path, content, subject string) string`
 - `plan:internal/webstercli#cliRig.seedRun` -> `func (r *cliRig) seedRun(t *testing.T, plan plankit.Plan) *websterengine.State`
@@ -22,15 +24,20 @@
 - `internal/websterengine#RestampPlanBaseline`
 - `internal/webstercli#websterCLI.wire`
 - `internal/webstercli#websterCLI.addVerbs`
-- `internal/clihelp#Execute`
+- `internal/clihelp#ExecuteIn`
+- `internal/testkit/stencilkit#SeedInto`
 
 **Intent:**
 Add the CLI's one shared rig (D4), `internal/webstercli/broadrig_test.go`, an untagged support file of package `webstercli`;
 `internal/hubforge` does not import `webstercli`, so the rig lives in the package with its tests.
 
 - `cliRigTemplate` is a `hubforge.Registration` declared once, a hub at the `.` anchor holding one pair.
-- `newCLIRig` copies it with `hubforge.CopyRegistered` and wires a `websterCLI` over the pair's location through `websterCLI.wire` in hub mode, as the verb's own pre-run does.
-- `run` builds the verbs through `websterCLI.addVerbs` under a root command, executes one `lym webster` verb with `clihelp.Execute`, and returns the decoded envelope.
+- `cliRigSubpathTemplate` is the same hub at the `backend` anchor, for the pre-run's subpath-anchored case.
+- Each registration's `Build` seeds the shipped stencils into the hub with `stencilkit.SeedInto`, since the verbs read them from disk.
+  It writes no config: a rig hub's `batcher.yaml` reads as its template.
+- `newCLIRig` copies `cliRigTemplate` with `hubforge.CopyRegistered` and wires a `websterCLI` over the pair's location through `websterCLI.wire` in hub mode, as the verb's own pre-run does.
+  `newCLIRigAtSubpath` does the same over `cliRigSubpathTemplate`.
+- `run` builds the verbs through `websterCLI.addVerbs` under a root command, executes one `lym webster` verb with `clihelp.ExecuteIn` at the pair's anchor directory, and returns the decoded envelope.
 - `commit` commits a file in the pair's code worktree with `gitkit.CommitFile`.
 - `seedRun` writes the plan with `plankit.Write` and saves the run state and plan baseline through `websterengine.SaveState` and `websterengine.RestampPlanBaseline`.
 - `setConfig` writes a hub config value, the gate tier command or a fabric key, through `configengine.Set` over its module's template and edits no byte of the file (the arbiter's configengine.Set decision);

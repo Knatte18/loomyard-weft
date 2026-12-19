@@ -44,11 +44,12 @@ Move the CLI's outcome choices (D2: `fabricSync`'s committed answer, recover-bat
   `AnswerRecover` returns rechecked, batch failed, plan drifted, error, running, done or waiting, or not done.
   `recoverBatchCmd`'s `RunE` keeps every phase, lease and sync in today's order and switches on the answer for the envelope it prints;
   `recoveryNotDoneMessage` keeps its words.
-- `ValidateScopeFacts` holds whether a state is loaded, whether a batcher is wired and how many cards are begun once the batches are computed.
-  `ChooseValidateScope` returns whole plan (after the batch-order check when no state and a batcher), compute the batches, or pending.
+- `ValidateScopeFacts` holds whether a state is loaded and how many cards are begun once the batches are computed.
+  `ChooseValidateScope` returns whole plan (after the batch-order check when no state), compute the batches, or pending.
   `scopedValidate` keeps its reads and returns `scopeWholePlan` or `scopePending` from the scope.
-  The `ErrNilBatcher` refusal for a loaded state with no batcher stays in `scopedValidate` as a fail-loud wiring guard, ahead of the core call:
-  every wiring sets `c.batcher` or fails first (`internal/webstercli/wiring.go`), so no input reaches it and no row tests it.
+  Both of its batcher checks stay in `scopedValidate` as today, outside the core:
+  the `ErrNilBatcher` refusal for a loaded state and the skip of the batch-order check with no state.
+  Every wiring sets `c.batcher` or fails first (`internal/webstercli/wiring.go`), so the core takes no batcher fact and no row tests one.
 - `PauseFacts` holds whether pause geometry is set, whether the record read, whether it covers the pair, the entry's scope and whether it is hub-wide,
   the call, what is held and what keeps running, whether Master was claimed and whether the claim still covers it.
   `BatchPauseRefusal` returns `""` to go on, the refusal with the resume-line way forward, or the refusal with the no-resume way forward, in today's words.

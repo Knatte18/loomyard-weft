@@ -5,6 +5,7 @@
 - `docs/research/no-fake-other-modules/webster-shed.md`
 - `docs/research/no-fake-other-modules.md`
 - `docs/research/README.md`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `internal/battencli#TestWire_EverySeamFilled`
@@ -47,8 +48,10 @@ This card touches only the package's `_test.go` files and `doc.go`, and producti
    becomes, before it is deleted, a step of its family's flow through the exported API (begin-batch and accept-audit: `TestBracketFlow`; reset and archive: `TestResetFlow`; verify: `TestVerifyGateFlow`),
    or a row of the core table of its family when its rule is a choice over facts.
    A tier1 test outside `gitwrap_test.go` and `gitwrap_unix_test.go` is handled the same way (D4).
-   A kept tier0 test that reaches real git, through a `Geometry` whose nil `Git` reads the repository or a `gitkit` seed such as `report_test.go`'s `TestReport_RoundTrip` and `summary_test.go`'s,
+   A kept tier0 test that reaches real git, through a `Geometry` whose nil `Git` reads the repository or through a `gitkit` seed,
    moves to tier1 or into its family's flow, so no tier0 test reaches a git read through the geometry (D3); one that builds a `Geometry` and reads no git stays at tier0.
+   Check it before the commit: run `lym gate test --no-carry --tier 0 ./internal/websterengine` and read the package's tier0 `git_calls` from `lym gate report --slug test-cut-webster`;
+   when it is not 0, move the offending test as above and read it again.
    `batchfail_integration_test.go`'s `TestFailBatch_RecordsSuspectBlobs` goes the same way: its rule, failBatch recording each suspect path's worktree blob,
    is held by `recoverbatch_git_test.go`'s `TestRecoverBatch_SuspectEvidence`, which re-fails a batch over real git and asserts the flagged blob kept;
    where the deleted test asserts more of the blob, that assertion joins it.
@@ -66,6 +69,8 @@ This card touches only the package's `_test.go` files and `doc.go`, and producti
    what `newRunFixture`, `newRecordFixtureOver`, `newRecoverFixtureOver` and `newBeginFixture` still need stays (D3).
    Delete every hub, scratch-repository and seed fixture builder the rig replaces, `newResetFixture`, `newSuspectFixture`, `reversedOrderFixture`, `suspectRepo`, `verifyGateRepo` and `newGateScenario` among them,
    and every helper, export of `export_test.go` and production function nothing calls after the cut (D4, `PATTERN-test-only-code`).
+   When such a deletion shortens `internal/websterengine/runlevel.go` or `internal/websterengine/recoverbatch.go`, lower that file's entry in `cmd/lym#fileLengthRatchet` to the length it leaves,
+   or remove the entry once the file is within the 1000-line cap.
    A builder a kept standing-fake test still calls stays with it: `newScratchRepo` stays while `parentmerge_test.go`, `recordbatch_git_test.go`, `recoverbatch_git_test.go` and `rebaseline_git_test.go` call it,
    as do `newRecordScenario`, `newRealRecordFixture` and `newSuspectScenario`.
    No test but the wrapper's boundary tests then calls `gitwrapNewScratchRepo` or the merge helpers of `gitwrap_test.go`.
@@ -81,6 +86,6 @@ This card touches only the package's `_test.go` files and `doc.go`, and producti
 
 The package ends with fewer test lines and fewer top-level tests than its before figures in the overview, counting the tests cards 11 to 14 add.
 
-**ImpactSummary:** Test-only across `internal/websterengine`'s `_test.go` files and its `doc.go`, plus the stand-in inventory, its preamble and its index entry; production changes only by deleting functions nothing calls after the cut.
+**ImpactSummary:** Test-only across `internal/websterengine`'s `_test.go` files and its `doc.go`, plus the stand-in inventory, its preamble, its index entry and the file-length ratchet; production changes only by deleting functions nothing calls after the cut.
 
 **Commit:** 15: Cut websterengine's narrow tests to the core rows and the broad flows

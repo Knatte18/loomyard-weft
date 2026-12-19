@@ -32,9 +32,9 @@ Cap each package's fixture builder calls at the count the cut leaves (D8), then 
      The change description quotes its `redundancy: <pkg> (<n> tests)` line for each of the three packages and names the candidate list as the evidence; no card edits `docs/benchmarks/test-redundancy.md`.
   2. For each of `internal/websterengine` and `internal/webstercli`, run `lym gate test --no-carry --tier 0 <package>` and read the package's tier0 `git_calls` from `lym gate report --slug test-cut-webster`'s `package_costs` right after it:
      it is 0, and its `latest.measured` equals, to the second, the `start` of that call's tier0 row in the report's `tier_runs`, found by its `call_id` and named beside the figure (D3).
-     When it is not 0, find the tier0 test that reaches git: a tier0 test file whose `Geometry` leaves `Git` nil and reads, or that calls a `gitkit` spawn;
-     narrow the call with `lym gate test --no-carry --tier 0 <package> -- -run <test>` to confirm it, move that test to tier1 or into its family's flow,
-     then run the whole-package call and read the figure again.
+     Both packages' tier0 rows show 0 today in the report read without `--slug` (D3), no card adds a tier0 test that reaches git,
+     and `15-engine-cut` (step 3) and `21-cli-cut` (step 4) move any that does.
+     So this card reads and states the figure and edits no test for it: a figure other than 0 fails the card, which reports it.
   3. For each of the two packages, run `lym gate test --no-carry --tier 1 <package>` and read the tier1 `git_calls` the same way, beside the call's count of tests run and its start time (D9).
      As for the before figure, `webstercli`'s farm run skips its Landlock test and runs it on this machine, so the figure is the farm host's record; the description says so beside it.
      Count each package's test lines and top-level tests other than `TestMain` with `wc -l` and `grep '^func Test'` over its `_test.go` files.

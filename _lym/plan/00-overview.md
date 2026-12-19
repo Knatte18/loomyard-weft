@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -39,7 +39,8 @@ A last card caps each package's fixture builder calls and takes the after figure
 ## Shared Decisions
 
 - **Batches.** Cards 1 to 10 build the core, the engine's rule moves first, as the record's notes ask.
-  Cards 11 to 15 cut the engine and cards 16 to 21 cut the CLI; the two runs share no file but the stand-in inventory, so they may run in parallel, the CLI cut after the engine cut only for that file.
+  Cards 11 to 15 cut the engine and cards 16 to 21 cut the CLI, and the two runs may run in parallel.
+  They share no file but the stand-in inventory, its preamble and its index entry, and the CLI cut runs after the engine cut only for those files.
 - **Lower packages keep their rules.** `runplan.CheckSuspectPaths`, `runplan.RunEvidenceBases`, `runplan.CheckRecoveredSuspects` and `runplan.PostBatchChecks` are `internal/runplan`'s,
   a lower package `internal/weaverengine` shares, so they stay there with `planindex`, `verifytree`, `gateslot` and `fabriccore` (Scope's Out list).
   Cards 4 and 6 move only `websterengine`'s reading of what they return; the flows of cards 12 and 13 and the kept `recordbatch_git_test.go` and `recoverbatch_git_test.go` reach those rules over real git.
@@ -56,6 +57,7 @@ A last card caps each package's fixture builder calls and takes the after figure
   the change description quotes each of the three packages' `redundancy: <pkg> (<n> tests)` line from the uncommitted `.scratch` report and names its candidate list.
 - **Config in new flows.** Every new flow writes `gate.yaml` and `fabric.yaml` through `configengine.Set` over the module's template and edits no byte of either (the arbiter's configengine.Set decision).
 - **Ratchet.** Cards 6 and 7 each shorten a file above the cap, `recoverbatch.go` and `runlevel.go`, and lower its entry in `cmd/lym#fileLengthRatchet` to the length they leave.
+  Card 15 does the same for either file when its deletions shorten it.
 - **D9 before figures**, measured on the unchanged tree at base `215fa5d7b`, before any card edits a test.
   Test lines and top-level tests are from `wc -l` and `grep '^func Test'` over each package's `*_test.go`, `TestMain` left out.
   The git calls are each package's tier1 `latest.git_calls` in `lym gate report --slug test-cut-webster`'s `package_costs`, read right after its own `lym gate test --no-carry --tier 1 <package>` call:
