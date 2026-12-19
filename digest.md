@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:44:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:45:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 git-reads-in-process
+
+- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## farmlive-release-only
 
@@ -1514,7 +1518,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 - the landed PATTERN-loom-core wording stands in place of the declared text, since the declared text does not fit under the overview headroom line; the fixer adds a Pattern-Departure trailer and states the departure in the change description. F3 - keep the rewrites of PATTERN-tent-git-writes, PATTERN-shuttle-provider-seam and PATTERN-strand-broker; restore 'and dobby' in PATTERN-hub-events in PATTERN.md and its background's opening line, making the room by shortening the new PATTERN-loom-core line only.
-- 12-18 13:44 settle by ly:RELAY: relayed ly:orch's answer to question #9323 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
 
 ## Events with no entry
 
