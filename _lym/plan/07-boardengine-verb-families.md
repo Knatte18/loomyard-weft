@@ -1,9 +1,9 @@
 # Card 7 — boardengine-verb-families
 
 **Create:**
-- `plan:internal/boardengine_test#TestUpsertVerbs` -> `func TestUpsertVerbs(t *testing.T)`
-- `plan:internal/boardengine_test#TestPromoteVerbs` -> `func TestPromoteVerbs(t *testing.T)`
-- `plan:internal/boardengine_test#TestPruneVerbs` -> `func TestPruneVerbs(t *testing.T)`
+- `internal/boardengine_test#TestUpsertVerbs`
+- `internal/boardengine_test#TestPromoteVerbs`
+- `internal/boardengine_test#TestPruneVerbs`
 
 **Delete:**
 - `internal/boardengine_test#TestUpsertTask`

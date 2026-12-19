@@ -32,3 +32,20 @@ Reads:
 - `internal/boardengine/pushreplayflow_test.go`: TestPushReplayFlow: status-write rows and the calls into the pair-push and Bolt-pull row functions
 - `internal/boardengine/hubtemplates_integration_test.go`: hub registrations and the publishing, entry JSON and run record helpers
 - `internal/boardengine/broadrig_test.go`: commit counts, refs, board entries, push ledger and dirtying a board file
+
+## Batch 07-boardengine-verb-families, attempt 1
+
+Cards 7 to 9 committed; the batch gate passed.
+Card 8 deleted only three report-listed tests (TestRerender, TestRemoveTaskMissing, TestSetDeps): each other removable candidate read
+asserts something no kept test does. Some candidates' covering tests were not read for assertions.
+newTestBoard (now variadic, taking config edits) lives in broadrig_test.go; the newIntakeBoard, newSketchBoard, newPromotionBoard and
+newQueueBoard builders are gone. Builders that seed entries, and newProjectBoard, stay.
+TestJudgeRunSettingsCaller holds the run-settings caller refusals card 12 cuts TestCLI's steps to one of.
+A test-count rise over the baseline needs `lym gate baseline raise`; internal/boardcli is raised.
+The branch lacks main's 09fd48822, which set internal/boardcli's cost baseline (git calls and processes), and a run session cannot
+merge main; the raise lifts that check until the task lands.
+
+Reads:
+- `internal/boardcli/runsettings.go`: prepareEntrySettings, the read loop refuseRunSettingsCaller and the pure judgeRunSettingsCaller
+- `internal/boardcli/runsettingsrule_test.go`: the tier0 caller table with every refusal's words
+- `internal/boardengine/broadrig_test.go` lines 20-37: newTestBoard and withSketchVocabulary

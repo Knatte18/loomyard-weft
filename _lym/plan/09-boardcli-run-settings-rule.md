@@ -1,10 +1,10 @@
 # Card 9 — boardcli-run-settings-rule
 
 **Create:**
-- `plan:internal/boardcli#callerFacts` -> `type callerFacts struct`
-- `plan:internal/boardcli#callerRead` -> `type callerRead int`
-- `plan:internal/boardcli#judgeRunSettingsCaller` -> `func judgeRunSettingsCaller(facts callerFacts) (callerRead, error)`
-- `plan:internal/boardcli#TestJudgeRunSettingsCaller` -> `func TestJudgeRunSettingsCaller(t *testing.T)`
+- `internal/boardcli#callerFacts`
+- `internal/boardcli#callerRead`
+- `internal/boardcli#judgeRunSettingsCaller`
+- `internal/boardcli#TestJudgeRunSettingsCaller`
 
 **Edit:**
 - `internal/boardcli#refuseRunSettingsCaller`

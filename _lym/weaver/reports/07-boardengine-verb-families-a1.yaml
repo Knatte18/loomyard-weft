@@ -1,0 +1,20 @@
+status: OK
+head_sha: d1da252e61a0b7ea95a86076bbff2789a1c720a6
+journal: |
+  Cards 7 to 9 committed; the batch gate passed.
+  Card 8 deleted only three report-listed tests (TestRerender, TestRemoveTaskMissing, TestSetDeps): each other removable candidate read
+  asserts something no kept test does. Some candidates' covering tests were not read for assertions.
+  newTestBoard (now variadic, taking config edits) lives in broadrig_test.go; the newIntakeBoard, newSketchBoard, newPromotionBoard and
+  newQueueBoard builders are gone. Builders that seed entries, and newProjectBoard, stay.
+  TestJudgeRunSettingsCaller holds the run-settings caller refusals card 12 cuts TestCLI's steps to one of.
+  A test-count rise over the baseline needs `lym gate baseline raise`; internal/boardcli is raised.
+  The branch lacks main's 09fd48822, which set internal/boardcli's cost baseline (git calls and processes), and a run session cannot
+  merge main; the raise lifts that check until the task lands.
+reads:
+  - path: internal/boardcli/runsettings.go
+    holds: prepareEntrySettings, the read loop refuseRunSettingsCaller and the pure judgeRunSettingsCaller
+  - path: internal/boardcli/runsettingsrule_test.go
+    holds: the tier0 caller table with every refusal's words
+  - path: internal/boardengine/broadrig_test.go
+    lines: 20-37
+    holds: newTestBoard and withSketchVocabulary

@@ -1,7 +1,7 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "8edbf13b2bf130cd268ce44fd430990c14347743da0e0cb693d08615a73f3b9e",
+  "planFingerprint": "f38d3d43bf3ba83023ac4d33c063b8a48ed94117baacef42ea695aa4a53ffb2d",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
@@ -10,9 +10,9 @@
     "04-boardengine-writer-flow.md": "6e3430231532367068b27445a4e410f3f4c97f59d8cb0fe618d04a1dabc5c4bf",
     "05-boardengine-push-replay-flow.md": "dfcfa418fa9d11eddb8773c2f48a9e1fd2ea05a3e3eec2ac9881fff2688aba74",
     "06-boardengine-reconcile-flow.md": "a126d94a489477397b10f6060e05bb9bdc5bb3d389e0a90a99f7c45424aea4ec",
-    "07-boardengine-verb-families.md": "fffa8aaf64f7223fb0bfc546f527bbec5b7f469baeba470b65148e5c5a953c45",
+    "07-boardengine-verb-families.md": "7711ce1c8c644a4cf04ad63a8c43737bd878ebe49eb8ffb123310090064f1a7a",
     "08-boardengine-cut.md": "64d61f57b50e76a16405a2193446825eeffe1bae1361ea3c4fc903c687434d57",
-    "09-boardcli-run-settings-rule.md": "d6bdd32a5bcd017f32bbfc83f225f64ebf719fdbbc89c32fc0f89c376abf75bd",
+    "09-boardcli-run-settings-rule.md": "7626256b3c35a2859067c1d422af59c8ec9d3ba6c902ed90ae69c7efe7ac1088",
     "10-boardcli-intake-rules.md": "49c6279c84626b33fc14ba99baed13fc0975ea0d7172cbbc8be82383b4222d4c",
     "11-boardcli-intake-flow.md": "b5f50235aae75b32757b6cc56ec118508a359b0ff60b752305977068469ae3cc",
     "12-boardcli-cut.md": "fd2ef20d1d7f96b996229435037f57e21e2f38409ceab3d5f623468749f0aea9",
@@ -178,7 +178,7 @@
         "09-boardcli-run-settings-rule"
       ],
       "profile": "dag",
-      "estimate": 192730,
+      "estimate": 192766,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -194,7 +194,7 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 19528,
+        "read_union": 19564,
         "cards": [
           {
             "card": 7,
@@ -210,7 +210,7 @@
             "card": 8,
             "card_text": 432,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "package:.scratch": 2000,
               "package:internal/boardengine": 2000,
               "package:internal/boardengine/boardtest": 2000,
@@ -242,7 +242,7 @@
         "12-boardcli-cut"
       ],
       "profile": "dag",
-      "estimate": 189894,
+      "estimate": 189930,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -258,7 +258,7 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 16560,
+        "read_union": 16596,
         "cards": [
           {
             "card": 10,
@@ -288,7 +288,7 @@
             "card": 12,
             "card_text": 384,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "package:.scratch": 2000,
               "package:internal/boardcli": 2000,
               "tests:.scratch": 2000,
@@ -407,7 +407,7 @@
         "18-creelcli-shared-hub"
       ],
       "profile": "dag",
-      "estimate": 199524,
+      "estimate": 199560,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -423,7 +423,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 15132,
+        "read_union": 15168,
         "cards": [
           {
             "card": 16,
@@ -439,7 +439,7 @@
             "card": 17,
             "card_text": 408,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "package:.scratch": 2000,
               "package:internal/creelengine": 2000,
               "tests:.scratch": 2000,
@@ -468,7 +468,7 @@
         "22-slackengine-relay-rules"
       ],
       "profile": "dag",
-      "estimate": 130728,
+      "estimate": 130764,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -484,13 +484,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 13980,
+        "read_union": 14016,
         "cards": [
           {
             "card": 19,
             "card_text": 384,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "package:.scratch": 2000,
               "package:internal/creelcli": 2000,
               "tests:.scratch": 2000,
@@ -519,7 +519,7 @@
         "24-slackengine-cut"
       ],
       "profile": "dag",
-      "estimate": 185588,
+      "estimate": 185624,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -535,7 +535,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 9152,
+        "read_union": 9188,
         "cards": [
           {
             "card": 23,
@@ -551,7 +551,7 @@
             "card": 24,
             "card_text": 420,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "package:.scratch": 2000,
               "package:internal/slackengine": 2000,
               "tests:.scratch": 2000,
@@ -568,7 +568,7 @@
         "25-builder-caps"
       ],
       "profile": "dag",
-      "estimate": 103110,
+      "estimate": 103146,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -584,13 +584,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 12912,
+        "read_union": 12948,
         "cards": [
           {
             "card": 25,
             "card_text": 420,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 192,
+              "file:.scratch/test-cut-figures.md": 228,
               "file:internal/fabricengine/builderbudget_test.go": 300,
               "package:internal/boardcli": 2000,
               "package:internal/boardengine": 2000,
@@ -679,6 +679,37 @@
       "cardShas": [
         "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
       ]
+    },
+    "7": {
+      "slug": "boardengine-verb-families",
+      "cards": [
+        "07-boardengine-verb-families",
+        "08-boardengine-cut",
+        "09-boardcli-run-settings-rule"
+      ],
+      "cardHashes": {
+        "07-boardengine-verb-families": "7711ce1c8c644a4cf04ad63a8c43737bd878ebe49eb8ffb123310090064f1a7a",
+        "08-boardengine-cut": "64d61f57b50e76a16405a2193446825eeffe1bae1361ea3c4fc903c687434d57",
+        "09-boardcli-run-settings-rule": "7626256b3c35a2859067c1d422af59c8ec9d3ba6c902ed90ae69c7efe7ac1088"
+      },
+      "startSha": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:44:20Z",
+      "begunAt": "2026-12-19T16:44:20Z",
+      "endedAt": "2026-12-19T17:16:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-boardengine-verb-families",
+        "status": "done",
+        "head_sha": "d1da252e61a0b7ea95a86076bbff2789a1c720a6",
+        "deviations": [
+          "internal/boardcli/runsettings.go"
+        ]
+      },
+      "cardShas": [
+        "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
+      ]
     }
   },
   "attempts": [
@@ -701,11 +732,22 @@
       "strandName": "ly:test-cut-board-creel-slack:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:29:17Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/07-boardengine-verb-families-a1.yaml",
+      "strandGuid": "fe5ee68bbc37883408cb23922cd141bb",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:44:20Z"
     }
   ],
   "batchEnds": {
     "1": "d79ad762360f17a40f3832b67a7ef9dcba1d85c5",
-    "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
+    "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
+    "7": "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
   },
-  "lastEnd": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159"
+  "lastEnd": "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
 }
