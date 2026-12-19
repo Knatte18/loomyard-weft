@@ -1,0 +1,16 @@
+internal/fabricengine/broadrig_test.go
+internal/fabricengine/housekeeping.go
+internal/gitrepo/ancestry.go
+internal/gitrepo/doc.go
+internal/gitrepo/export_test.go
+internal/gitrepo/gogit_test.go
+internal/gitrepo/historywrites.go
+internal/gitrepo/historywrites_integration_test.go
+internal/gitrepo/inprocess.go
+internal/gitrepo/parity_test.go
+internal/gitrepo/push.go
+internal/gitrepo/push_test.go
+internal/gitrepo/refscan.go
+internal/gitrepo/refscan_inprocess.go
+internal/gitrepo/treereads.go
+pattern/PATTERN-gitrepo-client-boundary.md
