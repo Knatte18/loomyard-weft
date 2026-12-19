@@ -97,6 +97,11 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 - Keep the hub's `beam.triage_cadence` at `immediate`: most bugs are triaged the moment they are filed.
   An intake pass's notes are the ones to batch, triaged together once the pass ends (operator, 2026-12-14).
   Never change the cadence or raise a triage wait key, even when a reconcile notice names a value.
+- For lym development on Septim, the orch alone may run commands on Septim's Windows side, its WSL included,
+  through the SSH link the operator opens with `septim-open` on Neve, password typed by the operator,
+  as `ssh -S ~/.ssh/septim-admin.sock x '<command>'`; the operator ends it with `septim-close` (operator, 2026-12-19).
+  Never open that link yourself, keep no key or password for it, and never hand it to a run or a subagent.
+  When a step on Septim needs it and the link is closed, ask the operator to run `septim-open`.
 ```
 
 ## Orch role
