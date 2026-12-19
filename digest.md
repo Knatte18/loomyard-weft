@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-gate-remaining-calls
 
 - 12-19 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:53 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:53 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 13:53 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-2
 - 12-19 13:50 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
