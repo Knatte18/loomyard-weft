@@ -204,6 +204,12 @@ Decision: The plan gives the deletion of narrow tests one card per package, work
 
 Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 
+### Added after Discussion (parent, 2026-12-19): Round-2 findings F1 and F2 are taken as the review wrote them
+
+Decision: F1: D4 keeps one wrapper type per added capability set and one hider type per absent capability set embedding only the Engine interface, so the branches for a missing fork audit, running-turn reading and setup guide stay reachable. F2: D7's before and after calls are each lym gate test --tier 1 --no-carry --host local over the four packages, a call counts only when it passed with no failed package, and the proof the tier ran is the call's tier_runs entries in lym gate report --slug test-cut-shuttle.
+
+Rationale: The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
+
 ## Constraints
 
 - Discussion-time snapshot at base `215fa5d7b`, 2026-12-19, for scale; D7's measurements are the figures the change states:
