@@ -260,7 +260,7 @@
       "isolated": false,
       "brief": "Once a replaced lym binary is seen, no pass starts until every pass in flight ends",
       "body": "## Seen\n\nWith passes in the dobby's process, the binary check re-execs onto a changed lym binary only once no pass is in flight, and no pass starts until then.\nA deploy follows every landing, so each landing holds every run's next pass until the longest pass in flight ends.\n\n## Idea\n\nMeasure how long the hold stands after a deploy, from the dobby's log, over a day of landings.\nIf it costs runs real time, let passes start again once the hold has stood past a set time, and re-exec at the next moment with no pass in flight.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-18T19:52:32Z",
       "revised": "2026-12-19T10:50:21Z",
       "released": "2026-12-19T10:50:23Z"
