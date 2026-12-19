@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:37:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:37:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-session-bytes-overrun
+
+- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
+- 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
+- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## hub-templates-boardengine
 
@@ -249,12 +256,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: body, profile none → driver, recipe none → darn, title, touches, because Promoted research note: a trial against real sandbox hubs takes profile driver
 - 12-18 21:06 board-write by ly:orch: changed T3 trial-step3-rer-1b9c97-decisions: handle R1 → T3, kind note → task, status none → draft, because research-note row: its wait tent-probe-private-home landed as 42084e2a7
 - 12-18 20:33 board-write by ly:orch: changed R1 trial-step3-rer-1b9c97-decisions: handle F2 → R1, labels, because The note is a trial rerun, so its type is research; it then promotes by the research-note row once tent-probe-private-home lands
-
-## T5 tent-session-bytes-overrun
-
-- 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
-- 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
-- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## closed-area
 
