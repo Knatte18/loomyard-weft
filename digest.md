@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:20:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:20:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 test-cut-shed
 
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
 - 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 

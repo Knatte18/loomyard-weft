@@ -10281,3 +10281,4 @@
 {"time":"2026-12-19T14:20:39.467448016Z","id":"b39c150a8f83e837","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-board-creel-slack","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T14:20:42.181816901Z","id":"e4e261a854794fef","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"created T15 test-cut-shed (task)","why":""}
 {"time":"2026-12-19T14:20:46.170626341Z","id":"cb83b0758e37f759","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"changed T15 test-cut-shed: depends_on","why":""}
+{"time":"2026-12-19T14:20:50.03569804Z","id":"a8900451bcf50bc3","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"changed T15 test-cut-shed: released, status draft → none","why":"Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts."}
