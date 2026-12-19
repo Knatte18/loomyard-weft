@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:36:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:36:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:36 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-19 16:35 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
