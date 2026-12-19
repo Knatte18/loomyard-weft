@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:01:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:01:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-machinecli
 
+- 12-19 21:01 settle by ly:orch: decision add: Before from the farm baseline, after from one farm call, because Process and git call counts do not depend on the host, and the farm baseline is the measured before on septim; a base checkout and local calls cost Neve for nothing.
 - 12-19 21:01 settle by ly:RELAY: handed question #10388 on to ly:orch, because the answerer escalated: The question asks the answerer to provide a checkout of the merge base a4c89e3b1 outside the run's worktree, which needs a view across runs (a checkout of another commit). The entry's Measure section requires the before and after figures "from the gate's cost figures, measured on the same host", so the asker's fallback to the septim tier2 figure from lym gate report does not meet it for a run on neve. The record has no Added after Discussion entry and no plan, and names neither a base checkout nor local times. For the orch's answer, `lym gate timed-host-rule` asks every compared timed call to pass one --host value: farm when a farm peer serves Go, local only when none does or the record names local times.
 - 12-19 21:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 21:00 settle by ly:RELAY: started an answerer for question #10388 from ly:test-fold-machinecli:darn, because an answerer reads the run's records before its question reaches the orch
@@ -1658,10 +1659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:07 board-write by ly:orch: changed U1 septim-unattended-setup: status none → done, because Operator 2026-12-18: the steps worth taking on Septim are done
 
-## dobby-pass-wave-followup-5af1cb
-
-- 12-18 21:01 landing by ly:DOBBY: dobby-pass-wave-followup-5af1cb: landed as a39616c1cecb
-
 ## Events with no entry
 
 - 12-19 20:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -1833,5 +1830,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:11 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-local-tcp-blocks-vstest, because the note-to-task row gives the module the line's notes
 - 12-18 21:10 board-write by operator: changed P3 unattended-nights: order; removed U1 septim-unattended-setup; removed T24 creel-broker-smoke-load-flake
-- 12-18 21:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
