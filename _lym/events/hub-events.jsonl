@@ -10278,3 +10278,4 @@
 {"time":"2026-12-19T14:20:30.484795435Z","id":"77c325bc787bb745","machine":"neve","actor":"ly:orch","handle":"P4","slug":"test-cut","kind":"board-write","what":"changed P4 test-cut: body, title","why":""}
 {"time":"2026-12-19T14:20:33.296055016Z","id":"5d8a7ebf0f238e38","machine":"neve","actor":"ly:orch","handle":"T14","slug":"test-cut-board-creel-slack","kind":"board-write","what":"created T14 test-cut-board-creel-slack (task)","why":""}
 {"time":"2026-12-19T14:20:38.595530159Z","id":"2a9b11212ff56ee4","machine":"neve","actor":"ly:orch","handle":"T14","slug":"test-cut-board-creel-slack","kind":"board-write","what":"changed T14 test-cut-board-creel-slack: released, status draft → none","why":"Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts."}
+{"time":"2026-12-19T14:20:39.467448016Z","id":"b39c150a8f83e837","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-board-creel-slack","kind":"run-start","what":"started the run's first pass","why":""}
