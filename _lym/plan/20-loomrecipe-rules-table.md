@@ -1,7 +1,7 @@
 # Card 20 — loomrecipe-rules-table
 
 **Create:**
-- `plan:internal/loomrecipe#TestShippedRecipeRules` -> `func TestShippedRecipeRules(t *testing.T)`
+- `internal/loomrecipe#TestShippedRecipeRules`
 
 **Delete:**
 - `internal/loomrecipe/fansettings_test.go`

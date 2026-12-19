@@ -114,3 +114,15 @@ Reads:
 - `internal/loomrecipe/recipe_test.go`: TestRecipeVariants, its variant rows and assertion helpers, and the recipe-level tests after it
 - `internal/loomrecipe/fixture_test.go` lines 640-820: testEnv, producerDef, the producer row tables and the budget setters
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 20-loomrecipe-rules-table, attempt 1
+
+Card 20 is committed and the batch gate passed.
+The shipped-recipe consistency rules are the rows of TestShippedRecipeRules in recipe_test.go, run over every embedded recipe; a new rule is a shippedRule row.
+The clusterExcludesMismatches rule and its self-test stay in clusterexcludes_test.go.
+A batch gate run can end its farm vet with "the farm ran short of free space"; lym reruns that tier locally by itself.
+The ledger's loomrecipe section holds card 20's lines.
+
+Reads:
+- `internal/loomrecipe/recipe_test.go`: TestRecipeVariants, TestShippedRecipeRules and its rule functions
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

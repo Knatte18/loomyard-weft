@@ -1,0 +1,13 @@
+status: OK
+head_sha: 099ed50ad7c995f0c39321998080a092892441ec
+journal: |
+  Card 20 is committed and the batch gate passed.
+  The shipped-recipe consistency rules are the rows of TestShippedRecipeRules in recipe_test.go, run over every embedded recipe; a new rule is a shippedRule row.
+  The clusterExcludesMismatches rule and its self-test stay in clusterexcludes_test.go.
+  A batch gate run can end its farm vet with "the farm ran short of free space"; lym reruns that tier locally by itself.
+  The ledger's loomrecipe section holds card 20's lines.
+reads:
+  - path: internal/loomrecipe/recipe_test.go
+    holds: TestRecipeVariants, TestShippedRecipeRules and its rule functions
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: before figures per package and the removed-test lines
