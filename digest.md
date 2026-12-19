@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:37:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:37:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U3 cold-restore-measure-setup
@@ -1624,6 +1624,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 16:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `cold-restore-measure-setup`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note, because a user note is never a task and its steps need the operator to approve each measuring policy.
 - 12-19 16:36 settle by ly:AUTONOMY: started the triage agent ly:triage over cold-restore-measure-setup, because the note-to-task row gives the module the line's notes
 - 12-19 16:27 board-write by operator: changed T13 cold-restore-sent-bytes: depends_on; changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T6 tent-policy-agent-cache
 - 12-19 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-cold-restore-sent-32a623a0`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which `lym board entry-types` makes never a task, so I set a triage_skip on it, since only the operator can take its step (`lym tenter approve`).
