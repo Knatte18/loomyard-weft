@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:50:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 dobby-reexec-hold-bound
 
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 - 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
