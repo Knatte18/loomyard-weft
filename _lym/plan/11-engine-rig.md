@@ -2,14 +2,14 @@
 
 **Create:**
 - `internal/websterengine/broadrig_test.go`
-- `plan:internal/websterengine_test#webRigTemplate` -> `var webRigTemplate *hubforge.Registration`
-- `plan:internal/websterengine_test#webRig` -> `type webRig struct`
-- `plan:internal/websterengine_test#newWebRig` -> `func newWebRig(t *testing.T) *webRig`
-- `plan:internal/websterengine_test#webRig.commit` -> `func (r *webRig) commit(t *testing.T, path, content, subject string) string`
-- `plan:internal/websterengine_test#webRig.seedRun` -> `func (r *webRig) seedRun(t *testing.T, plan plankit.Plan) *websterengine.State`
-- `plan:internal/websterengine_test#webRig.setGateCommand` -> `func (r *webRig) setGateCommand(t *testing.T, command string)`
-- `plan:internal/websterengine_test#webRig.head` -> `func (r *webRig) head(t *testing.T) string`
-- `plan:internal/websterengine_test#webRig.writeOutcome` -> `func (r *webRig) writeOutcome(t *testing.T, outcome string)`
+- `internal/websterengine_test#webRigTemplate`
+- `internal/websterengine_test#webRig`
+- `internal/websterengine_test#newWebRig`
+- `internal/websterengine_test#webRig.commit`
+- `internal/websterengine_test#webRig.seedRun`
+- `internal/websterengine_test#webRig.setGateCommand`
+- `internal/websterengine_test#webRig.head`
+- `internal/websterengine_test#webRig.writeOutcome`
 
 **Uses:**
 - `internal/hubforge#CopyRegistered`

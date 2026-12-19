@@ -1,7 +1,7 @@
 {
   "runGuid": "141314baddc953c387b0b3ecb4202027",
   "planRecordsCommit": "861ebe2d382fc05b8cea533112679c201181881b",
-  "planFingerprint": "a7a18a20cb5e68b77bc7e70712b6e64820438bbd383b746f58cac7581bbe24e2",
+  "planFingerprint": "3bf83dc3fffba53d6a0082252ff921dfda8ca98b4ce7b5dba2084eb498fffeae",
   "planFileHashes": {
     "00-overview.md": "4335068850a2c6bce2bd661f2fa0df9ed4b182d86cefdf260cf30ace88e923aa",
     "01-core-leaf.md": "e9374ed9d4b6ae651f8f75e25a898a0cb0a1295c19c0dd34fe19714ca9e6a4cc",
@@ -14,10 +14,10 @@
     "08-classify-rebaseline-rules.md": "705be9b5b102297c68b09137d0c8f8637d37b65585c70d9df1369a8af3e0e74e",
     "09-cli-reset-rules.md": "e9377a1593909c63162725143627f97854ef72d960ba40788505cf48ca0d9c48",
     "10-cli-outcome-rules.md": "2c77dda8f04c81da09ca0eb6c5dc6bef9c7a0b7e9c342d82254a20110a47dcbb",
-    "11-engine-rig.md": "d06b803b79ccdef3c2b82db362829db5f6e715aa3bff0e9d2afdb9955cc5af62",
-    "12-engine-bracket-flow.md": "3e14559cec11244c9e34748f833b7e0e607151f6e6f229fe68319c5eddd38921",
-    "13-engine-verify-flow.md": "77fe5668b49bb154c111533d32f5ceb561caf0152525cecffbc15e51de238363",
-    "14-engine-reset-flow.md": "dd9766e5fc48dcdd0ea00ed7624c2077949fc2179e088020f52c7c3510ffd331",
+    "11-engine-rig.md": "bb26c15b28d60a3f7b6119d1f844f5a73769172a7366bee6ef59d5209772ffaf",
+    "12-engine-bracket-flow.md": "bc1964c2d4efb3344ae9675709ff03d49b6c7394f6e62292a947e289ed59b351",
+    "13-engine-verify-flow.md": "c47e6b934993cdd2cce9de38d2d83c8a5fe650ab5fec0de5f70392394f2c7728",
+    "14-engine-reset-flow.md": "2fd03a5f8c1286c999b01257c17c4cd935ff510fe2e33283e50f92347a2b2532",
     "15-engine-cut.md": "f19f63a58e890c242a4b96bd53c2c9ec98d501118378f3f73e11a618db3d017a",
     "16-cli-rig.md": "e4c3ecf6cbfa242e24325fbe3350913a80d84ca084fdf4811cf5867113f54bc0",
     "17-cli-bracket-flow.md": "c6c1ae4d766fba45ac98850df3bca34ac5916baf04325b196d8f33fcde957c9d",
@@ -711,18 +711,27 @@
         "15-engine-cut"
       ],
       "cardHashes": {
-        "11-engine-rig": "d06b803b79ccdef3c2b82db362829db5f6e715aa3bff0e9d2afdb9955cc5af62",
-        "12-engine-bracket-flow": "3e14559cec11244c9e34748f833b7e0e607151f6e6f229fe68319c5eddd38921",
-        "13-engine-verify-flow": "77fe5668b49bb154c111533d32f5ceb561caf0152525cecffbc15e51de238363",
-        "14-engine-reset-flow": "dd9766e5fc48dcdd0ea00ed7624c2077949fc2179e088020f52c7c3510ffd331",
+        "11-engine-rig": "bb26c15b28d60a3f7b6119d1f844f5a73769172a7366bee6ef59d5209772ffaf",
+        "12-engine-bracket-flow": "bc1964c2d4efb3344ae9675709ff03d49b6c7394f6e62292a947e289ed59b351",
+        "13-engine-verify-flow": "c47e6b934993cdd2cce9de38d2d83c8a5fe650ab5fec0de5f70392394f2c7728",
+        "14-engine-reset-flow": "2fd03a5f8c1286c999b01257c17c4cd935ff510fe2e33283e50f92347a2b2532",
         "15-engine-cut": "f19f63a58e890c242a4b96bd53c2c9ec98d501118378f3f73e11a618db3d017a"
       },
       "startSha": "0208432206409a384c0880df712e071f49104c47",
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:11:16Z",
       "begunAt": "2026-12-19T17:11:16Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T18:46:26Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-engine-rig",
+        "status": "done",
+        "head_sha": "af4734de8507a277d1d327dd3c8980ddbbe9e481"
+      },
+      "cardShas": [
+        "af4734de8507a277d1d327dd3c8980ddbbe9e481"
+      ]
     },
     "2": {
       "slug": "reset-rules",
@@ -1005,16 +1014,25 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/11-engine-rig-a1.yaml",
       "strandGuid": "830d58814dac0012223b0f14d8683bcf",
       "strandName": "ly:test-cut-webster:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:11:16Z"
+    },
+    {
+      "batch": 11,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/11-engine-rig-a2.yaml",
+      "strandGuid": "0ca880e48f7d14445ba3f99159edfc00",
+      "strandName": "ly:test-cut-webster:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:40:38Z"
     }
   ],
   "batchEnds": {
     "1": "a9de11c4d911c977e1ee4a79077aa63d3c8ffd2d",
     "10": "0208432206409a384c0880df712e071f49104c47",
-    "11": "918a0a8c3327c1039e75624bfe9be8df3fa28817",
+    "11": "af4734de8507a277d1d327dd3c8980ddbbe9e481",
     "2": "746e4a94163b64dd347d9a54d445a8501eb79040",
     "3": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e",
     "4": "36b6c205d4f828dae3577abc75ad7772ced4b8b0",
@@ -1023,5 +1041,5 @@
     "7": "5a841458c23e546da1a146841e883e58a890454c",
     "8": "f19eee9602e966b6b2a9794123ce7c23289238bc"
   },
-  "lastEnd": "918a0a8c3327c1039e75624bfe9be8df3fa28817"
+  "lastEnd": "af4734de8507a277d1d327dd3c8980ddbbe9e481"
 }

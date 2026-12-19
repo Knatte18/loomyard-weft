@@ -112,3 +112,20 @@ Reads:
 - `internal/webstercli/recoverbatch.go` lines 248-450: recoverBatchCmd's re-check, spawn, await and persist phases with the answer switch
 - `internal/webstercli/sync.go`: fabricSync, returning the commit's Committed beside its error
 - `internal/webstercli/batchpause.go` lines 38-90: refuseCovered, which gathers PauseFacts
+
+## Batch 11-engine-rig, attempt 2
+
+websterengine is cut: 26262 test lines and 224 top-level tests before, about 18300 lines and 110 tests after;
+the redundancy report reads `redundancy: internal/websterengine (109 tests)`. Its tier0 git_calls were 0.
+The change description's deletion list and its Loosened-Check lines are in card 15's commit message.
+`TestFailBatch_RecordsSuspectBlobs` was dropped without moving its absent-file and pane-cwd assertions, which are runplan.SuspectBlobs behaviour.
+bracketflow's readOnlyEntry hand-writes the fabric-reference entry text; fakeGit and fakeIndex stay only under the standing fixtures.
+The farm on septim runs another lym build than this hub, so gate runs ran on this machine; the batch gate passed there, with tier0 carried from the same tree.
+`lym gate report` can take over two minutes, so give its Bash call a long timeout.
+
+Reads:
+- `internal/websterengine/broadrig_test.go`: webRig, the engine's shared rig, and its helpers
+- `internal/websterengine/bracketflow_test.go`: TestBracketFlow: begin-batch, re-check and accept-audit steps
+- `internal/websterengine/doc.go`: the Tests section naming the rig, the flows and the standing fixtures
+- `docs/research/no-fake-other-modules/webster-shed.md` lines 18-60: stand-in rows of websterengine and the start of webstercli's
+- `docs/research/README.md` lines 619-620: the stand-in inventory's index entry with its outcome line

@@ -2,13 +2,13 @@
 
 **Create:**
 - `internal/websterengine/resetflow_test.go`
-- `plan:internal/websterengine_test#TestResetFlow` -> `func TestResetFlow(t *testing.T)`
+- `internal/websterengine_test#TestResetFlow`
 
 **Uses:**
-- `plan:internal/websterengine_test#newWebRig`
-- `plan:internal/websterengine_test#webRig.commit`
-- `plan:internal/websterengine_test#webRig.seedRun`
-- `plan:internal/websterengine_test#webRig.head`
+- `internal/websterengine_test#newWebRig`
+- `internal/websterengine_test#webRig.commit`
+- `internal/websterengine_test#webRig.seedRun`
+- `internal/websterengine_test#webRig.head`
 - `internal/websterengine#PlanReset`
 - `internal/websterengine#ArchiveRunAfterReset`
 - `internal/websterengine#ArchiveRunRecord`

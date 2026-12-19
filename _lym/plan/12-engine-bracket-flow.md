@@ -2,13 +2,13 @@
 
 **Create:**
 - `internal/websterengine/bracketflow_test.go`
-- `plan:internal/websterengine_test#TestBracketFlow` -> `func TestBracketFlow(t *testing.T)`
+- `internal/websterengine_test#TestBracketFlow`
 
 **Uses:**
-- `plan:internal/websterengine_test#newWebRig`
-- `plan:internal/websterengine_test#webRig.commit`
-- `plan:internal/websterengine_test#webRig.seedRun`
-- `plan:internal/websterengine_test#webRig.head`
+- `internal/websterengine_test#newWebRig`
+- `internal/websterengine_test#webRig.commit`
+- `internal/websterengine_test#webRig.seedRun`
+- `internal/websterengine_test#webRig.head`
 - `internal/websterengine#BeginBatch`
 - `internal/websterengine#RecheckFailedBatch`
 - `internal/websterengine#AcceptPendingAudit`
