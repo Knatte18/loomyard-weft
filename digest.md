@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:59:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:59:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-step3-rer-c9a015-decisions
+
+- 12-19 09:59 settle by ly:RELAY: closed the user note step-trial-step3-rer-c9-531fcad3, because the run moved on from where its agent asked for the operator's step
+- 12-19 09:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:46 settle by ly:orch: hold lift, because The operator approved local_tcp: allow in the cs, lyt and sbone tents.
+- 12-19 09:45 settle by ly:RELAY: relayed ly:orch's answer to question #9804 to ly:trial-step3-rer-c9a015-decisions:darn, because the orch answered the forward of the question
+- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 09:44 settle by ly:orch: hold: waits for the operator's lym tenter approve of cs's local_tcp: allow, because cs's approved grants still deny local_tcp, so the trial would fail to bind.
+- 12-19 09:44 settle by ly:RELAY: handed question #9804 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: editing cs's approved policy outside the run's worktree and approving it with `lym tenter approve` from a host shell. The policy /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml still holds `local_tcp: deny` at line 466, and commit e9d520791 says each hub must set `allow` there and approve it, so step 3 rerun before that would be expected to fail as before.
+- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:41 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## peer-machines-live-trial
 
@@ -68,24 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 - 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
-
-## trial-step3-rer-c9a015-decisions
-
-- 12-19 09:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:46 settle by ly:orch: hold lift, because The operator approved local_tcp: allow in the cs, lyt and sbone tents.
-- 12-19 09:45 settle by ly:RELAY: relayed ly:orch's answer to question #9804 to ly:trial-step3-rer-c9a015-decisions:darn, because the orch answered the forward of the question
-- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:44 settle by ly:orch: hold: waits for the operator's lym tenter approve of cs's local_tcp: allow, because cs's approved grants still deny local_tcp, so the trial would fail to bind.
-- 12-19 09:44 settle by ly:RELAY: handed question #9804 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: editing cs's approved policy outside the run's worktree and approving it with `lym tenter approve` from a host shell. The policy /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml still holds `local_tcp: deny` at line 466, and commit e9d520791 says each hub must set `allow` there and approve it, so step 3 rerun before that would be expected to fail as before.
-- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:41 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## U2 approve-local-tcp-sandboxes
 
