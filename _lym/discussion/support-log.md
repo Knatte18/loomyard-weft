@@ -70,7 +70,27 @@ Six forks returned reports; duplicates merged.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1: D7 reads the `latest` entry of each package's `tier: 1` row in `package_costs`, which `internal/gatecli/report.go` fills from the newest record of the slug, and runs its measuring calls with `--no-carry`; the Constraints costs are relabelled as `tier2` baselines.
+- F2: D4 keeps capabilities opt-in by wrapper type in the rig files.
+- F3: D2 settles each family as moving, folding only or staying, named by function; the D2 criterion names the moving decisions.
+- F4: D5 and D6 define cover, D6 keeps critical cases, and the `tier1` tables take a row per shell-side branch.
+- F5: D3's bound states the scan's six files; a Review bullet keeps verdict markers out of D2's new files.
+- F6: D6 names the recording directories and gives a recording whose only reader goes to the row that takes its rule.
+- F7: a ratchet entry is lowered, or removed within the cap.
+- F8: reverses Turn 4's rejection of the uncounted-process point. `RunPluginHook` starts `sh` through `exec.CommandContext`, which `execkit` does not count; D5's plugin-hook rows keep driving `RunPluginHook`, uncounted before and after.
+- Self-check: D2 also admits decisions reached only through a file read or an exec, the sandbox fact struct holds plain values, D4 names `ForkAuditor` as the plain fake's one capability, and D6 lets a covering kept test stand for a critical case.
+- F9: the sandbox exec test keeps its missing-executable and signalled rows.
+- F10 to F13: the Open risks question, the sibling stage, the `bashlookup` tables and the env-file shell corrected.
+
+### Round 2
+
+- F1: D4's plain `fakeEngine` holds `ForkAuditor`, `SetupScreenGuide` and `InterruptGuard`, replacing round 1's self-check claim of one capability;
+  the rig adds hider types that embed the `Engine` interface and the capability interfaces a set keeps, over a rig engine,
+  so absent-capability branches stay reachable, as the paste-path hiders in `session_test.go` show.
+- F2: D7's measuring calls run with `--host local`, count only once passed, and are evidenced by `tier_runs` entries paired with each package's `latest` entry by start second;
+  the Review: D7 criterion and the plan-writer note follow.
 
 ## Question ledger
 
