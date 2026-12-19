@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "9a6a05db81a910fe9cae58f3a7b16706912bcb707fa347c0295ea95b12c39bb8",
+  "added_decisions": [
+    {
+      "title": "One landing change, waiting on the tenter release after v0.13.0 (answers F11, Q13)",
+      "digest": "93c97204b2942d2e6b88945c7d5409816292536bf318ab95a9846de4dc29dcee"
+    },
+    {
+      "title": "D5 replaces the NuGet cache placement of note trial-step3-rerun-cs-sbone once it lands; the note's trial is unchanged (answers F12, Q12)",
+      "digest": "75bf67a2c380e05fa1f59e267ef42ff250f6d7156ca042596f81c501980e519e"
+    },
+    {
+      "title": "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included",
+      "digest": "5595cecd9f273c7f816e618f56015dfd49df8b4c2d4fc76e83a7eb24fc61b93c"
+    },
+    {
+      "title": "Card 3's missing-layer rows inject an opaque error, not tenter's text",
+      "digest": "44c0bc6f5ace4fc52025f86ebb2e38fd8c8c368415b3b7a7c150f2cc6c3d648e"
+    }
+  ]
+}

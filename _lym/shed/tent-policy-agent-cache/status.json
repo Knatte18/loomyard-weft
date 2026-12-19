@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -187,6 +187,48 @@
       "budget_exempt": true,
       "routed_to": "Plan-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/reviews/plan/round-3-review.md",
+      "at": "2026-12-19T14:48:46Z",
+      "started_at": "2026-12-19T14:44:50Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T14:48:28.297537495Z",
+          "end": "2026-12-19T14:48:28.298130083Z"
+        },
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T14:48:46.013125941Z",
+          "end": "2026-12-19T14:48:46.013328991Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T14:48:28.386591103Z",
+          "end": "2026-12-19T14:48:28.386980792Z"
+        },
+        {
+          "gate": "round",
+          "kind": "rework",
+          "start": "2026-12-19T14:48:28.897206831Z",
+          "end": "2026-12-19T14:48:45.967114009Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T14:48:46.08440851Z",
+          "end": "2026-12-19T14:48:46.084620186Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix"
     }
   ],
   "product": {
