@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:06:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:06:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## run-scripts-in-repo-language
 
+- 12-19 10:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed.
 - 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
