@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:37:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:38:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-fabriccli
+
+- 12-19 09:38 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
+- 12-19 09:37 board-write by operator: changed T15 hub-templates-fabriccli: status running · Darn-Write → draft
+- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 09:37 settle by ly:RELAY: relayed ly:orch's answer to question #9761 to ly:hub-templates-fabriccli:darn, because the orch answered the forward of the question
+- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:36 settle by ly:RELAY: handed question #9761 on to ly:orch, because the answerer escalated: The run's records do not say whether to drop the task or which remaining builds to move. The question asks for a design choice the record leaves open, and for a decision to be recorded, which the answerer may not do. The entry's Goal says to cut fabriccli's test git processes "by copying their start hubs from shared `internal/hubforge` templates". The decision record holds that Goal, with its Scope and Decisions sections empty and no "Added after Discussion" entry. Checked in the run's worktree: - 2fe07ecf7 and 6c4319841 are both dated 2026-12-18, and the entry was created 2026-12-19T09:31:24Z and names neither. - 6c4319841's message lists the fabriccli tests that still build their own hub, each with a reason. It states "A pair build moves into a template only where at least three copies replace pair builds" and "A template exists only where several tests or steps copy it." The asker quotes this as "at least two copiers", which is not what the commit says for pair builds. - 6c4319841 also says fabriccli's target of a 500 git-process fall was missed as measured (measured fall 321). This bears on whether the entry is overtaken or asks for a further cut. - The asker's package_costs figures were not checked.
+- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-boardengine
 
@@ -23,18 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
 - 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
 - 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
-
-## T15 hub-templates-fabriccli
-
-- 12-19 09:37 board-write by operator: changed T15 hub-templates-fabriccli: status running · Darn-Write → draft
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: relayed ly:orch's answer to question #9761 to ly:hub-templates-fabriccli:darn, because the orch answered the forward of the question
-- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: handed question #9761 on to ly:orch, because the answerer escalated: The run's records do not say whether to drop the task or which remaining builds to move. The question asks for a design choice the record leaves open, and for a decision to be recorded, which the answerer may not do. The entry's Goal says to cut fabriccli's test git processes "by copying their start hubs from shared `internal/hubforge` templates". The decision record holds that Goal, with its Scope and Decisions sections empty and no "Added after Discussion" entry. Checked in the run's worktree: - 2fe07ecf7 and 6c4319841 are both dated 2026-12-18, and the entry was created 2026-12-19T09:31:24Z and names neither. - 6c4319841's message lists the fabriccli tests that still build their own hub, each with a reason. It states "A pair build moves into a template only where at least three copies replace pair builds" and "A template exists only where several tests or steps copy it." The asker quotes this as "at least two copiers", which is not what the commit says for pair builds. - 6c4319841 also says fabriccli's target of a 500 git-process fall was missed as measured (measured fall 321). This bears on whether the entry is overtaken or asks for a further cut. - The asker's package_costs figures were not checked.
-- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-battencli
 
