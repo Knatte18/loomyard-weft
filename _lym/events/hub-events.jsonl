@@ -10300,3 +10300,4 @@
 {"time":"2026-12-19T14:22:09.117151451Z","id":"31ff21cf72d38ac7","machine":"neve","actor":"ly:orch","handle":"T14","slug":"test-cut-board-creel-slack","kind":"board-write","what":"changed T14 test-cut-board-creel-slack: profile none → light","why":""}
 {"time":"2026-12-19T14:22:14.42618912Z","id":"516db01b339c3af0","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"changed T15 test-cut-shed: profile none → light","why":""}
 {"time":"2026-12-19T14:22:19.199969961Z","id":"38506fabea7c13c5","machine":"neve","actor":"ly:orch","handle":"T16","slug":"test-cut-landing-fabric","kind":"board-write","what":"changed T16 test-cut-landing-fabric: profile none → light","why":""}
+{"time":"2026-12-19T14:22:22.158004504Z","id":"b0da9eb5790e2b54","machine":"neve","actor":"ly:orch","handle":"T17","slug":"test-cut-loom-plan","kind":"board-write","what":"changed T17 test-cut-loom-plan: profile none → light","why":""}
