@@ -1,7 +1,52 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:10:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:21:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-webster
+
+- 12-19 21:21 settle by ly:RELAY: started an answerer for question #10402 from ly:test-cut-webster:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 18:30 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
+- 12-19 17:45 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
+- 12-19 17:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797695941457279212 with respawn, because The dobby reported run test-cut-webster running at Weave with its driver strand dead since 2026-12-19T15:59:01Z; the run was not paused or halted. I ran `lym loom start`, which returned ok with driver go, and the status then showed a new trace (91d7b687e580027a) and a new vcs revision at Weave, so the run moved on under a live driver.
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:58 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
+- 12-19 15:58 settle by arbiter: circling continue: Plan-Bouncer round 1, because Budget escalation at plan round 1, below the hard cap. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated (review F9, relabelled BLOCKING by the judge), is not deferred by the fixer, so the accept is closed and the continue is open. The fixer reports F9 fixed and the verifier confirms card 21 now targets the study and its index; the next round confirms it and drives the carried focus entries.
+- 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
+- 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
+- 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
+- 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:09 board-write by operator: changed T9 test-cut-webster: discussed, record_body_sha256
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5, because No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
+- 12-19 14:59 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
+- 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
+- 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
+- 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
+- 12-19 14:57 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:orch: resume
+- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
+- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
+- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
+- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
+- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## T11 test-cut-reed
 
@@ -459,50 +504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## test-cut-webster
-
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 18:30 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
-- 12-19 17:45 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
-- 12-19 17:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797695941457279212 with respawn, because The dobby reported run test-cut-webster running at Weave with its driver strand dead since 2026-12-19T15:59:01Z; the run was not paused or halted. I ran `lym loom start`, which returned ok with driver go, and the status then showed a new trace (91d7b687e580027a) and a new vcs revision at Weave, so the run moved on under a live driver.
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:58 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
-- 12-19 15:58 settle by arbiter: circling continue: Plan-Bouncer round 1, because Budget escalation at plan round 1, below the hard cap. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated (review F9, relabelled BLOCKING by the judge), is not deferred by the fixer, so the accept is closed and the continue is open. The fixer reports F9 fixed and the verifier confirms card 21 now targets the study and its index; the next round confirms it and drives the carried focus entries.
-- 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
-- 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
-- 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
-- 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:09 board-write by operator: changed T9 test-cut-webster: discussed, record_body_sha256
-- 12-19 14:59 settle by ly:orch: decision add: Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5, because No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
-- 12-19 14:59 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
-- 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
-- 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
-- 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
-- 12-19 14:57 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:orch: resume
-- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
-- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
-- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
-- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## cold-restore-bytes-in-lym
 
@@ -1271,8 +1272,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
-- 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
-- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## peer-approve-hubs-slots
 
@@ -1625,8 +1624,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
-- 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
 
 ## raddle-cross-hub-depends
 
@@ -1637,7 +1634,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## budget-findings-halt-landing
 
 - 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
-- 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -1658,9 +1654,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-catchup-board-ahead
 
 - 12-18 21:28 landing by ly:DOBBY: dobby-catchup-board-ahead: landed as 945d779a1c5d
-- 12-18 21:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -1669,14 +1662,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## closed-area
 
 - 12-18 21:24 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## burler-fix-gate-no-comment-lint
-
-- 12-18 21:18 landing by ly:DOBBY: burler-fix-gate-no-comment-lint: landed as 345b070cf8ee
-
-## creel-broker-smoke-load-flake
-
-- 12-18 21:10 landing by ly:DOBBY: creel-broker-smoke-load-flake: landed as 9654aab095f2
 
 ## Events with no entry
 
@@ -1844,11 +1829,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:27 board-write by operator: changed T9 beam-stop-strand-followup-637556: depends_on; changed T7 raddle-cross-hub-depends: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed F2 trial-step3-rer-c9a015-decisions: depends_on; removed T15 dobby-catchup-board-ahead; removed T3 trial-step3-rer-1b9c97-decisions
 - 12-18 21:24 board-write by ly:orch: changed T4 tent-local-tcp-blocks-vstest: released, status draft → none; changed T5 tent-session-bytes-overrun: released, status draft → none, because Draft offer closed-area: release T4 and T5; no operator hold, farm wait or disabled tool in their bodies
 - 12-18 21:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 21:18 board-write by operator: changed T2 budget-findings-halt-landing: depends_on; removed T22 burler-fix-gate-no-comment-lint
-- 12-18 21:13 settle by ly:triage: the triage agent settled its line: tasks made: `tent-session-bytes-overrun` (`tent-session-bytes-overrun`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B2 tent-session-bytes-overrun, a lone bug note, became draft darn task T5 with profile solid and touches internal/tenting/agentpolicy and docs/tenter-network.md. It stays a draft in project closed-area, which is neither a beam nor the bundled-fixes project, so the draft offer releases it with its project. It overlaps T6 tent-policy-agent-cache on internal/tenting/agentpolicy, and the orch should chain it after T6 when releasing.
-- 12-18 21:12 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-session-bytes-overrun, because the note-to-task row gives the module the line's notes
-- 12-18 21:12 settle by ly:triage: the triage agent settled its line: tasks made: `tent-local-tcp-blocks-vstest` (`tent-local-tcp-blocks-vstest`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 is a lone bug note, made a draft darn task with profile light and touches internal/tenting. It stays a draft with no depends_on and no release, because its project closed-area is neither a beam nor the bundled-fixes project. Its overlap with tent-policy-agent-cache (touches internal/tenting) and the trial task is left to the draft offer.
-- 12-18 21:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 21:11 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-local-tcp-blocks-vstest, because the note-to-task row gives the module the line's notes
-- 12-18 21:10 board-write by operator: changed P3 unattended-nights: order; removed U1 septim-unattended-setup; removed T24 creel-broker-smoke-load-flake
 
