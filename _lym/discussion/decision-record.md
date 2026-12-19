@@ -18,6 +18,12 @@ It measures a pair add's git processes before and after, and lands only if the w
 
 ## Decisions
 
+### Added after Discussion (answerer, 2026-12-19): Git-dir ref and upstream-config writes may run in process under git's lock files
+
+Decision: PATTERN-gitrepo-client-boundary is widened: a git-dir write in internal/gitrepo may run in process only where git would write the same bytes, under the lock file git takes for that file (<file>.lock, created exclusively and renamed over the file), with the reflog entry git would write, and through git wherever git could write otherwise. This covers a push's remote-tracking ref and a branch's new upstream section, beside the existing worktree registration. PATTERN.md's one-line entry and the pattern's background are updated in commit ed60ca784. For the measurement: take the before figure as the 37 git processes of one pair add the board entry states for base 09fd48822, so call (a) is not run and no checkout is provided. Run only call (b) on your worktree HEAD, once, in the foreground, as you gave it (lym gate test --tier 1 --host local --no-carry ./internal/fabricengine with its -run filter, -parallel 1 and the census flags), count the code-side git processes of the first Add, and say in your report that the before figure is reused from the earlier run and was not measured again.
+
+Rationale: The board entry's Scope orders this pattern change and its recording in the decision record, and the decision record's Decisions section is still empty. The entry also states the before figure of 37, so the before and after measurement it asks for needs no checkout outside the run's worktree. It rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
+
 ## Constraints
 
 ## Auto-mode assumptions
