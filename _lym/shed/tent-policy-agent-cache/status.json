@@ -2,6 +2,7 @@
   "current_producer": "Weave",
   "state": "failed",
   "error": "weaver: build skew: batch 07-codex-agent-cache-root stopped: weaver: read the batch template: stencilstore: stencil \"loom-fragment-test-economy\" was written by lym build ee855466727454189d0bdca911ba1ac9c4546f6d, which is newer than the running build ffbdc9460d93841e1945c56361317252e236e5a4, and this process may not render it; way forward: restart the run's driver on the current lym binary, and update that binary first if it is older than the board",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
