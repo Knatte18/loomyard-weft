@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-landing-fabric
 
+- 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
 - 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
