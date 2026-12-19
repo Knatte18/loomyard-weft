@@ -679,7 +679,7 @@
       "isolated": false,
       "brief": "Release step compares the installed revision with a HEAD a concurrent landing moved",
       "body": "Two landings close together on `main` make the first one's deploy fail.\n\nRun `farm-keep-runs-on-septim` landed as 2ac5ac4ff, and its Land row's deploy built and installed lym at that commit.\nWhile its release gate ran, `fixture-pair-add-cheap` landed 09fd48822 on top.\nThe release step then compared the installed lym's revision with the prime's new HEAD and refused:\n\n`deploy: lym is installed and no release is written: the installed lym is stamped with revision \"2ac5ac4ff…\", not with the commit 09fd48822… being released`\n\nThe Land row halted, although the next landing's deploy releases a tree that holds the first one's commit.\n\n## Expected\n\nA deploy releases the commit it built, or the Land row passes when a later landing's deploy already covers its commit, and two landings' deploys never run over each other.\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-19T17:03:21Z",
       "revised": "2026-12-19T17:04:13Z",
       "released": "2026-12-19T17:04:21Z",
