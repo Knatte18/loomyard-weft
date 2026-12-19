@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:15:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:15:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U3 step-peer-machines-live-77bf6d4b
+
+- 12-19 10:15 board-write by ly:triage: changed U3 step-peer-machines-live-77bf6d4b: triage_skip, because board entry-types: type user is never a task; triage rules: skip a note that needs the operator.
 
 ## peer-machines-live-trial
 
