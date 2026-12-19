@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:47:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:47:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U2 approve-local-tcp-sandboxes
-
-- 12-19 09:46 board-write by ly:orch: removed U2 approve-local-tcp-sandboxes, because The operator approved all three.
-- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
-- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
-- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## trial-step3-rer-c9a015-decisions
 
+- 12-19 09:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:46 settle by ly:orch: hold lift, because The operator approved local_tcp: allow in the cs, lyt and sbone tents.
 - 12-19 09:45 settle by ly:RELAY: relayed ly:orch's answer to question #9804 to ly:trial-step3-rer-c9a015-decisions:darn, because the orch answered the forward of the question
 - 12-19 09:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -26,6 +20,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
+
+## U2 approve-local-tcp-sandboxes
+
+- 12-19 09:46 board-write by ly:orch: removed U2 approve-local-tcp-sandboxes, because The operator approved all three.
+- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
+- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
+- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
 
 ## answerer-records-decision
 
