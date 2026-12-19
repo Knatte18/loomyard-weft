@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:27:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## boardengine-git-calls-rest
 
+- 12-19 13:27 settle by ly:RELAY: dropped the run-watch item of boardengine-git-calls-rest, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 13:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 13:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:27 settle by arbiter: circling continue: Code-Bouncer round 1, because budget cause: open BLOCKING gc-off-pairs-repeated-literal-in-initquietbare (F5) is not deferred and the continue is open, so one more round; the fixer's commit 82bc47326 already makes initQuietBare range over autoGCOffSettings, for round 2 to confirm
