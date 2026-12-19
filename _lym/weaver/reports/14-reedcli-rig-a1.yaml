@@ -1,0 +1,11 @@
+status: OK
+head_sha: 606f4c2f9b4d06be826c7998c23aec10bc9852b4
+journal: |
+  Card 14 is committed; the card gate passed, and the changed reedcli tier2 tests the gate listed passed (27 discovered, 0 skipped).
+  The gate's cold fixer rewrapped two comments in smoke_test.go and committed them as 606f4c2f9.
+  `GOOS=windows go vet ./internal/reedcli` fails on `fileExists` in handterminalwindow_integration_test.go, declared only in a !windows file; card 14 did not change either file.
+  TestSmokeRemoveLastStrandThenAddRunsTheNewCommand is Windows-only and did not run.
+  smoke_proctree_test.go holds only its package clause.
+reads:
+  - path: internal/reedcli/smoke_test.go
+    holds: "the shared rig: newRigHub, newRigHubAndServer, probes, deferHubRelease, fakeStrandOps and the Linux process probes"

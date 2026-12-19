@@ -92,3 +92,14 @@ Reads:
 - `internal/reedengine/verbfamilies_test.go` lines 20-60: the familySubtest helper and the strand family's subtest list; the other families' lists head their own test functions
 - `internal/reedcli/tented_test.go`: TestTentedRefusals, with literal refused and allowed verb lists a new reed verb must join
 - `internal/reedcli/button_test.go` lines 18-65: TestValidateVerbFlags, the flag-check table of button, switch and follow
+
+## Batch 14-reedcli-rig, attempt 1
+
+Card 14 is committed; the card gate passed, and the changed reedcli tier2 tests the gate listed passed (27 discovered, 0 skipped).
+The gate's cold fixer rewrapped two comments in smoke_test.go and committed them as 606f4c2f9.
+`GOOS=windows go vet ./internal/reedcli` fails on `fileExists` in handterminalwindow_integration_test.go, declared only in a !windows file; card 14 did not change either file.
+TestSmokeRemoveLastStrandThenAddRunsTheNewCommand is Windows-only and did not run.
+smoke_proctree_test.go holds only its package clause.
+
+Reads:
+- `internal/reedcli/smoke_test.go`: the shared rig: newRigHub, newRigHubAndServer, probes, deferHubRelease, fakeStrandOps and the Linux process probes

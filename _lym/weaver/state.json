@@ -1,7 +1,7 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "c3428adb99d1ea309b429e590fe043c59b5f398b98ac06794e7197d30035c6e4",
+  "planFingerprint": "b23356ae34bdadc9e2854416983b97a1eb2106fe50995e43ca482890090db473",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
     "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
@@ -17,7 +17,7 @@
     "11-reedengine-redundancy-cut.md": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
     "12-reedcli-window-decisions.md": "43c3a9d74c9e894bc10d3666ad9b0d1a5d8311ede5791d82fcb14d8c96aa3d41",
     "13-reedcli-tented-and-validator-tables.md": "123de837ab2d3a7979b8fb51a86428b0c7ca5c36c5c0c30d6ecbb715d92ecf9e",
-    "14-reedcli-rig.md": "69ea36867e5abbd349c7725745fdbe89fab2b7956a340ab6258854e0ab63416b",
+    "14-reedcli-rig.md": "1f3e5225a1d878049a5ce28af504d2595baaf82c3698fd51ee1a98afef20531b",
     "15-reedcli-window-flow.md": "355449d97c24c2276a088726b92f44101b5e9abb40703e1259d8084858af7fd9",
     "16-reedcli-recovery-flow.md": "14d93ca0673a3c29cf976571db64e2b474785fe752470f918fcfe0ab4c304648",
     "17-reedcli-cli-lifecycle-flow.md": "6542eec54b91465b18e834798af555e4eff994cb71f2622c5360fe61da32110d",
@@ -641,6 +641,30 @@
         "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693"
       ]
     },
+    "14": {
+      "slug": "reedcli-rig",
+      "cards": [
+        "14-reedcli-rig"
+      ],
+      "cardHashes": {
+        "14-reedcli-rig": "1f3e5225a1d878049a5ce28af504d2595baaf82c3698fd51ee1a98afef20531b"
+      },
+      "startSha": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:03:36Z",
+      "begunAt": "2026-12-19T19:03:36Z",
+      "endedAt": "2026-12-19T19:13:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "14-reedcli-rig",
+        "status": "done",
+        "head_sha": "606f4c2f9b4d06be826c7998c23aec10bc9852b4"
+      },
+      "cardShas": [
+        "606f4c2f9b4d06be826c7998c23aec10bc9852b4"
+      ]
+    },
     "6": {
       "slug": "reedengine-tier2-rig",
       "cards": [
@@ -832,15 +856,26 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:40:18Z"
+    },
+    {
+      "batch": 14,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/14-reedcli-rig-a1.yaml",
+      "strandGuid": "c749a57c1328da67635e8d776a80637c",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:03:36Z"
     }
   ],
   "batchEnds": {
     "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
     "10": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693",
+    "14": "606f4c2f9b4d06be826c7998c23aec10bc9852b4",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
     "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
     "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
     "9": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
   },
-  "lastEnd": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693"
+  "lastEnd": "606f4c2f9b4d06be826c7998c23aec10bc9852b4"
 }

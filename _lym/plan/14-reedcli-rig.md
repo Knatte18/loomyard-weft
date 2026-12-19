@@ -1,8 +1,8 @@
 # Card 14 — reedcli-rig
 
 **Create:**
-- `plan:internal/reedcli#newRigHub` -> `func newRigHub(t *testing.T) *hubforge.Hub`
-- `plan:internal/reedcli#newRigHubAndServer` -> `func newRigHubAndServer(t *testing.T) *hubforge.Hub`
+- `internal/reedcli#newRigHub`
+- `internal/reedcli#newRigHubAndServer`
 
 **Edit:**
 - `internal/reedcli#deferHubRelease`
