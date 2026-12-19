@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:56:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-bytes-notice-names-no-run
+
+- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
+- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
+- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## T13 cold-restore-sent-bytes
 
@@ -437,12 +444,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
-## T8 tenter-bytes-notice-names-no-run
-
-- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
-
 ## budget-findings-halt-landing
 
 - 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
@@ -746,10 +747,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because All three change how the dobby holds its runs
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: released, status draft → none, because Operator go-ahead
-- 12-18 10:53 board-write by ly:orch: changed T8 dobby-runs-in-process: depends_on, because Both change how the dobby starts its runs
-- 12-18 10:53 board-write by ly:orch: created T8 dobby-runs-in-process (task), because Operator: fewer processes started
 
 ## farm-own-user-test-leftover
 
@@ -1450,7 +1447,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## farm-slots-from-approval
 
@@ -1459,7 +1455,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## drift-defer-parent-only
 
 - 12-18 11:35 landing by ly:DOBBY: drift-defer-parent-only: landed as 679cabfe3016
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## tenting-approved-followup-6eea60
 
@@ -1481,7 +1476,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## step-loop-idle-s-followup-bb9e53
 
 - 12-18 11:21 landing by ly:DOBBY: step-loop-idle-s-followup-bb9e53: landed as c2bd8d6d922d
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## stencil-fragment-includes
 
@@ -1493,7 +1487,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## raddle-filed-line-false-park
 
 - 12-18 11:16 landing by ly:DOBBY: raddle-filed-line-false-park: landed as 7e45fe1423d0
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## stencil-shared-review-rules
 
@@ -1506,12 +1499,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-repeats-settle
 
 - 12-18 10:59 landing by ly:DOBBY: stencil-repeats-settle: landed as e687a3b94b9f
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## shuttle-run-no-skill-flag
 
 - 12-18 10:59 landing by ly:DOBBY: shuttle-run-no-skill-flag: landed as 75213d1de2e3
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## hubforge-pair-templates
 
@@ -1520,34 +1511,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T37 hubforge-pair-templates: status running · Raddle-File → done
-- 12-18 10:54 settle by ly:AUTONOMY: started an answerer for question #9198 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:53 settle by ly:AUTONOMY: batched the held-turn notice #9196 of ly:hubforge-pair-templates:raddle, because its last question was answered at 2026-12-18T10:53:56Z and it has posted nothing since
-- 12-18 10:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9192 to ly:hubforge-pair-templates:raddle, because the orch answered the forward of the question
-- 12-18 10:53 settle by ly:AUTONOMY: handed question #9192 on to ly:orch, because the answerer escalated: The question asks to approve a raddle proposal, or to name what to change in it. A raddle split's approval is the orch's alone. It also raises design choices the record may leave open: the part merge, the edges left out, and a ruling on landingshed's D7 target of a 650 git_calls fall.
-- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 10:53 settle by ly:AUTONOMY: started an answerer for question #9192 from ly:hubforge-pair-templates:raddle, because an answerer reads the run's records before its question reaches the orch
-- 12-18 10:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## autonomy-two-levels
 
 - 12-18 10:59 landing by ly:DOBBY: autonomy-two-levels: landed as 35994d3c9c9b
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## unattended-nights
 
 - 12-18 10:56 settle by ly:AUTONOMY: offered the draft offer of unattended-nights in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## farm-release-swap-back
-
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-
-## costkit-kernel-counts
-
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
-
-## bench-never-waits-for-quiet
-
-- 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
