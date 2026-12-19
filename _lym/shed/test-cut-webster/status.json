@@ -5,7 +5,7 @@
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
+    "last": "Run-Shed → bounced to Run-Shed",
     "wait": ""
   },
   "history": [
@@ -47,6 +47,50 @@
       "output": "",
       "at": "2026-12-19T14:22:20Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Discussion-Bouncer",
+      "at": "2026-12-19T14:43:51Z",
+      "started_at": "2026-12-19T14:43:51Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Discussion-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Discussion-Burler-Review",
+      "at": "2026-12-19T14:44:44Z",
+      "started_at": "2026-12-19T14:44:44Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Discussion-Burler-Review",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Discussion-Bouncer",
+      "at": "2026-12-19T14:57:05Z",
+      "started_at": "2026-12-19T14:57:05Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Discussion-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Discussion-Burler-Review",
+      "at": "2026-12-19T14:59:07Z",
+      "started_at": "2026-12-19T14:59:06Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Discussion-Burler-Review",
       "machine": "neve"
     }
   ]
