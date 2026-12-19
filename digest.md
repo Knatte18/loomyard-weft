@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:58:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:58:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
 - 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
 - 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
 - 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
@@ -1631,7 +1632,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
 - 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
-- 12-18 14:58 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 stencil-shared-c-followup-992085
 
