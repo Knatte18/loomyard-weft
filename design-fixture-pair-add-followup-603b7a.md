@@ -1,6 +1,6 @@
 # Make a first push's tracking-ref and upstream-config writes in process
 
-`fixture-pair-add-followup-603b7a` · Task · enhancement, git · running · Code-Bouncer
+`fixture-pair-add-followup-603b7a` · Task · enhancement, git · running · Drift-Recheck
 
 A pair add still costs 37 git processes against a bar of 24. About 18 of them belong to the two pushes: the push, its transport children, the tracking-ref write with its reflog entry, and two upstream config writes each. Getting lower would mean making the tracking-ref and upstream-config writes of a first push in process, under git's remote-refs lock protocol. That needs PATTERN-gitrepo-client-boundary to allow such writes. A run with a closed scope cannot record that pattern change, so this ruling leaves the work outside the run.
 
