@@ -1,6 +1,6 @@
 # Run internal/farmlive at release, not in every gate
 
-`farmlive-release-only` · Task · enhancement, gate, farm, deploy · running · Drift-Await
+`farmlive-release-only` · Task · enhancement, gate, farm, deploy · running · Drift-Expect
 
 ## Goal
 
