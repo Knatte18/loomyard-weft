@@ -1,0 +1,11 @@
+status: OK
+head_sha: b33a3411adae81b79f3dca42395709c454fa5d3a
+journal: |
+  Card 23 is docs only, so its card gate's own scope is empty and only the tier0 guard tests run.
+reads:
+  - path: docs/research/no-fake-other-modules.md
+    lines: 1-14
+    holds: "the study's yaml preamble with its outcome"
+  - path: docs/research/README.md
+    lines: 617-624
+    holds: "the study's index entry under the testing topic"

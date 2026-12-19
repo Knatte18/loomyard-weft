@@ -205,3 +205,11 @@ Reads:
 - `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes, waitChild included
 - `internal/battenshed/innerrunflow_test.go`: inner-run, failure and notice flows
 - `internal/battenshed/produceroutcomes_test.go`: create, teardown, land and seed-child outcome tables
+
+## Batch 23-research-preamble, attempt 1
+
+Card 23 is docs only, so its card gate's own scope is empty and only the tier0 guard tests run.
+
+Reads:
+- `docs/research/no-fake-other-modules.md` lines 1-14: the study's yaml preamble with its outcome
+- `docs/research/README.md` lines 617-624: the study's index entry under the testing topic

@@ -1135,6 +1135,30 @@
         "561f0e54ccccd0e786a47cc1184daa97d9434271"
       ]
     },
+    "23": {
+      "slug": "research-preamble",
+      "cards": [
+        "23-research-preamble"
+      ],
+      "cardHashes": {
+        "23-research-preamble": "63b164770ef681e249feee1eb3df9cb9713d15a9a05e811483167bfa7498b2bf"
+      },
+      "startSha": "561f0e54ccccd0e786a47cc1184daa97d9434271",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:42:07Z",
+      "begunAt": "2026-12-19T20:42:07Z",
+      "endedAt": "2026-12-19T20:47:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "23-research-preamble",
+        "status": "done",
+        "head_sha": "b33a3411adae81b79f3dca42395709c454fa5d3a"
+      },
+      "cardShas": [
+        "b33a3411adae81b79f3dca42395709c454fa5d3a"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1441,6 +1465,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:21:52Z"
+    },
+    {
+      "batch": 23,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/23-research-preamble-a1.yaml",
+      "strandGuid": "0a135d7229c9929eea5f4eb55666382a",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:42:07Z"
     }
   ],
   "batchEnds": {
@@ -1454,11 +1488,12 @@
     "20": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4",
     "21": "9e456565262138a4f29a0136d0771785ee707926",
     "22": "561f0e54ccccd0e786a47cc1184daa97d9434271",
+    "23": "b33a3411adae81b79f3dca42395709c454fa5d3a",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "561f0e54ccccd0e786a47cc1184daa97d9434271"
+  "lastEnd": "b33a3411adae81b79f3dca42395709c454fa5d3a"
 }
