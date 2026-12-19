@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  Round 1 of Discussion-Bouncer escalated with cause decision and no refusal.
+  Its two BLOCKING findings, F1 and F2, were closed by the verifier, and the fixer reports F4 through F13 fixed in the record.
+  Two decision findings stayed open. Both asked whether this task waits on another run, and both of those runs have landed on origin/main since this run's base 255c945f4:
+  - F3: fixture-pair-add-followup-603b7a landed as 7fb00112a (Lym-Landing trailer), and its board entry is gone. Nothing is left to wait for, so D3's push-destination move, which the board entry's method and touches list ask for, stands.
+    The decision tells the gitrepo card to read the files that commit changed as it left them, and to keep its in-process tracking-ref and upstream writes out of the move.
+  - F9: testtiming-redundancy-memory landed as dea5cc256 (Lym-Landing trailer), and its board entry is gone. D9's serial runs stand as D9 already decides.
+    This branch holds the fix only once Finalize merges main, so until then D9's one-at-a-time order is what bounds the report card's memory.
+  I recorded both answers as arbiter decisions.
+  The round is far below the hard cap and the judge's verdict was CONTINUE. The fixer's changes for F4 through F13 have not been re-reviewed, and the record's Open risks bullets are now stale against the two new entries.
+  So I continued for a round over the amended record rather than accepting.
+verbs:
+  - |-
+    lym loom decision add test-cut-landing-fabric --by arbiter --title "D3's push-destination moves stand over the landed push tracking writes (F3)" --decision … --rationale …
+  - |-
+    lym loom decision add test-cut-landing-fabric --by arbiter --title "D9's redundancy runs go ahead serially with no wait (F9)" --decision … --rationale …
+  - |-
+    lym loom circling continue test-cut-landing-fabric
