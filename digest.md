@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:31:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:31:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 hub-templates-battencli
+
+- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-loomcli
 
