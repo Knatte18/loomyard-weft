@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:35:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:35:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 test-growth-guard
+
+- 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
+- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## baseline-stale-branch
 
@@ -50,12 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
 - 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
-
-## T20 test-growth-guard
-
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
-- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## T10 test-cut-gate-report
 
