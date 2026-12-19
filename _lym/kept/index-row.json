@@ -1,0 +1,16 @@
+{
+  "slug": "farmlive-test-sleep",
+  "handle": "T16",
+  "title": "Cut the sleeps in internal/farmlive's tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d86250301c9ae69188c64997d8afb146c9475138",
+  "landing_time": "2026-12-19T10:08:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
