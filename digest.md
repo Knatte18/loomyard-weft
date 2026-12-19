@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## fixture-pair-add-followup-603b7a
 
+- 12-19 17:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 17:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 17:47 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
