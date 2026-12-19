@@ -1,0 +1,906 @@
+{
+  "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
+  "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
+  "planFingerprint": "6f34ea1cce970e9ab4be80d251e4ea934ca5b43830d6401722c904fa34df569e",
+  "planFileHashes": {
+    "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
+    "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
+    "02-drift-rig.md": "962972773e11b40d6dcacc308bd3429c945a06a72873ee3da99660e3d53fd4de",
+    "03-drift-step-rules.md": "6d4bc2121666e14e261e02066bf8fd85ada7cd7b97c6d23ee67125099a59e5d6",
+    "04-drift-verify-table.md": "f5d321b7643096c53fb263270de756326d714e539544b03b86e78da0fe6f9cef",
+    "05-drift-capture-compare-flows.md": "198f8ba4109be680c7c20ab846ede0dcecd1036ec49a5f1c354e390ce77a4e52",
+    "06-drift-cut.md": "6f4d6d214aa88956a55b9a57d2e6e7f4d2c1d32d3e68cff55a6145d3ed37f475",
+    "07-farm-rig.md": "60d67a5b20b5545c00495358f0efa88556799a5e1d2ad5d72ff654ddf5696f29",
+    "08-farm-update-rules.md": "e954f9a647da7124a58192063a7ea32eaa9d2950bb8296b60049180062e07498",
+    "09-farm-provision-rule.md": "083f103175fd279002993fb63494f8c1ee3fd9b748595ed0d2ae7367aef7f732",
+    "10-farm-root-rules.md": "92664a19d3c6c523c096793f0d60417790493b94e9a29ba0480e4e9538721c3c",
+    "11-farm-exit-codes.md": "74dbcca3298f6df84acaf042db316c1f342ad745a278dabc9cd2be7694763683",
+    "12-farm-serve-flow.md": "4402a5c43403b381b9a58d3e7ee232bc92823f0545e38dc105f38d810647bccf",
+    "13-farm-run-session-flow.md": "9808d0d4df183ec6d00c07ce2ea5b9f0453d96b529fd945fd6676221c073ab4a",
+    "14-farm-cited-tests.md": "e307d3c5f1d062439c99af19c684420e8d65b51666f801a797345eef23fe47c2",
+    "15-farm-cut.md": "768a8b399331ce9e30578f461d578056b78ceabdd0ca3fd4aff9e687d35b2664",
+    "16-orch-rig.md": "ab45dd0ae30adc01f2d3ce12db7f9e33af4267a3c0431ab22969aefed11e18e4",
+    "17-orch-trigger-table.md": "63d353af0d1040f690456e2239f148f416dc32ab59080e263509f9e4ded47c84",
+    "18-orch-cycle-flow.md": "9339d136b7879aadf4e95ee5ad7f16f8d05314145a9abb48e7aa61512b749751",
+    "19-orch-restart-flow.md": "38d6f8a7d48c6336b46e7ed6ec26ee820dc80475f2307a738d6c096b3ff000b6",
+    "20-orch-cut.md": "3bf50a61a37b21c3c0f44c7af8f89f5e833803301935a617d838a7659b2dc27b",
+    "21-orchcli-rigs.md": "20b23fa1df926783343c9edac9dd4e0dd3517a329eff968b13b830b7fa7430e6",
+    "22-orchcli-rules.md": "46dddfdbc72c7380e336237bdddb3024843ccfc1901ce9d38dfb519cd17bb298",
+    "23-orchcli-start-flow.md": "8883c6747b254f7a3b56e1dd891f3b79e21efb628101dfb40c11562953007450",
+    "24-orchcli-beam-flows.md": "b1686e89adf04a90b19941104f80bb54fed6a54b1431d109305b68e4917215a1",
+    "25-orchcli-cut.md": "391d503c875a0b770c4facb57c2ff2be89e0cef5d93251996c895295190aa116",
+    "26-beam-rig.md": "da38a9a8f387d92c5fb315efe087afd3e1bd37bc04dac1075333f9a88274ad1b",
+    "27-beam-dobby-rules.md": "bf88c7d2672e044780f2d7cfd566cdaf7cf2b8f249208e03d3fc69ae0c6d2ce1",
+    "28-beam-land-rules.md": "9a3a8912284374edccea5d1b704f1034c102592f695a70003f7377efa7d8b3b6",
+    "29-beam-cli-flow.md": "f52b787c4c8e7f8fb2a954fe7ecc30215faa89cd431c45be481c2c955436d01e",
+    "30-beam-tick-flow.md": "c5a40c9fedcd009f876ad331b0e43e181dc529c42677b2dafb9d7564cd836b09",
+    "31-beam-deps-flow.md": "1529724df4030182cbb0ce6eefedd4f8546865fceb11bd9fe5fedfc3b4cd7673",
+    "32-beam-teardown-flow.md": "26a54472d90d53c7789053cab10eb3e6ef7c59ab3608937bbaf0fe6adc2d9d32",
+    "33-beam-cut.md": "dbd8629db114421d062b56fa74cfd6f9cf076f0641b4d9b5ef876672eb46cfd8"
+  },
+  "planOverviewFrameHash": "e0d6288eaee0de8c5539d42c0394b505c4ae0e934c1c5ab14c31edda4c6d6fe2",
+  "partition": [
+    {
+      "cards": [
+        "01-cmd-wiring-table"
+      ],
+      "profile": "dag",
+      "estimate": 141178,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 13420,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 720,
+            "reads": {
+              "file:cmd/lym/exitcode_test.go": 1812,
+              "file:cmd/lym/jsonhelp_test.go": 2340,
+              "file:cmd/lym/prerunlogging_test.go": 1836,
+              "file:cmd/lym/prerunseams_test.go": 1056,
+              "file:cmd/lym/shortcuts_test.go": 1656,
+              "package:cmd/lym": 2000,
+              "tests:cmd/lym": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49158
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-drift-rig"
+      ],
+      "profile": "dag",
+      "estimate": 237142,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 4888,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 888,
+            "reads": {
+              "package:internal/driftengine": 2000,
+              "tests:internal/driftengine": 2000
+            },
+            "messages": 22.14,
+            "written": 153654
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-drift-step-rules",
+        "04-drift-verify-table",
+        "05-drift-capture-compare-flows",
+        "06-drift-cut"
+      ],
+      "profile": "dag",
+      "estimate": 142768,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 9940,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 564,
+            "reads": {
+              "file:internal/driftengine/doc.go": 3876,
+              "package:internal/driftengine": 2000,
+              "tests:internal/driftengine": 2000
+            },
+            "messages": 3.24,
+            "written": 22920
+          },
+          {
+            "card": 4,
+            "card_text": 408,
+            "reads": {
+              "package:internal/driftengine": 2000,
+              "tests:internal/driftengine": 2000
+            },
+            "messages": 1.62,
+            "written": 11586
+          },
+          {
+            "card": 5,
+            "card_text": 456,
+            "reads": {
+              "package:internal/driftengine": 2000,
+              "tests:internal/driftengine": 2000
+            },
+            "messages": 2.16,
+            "written": 15360.000000000002
+          },
+          {
+            "card": 6,
+            "card_text": 636,
+            "reads": {
+              "package:internal/driftengine": 2000,
+              "tests:internal/driftengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4362
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-farm-rig"
+      ],
+      "profile": "dag",
+      "estimate": 341878,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 12436,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1200,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 7236,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 36.18,
+            "written": 250842
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-farm-update-rules",
+        "09-farm-provision-rule"
+      ],
+      "profile": "dag",
+      "estimate": 162934,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 12388,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 684,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 7236,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52848
+          },
+          {
+            "card": 9,
+            "card_text": 468,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 7236,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 2.7,
+            "written": 19098
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-farm-root-rules",
+        "11-farm-exit-codes",
+        "12-farm-serve-flow"
+      ],
+      "profile": "dag",
+      "estimate": 174928,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 12796,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 600,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 7236,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 5.94,
+            "written": 41586
+          },
+          {
+            "card": 11,
+            "card_text": 504,
+            "reads": {
+              "file:lymnet/farmserve/doc.go": 7236,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 5.4,
+            "written": 37764
+          },
+          {
+            "card": 12,
+            "card_text": 456,
+            "reads": {
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 0.54,
+            "written": 4182
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-farm-run-session-flow",
+        "14-farm-cited-tests",
+        "15-farm-cut"
+      ],
+      "profile": "dag",
+      "estimate": 143128,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 10924,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 456,
+            "reads": {
+              "file:lymnet/farmserve/listenersocket_integration_linux_test.go": 5484,
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 2.16,
+            "written": 15360.000000000002
+          },
+          {
+            "card": 14,
+            "card_text": 348,
+            "reads": {
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 2.16,
+            "written": 15252.000000000002
+          },
+          {
+            "card": 15,
+            "card_text": 636,
+            "reads": {
+              "package:lymnet/farmserve": 2000,
+              "tests:lymnet/farmserve": 2000
+            },
+            "messages": 3.24,
+            "written": 22992
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-orch-rig"
+      ],
+      "profile": "dag",
+      "estimate": 203758,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 8860,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 792,
+            "reads": {
+              "file:internal/orchengine/doc.go": 4068,
+              "package:internal/orchengine": 2000,
+              "tests:internal/orchengine": 2000
+            },
+            "messages": 16.740000000000002,
+            "written": 116298.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-orch-trigger-table",
+        "18-orch-cycle-flow",
+        "19-orch-restart-flow",
+        "20-orch-cut"
+      ],
+      "profile": "dag",
+      "estimate": 141466,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 5488,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 432,
+            "reads": {
+              "package:internal/orchengine": 2000,
+              "tests:internal/orchengine": 2000
+            },
+            "messages": 6.48,
+            "written": 45144
+          },
+          {
+            "card": 18,
+            "card_text": 300,
+            "reads": {
+              "package:internal/orchengine": 2000,
+              "tests:internal/orchengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4026.0000000000005
+          },
+          {
+            "card": 19,
+            "card_text": 288,
+            "reads": {
+              "package:internal/orchengine": 2000,
+              "tests:internal/orchengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4014.0000000000005
+          },
+          {
+            "card": 20,
+            "card_text": 468,
+            "reads": {
+              "package:internal/orchengine": 2000,
+              "tests:internal/orchengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4194
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "21-orchcli-rigs"
+      ],
+      "profile": "dag",
+      "estimate": 192070,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 4708,
+        "cards": [
+          {
+            "card": 21,
+            "card_text": 708,
+            "reads": {
+              "package:internal/orchcli": 2000,
+              "tests:internal/orchcli": 2000
+            },
+            "messages": 15.66,
+            "written": 108762
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "22-orchcli-rules",
+        "23-orchcli-start-flow"
+      ],
+      "profile": "dag",
+      "estimate": 157906,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 7456,
+        "cards": [
+          {
+            "card": 22,
+            "card_text": 756,
+            "reads": {
+              "file:internal/orchcli/doc.go": 2400,
+              "package:internal/orchcli": 2000,
+              "tests:internal/orchcli": 2000
+            },
+            "messages": 9.72,
+            "written": 67824
+          },
+          {
+            "card": 23,
+            "card_text": 300,
+            "reads": {
+              "package:internal/orchcli": 2000,
+              "tests:internal/orchcli": 2000
+            },
+            "messages": 0.54,
+            "written": 4026.0000000000005
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "24-orchcli-beam-flows",
+        "25-orchcli-cut",
+        "26-beam-rig"
+      ],
+      "profile": "dag",
+      "estimate": 198308,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 13880,
+        "cards": [
+          {
+            "card": 24,
+            "card_text": 456,
+            "reads": {
+              "file:internal/orchcli/notifyhalt_integration_test.go": 2004,
+              "file:internal/orchcli/reconcilenotifier_integration_test.go": 756,
+              "file:internal/orchcli/refusal_integration_test.go": 1452,
+              "package:internal/orchcli": 2000,
+              "tests:internal/orchcli": 2000
+            },
+            "messages": 3.24,
+            "written": 22812
+          },
+          {
+            "card": 25,
+            "card_text": 456,
+            "reads": {
+              "package:internal/orchcli": 2000,
+              "tests:internal/orchcli": 2000
+            },
+            "messages": 0.54,
+            "written": 4182
+          },
+          {
+            "card": 26,
+            "card_text": 588,
+            "reads": {
+              "file:internal/beamcli/export_test.go": 168,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 11.34,
+            "written": 78834
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "27-beam-dobby-rules"
+      ],
+      "profile": "dag",
+      "estimate": 186026,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 13484,
+        "cards": [
+          {
+            "card": 27,
+            "card_text": 792,
+            "reads": {
+              "file:internal/beamcli/doc.go": 4692,
+              "package:cmd/lym": 2000,
+              "package:internal/beamcli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 13.5,
+            "written": 93942
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "28-beam-land-rules"
+      ],
+      "profile": "dag",
+      "estimate": 125536,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 9184,
+        "cards": [
+          {
+            "card": 28,
+            "card_text": 492,
+            "reads": {
+              "file:internal/beamcli/doc.go": 4692,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 5.4,
+            "written": 37752
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "29-beam-cli-flow"
+      ],
+      "profile": "dag",
+      "estimate": 109348,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 8044,
+        "cards": [
+          {
+            "card": 29,
+            "card_text": 348,
+            "reads": {
+              "file:internal/beamcli/create_integration_test.go": 720,
+              "file:internal/beamcli/dobby_integration_test.go": 744,
+              "file:internal/beamcli/export_test.go": 168,
+              "file:internal/beamcli/land_integration_test.go": 732,
+              "file:internal/beamcli/start_integration_test.go": 1332,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 3.24,
+            "written": 22704
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "30-beam-tick-flow",
+        "31-beam-deps-flow"
+      ],
+      "profile": "dag",
+      "estimate": 140596,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 8968,
+        "cards": [
+          {
+            "card": 30,
+            "card_text": 468,
+            "reads": {
+              "file:internal/beamcli/dobbynoticestamp_integration_test.go": 4104,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26550
+          },
+          {
+            "card": 31,
+            "card_text": 396,
+            "reads": {
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26478
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "32-beam-teardown-flow",
+        "33-beam-cut"
+      ],
+      "profile": "dag",
+      "estimate": 108388,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 17,
+        "startup": 78600,
+        "read_union": 6412,
+        "cards": [
+          {
+            "card": 32,
+            "card_text": 396,
+            "reads": {
+              "file:internal/beamcli/ownerarchive_integration_test.go": 1392,
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 1.62,
+            "written": 11574
+          },
+          {
+            "card": 33,
+            "card_text": 624,
+            "reads": {
+              "package:internal/beamcli": 2000,
+              "tests:internal/beamcli": 2000
+            },
+            "messages": 1.62,
+            "written": 11802
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "cmd-wiring-table",
+      "cards": [
+        "01-cmd-wiring-table"
+      ],
+      "cardHashes": {
+        "01-cmd-wiring-table": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c"
+      },
+      "startSha": "ffbdc9460d93841e1945c56361317252e236e5a4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:32:25Z",
+      "begunAt": "2026-12-19T16:32:25Z",
+      "endedAt": "2026-12-19T16:41:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-cmd-wiring-table",
+        "status": "done",
+        "head_sha": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
+        "deviations": [
+          "cmd/lym/main_test.go"
+        ]
+      },
+      "cardShas": [
+        "2deb2e15d46ece474dd6cca7c4cf03844398030d"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/01-cmd-wiring-table-a1.yaml",
+      "strandGuid": "397fd4b866fdfde01f42c28566bacb87",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:32:25Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d"
+  },
+  "lastEnd": "2deb2e15d46ece474dd6cca7c4cf03844398030d"
+}

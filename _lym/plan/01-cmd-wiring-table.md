@@ -1,7 +1,7 @@
 # Card 1 — cmd-wiring-table
 
 **Create:**
-- `plan:cmd/lym#TestRootWiring` -> `func TestRootWiring(t *testing.T)`
+- `cmd/lym#TestRootWiring`
 
 **Delete:**
 - `cmd/lym#TestRunDispatchesToUninitializedRepoModules`
