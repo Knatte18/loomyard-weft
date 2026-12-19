@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:14:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:14:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-loom-plan
+## T17 test-cut-loom-plan
 
+- 12-19 15:14 board-write by operator: changed T17 test-cut-loom-plan: discussed, record_body_sha256
 - 12-19 15:14 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 15:14 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:14 settle by arbiter: circling accept: Discussion-Bouncer round 2
