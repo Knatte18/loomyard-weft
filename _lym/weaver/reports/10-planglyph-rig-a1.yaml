@@ -1,0 +1,20 @@
+status: OK
+head_sha: 08a06af3f765825396e39b4a02bfb14d1d3e7cc5
+journal: |
+  Cards 10 and 11 are committed and the batch gate passed.
+  planglyph's one fixture copier is copyChainFixture(t, name) in glyphchain_helper_test.go; newGlyphChainRepo moves the initialised .git into that copy.
+  planglyph's test-count baseline is raised for TestGitQueryError (217 against 215 at the merge base); name that test and its area, the git-query error precedence, in the change description.
+  Cards 12 and 13 cut planglyph tests, which should bring the count back down.
+reads:
+  - path: internal/planglyph/glyphchain_helper_test.go
+    holds: "shape table, fixture copiers, plan and card builders, gate assertions"
+  - path: internal/planglyph/glyphchain_integration_test.go
+    lines: 28-45
+    holds: "newGlyphChainRepo, the real-git rig over the Go fixture"
+  - path: internal/planglyph/delta_integration_test.go
+    lines: 28-55
+    holds: "newDeltaFixtureRepo and its git helper"
+  - path: internal/planglyph/repo_test.go
+    holds: "query wrapper tests, TestGitQueryError and TestEnsureResolveCoverage"
+  - path: internal/planglyph/gitquery.go
+    holds: "gitQueryFacts and gitQueryError"

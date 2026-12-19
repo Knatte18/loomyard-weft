@@ -1,7 +1,7 @@
 # Card 10 — planglyph-rig
 
 **Create:**
-- `plan:internal/planglyph#copyChainFixture` -> `func copyChainFixture(t *testing.T, name string) string`
+- `internal/planglyph#copyChainFixture`
 
 **Delete:**
 - `internal/planglyph#copyPythonChainFixture`

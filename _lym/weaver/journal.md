@@ -34,3 +34,17 @@ Reads:
 - `internal/loomengine/config_test.go` lines 25-95: seedModuleConfig, seedLoomConfig, writeLensesYAML and seedConfigsWith
 - `internal/loomengine/plan_test.go` lines 25-50: planTableLayout and planTableConfig
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 10-planglyph-rig, attempt 1
+
+Cards 10 and 11 are committed and the batch gate passed.
+planglyph's one fixture copier is copyChainFixture(t, name) in glyphchain_helper_test.go; newGlyphChainRepo moves the initialised .git into that copy.
+planglyph's test-count baseline is raised for TestGitQueryError (217 against 215 at the merge base); name that test and its area, the git-query error precedence, in the change description.
+Cards 12 and 13 cut planglyph tests, which should bring the count back down.
+
+Reads:
+- `internal/planglyph/glyphchain_helper_test.go`: shape table, fixture copiers, plan and card builders, gate assertions
+- `internal/planglyph/glyphchain_integration_test.go` lines 28-45: newGlyphChainRepo, the real-git rig over the Go fixture
+- `internal/planglyph/delta_integration_test.go` lines 28-55: newDeltaFixtureRepo and its git helper
+- `internal/planglyph/repo_test.go`: query wrapper tests, TestGitQueryError and TestEnsureResolveCoverage
+- `internal/planglyph/gitquery.go`: gitQueryFacts and gitQueryError

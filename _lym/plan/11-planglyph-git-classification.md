@@ -2,9 +2,9 @@
 
 **Create:**
 - `internal/planglyph/gitquery.go`
-- `plan:internal/planglyph#gitQueryFacts` -> `type gitQueryFacts struct`
-- `plan:internal/planglyph#gitQueryError` -> `func gitQueryError(f gitQueryFacts) error`
-- `plan:internal/planglyph#TestGitQueryError` -> `func TestGitQueryError(t *testing.T)`
+- `internal/planglyph#gitQueryFacts`
+- `internal/planglyph#gitQueryError`
+- `internal/planglyph#TestGitQueryError`
 
 **Edit:**
 - `internal/planglyph#Delta`
