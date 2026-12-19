@@ -1,6 +1,6 @@
 # Rewrite internal/fabriccli tests as broad flow tests
 
-`fabriccli-broad-flow-tests` · Task · enhancement, testkit · starting · Open-Window
+`fabriccli-broad-flow-tests` · Task · enhancement, testkit · starting · Seed-IDE
 
 ## Aim
 
