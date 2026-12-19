@@ -1,6 +1,6 @@
 # Fold runpusher tests into a few broad flows that build fixtures once
 
-`test-fold-runpusher` · Task · enhancement, testkit · draft
+`test-fold-runpusher` · Task · enhancement, testkit
 
 ## Why
 
