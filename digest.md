@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:52:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:52:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T40 preflight-untracked-dot-lym
+
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## T41 gate-test-output-hint
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: released, status draft → none, because triage agent: release of the darn task made from note merge-in-landing-old-commit
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: depends_on, because triage agent: the waits the line names for merge-in-landing-old-commit
 - 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
-
-## T40 preflight-untracked-dot-lym
-
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## stale-branch-baseline-halt
 
