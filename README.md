@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Code-Burler-Fix | neve | `A [1]` | 37m<br>37m | git, gate, testkit |
+| T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Code-Burler-Fix | neve | `A [1]` | 38m<br>38m | git, gate, testkit |
 | T4 | **Cut the git processes of loomcli, pairteardown and beamcli in production code and tests** | [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 37m<br>37m | git, gate, testkit |
 | T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Burler-Fix | neve | `B [2]` | 28m<br>28m | gate |
 
@@ -82,7 +82,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 11m<br>3m | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 3m<br>3m | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 2m<br>2m | testkit |
-| T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Motif | neve |  | 2m<br>2m | testkit |
+| T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Write | neve |  | 2m<br>2m | testkit |
 
 ### Ready (2)
 
@@ -95,7 +95,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T7 |  |  | 3m<br>2m | testkit |
+| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T7 |  |  | 3m<br>3m | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | T4 |  |  | 2m<br>1m | testkit |
 | T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light | T4 |  |  | 1m<br>1m | testkit |
 
