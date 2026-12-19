@@ -9,3 +9,20 @@ The farm runs can wait several minutes for slots.
 Reads:
 - `internal/gatecli/rig_test.go`: gate runners, scenarioHub, scopesHub, detachRig, fixture seeders, requireSlotsFree, setGateKey
 - `internal/gatecli/farmrun_integration_linux_test.go` lines 110-720: farmRig, newFarmRig and the farm helpers moved from the other farm files (dotnetFarmRig, peerLink setup methods, sshPairing, runTierShell, runBuildShell)
+
+## Batch 02-tier-share-rules, attempt 1
+
+Cards 2, 3, 4 and 6 are committed, and the batch gate passed.
+internal/gatecli's test lines fell by 113 net over these cards (git diff --numstat 5c26fdebb 8b777aecf).
+`lym gate baseline raise` takes the import path (github.com/Knatte18/loomyard/internal/gatecore), not the directory; the rise for card 2 is stated.
+The card gate runs a comment lint with a cold fixer that may rewrite a comment in the uncommitted diff, so read `git status` before committing.
+A card gate that outlasts about four minutes answers done: false; run the same command again.
+The card gate skips TestGateTest_DotnetFixture; it passed after card 6 under `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestGateTest_DotnetFixture)$'`.
+The farm tests the gate names as not run were not run, since no card of this batch changes their rig.
+
+Reads:
+- `internal/gatecli/cli_test.go`: TestCallRefusals, the one table of CLI refusals
+- `internal/gatecli/testtargets_test.go`: the target tests: list rendering, path reading, marked scope targets and {test_targets}
+- `internal/gatecli/budget_test.go` lines 54-499: TestBudgetJudgment rows of the budget and cost judgment
+- `internal/gatecli/budget_integration_test.go` lines 203-319: TestGateTest_PackageBudget after the cut
+- `internal/gatecore/scope_test.go`: tier0 tables of the scope decisions, TestDecideFilteredShare included

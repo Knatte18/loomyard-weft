@@ -1,13 +1,13 @@
 {
   "runGuid": "9591ba371de754d2024d5b42b43eea76",
   "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
-  "planFingerprint": "edadf9f5f540826947e0f4688f71e7fd2e65a6c43bd6863e9424344b987c83c7",
+  "planFingerprint": "43e5a5fd583007564544848141965d7dd28a091eff317ac21cfb1295deecaaa8",
   "planFileHashes": {
     "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
     "01-gatecli-rig.md": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d",
-    "02-tier-share-rules.md": "38805127241819c2ea51f042d9421005d1d4e700ef4aea6b81e51c8ec9077e0e",
+    "02-tier-share-rules.md": "5edee89c4a98b3857f3c71b424ef24552e689a9d2ec0dcb5fb94e82a4f2365be",
     "03-scope-flow-steps.md": "458bc5f852317adfe6fb9a85c32fa7b484825deff15d38e81ca4f86daa43fdfb",
-    "04-cli-target-tables.md": "d2641c659f872b92940c6a37075db8837a1211582deb0655ff3c8600b81a2102",
+    "04-cli-target-tables.md": "19f1ac2190156ca3a6e2fd515af0fcc5a4514d7f0747d0168427a8153b72dcc7",
     "05-reader-tables.md": "e37844ecae909b01223a57d892ff1cd07c111f0652fe73abb0c20a243461b6be",
     "06-budget-green-flows.md": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8",
     "07-red-first-flow.md": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
@@ -391,6 +391,36 @@
       "cardShas": [
         "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
       ]
+    },
+    "2": {
+      "slug": "tier-share-rules",
+      "cards": [
+        "02-tier-share-rules",
+        "03-scope-flow-steps",
+        "04-cli-target-tables",
+        "06-budget-green-flows"
+      ],
+      "cardHashes": {
+        "02-tier-share-rules": "5edee89c4a98b3857f3c71b424ef24552e689a9d2ec0dcb5fb94e82a4f2365be",
+        "03-scope-flow-steps": "458bc5f852317adfe6fb9a85c32fa7b484825deff15d38e81ca4f86daa43fdfb",
+        "04-cli-target-tables": "19f1ac2190156ca3a6e2fd515af0fcc5a4514d7f0747d0168427a8153b72dcc7",
+        "06-budget-green-flows": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8"
+      },
+      "startSha": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:03:49Z",
+      "begunAt": "2026-12-19T19:03:49Z",
+      "endedAt": "2026-12-19T19:32:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-tier-share-rules",
+        "status": "done",
+        "head_sha": "8b777aecf57fa92242ebed2cccc1c234f8939e59"
+      },
+      "cardShas": [
+        "8b777aecf57fa92242ebed2cccc1c234f8939e59"
+      ]
     }
   },
   "attempts": [
@@ -414,10 +444,21 @@
       "strandName": "ly:test-cut-gate-report:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:39:14Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/02-tier-share-rules-a1.yaml",
+      "strandGuid": "227e74fd2a000f74c7316852a143861e",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:03:49Z"
     }
   ],
   "batchEnds": {
-    "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
+    "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
+    "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59"
   },
-  "lastEnd": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
+  "lastEnd": "8b777aecf57fa92242ebed2cccc1c234f8939e59"
 }

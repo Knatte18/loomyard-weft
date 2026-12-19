@@ -1,7 +1,7 @@
 # Card 4 — cli-target-tables
 
 **Create:**
-- `plan:internal/gatecli#TestCallRefusals` -> `func TestCallRefusals(t *testing.T)`
+- `internal/gatecli#TestCallRefusals`
 
 **Delete:**
 - `internal/gatecli#TestTmuxTierRefusal`

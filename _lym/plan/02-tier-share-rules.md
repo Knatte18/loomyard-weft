@@ -1,19 +1,19 @@
 # Card 2 — tier-share-rules
 
 **Create:**
-- `plan:internal/gatecore#SharedTypeFacts` -> `type SharedTypeFacts struct`
-- `plan:internal/gatecore#ProjectSpread` -> `type ProjectSpread int`
-- `plan:internal/gatecore#SpreadOneProject` -> `const SpreadOneProject ProjectSpread = iota`
-- `plan:internal/gatecore#SpreadSharedType` -> `const SpreadSharedType ProjectSpread = 1`
-- `plan:internal/gatecore#DecideSharedType` -> `func DecideSharedType(f SharedTypeFacts) ProjectSpread`
-- `plan:internal/gatecore#FilteredShareFacts` -> `type FilteredShareFacts struct`
-- `plan:internal/gatecore#FilteredShare` -> `type FilteredShare int`
-- `plan:internal/gatecore#FilteredShareKept` -> `const FilteredShareKept FilteredShare = iota`
-- `plan:internal/gatecore#FilteredShareEmpty` -> `const FilteredShareEmpty FilteredShare = 1`
-- `plan:internal/gatecore#FilteredShareNoTest` -> `const FilteredShareNoTest FilteredShare = 2`
-- `plan:internal/gatecore#FilteredShareNoTestEmpty` -> `const FilteredShareNoTestEmpty FilteredShare = 3`
-- `plan:internal/gatecore#DecideFilteredShare` -> `func DecideFilteredShare(f FilteredShareFacts) FilteredShare`
-- `plan:internal/gatecore_test#TestDecideFilteredShare` -> `func TestDecideFilteredShare(t *testing.T)`
+- `internal/gatecore#SharedTypeFacts`
+- `internal/gatecore#ProjectSpread`
+- `internal/gatecore#SpreadOneProject`
+- `internal/gatecore#SpreadSharedType`
+- `internal/gatecore#DecideSharedType`
+- `internal/gatecore#FilteredShareFacts`
+- `internal/gatecore#FilteredShare`
+- `internal/gatecore#FilteredShareKept`
+- `internal/gatecore#FilteredShareEmpty`
+- `internal/gatecore#FilteredShareNoTest`
+- `internal/gatecore#FilteredShareNoTestEmpty`
+- `internal/gatecore#DecideFilteredShare`
+- `internal/gatecore_test#TestDecideFilteredShare`
 
 **Edit:**
 - `internal/gatecli#narrowTiersByDir`
