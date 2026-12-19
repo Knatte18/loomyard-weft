@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:17:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:17:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 step-test-cut-gate-repo-f9c01ed5
+
+- 12-19 20:17 board-write by ly:orch: changed U1 step-test-cut-gate-repo-f9c01ed5: status none → done, because Not needed: the release reached septim by deploy at 21:05 and the run moved on
+- 12-19 20:05 board-write by ly:triage: changed U1 step-test-cut-gate-repo-f9c01ed5: triage_skip, because U1 is type user, which board entry-types never makes a task, and its step waits on the operator and the machine septim
 
 ## T1 farm-refuses-during-deploy-gap
 
@@ -133,10 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## U1 step-test-cut-gate-repo-f9c01ed5
-
-- 12-19 20:05 board-write by ly:triage: changed U1 step-test-cut-gate-repo-f9c01ed5: triage_skip, because U1 is type user, which board entry-types never makes a task, and its step waits on the operator and the machine septim
 
 ## T1 test-cut-shuttle
 
@@ -1762,5 +1763,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:28 board-write by operator: changed F2 trial-step3-rer-1b9c97-decisions: depends_on; removed T4 trial-step3-rerun-cs-sbone; removed T28 burler-fix-no-review-on-resume
 - 12-18 20:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:17 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T5 gitrepo-empty-ref-race: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed E2 dobby-reexec-hold-bound: depends_on; removed T3 farm-own-user-test-leftover; removed T8 dobby-runs-in-process
-- 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
