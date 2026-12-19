@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 09:47 UTC; every age below is as of then.
+Rendered 2026-12-19 09:48 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Code-Burler-Review | neve | `A [1]` | 27m<br>27m | loom, stencil |
+| T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Code-Burler-Review | neve | `A [1]` | 28m<br>28m | loom, stencil |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 13h<br>13h | dobby, tender |
 
 ## Layer A (1)
@@ -33,7 +33,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 8m<br>7m | dobby, tender, batten, board, landing |
+| T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 8m<br>8m | dobby, tender, batten, board, landing |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T15 | `draft` **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid |  |  |  | 0m<br>0m | cwd, fabric |
 
 ## Operator steps (1)
 
@@ -46,12 +52,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R3 |  | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | T6 |  | 14h<br>14h | shuttle |
-
-## Bugs (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) |  | 0m<br>0m | cwd, fabric |
 
 ## Enhancements (2)
 
