@@ -1,7 +1,7 @@
 max_runs: 13
 autonomy: full
 pull_request: off
-land_notice: on
+land_notice: off
 account: A
 hub_max_runs: 13
 gate_host: farm
