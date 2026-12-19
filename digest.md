@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:43:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:43:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 release-gate-farm-deadlock
 
+- 12-19 18:43 board-write by ly:orch: changed T3 release-gate-farm-deadlock: released, status draft → none
 - 12-19 18:43 board-write by ly:orch: created T3 release-gate-farm-deadlock (task), because A lym bug goes on the board; it blocks every deploy under gate_host farm
 
 ## testtiming-redundancy-capped
@@ -1808,5 +1809,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:45 settle by ly:AUTONOMY: started the triage agent ly:triage over halt-note-flattens-stop-report, restore-recipe-missing-path, validate-description-subdir, because the note-to-task row gives the module the line's notes
 - 12-18 18:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #504, #503, #502, because the intake row gives the module the timed intake
-- 12-18 18:43 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; changed T19 skills-only-load-sources: depends_on; changed P3 unattended-nights: order; changed T6 pattern-md-at-headroom: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T17 peer-service-pairing; removed T27 finalize-parent-lock-rehalt-loop
 
