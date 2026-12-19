@@ -1,0 +1,22 @@
+status: OK
+head_sha: 74f338073bf79662bd5a6ff154202d6b13e99b73
+journal: |
+  The rules are in battencli's armrules.go, tabled by TestArmRules; the narrow tests it covers are still in place for the cut card.
+  actAnswerOf (not declared by the card) holds the verdict mapping, so arm.go could shrink; its ratchet entry is now 1105.
+  The card gate does not run TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet; run it with --tier 0 ./cmd/lym and a -run filter.
+reads:
+  - path: internal/battencli/armrules.go
+    holds: "the pure pre-run, pre-step and window rules"
+  - path: internal/battencli/arm.go
+    lines: 530-700
+    holds: "refuseContinuePass, dobbyRunOf, actAside, refuseByAct"
+  - path: internal/battencli/window.go
+    lines: 60-140
+    holds: "reopenWindow, pastOpenWindow and windowClosed"
+  - path: internal/battencli/continue_pass_test.go
+    holds: "continue-pass and resume-parked wired tests"
+  - path: internal/battencli/reopen_window_test.go
+    holds: "root-driven beam and window reopen wired tests"
+  - path: internal/battencli/pausehold_test.go
+    lines: 27-161
+    holds: "act verdict wired test"

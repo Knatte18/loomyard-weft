@@ -97,3 +97,17 @@ docs/research data files still name deleted tests; they are captured measurement
 
 Reads:
 - `internal/dobbyengine/rig_test.go`: the package's harnesses and fakes
+
+## Batch 13-batten-arm-rules, attempt 1
+
+The rules are in battencli's armrules.go, tabled by TestArmRules; the narrow tests it covers are still in place for the cut card.
+actAnswerOf (not declared by the card) holds the verdict mapping, so arm.go could shrink; its ratchet entry is now 1105.
+The card gate does not run TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet; run it with --tier 0 ./cmd/lym and a -run filter.
+
+Reads:
+- `internal/battencli/armrules.go`: the pure pre-run, pre-step and window rules
+- `internal/battencli/arm.go` lines 530-700: refuseContinuePass, dobbyRunOf, actAside, refuseByAct
+- `internal/battencli/window.go` lines 60-140: reopenWindow, pastOpenWindow and windowClosed
+- `internal/battencli/continue_pass_test.go`: continue-pass and resume-parked wired tests
+- `internal/battencli/reopen_window_test.go`: root-driven beam and window reopen wired tests
+- `internal/battencli/pausehold_test.go` lines 27-161: act verdict wired test

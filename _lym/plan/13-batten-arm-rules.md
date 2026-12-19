@@ -1,20 +1,20 @@
 # Card 13 — batten-arm-rules
 
 **Create:**
-- `plan:internal/battencli#actAnswer` -> `type actAnswer struct`
-- `plan:internal/battencli#actRefusalKind` -> `type actRefusalKind int`
-- `plan:internal/battencli#actRefusalKindOf` -> `func actRefusalKindOf(a actAnswer, statusFound bool) actRefusalKind`
-- `plan:internal/battencli#preDriveStop` -> `type preDriveStop int`
-- `plan:internal/battencli#preDriveStopOf` -> `func preDriveStopOf(cancelHeld, seedFound bool) preDriveStop`
-- `plan:internal/battencli#continuePassFacts` -> `type continuePassFacts struct`
-- `plan:internal/battencli#continuePassReason` -> `func continuePassReason(f continuePassFacts) string`
-- `plan:internal/battencli#dobbyRunFacts` -> `type dobbyRunFacts struct`
-- `plan:internal/battencli#dobbyRunReason` -> `func dobbyRunReason(f dobbyRunFacts) string`
-- `plan:internal/battencli#preStepStage` -> `type preStepStage int`
-- `plan:internal/battencli#preStepKindOf` -> `func preStepKindOf(stage preStepStage) string`
-- `plan:internal/battencli#windowReopens` -> `func windowReopens(switchOn, past, attachChecked, attached, closed bool) bool`
-- `plan:internal/battencli#closesWindowAt` -> `func closesWindowAt(producer string) bool`
-- `plan:internal/battencli#TestArmRules` -> `func TestArmRules(t *testing.T)`
+- `internal/battencli#actAnswer`
+- `internal/battencli#actRefusalKind`
+- `internal/battencli#actRefusalKindOf`
+- `internal/battencli#preDriveStop`
+- `internal/battencli#preDriveStopOf`
+- `internal/battencli#continuePassFacts`
+- `internal/battencli#continuePassReason`
+- `internal/battencli#dobbyRunFacts`
+- `internal/battencli#dobbyRunReason`
+- `internal/battencli#preStepStage`
+- `internal/battencli#preStepKindOf`
+- `internal/battencli#windowReopens`
+- `internal/battencli#closesWindowAt`
+- `internal/battencli#TestArmRules`
 
 **Edit:**
 - `internal/battencli#battenCLI.refuseByAct`

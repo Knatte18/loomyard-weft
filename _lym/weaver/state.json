@@ -1,7 +1,7 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "9b407ab2368a7e84ad9e284eb74c13d731e2e9af1a82afcc7bc6dfa0d10b615c",
+  "planFingerprint": "01c32adf9fbca1997a35d4c18f3f036cccc3a5b0cc787e8ff12e06e5a14bbe3f",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
@@ -16,7 +16,7 @@
     "10-dobby-cut.md": "beccf2cbdb84c0f2a211fddcf9ae358ed6bd83a9a3dd12278dbcdec71ae2ba56",
     "11-batten-beam-catchup-rules.md": "737aff0b81888b98eca552dfa9090e2766fad052eaca3a796ac80c1f7e0f763b",
     "12-batten-dobby-read-rules.md": "0dbff99af9e0ec79517691d75040c2fa9e043b3b233f26307eab4598f8b461f0",
-    "13-batten-arm-rules.md": "97cfd83ef5825136bb06f2e3b07e584da692793fdfc800dbd8737b17955e134f",
+    "13-batten-arm-rules.md": "775eea9902b675a2a82f654305cb7f9fed9185325f1ba6daa081c9927c25835a",
     "14-batten-tier0-rig-wiring.md": "c59291212dc5f4ca5bd3bf5de45e48f5d30edc40ad1525b0b506da4687b852b2",
     "15-batten-flowrig-outliers.md": "769d7075b3d70b415ef4b2573c50058fb0a069fcdebfde78d2a086ec4b0843eb",
     "16-batten-flow-cut.md": "98bc2eea6932824c02c000c6a746a869f2205842b94fe746aacb94f9ed1ff3af",
@@ -913,6 +913,33 @@
         "06dc55499ae03be2ca2dbde9d2496f53190699ec"
       ]
     },
+    "13": {
+      "slug": "batten-arm-rules",
+      "cards": [
+        "13-batten-arm-rules"
+      ],
+      "cardHashes": {
+        "13-batten-arm-rules": "775eea9902b675a2a82f654305cb7f9fed9185325f1ba6daa081c9927c25835a"
+      },
+      "startSha": "06dc55499ae03be2ca2dbde9d2496f53190699ec",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T18:33:23Z",
+      "begunAt": "2026-12-19T18:33:23Z",
+      "endedAt": "2026-12-19T18:50:33Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "13-batten-arm-rules",
+        "status": "done",
+        "head_sha": "74f338073bf79662bd5a6ff154202d6b13e99b73",
+        "deviations": [
+          "internal/battencli/armrules.go"
+        ]
+      },
+      "cardShas": [
+        "74f338073bf79662bd5a6ff154202d6b13e99b73"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1139,16 +1166,27 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:40:05Z"
+    },
+    {
+      "batch": 13,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/13-batten-arm-rules-a1.yaml",
+      "strandGuid": "7cc84e2c5fb0f38be3fb88e0ccccc743",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:33:23Z"
     }
   ],
   "batchEnds": {
     "1": "14dd47c381e2e6b4bd538495f6337b2295b35777",
     "10": "06dc55499ae03be2ca2dbde9d2496f53190699ec",
+    "13": "74f338073bf79662bd5a6ff154202d6b13e99b73",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "06dc55499ae03be2ca2dbde9d2496f53190699ec"
+  "lastEnd": "74f338073bf79662bd5a6ff154202d6b13e99b73"
 }
