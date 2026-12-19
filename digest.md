@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:37:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:37:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-boardengine
+
+- 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T15 hub-templates-fabriccli
 
@@ -29,11 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:32 board-write by ly:orch: changed T16 farmlive-test-sleep: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T16 farmlive-test-sleep (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T9 hub-templates-boardengine
-
-- 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-loomcli
 
