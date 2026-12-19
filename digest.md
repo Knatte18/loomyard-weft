@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:12:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:12:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## dobby-reexec-hold-bound
-
-- 12-19 11:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed. F1: keep the per-deploy bound in the diff (the Idea measures and bounds the hold that stands after a deploy); the fixer rewords doc.go:50, the reexecHoldBound and holdsPassesForReexec doc comments and the summary's five-minute-at-most claim to say a further deploy or a failed stat during a hold ends it and starts a fresh bound, and adds the passes_test.go row with one false reading at minute four. F2: accept the one-morning estimate as the measurement, since it shows holds of 5 to 10 minutes that cost runs real time; the fixer adds one sentence to the summary's Why five minutes section saying the figures cover one morning, not a day; a board note follows up a day's measurement from the new log lines.
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
-- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
-- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## tent-session-bytes-overrun
 
+- 12-19 11:12 settle by ly:RELAY: started an answerer for question #9909 from ly:tent-session-bytes-overrun:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:11 settle by ly:orch: hold lift, because The tenter release the hold waited for, v0.16.0 with session_bytes 1048576, is tagged.
 - 12-19 10:56 settle by ly:orch: decision add: Bump to the next tenter release, not v0.13.2, because ten:orch moved past v0.13 without the fixture change; a v0.13.2 tag on an old branch would leave loomyard behind tenter's current releases.
 - 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
@@ -30,6 +21,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
 - 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
 - 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
+
+## dobby-reexec-hold-bound
+
+- 12-19 11:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed. F1: keep the per-deploy bound in the diff (the Idea measures and bounds the hold that stands after a deploy); the fixer rewords doc.go:50, the reexecHoldBound and holdsPassesForReexec doc comments and the summary's five-minute-at-most claim to say a further deploy or a failed stat during a hold ends it and starts a fresh bound, and adds the passes_test.go row with one false reading at minute four. F2: accept the one-morning estimate as the measurement, since it shows holds of 5 to 10 minutes that cost runs real time; the fixer adds one sentence to the summary's Why five minutes section saying the figures cover one morning, not a day; a board note follows up a day's measurement from the new log lines.
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
+- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
+- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## tent-policy-lag-claude-notice
 
