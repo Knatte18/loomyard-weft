@@ -299,7 +299,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\n`internal/farmlive` tests install, update, release probes and the peer service with a built `lym`.\nBecause its tests import `internal/testkit/lymbin`, `internal/impactset` puts it in nearly every gate's scope,\nand it is the costliest package in tier 1 (128 s CPU, 77 s of it sleep).\nIts tests matter when a release goes out, not on each change.\n\n## Change\n\n- Move farmlive's tier 1 and tier 2 tests to a tier of their own that no run's gate and no finalize runs,\n  and that the deploy step runs before it sends a release, refusing the release when it fails.\n- The tier also runs by hand with `lym gate test --tier \u003cn\u003e`.\n- A diff touching `internal/farmlive` itself, or the farm, release and peer code it tests, still runs it in that run's gate,\n  so a change to the farm is proved before it lands.\n\n## Limits\n\n- No test is dropped or replaced by recorded behaviour; they run at another time.\n- State the gate tier times before and after from `lym gate report`.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-19T09:52:18Z",
       "revised": "2026-12-19T11:23:44Z",
       "released": "2026-12-19T09:52:22Z",
