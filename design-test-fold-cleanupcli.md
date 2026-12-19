@@ -1,6 +1,6 @@
 # Fold cleanupcli tests into a few broad flows that build fixtures once
 
-`test-fold-cleanupcli` · Task · enhancement, testkit · running · Drift-Await
+`test-fold-cleanupcli` · Task · enhancement, testkit · running · Drift-Expect
 
 ## Why
 
