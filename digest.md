@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:28:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:28:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 landing-batch-keeps-place
@@ -1571,7 +1571,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
 - 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
 
 ## red-first-prose-only-pass
 
@@ -1641,6 +1640,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 21:28 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-keeps-place, because the note-to-task row gives the module the line's notes
 - 12-19 21:10 settle by ly:triage: the triage agent settled its line: tasks made: `beam-orch-strand-unlisted-name` (`beam-orch-strand-unlisted-name`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-orch-strand-unlisted-name`, because Made the bug note beam-orch-strand-unlisted-name a darn task of profile light, set it to wait on test-cut-cli-misc, which also changes internal/orchcli, and released it.
 - 12-19 21:08 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-orch-strand-unlisted-name, because the note-to-task row gives the module the line's notes
 - 12-19 20:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
