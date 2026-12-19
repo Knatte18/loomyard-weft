@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T13:46:25Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/loomcli-pair-beam-git-cut/_lym/landing/summary.md",
+      "at": "2026-12-19T14:07:01Z",
+      "started_at": "2026-12-19T13:46:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T14:05:32.62832757Z",
+          "end": "2026-12-19T14:05:32.639911196Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T14:05:32.681579043Z",
+          "end": "2026-12-19T14:06:59.846721112Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T14:06:59.890729687Z",
+          "end": "2026-12-19T14:06:59.893522421Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T14:06:59.939619252Z",
+          "end": "2026-12-19T14:07:00.103068383Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T14:07:00.161842607Z",
+          "end": "2026-12-19T14:07:00.161984773Z"
+        }
+      ]
     }
   ],
   "product": {
