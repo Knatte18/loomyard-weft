@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:43:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:43:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-004f87
 
+- 12-19 20:43 settle by ly:piecer: hold: Piecer stop: run dobby-pass-wave-followup-004f87 idle at Darn-Write since 19:51:49Z; the dobby nudge (creel 10377, 20:32:29Z) got no reply, and a further nudge would repeat it. Darn's last post was a leave request (creel 10375, 20:30:35Z) that asks for four measured gate calls, a call on run design the piecer does not take; the run has not moved since. Holding so the run does not go on unasked; the orch decides the leave question.
 - 12-19 20:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released
