@@ -39,3 +39,13 @@ A further 95 were picked by the chooser, with no cause given: tier0 (74) is weig
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-056c84 -->
+- Ruled by arbiter on 2026-12-19, on finding F6, at round 1 at Code-Bouncer of run farm-keep-runs-on-septim: Keep option (a). A farm-first run waits for a gate call's recent SSH start of the chosen peer's server. The goal's Why counts 'no farm connected' and 'no listener running' runs as churn to remove. The wait is bounded by farmcore.StartRetry, inside the per-run farm-first bound farmcore.FarmFirstWait, and the run then stays local with a stated cause. internal/gatecli/farmdoc.go already says a farm-first call expects a dial from such a start, and the GateHostFarmFirst comment says it waits a bounded time for a farm expected to take runs again. Nothing is left to change.
+<!-- /lym:ruling arbiter-r1-056c84 -->
+
+<!-- lym:ruling arbiter-r1-c52402 -->
+- Ruled by arbiter on 2026-12-19, on finding F7, at round 1 at Code-Bouncer of run farm-keep-runs-on-septim: Accept the gap and keep the description's statement that the no-verdict rerun is unchanged. A farm server takes a release, whether deployed over SSH or pushed, only once its active runs end: lymnet/farmserve takeInstalled and the updater's await hold new grants and restart only once no run holds slots. A redeploy or a listener drain therefore ends no farm run without a verdict, and the goal's redeploy bullet is met by the wait before placement.
+<!-- /lym:ruling arbiter-r1-c52402 -->
