@@ -2,6 +2,8 @@
 
 `tent-policy-lag-claude-notice` · Task · enhancement
 
+Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
+
 ## Findings
 
 From `docs/research/trial-step3-rer-c9a015-decisions.md`, section "Findings that ask for a decision":
