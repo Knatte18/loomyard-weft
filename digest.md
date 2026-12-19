@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:44:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:47:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 test-cut-board-creel-slack
@@ -1103,8 +1103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:18 landing by ly:DOBBY: burler-fix-gate-no-comment-lint: landed as 345b070cf8ee
 - 12-18 20:49 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T22 burler-fix-gate-no-comment-lint: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: released, status draft → none, because Release of the task made from B3.
-- 12-18 15:44 board-write by ly:triage: changed T22 burler-fix-gate-no-comment-lint: depends_on, because Waits of B3 burler-fix-gate-no-comment-lint, per the line.
 
 ## creel-broker-smoke-load-flake
 
@@ -1324,7 +1322,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:18 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
 - 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 15:44 board-write by ly:triage: changed T18 burler-fix-no-accepted-review: released, status draft → none, because Release of the task made from B2.
 
 ## U2 approve-sandbox-agent-policy
 
@@ -1668,6 +1665,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:42 settle by ly:RELAY: dropped ly:orch's reply #10130, because its forward has no entry in the relay record
 - 12-19 15:41 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T4 farm-keep-runs-on-septim: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T20 test-growth-guard
 - 12-19 15:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
@@ -1867,5 +1865,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:02 board-write by operator: changed T3 farm-own-user-test-leftover: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T33 intake-untrusted-flood: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T36 trial-writer-task-profile; removed T23 scoper-none-silent-nested-module; removed T12 deps-by-touched-paths
 - 12-18 15:54 settle by ly:triage: the triage agent settled its line: tasks made: `creel-broker-smoke-load-flake` (`creel-broker-smoke-load-flake`), `typing-lag-no-status-job` (`typing-lag-no-status-job`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `typing-lag-no-status-job`, because Each note is its own group (different packages), made a darn light task. typing-lag-no-status-job (T25) was released with its waits set; creel-broker-smoke-load-flake (T24) stays a draft because it is in project gate-speed, so the draft offer releases it with the project.
 - 12-18 15:53 settle by ly:AUTONOMY: started the triage agent ly:triage over creel-broker-smoke-load-flake, typing-lag-no-status-job, because the note-to-task row gives the module the line's notes
-- 12-18 15:45 settle by ly:triage: the triage agent settled its line: tasks made: `bouncer-gate-misses-guards` (`bouncer-gate-misses-guards`), `burler-fix-no-accepted-review` (`burler-fix-no-accepted-review`), `burler-fix-gate-no-comment-lint` (`burler-fix-gate-no-comment-lint`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bouncer-gate-misses-guards`, `burler-fix-no-accepted-review`, `burler-fix-gate-no-comment-lint`, because Each note touches different packages (gate scoping, shedadapters/burlercli round state, loomshed/shedrecipe gate wiring), so each became its own draft darn task of profile light, then got its waits set and was released. B2 waits on the task made from B1, and B3 on the tasks made from B1 and B2, so the three run in a chain.
 
