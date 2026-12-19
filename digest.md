@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:48:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:50:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-cheap
@@ -1631,14 +1631,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:50 settle by ly:orch: goto Finalize
 - 12-18 15:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## account-cap-after-quota-reset
 
 - 12-18 16:09 landing by ly:DOBBY: account-cap-after-quota-reset: landed as f2383044342c
-- 12-18 15:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 15:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: the existing activeSpan exclusion satisfies the idle-orch goal point. Every launched session's activity is its activity stamp, touched only by its PostToolUse, PreCompact and PostCompact hooks, so an orch idle at awaiting-input leaves the count ten minutes after its last tool call; stopping one already out of the count lowers nothing, which matches the issue's report. The ruling leaves no fixer work; the round has no BLOCKING finding and no red gate, and F1, F2 and F4 are fixed.
 
 ## deps-by-touched-paths
 
@@ -1666,6 +1662,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:50 board-write by operator: changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T2 finalize-read-sharing
 - 12-19 15:48 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:42 settle by ly:RELAY: dropped ly:orch's reply #10130, because its forward has no entry in the relay record
