@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:02:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:02:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 git-reads-in-pro-followup-da5076
+
+- 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
 
 ## git-reads-in-process
 
