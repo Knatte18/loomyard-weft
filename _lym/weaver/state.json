@@ -314,7 +314,7 @@
         "10-dobby-cut"
       ],
       "profile": "dag",
-      "estimate": 571142,
+      "estimate": 568358,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -330,7 +330,7 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 279008,
+        "read_union": 276224,
         "cards": [
           {
             "card": 10,
@@ -362,7 +362,7 @@
               "file:internal/dobbyengine/logins_test.go": 1452,
               "file:internal/dobbyengine/loop_catchup_test.go": 5532,
               "file:internal/dobbyengine/loop_move_test.go": 1224,
-              "file:internal/dobbyengine/loop_test.go": 11412,
+              "file:internal/dobbyengine/loop_test.go": 8628,
               "file:internal/dobbyengine/loop_worktreegone_test.go": 2556,
               "file:internal/dobbyengine/owned_test.go": 1308,
               "file:internal/dobbyengine/parked_test.go": 4344,
@@ -884,6 +884,21 @@
         "14dd47c381e2e6b4bd538495f6337b2295b35777"
       ]
     },
+    "10": {
+      "slug": "dobby-cut",
+      "cards": [
+        "10-dobby-cut"
+      ],
+      "cardHashes": {
+        "10-dobby-cut": "beccf2cbdb84c0f2a211fddcf9ae358ed6bd83a9a3dd12278dbcdec71ae2ba56"
+      },
+      "startSha": "f03582fb21b94de58470dc56b403441c98b8dd59",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:22:06Z",
+      "begunAt": "2026-12-19T17:22:06Z",
+      "terminal": false,
+      "status": ""
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1089,10 +1104,23 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:06:56Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/10-dobby-cut-a1.yaml",
+      "strandGuid": "6decdb68d1897926b930916927b3876a",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:22:06Z"
     }
   ],
   "batchEnds": {
     "1": "14dd47c381e2e6b4bd538495f6337b2295b35777",
+    "10": "f03582fb21b94de58470dc56b403441c98b8dd59",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
