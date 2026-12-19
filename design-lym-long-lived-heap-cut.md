@@ -1,6 +1,6 @@
 # Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live
 
-`lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate · draft
+`lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate
 
 Depends on: [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md), [`test-cut-gate-report`](design-test-cut-gate-report.md), [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`test-fold-runpusher`](design-test-fold-runpusher.md), [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md)
 
