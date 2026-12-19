@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:48:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:48:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-ideengine
@@ -1648,7 +1648,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
 - 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
 
 ## tent-probe-private-home
 
