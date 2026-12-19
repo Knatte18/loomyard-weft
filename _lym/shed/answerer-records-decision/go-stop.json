@@ -1,20 +1,14 @@
 {
   "stop": {
-    "id": "20261219T094520.253240706Z-3",
+    "id": "20261219T094551.085336717Z-4",
     "stop_key": {
       "current_producer": "Finalize",
-      "history_length": 16,
-      "state": "blocked"
+      "history_length": 17,
+      "state": "paused"
     },
-    "history_index": 15,
-    "class": "landing",
-    "facts": {
-      "class": "landing",
-      "settle": "orch",
-      "halts_at_row": 2,
-      "halt": "Finalize/20261219T094520.253240706Z-3"
-    }
+    "class": "pause",
+    "facts": {}
   },
-  "open": true,
-  "opened": 3
+  "open": false,
+  "opened": 4
 }
