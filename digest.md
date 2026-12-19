@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:50:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:50:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T21 farm-gate-drops-update-files
-
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## tent-policy-agent-cache
 
+- 12-19 14:50 settle by arbiter: decision add: Card 4's tests write the gate config through configengine.Set, because PATTERN-test-stand-ins says a test never hand-writes another module's config, and a config file of another module is written by configengine.Set over that module's template; configengine.Set needs the base directory <bolt>/_lym to exist. The round 3 plan review reported card 4's hand-written gate config as a violation it could not raise under its incremental rule.
 - 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 14:44 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 14:44 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
@@ -33,6 +27,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
+
+## T21 farm-gate-drops-update-files
+
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## git-reads-in-process
 
