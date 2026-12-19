@@ -1,14 +1,13 @@
 {
   "current_producer": "Discussion-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/reviews/discussion/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record the answer with `lym loom decision add test-cut-cli-misc`, then decide with `lym loom circling accept test-cut-cli-misc`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `test-cut-cli-misc` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/reviews/discussion/round-2-escalation.md` with a one-shot fork. Way forward: record each answer with \"lym loom decision add test-cut-cli-misc --by parent\", one entry per answered finding, then decide with \"lym loom circling accept test-cut-cli-misc\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Discussion-Bouncer",
     "last": "Discussion-Bouncer → awaiting",
-    "wait": "bouncer Discussion-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/reviews/discussion/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record the answer with `lym loom decision add test-cut-cli-misc`, then decide with `lym loom circling accept test-cut-cli-misc`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {
