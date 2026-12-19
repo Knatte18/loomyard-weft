@@ -1,6 +1,6 @@
 # Replace board, creel and Slack narrow tests with broad flows
 
-`test-cut-board-creel-slack` · Task · enhancement, testkit · draft
+`test-cut-board-creel-slack` · Task · enhancement, testkit
 
 ## Goal
 
