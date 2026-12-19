@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:37:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:37:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-webster
+## T9 test-cut-webster
 
+- 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
