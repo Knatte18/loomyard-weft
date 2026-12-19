@@ -2,8 +2,6 @@
 
 `dobby-pass-gate-remaining-calls` · Task · bug, dobby, tender, batten, board, landing · starting · Open-Window
 
-Depends on: [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md)
-
 ## Seen
 
 An in-process pass carries its own network gate on its context, and its catch-up fetches, Bolt pull, owed pushes, hand-over and verdict fetches go out under it.
