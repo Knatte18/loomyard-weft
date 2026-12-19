@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -497,6 +496,15 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-19T19:49:11Z",
       "started_at": "2026-12-19T19:48:42Z",
+      "block": "Arras"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-19T19:50:52Z",
+      "started_at": "2026-12-19T19:50:52Z",
+      "by": "shed",
       "block": "Arras"
     }
   ],
