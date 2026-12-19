@@ -1,0 +1,11 @@
+status: OK
+head_sha: a9597b7633aff8a16713b956da217e29b9f438eb
+journal: |
+  flowrig_integration_test.go now holds bareHub, seedBeamFlowBoard and dobbyflow's helpers.
+  copyHub has no caller left in battencli; card 15 leaves its deletion to the package's cut card.
+  The four verbs' records-prime refusal is now in taskPairStepNonPrimeRefusal (pairflow), and
+  deploy_integration_test.go is one serial table.
+  Card 16 removed assertions; its commit carries the Loosened-Check lines.
+reads:
+  - path: internal/battencli/flowrig_integration_test.go
+    holds: "the tier1 hub templates, copyHub and the flows' shared helpers"

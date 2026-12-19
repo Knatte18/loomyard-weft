@@ -123,3 +123,14 @@ their file headers now name only what remains.
 Reads:
 - `internal/battencli/rig_test.go`: the package's tier0 receivers and arranging helpers
 - `internal/battencli/wiring_test.go`: the wiring test, one subtest per rule caller
+
+## Batch 15-batten-flowrig-outliers, attempt 1
+
+flowrig_integration_test.go now holds bareHub, seedBeamFlowBoard and dobbyflow's helpers.
+copyHub has no caller left in battencli; card 15 leaves its deletion to the package's cut card.
+The four verbs' records-prime refusal is now in taskPairStepNonPrimeRefusal (pairflow), and
+deploy_integration_test.go is one serial table.
+Card 16 removed assertions; its commit carries the Loosened-Check lines.
+
+Reads:
+- `internal/battencli/flowrig_integration_test.go`: the tier1 hub templates, copyHub and the flows' shared helpers

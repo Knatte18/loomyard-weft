@@ -1,7 +1,7 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "e7666bb373eb5bcf6e43092ed09779097506ecf1ddc1773a02c1358d359433d7",
+  "planFingerprint": "be5d27f4a61eba751396eb12999ba198d3852501bb945ab7e3c3bc4bb3a49750",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
@@ -18,7 +18,7 @@
     "12-batten-dobby-read-rules.md": "0dbff99af9e0ec79517691d75040c2fa9e043b3b233f26307eab4598f8b461f0",
     "13-batten-arm-rules.md": "775eea9902b675a2a82f654305cb7f9fed9185325f1ba6daa081c9927c25835a",
     "14-batten-tier0-rig-wiring.md": "1d3ba623427e58c974902b97766e43228f6a466645df3aea476bc49cec15740d",
-    "15-batten-flowrig-outliers.md": "769d7075b3d70b415ef4b2573c50058fb0a069fcdebfde78d2a086ec4b0843eb",
+    "15-batten-flowrig-outliers.md": "32eedd6168e879999f2a194af3ddb9ce825f7cfed01a07ef81882f9e6618166d",
     "16-batten-flow-cut.md": "98bc2eea6932824c02c000c6a746a869f2205842b94fe746aacb94f9ed1ff3af",
     "17-batten-cut.md": "ab024673265c3add671912a4745b10942bac228e68cfca321895e85fadc2ca5c",
     "18-shed-innerrun-rules.md": "4cfff95c8d2831131beac7653b9c1dbf75ad7d598ea724fef01bf42c83921c03",
@@ -533,7 +533,7 @@
         "17-batten-cut"
       ],
       "profile": "dag",
-      "estimate": 598070,
+      "estimate": 596990,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -549,7 +549,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 268460,
+        "read_union": 267380,
         "cards": [
           {
             "card": 17,
@@ -577,7 +577,7 @@
               "file:internal/battencli/codetipsettle_test.go": 1740,
               "file:internal/battencli/commanddeps_test.go": 744,
               "file:internal/battencli/commitstatus_test.go": 4776,
-              "file:internal/battencli/continue_pass_test.go": 3900,
+              "file:internal/battencli/continue_pass_test.go": 1008,
               "file:internal/battencli/createflow_integration_test.go": 11376,
               "file:internal/battencli/dobbyflow_integration_test.go": 8172,
               "file:internal/battencli/dobbynotice_test.go": 8496,
@@ -602,22 +602,24 @@
               "file:internal/battencli/parentlock_test.go": 1284,
               "file:internal/battencli/passgate_integration_test.go": 2340,
               "file:internal/battencli/paths_test.go": 1332,
-              "file:internal/battencli/pausehold_test.go": 2892,
-              "file:internal/battencli/predrive_test.go": 3552,
+              "file:internal/battencli/pausehold_test.go": 1236,
+              "file:internal/battencli/predrive_test.go": 1668,
               "file:internal/battencli/readoptflow_integration_test.go": 4428,
               "file:internal/battencli/refusal_test.go": 852,
-              "file:internal/battencli/reopen_window_test.go": 2316,
+              "file:internal/battencli/reopen_window_test.go": 1056,
               "file:internal/battencli/review_test.go": 384,
-              "file:internal/battencli/run_test.go": 10944,
+              "file:internal/battencli/rig_test.go": 5676,
+              "file:internal/battencli/run_test.go": 9012,
               "file:internal/battencli/runsettings_test.go": 3012,
               "file:internal/battencli/runshedflow_integration_test.go": 3300,
               "file:internal/battencli/runviewstatus_test.go": 888,
               "file:internal/battencli/specfill_test.go": 1368,
-              "file:internal/battencli/startguard_test.go": 11148,
-              "file:internal/battencli/step_test.go": 2448,
+              "file:internal/battencli/startguard_test.go": 10896,
+              "file:internal/battencli/step_test.go": 1008,
               "file:internal/battencli/teardownflow_integration_test.go": 4536,
-              "file:internal/battencli/wire_seams_test.go": 11916,
+              "file:internal/battencli/wire_seams_test.go": 8928,
               "file:internal/battencli/wire_test.go": 12864,
+              "file:internal/battencli/wiring_test.go": 7548,
               "file:pattern/PATTERN-pair-remote.md": 3060,
               "file:pattern/PATTERN-run-fsm.md": 984,
               "package:internal/battencli": 2000,
@@ -967,6 +969,35 @@
         "9b0be2e9a568952a2b8c0009965fa99345a58d1f"
       ]
     },
+    "15": {
+      "slug": "batten-flowrig-outliers",
+      "cards": [
+        "15-batten-flowrig-outliers",
+        "16-batten-flow-cut"
+      ],
+      "cardHashes": {
+        "15-batten-flowrig-outliers": "32eedd6168e879999f2a194af3ddb9ce825f7cfed01a07ef81882f9e6618166d",
+        "16-batten-flow-cut": "98bc2eea6932824c02c000c6a746a869f2205842b94fe746aacb94f9ed1ff3af"
+      },
+      "startSha": "9b0be2e9a568952a2b8c0009965fa99345a58d1f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:11:24Z",
+      "begunAt": "2026-12-19T19:11:24Z",
+      "endedAt": "2026-12-19T19:29:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-batten-flowrig-outliers",
+        "status": "done",
+        "head_sha": "a9597b7633aff8a16713b956da217e29b9f438eb",
+        "deviations": [
+          "internal/battencli/teardownflow_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "a9597b7633aff8a16713b956da217e29b9f438eb"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1213,6 +1244,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:50:34Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/15-batten-flowrig-outliers-a1.yaml",
+      "strandGuid": "b84c4087e8465bea64abe4acc894f240",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:11:24Z"
     }
   ],
   "batchEnds": {
@@ -1220,11 +1261,12 @@
     "10": "06dc55499ae03be2ca2dbde9d2496f53190699ec",
     "13": "74f338073bf79662bd5a6ff154202d6b13e99b73",
     "14": "9b0be2e9a568952a2b8c0009965fa99345a58d1f",
+    "15": "a9597b7633aff8a16713b956da217e29b9f438eb",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "9b0be2e9a568952a2b8c0009965fa99345a58d1f"
+  "lastEnd": "a9597b7633aff8a16713b956da217e29b9f438eb"
 }

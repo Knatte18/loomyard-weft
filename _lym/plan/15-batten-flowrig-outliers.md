@@ -1,7 +1,7 @@
 # Card 15 — batten-flowrig-outliers
 
 **Create:**
-- `plan:internal/battencli#bareHub` -> `var bareHub hubforge.Registration`
+- `internal/battencli#bareHub`
 
 **Move:**
 - `internal/battencli#seedBeamFlowBoard`
