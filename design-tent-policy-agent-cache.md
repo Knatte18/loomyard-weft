@@ -1,6 +1,6 @@
 # One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0
 
-`tent-policy-agent-cache` · Task · feature, shuttle, cwd, gate, codex, docs · running · Plan-Burler-Review
+`tent-policy-agent-cache` · Task · feature, shuttle, cwd, gate, codex, docs · running · Plan-Burler-Fix
 
 Decision record: [Sketch](decision-tent-policy-agent-cache.md)
 
