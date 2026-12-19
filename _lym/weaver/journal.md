@@ -149,3 +149,27 @@ Reads:
 - `internal/webstercli/resetflow_test.go`: TestResetVerbFlow, holding the reset and host-run rules of reset_test.go and hostreset_test.go
 - `internal/webstercli/wiringflow_test.go`: TestWiringFlow, holding the pre-run, sync and subpath rules
 - `docs/research/no-fake-other-modules/webster-shed.md` lines 35-49: stand-in rows of webstercli
+
+## Batch 21-cli-cut, attempt 1
+
+After figures for the change description (before figures are in the plan overview).
+Test lines and top-level tests other than TestMain: websterengine 26262/224 -> 18395/110; webstercli 8853/96 -> 6467/56; webstercore (new) 975/11.
+Redundancy report after the cut (.scratch/test-redundancy-test-cut-webster.md, not committed):
+`redundancy: internal/websterengine (110 tests)`, `redundancy: internal/webstercli (56 tests)`, `redundancy: internal/webstercore (11 tests)`.
+Candidate lists: websterengine TestCheckParent_KeysDistinctAndStable, TestWebsterGeometryHelpers,
+TestRebaseline_AfterRecordBatchBoundBegunCard_Regression330, TestRecoverBatch_AmendedCards;
+webstercli TestCardFixerOn, TestWire_StandaloneMode (both kept for what they assert); webstercore TestWayForwardSteps.
+tier0 git_calls, both 0: websterengine measured 2026-12-19T20:54:30, call 1797710062493431367-1606585, start 20:54:30;
+webstercli measured 20:57:59, call 1797710083853556006-1614684, start 20:57:59.
+tier1 git_calls: websterengine 1870 -> 1234 (849 passed, start 2026-12-19T20:58:29+01:00);
+webstercli 2149 -> 2240 (198 passed, 6 skipped, start 2026-12-19T20:59:05+01:00); webstercore none, its tests being tier0.
+The after runs ran on neve with --host local, not on septim: the farm refused this hub's lym build,
+so unlike the webstercli before figure nothing was skipped on a farm and rerun locally.
+No gate call reported a cost finding, so no baseline was raised.
+Builder call caps: webstercli 79, websterengine 160.
+Card 21 kept the host-run protections of the deleted host reset test as sub-steps of TestResetVerbFlow's host step.
+
+Reads:
+- `internal/webstercli/resetflow_test.go`: TestResetVerbFlow: the reset targets, owed push, partial reset, standalone keep and the host run's refusals
+- `internal/webstercli/verbs_test.go`: verbsFixture, the standing-fake verb tests and TestBracketVerbs_FabricSyncFailureKeepsSavedState
+- `internal/webstercli/doc.go`: the package doc, with the Tests section naming the rig, the flows and the core rows

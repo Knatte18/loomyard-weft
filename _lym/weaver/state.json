@@ -1,7 +1,7 @@
 {
   "runGuid": "141314baddc953c387b0b3ecb4202027",
   "planRecordsCommit": "861ebe2d382fc05b8cea533112679c201181881b",
-  "planFingerprint": "182c43dd1a954ffe039be87a268f7714527a8d55154b929b529195e9150ff5f3",
+  "planFingerprint": "66573908a448a9cb8637d069571b28d6bc0896400077fff5ae3ea65b480ae2b2",
   "planFileHashes": {
     "00-overview.md": "4335068850a2c6bce2bd661f2fa0df9ed4b182d86cefdf260cf30ace88e923aa",
     "01-core-leaf.md": "e9374ed9d4b6ae651f8f75e25a898a0cb0a1295c19c0dd34fe19714ca9e6a4cc",
@@ -25,7 +25,7 @@
     "19-cli-wiring-flow.md": "32b3d8b6430a92245cd50fb9c3bae5ba5258acb825ed49a6b6864d16129b583f",
     "20-cli-verify-flow.md": "b4ca098f80033bd2f1d893a3232af9cbb801bf647188edf04ee899e09fa534cc",
     "21-cli-cut.md": "d3e4975f2908e1b1cb0b3517131ea071f1ed84fa4b1f5db62ccb017c456189c2",
-    "22-builder-caps-and-figures.md": "89860e155aee470683995a4cccca99ecd5648146fbda56e8f9431eb1c5639a97"
+    "22-builder-caps-and-figures.md": "3b03f53ea8e8fbacc220f2360cc2461976d3ce9ff8d0cafdda2d86f4244ee347"
   },
   "planOverviewFrameHash": "814a484a16c4ffe37b2a04e34c4b7006774d0a78c633ba31b28e7b6c7c8b3c14",
   "partition": [
@@ -796,6 +796,32 @@
         "746e4a94163b64dd347d9a54d445a8501eb79040"
       ]
     },
+    "21": {
+      "slug": "cli-cut",
+      "cards": [
+        "21-cli-cut",
+        "22-builder-caps-and-figures"
+      ],
+      "cardHashes": {
+        "21-cli-cut": "d3e4975f2908e1b1cb0b3517131ea071f1ed84fa4b1f5db62ccb017c456189c2",
+        "22-builder-caps-and-figures": "3b03f53ea8e8fbacc220f2360cc2461976d3ce9ff8d0cafdda2d86f4244ee347"
+      },
+      "startSha": "5fee9a1d51d0de67d1b0cfd2118101fd98a80a7d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:29:13Z",
+      "begunAt": "2026-12-19T19:29:13Z",
+      "endedAt": "2026-12-19T20:02:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "21-cli-cut",
+        "status": "done",
+        "head_sha": "7787449a997133e00d4a03ae92bdd87ed1be6497"
+      },
+      "cardShas": [
+        "7787449a997133e00d4a03ae92bdd87ed1be6497"
+      ]
+    },
     "3": {
       "slug": "merge-rules",
       "cards": [
@@ -1073,6 +1099,16 @@
       "strandName": "ly:test-cut-webster:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:46:27Z"
+    },
+    {
+      "batch": 21,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/21-cli-cut-a1.yaml",
+      "strandGuid": "46082fe9a5c1f0ff82f87f390ec18939",
+      "strandName": "ly:test-cut-webster:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:29:13Z"
     }
   ],
   "batchEnds": {
@@ -1081,6 +1117,7 @@
     "11": "af4734de8507a277d1d327dd3c8980ddbbe9e481",
     "16": "5fee9a1d51d0de67d1b0cfd2118101fd98a80a7d",
     "2": "746e4a94163b64dd347d9a54d445a8501eb79040",
+    "21": "7787449a997133e00d4a03ae92bdd87ed1be6497",
     "3": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e",
     "4": "36b6c205d4f828dae3577abc75ad7772ced4b8b0",
     "5": "c98ca878c7c8bb580fa62f5facbb59bbe76edc0a",
@@ -1088,5 +1125,5 @@
     "7": "5a841458c23e546da1a146841e883e58a890454c",
     "8": "f19eee9602e966b6b2a9794123ce7c23289238bc"
   },
-  "lastEnd": "5fee9a1d51d0de67d1b0cfd2118101fd98a80a7d"
+  "lastEnd": "7787449a997133e00d4a03ae92bdd87ed1be6497"
 }
