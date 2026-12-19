@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:30:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:30:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-0ae4d0
@@ -1482,6 +1482,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 12:30 board-write by operator: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T14 dobby-pass-panic-containment
 - 12-19 12:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:23 board-write by operator: changed T9 gatecli-test-cost-cut: depends_on; removed T3 gate-report-slowest-tests
 - 12-19 12:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
