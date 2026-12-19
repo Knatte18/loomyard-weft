@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:29:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:30:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut
+
+- 12-19 17:30 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-19 14:20 board-write by ly:orch: changed P4 test-cut: body, title
+- 12-19 14:11 board-write by ly:orch: created P4 test-cut (project)
 
 ## T4 driftcli-repeats-engine-cases
 
@@ -484,11 +490,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## P4 test-cut
-
-- 12-19 14:20 board-write by ly:orch: changed P4 test-cut: body, title
-- 12-19 14:11 board-write by ly:orch: created P4 test-cut (project)
 
 ## answerer-verdict-seq-field
 
