@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T11:36:23Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-reexec-hol-followup-ef7bb3/_lym/landing/summary.md",
+      "at": "2026-12-19T11:43:57Z",
+      "started_at": "2026-12-19T11:36:27Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T11:42:04.76701027Z",
+          "end": "2026-12-19T11:42:04.786134571Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T11:42:04.898782492Z",
+          "end": "2026-12-19T11:43:56.387565527Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T11:43:56.442427471Z",
+          "end": "2026-12-19T11:43:56.445417354Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T11:43:56.505446904Z",
+          "end": "2026-12-19T11:43:56.694108148Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T11:43:56.772459467Z",
+          "end": "2026-12-19T11:43:56.773993767Z"
+        }
+      ]
     }
   ],
   "product": {
