@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Review round 1 escalated with cause decision, and the task's scope is closed. The only open decision finding is F2: does a gate that fails the package and names the merge as the way forward build the Change? The board entry's Change allows two readings. Its third sentence says the hand-back names the merge, so the sent-back run can be the one that merges. The narrower reading is the hand-back form, and it is also the sound design, because a gate that merged into the branch it tests would change the tree it is testing. I ruled that the diff as it stands builds the merge-and-re-run branch. That ruling leaves the fixer no work. The fixer fixed F1 and F3 to F12 in round 1. The verifier closed F1, the round's one BLOCKING finding, and no BLOCKING ledger entry is open. The escalation brief reports the live gate as not red (live_red false) and names no refusal. The landing summary now says the gate does not merge. With the round below the hard cap, the rulings leaving no fixer work, no open BLOCKING finding and a gate that is not red, I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept baseline-stale-branch --why \"Arbiter ruling on F2: the hand-back form, in which the gate fails the package, names the lacked landing in its line and names the merge of the parent branch as the way forward that the sent-back run performs, builds the Change's merge-and-re-run branch. This is the narrower reading the entry admits; a gate that merges into the tree it tests would change the tree under test. The rulings leave no fixer work; F1, the one BLOCKING finding, is closed by the verifier, and the round's live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/baseline-stale-branch/_lym/shed/baseline-stale-branch/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/baseline-stale-branch/_lym/shed/baseline-stale-branch/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step baseline-stale-branch --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "The gate keeps failing the package, names the landing the branch lacks in its line and names the merge of the parent branch as the hand-back's way forward, which the sent-back run carries out. This form builds the Change's merge-and-re-run branch, so the gate does not merge and does not judge against the merge base's baseline."
+    }
+  ]
+}
