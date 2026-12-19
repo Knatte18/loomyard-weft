@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 11:24 UTC; every age below is as of then.
+Rendered 2026-12-19 11:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | starting · Open-IDE | neve |  | 1h<br>1m | gate |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | Preflight | neve |  | 1h<br>1m | gate |
 
 ### Layer A (2)
 
