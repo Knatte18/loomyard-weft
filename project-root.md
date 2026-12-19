@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 11:01 UTC; every age below is as of then.
+Rendered 2026-12-19 11:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,24 +14,24 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | landing · Finalize | neve | `B [2]` | 27m<br>27m |  |
-| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>5m | shuttle, creel |
-| T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | Code-Burler-Review | neve | `B [2]` | 15h<br>11m | dobby |
+| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | landing · Finalize | neve | `B [2]` | 28m<br>28m |  |
+| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>7m | shuttle, creel |
+| T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | Code-Burler-Review | neve | `B [2]` | 15h<br>12m | dobby |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 15h<br>15h | dobby, batten |
-| T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>5m | cwd, fabric |
+| T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | Drift-Verify | neve | `B [2]` | 1h<br>7m | cwd, fabric |
 
 ## Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T14<br>T1 |  |  | 1h<br>1h | dobby, tender, batten, board, landing |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>11m | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>12m | shuttle |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 49m<br>49m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 51m<br>50m | dobby, batten, landing |
 
 ## Enhancements (1)
 
