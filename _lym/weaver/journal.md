@@ -71,3 +71,15 @@ The rig is internal/shedengine/testsupport_test.go; its doc comments were re-wra
 
 Reads:
 - `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
+
+## Batch 10-shedengine-rig, attempt 2
+
+Card 10 is committed (6e1ef38e6); attempt 2 made no new commit.
+The card gate still fails on one finding only: tier1 cost baseline on internal/shedengine,
+2226 processes and git calls against an allowance of 2192.4 (baseline 1827). All 446 tier1 tests passed.
+The gate reports the baseline as behind, and `git merge-base --is-ancestor 09fd48822 HEAD` confirms main is not merged in.
+If the finding stays after the merge, the shedengine cut card has to bring the cost down or the rise has to be stated.
+The rig is internal/shedengine/testsupport_test.go.
+
+Reads:
+- `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers

@@ -453,7 +453,7 @@
         "16-shedengine-cut"
       ],
       "profile": "dag",
-      "estimate": 308450,
+      "estimate": 308426,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -469,40 +469,40 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 120980,
+        "read_union": 120956,
         "cards": [
           {
             "card": 16,
             "card_text": 816,
             "reads": {
               "file:_lym/landing/test-cut-figures.md": 1752,
-              "file:internal/shedengine/activity_test.go": 2892,
-              "file:internal/shedengine/awaiting_test.go": 3036,
-              "file:internal/shedengine/budgetexempt_test.go": 3552,
-              "file:internal/shedengine/entry_test.go": 4668,
+              "file:internal/shedengine/activity_test.go": 2796,
+              "file:internal/shedengine/awaiting_test.go": 2640,
+              "file:internal/shedengine/budgetexempt_test.go": 3312,
+              "file:internal/shedengine/entry_test.go": 4356,
               "file:internal/shedengine/failedstop_test.go": 1092,
-              "file:internal/shedengine/gateattempts_test.go": 1332,
-              "file:internal/shedengine/goto_test.go": 10248,
-              "file:internal/shedengine/gotobudget_test.go": 996,
+              "file:internal/shedengine/gateattempts_test.go": 1200,
+              "file:internal/shedengine/goto_test.go": 9264,
+              "file:internal/shedengine/gotobudget_test.go": 684,
               "file:internal/shedengine/haltfacts_test.go": 804,
-              "file:internal/shedengine/historyfold_test.go": 3012,
+              "file:internal/shedengine/historyfold_test.go": 2760,
               "file:internal/shedengine/lockedcheck_test.go": 1992,
               "file:internal/shedengine/progress_test.go": 1440,
               "file:internal/shedengine/refusal_test.go": 2268,
               "file:internal/shedengine/replayfinalize_integration_test.go": 2460,
-              "file:internal/shedengine/reroute_test.go": 3096,
-              "file:internal/shedengine/run_commitstatus_test.go": 5016,
-              "file:internal/shedengine/run_pause_test.go": 6360,
-              "file:internal/shedengine/run_persist_test.go": 6588,
+              "file:internal/shedengine/reroute_test.go": 2784,
+              "file:internal/shedengine/run_commitstatus_test.go": 4908,
+              "file:internal/shedengine/run_pause_test.go": 5904,
+              "file:internal/shedengine/run_persist_test.go": 6168,
               "file:internal/shedengine/run_routing_test.go": 13536,
               "file:internal/shedengine/status_test.go": 4320,
-              "file:internal/shedengine/step_equivalence_test.go": 2148,
-              "file:internal/shedengine/step_fold_test.go": 2508,
+              "file:internal/shedengine/step_equivalence_test.go": 1932,
+              "file:internal/shedengine/step_fold_test.go": 2388,
               "file:internal/shedengine/step_test.go": 10680,
               "file:internal/shedengine/takeoverrun_integration_test.go": 8808,
-              "file:internal/shedengine/testsupport_test.go": 2064,
-              "file:internal/shedengine/transient_test.go": 1932,
-              "file:internal/shedengine/validate_test.go": 2484,
+              "file:internal/shedengine/testsupport_test.go": 6624,
+              "file:internal/shedengine/transient_test.go": 1860,
+              "file:internal/shedengine/validate_test.go": 2328,
               "file:internal/shedengine/yield_test.go": 1080,
               "package:_lym/landing": 2000,
               "package:internal/shedengine": 2000,
@@ -1455,10 +1455,22 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a1.yaml",
       "strandGuid": "79cbbeaf62283071e930a256e9abe91a",
       "strandName": "ly:test-cut-shed:weaver",
-      "inFlight": true,
       "outcome": "needs_parent",
       "cause": "run `lym fabric merge-in main` in the test-cut-shed worktree (it lacks 09fd48822, which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card 10-shedengine-rig`",
       "beganAt": "2026-12-19T17:20:40Z"
+    },
+    {
+      "batch": 10,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/10-shedengine-rig-a2.yaml",
+      "strandGuid": "be6e5007794ae73164ae76ad81082c06",
+      "strandName": "ly:test-cut-shed:weaver",
+      "inFlight": true,
+      "outcome": "needs_parent",
+      "cause": "run `lym fabric merge-in main` in the test-cut-shed worktree (HEAD still lacks 09fd48822, which set the shedengine tier1 cost baseline), then re-run `lym gate test --gate card --card 10-shedengine-rig`",
+      "beganAt": "2026-12-19T17:29:15Z",
+      "reentry": true
     }
   ],
   "batchEnds": {
@@ -1469,5 +1481,10 @@
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "6e1ef38e66c8364a930d8119583875a77f5d8c91"
+  "lastEnd": "6e1ef38e66c8364a930d8119583875a77f5d8c91",
+  "stop": {
+    "kind": "needs_parent",
+    "batch": 10,
+    "reentered": true
+  }
 }
