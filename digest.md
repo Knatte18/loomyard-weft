@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:45:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:46:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-keep-runs-on-septim
+
+- 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
+- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
+- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## peer-slots-verb
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
 - 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
 - 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
-
-## T4 farm-keep-runs-on-septim
-
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
-- 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
-- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## baseline-stale-branch
 
@@ -1826,5 +1827,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:58 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T18 arras-hint-lacks-motif-reason
 - 12-18 14:52 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:51 board-write by operator: changed T17 peer-service-pairing: ahead_of, depends_on; changed P3 unattended-nights: order; changed T23 scoper-none-silent-nested-module: depends_on; removed T16 peer-start-root-steps
-- 12-18 14:45 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-catchup-board-ahead` (`dobby-catchup-board-ahead`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-catchup-board-ahead`, because B1 waited only on open tasks, so it became a draft darn task of profile light (a bug on dobby and board); its waits were set and the task released.
 

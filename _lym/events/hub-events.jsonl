@@ -10356,3 +10356,4 @@
 {"time":"2026-12-19T14:44:59.080417524Z","id":"dc551ae9729178e0","machine":"neve","actor":"ly:orch","handle":"T7","slug":"peer-slots-verb","kind":"board-write","what":"changed T7 peer-slots-verb: touches","why":""}
 {"time":"2026-12-19T14:45:04.169518812Z","id":"06d0ce4a58393333","machine":"neve","actor":"ly:orch","handle":"T7","slug":"peer-slots-verb","kind":"board-write","what":"changed T7 peer-slots-verb: released, status draft → none","why":""}
 {"time":"2026-12-19T14:45:05.472248149Z","id":"7fe21f845267c25c","machine":"neve","actor":"ly:DOBBY","slug":"peer-slots-verb","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T14:46:18.670156444Z","id":"b14bfad09f44df97","machine":"neve","actor":"ly:orch","handle":"T4","slug":"farm-keep-runs-on-septim","kind":"board-write","what":"changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights","why":""}
