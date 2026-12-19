@@ -700,7 +700,10 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "dobby-pass-wave-followup-a0c69b",
+        "lym-idle-process-memory"
+      ],
       "touches": [
         "internal/dobbyengine",
         "internal/beamcli/dobbydeps.go"
@@ -710,7 +713,7 @@
       "body": "## What happened\n\nOn 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56.\nThe prime beam config reads `land_notice: on`, and the task sets no `run_settings` override.\nNo landing notice reached `ly:orch`: no creel mail, no relay or autonomy forward.\nThe orch was waiting for it to lift nine holds, so they stood until the operator asked.\nThe board tidy line that came after reported 5 earlier landings and did not include this one.\n\n## Find out\n\n- Whether the dobby sent the notice and where it went, from its trace logs around 19:07.\n- Whether the deploy that followed the landing (8f03d9513, a mid-deploy commit) dropped it.\n- Fix the cause, so a landing with land_notice on always reaches the orch.",
       "status": "draft",
       "created": "2026-12-19T18:32:28Z",
-      "revised": "2026-12-19T18:32:52Z",
+      "revised": "2026-12-19T18:32:55Z",
       "profile": "light"
     }
   ],
