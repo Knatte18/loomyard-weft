@@ -2,6 +2,17 @@
 
 `farm-probe-wsl-o-followup-c9700c` · Note · enhancement, farm
 
-lymnet/testkit/farmkit/probes/septim-osrelease was rebuilt by hand from the kernel release named in the version lines of the other Septim recordings, because no run agent can run a command on Septim. The operator runs cat /proc/sys/kernel/osrelease in Septim's WSL2 distribution. The file then takes that output byte for byte, and its sources.yaml entry takes the real command and date and drops the rebuilt note, as PATTERN-test-stand-ins asks of a recording of the operating system.
+`lymnet/testkit/farmkit/probes/septim-osrelease` was rebuilt by hand in run farm-probe-wsl-only-on-wsl,
+from the kernel release named in the version lines of the other Septim recordings.
 
-The arbiter of run farm-probe-wsl-only-on-wsl left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the rebuilt lymnet/testkit/farmkit/probes/septim-osrelease byte for byte as it stands (one line, 6.6.87.2-microsoft-standard-WSL2), marked as rebuilt. The fixer corrects only its entry in lymnet/testkit/farmkit/probes/sources.yaml. Set date to 2026-12-19. Replace command with a statement that no command ran and that the file was rebuilt by hand from the kernel release in the version lines of the septim-mounts and septim-wsl.conf entries. Keep machine and version. Keep a note saying it is rebuilt, not recorded, and that the operator recorded that version on Septim on 2026-11-29. No other file changes for F1.
+## Recorded on Septim
+
+On 2026-12-19 the orch ran, on Septim, `wsl -u henri -- cat /proc/sys/kernel/osrelease`.
+Its output, byte for byte, is the one line `6.6.87.2-microsoft-standard-WSL2` followed by a newline (33 bytes),
+the same bytes as the rebuilt file.
+
+## Change
+
+- Keep `septim-osrelease` as it stands, since the recording matches it.
+- In its `lymnet/testkit/farmkit/probes/sources.yaml` entry, set `command` to `cat /proc/sys/kernel/osrelease`, `date` to 2026-12-19,
+  and drop the note that says the file was rebuilt, as PATTERN-test-stand-ins asks of a recording of the operating system.
