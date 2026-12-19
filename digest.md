@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:56:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:02:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
@@ -1553,6 +1553,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 14:02 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T2 dobby-pass-gate-remaining-calls
 - 12-19 13:56 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T10 farmlive-release-only
 - 12-19 13:54 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 13:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
