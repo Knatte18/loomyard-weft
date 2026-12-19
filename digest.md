@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:35:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:35:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## baseline-stale-branch
+
+- 12-19 14:35 landing by ly:DOBBY: baseline-stale-branch: landed as ffbdc9460d93
+- 12-19 14:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 14:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: the hand-back form, in which the gate fails the package, names the lacked landing in its line and names the merge of the parent branch as the way forward that the sent-back run performs, builds the Change's merge-and-re-run branch. This is the narrower reading the entry admits; a gate that merges into the tree it tests would change the tree under test. The rulings leave no fixer work; F1, the one BLOCKING finding, is closed by the verifier, and the round's live gate is not red.
+- 12-19 13:54 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:54 board-write by ly:orch: changed T7 baseline-stale-branch: released, status draft → none, because Halted two runs today; full auto, gate speed first.
+- 12-19 13:54 board-write by ly:orch: created T7 baseline-stale-branch (task)
 
 ## test-cut-loom-plan
 
@@ -40,15 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
 - 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
-
-## baseline-stale-branch
-
-- 12-19 14:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 14:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: the hand-back form, in which the gate fails the package, names the lacked landing in its line and names the merge of the parent branch as the way forward that the sent-back run performs, builds the Change's merge-and-re-run branch. This is the narrower reading the entry admits; a gate that merges into the tree it tests would change the tree under test. The rulings leave no fixer work; F1, the one BLOCKING finding, is closed by the verifier, and the round's live gate is not red.
-- 12-19 13:54 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:54 board-write by ly:orch: changed T7 baseline-stale-branch: released, status draft → none, because Halted two runs today; full auto, gate speed first.
-- 12-19 13:54 board-write by ly:orch: created T7 baseline-stale-branch (task)
 
 ## T20 test-growth-guard
 
