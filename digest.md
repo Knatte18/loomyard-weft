@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:48:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-reads-in-process
+
+- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
+- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
+- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## loomcli-pair-beam-git-cut
 
@@ -11,13 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## git-reads-in-process
-
-- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
-- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## T18 dobby-pass-pause-followup-ed4690
 
