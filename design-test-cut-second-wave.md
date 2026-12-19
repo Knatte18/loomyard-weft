@@ -2,6 +2,8 @@
 
 `test-cut-second-wave` · Note · user, testkit
 
+Depends on: [`test-cut-shuttle`](design-test-cut-shuttle.md)
+
 ## Decide
 
 When test-cut-shuttle has landed, read its result and decide whether a second batch of test-cut tasks is filed.
