@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:50:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:50:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-read-sharing
+
+- 12-19 15:50 landing by ly:DOBBY: finalize-read-sharing: landed as fbe14723c31b
+- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:42 settle by ly:orch: resume
+- 12-19 15:42 settle by ly:orch: circling accept: Code-Bouncer round 1
+- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
+- 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
+- 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
+- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## fixture-pair-add-cheap
 
@@ -55,22 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## finalize-read-sharing
-
-- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:42 settle by ly:orch: resume
-- 12-19 15:42 settle by ly:orch: circling accept: Code-Bouncer round 1
-- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
-- 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
-- 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
-- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## test-growth-guard
 
