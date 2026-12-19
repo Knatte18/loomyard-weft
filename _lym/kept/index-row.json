@@ -1,0 +1,17 @@
+{
+  "slug": "testtiming-redundancy-memory",
+  "handle": "T6",
+  "title": "Bound testtiming -redundancy memory and run it capped, one at a time",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dea5cc2561e9c678fca4dd682bd55cec8800117c",
+  "landing_time": "2026-12-19T18:06:56Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
