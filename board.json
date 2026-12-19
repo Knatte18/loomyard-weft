@@ -633,6 +633,31 @@
       "revised": "2026-12-19T08:56:20Z",
       "released": "2026-12-19T08:56:23Z",
       "profile": "light"
+    },
+    {
+      "id": 3093,
+      "handle": "T12",
+      "slug": "bench-tier-times-neve-septim",
+      "title": "Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim",
+      "kind": "task",
+      "labels": [
+        "research",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "docs/research"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Question\n\nHow long does each gate tier take over the whole tree now, on Neve alone and on Septim,\nand is that lower than before the gate-speed work?\n\n## Calls\n\nThe writer runs each call from its own pane in the task worktree, at once, with no wait for a quiet machine:\n\n1. `lym gate test --tier 0 --no-carry --host local`\n2. `lym gate test --tier 1 --no-carry --host local`\n3. `lym gate test --tier 2 --no-carry --host local`\n4. The same three with `--host farm`, which run on Septim.\n\nSix calls, one repeat each, no other inputs.\n`--no-carry` keeps a green run of the unchanged tree from skipping a tier.\n\n## Report\n\nA file under `docs/research/` with one row per call: tier, host, wall seconds, tests run, CPU seconds,\nand the load during the call: the other runs going and the load average on that host.\nCompare with the earlier figures `lym gate report` holds for whole-tree calls before 2026-12-16,\nnaming the records it compares and saying where the load makes the comparison weak.\n",
+      "status": "draft",
+      "created": "2026-12-19T08:56:37Z",
+      "revised": "2026-12-19T08:56:37Z",
+      "profile": "driver"
     }
   ],
   "prime_owner": "neve",
