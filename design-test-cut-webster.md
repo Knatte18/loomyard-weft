@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · starting · Seed-IDE
+`test-cut-webster` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Goal
 
