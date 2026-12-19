@@ -1,6 +1,6 @@
 # Fold machinecli tests into a few broad flows that build fixtures once
 
-`test-fold-machinecli` · Task · enhancement, testkit · starting · Seed-Child
+`test-fold-machinecli` · Task · enhancement, testkit · starting · Open-Window
 
 ## Why
 
