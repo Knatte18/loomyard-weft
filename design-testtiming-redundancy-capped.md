@@ -2,8 +2,6 @@
 
 `testtiming-redundancy-capped` · Task · bug, tools, gate · running · Darn-Write
 
-Depends on: [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md)
-
 ## Problem
 
 `testtiming -redundancy` hung Neve on 2026-12-19: its parent process grew to 6.8 GB and filled the user slice's swap.
