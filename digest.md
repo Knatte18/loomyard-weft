@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:01:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:03:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-approve-hubs-slots
@@ -1449,7 +1449,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:44 landing by ly:DOBBY: hubforge-onerepo-fabric-teardown: landed as c141625acc80
 - 12-18 11:04 settle by ly:AUTONOMY: relayed the answerer's answer to question #9231 to ly:hubforge-onerepo-fabric-teardown:darn, because the answerer answered within the run's records
-- 12-18 11:03 settle by ly:AUTONOMY: started an answerer for question #9231 from ly:hubforge-onerepo-fabric-teardown:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## finalize-gate-reruns-same-head
 
@@ -1714,5 +1713,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:20 board-write by operator: changed P3 unattended-nights: order; changed T22 tenting-approved-followup-6eea60: depends_on; removed T31 step-loop-idle-s-followup-bb9e53
 - 12-18 11:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:16 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T11 planparser-extensionless-targets: depends_on; changed T42 stencil-shared-review-rules: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T12 raddle-filed-line-false-park; removed T41 stencil-fragment-includes
-- 12-18 11:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
