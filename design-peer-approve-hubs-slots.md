@@ -2,6 +2,8 @@
 
 `peer-approve-hubs-slots` · Task · bug, farm · draft
 
+Depends on: [`farm-probe-wsl-only-on-wsl`](design-farm-probe-wsl-only-on-wsl.md)
+
 ## Finding
 
 From `docs/research/peer-machines-live-trial.md` (c854015eb) and the operator's session on 2026-12-19:
