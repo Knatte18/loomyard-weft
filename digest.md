@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:39:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:39:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-dobby-batten
 
+- 12-19 15:39 settle by ly:orch: decision add: A wired tier0 test that alone holds a rule moves into the flow or a row, because Extending an existing table or flow before keeping or adding a test func is the cut's method and the rule test-growth-guard writes down.
 - 12-19 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:18 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
 - 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
@@ -1645,10 +1646,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by ly:orch: resume
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:39 settle by ly:orch: goto Finalize
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by ly:orch: goto Finalize
-- 12-18 15:39 settle by ly:orch: hold lift
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## scoper-none-silent-nested-module
 
@@ -1670,7 +1667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 15:39 settle by arbiter: driver spawn at failed of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by ly:orch: goto Code-Burler-Review
 
 ## Events with no entry
 
