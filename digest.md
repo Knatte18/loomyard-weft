@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:29:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:30:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 landing-batch-keeps-place
@@ -1639,6 +1639,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 21:30 settle by ly:triage: the triage agent settled its line: tasks made: `landing-batch-keeps-place` (`landing-batch-keeps-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-batch-keeps-place`, because Made the lone bug note landing-batch-keeps-place a darn task of profile solid and released it, waiting on the note's entries and on merge-in-landing-old-commit, which the board's chain notice named for internal/landingshed.
 - 12-19 21:28 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-keeps-place, because the note-to-task row gives the module the line's notes
 - 12-19 21:10 settle by ly:triage: the triage agent settled its line: tasks made: `beam-orch-strand-unlisted-name` (`beam-orch-strand-unlisted-name`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-orch-strand-unlisted-name`, because Made the bug note beam-orch-strand-unlisted-name a darn task of profile light, set it to wait on test-cut-cli-misc, which also changes internal/orchcli, and released it.
 - 12-19 21:08 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-orch-strand-unlisted-name, because the note-to-task row gives the module the line's notes
