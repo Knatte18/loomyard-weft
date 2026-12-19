@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 09:20 UTC; every age below is as of then.
+Rendered 2026-12-19 09:21 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -91,7 +91,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T4<br>T5<br>T2 |  |  | 13h<br>31m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T4<br>T5<br>T2 |  |  | 13h<br>32m | shuttle, cwd, gate, codex, docs |
 
 ### Research (1)
 
