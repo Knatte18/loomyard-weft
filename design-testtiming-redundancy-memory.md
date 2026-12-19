@@ -1,6 +1,6 @@
 # Bound testtiming -redundancy memory and run it capped, one at a time
 
-`testtiming-redundancy-memory` · Task · bug, tools, gate · draft
+`testtiming-redundancy-memory` · Task · bug, tools, gate
 
 ## Problem
 
