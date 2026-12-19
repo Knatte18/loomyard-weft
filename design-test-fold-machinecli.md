@@ -1,6 +1,6 @@
 # Fold machinecli tests into a few broad flows that build fixtures once
 
-`test-fold-machinecli` · Task · enhancement, testkit · running · Drift-Expect
+`test-fold-machinecli` · Task · enhancement, testkit · running · Darn-Write
 
 ## Why
 
