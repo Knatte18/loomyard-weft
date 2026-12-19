@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:48:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:50:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stale-branch-baseline-halt
+
+- 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## test-fold-ideengine
 
@@ -87,13 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T6 stale-branch-baseline-halt
-
-- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## T37 test-fold-configcli
 
@@ -1034,8 +1035,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
 - 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
-- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
-- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## gatecli-test-cost-cut
 
@@ -1625,7 +1624,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## burler-fix-gate-no-comment-lint
 
 - 12-18 21:18 landing by ly:DOBBY: burler-fix-gate-no-comment-lint: landed as 345b070cf8ee
-- 12-18 20:49 run-start by ly:DOBBY: started the run's first pass
 
 ## creel-broker-smoke-load-flake
 
@@ -1647,8 +1645,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
-- 12-18 20:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## tent-probe-private-home
 
@@ -1670,15 +1666,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## flaky-startcapture-wait-record
 
 - 12-18 20:50 landing by ly:DOBBY: flaky-startcapture-wait-record: landed as 46428239e77d
-- 12-18 20:49 settle by piecer: the piecer settled the run-notice quiet|running|1797624159000000000 with none, because The dobby stop said run flaky-startcapture-wait-record was at Finalize with no agent activity for 46m47s. Re-checked at 20:49 UTC: the run is now state done, Finalize finished (shed: step done, outcome=done), and its pusher was spawned at 21:49 local. The run moved on past the stop, so no verb was needed.
 
 ## gate-place-ignores-host-load
 
 - 12-18 20:50 landing by ly:DOBBY: gate-place-ignores-host-load: landed as 5ff455a1b3d3
-
-## E5 dobby-pass-wave-followup-ea1338
-
-- 12-18 20:48 board-write by operator: created E5 dobby-pass-wave-followup-ea1338 (note)
 
 ## Events with no entry
 
@@ -1850,6 +1841,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:56 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:55 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:50 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T20 gate-place-ignores-host-load
-- 12-18 20:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-18 20:49 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-0ae4d0, dobby-pass-wave-followup-ea1338, because the note-to-task row gives the module the line's notes
 
