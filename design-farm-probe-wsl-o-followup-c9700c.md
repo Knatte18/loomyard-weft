@@ -1,6 +1,6 @@
 # Record Septim's kernel release from the real machine
 
-`farm-probe-wsl-o-followup-c9700c` · Task · enhancement, farm · draft
+`farm-probe-wsl-o-followup-c9700c` · Task · enhancement, farm
 
 Depends on: [`farm-probe-wsl-only-on-wsl`](design-farm-probe-wsl-only-on-wsl.md)
 
