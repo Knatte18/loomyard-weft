@@ -836,22 +836,32 @@
     },
     {
       "id": 3145,
-      "handle": "E4",
+      "handle": "T22",
       "slug": "git-reads-in-pro-followup-da5076",
       "title": "Cut fixture-setup and transport git in the fabricengine test rig",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric",
-        "git"
+        "git",
+        "gate",
+        "testkit"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/fabricengine",
+        "internal/hubforge",
+        "internal/testkit"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "The task that moved the fabric engine's production git reads in process brought internal/fabricengine's tier1 git calls from 8,418 to 5,404. That misses the halving bar of 4,209.\nIts census in the landing summary shows that most of the remaining processes do not come from production reads.\nAbout 2,163 are children of another git (transport and hooks), about 1,725 are fixture setup and about 1,164 are writes and transport kept as git. Only about 748 are reads.\nThe halving cannot be reached by moving reads alone. It needs the test rig's fixture-setup git cut, for example by building fixtures once and copying them, or by writing them in process.\nIt also needs the transport children reduced. That work lies outside the finished task's Change, so the ruling left it to a later task.\n\nThe arbiter of run git-reads-in-process left this work outside the run when it ruled finding F1 of round 2 at Code-Bouncer: Accept 5,404 tier1 git calls for internal/fabricengine (a fall of about 36% from 8,418) as the outcome, applying the parent's ruling parent-4c461b; the run moves no more reads to chase the 4,209 bar, and the fixer has no work for F1.\n",
+      "body": "## Why\n\nThe task that moved the fabric engine's production git reads in process brought `internal/fabricengine`'s tier1 git calls\nfrom 8,418 to 5,404.\nThat misses the halving bar of 4,209.\nIts census in the landing summary shows that most of the remaining processes do not come from production reads:\n\n- about 2,163 are children of another git (transport and hooks);\n- about 1,725 are fixture setup;\n- about 1,164 are writes and transport kept as git;\n- about 748 are reads.\n\nThe halving cannot be reached by moving reads alone.\n\nThe arbiter of run `git-reads-in-process` left this work outside the run when it ruled finding F1 of round 2 at Code-Bouncer:\naccept 5,404 tier1 git calls for `internal/fabricengine` (a fall of about 36% from 8,418) as the outcome,\napplying the parent's ruling parent-4c461b;\nthe run moves no more reads to chase the 4,209 bar, and the fixer has no work for F1.\n\n## Change\n\n- Cut the git processes of the test rig's fixture setup, for example by building fixtures once and copying them,\n  or by writing them in process.\n- Reduce the transport children (transport and hooks).\n\n## Done when\n\n`internal/fabricengine`'s tier1 git calls in `lym gate report` fall from 5,404 toward the 4,209 bar, with no test dropped.\n",
+      "status": "draft",
       "created": "2026-12-19T15:02:51Z",
-      "revised": "2026-12-19T15:02:51Z",
+      "revised": "2026-12-19T15:03:27Z",
+      "profile": "solid",
       "project": "gate-speed"
     }
   ],
