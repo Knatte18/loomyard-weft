@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:47:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:47:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 farm-probe-wsl-o-followup-c9700c
 
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
 - 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
 - 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
@@ -909,7 +910,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.
 - 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
 
 ## typing-lag-no-status-job
 
@@ -1753,5 +1753,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:56 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; created T10 hubforge-onerepo-fabric-teardown (task); created T34 hubforge-batten-beam-board-fab (task)
-- 12-18 10:47 settle by ly:triage: the triage agent settled its line: tasks made: `beam-stop-strands-runs` (`beam-stop-strands-runs`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-stop-strands-runs`, because Made the lone bug note B1 a draft darn task of profile light, set its nine waits in depends_on, and released it.
 
