@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Dependency-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
+    "now": "Dependency-Await",
+    "last": "Plan-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -357,6 +357,14 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Bouncer",
+      "block": "Arras"
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/reviews/plan/round-2-bouncer-ledger.md",
+      "at": "2026-12-19T16:00:08Z",
+      "started_at": "2026-12-19T15:59:00Z",
       "block": "Arras"
     }
   ],

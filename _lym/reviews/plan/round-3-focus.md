@@ -1,0 +1,10 @@
+---
+round: 3
+focus:
+  - "Cards 13 and 14 (`_lym/plan/14-batten-tier0-rig-wiring.md` and the rules card it relies on): for TestBattenPreRun_ReopensTheWindowWithNoClientAttached, check every row, including those at reopen_window_test.go:136-140, against a named new test or case that reaches the deciding code. windowReopens takes `past` and `closed` already computed, while the deciding code is the row switch of battenCLI.windowClosed (window.go:133-139) and pastOpenWindow's history read. Is each such rule still held, and do any new functions, targets and Uses match the code?"
+  - "Card 14 HubSlots wiring case, with card 17: HubSlots drops the asking dobby's own run by its driver filter (dobbyreads.go:130), which TheAskingDobbysOwnRunIsLeftOut (hubslots_test.go:77) covers. Do the prescribed reads reach that exclusion, and can each moved assertion fail?"
+  - "Cards 13, 14 and 17: wherever a deleted test is said to be taken over by a function, case or flow, read the deleted test whole and check it row by row and assertion by assertion. Which rows or checks does nothing else hold?"
+  - "Card 17 step 3 (`_lym/plan/17-batten-cut.md`): the decision record's D2 criterion says no battencli test file but the flow rig, rig_test.go and testmain_integration_test.go declares a harness or fake type. Search every _test.go file of the package, including owner_helper_test.go, catchupflow_integration_test.go, createflow_integration_test.go and readoptflow_integration_test.go. Does the card move every type a surviving test uses, to a file both its tiers can compile, with its targets listed?"
+  - "Card 16, where its hunks changed: it removes BeamHeldByItsLandingNamesTheLandingAndItsParent, which seeds board entry `b` with seedBoardTask, and the next subtest, BeamAtBeamAwaitIsAdmittedAndFromFinalizeItsLandingHoldsIt, opens with board.SetStatus(\"b\", nil), which returns ErrTaskNotFound for an absent entry (store.go:620-624). Does hubforge.AddPairWith or anything else still create that entry?"
+  - "Card 21: trace each prescribed flow or wiring step seam by seam. Can the named harness and seams drive it?"
+---

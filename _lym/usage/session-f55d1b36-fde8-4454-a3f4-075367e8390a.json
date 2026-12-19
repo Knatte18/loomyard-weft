@@ -1,0 +1,14 @@
+{
+  "session_id": "f55d1b36-fde8-4454-a3f4-075367e8390a",
+  "row": "Plan-Bouncer",
+  "role": "plan-bouncer-judge",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 10,
+  "cache_write_tokens": 29455,
+  "cache_read_tokens": 126162,
+  "output_tokens": 4763,
+  "cost_usd": 0.1465199,
+  "started": "2026-12-19T15:59:03Z",
+  "ended": "2026-12-19T15:59:35Z"
+}
