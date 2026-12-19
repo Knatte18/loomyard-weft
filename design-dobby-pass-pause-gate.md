@@ -1,6 +1,6 @@
 # Hold an in-process pass's network calls under a pause
 
-`dobby-pass-pause-gate` · Task · bug, dobby, tender
+`dobby-pass-pause-gate` · Task · bug, dobby, tender · starting · Worktree-Create
 
 Depends on: [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md)
 
