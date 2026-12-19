@@ -1,0 +1,17 @@
+{
+  "slug": "git-reads-in-process",
+  "handle": "T3",
+  "title": "Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "01ccb3803fec5c339a7e7f79fe159fc61f4ae913",
+  "landing_time": "2026-12-19T15:08:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
