@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T13:47:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 answerer-verdict-seq-field
+## answerer-verdict-seq-field
 
+- 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
