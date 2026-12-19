@@ -1,0 +1,16 @@
+{
+  "slug": "loomcli-broad-flow-tests",
+  "handle": "T4",
+  "title": "Rewrite internal/loomcli tests as broad flow tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d564a52cbc8a563fa57dcf35c1dbc80f00d992ae",
+  "landing_time": "2026-12-19T12:37:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
