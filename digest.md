@@ -1,7 +1,36 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:34:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:41:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-reed
+
+- 12-19 18:41 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 18:31 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
+- 12-19 18:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:46 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
+- 12-19 17:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
+- 12-19 15:58 settle by arbiter: circling accept: Plan-Bouncer round 2
+- 12-19 15:57 board-write by operator: replaced the decision record of T11 test-cut-reed
+- 12-19 15:57 settle by arbiter: decision add: Reedengine's tier0 tests of no admitted kind are folded, not admitted, because Plan review round 2 finding F1 offered two fixes; the round 2 fixer took the second, which keeps the criterion true without widening it, so the review segment ends at its hard cap with that fix in place.
+- 12-19 15:39 board-write by operator: replaced the decision record of T11 test-cut-reed
+- 12-19 15:18 board-write by operator: replaced the decision record of T11 test-cut-reed
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:05 board-write by operator: changed T11 test-cut-reed: discussed, record_body_sha256
+- 12-19 15:05 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 15:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:05 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
+- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## testtiming-redundancy-capped
 
@@ -168,34 +197,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
 - 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
-
-## test-cut-reed
-
-- 12-19 18:31 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
-- 12-19 18:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:46 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
-- 12-19 17:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 15:58 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
-- 12-19 15:58 settle by arbiter: circling accept: Plan-Bouncer round 2
-- 12-19 15:57 board-write by operator: replaced the decision record of T11 test-cut-reed
-- 12-19 15:57 settle by arbiter: decision add: Reedengine's tier0 tests of no admitted kind are folded, not admitted, because Plan review round 2 finding F1 offered two fixes; the round 2 fixer took the second, which keeps the criterion true without widening it, so the review segment ends at its hard cap with that fix in place.
-- 12-19 15:39 board-write by operator: replaced the decision record of T11 test-cut-reed
-- 12-19 15:18 board-write by operator: replaced the decision record of T11 test-cut-reed
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:05 board-write by operator: changed T11 test-cut-reed: discussed, record_body_sha256
-- 12-19 15:05 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 15:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:05 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
-- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## test-cut-gate-report
 
@@ -1308,7 +1309,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:46 board-write by ly:orch: changed T2 budget-findings-halt-landing: body, issues, labels, touches; merged B1 budget-only-gate-failure-loops into budget-findings-halt-landing, because B1 asks for the same fix as T2 (route a budget-only gate failure straight to one halt); T2 has not started, so it takes B1 in, a solid darn as triage recommended
 - 12-18 19:17 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 18:40 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names or burler-fix-no-review-on-resume and needs nothing they make.
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -1339,7 +1339,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 21:20 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F1 accepts the bounded refusal at ownerPushAttempts, since dobby answers a PassExitBoardPushDeferred start with a board sync and a new start, so the bound stalls nothing; F3 accepts the stacked worst-case wait of the ahead_of write, which only a lock held for minutes reaches. Neither leaves fixer work; the round has no BLOCKING finding and no red gate.
 - 12-18 20:59 run-start by ly:DOBBY: started the run's first pass
-- 12-18 18:40 board-write by ly:orch: changed T15 dobby-catchup-board-ahead: touches, because Triage asked for its touches: the refusal lives in boardengine, the start catch-up in battencli, and the dobby catch-up in dobbyengine.
 
 ## trial-step3-rer-1b9c97-decisions
 
@@ -1520,7 +1519,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
 
 ## dobby-runs-in-process
 
@@ -1542,7 +1540,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:42 settle by ly:orch: decision add: Before figures now, after figures in note E3, because Board policy: an entry measuring a lym verb its own change alters plans only its before figures in its run; E3 already holds the after-deploy dobby measurement, so one note carries it.
 - 12-18 18:41 settle by ly:RELAY: handed question #9518 on to ly:orch, because the answerer escalated: The record leaves the choice open, and the answer needs a view across runs. The Bounds line "The change description names the dobby's resident memory and process count with nine runs, before and after." asks for the figures but does not say whether a derived "before" or a post-landing measurement may stand in for them. The decision record has no Decisions, Constraints or Auto-mode assumptions entries and no `Added after Discussion` entry on this point. Choosing (a) would relax a Bounds line, and choosing (b) needs a measurement on the live hub with nine runs, which is outside this run's records. The run has no plan. This is a design choice the record leaves open, and the answer would change the entry's scope.
 - 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## farm-own-user-test-leftover
 
@@ -1591,9 +1588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
 - 12-18 19:24 board-write by ly:orch: changed S1 tent-grants-by-c0d30c-decisions: depends_on, because Operator chose to wait (2026-12-18): S1 is split only after T23 lands and the full-auto stop fixes, ending with budget-findings-halt-landing, are through.
-- 12-18 18:39 landing by ly:DOBBY: tent-grants-by-c0d30c-decisions: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tent-grants-by-c0d30c-decisions shows it
-- 12-18 18:39 board-write by operator: changed S1 tent-grants-by-c0d30c-decisions: handle T26 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-18 18:39 board-write by operator: changed T26 tent-grants-by-c0d30c-decisions: discussed, record_body_sha256
 
 ## skills-only-load-sources
 
@@ -1817,7 +1811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 18:44 settle by ly:AUTONOMY: started the intake agent ly:intake over #504, #503, #502, because the intake row gives the module the timed intake
 - 12-18 18:43 board-write by operator: changed R2 peer-machines-live-trial: depends_on; changed T7 peer-watch-relea-followup-e1f1b8: depends_on; changed T19 skills-only-load-sources: depends_on; changed P3 unattended-nights: order; changed T6 pattern-md-at-headroom: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T17 peer-service-pairing; removed T27 finalize-parent-lock-rehalt-loop
-- 12-18 18:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 18:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 18:36 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
