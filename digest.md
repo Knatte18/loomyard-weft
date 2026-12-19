@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:46:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:47:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E4 farm-probe-wsl-o-followup-c9700c
+## T11 farm-probe-wsl-o-followup-c9700c
 
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
 - 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
 - 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
 - 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
@@ -909,7 +910,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
 - 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
-- 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
 
 ## typing-lag-no-status-job
 
