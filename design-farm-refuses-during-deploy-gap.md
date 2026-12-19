@@ -2,7 +2,7 @@
 
 `farm-refuses-during-deploy-gap` · Task · bug, gate, farm, deploy
 
-Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`wait-process-live-after-figures`](design-wait-process-live-after-figures.md)
+Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md)
 
 ## Seen
 
