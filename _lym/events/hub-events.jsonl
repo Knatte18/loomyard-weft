@@ -10298,3 +10298,4 @@
 {"time":"2026-12-19T14:21:52.928240831Z","id":"16e4e31031493e5b","machine":"neve","actor":"ly:orch","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"changed T11 test-cut-reed: profile none → light","why":""}
 {"time":"2026-12-19T14:22:03.848751702Z","id":"98bbac7a6a3a9b39","machine":"neve","actor":"ly:orch","handle":"T12","slug":"test-cut-dobby-batten","kind":"board-write","what":"changed T12 test-cut-dobby-batten: profile none → light","why":""}
 {"time":"2026-12-19T14:22:09.117151451Z","id":"31ff21cf72d38ac7","machine":"neve","actor":"ly:orch","handle":"T14","slug":"test-cut-board-creel-slack","kind":"board-write","what":"changed T14 test-cut-board-creel-slack: profile none → light","why":""}
+{"time":"2026-12-19T14:22:14.42618912Z","id":"516db01b339c3af0","machine":"neve","actor":"ly:orch","handle":"T15","slug":"test-cut-shed","kind":"board-write","what":"changed T15 test-cut-shed: profile none → light","why":""}
