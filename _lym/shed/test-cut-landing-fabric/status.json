@@ -1,12 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Discussion-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "now": "Discussion-Burler-Review",
+    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -111,6 +110,17 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-19T18:14:56Z",
       "started_at": "2026-12-19T18:13:52Z",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/reviews/discussion/round-1-bouncer-ledger.md",
+      "at": "2026-12-19T18:17:27Z",
+      "started_at": "2026-12-19T18:17:27Z",
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Review",
+      "by": "shed",
       "block": "Motif"
     }
   ],
