@@ -1,7 +1,33 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:34:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:35:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-session-bytes-overrun
+
+- 12-19 11:35 landing by ly:DOBBY: tent-session-bytes-overrun: landed as 40d222bc3666
+- 12-19 11:14 settle by ly:DOBBY: the stall idle-Darn-Write-1797673404 ended after the dobby's nudge #9864 to ly:tent-session-bytes-overrun:darn
+- 12-19 11:13 settle by ly:RELAY: relayed ly:orch's answer to question #9909 to ly:tent-session-bytes-overrun:darn, because the orch answered the forward of the question
+- 12-19 11:13 settle by ly:orch: decision add: Budget folds into tent-policy-agent-cache; this run lands docs only, because v0.16.0 carries all of tent-policy-agent-cache's fixture changes, so copying it here is that task's half-done D1 and breaks every tented start without its cache code; cutting a v0.13.2 was already dropped, and the budget reaches main in the same landing that copies the fixture.
+- 12-19 11:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:12 settle by ly:RELAY: handed question #9909 on to ly:orch, because the answerer escalated: The run's records do not settle this, and three of the hand-on cases hold: an open design choice, a change of scope, and a need for a view across runs. The latest decision record entry, "Added after Discussion (parent, 2026-12-19): Bump to the next tenter release, not v0.13.2", says the run bumps go.mod "to the release ten:orch cuts with the lym-agent fixture's session_bytes at 1048576 (asked as v0.15.1), not to v0.13.2". It does not cover that release being v0.16.0, or v0.16.0 carrying the other tent-policy-agent-cache fixture changes that the asker reports (not checked here: it needs tenter's repository). - Option (a), cutting v0.13.2, reverses that entry, whose rationale is that a v0.13.2 tag on an old branch "would leave loomyard behind tenter's current releases". - Option (b) drops the go.mod bump and policy edit that the record's two entries put in this run, folds the budget into T6 and changes T6's dependency on this run. - Whether ten:orch can still cut v0.15.1, or another release with only the session_bytes change on top of v0.15.0, is tenter-side state that the records do not hold. The orch may want to check this as option (c). The asker's commit 4456baa8d holds the policy, test and docs edits and is waiting on this choice of tag.
+- 12-19 11:12 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:12 settle by ly:RELAY: started an answerer for question #9909 from ly:tent-session-bytes-overrun:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:11 settle by ly:orch: hold lift, because The tenter release the hold waited for, v0.16.0 with session_bytes 1048576, is tagged.
+- 12-19 10:56 settle by ly:orch: decision add: Bump to the next tenter release, not v0.13.2, because ten:orch moved past v0.13 without the fixture change; a v0.13.2 tag on an old branch would leave loomyard behind tenter's current releases.
+- 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
+- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 10:25 settle by ly:RELAY: batched the held-turn notice #9866 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
+- 12-19 09:44 settle by ly:RELAY: batched the held-turn notice #9807 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
+- 12-19 09:42 settle by ly:RELAY: relayed ly:orch's answer to question #9791 to ly:tent-session-bytes-overrun:darn, because the orch answered the forward of the question
+- 12-19 09:42 settle by ly:orch: decision add: Budget change rides on a tenter v0.13.2 fixture, because Option (a): the pin test stays honest, T5 lands before T6 which depends on it, and T6's later bump takes tenter main, which carries the same figure.
+- 12-19 09:41 settle by ly:RELAY: handed question #9791 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record of tent-session-bytes-overrun has only a Goal; its Scope, Decisions and Constraints are empty, it has no "Added after Discussion" entry, and the run has no plan. The board entry says only that "a fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless"; it names no figure and no route. Four hand-on cases hold. The choice between a tenter fixture change with a release, carrying the budget change on tent-policy-agent-cache (T6), or another figure or route is a design choice the record leaves open. Option (a) widens the run's scope into the tenter hub (the entry's touches are internal/tenting/agentpolicy and docs/tenter-network.md). Option (b) changes T6's D9 "budgets unchanged", which needs a view across runs. The asker also wants the answer recorded with `lym loom decision add`, and the answerer records no decision. Asker's findings, not verified here: the overruns come from tented .NET restores on cs (about 1.9k sent on each of 16 parallel CONNECTs), and it proposes session_bytes 1048576; TestAgentPolicy_MatchesTenterLymAgentTestData pins grants.yaml to tenter's fixture at the go.mod version (v0.13.1), and every tenter tag through v0.15.0 says 16384.
+- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
+- 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
+- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## peer-approve-hubs-slots
 
@@ -109,31 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
 - 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 - 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
-
-## tent-session-bytes-overrun
-
-- 12-19 11:14 settle by ly:DOBBY: the stall idle-Darn-Write-1797673404 ended after the dobby's nudge #9864 to ly:tent-session-bytes-overrun:darn
-- 12-19 11:13 settle by ly:RELAY: relayed ly:orch's answer to question #9909 to ly:tent-session-bytes-overrun:darn, because the orch answered the forward of the question
-- 12-19 11:13 settle by ly:orch: decision add: Budget folds into tent-policy-agent-cache; this run lands docs only, because v0.16.0 carries all of tent-policy-agent-cache's fixture changes, so copying it here is that task's half-done D1 and breaks every tented start without its cache code; cutting a v0.13.2 was already dropped, and the budget reaches main in the same landing that copies the fixture.
-- 12-19 11:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:12 settle by ly:RELAY: handed question #9909 on to ly:orch, because the answerer escalated: The run's records do not settle this, and three of the hand-on cases hold: an open design choice, a change of scope, and a need for a view across runs. The latest decision record entry, "Added after Discussion (parent, 2026-12-19): Bump to the next tenter release, not v0.13.2", says the run bumps go.mod "to the release ten:orch cuts with the lym-agent fixture's session_bytes at 1048576 (asked as v0.15.1), not to v0.13.2". It does not cover that release being v0.16.0, or v0.16.0 carrying the other tent-policy-agent-cache fixture changes that the asker reports (not checked here: it needs tenter's repository). - Option (a), cutting v0.13.2, reverses that entry, whose rationale is that a v0.13.2 tag on an old branch "would leave loomyard behind tenter's current releases". - Option (b) drops the go.mod bump and policy edit that the record's two entries put in this run, folds the budget into T6 and changes T6's dependency on this run. - Whether ten:orch can still cut v0.15.1, or another release with only the session_bytes change on top of v0.15.0, is tenter-side state that the records do not hold. The orch may want to check this as option (c). The asker's commit 4456baa8d holds the policy, test and docs edits and is waiting on this choice of tag.
-- 12-19 11:12 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:12 settle by ly:RELAY: started an answerer for question #9909 from ly:tent-session-bytes-overrun:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 11:11 settle by ly:orch: hold lift, because The tenter release the hold waited for, v0.16.0 with session_bytes 1048576, is tagged.
-- 12-19 10:56 settle by ly:orch: decision add: Bump to the next tenter release, not v0.13.2, because ten:orch moved past v0.13 without the fixture change; a v0.13.2 tag on an old branch would leave loomyard behind tenter's current releases.
-- 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
-- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:25 settle by ly:RELAY: batched the held-turn notice #9866 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
-- 12-19 09:44 settle by ly:RELAY: batched the held-turn notice #9807 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
-- 12-19 09:42 settle by ly:RELAY: relayed ly:orch's answer to question #9791 to ly:tent-session-bytes-overrun:darn, because the orch answered the forward of the question
-- 12-19 09:42 settle by ly:orch: decision add: Budget change rides on a tenter v0.13.2 fixture, because Option (a): the pin test stays honest, T5 lands before T6 which depends on it, and T6's later bump takes tenter main, which carries the same figure.
-- 12-19 09:41 settle by ly:RELAY: handed question #9791 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record of tent-session-bytes-overrun has only a Goal; its Scope, Decisions and Constraints are empty, it has no "Added after Discussion" entry, and the run has no plan. The board entry says only that "a fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless"; it names no figure and no route. Four hand-on cases hold. The choice between a tenter fixture change with a release, carrying the budget change on tent-policy-agent-cache (T6), or another figure or route is a design choice the record leaves open. Option (a) widens the run's scope into the tenter hub (the entry's touches are internal/tenting/agentpolicy and docs/tenter-network.md). Option (b) changes T6's D9 "budgets unchanged", which needs a view across runs. The asker also wants the answer recorded with `lym loom decision add`, and the answerer records no decision. Asker's findings, not verified here: the overruns come from tented .NET restores on cs (about 1.9k sent on each of 16 parallel CONNECTs), and it proposes session_bytes 1048576; TestAgentPolicy_MatchesTenterLymAgentTestData pins grants.yaml to tenter's fixture at the go.mod version (v0.13.1), and every tenter tag through v0.15.0 says 16384.
-- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
-- 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
-- 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
 
 ## tent-policy-lag-claude-notice
 
@@ -1501,18 +1502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:44 landing by ly:DOBBY: hubforge-onerepo-fabric-teardown: landed as c141625acc80
 
-## finalize-gate-reruns-same-head
-
-- 12-18 11:35 landing by ly:DOBBY: finalize-gate-reruns-same-head: landed as 31bc25c34be8
-
-## farm-slots-from-approval
-
-- 12-18 11:35 landing by ly:DOBBY: farm-slots-from-approval: landed as 1c88a7589b5c
-
-## drift-defer-parent-only
-
-- 12-18 11:35 landing by ly:DOBBY: drift-defer-parent-only: landed as 679cabfe3016
-
 ## Events with no entry
 
 - 12-19 11:34 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T5 tent-session-bytes-overrun; removed T7 peer-approve-hubs-slots
@@ -1723,6 +1712,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:39 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
