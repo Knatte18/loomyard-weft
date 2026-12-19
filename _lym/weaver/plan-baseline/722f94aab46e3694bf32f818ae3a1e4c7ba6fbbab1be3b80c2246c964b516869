@@ -1,0 +1,47 @@
+# Card 3 — drift-step-rules
+
+**Create:**
+- `internal/driftengine/backuprule.go`
+- `internal/driftengine/steprules_test.go`
+- `internal/driftengine#backupFacts`
+- `internal/driftengine#backupNumber`
+- `internal/driftengine#TestStepRules`
+
+**Edit:**
+- `internal/driftengine#nextFreeBackup`
+
+**Uses:**
+- `internal/driftengine/doc.go`
+- `internal/driftengine#backUpBaseline`
+- `internal/driftengine#metaDirFor`
+- `internal/driftengine#missingDirRefusal`
+- `internal/driftengine#runStep`
+- `internal/driftengine#CheckDirs`
+
+**After:**
+- `2-drift-rig`
+
+**Intent:**
+Move the capture's backup numbering into a pure function (D2) and table the step-dir rule the capture and compare paths share.
+
+- `backupFacts` holds the baseline directory's base name and the names the caller has found taken.
+  `backupNumber` returns the lowest `n` of 1 or more for which the facts hold neither `<base>.<n>` nor `<base>.<n>.meta`, the name `metaDirFor` gives the backup's metadata directory.
+  It lives in the new production file `internal/driftengine/backuprule.go`.
+- `nextFreeBackup` keeps its signature and today's per-candidate `os.Lstat` probes of `<base>.<n>` and its `metaDirFor` name, an error other than not-exist counting as taken.
+  It asks `backupNumber` for the number to probe, adds each name it finds taken to the facts, and stops when `backupNumber` returns the `n` just probed.
+  It reads nothing it did not read before.
+  `backUpBaseline` keeps every rename, rollback and error at its site.
+- The step-dir rule moves no function: its resolution is `gateslot.ResolveCommandDir` in `internal/gateslot`, a lower package's pure rule (D5), and drift's own part, `missingDirRefusal`, is already an unexported pure function `runStep` calls, whose `tier0` table is the second table of `TestStepRules` below.
+  `TestCheckDirs` takes no new rows: an absolute or a joined relative dir there would only re-check `gateslot`'s resolution, which D5 deletes, and `CheckDirs` answers only nil or a refusal, so no row could see where a dir resolved.
+  `TestRunCapture`'s dir table and `TestRunCompare`'s relative-dir case go to one wiring row each in card 5.
+- `TestStepRules`, in the new `tier0` file `internal/driftengine/steprules_test.go`, is two tables:
+  backup numbers over `backupFacts` rows (no backup yet gives 1; `.1` taken gives 2; a taken `.1.meta` alone gives 2; a gap at `.2` with `.1` and `.3` taken gives 2; another base's numbers taken change nothing),
+  and `missingDirRefusal` per site, asserting the config key the refusal names and the verbs it gives: `lym drift capture and lym loom resume` for the capture site, `lym loom resume` for the compare site.
+  The expected numbers and keys are literals.
+  No `tier0` test of the package covers backup numbering or the refusal per site today; `TestRunCapture` reaches the numbering only through a spawned capture (`tier1`), which keeps one backup row as wiring in card 5.
+
+Bound: `backupNumber` holds no wait, sleep, lock or spawn and assigns no deps field.
+`backuprule.go` is a new file well under the 1000-line cap; `capture.go` is not ratchet-listed, and no file `cmd/lym/daemonwakeups_test.go` lists changes.
+`TestStepRules` adds under 0.1 seconds to one `tier0` run.
+
+**ImpactSummary:** One production helper changes body inside `internal/driftengine`, its one caller `backUpBaseline` untouched; one new production file and one new test file, no cross-package effect.

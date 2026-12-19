@@ -1,0 +1,27 @@
+status: OK
+head_sha: 756d0bcf294a9923a5968fdf934311a0d870b359
+journal: |
+  internal/driftengine after card 6: 10875 test lines and 41 top-level tests, against 11144 and 48 before.
+  tier1 git calls and processes are not measured here.
+  Card 6 removed about 130 lines, under its estimate of 300: the other large tests are each the only holder of their rules.
+  TestLoosenedTrailerLines, TestNextQueueWait and TestJudgeChange are listed by the redundancy report and kept,
+  since each holds cases no other test asserts.
+  Change description, internal/driftengine list (deleted test: where its rule is now held):
+  - TestDriftVerify_ParentAgreementCarriedWhileAsking: TestDriftVerify rows on the judge table's gate entries (satisfied answer, key off with no ask, no parent seat, key off with a held ask)
+  - TestDriftVerify_RunAgentCapsTheParentAskByTheRunsStart: TestDriftVerify row "the ask's deadline is capped to the judge run's start plus its timeout less the margin"
+  - TestCaptureCurrent: the TestRunCapture rows that set current
+  - TestFailedCaptureError: the failed-state assertions of outcomeCase in TestRunCapture
+  - TestLoadConfig_ShippedJudgeKeys: TestLoadConfig row "template defaults"
+  - TestConfigSpec_SetNestedKeys, TestConfigSpec_SetWholeSteps: TestLoadConfig's --set subtest
+  - TestJudgeAskLimit: the TestDriftVerify cap row, and its ask-again rows for the no-limit case
+  Loosened-Check trailers are on the card 5 commit.
+  Board note filed in project test-cut: E4, driftcli-repeats-engine-cases.
+  Card 3's own gate reported the test-count budget (269 against 266); it cleared from card 4 on and no baseline was raised.
+  A card gate can start a cold fixer that edits and leaves the edit uncommitted (long comment lines, one nil halt row): check the diff before committing.
+reads:
+  - path: internal/driftengine/verify_test.go
+    lines: 140-270
+    holds: "verifyCase and verifyPass, the row driver and TestDriftVerify's row groups"
+  - path: internal/driftengine/commitstore_test.go
+    lines: 130-160
+    holds: "requireRecordsCommits, the one records-commit counter"

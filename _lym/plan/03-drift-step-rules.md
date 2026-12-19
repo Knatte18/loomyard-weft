@@ -3,9 +3,9 @@
 **Create:**
 - `internal/driftengine/backuprule.go`
 - `internal/driftengine/steprules_test.go`
-- `plan:internal/driftengine#backupFacts` -> `type backupFacts struct`
-- `plan:internal/driftengine#backupNumber` -> `func backupNumber(f backupFacts) int`
-- `plan:internal/driftengine#TestStepRules` -> `func TestStepRules(t *testing.T)`
+- `internal/driftengine#backupFacts`
+- `internal/driftengine#backupNumber`
+- `internal/driftengine#TestStepRules`
 
 **Edit:**
 - `internal/driftengine#nextFreeBackup`
