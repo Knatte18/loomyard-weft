@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence **immediate** · Triage types **bug,enhancem
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn |  | 1 |  | 0m<br>0m | farm, cli |
+| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn | starting · Worktree-Create | neve |  | 0m<br>0m | farm, cli |
 
 ## Layer A (1)
 
