@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:27:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:30:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 reedcli-ctrlc-smoke-flaky
+
+- 12-19 13:30 board-write by operator: removed T4 reedcli-ctrlc-smoke-flaky
+- 12-19 13:17 settle by ly:RELAY: relayed ly:orch's answer to question #9996 to ly:reedcli-ctrlc-smoke-flaky:darn, because the orch answered the forward of the question
+- 12-19 13:17 settle by ly:orch: decision add: No test seam: the Ctrl-C smoke flake is a scheduling race, because The failure depends on scheduling under load on Septim, so no test fails on the merge base every time.
+- 12-19 13:17 settle by ly:RELAY: handed question #9996 on to ly:orch, because the answerer's verdict does not read: yaml: unmarshal errors: line 16: cannot unmarshal !!seq into string
+- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
+- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
+- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
+- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## boardengine-git-calls-rest
 
@@ -42,19 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
 - 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
-
-## reedcli-ctrlc-smoke-flaky
-
-- 12-19 13:17 settle by ly:RELAY: relayed ly:orch's answer to question #9996 to ly:reedcli-ctrlc-smoke-flaky:darn, because the orch answered the forward of the question
-- 12-19 13:17 settle by ly:orch: decision add: No test seam: the Ctrl-C smoke flake is a scheduling race, because The failure depends on scheduling under load on Septim, so no test fails on the merge base every time.
-- 12-19 13:17 settle by ly:RELAY: handed question #9996 on to ly:orch, because the answerer's verdict does not read: yaml: unmarshal errors: line 16: cannot unmarshal !!seq into string
-- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
-- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
-- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
-- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
@@ -1474,7 +1475,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2, option (a): D7 hands the module each line the dobby would post the orch, and the run relay keeps posting those lines to the worktree's own orch as today; the run's own overview text (docs/overview.md:1168) and internal/beamcli/doc.go:39 keep the rule that a triage line never walks up to an ancestor orch. No decision asks for nearest-orch routing of triage, sweep or triage-conclusion lines, so the module mails those kinds to the worktree's own orch (ownLiveOrchStrand) and a failed mail keeps the notes fresh. Release offers and other module mail keep the nearest live orch. F1's fix is in and round 2 reviews it.
-- 12-18 13:28 run-start by ly:DOBBY: started the run's first pass
 
 ## planparser-extensionless-targets
 
@@ -1516,10 +1516,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:34 settle by ly:RELAY: handed question #9313 on to ly:orch, because the answerer escalated: The record covers part of the request and is silent on the rest, so I am in doubt, and the orch should decide. Calls (5) to (10), the measurements after the cuts, rest on the record. The D6 criterion requires records at most 700 and history at most 500 git calls, stated in E's change description. The D7 criterion requires await at most 1,000 and pusher at most 723. The D10 criterion requires the whole-package tier1 and tier2 figures in G's change description. The Constraints section measured them in the same form, `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`. Calls (1) to (4), run before the cuts to calibrate them, are in no line of the entry or the record. The Auto-mode assumptions line says the bars are set "not from a trial cut". Whether a calibration run is allowed, and how many gate calls the run may spend, is a choice the record leaves open. The orch should say whether (1) to (4) may run. Calls (5) to (10) are git-call counts, not times compared across hosts. `lym gate timed-host-rule` therefore does not apply to them, and no `--host` value is needed.
 - 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
-
-## run-relay-split
-
-- 12-18 13:29 landing by ly:DOBBY: run-relay-split: landed as 32da8fcb7b09
 
 ## Events with no entry
 
@@ -1725,7 +1721,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:07 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `pattern-md-at-headroom` (`pattern-md-at-headroom`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `pattern-md-at-headroom`, because E4 was a lone enhancement note, so I made it the darn task pattern-md-at-headroom (profile light). I set its depends_on to the three tasks the line named and released it.
 - 12-18 13:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 13:29 settle by ly:RELAY: took over 0 forwards, 0 answerers, 0 held halts and 1 waits, because the run relay took over the relay files the autonomy module of an older build left
-- 12-18 13:29 board-write by operator: changed T36 trial-writer-task-profile: depends_on; changed T26 autonomy-board-module: depends_on; changed T27 raddle-approval-twice-to-orch: depends_on; changed T29 account-cap-after-quota-reset: depends_on; changed T18 arras-hint-lacks-motif-reason: depends_on; changed P3 unattended-nights: order; changed T33 intake-untrusted-flood: depends_on; changed T51 answerer-swallows-operator-step: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T55 triage-line-undelivered: depends_on; changed T4 beam-stop-strands-runs: depends_on; changed T31 run-watch-stale-escalation: depends_on; removed T25 run-relay-split
-- 12-18 13:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
