@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "Code-Burler-Fix round 1 stopped at the verify gate (lym gate test --wait --gate code-burler-fix, exit 1, log .lym/verify/verify-5.log). The only failing package is github.com/Knatte18/loomyard/internal/battencli, which rose past its cost baseline on septim (processes 8583, 2026.2 past 6556.8 where the baseline 5464 allows; git calls 8583, 2026.2 past 6556.8), and a re-run measured the same rise again. The log states the change touches battencli (verify-5.log line 20213), and the stop reason says the change edits no battencli test or fixture file. Neither a re-launch nor a fixer round changes the measured cost, so a plain resume will not settle it. Cutting battencli's tests is a test-suite scope change outside this change, and raising the baseline is a cost decision that belongs to the run's parent, so this is a hand-back rather than a resume or an escalate.",
+  "question": "The verify gate fails only on battencli's cost baseline (processes and git calls rose from 5464-allowed baseline to about 8583 on septim). Which way forward? Options: (1) Recommended: raise the battencli baseline with `lym gate baseline raise github.com/Knatte18/loomyard/internal/battencli --reason \"\u003cwhy\u003e\"` and then resume with `lym loom resume`, because the change touches battencli and the stop reports its cost rise as one the change itself causes, and the finished review fix is kept. (2) Cut battencli's tests to a few broad ones under PATTERN-test-speed first, then resume; this is a larger change to tests the change does not edit. (3) Investigate first whether the rise is noise on the farm (septim) by re-running the gate locally, since the cost is counted in processes and git calls rather than wall time; if it is noise, resume as is. Pick (1) unless the rise is shown to be noise under (3).",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-0ae4d0/_lym/shed/dobby-pass-wave-followup-0ae4d0/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-0ae4d0/_lym/shed/dobby-pass-wave-followup-0ae4d0/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
