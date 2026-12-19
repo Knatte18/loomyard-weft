@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:46:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:46:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 dobby-pass-pause-followup-ed4690
+
+- 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
+- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
+- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
+- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
@@ -191,15 +201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
 - 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
-
-## T18 dobby-pass-pause-followup-ed4690
-
-- 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## T8 fixture-pair-add-cheap
 
