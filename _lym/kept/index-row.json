@@ -1,0 +1,16 @@
+{
+  "slug": "anchor-root-fallback",
+  "handle": "T15",
+  "title": "Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "85482dfca3f3d67e289dfb42aff45d436653502e",
+  "landing_time": "2026-12-19T12:09:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
