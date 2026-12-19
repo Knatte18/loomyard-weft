@@ -1,0 +1,17 @@
+{
+  "slug": "battencli-broad-flow-tests",
+  "handle": "T11",
+  "title": "Rewrite internal/battencli tests as broad flow tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c1deec93ec2f8dc911d852dca14ac26f30b2762d",
+  "landing_time": "2026-12-19T12:46:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
