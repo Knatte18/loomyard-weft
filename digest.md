@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:17:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 farm-refuses-during-deploy-gap
+
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-fold-ideengine
 
@@ -35,10 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
 - 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
-
-## B1 farm-refuses-during-deploy-gap
-
-- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-cut-gate-report
 
