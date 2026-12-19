@@ -1,6 +1,6 @@
 # Fold adoptcli tests into a few broad flows that build fixtures once
 
-`test-fold-adoptcli` · Task · enhancement, testkit · starting · Open-Window
+`test-fold-adoptcli` · Task · enhancement, testkit · starting · Seed-IDE
 
 ## Why
 
