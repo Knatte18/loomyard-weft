@@ -1,22 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:43:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:43:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## release-gate-farm-deadlock
-
-- 12-19 18:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 18:43 board-write by ly:orch: changed T3 release-gate-farm-deadlock: released, status draft → none
-- 12-19 18:43 board-write by ly:orch: created T3 release-gate-farm-deadlock (task), because A lym bug goes on the board; it blocks every deploy under gate_host farm
 
 ## lym-idle-process-memory
 
+- 12-19 18:43 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 18:43 settle by ly:RELAY: started an answerer for question #10285 from ly:lym-idle-process-memory:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:11 run-start by ly:DOBBY: started the run's first pass
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: profile light → solid, because Wide change across process kinds
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
 - 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
 - 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
+
+## release-gate-farm-deadlock
+
+- 12-19 18:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 18:43 board-write by ly:orch: changed T3 release-gate-farm-deadlock: released, status draft → none
+- 12-19 18:43 board-write by ly:orch: created T3 release-gate-farm-deadlock (task), because A lym bug goes on the board; it blocks every deploy under gate_host farm
 
 ## testtiming-redundancy-capped
 
