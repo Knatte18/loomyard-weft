@@ -1,11 +1,11 @@
 # Card 22 — slackengine-relay-rules
 
 **Create:**
-- `plan:internal/slackengine#relayLockWait` -> `func relayLockWait(previous RelayState, found bool, pid int, reexecWait time.Duration) time.Duration`
-- `plan:internal/slackengine#firstReadOutcome` -> `func firstReadOutcome(err error) (accepted, inStrandPane bool)`
-- `plan:internal/slackengine#forwardedStep` -> `type forwardedStep struct`
-- `plan:internal/slackengine#forwardedToEnsure` -> `func forwardedToEnsure(channels map[string]ChannelEntry, forwarding, beams []string) []forwardedStep`
-- `plan:internal/slackengine#TestRelayRules` -> `func TestRelayRules(t *testing.T)`
+- `internal/slackengine#relayLockWait`
+- `internal/slackengine#firstReadOutcome`
+- `internal/slackengine#forwardedStep`
+- `internal/slackengine#forwardedToEnsure`
+- `internal/slackengine#TestRelayRules`
 
 **Edit:**
 - `internal/slackengine#takeRelayLock`

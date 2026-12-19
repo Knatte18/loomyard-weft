@@ -99,3 +99,19 @@ Reads:
 - `internal/creelcli/cli_test.go` lines 340-470: newHubRig, rig.peerHub, rig.asStrand, rig.startDaemon and the opening of TestCreelCLI
 - `internal/creelcli/cli_test.go` lines 490-850: the hubs steps, cross-hub step, shared-hub group and the steps after it
 - `internal/creelengine/rig_test.go`: newEnv with withFlagDir, newRig and its methods, newHubPair
+
+## Batch 19-creelcli-cut, attempt 1
+
+Cards 19 and 22 committed; the batch gate passed. Rule-map lines for both are in .scratch/test-cut-figures.md.
+Card 19 cut seven TestCreelCLI subtests and no top-level test; the broker smoke test is unchanged.
+The redundancy report lists TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker as "failed" both before and after the cut;
+its failure was not investigated and no tier2 gate run was made.
+A redundancy report file written under tier0,tier1 is refused for a run that adds tier2: remove the scratch file first.
+Card gates run tier0 only for a package whose existing test files are unchanged, so internal/slackengine's TestRunRelay
+was run separately: `lym gate test --tier 1 --host local ./internal/slackengine` passed.
+A gate fixer reported that the farm peer septim refused a tier1 run over a lym build mismatch with this hub; --host local avoids it.
+
+Reads:
+- `internal/creelcli/cli_test.go` lines 340-470: newHubRig, rig.peerHub, rig.asStrand, rig.startDaemon and the opening of TestCreelCLI
+- `internal/slackengine/relay.go` lines 270-460: takeRelayLock, relayLockWait, firstReadOutcome, firstRead, relayStart, forwardedToEnsure and ensureForwardedChannels
+- `internal/slackengine/relayrules_test.go`: TestRelayRules sub-tables LockWait, FirstRead and ForwardedToEnsure
