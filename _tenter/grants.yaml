@@ -1,8 +1,3 @@
-# loomyard's tenter policy: lym's shipped agent policy, internal/tenting/agentpolicy/grants.yaml,
-# with grants on loomyard's sandbox hubs, lyt, cs and sbone, which creel.sandbox_hubs lets its agents write.
-# Those grants sit after the pts grant and after the creel read_only entry, each marked "Sandbox hubs".
-# When lym's shipped policy changes, take the change in and keep those blocks.
-#
 # lym's tenter policy for a task session of a hub: Claude Code working in one task worktree of a hub,
 # beside the task's records worktree, the hub's own Bolt worktree and the hub's run directories.
 # The operator copies it into _tenter/ in the hub's Bolt checkout and approves it with `lym tenter approve`;
@@ -13,7 +8,8 @@
 # which tenter's escape tests run against, and a test fails when the two differ:
 # a change here goes with the same change in tenter's copy.
 # lym fills every placeholder at a start, creates each directory under its temp root that a placeholder names,
-# creates the Go caches ~/.cache/lym-agent/go-build and ~/.cache/lym-agent/go-mod, and sets TMPDIR to ${tmpdir}.
+# and creates the hub's ${agent_cache}; the tools create their caches inside it.
+# lym sets no TMPDIR and creates no session temp directory: the session's programs use the private /tmp.
 #
 # The session holds no real login: the anthropic route sets Authorization from ${login_file}, which no grant reaches,
 # reading it at each request, so a renewal there outside the start ends nothing and counts at the next request.
@@ -24,6 +20,7 @@
 #
 # The code store is read-only to a linked worktree's session, which runs git through lym's git shim on the host.
 # The records store under Bolt's common dir is read-only too: lym's commits and pulls of it run on the host.
+# No grant reaches the user's git config, so a session's git finds no global config in the private home.
 #
 # What a session can still reach, beyond what each grant's comment says:
 # - its whole account dir, whose links settings.json, plugins and CLAUDE.md it can repoint at files it wrote,
@@ -34,9 +31,33 @@
 # - in a start without the landlock layer, every pseudo-terminal of the user on the host, through /dev/pts:
 #   it reads what is typed there and writes to it;
 # - every hub's creel socket and Bolt's farm listener, and a creel post under another sender's name;
+# - through its own hub's creel socket, the `lym sandbox` route: one row of a closed verb table,
+#   run on the host on a hub its hub lists in creel.sandbox_hubs, for the strand its pane places;
+# - TCP on the session's own lo, which lies in its network namespace and holds none of the host's loopback services:
+#   every port a process of the start binds there;
 # - the hub scratch under ${bolt}/.lym and the run dirs under ${lym_temp}, which processes outside every start read;
-# - the sessions' own Go caches under ~/.cache/lym-agent, which every later start builds with,
-#   so a session can plant a build-cache entry or an extracted module that a later session's build links.
+# - the hub's ${agent_cache}, which every later start of the hub reads and runs from,
+#   so a session can plant a build-cache entry, a package or a tool config file there,
+#   which the hub's later starts follow;
+# - the host's NuGet package cache, read-only, so a restore reads every package a host restore put there;
+# - the private places, each an empty tmpfs per start that holds what the grants and read_only entries name beneath it,
+#   and nothing else of the host's /tmp or home;
+#   so the host's ~/.nuget/NuGet/NuGet.Config, which may hold feed credentials, is absent in the session,
+#   and the session's NuGet keeps its own NuGet.Config and http-cache in the private home;
+# - the connect the private /tmp gives on every socket under ${lym_temp}, a /tmp path, the creel and farm sockets included.
+#
+# A private place's access also reaches the binds beneath it for read, connect and ioctl,
+# so the private home's read reaches a grant beneath the home that names exec alone.
+# The mount flags hold write and exec to the grants: a bind is read-only unless a write grant covers it,
+# and noexec unless a grant at or above it gives exec.
+#
+# Each private place's size bounds one start: many sessions running at once can still pass the machine's RAM together.
+# A nested start gets a directory of its own under the session's /tmp, named in TMPDIR, and removed at its end;
+# the session's /tmp size bounds it. A nested tenter that is killed with SIGKILL leaves that directory in place.
+
+# A start on a machine that lacks one of tenter's layers is refused;
+# a nested start counts the outer start's namespaces and /proc as its own.
+required: true
 
 placeholders:
   # The task worktree the session works in.
@@ -67,8 +88,8 @@ placeholders:
   lym_temp: {kind: dir}
   # The creel root under lym_temp, which holds one dir per hub with that hub's creel socket.
   creel_dir: {kind: dir}
-  # The session's own TMPDIR.
-  tmpdir: {kind: dir}
+  # The hub's cache dir for its sessions, where lym points the build and package tools' cache variables.
+  agent_cache: {kind: dir}
 
 grants:
   # The system's programs and libraries.
@@ -89,10 +110,14 @@ grants:
     path: /lib64
     access: [exec]
   # The system's configuration, such as the name service, locale, TLS roots and git's system config.
+  # except leaves out the login environment, the package, service, network and print setup and the machine's id,
+  # which a session has no use for; a child of /etc made during the start is unread too.
   etc:
     kind: path
     path: /etc
     access: [read]
+    except: [environment, environment.d, profile.d, default, fstab, apt, systemd, openvpn, samba, NetworkManager,
+      cups, ppp, chatscripts, machine-id, sudoers.d]
   # /proc, which Claude Code's runtime and go read about their own processes.
   proc:
     kind: path
@@ -127,28 +152,26 @@ grants:
     kind: path
     path: "${lym_temp}"
     access: [read, write]
-  # go test and go run run the binaries they link under TMPDIR.
-  tmpdir:
-    kind: path
-    path: "${tmpdir}"
-    access: [read, write, exec]
-  # The sessions' own Go build and module caches, which env.set points go at;
-  # GOTOOLCHAIN=auto runs a toolchain it downloads into the module cache.
+  # The hub's cache for its sessions' build and package tools, whose cache variables lym sets inside the start.
+  # A Go hub's tented start sets GOTOOLCHAIN=local, so go downloads no toolchain there.
   # The host's own caches, which host builds link from, stay outside every grant.
-  # tenter gives a grant on a missing path no rule, so lym creates both before every start.
-  agent-go-build-cache:
+  # tenter gives a grant on a missing path no rule, so lym creates it before every start.
+  agent-cache:
     kind: path
-    path: ~/.cache/lym-agent/go-build
-    access: [read, write, exec]
-  agent-go-module-cache:
-    kind: path
-    path: ~/.cache/lym-agent/go-mod
+    path: "${agent_cache}"
     access: [read, write, exec]
   # The host's module download cache, which GOPROXY reads before proxy.golang.org.
   # go checks each module it fetches against go.sum and the checksum database, so a planted zip fails the build.
   go-module-downloads:
     kind: path
     path: ~/go/pkg/mod/cache/download
+    access: [read]
+  # The host's NuGet package cache, which a .NET restore reads its packages from.
+  # No grant writes it, so a restore that adds a package to it fails.
+  # On a host without the cache the grant binds nothing, and the session's restore fills an empty one in the private home.
+  nuget-packages:
+    kind: path
+    path: ~/.nuget/packages
     access: [read]
   # The code store is read-only to a linked worktree's session, which runs git through lym's git shim:
   # its grants write the worktree's own admin dir alone, so the common dir's objects, refs and logs,
@@ -190,6 +213,24 @@ grants:
   local-bin:
     kind: path
     path: ~/.local/bin
+    access: [exec]
+  # The toolchains installed in the home at their default paths: uv's Pythons, fnm's Node versions, rustup and cargo's.
+  # A toolchain missing on the host binds nothing.
+  uv-python:
+    kind: path
+    path: ~/.local/share/uv/python
+    access: [exec]
+  fnm-node:
+    kind: path
+    path: ~/.local/share/fnm/node-versions
+    access: [exec]
+  rustup:
+    kind: path
+    path: ~/.rustup
+    access: [exec]
+  cargo-bin:
+    kind: path
+    path: ~/.cargo/bin
     access: [exec]
   lym-bin:
     kind: path
@@ -282,15 +323,6 @@ grants:
     kind: path
     path: ~/.local/state/lym/host-wait
     access: [read]
-  # The user's git config.
-  gitconfig:
-    kind: path
-    path: ~/.gitconfig
-    access: [read]
-  git-user-config:
-    kind: path
-    path: ~/.config/git
-    access: [read]
   # Programs open /dev/null to discard output.
   dev-null:
     kind: path
@@ -317,31 +349,6 @@ grants:
     kind: path
     path: /dev/pts
     access: [read, write, ioctl]
-  # Sandbox hubs: the whole lyt hub, its code, config, board and _bolt/_tenter/ included,
-  # since a changed lyt policy still waits for the operator's `lym tenter approve`.
-  # The read_only entries for its git common dirs keep their config and hooks out of reach:
-  # lyt's dobby runs git there unconfined, so a planted hook would run on the host.
-  sandbox-lyt:
-    kind: path
-    path: /home/knatte/Code/lym-test-LYMHUB
-    access: [read, write]
-  # Sandbox hubs: the Bolt checkouts of cs and sbone, their board and config, and their records stores for the commits.
-  sandbox-cs-bolt:
-    kind: path
-    path: /home/knatte/Code/lym-csharp-LYMHUB/_bolt
-    access: [read, write]
-  sandbox-cs-bolt-git:
-    kind: path
-    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git
-    access: [read, write]
-  sandbox-sbone-bolt:
-    kind: path
-    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/_bolt
-    access: [read, write]
-  sandbox-sbone-bolt-git:
-    kind: path
-    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git
-    access: [read, write]
 
 read_only:
   # The hub's config, scratch config, prebuilt lym binaries, farm listener state and Bolt's .git file.
@@ -448,51 +455,36 @@ read_only:
   creel:
     path: "${creel_dir}"
     missing: refuse
-  # Sandbox hubs: the config and hooks of every git common dir the sandbox grants write, which their dobbies run unconfined.
-  sandbox-lyt-code-git-config:
-    path: /home/knatte/Code/lym-test-LYMHUB/lym-test/.git/config
-    missing: forbid
-  sandbox-lyt-code-git-hooks:
-    path: /home/knatte/Code/lym-test-LYMHUB/lym-test/.git/hooks
-    missing: forbid
-  sandbox-lyt-bolt-git-config:
-    path: /home/knatte/Code/lym-test-LYMHUB/lym-test-weft/.git/config
-    missing: forbid
-  sandbox-lyt-bolt-git-hooks:
-    path: /home/knatte/Code/lym-test-LYMHUB/lym-test-weft/.git/hooks
-    missing: forbid
-  sandbox-cs-bolt-git-config:
-    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git/config
-    missing: forbid
-  sandbox-cs-bolt-git-hooks:
-    path: /home/knatte/Code/lym-csharp-LYMHUB/lym-csharp-weft/.git/hooks
-    missing: forbid
-  sandbox-sbone-bolt-git-config:
-    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git/config
-    missing: forbid
-  sandbox-sbone-bolt-git-hooks:
-    path: /home/knatte/Code/lym-sandbox-onerepo-LYMHUB/lym-sandbox-onerepo-weft/.git/hooks
-    missing: forbid
+
+private:
+  # The session's temporary directory, where go test and go run run the binaries they link.
+  # connect reaches the sockets under ${lym_temp}.
+  tmp: {access: [read, write, exec, connect], size: 8GiB}
+  # The session's home, which holds the grants beneath it at their own paths and nothing else of the host's.
+  home: {access: [read, write, exec], size: 1GiB}
 
 env:
   # Each XDG_*_HOME name is exact, so XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS are dropped, as are TMUX*,
   # which would name the hub's tmux server, and SSH_AUTH_SOCK.
   keep: [PATH, HOME, USER, LOGNAME, SHELL, TERM, COLORTERM, LANG, LC_*, TZ, LYM_*,
     XDG_STATE_HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_DATA_HOME, MSBUILDDISABLENODEREUSE, DOTNET_CLI_USE_MSBUILD_SERVER,
-    GOPATH, GOFLAGS, GOTOOLCHAIN, TMPDIR]
+    GOPATH, GOFLAGS, GOTOOLCHAIN]
   # lym hands the started program the account's CLAUDE_CONFIG_DIR itself, so the file sets none.
+  # lym sets GOCACHE, GOMODCACHE and the other tools' cache variables under ${agent_cache} inside the start.
   set:
     # The port is network.proxy.port: change both together.
     ANTHROPIC_BASE_URL: http://127.0.0.1:3128/anthropic
     DISABLE_AUTOUPDATER: "1"
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
-    GOCACHE: ~/.cache/lym-agent/go-build
-    GOMODCACHE: ~/.cache/lym-agent/go-mod
     GOPROXY: file://~/go/pkg/mod/cache/download,https://proxy.golang.org
 
 network:
   access: proxy
-  local_tcp: deny
+  # vstest binds a TCP port on loopback to talk to its test host, which deny's Landlock TCP layer refuses,
+  # so under deny no .NET test runs in a session.
+  # The trade: the start loses the Landlock TCP layer, and its network namespace is its only network fence,
+  # which required: true keeps in every start.
+  local_tcp: allow
   proxy:
     port: 3128
     # Under ~/.local/state/tenter/, which no grant covers.
@@ -500,7 +492,10 @@ network:
     untrusted:
       ports: [443]
       mode: enforce
-      budgets: {host_bytes: 50000000, session_bytes: 16384, new_hosts: 50, daily_bytes: 1000000000}
+      # A cold .NET restore opens parallel tunnels to api.nuget.org, each sending about 1.9k before its first
+      # package request, so session_bytes leaves room for them.
+      # The trade: a start can send up to that many bytes to untrusted hosts on the allowed ports.
+      budgets: {host_bytes: 50000000, session_bytes: 1048576, new_hosts: 50, daily_bytes: 1000000000}
       daily: {key: lym-agent, state: ~/.local/state/tenter/daily.json}
     trusted:
       # The route sets Authorization to the login's access token over the stand-in's the session sends.
