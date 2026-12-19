@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:45:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:45:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 loomcli-pair-beam-git-cut
+
+- 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
 
 ## T3 git-reads-in-process
 
