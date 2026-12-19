@@ -1,0 +1,16 @@
+{
+  "slug": "gatecli-test-cost-cut",
+  "handle": "T9",
+  "title": "Cut internal/gatecli test time to the 60 s package budget",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "677a579601ab330822fc89b4d4a86cd17322ca13",
+  "landing_time": "2026-12-19T12:52:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
