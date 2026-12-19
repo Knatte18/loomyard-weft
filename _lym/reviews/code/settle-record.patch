@@ -1,0 +1,1243 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 086d2a494..5e347fbb1 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -318,6 +318,9 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 			// Seeding must never block a command from running, regardless of its outcome.
+ 			seedStencils(cmd)
+ 			clihelp.UseReadableOutput(cmd, clihelp.WriterIsTerminal)
++			if !testing.Testing() {
++				writeStartHeapReportAndExit(cmd)
++			}
+ 			return nil
+ 		},
+ 	}
+diff --git a/cmd/lym/startheap.go b/cmd/lym/startheap.go
+new file mode 100644
+index 000000000..109023411
+--- /dev/null
++++ b/cmd/lym/startheap.go
+@@ -0,0 +1,100 @@
++// startheap.go writes the start heap report of a waiting process: what it holds live once the root pre-run is done.
++// A heap-profile test reads the report of every waiting command.
++
++package main
++
++import (
++	"bufio"
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"os"
++	"runtime"
++	"runtime/pprof"
++	"strconv"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++)
++
++// startHeapReportEnv names the file a waiting command writes its start heap report to.
++// A process that finds it set writes the report once the root pre-run is done and exits 0 without running its verb.
++// A process whose root pre-run reads it also unsets it, so no child of that process inherits it.
++const startHeapReportEnv = "LYM_START_HEAP_REPORT"
++
++// startHeapReport is what a waiting process holds live at the start of its verb, after two collections.
++type startHeapReport struct {
++	// Command is the command's path, the root's name first.
++	Command string `json:"command"`
++	// HeapInuseBytes is the heap spans' bytes in use.
++	HeapInuseBytes uint64 `json:"heap_inuse_bytes"`
++	// HeapAllocBytes is the bytes of the heap objects still reachable.
++	HeapAllocBytes uint64 `json:"heap_alloc_bytes"`
++	// SysBytes is all the memory the Go runtime has obtained from the operating system.
++	SysBytes uint64 `json:"sys_bytes"`
++	// AnonymousKiB is the process's anonymous memory as the kernel counts it, or -1 where the kernel does not report it.
++	AnonymousKiB int64 `json:"anonymous_kib"`
++	// Profile is the heap profile in Go's legacy text form, its in-use figures as of the last collection.
++	Profile string `json:"profile"`
++}
++
++// writeStartHeapReportAndExit writes the start heap report of a waiting cmd and exits.
++// It does so only when startHeapReportEnv names a file.
++// It returns at once for any other command, or when the variable is unset.
++// A report that cannot be written is said on stderr, and the process exits 1.
++func writeStartHeapReportAndExit(cmd *cobra.Command) {
++	path := os.Getenv(startHeapReportEnv)
++	// A child that inherited the variable would exit 0 without running its verb.
++	_ = os.Unsetenv(startHeapReportEnv)
++	if path == "" || cmd.Annotations[clihelp.WaitingProcessAnnotation] != clihelp.AnnotationEnabled {
++		return
++	}
++	data, err := json.Marshal(measureStartHeap(cmd.CommandPath()))
++	if err == nil {
++		err = os.WriteFile(path, data, 0o644)
++	}
++	if err != nil {
++		fmt.Fprintf(os.Stderr, "lym: write the start heap report %s: %v\n", path, err)
++		os.Exit(1)
++	}
++	os.Exit(0)
++}
++
++// measureStartHeap collects twice, so the heap profile's in-use figures describe what stays live, and reads the figures.
++func measureStartHeap(command string) startHeapReport {
++	runtime.GC()
++	runtime.GC()
++	var stats runtime.MemStats
++	runtime.ReadMemStats(&stats)
++	var profile bytes.Buffer
++	_ = pprof.Lookup("heap").WriteTo(&profile, 1)
++	return startHeapReport{
++		Command:        command,
++		HeapInuseBytes: stats.HeapInuse,
++		HeapAllocBytes: stats.HeapAlloc,
++		SysBytes:       stats.Sys,
++		AnonymousKiB:   anonymousKiB(),
++		Profile:        profile.String(),
++	}
++}
++
++// anonymousKiB reads the process's anonymous memory from the kernel's rollup of its mappings, or -1 when it cannot.
++func anonymousKiB() int64 {
++	file, err := os.Open("/proc/self/smaps_rollup")
++	if err != nil {
++		return -1
++	}
++	defer file.Close()
++	scanner := bufio.NewScanner(file)
++	for scanner.Scan() {
++		fields := strings.Fields(scanner.Text())
++		if len(fields) == 3 && fields[0] == "Anonymous:" && fields[2] == "kB" {
++			if kib, err := strconv.ParseInt(fields[1], 10, 64); err == nil {
++				return kib
++			}
++		}
++	}
++	return -1
++}
+diff --git a/cmd/lym/startheap_integration_test.go b/cmd/lym/startheap_integration_test.go
+new file mode 100644
+index 000000000..008c4a1f2
+--- /dev/null
++++ b/cmd/lym/startheap_integration_test.go
+@@ -0,0 +1,189 @@
++// startheap_integration_test.go heap-profiles the start of every waiting command of the built lym binary.
++// Each such command, found by its annotation in one walk of newRoot(), writes its start heap report and exits.
++// Its tests run at tier1 per the Test Tier Purity Invariant.
++
++package main
++
++import (
++	"cmp"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/spf13/cobra"
++	"github.com/spf13/pflag"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// startHeapInuseBudget is the most heap a waiting command may hold in use at the start of its verb.
++// Every waiting command held under 5 MiB when the budget was set.
++const startHeapInuseBudget = 8 << 20
++
++// startHeapRunTimeout bounds one waiting command's run to its report.
++const startHeapRunTimeout = 2 * time.Minute
++
++// startHeapTopPackages is how many packages the logged attribution of the start heap names.
++const startHeapTopPackages = 15
++
++// lymModulePrefix opens the function name of every function of this repository's modules.
++const lymModulePrefix = "github.com/Knatte18/"
++
++// TestWaitingProcesses_StartHeapStaysWithinBudget runs every waiting command of the built binary to its heap report.
++// It logs each command's figures.
++// It fails a command that writes no report or holds more heap in use than startHeapInuseBudget.
++// Every waiting command loads the same packages at start, so one of them runs again under a profile rate of one byte.
++// That run logs the packages its live heap was allocated in.
++func TestWaitingProcesses_StartHeapStaysWithinBudget(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	bin := lymbin.Build(t)
++	dir := t.TempDir()
++	commands := waitingCommandArgs(newRoot())
++	var lines []string
++	for i, args := range commands {
++		report, err := runStartHeapReport(bin, dir, strconv.Itoa(i), args)
++		if err != nil {
++			t.Error(err)
++			continue
++		}
++		if report.HeapInuseBytes > startHeapInuseBudget {
++			t.Errorf("lym %s: heap in use at start = %d bytes; want at most %d", strings.Join(args, " "), report.HeapInuseBytes, startHeapInuseBudget)
++		}
++		lines = append(lines, fmt.Sprintf("%s: anonymous %d KiB, heap in use %d KiB, live %d KiB, runtime sys %d KiB",
++			report.Command, report.AnonymousKiB, report.HeapInuseBytes>>10, report.HeapAllocBytes>>10, report.SysBytes>>10))
++	}
++	t.Logf("start heap of each waiting command:\n%s", strings.Join(lines, "\n"))
++	profiled, err := runStartHeapReport(bin, dir, "profiled", commands[0], "GODEBUG=memprofilerate=1")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Logf("live heap of %s at start by package: %s", profiled.Command, topPackages(inuseBytesByPackage(profiled.Profile), startHeapTopPackages))
++}
++
++// runStartHeapReport runs the waiting command args of bin in dir to its start heap report, with env added.
++// name names the report's file in dir.
++func runStartHeapReport(bin, dir, name string, args []string, env ...string) (startHeapReport, error) {
++	reportPath := filepath.Join(dir, name+".json")
++	output, code, err := lymbin.RunWithEnv(bin, dir, append(env, startHeapReportEnv+"="+reportPath), startHeapRunTimeout, args...)
++	data, readErr := os.ReadFile(reportPath)
++	if err != nil || code != 0 || readErr != nil {
++		return startHeapReport{}, fmt.Errorf("lym %s: exit %d, %v, report %v; want exit 0 and a start heap report; output:\n%s", strings.Join(args, " "), code, err, readErr, output)
++	}
++	var report startHeapReport
++	if err := json.Unmarshal(data, &report); err != nil {
++		return startHeapReport{}, fmt.Errorf("lym %s: decode the start heap report: %w", strings.Join(args, " "), err)
++	}
++	return report, nil
++}
++
++// waitingCommandArgs returns the argument vector of every waiting command under root, each command once.
++// A command's positional arguments and required flags get placeholder values its validation passes.
++func waitingCommandArgs(root *cobra.Command) [][]string {
++	var all [][]string
++	seen := map[string]bool{}
++	walkCommands(root, func(cmd *cobra.Command) {
++		if cmd.Annotations[clihelp.WaitingProcessAnnotation] != clihelp.AnnotationEnabled || seen[cmd.CommandPath()] {
++			return
++		}
++		seen[cmd.CommandPath()] = true
++		all = append(all, append(append(argsFor(cmd), placeholderArgs(cmd)...), requiredFlagArgs(cmd)...))
++	})
++	return all
++}
++
++// placeholderArgs returns the fewest placeholder positional arguments cmd's argument validation accepts.
++func placeholderArgs(cmd *cobra.Command) []string {
++	var args []string
++	for cmd.Args != nil && cmd.Args(cmd, args) != nil && len(args) < 4 {
++		args = append(args, "placeholder")
++	}
++	return args
++}
++
++// requiredFlagArgs returns a flag argument with a value of the flag's type for each flag cmd marks required.
++func requiredFlagArgs(cmd *cobra.Command) []string {
++	values := map[string]string{"bool": "true", "int": "0", "duration": "1s"}
++	var args []string
++	cmd.Flags().VisitAll(func(flag *pflag.Flag) {
++		if slices.Contains(flag.Annotations[cobra.BashCompOneRequiredFlag], "true") {
++			args = append(args, "--"+flag.Name+"="+cmp.Or(values[flag.Value.Type()], "placeholder"))
++		}
++	})
++	return args
++}
++
++// inuseBytesByPackage sums the in-use bytes of a legacy text heap profile by the package that allocated them.
++// A record goes to its innermost frame in this repository's modules.
++// A record with no such frame goes to its innermost frame outside the runtime.
++func inuseBytesByPackage(profile string) map[string]int64 {
++	sums := map[string]int64{}
++	var inuse int64
++	var attributed string
++	var fallback string
++	flush := func() {
++		if inuse > 0 {
++			sums[cmp.Or(attributed, fallback, "runtime")] += inuse
++		}
++		inuse, attributed, fallback = 0, "", ""
++	}
++	for _, line := range strings.Split(profile, "\n") {
++		switch {
++		case strings.HasPrefix(line, "# runtime.MemStats"):
++			flush()
++			return sums
++		case strings.HasPrefix(line, "#\t0x"):
++			fields := strings.Split(line, "\t")
++			if len(fields) < 3 {
++				continue
++			}
++			function, _, _ := strings.Cut(fields[2], "+")
++			if attributed == "" && strings.HasPrefix(function, lymModulePrefix) {
++				attributed = packageOfFunction(function)
++			}
++			if fallback == "" && !strings.HasPrefix(function, "runtime.") {
++				fallback = packageOfFunction(function)
++			}
++		case strings.Contains(line, " @ ") && !strings.HasPrefix(line, "heap profile:"):
++			flush()
++			counts, _, _ := strings.Cut(line, " [")
++			if _, bytesText, found := strings.Cut(counts, ": "); found {
++				inuse, _ = strconv.ParseInt(strings.TrimSpace(bytesText), 10, 64)
++			}
++		}
++	}
++	flush()
++	return sums
++}
++
++// packageOfFunction returns the import path of the package a fully qualified function name belongs to.
++func packageOfFunction(function string) string {
++	slash := strings.LastIndex(function, "/")
++	dot := strings.Index(function[slash+1:], ".")
++	if dot < 0 {
++		return function
++	}
++	return function[:slash+1+dot]
++}
++
++// topPackages renders the n packages of sums holding the most bytes, largest first, each with its KiB.
++func topPackages(sums map[string]int64, n int) string {
++	packages := make([]string, 0, len(sums))
++	for name := range sums {
++		packages = append(packages, name)
++	}
++	slices.SortFunc(packages, func(a, b string) int { return cmp.Or(cmp.Compare(sums[b], sums[a]), cmp.Compare(a, b)) })
++	var parts []string
++	for _, name := range packages[:min(n, len(packages))] {
++		parts = append(parts, fmt.Sprintf("%s %d KiB", strings.TrimPrefix(name, lymModulePrefix), sums[name]>>10))
++	}
++	return strings.Join(parts, ", ")
++}
+diff --git a/internal/hubview/boardpanel.go b/internal/hubview/boardpanel.go
+index 6f5c462e2..1ed7dc79b 100644
+--- a/internal/hubview/boardpanel.go
++++ b/internal/hubview/boardpanel.go
+@@ -39,7 +39,7 @@ const (
+ //go:embed templates/board.html
+ var boardFiles embed.FS
+ 
+-var boardTemplate = template.Must(template.ParseFS(boardFiles, "templates/board.html"))
++var boardTemplate = parsedOnce(boardFiles, "templates/board.html")
+ 
+ // boardPanel shows the page hub's open projects and their entries.
+ type boardPanel struct{}
+@@ -229,7 +229,7 @@ func (boardPanel) Render(w io.Writer, request PanelRequest) error {
+ 			page.Hold = answer.refusal
+ 		}
+ 	}
+-	markup, err := request.template("board.html", boardTemplate)
++	markup, err := request.template("board.html", boardTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/cost.go b/internal/hubview/cost.go
+index a4ec3bf1b..7d383e3ae 100644
+--- a/internal/hubview/cost.go
++++ b/internal/hubview/cost.go
+@@ -7,7 +7,6 @@ import (
+ 	"embed"
+ 	"errors"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"math"
+ 	"slices"
+@@ -59,8 +58,8 @@ var costWindows = []int{7, 14, 30, 90}
+ var costFiles embed.FS
+ 
+ var (
+-	costDailyTemplate = template.Must(template.ParseFS(costFiles, "templates/costdaily.html"))
+-	costLiveTemplate  = template.Must(template.ParseFS(costFiles, "templates/costlive.html"))
++	costDailyTemplate = parsedOnce(costFiles, "templates/costdaily.html")
++	costLiveTemplate  = parsedOnce(costFiles, "templates/costlive.html")
+ )
+ 
+ // CostFacts is what the cost panels draw: the window's spend by UTC day and the sessions whose cost is unknown.
+@@ -261,7 +260,7 @@ func (costDailyPanel) Render(w io.Writer, request PanelRequest) error {
+ 			page.UndatedLabel = countSessions(facts.Undated) + " with no day"
+ 		}
+ 	}
+-	markup, err := request.template("costdaily.html", costDailyTemplate)
++	markup, err := request.template("costdaily.html", costDailyTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -404,7 +403,7 @@ func (costLivePanel) Render(w io.Writer, request PanelRequest) error {
+ 		page.Count = countSessions(len(facts.Unknown)) + " of unknown cost"
+ 		page.Groups, page.Sessions = unknownGroups(request, facts.Unknown)
+ 	}
+-	markup, err := request.template("costlive.html", costLiveTemplate)
++	markup, err := request.template("costlive.html", costLiveTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/costruns.go b/internal/hubview/costruns.go
+index 61088bc0d..5cd736b9b 100644
+--- a/internal/hubview/costruns.go
++++ b/internal/hubview/costruns.go
+@@ -7,7 +7,6 @@ import (
+ 	"cmp"
+ 	"embed"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"math"
+ 	"slices"
+@@ -76,8 +75,8 @@ var landedColumns = []landedColumn{
+ var costRunFiles embed.FS
+ 
+ var (
+-	costLandedTemplate = template.Must(template.ParseFS(costRunFiles, "templates/costlanded.html"))
+-	costRunTemplate    = template.Must(template.ParseFS(costRunFiles, "templates/costrun.html"))
++	costLandedTemplate = parsedOnce(costRunFiles, "templates/costlanded.html")
++	costRunTemplate    = parsedOnce(costRunFiles, "templates/costrun.html")
+ )
+ 
+ // LandedCost is the cost of one landed run.
+@@ -181,7 +180,7 @@ func (costLandedPanel) Render(w io.Writer, request PanelRequest) error {
+ 	} else {
+ 		fillLandedPage(&page, request, facts.Landed)
+ 	}
+-	markup, err := request.template("costlanded.html", costLandedTemplate)
++	markup, err := request.template("costlanded.html", costLandedTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -437,7 +436,7 @@ func (costRunPanel) Render(w io.Writer, request PanelRequest) error {
+ 			fillRunPage(&page, request, facts.Landed[at])
+ 		}
+ 	}
+-	markup, err := request.template("costrun.html", costRunTemplate)
++	markup, err := request.template("costrun.html", costRunTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/doc.go b/internal/hubview/doc.go
+index b6b032d1a..c675095ef 100644
+--- a/internal/hubview/doc.go
++++ b/internal/hubview/doc.go
+@@ -4,7 +4,8 @@
+ //
+ // A page is a layout of tiles on a grid of 12 columns, and each tile shows a panel.
+ // A panel is one template and one handler.
+-// It states the smallest tile it fits and renders itself into a tile of a given size.
++// Each template, and the markdown renderer, is built at its first use, so a lym process that serves no page holds none.
++// A panel states the smallest tile it fits and renders itself into a tile of a given size.
+ // Its filter and sort are read from the page's query.
+ //
+ // A Hub carries a reader of its runs, which the CLI layer builds, since a run's records are found from the hub's prime.
+diff --git a/internal/hubview/farm.go b/internal/hubview/farm.go
+index 33b61b7e5..38c9f7354 100644
+--- a/internal/hubview/farm.go
++++ b/internal/hubview/farm.go
+@@ -8,7 +8,6 @@ package hubview
+ import (
+ 	"embed"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"path/filepath"
+ 	"slices"
+@@ -38,7 +37,7 @@ var throttleDurations = []time.Duration{time.Hour, 2 * time.Hour, 4 * time.Hour,
+ //go:embed templates/farm.html templates/inbox.html
+ var farmFiles embed.FS
+ 
+-var farmTemplate = template.Must(template.ParseFS(farmFiles, "templates/farm.html", "templates/inbox.html"))
++var farmTemplate = parsedOnce(farmFiles, "templates/farm.html", "templates/inbox.html")
+ 
+ // FarmFacts is what a hub's farm panel shows of the hub's settings and of this machine's farm machines.
+ // The zero FarmFacts is that of a machine with no peer that no farm machine is paired with.
+@@ -155,7 +154,7 @@ func (farmPanel) Render(w io.Writer, request PanelRequest) error {
+ 		PairUser:  lymdirs.FarmUserName,
+ 		ActionURL: hubURL(request.Hub.Shortname) + "/a",
+ 	}
+-	markup, err := request.template("farm.html", farmTemplate)
++	markup, err := request.template("farm.html", farmTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/gateruns.go b/internal/hubview/gateruns.go
+index b1fab7856..6a32583d4 100644
+--- a/internal/hubview/gateruns.go
++++ b/internal/hubview/gateruns.go
+@@ -7,7 +7,6 @@ import (
+ 	"cmp"
+ 	"embed"
+ 	"errors"
+-	"html/template"
+ 	"io"
+ 	"path/filepath"
+ 	"slices"
+@@ -46,7 +45,7 @@ const (
+ //go:embed templates/gateruns.html
+ var gateRunsFiles embed.FS
+ 
+-var gateRunsTemplate = template.Must(template.ParseFS(gateRunsFiles, "templates/gateruns.html"))
++var gateRunsTemplate = parsedOnce(gateRunsFiles, "templates/gateruns.html")
+ 
+ // farmQueue is the farm's queue as a hub's listener last mirrored it, with the farm machine the listener connects to.
+ type farmQueue struct {
+@@ -145,7 +144,7 @@ func (gateRunsPanel) Render(w io.Writer, request PanelRequest) error {
+ 			}
+ 		}
+ 	}
+-	markup, err := request.template("gateruns.html", gateRunsTemplate)
++	markup, err := request.template("gateruns.html", gateRunsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/header.go b/internal/hubview/header.go
+index f77d601b6..f289c55fa 100644
+--- a/internal/hubview/header.go
++++ b/internal/hubview/header.go
+@@ -6,7 +6,6 @@ import (
+ 	"embed"
+ 	"errors"
+ 	"fmt"
+-	"html/template"
+ 	"net/http"
+ 	"os"
+ 	"slices"
+@@ -26,7 +25,7 @@ const accountWarnPercent = 80
+ //go:embed templates/header.html
+ var headerFiles embed.FS
+ 
+-var headerTemplate = template.Must(template.ParseFS(headerFiles, "templates/header.html"))
++var headerTemplate = parsedOnce(headerFiles, "templates/header.html")
+ 
+ // HeaderFacts is what a hub's header shows of the hub's prime.
+ type HeaderFacts struct {
+@@ -197,7 +196,7 @@ func (s *Server) serveHeader(w http.ResponseWriter, r *http.Request) {
+ 	if run, found := s.flight(hub.Shortname + "/" + actionTenting); found {
+ 		page.Tenting = statusOf(run, now, hub.Shortname, actionTenting)
+ 	}
+-	markup, err := PanelRequest{dev: s.dev}.template("header.html", headerTemplate)
++	markup, err := PanelRequest{dev: s.dev}.template("header.html", headerTemplate())
+ 	if err != nil {
+ 		http.Error(w, err.Error(), http.StatusInternalServerError)
+ 		return
+@@ -213,7 +212,7 @@ func (s *Server) serveAutonomy(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 	answer := func(status int, line autonomyStatus) {
+-		writeFragment(w, status, headerTemplate, "autonomy-status", line)
++		writeFragment(w, status, headerTemplate(), "autonomy-status", line)
+ 	}
+ 	level := stopclass.Level(r.PostFormValue("level"))
+ 	if !slices.Contains(stopclass.Levels(), level) {
+diff --git a/internal/hubview/hubspanel.go b/internal/hubview/hubspanel.go
+index 377ba5379..1f18e1ab6 100644
+--- a/internal/hubview/hubspanel.go
++++ b/internal/hubview/hubspanel.go
+@@ -4,7 +4,6 @@ package hubview
+ 
+ import (
+ 	"embed"
+-	"html/template"
+ 	"io"
+ 	"slices"
+ 
+@@ -30,7 +29,7 @@ var countedStates = []runfsm.State{
+ //go:embed templates/hubs.html
+ var hubsFiles embed.FS
+ 
+-var hubsTemplate = template.Must(template.ParseFS(hubsFiles, "templates/hubs.html"))
++var hubsTemplate = parsedOnce(hubsFiles, "templates/hubs.html")
+ 
+ // hubsPanel lists every live hub, whatever hub the page belongs to.
+ type hubsPanel struct{}
+@@ -86,7 +85,7 @@ func (hubsPanel) Render(w io.Writer, request PanelRequest) error {
+ 	for _, hub := range listed {
+ 		blocks = append(blocks, readHubBlock(hub))
+ 	}
+-	markup, err := request.template("hubs.html", hubsTemplate)
++	markup, err := request.template("hubs.html", hubsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/inbox.go b/internal/hubview/inbox.go
+index 017986d15..c5220da3b 100644
+--- a/internal/hubview/inbox.go
++++ b/internal/hubview/inbox.go
+@@ -6,7 +6,6 @@ import (
+ 	"cmp"
+ 	"embed"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"slices"
+ 	"time"
+@@ -61,7 +60,7 @@ var inboxKinds = []inboxKindEntry{
+ //go:embed templates/inbox.html
+ var inboxFiles embed.FS
+ 
+-var inboxTemplate = template.Must(template.ParseFS(inboxFiles, "templates/inbox.html"))
++var inboxTemplate = parsedOnce(inboxFiles, "templates/inbox.html")
+ 
+ // InboxItem is one item of a hub's attention inbox.
+ type InboxItem struct {
+@@ -343,7 +342,7 @@ func (inboxPanel) Render(w io.Writer, request PanelRequest) error {
+ 	if err != nil {
+ 		cause = "the runs of this hub cannot be read: " + err.Error()
+ 	}
+-	markup, parseErr := request.template("inbox.html", inboxTemplate)
++	markup, parseErr := request.template("inbox.html", inboxTemplate())
+ 	if parseErr != nil {
+ 		return parseErr
+ 	}
+diff --git a/internal/hubview/markdown.go b/internal/hubview/markdown.go
+index 278ab33f9..a75b429fc 100644
+--- a/internal/hubview/markdown.go
++++ b/internal/hubview/markdown.go
+@@ -6,6 +6,7 @@ import (
+ 	"bytes"
+ 	"fmt"
+ 	"html/template"
++	"sync"
+ 
+ 	"github.com/yuin/goldmark"
+ 	"github.com/yuin/goldmark/extension"
+@@ -14,17 +15,20 @@ import (
+ // markdownRenderer renders GitHub-flavoured markdown.
+ // Built without goldmark's unsafe option, it drops raw HTML and the links of a dangerous scheme, such as javascript:.
+ // A table cell's alignment is an attribute, since the view's Content-Security-Policy admits no style attribute.
+-var markdownRenderer = goldmark.New(goldmark.WithExtensions(
+-	extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+-	extension.Strikethrough,
+-	extension.Linkify,
+-	extension.TaskList,
+-))
++// It is built at its first use, so a process that renders no markdown holds none of it.
++var markdownRenderer = sync.OnceValue(func() goldmark.Markdown {
++	return goldmark.New(goldmark.WithExtensions(
++		extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
++		extension.Strikethrough,
++		extension.Linkify,
++		extension.TaskList,
++	))
++})
+ 
+ // renderMarkdown returns source rendered as HTML, which a page shows as it is.
+ func renderMarkdown(source []byte) (template.HTML, error) {
+ 	var rendered bytes.Buffer
+-	if err := markdownRenderer.Convert(source, &rendered); err != nil {
++	if err := markdownRenderer().Convert(source, &rendered); err != nil {
+ 		return "", fmt.Errorf("render the markdown: %w", err)
+ 	}
+ 	// The renderer escapes the text and drops raw HTML, so its output is shown unescaped.
+diff --git a/internal/hubview/pages.go b/internal/hubview/pages.go
+index d42b6cecb..ae6e0453d 100644
+--- a/internal/hubview/pages.go
++++ b/internal/hubview/pages.go
+@@ -7,12 +7,14 @@ import (
+ 	"embed"
+ 	"fmt"
+ 	"html/template"
++	"io/fs"
+ 	"maps"
+ 	"net/http"
+ 	"net/url"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -22,7 +24,13 @@ import (
+ //go:embed templates/frame.html templates/auth.html templates/refusal.html templates/record.html
+ var pageFiles embed.FS
+ 
+-var pageTemplates = template.Must(template.ParseFS(pageFiles, "templates/*.html"))
++var pageTemplates = parsedOnce(pageFiles, "templates/*.html")
++
++// parsedOnce returns the parse of the patterns of files as a set the first call makes and every later call returns.
++// A process that renders no page so never parses a template, and holds none of them.
++func parsedOnce(files fs.FS, patterns ...string) func() *template.Template {
++	return sync.OnceValue(func() *template.Template { return template.Must(template.ParseFS(files, patterns...)) })
++}
+ 
+ // The parameters of a panel's route that describe its tile; every other one is the page's own.
+ const (
+@@ -113,7 +121,7 @@ func filterURL(request PanelRequest, set map[string]string) string {
+ // writePage answers status with the page that the template of the given name renders from data.
+ // The template is the embedded one, or in dev mode the one of dev's directory.
+ func writePage(w http.ResponseWriter, dev *devFiles, status int, name string, data any) {
+-	templates, err := dev.parse(name, pageTemplates)
++	templates, err := dev.parse(name, pageTemplates())
+ 	if err != nil {
+ 		http.Error(w, err.Error(), http.StatusInternalServerError)
+ 		return
+diff --git a/internal/hubview/runaction.go b/internal/hubview/runaction.go
+index 836e1769b..6375c1821 100644
+--- a/internal/hubview/runaction.go
++++ b/internal/hubview/runaction.go
+@@ -249,7 +249,7 @@ func statusOf(run flight, now time.Time, shortname, key string) actionStatus {
+ 
+ // writeStatus answers status with the status line, which the page swaps into the item's.
+ func writeStatus(w http.ResponseWriter, status int, line actionStatus) {
+-	writeFragment(w, status, inboxTemplate, "status", line)
++	writeFragment(w, status, inboxTemplate(), "status", line)
+ }
+ 
+ // writeFragment answers status with the markup that the template name of templates renders from data.
+diff --git a/internal/hubview/runhalts.go b/internal/hubview/runhalts.go
+index 17ae4294a..f55e5dd21 100644
+--- a/internal/hubview/runhalts.go
++++ b/internal/hubview/runhalts.go
+@@ -5,7 +5,6 @@ package hubview
+ import (
+ 	"cmp"
+ 	"embed"
+-	"html/template"
+ 	"io"
+ 	"slices"
+ 
+@@ -17,7 +16,7 @@ const runHaltsPanelName = "run-halts"
+ //go:embed templates/runhalts.html
+ var runHaltsFiles embed.FS
+ 
+-var runHaltsTemplate = template.Must(template.ParseFS(runHaltsFiles, "templates/runhalts.html"))
++var runHaltsTemplate = parsedOnce(runHaltsFiles, "templates/runhalts.html")
+ 
+ // runHaltsPanel lists the halts of the run the page's query selects.
+ type runHaltsPanel struct{}
+@@ -41,7 +40,7 @@ func (runHaltsPanel) Smallest() Size {
+ // Render implements Panel.
+ // The panel has one rendering, whatever its tile.
+ func (runHaltsPanel) Render(w io.Writer, request PanelRequest) error {
+-	markup, err := request.template("runhalts.html", runHaltsTemplate)
++	markup, err := request.template("runhalts.html", runHaltsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/runrecords.go b/internal/hubview/runrecords.go
+index 3e31e8dc1..86d00cb79 100644
+--- a/internal/hubview/runrecords.go
++++ b/internal/hubview/runrecords.go
+@@ -21,7 +21,7 @@ const runRecordsPanelName = "run-records"
+ //go:embed templates/runrecords.html
+ var runRecordsFiles embed.FS
+ 
+-var runRecordsTemplate = template.Must(template.ParseFS(runRecordsFiles, "templates/runrecords.html"))
++var runRecordsTemplate = parsedOnce(runRecordsFiles, "templates/runrecords.html")
+ 
+ // RunRecord is one tracked record of a run: one it wrote, or one a row of its recipe has yet to write.
+ type RunRecord struct {
+@@ -79,7 +79,7 @@ func (runRecordsPanel) Smallest() Size {
+ // Render implements Panel.
+ // A tile narrower than four columns shows one line per group, which opens its first written record.
+ func (runRecordsPanel) Render(w io.Writer, request PanelRequest) error {
+-	markup, err := request.template("runrecords.html", runRecordsTemplate)
++	markup, err := request.template("runrecords.html", runRecordsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/runrows.go b/internal/hubview/runrows.go
+index bd99b3e8a..f6080a979 100644
+--- a/internal/hubview/runrows.go
++++ b/internal/hubview/runrows.go
+@@ -7,7 +7,6 @@ import (
+ 	"cmp"
+ 	"embed"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"slices"
+ 	"strconv"
+@@ -37,8 +36,7 @@ const rowsUnreadRefusal = "the recipe rows of %s do not read on this machine; "
+ var runRowsFiles embed.FS
+ 
+ // runRowsTemplate executes runrows.html, which draws the strip of runs.html and the status line of inbox.html.
+-var runRowsTemplate = template.Must(template.ParseFS(runRowsFiles,
+-	"templates/runrows.html", "templates/runs.html", "templates/inbox.html"))
++var runRowsTemplate = parsedOnce(runRowsFiles, "templates/runrows.html", "templates/runs.html", "templates/inbox.html")
+ 
+ // runRowsPanel shows the rows of the run the page's query selects.
+ type runRowsPanel struct{}
+@@ -122,7 +120,7 @@ func (runRowsPanel) Smallest() Size {
+ // Render implements Panel.
+ // A tile smaller than 8×4 draws no time axis, folds the earlier rows and folds the actions into a menu.
+ func (runRowsPanel) Render(w io.Writer, request PanelRequest) error {
+-	markup, err := request.template("runrows.html", runRowsTemplate)
++	markup, err := request.template("runrows.html", runRowsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/hubview/runspanel.go b/internal/hubview/runspanel.go
+index 129450a03..6ebe5ac9d 100644
+--- a/internal/hubview/runspanel.go
++++ b/internal/hubview/runspanel.go
+@@ -8,7 +8,6 @@ import (
+ 	"cmp"
+ 	"embed"
+ 	"fmt"
+-	"html/template"
+ 	"io"
+ 	"net/url"
+ 	"slices"
+@@ -80,7 +79,7 @@ var runsColumns = []runsColumn{
+ //go:embed templates/runs.html
+ var runsFiles embed.FS
+ 
+-var runsTemplate = template.Must(template.ParseFS(runsFiles, "templates/runs.html"))
++var runsTemplate = parsedOnce(runsFiles, "templates/runs.html")
+ 
+ // runsPanel lists the runs of the page's hub.
+ type runsPanel struct{}
+@@ -181,7 +180,7 @@ func (runsPanel) Render(w io.Writer, request PanelRequest) error {
+ 		}
+ 		lines = append(lines, line)
+ 	}
+-	markup, err := request.template("runs.html", runsTemplate)
++	markup, err := request.template("runs.html", runsTemplate())
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 8475e7ea0..5d671c643 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -310,6 +310,8 @@
+ // `lym loom drive` is the hidden role verb that drives a go-seeded run, spawned by start, resume and a hand-over.
+ // It mounts `internal/sheddriver` with loom's seams, whose loop, rule table, hand-back and tackler govern it.
+ // It holds the run's driver lock for its whole life, so a settling driver reads as live and a second driver refuses.
++// Except on Windows, the step loop it starts runs in the driver's own process,
++// so a Go-driven run keeps no keeper or loop process beside its driver.
+ // The driver's detached stdout and stderr go to the driver log, never to start's output.
+ // A driver spawned by a session of another hub, as a run session of a sandbox's owning hub is, gets no strand name.
+ // So the driver acts as no session of that other hub; a driver spawned from the run's own hub keeps its spawner's.
+diff --git a/internal/loomcli/drivewiring.go b/internal/loomcli/drivewiring.go
+index 7aac76805..8827c2ab8 100644
+--- a/internal/loomcli/drivewiring.go
++++ b/internal/loomcli/drivewiring.go
+@@ -14,6 +14,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 	"time"
+@@ -76,6 +77,10 @@ once. It removes the park marker and the resume report on start.`,
+ 			}
+ 			ctx := cmd.Context()
+ 			registerRunProcess(c.location, c.location.WorktreeName, runproc.RoleDriver)
++			// The driver is a detached process of the run, so the loop it steps runs in it, with no keeper or loop process.
++			// Windows keeps the loop process.
++			// A teardown there ends a loop only through the loop's named job, and releasing that job ends the process holding it.
++			c.spec.Loop.InProcess = runtime.GOOS != "windows"
+ 			stale := []string{shedrun.ParkMarker(c.location, c.runID), shedrun.ResumeReport(c.location, c.runID)}
+ 			driveLock := sheddriver.DriveLock{
+ 				Path:        shedrun.DriverLock(c.location, c.runID),
+diff --git a/internal/loomcli/landingparentlock.go b/internal/loomcli/landingparentlock.go
+index 5a1d4e928..18bb20913 100644
+--- a/internal/loomcli/landingparentlock.go
++++ b/internal/loomcli/landingparentlock.go
+@@ -95,9 +95,11 @@ func holdsParentLock(store *parentlock.Store, slug string) func() bool {
+ }
+ 
+ // loopLockOwner returns the seam that names the parent lock's owner for the run runID of the worktree l.
+-// The process is the run's detached loop when its pid record names a live loop,
+-// so the lock follows the loop across its step children;
+-// otherwise it is the calling step process, so a step run outside a loop holds the lock only while it lives.
++// When the run's pid record names a live loop, the process is the one that record names.
++// That is the waiter's own process for a loop run in its waiter.
++// The lock so follows the loop across its step children.
++// With no live loop recorded it is the calling step process.
++// A step run outside a loop therefore holds the lock only while it lives.
+ // The teardown's mark in the pid file names no loop.
+ func loopLockOwner(l *lymcwd.Location, runID string) func() (parentlock.Owner, error) {
+ 	return func() (parentlock.Owner, error) {
+diff --git a/internal/loomcli/looplock.go b/internal/loomcli/looplock.go
+index 5569b5894..a0859f3e5 100644
+--- a/internal/loomcli/looplock.go
++++ b/internal/loomcli/looplock.go
+@@ -38,7 +38,8 @@ func runLockIdentity(loc *lymcwd.Location, runID string) parentlock.Owner {
+ }
+ 
+ // selfLockOwner returns the seam naming the calling process as owner of the run runID of the worktree loc.
+-// The owner is read at call time: the loop's hooks run in the loop process, so the owner they name is the loop.
++// The owner is read at call time: the loop's hooks run in the loop's process, so the owner they name is the loop.
++// That process is the waiter's own for a loop run in its waiter.
+ func selfLockOwner(loc *lymcwd.Location, runID string) func() parentlock.Owner {
+ 	return func() parentlock.Owner {
+ 		owner := runLockIdentity(loc, runID)
+diff --git a/internal/loomcore/landingreads.go b/internal/loomcore/landingreads.go
+index 3ddf4c66b..cbce6f669 100644
+--- a/internal/loomcore/landingreads.go
++++ b/internal/loomcore/landingreads.go
+@@ -91,7 +91,7 @@ func RowEntryIndex(producers []string, row string) int {
+ 	return 0
+ }
+ 
+-// HoldsLockAsLoop reports whether the parent lock is taken as the run's detached loop rather than the calling process.
++// HoldsLockAsLoop reports whether the parent lock is taken as the run's loop process rather than the calling process.
+ // It is the loop when its pid record read, names a loop other than the teardown's mark, and that loop is alive.
+ // Taking the lock as the loop lets it follow the loop across the loop's step children.
+ // loopAlive is asked only once the record names a loop.
+diff --git a/internal/shedrun/paths.go b/internal/shedrun/paths.go
+index 2c79fe2a7..2c5170d5f 100644
+--- a/internal/shedrun/paths.go
++++ b/internal/shedrun/paths.go
+@@ -632,7 +632,7 @@ func LandLock(l *lymcwd.Location) string {
+ }
+ 
+ // LoopLock returns the path to the loop's liveness lock, loop.lock under StepsDir(l, runID).
+-// The detached loop holds it for its whole life.
++// The loop holds it for its whole life.
+ func LoopLock(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(StepsDir(l, runID), "loop.lock")
+ }
+@@ -643,7 +643,8 @@ func LoopPIDFile(l *lymcwd.Location, runID string) string {
+ }
+ 
+ // LoopLog returns the path to loop.log under StepsDir(l, runID).
+-// The file holds the stdout and stderr of the detached loop and its keeper.
++// The file holds the marks written about a loop and its children's output,
++// and the stdout and stderr of a detached loop and its keeper.
+ func LoopLog(l *lymcwd.Location, runID string) string {
+ 	return filepath.Join(StepsDir(l, runID), "loop.log")
+ }
+diff --git a/internal/shedverbs/doc.go b/internal/shedverbs/doc.go
+index 68763aece..67c6d10cb 100644
+--- a/internal/shedverbs/doc.go
++++ b/internal/shedverbs/doc.go
+@@ -74,6 +74,11 @@
+ // anything else spawns a loop and follows it.
+ // The spawned keeper outlives the waiter and catches SIGINT, SIGTERM and SIGHUP,
+ // so a signal that ends the run's processes ends the keeper only through the loop's end.
++// Under Spec.Loop.InProcess a waiter runs a loop it starts in its own process instead.
++// No keeper and no loop process then run.
++// That suits a waiter that is a detached process of the run itself, as a Go driver's own process is.
++// Such a loop marks its start in the loop log, never runs Spec.Loop.OnStart, and keeps the waiter's beat while it steps.
++// A loop it finds already running, as one an older build spawned, is still adopted and waited on.
+ // DetachedLoopID reads the loop id from the hidden --loop-keeper and --loop-detached flags.
+ // A waiter treats a loop it spawned as starting until its keeper exits,
+ // so a free lock seen before the new loop took it never reads as a gone loop.
+@@ -104,7 +109,7 @@
+ // Every such end marks its reason in the loop log, with marks opening "lym shed: loop <loop id> ".
+ // The loop appends a finished child's output to the loop log, each line opening "lym shed: step <trace id> output: ".
+ //
+-// Spec.Loop.OnStart runs once in the loop and once in its keeper.
++// Spec.Loop.OnStart runs once in the loop and once in its keeper, and never for a loop run in its waiter's process.
+ // The arming module registers them there as run processes.
+ // This package never imports the owner record.
+ // Spec.Loop.OnWake runs on every wake of the child watch, and with a zero idle window it never kills the child.
+diff --git a/internal/shedverbs/loop.go b/internal/shedverbs/loop.go
+index 41a0947f7..db8973240 100644
+--- a/internal/shedverbs/loop.go
++++ b/internal/shedverbs/loop.go
+@@ -107,6 +107,7 @@ type LoopSpec struct {
+ 	// A loop that refuses before its first step never runs it.
+ 	// The loop's keeper also runs it once after it has started the loop process, whether or not that loop then refuses;
+ 	// only the loop's own run is skipped on a refusal.
++	// A loop that runs in its waiter's process never runs it, since that process is registered already as what it is.
+ 	OnStart func()
+ 	// OnExit runs once in runLoop after the stop is final, with the stop and the status file as it then reads, and before the envelope is written; nil is skipped.
+ 	// A loop that refuses before its first step, or that a terminating signal ends while it steps, never runs it.
+@@ -117,8 +118,13 @@ type LoopSpec struct {
+ 	// Delivered is the path of the delivered record of a loop id, where a retired envelope of that loop lands.
+ 	Delivered func(loopID string) string
+ 	// Spawn starts the loop's keeper with the given command line after the executable.
+-	// It returns a channel closed when the keeper exits; nil selects spawnLoop.
++	// It returns a channel closed when the keeper exits; nil selects spawnLoop, or the in-process loop under InProcess.
+ 	Spawn func(argv []string) (<-chan struct{}, error)
++	// InProcess runs a loop the waiter starts in the waiter's own process, with no keeper and no loop process.
++	// It suits a waiter that is itself a detached process of the run, which the run's ends signal as they would the loop.
++	// Such a loop and its waiter end together, so a loop the waiter finds already running is still adopted and waited on.
++	// It is not for Windows, where releasing the loop's named job ends the process that holds it.
++	InProcess bool
+ 	// Watch reports file events in dir for the named entries through the channel it returns, with the function that stops watching; nil selects fswatch.
+ 	// An error makes the waiter poll on its timer alone.
+ 	Watch func(dir string, names ...string) (<-chan struct{}, func(), error)
+@@ -241,7 +247,9 @@ func (r childResult) ok() bool {
+ 	return r.full != nil && succeeded
+ }
+ 
+-// runLoop is the detached loop: it holds the loop lock and the named job for its life, records itself in the pid file, runs child steps until one stops the run, writes the loop's one envelope under loopID and prints it on out.
++// runLoop is the loop, run in a detached process of its own or in its waiter's.
++// It holds the loop lock and the named job for its life and records itself in the pid file.
++// It runs child steps until one stops the run, writes the loop's one envelope under loopID and prints it on out.
+ // It returns the stop step's exit code.
+ // argv is the child's command line after the executable, the loop's own without the flag that selects the loop.
+ // A transient error gets one immediate re-step, unless LoopSpec.LeavesToDriver claims its class.
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index 6b4288f79..3343b1a8f 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -1,5 +1,6 @@
+-// loopwait.go implements the --until-stop invocation: the waiter that starts or follows the detached loop and prints its envelope, and the stop it reports for a loop that is gone.
+-// The loop itself, which the waiter spawns, is runLoop in loop.go.
++// loopwait.go implements the --until-stop invocation: the waiter that starts or follows the loop and prints its envelope.
++// It also reports the stop for a loop that is gone.
++// The loop itself, which the waiter spawns or runs in its own process, is runLoop in loop.go.
+ 
+ package shedverbs
+ 
+@@ -13,6 +14,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime/debug"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -103,8 +105,9 @@ type loopWaitResult struct {
+ 	record LoopPIDRecord
+ }
+ 
+-// runUntilStop is the --until-stop invocation: it prints the one envelope of the run's loop, starting the detached loop first when none runs.
+-// argv is the command line a loop's child steps run, which the detached loop receives with the flags that select it.
++// runUntilStop is the --until-stop invocation: it prints the one envelope of the run's loop.
++// When no loop runs it starts one first, detached, or in its own process under LoopSpec.InProcess.
++// argv is the command line a loop's child steps run, which a detached loop receives with the flags that select it.
+ // It first reads the loop lock, the pid file and the envelope file:
+ // a free lock beside the teardown's mark, or beside a pid file and no envelope, reports a dead loop;
+ // a held lock follows the loop the pid file names, or waits for a pid file;
+@@ -146,6 +149,10 @@ func runUntilStop(ctx context.Context, spec *Spec, argv []string, out io.Writer)
+ 			continue
+ 		default:
+ 			loopID := logger.NewTraceID()
++			if loop.Spawn == nil && loop.InProcess {
++				follow = loopFollow{id: loopID, spawned: runLoopInProcess(ctx, spec, loopID, argv, &beatFailures)}
++				break
++			}
+ 			spawn := loop.Spawn
+ 			if spawn == nil {
+ 				spawn = func(spawnArgv []string) (<-chan struct{}, error) { return spawnLoop(ctx, spec, loopID, spawnArgv) }
+@@ -227,6 +234,61 @@ func spawnLoop(ctx context.Context, spec *Spec, loopID string, argv []string) (<
+ 	return exited, nil
+ }
+ 
++// runLoopInProcess runs loop loopID in the waiter's own process to its end.
++// It returns a closed channel, the exit of a spawn that has ended.
++// argv is the command line of the loop's child steps after the executable.
++// It marks the loop's start in the loop log, as a spawn does.
++// While the loop steps it rewrites the waiter's beat once per waitPollCeiling.
++// A failed write is logged through beatFailures.
++// The loop runs without LoopSpec.OnStart.
++// A panic outside the loop's stepping is recovered and marked in the loop log as the exit of the loop's process,
++// so the waiter reports the loop as one gone without an envelope.
++// A panic of a goroutine the loop starts through its context is marked the same way and raised again,
++// so it ends the process and a later waiter finds the mark.
++func runLoopInProcess(ctx context.Context, spec *Spec, loopID string, argv []string, beatFailures *logger.Episode) <-chan struct{} {
++	loop := spec.Loop
++	appendLoopLogMark(loop.LogPath, loopLogMark(loopID, loopStartingMark))
++	logger.Info("shed: the loop runs in the waiter's process", "loop_id", loopID, "pid", os.Getpid(), "log", loop.LogPath)
++	stopBeat := make(chan struct{})
++	beatStopped := make(chan struct{})
++	gopanic.Go(ctx, func() {
++		defer close(beatStopped)
++		for {
++			timer := time.NewTimer(waitPollCeiling)
++			select {
++			case <-stopBeat:
++				timer.Stop()
++				return
++			case <-timer.C:
++				writeBeat(loop.BeatPath, beatFailures)
++			}
++		}
++	})
++	inProcess := *spec
++	inProcess.Loop.OnStart = nil
++	markPanic := func(recovered any, stack []byte) {
++		logger.Error("shed: the loop panicked in the waiter's process", "loop_id", loopID, "panic", fmt.Sprint(recovered), "stack", string(stack))
++		appendLoopLogMark(loop.LogPath, loopLogMark(loopID, fmt.Sprintf("process %d panicked in the waiter's process: %v", os.Getpid(), recovered)))
++	}
++	loopCtx := gopanic.WithCatcher(ctx, func(recovered any, stack []byte) {
++		markPanic(recovered, stack)
++		panic(recovered)
++	})
++	func() {
++		defer func() {
++			if recovered := recover(); recovered != nil {
++				markPanic(recovered, debug.Stack())
++			}
++		}()
++		runLoop(loopCtx, &inProcess, loopID, argv, io.Discard)
++	}()
++	close(stopBeat)
++	<-beatStopped
++	ended := make(chan struct{})
++	close(ended)
++	return ended
++}
++
+ // loopLogMarkPrefix opens every line lym writes into the loop log about a loop's process, as opposed to the output of the loop and its children.
+ const loopLogMarkPrefix = "lym shed: loop "
+ 
+@@ -246,7 +308,7 @@ func loopLogMark(loopID, text string) string {
+ // It reads the loop log at loop.LogPath after that loop's last starting mark.
+ // The first clause lists the marks lym wrote about the loop's processes.
+ // Such marks include a terminating signal the loop received, the reason it ended without an envelope,
+-// and the exit statuses of the loop and its keeper.
++// and the exit statuses of the loop and of any keeper it has.
+ // A mark about the steps the loop reconciled at its start is no exit record, so it does not count as one.
+ // With no exit mark it says the exit is not recorded and why:
+ // the log holds no starting mark of the loop, or no process marked the exit.
+@@ -288,7 +350,7 @@ func loopExitEvidence(loop LoopSpec, loopID, bootID string) string {
+ }
+ 
+ // unmarkedExitCause returns the clause naming what ended a loop whose exit no process marked.
+-// No process can mark a stop of the machine, nor a kill of both the loop and its keeper by a signal no process catches.
++// No process can mark a stop of the machine, nor a kill of the loop and any keeper of it by a signal no process catches.
+ // recordedBootID is the id of the boot the loop started in.
+ // A machine whose boot id now differs from it has booted since, which names the stop.
+ // One whose id equals it has not, which names the kill.
+@@ -299,9 +361,9 @@ func unmarkedExitCause(loop LoopSpec, recordedBootID string) string {
+ 		if current != recordedBootID {
+ 			return ", and the machine has booted since the loop started, so a stop of the machine likely ended it"
+ 		}
+-		return ", and the machine has not booted since the loop started, so a kill of the loop and its keeper that no process can catch likely ended it, as by SIGKILL or the out-of-memory killer"
++		return ", and the machine has not booted since the loop started, so a kill of the loop and any keeper of it that no process can catch likely ended it, as by SIGKILL or the out-of-memory killer"
+ 	}
+-	return ", as after a kill of the loop and its keeper that no process can catch or a stop of the machine"
++	return ", as after a kill of the loop and any keeper of it that no process can catch or a stop of the machine"
+ }
+ 
+ // currentBootID returns the id of the machine's current boot through loop.BootID, or proc.BootID when that is nil.
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index 231048c70..2458014ed 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -412,14 +412,30 @@ func TestUntilStop_EnvelopeCurrency(t *testing.T) {
+ 		history      int
+ 		wantDeliver  bool
+ 		wantRetireTo string
++		// inProcess runs the fresh loop in the waiter's own process instead of through the fake spawn.
++		inProcess bool
++		// panics makes the in-process loop panic in its exit hook, before it writes its envelope.
++		panics bool
+ 	}{
+ 		{name: "a current envelope is delivered, then retired with its leftover pid file", status: shedengine.StateBlocked, producer: "B", history: 1, wantDeliver: true},
+ 		{name: "an envelope the run has moved past is retired and a fresh loop spawned", status: shedengine.StateBlocked, producer: "B", history: 2},
+ 		{name: "a halt envelope is stale once the file reads running again", status: shedengine.StateRunning, producer: "B", history: 1},
++		{name: "a fresh loop run in the waiter's own process spawns nothing and runs no start hook", status: shedengine.StateBlocked, producer: "B", history: 2, inProcess: true},
++		{name: "a panic of a loop run in the waiter's own process is reported as a gone loop, and the waiter lives", status: shedengine.StateBlocked, producer: "B", history: 2, inProcess: true, panics: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			w := newWaitWorld(t, halting(shedengine.StateDone, "", 3))
++			wantSpawned := 1
++			if tt.inProcess {
++				w.spec.Loop.Spawn = nil
++				w.spec.Loop.InProcess = true
++				w.spec.Loop.OnStart = func() { t.Error("the loop run in the waiter's process ran its start hook") }
++				wantSpawned = 0
++			}
++			if tt.panics {
++				w.spec.Loop.OnExit = func(LoopStop, shedengine.Status) { panic("boom") }
++			}
+ 			stale := envelopeAt(shedengine.Status{CurrentProducer: "B", State: shedengine.StateBlocked, History: historyOf(1)})
+ 			if err := writeLoopEnvelopeFile(w.spec.Loop.EnvelopePath, "old-1", stale); err != nil {
+ 				t.Fatalf("write the envelope: %v", err)
+@@ -433,8 +449,20 @@ func TestUntilStop_EnvelopeCurrency(t *testing.T) {
+ 				if code != 0 || loopOf(t, env)["state"] != "blocked" || len(w.spawnedIDs()) != 0 {
+ 					t.Errorf("exit/loop/spawned = %d/%v/%v; want the stored envelope delivered with no spawn", code, env["loop"], w.spawnedIDs())
+ 				}
+-			} else if code != 0 || loopOf(t, env)["state"] != "done" || len(w.spawnedIDs()) != 1 {
+-				t.Errorf("exit/loop/spawned = %d/%v/%v; want a fresh loop's done envelope", code, env["loop"], w.spawnedIDs())
++			} else if tt.panics {
++				detail, _ := loopOf(t, env)["detail"].(string)
++				wantMark := fmt.Sprintf("process %d panicked in the waiter's process: boom", os.Getpid())
++				if code != 1 || env["kind"] != KindInterrupted || !strings.Contains(detail, wantMark) {
++					t.Errorf("exit/kind/detail = %d/%v/%q; want an interrupted stop carrying %q", code, env["kind"], detail, wantMark)
++				}
++			} else if code != 0 || loopOf(t, env)["state"] != "done" || len(w.spawnedIDs()) != wantSpawned {
++				t.Errorf("exit/loop/spawned = %d/%v/%v; want a fresh loop's done envelope from %d spawns", code, env["loop"], w.spawnedIDs(), wantSpawned)
++			}
++			if tt.inProcess {
++				log, err := os.ReadFile(w.spec.Loop.LogPath)
++				if err != nil || !strings.HasPrefix(string(log), loopLogMarkPrefix) || !strings.Contains(string(log), " "+loopStartingMark+"\n") {
++					t.Errorf("loop log = %q, %v; want it opening with the in-process loop's starting mark", log, err)
++				}
+ 			}
+ 			if retired, found := readLoopEnvelopeFile(w.spec.Loop.Delivered("old-1")); !found || !bytes.Equal(retired.Envelope, stale[:len(stale)-1]) {
+ 				t.Errorf("delivered record of old-1 = %q, found %v; want the stored envelope", retired.Envelope, found)
+@@ -752,7 +780,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				name:         "StartingMarkWithNoExitMark_SaysWhyNotRecorded",
+ 				loopLog:      "lym shed: loop dead-1 starting\n",
+ 				wantProducer: "A",
+-				wantCause:    "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit, as after a kill of the loop and its keeper that no process can catch or a stop of the machine",
++				wantCause:    "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit, as after a kill of the loop and any keeper of it that no process can catch or a stop of the machine",
+ 				wantFile:     func(w *waitWorld) string { return w.spec.Loop.LogPath },
+ 			},
+ 			{
+@@ -773,7 +801,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				wantProducer:   "A",
+ 				wantCause: "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit" +
+ 					", and the machine has not booted since the loop started" +
+-					", so a kill of the loop and its keeper that no process can catch likely ended it, as by SIGKILL or the out-of-memory killer",
++					", so a kill of the loop and any keeper of it that no process can catch likely ended it, as by SIGKILL or the out-of-memory killer",
+ 				wantFile: func(w *waitWorld) string { return w.spec.Loop.LogPath },
+ 			},
+ 			{
+@@ -781,7 +809,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				loopLog:        "lym shed: loop dead-1 starting\n",
+ 				recordedBootID: "boot-a",
+ 				wantProducer:   "A",
+-				wantCause:      "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit, as after a kill of the loop and its keeper that no process can catch or a stop of the machine",
++				wantCause:      "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit, as after a kill of the loop and any keeper of it that no process can catch or a stop of the machine",
+ 				wantFile:       func(w *waitWorld) string { return w.spec.Loop.LogPath },
+ 			},
+ 			{
+@@ -790,7 +818,7 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 					"lym shed: loop dead-1 reconciled the steps whose process is gone: stopped shuttle runs: a:1:plan\n",
+ 				wantProducer: "A",
+ 				wantCause: "; step A was in flight; loop exit: not recorded, since no process marked the loop's exit" +
+-					", as after a kill of the loop and its keeper that no process can catch or a stop of the machine" +
++					", as after a kill of the loop and any keeper of it that no process can catch or a stop of the machine" +
+ 					"; loop marks: lym shed: loop dead-1 reconciled the steps whose process is gone: stopped shuttle runs: a:1:plan",
+ 				wantFile: func(w *waitWorld) string { return w.spec.Loop.LogPath },
+ 			},
+diff --git a/internal/shedverbs/loopwatchdog.go b/internal/shedverbs/loopwatchdog.go
+index b19082761..d0370400c 100644
+--- a/internal/shedverbs/loopwatchdog.go
++++ b/internal/shedverbs/loopwatchdog.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gopanic"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ )
+@@ -196,7 +197,8 @@ func waitForChild(ctx context.Context, loop LoopSpec, child Child, started time.
+ 		found bool
+ 	}
+ 	outcome := make(chan idleOutcome, 1)
+-	go func() {
++	// The watch runs the loop's hooks, so its panic goes to the catcher ctx carries.
++	gopanic.Go(ctx, func() {
+ 		kill, found := watchIdle(watchCtx, idleWatch{
+ 			TraceID:    traceID,
+ 			Started:    started,
+@@ -210,7 +212,7 @@ func waitForChild(ctx context.Context, loop LoopSpec, child Child, started time.
+ 			Pause:      loop.Pause,
+ 		})
+ 		outcome <- idleOutcome{kill, found}
+-	}()
++	})
+ 
+ 	select {
+ 	case err := <-waitDone:
+diff --git a/pattern/PATTERN-shed-driver.md b/pattern/PATTERN-shed-driver.md
+index 358b20294..f88291d13 100644
+--- a/pattern/PATTERN-shed-driver.md
++++ b/pattern/PATTERN-shed-driver.md
+@@ -72,7 +72,7 @@ That body steps through `shedverbs`' `--until-stop` and goto bodies and restates
+   `shedverbs` reports it verbatim on the envelope and never joins, reads, writes or uses it to locate run state.
+ - Every run-state path (`StatusPath`, `ScratchDir`, `FrictionDir`, …) stays told through `Spec`,
+   and the `lymcwd` import stays denied.
+-- The detached loop and its waiter behind `step --until-stop` live in `internal/shedverbs`:
++- The loop and its waiter behind `step --until-stop` live in `internal/shedverbs`:
+   `loop.go`, `loopwait.go`, `loopkeeper.go`, `looppid.go` and `loopenvelope.go`.
+   Its loop paths reach it told through `Spec.Loop`.
+   A child's trace files reach it through the told `TraceFiles` and `StopFiles` closures.
