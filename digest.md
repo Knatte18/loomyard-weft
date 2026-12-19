@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:11:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:12:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-reexec-hold-bound
+
+- 12-19 11:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed. F1: keep the per-deploy bound in the diff (the Idea measures and bounds the hold that stands after a deploy); the fixer rewords doc.go:50, the reexecHoldBound and holdsPassesForReexec doc comments and the summary's five-minute-at-most claim to say a further deploy or a failed stat during a hold ends it and starts a fresh bound, and adds the passes_test.go row with one false reading at minute four. F2: accept the one-morning estimate as the measurement, since it shows holds of 5 to 10 minutes that cost runs real time; the fixer adds one sentence to the summary's Why five minutes section saying the figures cover one morning, not a day; a board note follows up a day's measurement from the new log lines.
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
+- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
+- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
+- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## tent-session-bytes-overrun
 
@@ -88,15 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
 - 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
-
-## dobby-reexec-hold-bound
-
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
-- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
-- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## F1 recurring-friction-one-entry
 
