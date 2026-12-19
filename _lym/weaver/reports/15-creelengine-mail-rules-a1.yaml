@@ -1,0 +1,13 @@
+status: OK
+head_sha: eb56d204abb3ed7646bbae68c45a4f6c18afe3b9
+journal: |
+  Cards 15 and 21 committed; the batch gate passed.
+  The gate's lint-comments check refuses an over-long comment line; its cold fixer split two in mailrules.go before card 15's commit.
+  The batch gate does not run the file-length guard in cmd/lym; it passed when run by name after card 15's edit.
+reads:
+  - path: internal/creelengine/mailrules.go
+    holds: "the mail verbs' pure checks, among them checkHoldRequest and interruptRefusalError"
+  - path: internal/creelengine/mailrules_test.go
+    holds: "TestMailRules, the refusal texts of the mail checks"
+  - path: internal/slackengine/retryrules_test.go
+    holds: "TestRetryRules sub-tables FailingWindow, OwedAfterFailure, RefusalDrops and PastMachineRetention"

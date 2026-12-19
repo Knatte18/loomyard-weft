@@ -1,11 +1,11 @@
 # Card 21 — slackengine-retry-rules
 
 **Create:**
-- `plan:internal/slackengine#failingWindow` -> `func failingWindow(failingKey, key string, failingSince, now time.Time) (since time.Time, givenUp bool)`
-- `plan:internal/slackengine#owedAfterFailure` -> `func owedAfterFailure(err error, now time.Time) (owed bool, notBefore time.Time)`
-- `plan:internal/slackengine#refusalDrops` -> `func refusalDrops(refusals int) bool`
-- `plan:internal/slackengine#pastMachineRetention` -> `func pastMachineRetention(posted, now time.Time) bool`
-- `plan:internal/slackengine#TestRetryRules` -> `func TestRetryRules(t *testing.T)`
+- `internal/slackengine#failingWindow`
+- `internal/slackengine#owedAfterFailure`
+- `internal/slackengine#refusalDrops`
+- `internal/slackengine#pastMachineRetention`
+- `internal/slackengine#TestRetryRules`
 
 **Edit:**
 - `internal/slackengine#inbound.retryOrGiveUp`

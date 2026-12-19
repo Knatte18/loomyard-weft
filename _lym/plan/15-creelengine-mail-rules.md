@@ -2,10 +2,10 @@
 
 **Create:**
 - `internal/creelengine/mailrules.go`
-- `plan:internal/creelengine#checkHoldRequest` -> `func checkHoldRequest(sender Sender, target string) error`
-- `plan:internal/creelengine#refuseUnhookedInterrupt` -> `func refuseUnhookedInterrupt(target string, creelHooks bool) error`
-- `plan:internal/creelengine#interruptRefusalError` -> `func interruptRefusalError(target string, refusal *interruptRefusal, cause error) error`
-- `plan:internal/creelengine#TestMailRules` -> `func TestMailRules(t *testing.T)`
+- `internal/creelengine#checkHoldRequest`
+- `internal/creelengine#refuseUnhookedInterrupt`
+- `internal/creelengine#interruptRefusalError`
+- `internal/creelengine#TestMailRules`
 
 **Move:**
 - `internal/creelengine#validateBody`

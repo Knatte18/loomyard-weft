@@ -72,3 +72,14 @@ Reads:
 - `internal/creelengine/deliver.go` lines 236-440: worker.probe, deliveryAction, judgeHookWake, wakeHookStrand and typeBell
 - `internal/creelengine/tentingrules_test.go`: TestTentingRules sub-tables Send, SlackBudget and Sender
 - `internal/creelengine/deliveryaction_test.go`: TestDeliveryAction sub-tables Dispatch and Wake
+
+## Batch 15-creelengine-mail-rules, attempt 1
+
+Cards 15 and 21 committed; the batch gate passed.
+The gate's lint-comments check refuses an over-long comment line; its cold fixer split two in mailrules.go before card 15's commit.
+The batch gate does not run the file-length guard in cmd/lym; it passed when run by name after card 15's edit.
+
+Reads:
+- `internal/creelengine/mailrules.go`: the mail verbs' pure checks, among them checkHoldRequest and interruptRefusalError
+- `internal/creelengine/mailrules_test.go`: TestMailRules, the refusal texts of the mail checks
+- `internal/slackengine/retryrules_test.go`: TestRetryRules sub-tables FailingWindow, OwedAfterFailure, RefusalDrops and PastMachineRetention
