@@ -1,0 +1,56 @@
+{
+  "session_id": "91bfc392-354a-4003-9ff4-dae09bec1643",
+  "row": "Discussion-Burler-Review",
+  "role": "discussion-burler-review",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 130,
+  "cache_write_tokens": 276574,
+  "cache_read_tokens": 9174602,
+  "output_tokens": 100461,
+  "cost_usd": 5.2275304,
+  "started": "2026-12-19T14:48:40Z",
+  "ended": "2026-12-19T14:59:29Z",
+  "forks": [
+    {
+      "id": "agent-a1b991797fc2ef596.jsonl",
+      "role": "discussion-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 6,
+      "cache_write_tokens": 4712,
+      "cache_read_tokens": 344880,
+      "output_tokens": 6304,
+      "cost_usd": 0.21864
+    },
+    {
+      "id": "agent-a1fd6b7f3254709fe.jsonl",
+      "role": "discussion-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 12,
+      "cache_write_tokens": 10797,
+      "cache_read_tokens": 880527,
+      "output_tokens": 6899,
+      "cost_usd": 0.3681184
+    },
+    {
+      "id": "agent-a76a8b8b25295a36b.jsonl",
+      "role": "discussion-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 13777,
+      "cache_read_tokens": 709234,
+      "output_tokens": 10246,
+      "cost_usd": 0.4156918
+    },
+    {
+      "id": "agent-a9d9da71404ba2600.jsonl",
+      "role": "discussion-burler-review-fork",
+      "model": "claude-opus-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 9435,
+      "cache_read_tokens": 701153,
+      "output_tokens": 6731,
+      "cost_usd": 0.3220656
+    }
+  ]
+}
