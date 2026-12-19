@@ -1,11 +1,11 @@
 {
-  "current_producer": "Drift-Expect",
+  "current_producer": "Weave",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Drift-Expect",
-    "last": "Drift-Await → skipped",
+    "now": "Weave",
+    "last": "Drift-Expect → skipped",
     "wait": ""
   },
   "history": [
@@ -407,6 +407,14 @@
       "outcome": "skipped",
       "output": "",
       "at": "2026-12-19T16:05:40Z",
+      "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Drift-Expect",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-19T16:05:43Z",
       "reason": "drift.enabled = false",
       "block": "Arras"
     }
