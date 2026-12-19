@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:46:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:46:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 land-notice-missing-on-landing
+
+- 12-19 19:46 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, because Cause found: the shipped orch_wake_batched default batches landing
+- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
+- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
+- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## test-cut-rank-by-cost
 
@@ -114,14 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
 - 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
-
-## T2 land-notice-missing-on-landing
-
-- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
-- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
-- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## testtiming-redundancy-capped
 
@@ -1380,7 +1381,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
 - 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:46 board-write by ly:orch: changed T2 budget-findings-halt-landing: body, issues, labels, touches; merged B1 budget-only-gate-failure-loops into budget-findings-halt-landing, because B1 asks for the same fix as T2 (route a budget-only gate failure straight to one halt); T2 has not started, so it takes B1 in, a solid darn as triage recommended
 
 ## creel-machine-ma-followup-2b2ddd
 
