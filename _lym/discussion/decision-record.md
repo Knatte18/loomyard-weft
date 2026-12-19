@@ -262,6 +262,12 @@ Decision: Round-2 fixer's deferred self-check finding (D3's config-text ban agai
 
 Rationale: PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
 
+### Added after Discussion (parent, 2026-12-19): Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5
+
+Decision: F2: option (a). D5 drops the run-level flow; every run-level outcome after the spawn becomes a webstercore row, the pre-spawn refusals stay in TestRun_RefusesBeforeSpawn as a standing fake, and the D5 criterion drops the run level. F1: D10 adds only the webstercore section to pattern/PATTERN-leaf-packages.md, the PATTERN changes section goes, and Scope, the criterion, open risk 2 and the auto-mode note follow, as the review's fix states. F3: D3's no-new-use list adds shuttlefake.Reed, shuttlefake.Engine and the webstercli stand-ins the review names, and fix-plan and fix-verify leave D6's flow and keep their tests as standing fakes. F4: the tier0 and tier1 measuring calls run with --no-carry and name the measured time. F5: D4 covers every other tier1 test in package websterengine outside the gitwrap tests by rule, not by list.
+
+Rationale: No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
