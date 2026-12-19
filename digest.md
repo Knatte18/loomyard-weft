@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:12:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:12:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T18 dobby-pass-pause-followup-ed4690
@@ -1550,6 +1550,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-followup-ed4690` (`dobby-pass-pause-followup-ed4690`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-followup-ed4690`, because Made the lone enhancement note a darn task of profile solid and released it, waiting on the four dobby-pass tasks the line names.
 - 12-19 10:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-followup-ed4690, because the note-to-task row gives the module the line's notes
 - 12-19 09:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-e65dc38c`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which is never a task, and records a step only the operator can take (`lym peer start`), so I set a triage_skip on it and made no task.
 - 12-19 09:51 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-e65dc38c, because the note-to-task row gives the module the line's notes
