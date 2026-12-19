@@ -1,0 +1,18 @@
+status: OK
+head_sha: e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e
+journal: |
+  The read-slice rule is in codexengine/slicerule.go and the probe's exit mapping in codexengine/sandboxanswer.go, each with its table test.
+  TestPrepare_Launch is now the tier0 Prepare flow: home links, trust roots, config.toml tables, the manifest and the CLAUDE.md pointer
+  (each row writes AGENTS.md and CLAUDE.md into the anchor).
+  It does not assert the project_doc_max_bytes sums, the unread-file cases or the trust record's unknown key,
+  which card 20 must fold or keep when it judges TestPrepare_ReadiesHome, TestPrepare_WritesTheManifest and TestPrepare_InstructionFiles.
+  Card 16's gate cold fixer raised the codexengine test-count baseline (103 against 101) for TestSliceReason;
+  name it in the change description, and card 20 still has to meet its own line and test bar.
+reads:
+  - path: internal/shuttleengine/codexengine/prepare_test.go
+    lines: 30-225
+    holds: "the widened TestPrepare_Launch flow"
+  - path: internal/shuttleengine/codexengine/slicerule_test.go
+    holds: "TestSliceReason rows"
+  - path: internal/shuttleengine/codexengine/sandboxanswer_test.go
+    holds: "TestSandboxProbeAnswer rows"

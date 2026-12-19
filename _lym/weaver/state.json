@@ -1,7 +1,7 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "251732ed19a00134fb9ed85ddb26dce09ea7861600e49056a1a8c0ff6286458f",
+  "planFingerprint": "fdf5d30c1e0555f18c42574e4a79ab035d2e0a1b83e7829163ee5350b456637c",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
@@ -19,8 +19,8 @@
     "13-claude-hook-table.md": "89498136c5b34ee051dd30287b4eb4efc599230bc71175734f0925172b7a5132",
     "14-claude-cut.md": "7013195e8182d8090a6eb4064fd130e2cd58e6fc7565324784d62a5f1bc96694",
     "15-codex-rig.md": "b233a13e77e18e1a1f12720f403c9f66f463d61974447a85a6f3c3fa722811fe",
-    "16-codex-slice-rule.md": "91214cac21a1e535d7ce73940c411710176104e8357eb3ccdbf8456a19061a2d",
-    "17-codex-sandbox-rule.md": "145a12a781e9b3dbc9b85ded4179e0c0af03546956fb1c1cfd517d620ae4d0e2",
+    "16-codex-slice-rule.md": "72fcdb3264dd684c6e2602c1da4269a2aa78043aafef3867e8226bf6f795633d",
+    "17-codex-sandbox-rule.md": "a34158b35f04ac77d2e42924e961b39e6d46295f26ec626d01de4a9b318b0032",
     "18-codex-prepare-flow.md": "85b18b39149acaefb1f5fcdb84f9b8d841cf4813539dc3a57123b1145d2efef6",
     "19-codex-hook-table.md": "9fc45a6814fe2fda577416bc002ab9f67a23c9ed365aa79c820d33e35a092a1d",
     "20-codex-cut.md": "cb65d91144b9d3650582058f0e8827a565e2d1725e3cd3048d3fe1d35174fb12"
@@ -587,6 +587,34 @@
         "631795f75627fd8ca3febe6056fcc4090b45f153"
       ]
     },
+    "16": {
+      "slug": "codex-slice-rule",
+      "cards": [
+        "16-codex-slice-rule",
+        "17-codex-sandbox-rule",
+        "18-codex-prepare-flow"
+      ],
+      "cardHashes": {
+        "16-codex-slice-rule": "72fcdb3264dd684c6e2602c1da4269a2aa78043aafef3867e8226bf6f795633d",
+        "17-codex-sandbox-rule": "a34158b35f04ac77d2e42924e961b39e6d46295f26ec626d01de4a9b318b0032",
+        "18-codex-prepare-flow": "85b18b39149acaefb1f5fcdb84f9b8d841cf4813539dc3a57123b1145d2efef6"
+      },
+      "startSha": "631795f75627fd8ca3febe6056fcc4090b45f153",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:44:14Z",
+      "begunAt": "2026-12-19T17:44:14Z",
+      "endedAt": "2026-12-19T18:50:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-codex-slice-rule",
+        "status": "done",
+        "head_sha": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e"
+      },
+      "cardShas": [
+        "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e"
+      ]
+    },
     "2": {
       "slug": "root-gate-rules",
       "cards": [
@@ -719,6 +747,16 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:40:24Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/16-codex-slice-rule-a1.yaml",
+      "strandGuid": "94a45dfa38675c181bdec80632bf215a",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:44:14Z"
     }
   ],
   "batchEnds": {
@@ -726,8 +764,9 @@
     "10": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
     "13": "c55d7c1d515139812236f30726b607cd49ecb4b1",
     "15": "631795f75627fd8ca3febe6056fcc4090b45f153",
+    "16": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "631795f75627fd8ca3febe6056fcc4090b45f153"
+  "lastEnd": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e"
 }

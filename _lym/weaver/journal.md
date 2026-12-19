@@ -80,3 +80,18 @@ New() stays in new_test.go, and the pane captures and payload constants stay bes
 
 Reads:
 - `internal/shuttleengine/codexengine/fixture_test.go`: the package's one rig: repo and Codex home fixtures, hook runners, guard and manifest lookups, skill and rollout line builders
+
+## Batch 16-codex-slice-rule, attempt 1
+
+The read-slice rule is in codexengine/slicerule.go and the probe's exit mapping in codexengine/sandboxanswer.go, each with its table test.
+TestPrepare_Launch is now the tier0 Prepare flow: home links, trust roots, config.toml tables, the manifest and the CLAUDE.md pointer
+(each row writes AGENTS.md and CLAUDE.md into the anchor).
+It does not assert the project_doc_max_bytes sums, the unread-file cases or the trust record's unknown key,
+which card 20 must fold or keep when it judges TestPrepare_ReadiesHome, TestPrepare_WritesTheManifest and TestPrepare_InstructionFiles.
+Card 16's gate cold fixer raised the codexengine test-count baseline (103 against 101) for TestSliceReason;
+name it in the change description, and card 20 still has to meet its own line and test bar.
+
+Reads:
+- `internal/shuttleengine/codexengine/prepare_test.go` lines 30-225: the widened TestPrepare_Launch flow
+- `internal/shuttleengine/codexengine/slicerule_test.go`: TestSliceReason rows
+- `internal/shuttleengine/codexengine/sandboxanswer_test.go`: TestSandboxProbeAnswer rows

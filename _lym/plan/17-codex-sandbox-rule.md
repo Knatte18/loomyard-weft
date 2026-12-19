@@ -3,10 +3,10 @@
 **Create:**
 - `internal/shuttleengine/codexengine/sandboxanswer.go`
 - `internal/shuttleengine/codexengine/sandboxanswer_test.go`
-- `plan:internal/shuttleengine/codexengine#sandboxAnswer` -> `type sandboxAnswer int`
-- `plan:internal/shuttleengine/codexengine#sandboxExit` -> `type sandboxExit struct`
-- `plan:internal/shuttleengine/codexengine#sandboxProbeAnswer` -> `func sandboxProbeAnswer(f sandboxExit) (sandboxAnswer, string)`
-- `plan:internal/shuttleengine/codexengine#TestSandboxProbeAnswer` -> `func TestSandboxProbeAnswer(t *testing.T)`
+- `internal/shuttleengine/codexengine#sandboxAnswer`
+- `internal/shuttleengine/codexengine#sandboxExit`
+- `internal/shuttleengine/codexengine#sandboxProbeAnswer`
+- `internal/shuttleengine/codexengine#TestSandboxProbeAnswer`
 
 **Edit:**
 - `internal/shuttleengine/codexengine#runSandboxProbe`
