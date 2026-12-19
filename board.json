@@ -165,7 +165,6 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "tent-session-bytes-overrun",
         "farmlive-release-only"
       ],
       "touches": [
@@ -270,33 +269,6 @@
       "released": "2026-12-18T21:00:48Z",
       "profile": "solid",
       "project": "gate-speed"
-    },
-    {
-      "id": 3085,
-      "handle": "T5",
-      "slug": "tent-session-bytes-overrun",
-      "title": "Tented sessions overrun the 16384 session_bytes budget",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/tenting/agentpolicy",
-        "docs/tenter-network.md"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The shipped agent policy sets the proxy budget `session_bytes: 16384`.\nDuring run cs-quantity-isnegative on `cs`, tenter reported six `session_bytes` overruns of about 16.7k between 21:09 and 21:10 UTC on 2026-12-18.\nThe run kept going.\nA fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless.\n",
-      "status": "done",
-      "created": "2026-12-18T21:11:30Z",
-      "revised": "2026-12-18T21:24:45Z",
-      "released": "2026-12-18T21:24:50Z",
-      "profile": "solid",
-      "project": "closed-area"
     },
     {
       "id": 3089,
@@ -505,32 +477,6 @@
       "revised": "2026-12-19T10:12:39Z",
       "released": "2026-12-19T10:12:48Z",
       "profile": "solid"
-    },
-    {
-      "id": 3114,
-      "handle": "T7",
-      "slug": "peer-approve-hubs-slots",
-      "title": "lym peer approve always asks for hubs and slots, and shows the pairing code",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/peercli",
-        "lymnet/peerengine"
-      ],
-      "isolated": false,
-      "brief": "An approve with no --hubs or --slots asks for them, or refuses, instead of approving a peer for no hub at a default of 1 or 2 slots; every approve shows the pairing code; add lym version",
-      "body": "## Finding\n\nFrom `docs/research/peer-machines-live-trial.md` (c854015eb) and the operator's session on 2026-12-19:\n\n- `lym peer approve neve` on Septim printed a plain `ok` with `default_slots: 2` and approved Neve for no hub.\n  Neve's first `--host farm` call was then refused: `septim accepts no work for hub ... from peer neve`.\n  Only a second approve with `--hubs \u003curl\u003e --slots 8` let work through.\n- Neither of the first two approves showed a pairing code or a prompt; the third, after a revoke, did.\n- The approved slot count sizes the farm's slot pool (1c88a7589),\n  so a default of 1 or 2 slots would silently cut a farm that ran 8 gates to 1 or 2.\n- There is no `lym version` verb, which every machine check of a peer trial reaches for.\n\n## Change\n\n- An approve that names no hub, at a terminal, lists the hubs the peer's offer names and asks which to admit, all by default;\n  off a terminal it refuses, naming `--hubs`.\n  A re-approve that would leave a peer with no hub refuses the same way.\n- An approve with no `--slots` takes the machine's own slot capacity, the figure the farm sized its pool from before the peer link,\n  and prints it in the prompt; record the chosen figure as a decision.\n- Every approve shows the pairing code and asks for the yes, first approve and re-approve alike.\n- Add `lym version`, printing the build and the release serial the machine holds.\n- Prove each with rows in the existing table tests of `internal/peercli`.\n",
-      "status": "done",
-      "created": "2026-12-19T10:42:28Z",
-      "revised": "2026-12-19T10:42:39Z",
-      "released": "2026-12-19T10:50:10Z",
-      "project": "peer-machines"
     },
     {
       "id": 3115,
