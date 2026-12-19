@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "This is a decision escalation at round 2. The round is at the perch's hard cap and its extra round is closed.\nThe brief names no refusal and no BLOCKING finding, the live gate is not red, and the judge's verdict is CONVERGED.\nThe one decision finding is F1: the pass gate covers only the catch-up and verdict fetches. The round-1 arbiter ruling arbiter-r1-ed4690 already settled it.\nThat ruling accepted the narrowing as a gap. Board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690 carry the remaining calls, and both exist on the board.\nThe finding stayed open only because the record has no added entry that closes it, and decision add is refused once the scope is closed.\nSo I ruled F1 again the same way, which leaves no fixer work. At the hard cap that means accept.\nThe open F2 (scope), F3 (LOW design) and F4 (consistency) findings are non-gating. The round-2 fixer reports all three as fixed in commits e58591b5c and 45d1b5b9d, and the run's later gates check those commits.\nI made no commit of my own, and the worktree is clean.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept dobby-pass-pause-gate --why \"Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches stays accepted as a gap, as ruling arbiter-r1-ed4690 already decided; board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690 carry the remaining calls. The ruling leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED, no refusal and no red live gate, so the segment is accepted.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-pause-gate/_lym/shed/dobby-pass-pause-gate/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-pause-gate/_lym/shed/dobby-pass-pause-gate/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step dobby-pass-pause-gate --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the code as it is and accept the narrowing of the pass gate to the catch-up and verdict fetches as a gap, as ruling arbiter-r1-ed4690 decided; the remaining calls are carried by board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690, so the finding is closed with no fixer work."
+    }
+  ]
+}
