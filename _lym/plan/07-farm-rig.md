@@ -3,12 +3,12 @@
 **Create:**
 - `lymnet/farmserve/rig_test.go`
 - `lymnet/farmserve/rig_linux_test.go`
-- `plan:lymnet/farmserve#TestRun` -> `func TestRun(t *testing.T)`
-- `plan:lymnet/farmserve#pipeDial` -> `func pipeDial(answers map[string][]answer) func(context.Context, string, string) (net.Conn, error)`
-- `plan:lymnet/farmserve#awaitHello` -> `func awaitHello(t *testing.T, hellos <-chan farmwire.Hello, done <-chan error) farmwire.Hello`
-- `plan:lymnet/farmserve#caller` -> `func caller(token []byte, hellos chan<- farmwire.Hello, holds bool) answer`
-- `plan:lymnet/farmserve#options` -> `func options(t *testing.T, installDir string, pairing io.Reader) Options`
-- `plan:lymnet/farmserve#waitRecorder` -> `type waitRecorder struct`
+- `lymnet/farmserve#TestRun`
+- `lymnet/farmserve#pipeDial`
+- `lymnet/farmserve#awaitHello`
+- `lymnet/farmserve#caller`
+- `lymnet/farmserve#options`
+- `lymnet/farmserve#waitRecorder`
 
 **Uses:**
 - `lymnet/farmserve/doc.go`

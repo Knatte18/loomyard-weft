@@ -1,0 +1,11 @@
+status: OK
+head_sha: a6ea45368c3a588533992b5e787b68b811dd2dd7
+journal: |
+  farmserve's shared helpers now live in rig_test.go (connect-and-lease, untagged) and rig_linux_test.go (run-lease and polling).
+  serve_test.go, provision_test.go and ramroot_integration_linux_test.go are in package farmserve, so no `farmserve.` qualifier.
+  leasedSession, tarOf, strayingSleep, ownPID, exists and the check functions stay in runsession_integration_linux_test.go; rig_linux_test.go's readMarker calls exists.
+reads:
+  - path: lymnet/farmserve/rig_test.go
+    holds: "connect helpers (pipeDial, caller, options, storeOnly, waitRecorder), connection helpers (callerPair, connectionOn, policies, receiveEach) and update helpers (awaited, updaterIn)"
+  - path: lymnet/farmserve/rig_linux_test.go
+    holds: "sessionDeadline, commandRequest, scriptRunner, waitUntil, lease and run helpers, heldSleep"

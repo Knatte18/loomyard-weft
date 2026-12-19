@@ -49,3 +49,13 @@ A card gate can start a cold fixer that edits and leaves the edit uncommitted (l
 Reads:
 - `internal/driftengine/verify_test.go` lines 140-270: verifyCase and verifyPass, the row driver and TestDriftVerify's row groups
 - `internal/driftengine/commitstore_test.go` lines 130-160: requireRecordsCommits, the one records-commit counter
+
+## Batch 07-farm-rig, attempt 1
+
+farmserve's shared helpers now live in rig_test.go (connect-and-lease, untagged) and rig_linux_test.go (run-lease and polling).
+serve_test.go, provision_test.go and ramroot_integration_linux_test.go are in package farmserve, so no `farmserve.` qualifier.
+leasedSession, tarOf, strayingSleep, ownPID, exists and the check functions stay in runsession_integration_linux_test.go; rig_linux_test.go's readMarker calls exists.
+
+Reads:
+- `lymnet/farmserve/rig_test.go`: connect helpers (pipeDial, caller, options, storeOnly, waitRecorder), connection helpers (callerPair, connectionOn, policies, receiveEach) and update helpers (awaited, updaterIn)
+- `lymnet/farmserve/rig_linux_test.go`: sessionDeadline, commandRequest, scriptRunner, waitUntil, lease and run helpers, heldSleep
