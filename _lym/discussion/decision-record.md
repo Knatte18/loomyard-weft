@@ -245,6 +245,12 @@ Decision: Option (a), narrowed: the rows ARequiredLayerMissingStartsNoSession an
 
 Rationale: The rows test lym's reaction to a failed check, not tenter's wording, so a neutral error covers them without imitating tenter; the operator bars pre-recorded behaviour that mimics a real tool, which rules out option (b).
 
+### Added after Discussion (arbiter, 2026-12-19): Card 4's tests write the gate config through configengine.Set
+
+Decision: In card 4 (04-tent-settings), TestForAgent's gate column writes no gate config by hand: when gate is set, the row creates <bolt>/_lym and then calls configengine.Set(configengine.Dirs{Board: bolt}, gateslot.ConfigSpec(), configengine.LayerDefault, []yamlengine.KV{{Key: gateslot.ScoperKey, Value: tt.gate}}). The sentence that the config is written to the file gateslot.ConfigFiles names is replaced by that call. TestCodeRunConfinement's SwitchOnRunsUnderTheHubsOnePolicy bullet names the same call with the value go for its Bolt checkout's gate config.
+
+Rationale: PATTERN-test-stand-ins says a test never hand-writes another module's config, and a config file of another module is written by configengine.Set over that module's template; configengine.Set needs the base directory <bolt>/_lym to exist. The round 3 plan review reported card 4's hand-written gate config as a violation it could not raise under its incremental rule.
+
 ## Constraints
 
 - `PATTERN-tent-exits` holds unchanged: no new trusted route (D9); the check start's probes gain D6's npmrc probe.
