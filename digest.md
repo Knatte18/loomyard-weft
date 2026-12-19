@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:18:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:23:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 git-call-census
+
+- 12-19 10:23 board-write by operator: removed T7 git-call-census
+- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
+- 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
+- 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
+- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## trial-step3-rer-c9a015-decisions
 
@@ -63,16 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U4 step-peer-machines-live-862009c9
 
 - 12-19 10:16 board-write by ly:triage: changed U4 step-peer-machines-live-862009c9: triage_skip, because user note: the entry types rule makes it never a task, and its step (lym peer revoke) is the operator's
-
-## git-call-census
-
-- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
-- 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
-- 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
-- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## U3 step-peer-machines-live-77bf6d4b
 
