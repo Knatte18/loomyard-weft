@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:46:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:46:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 dobby-pass-wave-followup-004f87
+
+- 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
 
 ## T18 dobby-pass-pause-followup-ed4690
 
