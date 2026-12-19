@@ -1,7 +1,7 @@
 # Card 15 — planparser-findings-table
 
 **Create:**
-- `plan:internal/planparser_test#TestValidate_Findings` -> `func TestValidate_Findings(t *testing.T)`
+- `internal/planparser_test#TestValidate_Findings`
 
 **Delete:**
 - `internal/planparser_test#TestValidate_FormatAndApproval`

@@ -1,7 +1,7 @@
 {
   "runGuid": "4dfe5f1d4f8445bd891a4113aa0093b3",
   "planRecordsCommit": "af67109a8d001f5f72ec900f0ef89b513660542e",
-  "planFingerprint": "474f3ff169da3876d910f2261b1a5b72a1a1dae8d6e7dbc7b3e2a148e03b85e4",
+  "planFingerprint": "a1a2ea6b57b5f2862f6850db0d048342d611997c953bee177e73b11cbe7db7b2",
   "planFileHashes": {
     "00-overview.md": "9ede8e6bc612118db48acf39307fb3b6ff4e676932d6824a334a2fd367bad45a",
     "01-loomcli-rig.md": "c18f8bd1f0d5f4014c938ff2267d57bc84a97e6d1b495abed3bee11b8e4e9b6e",
@@ -18,7 +18,7 @@
     "12-planglyph-two-flows.md": "239189c8c6f9f443874b32ffdebd3b1a2003ca71b1a8fdb6b8de6b11bd7f41ea",
     "13-planglyph-deletion.md": "758c3c54e221dae4c118593ef0dcb353b0555769422490eb5522c42e94e3798e",
     "14-planparser-rig.md": "8ad1fb81611bd57ef391bacf9d23b53953011cba1b0eddbf72bfbfb4f49f60c5",
-    "15-planparser-findings-table.md": "85670f4168e6b96c0f4a7e4298e943ff324bd958179b64a6df25eaa81d91fd96",
+    "15-planparser-findings-table.md": "ca07eabae6d2142466bf01c1f5ce0364057fb64550bae7376f4973f6771e6035",
     "16-planparser-rewrites-table.md": "ba16509b186503b8b65e9151e64ee130bd52e336670d910536b1e1dada8dfa38",
     "17-planparser-deletion.md": "00298e034eb3c99e2354e69a0dc330de735661bfb5d665e527640cd2d92d135c",
     "18-loomrecipe-rig.md": "8f87448f677e007211174a91a1502c80ff5f8e3d3617066b35cd712045f2cc4c",
@@ -387,7 +387,7 @@
         "15-planparser-findings-table"
       ],
       "profile": "dag",
-      "estimate": 255068,
+      "estimate": 255272,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -403,13 +403,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 11132,
+        "read_union": 11336,
         "cards": [
           {
             "card": 15,
             "card_text": 1392,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/planparser": 2000,
               "tests:.scratch": 2000,
@@ -427,7 +427,7 @@
         "17-planparser-deletion"
       ],
       "profile": "dag",
-      "estimate": 155084,
+      "estimate": 155048,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -443,16 +443,16 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 15872,
+        "read_union": 15836,
         "cards": [
           {
             "card": 16,
             "card_text": 648,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/planparser/amendment_test.go": 1020,
-              "file:internal/planparser/approve_test.go": 2004,
-              "file:internal/planparser/rewrite_test.go": 2112,
+              "file:internal/planparser/approve_test.go": 1884,
+              "file:internal/planparser/rewrite_test.go": 1992,
               "package:.scratch": 2000,
               "package:internal/planparser": 2000,
               "tests:.scratch": 2000,
@@ -465,7 +465,7 @@
             "card": 17,
             "card_text": 348,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/planparser": 2000,
               "tests:.scratch": 2000,
@@ -518,7 +518,7 @@
         "19-loomrecipe-variants-table"
       ],
       "profile": "dag",
-      "estimate": 140160,
+      "estimate": 140364,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -534,13 +534,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 23700,
+        "read_union": 23904,
         "cards": [
           {
             "card": 19,
             "card_text": 600,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:internal/loomrecipe/blockrecipes_test.go": 2868,
               "file:internal/loomrecipe/hardenerrecipe_test.go": 1476,
@@ -564,7 +564,7 @@
         "20-loomrecipe-rules-table"
       ],
       "profile": "dag",
-      "estimate": 137378,
+      "estimate": 137582,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -580,13 +580,13 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 17264,
+        "read_union": 17468,
         "cards": [
           {
             "card": 20,
             "card_text": 528,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/loomrecipe/decisionswitches_test.go": 1044,
               "file:internal/loomrecipe/fansettings_test.go": 2352,
               "file:internal/loomrecipe/gatequiescence_test.go": 2796,
@@ -608,7 +608,7 @@
         "22-loomrecipe-deletion"
       ],
       "profile": "dag",
-      "estimate": 174876,
+      "estimate": 175080,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -624,13 +624,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 20628,
+        "read_union": 20832,
         "cards": [
           {
             "card": 21,
             "card_text": 780,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:internal/loomrecipe/reviewbudget_test.go": 3012,
               "package:.scratch": 2000,
@@ -647,7 +647,7 @@
             "card": 22,
             "card_text": 348,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/loomrecipe": 2000,
               "tests:.scratch": 2000,
@@ -664,7 +664,7 @@
         "24-loomengine-config-tables"
       ],
       "profile": "dag",
-      "estimate": 155492,
+      "estimate": 155696,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -680,13 +680,13 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 16676,
+        "read_union": 16880,
         "cards": [
           {
             "card": 24,
             "card_text": 600,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/loomengine/arras_test.go": 4992,
               "file:internal/loomengine/driver_test.go": 1344,
               "package:.scratch": 2000,
@@ -706,7 +706,7 @@
         "26-loomengine-deletion"
       ],
       "profile": "dag",
-      "estimate": 190096,
+      "estimate": 190300,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -722,13 +722,13 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 35980,
+        "read_union": 36184,
         "cards": [
           {
             "card": 25,
             "card_text": 660,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:internal/loomengine/discussiontable_test.go": 7620,
               "file:internal/loomengine/parts_test.go": 1788,
@@ -750,7 +750,7 @@
             "card": 26,
             "card_text": 336,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/loomengine": 2000,
               "tests:.scratch": 2000,
@@ -767,7 +767,7 @@
         "29-burlerengine-engine-flow"
       ],
       "profile": "dag",
-      "estimate": 133994,
+      "estimate": 134198,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -783,13 +783,13 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 21284,
+        "read_union": 21488,
         "cards": [
           {
             "card": 29,
             "card_text": 576,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/burlerengine/fix_test.go": 5916,
               "file:internal/burlerengine/review_test.go": 5052,
               "package:.scratch": 2000,
@@ -808,7 +808,7 @@
         "30-burlerengine-prompt-table"
       ],
       "profile": "dag",
-      "estimate": 164888,
+      "estimate": 165092,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -824,13 +824,13 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 11156,
+        "read_union": 11360,
         "cards": [
           {
             "card": 30,
             "card_text": 612,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/burlerengine/parentseat_test.go": 804,
               "package:.scratch": 2000,
               "package:internal/burlerengine": 2000,
@@ -850,7 +850,7 @@
         "33-measure-after"
       ],
       "profile": "dag",
-      "estimate": 174624,
+      "estimate": 174828,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -866,13 +866,13 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 20148,
+        "read_union": 20352,
         "cards": [
           {
             "card": 31,
             "card_text": 612,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "file:internal/burlerengine/doc.go": 4524,
               "file:internal/burlerengine/parentask_lookup_test.go": 528,
               "package:.scratch": 2000,
@@ -887,7 +887,7 @@
             "card": 32,
             "card_text": 336,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/burlerengine": 2000,
               "tests:.scratch": 2000,
@@ -900,7 +900,7 @@
             "card": 33,
             "card_text": 408,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 1740,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 1944,
               "package:.scratch": 2000,
               "package:internal/loomcli": 2000,
               "tests:.scratch": 2000,
@@ -1008,6 +1008,33 @@
         "7ca7242dcb33df42fab2027af43af18c8b11401d"
       ]
     },
+    "15": {
+      "slug": "planparser-findings-table",
+      "cards": [
+        "15-planparser-findings-table"
+      ],
+      "cardHashes": {
+        "15-planparser-findings-table": "ca07eabae6d2142466bf01c1f5ce0364057fb64550bae7376f4973f6771e6035"
+      },
+      "startSha": "7ca7242dcb33df42fab2027af43af18c8b11401d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:31:53Z",
+      "begunAt": "2026-12-19T19:31:53Z",
+      "endedAt": "2026-12-19T19:46:31Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-planparser-findings-table",
+        "status": "done",
+        "head_sha": "3e0901dcfa6c72bb5b26d84b90349d1fd7868094",
+        "deviations": [
+          "internal/planparser/validate_test.go"
+        ]
+      },
+      "cardShas": [
+        "3e0901dcfa6c72bb5b26d84b90349d1fd7868094"
+      ]
+    },
     "7": {
       "slug": "loomcli-badreed-steps",
       "cards": [
@@ -1094,13 +1121,24 @@
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:20:31Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/weaver/reports/15-planparser-findings-table-a1.yaml",
+      "strandGuid": "943e647d2f40032825e9d89d967039f6",
+      "strandName": "ly:test-cut-loom-plan:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:31:53Z"
     }
   ],
   "batchEnds": {
     "1": "4174f48d1bb69941104239fba9c0b4cb85565825",
     "10": "08a06af3f765825396e39b4a02bfb14d1d3e7cc5",
     "12": "7ca7242dcb33df42fab2027af43af18c8b11401d",
+    "15": "3e0901dcfa6c72bb5b26d84b90349d1fd7868094",
     "7": "b50d33e51f5935453cab872e7c5b4b4b9a493754"
   },
-  "lastEnd": "7ca7242dcb33df42fab2027af43af18c8b11401d"
+  "lastEnd": "3e0901dcfa6c72bb5b26d84b90349d1fd7868094"
 }

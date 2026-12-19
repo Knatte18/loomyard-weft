@@ -66,3 +66,17 @@ Reads:
 - `internal/planparser/parse_test.go` lines 21-60: writePlanFiles, minimalOverview and minimalCardFile
 - `internal/planparser/parse_test.go` lines 793-830: goodPlanDir and goodPlanVariant
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 15-planparser-findings-table, attempt 1
+
+validate_test.go went from 2835 to 994 lines, so card 16 and card 17 start with the planparser line budget of card 15 already met.
+TestValidate_Findings is split into row functions by check family; a new Validate case is a findingRow in one of them.
+A row replaces golden card files or overview strings; goldenCard, group, editCard, renameBody, arrow and indexedPlan in validate_test.go build them.
+The golden plan's Go glyphs are malformed under language csharp, so a csharp glyph-malformed row keeps one card.
+validCard, cardOfType, countFor and materializeFiles stay for other planparser test files.
+The ledger's planparser section holds card 15's lines.
+
+Reads:
+- `internal/planparser/validate_test.go` lines 180-290: findingRow, planFile and the plan-variant builders
+- `internal/planparser/parse_test.go` lines 793-825: goodPlanDir and goodPlanVariant
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

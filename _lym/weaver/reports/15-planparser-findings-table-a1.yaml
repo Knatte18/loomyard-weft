@@ -1,0 +1,18 @@
+status: OK
+head_sha: 3e0901dcfa6c72bb5b26d84b90349d1fd7868094
+journal: |
+  validate_test.go went from 2835 to 994 lines, so card 16 and card 17 start with the planparser line budget of card 15 already met.
+  TestValidate_Findings is split into row functions by check family; a new Validate case is a findingRow in one of them.
+  A row replaces golden card files or overview strings; goldenCard, group, editCard, renameBody, arrow and indexedPlan in validate_test.go build them.
+  The golden plan's Go glyphs are malformed under language csharp, so a csharp glyph-malformed row keeps one card.
+  validCard, cardOfType, countFor and materializeFiles stay for other planparser test files.
+  The ledger's planparser section holds card 15's lines.
+reads:
+  - path: internal/planparser/validate_test.go
+    lines: 180-290
+    holds: "findingRow, planFile and the plan-variant builders"
+  - path: internal/planparser/parse_test.go
+    lines: 793-825
+    holds: "goodPlanDir and goodPlanVariant"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"
