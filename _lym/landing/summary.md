@@ -1,40 +1,34 @@
-# Fold machinecli's hub-building tests into flows that build hubs once
+# Cut the processes and git calls of the `internal/machinecli` tests
 
-`internal/machinecli` spent almost all of its test cost on two integration tests that built new git hubs per subtest.
-This change makes each of them build its hubs once and run its cases in order over them.
+`internal/machinecli` is among the costliest Go test packages by the processes and git calls its tests start.
+This folds the tests that built a hub per subtest so that each builds its fixture once.
+Only test files change.
 
-- `TestName_SweepsHubs` built two hubs and a second clone for each of its three subtests.
-  It now builds them once and runs the refused name collision, the rename, and the forget of the former name as one ordered flow.
-  The refusal writes nothing, so the rename starts from the same state it started from before.
-  The forget step had already run the rename before forgetting, so it now reuses the flow's rename instead of repeating it.
-- `TestStart_HandsEachPlacedWindowToThePlacementChild` built a hub and a pair per row.
-  Both rows now share one hub.
-  The failed hand-off row runs first: it starts no placement child, so the hub's places file is still empty for the row that checks the placed entries.
+| `internal/machinecli` tests | Before | After |
+| --- | --- | --- |
+| Processes | 870 | 452 |
+| Git calls | 870 | 452 |
+| Top-level tests | 15 | 15 |
 
-Every assertion the old subtests made is kept.
-A failed step ends its flow, since later steps depend on the state it leaves.
-No production code changes.
-The package's unit tests start no process and are unchanged.
+The process and git call figures were both measured on the host `septim`.
 
-## Cost
+- `TestName_SweepsHubs` is now one ordered flow over one set of hubs:
+  a refused name collision, then a rename, then a forget of the former name.
+  Each step starts from what the step before left, and a failed step ends the flow.
+  The forget step relies on the rename step's rename instead of making its own.
+  The refused step pulls the first hub's board,
+  so the rename step pushes `o-old` from the second clone after that pull.
+  This keeps it a beam only origin holds when the rename runs.
+- `TestStart_HandsEachPlacedWindowToThePlacementChild` shares one hub across its rows.
+  The failed hand-off row now runs first, because it places nothing and so leaves the hub's places file empty
+  for the next row.
 
-Processes and git calls of the package's whole test run, both measured on the same host:
+## To check by hand
 
-| | Processes | Git calls | Top-level tests |
-|---|---|---|---|
-| Before (recorded cost of the base) | 870 | 870 | 15 |
-| After (branch tip) | 445 | 445 | 15 |
-
-The top-level test count is unchanged, because the fold only merged subtests within the two existing tests.
-
-## Design decisions
-
-- The before figure is the base's recorded cost on that host, not a rerun of the base commit.
-  Process and git call counts do not depend on the host.
-- Another change in flight adds a restore-bytes integration flow to this package.
-  Once both land, the package's cost will be this change's figure plus that flow's cost.
+- The rename step in `internal/machinecli/sweep_integration_test.go` had lost its origin-only beam to the shared fixture.
+  This is fixed, and the step failed with the rename's pulls removed; confirm that the fixed step covers the rule.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** machinecli
