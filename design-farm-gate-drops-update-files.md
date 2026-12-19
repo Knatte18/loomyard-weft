@@ -2,7 +2,7 @@
 
 `farm-gate-drops-update-files` · Task · bug, gate, farm
 
-Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`finalize-read-sharing`](design-finalize-read-sharing.md), [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`test-growth-guard`](design-test-growth-guard.md), [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md), [`peer-slots-verb`](design-peer-slots-verb.md), [`test-cut-gate-report`](design-test-cut-gate-report.md)
+Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`finalize-read-sharing`](design-finalize-read-sharing.md), [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`test-growth-guard`](design-test-growth-guard.md), [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md), [`test-cut-gate-report`](design-test-cut-gate-report.md)
 
 Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).
 
