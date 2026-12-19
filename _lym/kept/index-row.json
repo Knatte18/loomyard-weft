@@ -1,0 +1,17 @@
+{
+  "slug": "boardengine-git-calls-rest",
+  "handle": "T3",
+  "title": "Cut the git calls of the hub builder, the board engine and the landing code",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7e73f8e3d13c5d3e0faaccd12d44f2581f188632",
+  "landing_time": "2026-12-19T13:34:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
