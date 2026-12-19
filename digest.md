@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:50:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:50:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-policy-agent-cache
 
+- 12-19 14:50 settle by ly:RELAY: dropped the run-watch item of tent-policy-agent-cache, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 14:50 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 14:50 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
 - 12-19 14:50 settle by arbiter: circling continue: Plan-Bouncer round 3, its segment's extra round past the hard cap granted, because F10 (hand-written-tenter-refusal-in-test) is one mechanical fixer round from closing: the decision record's entry 'Card 3's missing-layer rows inject an opaque error, not tenter's text' settles it and the round 3 review states the full card 3 edit; no fixer ran in round 3 because F10 is decision-class, so it is ruled in scope here. The card 4 configengine.Set edit is recorded as an arbiter decision for the same round.
