@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-19 16:50 UTC; every age below is as of then.
+Rendered 2026-12-19 16:52 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,19 +14,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | halted · Darn-Write | neve | `A [1]` | 21h<br>5h | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | halted · Darn-Write | neve | `A [1]` | 21h<br>6h | shuttle |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T8<br>T10 |  |  | 2h<br>1h | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T8<br>T10 |  |  | 2h<br>2h | gate, farm |
 
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 27m<br>27m |  |
+| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 29m<br>29m |  |
 
 ## Enhancements (1)
 
