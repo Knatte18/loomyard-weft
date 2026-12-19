@@ -1,10 +1,10 @@
 # Card 1 — langtable-tent-block
 
 **Create:**
-- `plan:internal/langtable#Tent` -> `type Tent struct`
-- `plan:internal/langtable#AgentCachePlaceholder` -> `const AgentCachePlaceholder = "{agent_cache}"`
-- `plan:internal/langtable#tentFile` -> `type tentFile struct`
-- `plan:internal/langtable#parseTent` -> `func parseTent(spelled tentFile) (Tent, error)`
+- `internal/langtable#Tent`
+- `internal/langtable#AgentCachePlaceholder`
+- `internal/langtable#tentFile`
+- `internal/langtable#parseTent`
 
 **Edit:**
 - `internal/langtable#Row`

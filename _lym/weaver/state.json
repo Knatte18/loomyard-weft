@@ -1,0 +1,391 @@
+{
+  "runGuid": "5d61d52fcc4b9bd3cf95ed8a053b3951",
+  "planRecordsCommit": "06d3885aabf3d26c1cb01b3d35fe4b8bd647a454",
+  "planFingerprint": "77b3b26512423fc9a5832fcd3d0469e05a5d2b720b9de29988211adc11e1087b",
+  "planFileHashes": {
+    "00-overview.md": "361ecb8baf396dec306027dab049ae6552153b3ab26b9630558d9bd21c951912",
+    "01-langtable-tent-block.md": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47",
+    "02-agent-cache-policy.md": "45ac8146d0af5509cc7a7e64e4d33cb82bb6918f06ab94a15ba358f0cdaebcf8",
+    "03-operator-refusals.md": "67dc772e3dd6eb1599252ee70cfbf11128fd774fc4296aba1ab8861c2626ec98",
+    "04-tent-settings.md": "77bace13e0b38a72567941f725bf420f757fe0639ec01339481bcf33e98ad59e",
+    "05-resolved-path.md": "be0868471622b762fdb05c938aa5095252f9afd5300dd455ee10820f35a6157c",
+    "06-npmrc-probe.md": "3059973d45c8447db90ef06eae9eecf017c9bd035b58a7c498d5de89afc0a478",
+    "07-codex-agent-cache-root.md": "005510ad07793bef10a7e43965a75dc1a4cc65ecc0a3ddadceb36ad422760fa1",
+    "08-docs-and-study.md": "9fe738cf29743dcd9d660b6cfc78c29c5fdb96b2fd411885fa03fde784113021"
+  },
+  "planOverviewFrameHash": "674dc6ec9ad0c1e089edd2f606e814fde5ca04c15a6d3cb756897d7b2126251b",
+  "partition": [
+    {
+      "cards": [
+        "01-langtable-tent-block"
+      ],
+      "profile": "dag",
+      "estimate": 141176,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 17012,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 852,
+            "reads": {
+              "file:docs/languages.md": 3036,
+              "file:internal/langtable/doc.go": 228,
+              "file:internal/langtable/languages.yaml": 4896,
+              "package:docs": 2000,
+              "package:internal/langtable": 2000,
+              "tests:docs": 2000,
+              "tests:internal/langtable": 2000
+            },
+            "messages": 6.48,
+            "written": 45564
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-agent-cache-policy"
+      ],
+      "profile": "dag",
+      "estimate": 368076,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 93420,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 2304,
+            "reads": {
+              "file:docs/overview.md": 36792,
+              "file:go.mod": 708,
+              "file:go.sum": 2100,
+              "file:internal/claudecli/doc.go": 684,
+              "file:internal/lymdirs/doc.go": 600,
+              "file:internal/shuttleengine/doc.go": 6300,
+              "file:internal/tenting/agentpolicy/grants.yaml": 5868,
+              "file:pattern/PATTERN-sole-parsers.md": 2064,
+              "package:.": 2000,
+              "package:docs": 2000,
+              "package:internal/claudecli": 2000,
+              "package:internal/creelcli": 2000,
+              "package:internal/lymdirs": 2000,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "package:internal/tenting/agentpolicy": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:docs": 2000,
+              "tests:internal/claudecli": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/lymdirs": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000,
+              "tests:internal/tenting/agentpolicy": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 28.080000000000002,
+            "written": 196056
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-operator-refusals"
+      ],
+      "profile": "dag",
+      "estimate": 172584,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 55908,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 816,
+            "reads": {
+              "file:docs/overview.md": 36792,
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:docs": 2000,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "tests:docs": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000
+            },
+            "messages": 5.4,
+            "written": 38076
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-tent-settings"
+      ],
+      "profile": "dag",
+      "estimate": 188382,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 60084,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 1260,
+            "reads": {
+              "file:docs/overview.md": 36792,
+              "file:docs/typescript-hub.md": 3732,
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:docs": 2000,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "tests:docs": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49698
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-resolved-path"
+      ],
+      "profile": "dag",
+      "estimate": 210156,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 56064,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 972,
+            "reads": {
+              "file:docs/overview.md": 36792,
+              "file:internal/shuttleengine/doc.go": 6300,
+              "package:docs": 2000,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "tests:docs": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000
+            },
+            "messages": 10.8,
+            "written": 75492
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-npmrc-probe"
+      ],
+      "profile": "dag",
+      "estimate": 125178,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 19848,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 648,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 6300,
+              "file:pattern/PATTERN-tent-exits.md": 900,
+              "package:internal/shuttleengine": 2000,
+              "package:internal/tenting": 2000,
+              "package:pattern": 2000,
+              "tests:internal/shuttleengine": 2000,
+              "tests:internal/tenting": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26730
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-codex-agent-cache-root",
+        "08-docs-and-study"
+      ],
+      "profile": "dag",
+      "estimate": 188622,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 68052,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 612,
+            "reads": {
+              "file:docs/overview.md": 36792,
+              "file:internal/shuttleengine/codexengine/doc.go": 1104,
+              "file:internal/shuttleengine/codexengine/template.yaml": 228,
+              "package:docs": 2000,
+              "package:internal/shuttleengine/codexengine": 2000,
+              "tests:docs": 2000,
+              "tests:internal/shuttleengine/codexengine": 2000
+            },
+            "messages": 4.32,
+            "written": 30420.000000000004
+          },
+          {
+            "card": 8,
+            "card_text": 372,
+            "reads": {
+              "file:docs/research/README.md": 8964,
+              "file:docs/research/tent-grants-by-tool-query.md": 5940,
+              "file:docs/tenter-network.md": 2040,
+              "package:docs": 2000,
+              "package:docs/research": 2000,
+              "tests:docs": 2000,
+              "tests:docs/research": 2000
+            },
+            "messages": 1.62,
+            "written": 11550
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "langtable-tent-block",
+      "cards": [
+        "01-langtable-tent-block"
+      ],
+      "cardHashes": {
+        "01-langtable-tent-block": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47"
+      },
+      "startSha": "100899c56edba2873ea7e341b7957010004d3ed1",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T14:56:12Z",
+      "begunAt": "2026-12-19T14:56:12Z",
+      "endedAt": "2026-12-19T15:01:08Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-langtable-tent-block",
+        "status": "done",
+        "head_sha": "b6aedf4f700ef2b527066a20b40cff2ff25ae837",
+        "deviations": [
+          "internal/langtable/langtable.go"
+        ]
+      },
+      "cardShas": [
+        "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/01-langtable-tent-block-a1.yaml",
+      "strandGuid": "842339da3a568f49e06f56b7a78c1de7",
+      "strandName": "ly:tent-policy-agent-cache:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T14:56:12Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
+  },
+  "lastEnd": "b6aedf4f700ef2b527066a20b40cff2ff25ae837"
+}

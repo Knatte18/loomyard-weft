@@ -1,0 +1,11 @@
+status: OK
+head_sha: b6aedf4f700ef2b527066a20b40cff2ff25ae837
+journal: |
+  The tent settings are data only: `Row.Tent.Settings` is read by no consumer yet.
+  `AgentCachePlaceholder` is allowed only as a value's first path component, and `~/` values are unresolved in the table.
+  In a YAML flow sequence a value holding `{...}` must be quoted.
+reads:
+  - path: internal/langtable/tent.go
+    holds: "`Tent`, `AgentCachePlaceholder` and the parse of a row's tent block"
+  - path: internal/langtable/languages.yaml
+    holds: "each row's `tent.settings`, beside its plan and farm blocks"
