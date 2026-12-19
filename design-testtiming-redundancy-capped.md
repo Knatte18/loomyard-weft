@@ -1,6 +1,6 @@
 # Run testtiming -redundancy in a memory-capped scope on any machine
 
-`testtiming-redundancy-capped` · Task · bug, tools, gate · running · Record-Write
+`testtiming-redundancy-capped` · Task · bug, tools, gate · running · Drift-Baseline
 
 Depends on: [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md)
 
