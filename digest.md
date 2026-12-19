@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:32:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:32:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-landing-fabric
 
+- 12-19 19:32 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 19:32 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
 - 12-19 19:32 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
 - 12-19 19:32 settle by arbiter: circling accept: Plan-Bouncer round 2, because Plan round 2 at the hard cap holds no open BLOCKING finding: the verifier closed F15 (core-cannot-reach-names-in-moved-texts). The one open key, F16 (gitrepo-cards-overlap-7fb00112a, MEDIUM, design-wrong), is answered by the round 2 fix in place, checked against the code: card 23 step 3 keeps newBareRemote, newRepoWithRemote and cloneFromBare as bindings to rig members, so the call lines 7fb00112a rewrites or sits beside in TestOwnBranchPlumbing (ownbranch_integration_test.go:287-292) and TestPush stay byte for byte. The commit's other hunks lie in push_test.go's import block, which the card leaves alone, and push_destination_integration_test.go:141-160, five lines past the publishedClone call at 133 that the card changes. branchSHA is kept. The review's unraised card 21 step 3 gap is recorded as an arbiter decision.
