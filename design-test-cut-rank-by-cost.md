@@ -1,6 +1,6 @@
 # Rank Go test packages by gate cost for a second test-cut wave
 
-`test-cut-rank-by-cost` · Task · research, testkit, gate · landing · Finalize
+`test-cut-rank-by-cost` · Task · research, testkit, gate · done
 
 ## Why
 
