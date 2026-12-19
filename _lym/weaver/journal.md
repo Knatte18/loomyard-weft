@@ -83,3 +83,19 @@ Reads:
 - `internal/creelengine/mailrules.go`: the mail verbs' pure checks, among them checkHoldRequest and interruptRefusalError
 - `internal/creelengine/mailrules_test.go`: TestMailRules, the refusal texts of the mail checks
 - `internal/slackengine/retryrules_test.go`: TestRetryRules sub-tables FailingWindow, OwedAfterFailure, RefusalDrops and PastMachineRetention
+
+## Batch 16-creelengine-rig, attempt 1
+
+Cards 16 to 18 committed; the batch gate passed. The creelengine rule-map lines are in .scratch/test-cut-figures.md.
+Card 17 deleted no top-level test: of the three the report lists, one is a rule table, one is PATTERN-named,
+and TestLinePrefix_OpensTheLinesCreelComposes alone asserts the bell's and echo heading's prefix.
+It cut cases inside TestStore_Mail, TestStore_InjectAndHold, TestScheduler_Injects and TestScheduler_HookWake;
+the cases of the reminder, sweep and chase tests were not read for cuts.
+The test-count baseline of internal/creelcli is raised (143 against 142) for card 18's group subtest
+TestCreelCLI/on one shared hub and daemon; the change description should name the subtest and the raise.
+In internal/creelcli every step now copies its own hub at its call site: newHubRig, rig.peerHub and rig.asStrand.
+
+Reads:
+- `internal/creelcli/cli_test.go` lines 340-470: newHubRig, rig.peerHub, rig.asStrand, rig.startDaemon and the opening of TestCreelCLI
+- `internal/creelcli/cli_test.go` lines 490-850: the hubs steps, cross-hub step, shared-hub group and the steps after it
+- `internal/creelengine/rig_test.go`: newEnv with withFlagDir, newRig and its methods, newHubPair

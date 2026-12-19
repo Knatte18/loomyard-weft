@@ -1,7 +1,7 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "ae5d50dd0a0843b5dda2ba9be27cbbb8def006ff672dafa4d537fcf3786b2a8b",
+  "planFingerprint": "3bb8f62ec2feb17643e1756f1d5e00abaa24770a19d1699a2999da2b23900d51",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
@@ -21,7 +21,7 @@
     "15-creelengine-mail-rules.md": "e20f05267f8a5245c170ef8d87111acfd5d2aeab11319807259a340c8b7566c4",
     "16-creelengine-rig.md": "17e7dcdad2aa0b62704d5a6663ec212681f9ca58ba539849014d4e6f8b72c0ca",
     "17-creelengine-cut.md": "3ef04d2ff01e0016aa77397c8eec39f03debe53554cee967db02886fb0726fac",
-    "18-creelcli-shared-hub.md": "a0ceda9b215fd43e7af5e4032f75b5eabaf41409c419c1ae22ee47b133b660a4",
+    "18-creelcli-shared-hub.md": "5738bb7858977173c325d3936f1d1741430ef28e173ec4886d7f914de5494503",
     "19-creelcli-cut.md": "04c8ef63966441ecc0e10c651ab7fb05a97d2841cff0e917b6f285eea78837c6",
     "20-slackengine-folds.md": "509d5f769ea6e08ed9dd65bcc8994a584eba07fdea084d0c3990d669c51a8aad",
     "21-slackengine-retry-rules.md": "60b72a08e540b636c79e69f33d8a8959bfd7e40e07799d2cb5e392536d49169c",
@@ -724,6 +724,34 @@
         "eb56d204abb3ed7646bbae68c45a4f6c18afe3b9"
       ]
     },
+    "16": {
+      "slug": "creelengine-rig",
+      "cards": [
+        "16-creelengine-rig",
+        "17-creelengine-cut",
+        "18-creelcli-shared-hub"
+      ],
+      "cardHashes": {
+        "16-creelengine-rig": "17e7dcdad2aa0b62704d5a6663ec212681f9ca58ba539849014d4e6f8b72c0ca",
+        "17-creelengine-cut": "3ef04d2ff01e0016aa77397c8eec39f03debe53554cee967db02886fb0726fac",
+        "18-creelcli-shared-hub": "5738bb7858977173c325d3936f1d1741430ef28e173ec4886d7f914de5494503"
+      },
+      "startSha": "eb56d204abb3ed7646bbae68c45a4f6c18afe3b9",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T18:59:08Z",
+      "begunAt": "2026-12-19T18:59:08Z",
+      "endedAt": "2026-12-19T19:25:59Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-creelengine-rig",
+        "status": "done",
+        "head_sha": "92d18eb1f27701c3ab9716409c43dcc2adbef473"
+      },
+      "cardShas": [
+        "92d18eb1f27701c3ab9716409c43dcc2adbef473"
+      ]
+    },
     "4": {
       "slug": "boardengine-writer-flow",
       "cards": [
@@ -867,6 +895,16 @@
       "strandName": "ly:test-cut-board-creel-slack:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:42:20Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/16-creelengine-rig-a1.yaml",
+      "strandGuid": "8178a8edf22592dc46bdb7f64f2e48fd",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:59:08Z"
     }
   ],
   "batchEnds": {
@@ -874,8 +912,9 @@
     "10": "25aa7c2be51dc20e4866375014f093089ed40806",
     "13": "4e9c4154ba4138a1c7be4b685e34299d5e968134",
     "15": "eb56d204abb3ed7646bbae68c45a4f6c18afe3b9",
+    "16": "92d18eb1f27701c3ab9716409c43dcc2adbef473",
     "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
     "7": "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
   },
-  "lastEnd": "eb56d204abb3ed7646bbae68c45a4f6c18afe3b9"
+  "lastEnd": "92d18eb1f27701c3ab9716409c43dcc2adbef473"
 }

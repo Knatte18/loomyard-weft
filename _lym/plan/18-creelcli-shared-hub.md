@@ -1,9 +1,9 @@
 # Card 18 — creelcli-shared-hub
 
 **Create:**
-- `plan:internal/creelcli#newHubRig` -> `func newHubRig(t *testing.T, hub *hubforge.Hub) *rig`
-- `plan:internal/creelcli#rig.peerHub` -> `func (r *rig) peerHub(t *testing.T, hub *hubforge.Hub, shortname string) *rig`
-- `plan:internal/creelcli#rig.asStrand` -> `func (r *rig) asStrand(t *testing.T, strand creelengine.Strand) string`
+- `internal/creelcli#newHubRig`
+- `internal/creelcli#rig.peerHub`
+- `internal/creelcli#rig.asStrand`
 
 **Edit:**
 - `internal/creelcli#TestCreelCLI`
