@@ -1052,6 +1052,33 @@
         "ef403c09b723588633fda95c7ac3b80bdecf7377"
       ]
     },
+    "20": {
+      "slug": "shed-rig",
+      "cards": [
+        "20-shed-rig"
+      ],
+      "cardHashes": {
+        "20-shed-rig": "2971ac9ca77975caa62725169f226d5ee8526968dd799d1ce5a97910027215f6"
+      },
+      "startSha": "ef403c09b723588633fda95c7ac3b80bdecf7377",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:03:36Z",
+      "begunAt": "2026-12-19T20:03:36Z",
+      "endedAt": "2026-12-19T20:13:43Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "20-shed-rig",
+        "status": "done",
+        "head_sha": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4",
+        "deviations": [
+          "internal/battenshed/rig_test.go"
+        ]
+      },
+      "cardShas": [
+        "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4"
+      ]
+    },
     "3": {
       "slug": "dobby-start-rules",
       "cards": [
@@ -1328,6 +1355,16 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:48:36Z"
+    },
+    {
+      "batch": 20,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/20-shed-rig-a1.yaml",
+      "strandGuid": "9cd0be41be736fb26f7a8c3cf4b5c334",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:03:36Z"
     }
   ],
   "batchEnds": {
@@ -1338,11 +1375,12 @@
     "15": "a9597b7633aff8a16713b956da217e29b9f438eb",
     "17": "1543a855f97b54aa1229f4d72f73547f53c5bd9e",
     "18": "ef403c09b723588633fda95c7ac3b80bdecf7377",
+    "20": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "ef403c09b723588633fda95c7ac3b80bdecf7377"
+  "lastEnd": "e4de3a604915c6fe0c1e1e05c5036552ab02e9e4"
 }

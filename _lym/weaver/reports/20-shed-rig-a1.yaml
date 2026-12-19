@@ -1,0 +1,9 @@
+status: OK
+head_sha: e4de3a604915c6fe0c1e1e05c5036552ab02e9e4
+journal: |
+  internal/battenshed/rig_test.go now holds the shared harnesses, fakes and fixtures, unchanged, with their helpers
+  (lock constants, isStateChange, writeNote). Fakes the card did not list stay where they were, such as
+  driverStrandScript, configureResumeStop, loopRecord, progressModTime and writeProgress.
+reads:
+  - path: internal/battenshed/rig_test.go
+    holds: "the package's shared fake clock, per-row harnesses and seam fakes"

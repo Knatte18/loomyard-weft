@@ -168,3 +168,12 @@ Reads:
 - `internal/battenshed/stophold_test.go` lines 35-310: TestNotice_EligibleStopHold's scenarios
 - `internal/battenshed/create_test.go` lines 88-460: the TestWorktreeCreate_* tests
 - `internal/battenshed/teardown_test.go` lines 76-420: the TestWorktreeTeardown_* tests
+
+## Batch 20-shed-rig, attempt 1
+
+internal/battenshed/rig_test.go now holds the shared harnesses, fakes and fixtures, unchanged, with their helpers
+(lock constants, isStateChange, writeNote). Fakes the card did not list stay where they were, such as
+driverStrandScript, configureResumeStop, loopRecord, progressModTime and writeProgress.
+
+Reads:
+- `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes
