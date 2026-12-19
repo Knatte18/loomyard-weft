@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T08:49:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 cost-baseline-gate-noise-floor
+## cost-baseline-gate-noise-floor
 
+- 12-19 08:49 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
 - 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
 - 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
