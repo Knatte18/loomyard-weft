@@ -42,12 +42,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T13<br>T14<br>T1<br>T2 |  |  | 14m<br>13m | dobby, batten, landing |
 
-## Operator steps (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Operator step for peer-machines-live-trial, asked in question #9829** | [`step-peer-machines-live-e65dc38c`](design-step-peer-machines-live-e65dc38c.md) |  | 34m<br>34m |  |
-
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
