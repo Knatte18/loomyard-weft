@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:48:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:48:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loomcli-pair-beam-git-cut
+
+- 12-19 13:48 settle by ly:orch: decision add: Measure with the git census; leave internal/gitrepo to git-reads-in-process, because git-reads-in-process owns internal/gitrepo; two runs editing the same methods would conflict at landing.
+- 12-19 13:48 settle by ly:RELAY: handed question #10025 on to ly:orch, because the answerer escalated: The question's second point needs a view across runs: it proposes how to split the edits of internal/gitrepo between this run and the sibling run git-reads-in-process (T3), and asks for a different split if one is wanted. The record states no split: its Scope and Decisions sections are empty. The entry's Change section says only "Move reads onto the in-process go-git reader in `internal/gitrepo` where the caller goes through it", and its touches list names internal/loomcli, internal/pairteardown and internal/beamcli. The first point, leave for the six measurement calls, is covered by the records and can be allowed as asked. It rests on the Change line "Per package, list the git processes a tier1 run starts, grouped by subcommand and by caller" and on the Done when line "Each package's tier1 git calls fall by at least a third". The command matches the Method section of docs/research/git-call-census.md, `--host local` included, and compares git counts, not times. That section also reports that the census flags left three subtests of internal/loomcli failing, so their git was missing from that census. The asker also asks for the answer to be recorded as a decision.
+- 12-19 13:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10025 from ly:loomcli-pair-beam-git-cut:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
+- 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
 
 ## git-reads-in-process
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## loomcli-pair-beam-git-cut
-
-- 12-19 13:48 settle by ly:RELAY: handed question #10025 on to ly:orch, because the answerer escalated: The question's second point needs a view across runs: it proposes how to split the edits of internal/gitrepo between this run and the sibling run git-reads-in-process (T3), and asks for a different split if one is wanted. The record states no split: its Scope and Decisions sections are empty. The entry's Change section says only "Move reads onto the in-process go-git reader in `internal/gitrepo` where the caller goes through it", and its touches list names internal/loomcli, internal/pairteardown and internal/beamcli. The first point, leave for the six measurement calls, is covered by the records and can be allowed as asked. It rests on the Change line "Per package, list the git processes a tier1 run starts, grouped by subcommand and by caller" and on the Done when line "Each package's tier1 git calls fall by at least a third". The command matches the Method section of docs/research/git-call-census.md, `--host local` included, and compares git counts, not times. That section also reports that the census flags left three subtests of internal/loomcli failing, so their git was missing from that census. The asker also asks for the answer to be recorded as a decision.
-- 12-19 13:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10025 from ly:loomcli-pair-beam-git-cut:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
-- 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
 
 ## T18 dobby-pass-pause-followup-ed4690
 
