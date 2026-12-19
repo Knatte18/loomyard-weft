@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -399,6 +398,23 @@
       "output": "",
       "at": "2026-12-19T15:45:48Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/summary.md",
+      "at": "2026-12-19T19:24:54Z",
+      "started_at": "2026-12-19T17:40:24Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T19:14:55.842419987Z",
+          "end": "2026-12-19T19:22:21.994738896Z"
+        }
+      ],
+      "by": "shed",
       "block": "Arras"
     }
   ],
