@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:58:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:58:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 test-fold-ideengine
+
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## test-cut-cli-misc
 
