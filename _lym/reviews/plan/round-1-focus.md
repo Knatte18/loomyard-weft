@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Cards 2 and 4, test reach: search every package (not only tenting, shuttleengine, claudecli and creelcli) for tests that start or resolve a tented start, stage a tenter grants file or gate config, or pin a tented line. Settle whether each one still holds once an old policy is refused, the cache is created under the home, and forAgent reads the gate config, and whether any would write the real user's home."
+  - "Cards 2 and 4, the start resolution: read forAgent, grantsSections, ForAgentUnder and every ForAgent caller. Settle whether the claimed order of refusal, fill and creation holds, whether each re-signed or newly parameterised member carries what its card says, and whether gateslot.LoadConfig on the Bolt checkout names the same language row as claimed, with no import cycle and with the stated error and absent-config behaviour."
+  - "Cards 2 and 4 against D4: compare ensureBeneath and its two creation sites with the decision's link and outside-root checks, including the root itself, tent settings not yet created, and what CreateAgentCache does after a failed check."
+  - "Card 3 against D10 and D13: read refusedStart, MissingLayer, LayerNames and tenter v0.16.0's refusal lines. Settle whether each line is matched and worded as claimed, and whether every path that can surface tenting.ErrNeedsOperator during a run gets the operator-approval mark."
+  - "Card 5: read every reader and writer of tentPath, sessionPath, codeRunPath, tentConfinement and Confinement.Env/PathPrefix/OuterPath, including programs without a shim directory and the revival path. Settle whether D6 holds for launch and code run while a revival stays unchanged, and whether every test that pins an affected line is on the card."
+  - "Card 6: read checkStart, its callers, the check-start report and tentCredentials.refusal. Settle which starts probe the npmrc files, whether the readable-path split and refusal order work as claimed, and whether the planned test rows reach the new branch through the seams they name."
+  - "Card 7 against D4 and PATTERN-engine-parity: read readyHome, Prepare, OpenLaunch and how Spec.Confined and dirs.Board are set. Settle whether a confined Codex session gets the root in exactly the cases the decision names, including a first launch and a resume, and whether the planned test can reach it."
+  - "Shipped policy and docs: compare card 2's account of tenter v0.16.0's lym-agent fixture with the fixture itself, and check D3, D7, D8, D9, D11, D12 and the D4 planting bound are each carried. Search the repository for code comments and docs that still state the old Go caches, PATH behaviour, writable roots or session budget and fall outside every card's targets."
+  - "Cross-card: check that cards editing the same members and tests (forAgent, Confinement, tentConfinement, reviveLine, TestForAgent, TestRunner_StartsSessionsInTenter, TestCodeRunConfinement) do not contradict each other's wants, and that every After edge a card relies on is declared."
+---
+
+Seed only. The entries come from reading the overview, the eight cards and the decision record; no claim was checked against the code.
