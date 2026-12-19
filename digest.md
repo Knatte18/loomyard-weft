@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:35:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:35:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 farm-keep-runs-on-septim
+
+- 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
 
 ## T20 test-growth-guard
 
@@ -1599,7 +1603,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## burler-fork-audit-bare-repo-push
 
 - 12-18 14:58 landing by ly:DOBBY: burler-fork-audit-bare-repo-push: landed as bc805978b9d3
-- 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
 
 ## arras-hint-lacks-motif-reason
 
