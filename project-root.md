@@ -27,7 +27,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light |  |  |  | 0m<br>0m | dobby, creel |
+| T2 | `draft` **No landing notice reached the orch when a task landed**<br>• testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5<br>T8 |  |  | 0m<br>0m | dobby, creel |
 
 ## Research (1)
 
