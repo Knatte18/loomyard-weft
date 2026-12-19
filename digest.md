@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:23:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:24:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-cleanupcli
 
+- 12-19 21:24 settle by ly:RELAY: batched the held-turn notice #10407 of ly:test-fold-cleanupcli:darn, because an answerer works on its question #10406
 - 12-19 21:23 settle by ly:RELAY: started an answerer for question #10406 from ly:test-fold-cleanupcli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
@@ -1658,10 +1659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## trial-step3-rer-1b9c97-decisions
 
 - 12-18 21:27 landing by ly:DOBBY: trial-step3-rer-1b9c97-decisions: landed as 529159ce1fbf
-
-## closed-area
-
-- 12-18 21:24 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
