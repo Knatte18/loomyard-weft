@@ -1,6 +1,6 @@
 # Run testtiming -redundancy in a memory-capped scope on any machine
 
-`testtiming-redundancy-capped` · Task · bug, tools, gate · starting · Seed-Child
+`testtiming-redundancy-capped` · Task · bug, tools, gate · starting · Open-Window
 
 Depends on: [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md)
 
