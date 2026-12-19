@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:00:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:01:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-approve-hubs-slots
+
+- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
+- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## tenter-bytes-notice-names-no-run
 
@@ -65,12 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 - 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
 - 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## peer-approve-hubs-slots
-
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
-- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## F1 recurring-friction-one-entry
 
@@ -1492,10 +1493,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## stencil-shared-review-rules
 
 - 12-18 11:14 run-start by ly:DOBBY: started the run's first pass
-
-## dobby-death-unnoticed
-
-- 12-18 11:01 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
