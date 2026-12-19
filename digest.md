@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:51:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:51:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 lym-idle-process-memory
+
+- 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
+- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
+- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## testtiming-redundancy-memory
 
@@ -17,11 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
 - 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
-
-## T8 lym-idle-process-memory
-
-- 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
-- 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
 
 ## fixture-pair-add-followup-603b7a
 
