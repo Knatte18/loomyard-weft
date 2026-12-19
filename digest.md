@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:18:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:19:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-read-sharing
+
+- 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
+- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## T16 test-cut-landing-fabric
 
@@ -193,13 +201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## finalize-read-sharing
-
-- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
-- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## tent-policy-agent-cache
 
