@@ -1,6 +1,6 @@
 # Cut the sleeps in internal/farmlive's tests
 
-`farmlive-test-sleep` · Task · enhancement, gate, testkit · running · Drift-Recheck
+`farmlive-test-sleep` · Task · enhancement, gate, testkit · running · Describe
 
 ## Goal
 
