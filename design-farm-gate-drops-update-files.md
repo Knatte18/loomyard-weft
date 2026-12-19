@@ -2,7 +2,7 @@
 
 `farm-gate-drops-update-files` · Task · bug, gate, farm
 
-Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md), [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md), [`test-cut-gate-report`](design-test-cut-gate-report.md)
+Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md)
 
 Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).
 
