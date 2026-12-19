@@ -1,0 +1,16 @@
+{
+  "slug": "api-retry-prompt-new-wording",
+  "handle": "T11",
+  "title": "Revive misreads Claude Code's new API-error retry prompt as a draft",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b8a4b77543f28c179bf994b02afe2899fa8d42b5",
+  "landing_time": "2026-12-19T09:04:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
