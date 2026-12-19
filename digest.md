@@ -1,21 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:51:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:52:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## fixture-pair-add-cheap
-
-- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
-- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
-- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## test-cut-webster
 
+- 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
 - 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
 - 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
@@ -45,6 +35,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## fixture-pair-add-cheap
+
+- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
+- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
+- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## test-cut-cli-misc
 
