@@ -613,6 +613,25 @@
         "53a60961c72c7b22b8b55bad58dc17c9ec051efa"
       ]
     },
+    "10": {
+      "slug": "reedengine-server-flow",
+      "cards": [
+        "10-reedengine-server-flow",
+        "11-reedengine-redundancy-cut",
+        "13-reedcli-tented-and-validator-tables"
+      ],
+      "cardHashes": {
+        "10-reedengine-server-flow": "165c964fb2b224f19eaad756042bd0e957c639e55c98e9ecdb56ad9436b86a7b",
+        "11-reedengine-redundancy-cut": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
+        "13-reedcli-tented-and-validator-tables": "44d942441474e8e501dcf727af71badffe1402a47b8b692eb3de5008e6d671e8"
+      },
+      "startSha": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:19:36Z",
+      "begunAt": "2026-12-19T17:19:36Z",
+      "terminal": false,
+      "status": ""
+    },
     "6": {
       "slug": "reedengine-tier2-rig",
       "cards": [
@@ -783,14 +802,27 @@
       "strandName": "ly:test-cut-reed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:13:28Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/10-reedengine-server-flow-a1.yaml",
+      "strandGuid": "4cbf37a6bd80bf005115f58f52264de1",
+      "strandName": "ly:test-cut-reed:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:19:36Z"
     }
   ],
   "batchEnds": {
     "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
+    "10": "e092a08574e57bdc96f6a23bf90136e501255a08",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
     "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
     "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
     "9": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
   },
-  "lastEnd": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
+  "lastEnd": "e092a08574e57bdc96f6a23bf90136e501255a08"
 }
