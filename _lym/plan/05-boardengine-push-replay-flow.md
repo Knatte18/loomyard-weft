@@ -1,4 +1,4 @@
-# Card 6 — boardengine-push-replay-flow
+# Card 5 — boardengine-push-replay-flow
 
 **Create:**
 - `plan:internal/boardengine_test#TestPushReplayFlow` -> `func TestPushReplayFlow(t *testing.T)`
@@ -15,10 +15,9 @@
 - `internal/boardengine/broadrig_test.go`
 
 **After:**
-- `3-boardengine-table-folds`
-- `5-boardengine-writer-flow`
+- `4-boardengine-writer-flow`
 
-**Intent:** D5's push and replay flow over the pushed-status, push-replay and Bolt-replay tests, in package `boardengine_test`, tier1.
+**Intent:** D5's push and replay flow over the pushed-status, push-replay and Bolt-replay tests, in package `boardengine_test`, tier1, in the new file `internal/boardengine/pushreplayflow_test.go`.
 
 `TestPushReplayFlow` copies its hubs through `internal/hubforge`, from `hubforge.CopyHub` and the registrations `hubtemplates_integration_test.go` holds, and installs the replayer with `boardkit.InstallReplay` where the replaced-replayer rows need it.
 Its rows:
@@ -27,12 +26,17 @@ Its rows:
 - a prime's records push rejected after this machine's Finalize keeps the landing's commits; a board sync replay and a Bolt push deferred by the board lock;
 - a parked push of a branch gone on origin does not recreate it; an unreachable origin restored during the backoff records nothing and pushes; pair pushes against origin's board;
 - a board sync whose replay loses a local field records the loss once and pushes it; Bolt pulls under a replaced board replayer;
-- from `TestBoltReplayByEntry`: board pulls of different entries both machines changed, over a real pull, whose merge outcome is `TestFabricReplay`'s row;
+- from `TestBoltReplayByEntry`: board pulls of different entries both machines changed, over a real pull, whose merge outcome is `TestFabricReplay`'s existing row `DifferentEntriesChangedOnTheTwoSidesBothLand`, named so in the rule map;
   pulls of commits that also change the heddle store; event-record appends of both machines merged by line;
   a failed apply that restores the starting tip and keeps the set-aside tag; and a rejected board push replayed onto origin in a one-repository hub.
 
 Its skip row is `SetStatusPushed` under `BOARD_SKIP_PUSH`, which commits the status with no push, the row D3 pins on `Board.writePushed`'s `b.skipGit || b.skipPush` branch (`internal/boardengine/board.go:488`).
-The top-level test never calls `t.Parallel`; the skip row runs as a serial subtest with `t.Setenv`, and the other rows as parallel subtests of a group subtest the skip row is not in.
+The top-level test never calls `t.Parallel`.
+The skip row runs as a serial subtest with `t.Setenv`.
+The Bolt pulls under a replaced board replayer run as one serial subtest, which captures the log on its own `t`
+and runs `TestBoltReplay_UnderAReplacedBoardReplayer`'s three steps as serial subtests over one hub, in their `runInOrder` order.
+A comment names the process-wide replayer registry and logger as the state it touches.
+The other rows run as parallel subtests of a group subtest that holds neither serial subtest.
 
 Deleted, each with its rule held by a row above or by `TestFabricReplay`:
 `TestBoard_SetStatusPushed`, `TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin`, `TestBoardWrites_UnderTheSkipVariables` (its `SkipGitWritesTheOwnerWithNoCommit` row is the writer flow's skip row, its `SkipPushCommitsTheStatusOnly` row the skip row above),

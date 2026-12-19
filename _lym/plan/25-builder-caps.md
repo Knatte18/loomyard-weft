@@ -1,4 +1,4 @@
-# Card 26 — builder-caps
+# Card 25 — builder-caps
 
 **Create:**
 - `plan:internal/boardengine_test#TestBoardEngineTests_StayWithinTheBuilderCallCap` -> `func TestBoardEngineTests_StayWithinTheBuilderCallCap(t *testing.T)`
@@ -10,13 +10,14 @@
 - `.scratch/test-cut-figures.md`
 
 **After:**
-- `9-boardengine-cut`
-- `13-boardcli-cut`
-- `20-creelcli-cut`
-- `25-slackengine-cut`
+- `8-boardengine-cut`
+- `12-boardcli-cut`
+- `19-creelcli-cut`
+- `24-slackengine-cut`
 
 **Intent:** D7's builder call caps, and D8's after figures.
 
+Each goes in a new file of its own directory holding tier0 tests only: `internal/boardengine/buildercap_test.go`, `internal/boardcli/buildercap_test.go` and `internal/creelcli/buildercap_test.go`.
 Each cap test is tier0, calls `t.Parallel`, and calls `scankit.RequireFixtureBuilderCap` over its own directory as `internal/fabricengine/builderbudget_test.go` does, with a named cap constant beside it.
 Each cap equals the count of `internal/hubforge` and `internal/gitkit` call sites the cut leaves in the directory's test files, read from the check's own failure output run once with a cap of zero.
 Each way forward names the rule table or the flow to extend:

@@ -1,4 +1,4 @@
-# Card 4 — boardengine-sync-flow
+# Card 3 — boardengine-sync-flow
 
 **Create:**
 - `internal/boardengine/broadrig_test.go`
@@ -28,7 +28,7 @@
 It holds the shared helpers the flows of this card and of the writer, push-replay and reconcile flow cards read with: counting a clone's commits and origin's, reading a ref, a board entry or the push ledger of a hub path, and dirtying a board file.
 It holds no helper that builds a hub or a repository (D4): each flow calls `internal/hubforge` itself and takes `*hubforge.Hub` directly, as `internal/fabricengine/broadrig_test.go` does.
 
-`TestSyncFlow` is tier1 in package `boardengine_test`, one hub copied through `hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})` and the prime records checkout as the board, steps run in order as serial subtests.
+`TestSyncFlow` is tier1 in package `boardengine_test`, in the new file `internal/boardengine/syncflow_test.go`, one hub copied through `hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})` and the prime records checkout as the board, steps run in order as serial subtests.
 It merges `TestSync_Scenario` and `boardtest`'s `TestSync`, one step per behaviour both hold:
 a dirty board commits and pushes and the push ledger entry is gone after (the `SettleOwedPush` path); a burst of writes coalesces into one commit; a clean tree is a no-op;
 lock files and the render manifest are ignored; `BOARD_SKIP_GIT` is a no-op and `BOARD_SKIP_PUSH` commits locally only, each through `Sync`'s flags;
@@ -39,8 +39,11 @@ It calls no `t.Setenv`, since `Sync` takes the skip flags as arguments.
 Deleted, each with its rule now in `TestSyncFlow`:
 `TestSync_Scenario` and its seven `step*` functions, whose steps the flow holds one for one;
 `internal/boardengine/boardtest/sync_test.go` whole, which holds `TestSync`, its fixture `syncFixture` with `newSyncRepo`, `dirty` and `syncConfig`, and the steps `stepSyncCommitsAndPushes`, `stepSyncCoalescesBurstIntoOneCommit`, `stepSyncCleanTreeIsNoOp`, `stepSyncIgnoresLockfiles`, `stepSyncSkipGitIsNoOp`, `stepSyncSkipPushCommitsLocallyOnly` and `stepSyncNothingPendingSkipsPushEntirely`, every one a step of the flow.
-`boardtest` then keeps no hub test (D5), and `newBareRemote` and `newBoardRepo` stay in `sync_integration_test.go` for `buildOwnerFixture` until the push-replay flow card deletes their last user.
-`internal/boardengine/boardtest/doc.go` drops its pointer to `sync_test.go`: the line naming the git and integration suites behind the `integration` tag points at `bench_cli_test.go` alone.
+`boardtest` then keeps no hub test (D5).
+`newBareRemote`, `newBoardRepo` and `writeBoardFile` stay in `sync_integration_test.go` for `buildOwnerFixture` until the push-replay flow card deletes their last user,
+while `bareRemoteHead` and that file's `syncFixture` go with `TestSync_Scenario`.
+`internal/boardengine/boardtest/doc.go` drops its pointer to `sync_test.go` and its claim of an `integration` build tag: the line says that `bench_cli_test.go`'s benchmarks run at tier1 through `tiergate.Require`, with no build tag.
+It also drops the claim that each `*_test.go` of `internal/boardengine` unit-tests the source file beside it, which the cross-file flows make false.
 
 Record each deleted test and step under the sync family in `.scratch/test-cut-figures.md`'s rule map, and write those rule-map lines into this card's commit message body.
 

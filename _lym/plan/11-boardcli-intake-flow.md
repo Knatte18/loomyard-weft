@@ -1,4 +1,4 @@
-# Card 12 — boardcli-intake-flow
+# Card 11 — boardcli-intake-flow
 
 **Create:**
 - `plan:internal/boardcli#TestIntakeFlow` -> `func TestIntakeFlow(t *testing.T)`
@@ -26,11 +26,16 @@
 - `internal/boardcli#newFakeInbox`
 - `internal/boardcli#newIntakeBoard`
 - `internal/boardcli#newIntakeStrand`
+- `internal/boardcli#newStrandBoard`
+- `internal/boardcli#verdicts`
+- `internal/boardcli#issueNumbers`
+- `internal/boardcli#newTestShuttle`
 
 **After:**
-- `11-boardcli-intake-rules`
+- `1-boardengine-hold-judgement`
+- `10-boardcli-intake-rules`
 
-**Intent:** D5's one table-driven intake verb flow, tier0, in package `boardcli`, over the standing `fakeInbox` GitHub fake and the temp-dir board of `newIntakeBoard`, as the deleted tests use them; no new stand-in.
+**Intent:** D5's one table-driven intake verb flow, tier0, in package `boardcli` in `internal/boardcli/intake_test.go`, over the standing `fakeInbox` GitHub fake and the temp-dir board of `newIntakeBoard`, as the deleted tests use them; no new stand-in.
 `TestIntakeFlow`'s rows each run one `intake list`, `import` or `close` as the operator or as the intake strand (`newIntakeStrand`), and assert the output envelope, the exit code, the GitHub mutations `fakeInbox` recorded and whether `board.json` changed, with literal values.
 
 Its rows hold every behaviour of the deleted tests that `TestIntakeRules` does not:
@@ -40,13 +45,14 @@ an outsider's issue that stays off the board until vetted, and a flood of waitin
 an import whose close fails, and an import inside a tent, each reporting the short result and the close payload with `board.json` written;
 close not-planned by default, completed, a missing or empty reason, an unknown key, inside a tent with no GitHub read or write, and a recorded open issue that still closes;
 and the strand's listing with a writable and an unwritable record, an import after an outsider's comment that leaves the issue waiting, and one outside the listing.
-The rows a PATTERN background names as holders, the tented close and the unclosed import, keep rows of their own, since they guard the tent's GitHub-write bound.
+The rows a PATTERN background names as holders, `TentedCloseTouchesNoGitHub` and `UnclosedImportReportsShortResultAndClosePayload`, keep rows of their own, since they guard the tent's GitHub-write bound.
 It replaces thirteen tier0 tests and adds no time to one tier0 run.
 
 D9: `pattern/PATTERN-tent-exits.md:72` names `TestIntakeClose` and `TestIntakeImport_UnclosedIssueReportsShortResultAndClosePayload` in `internal/boardcli/intake_test.go` as holders.
-Repoint that line, in this card, to `TestIntakeFlow`'s tented close and unclosed import rows in the file that holds it.
+Repoint that line, in this card: in place of the two test names, write the rows `TentedCloseTouchesNoGitHub` and `UnclosedImportReportsShortResultAndClosePayload` of `TestIntakeFlow`, keeping the file path.
 
-Deleted: the thirteen tests above, each with its rule held by a row of `TestIntakeFlow` or of `TestIntakeRules`; helpers only they used go with them, and `fakeInbox` and the builders this card uses stay.
-Record each deleted test, subtest and table row under the intake family in `.scratch/test-cut-figures.md`'s rule map.
+Deleted: the thirteen tests above, each with its rule held by a row of `TestIntakeFlow` or of `TestIntakeRules`; helpers only they used go with them,
+and `fakeInbox` and the helpers this card uses stay, `newStrandBoard`, `verdicts`, `issueNumbers` and `newTestShuttle` among them.
+Record each deleted test, subtest and table row under the intake family in `.scratch/test-cut-figures.md`'s rule map, and write those rule-map lines into this card's commit message body.
 
 **ImpactSummary:** Test-only, plus one PATTERN background line repointed: one tier0 flow replaces thirteen intake tests in two files; no production code changes.

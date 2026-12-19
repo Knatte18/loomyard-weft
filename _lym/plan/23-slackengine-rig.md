@@ -1,4 +1,4 @@
-# Card 24 — slackengine-rig
+# Card 23 — slackengine-rig
 
 **Create:**
 - `internal/slackengine/rig_test.go`
@@ -29,6 +29,9 @@
 - `internal/slackengine_test#newRelayRun`
 - `internal/slackengine_test#newEnsureHarness`
 - `internal/slackengine_test#newHolderRig`
+
+**After:**
+- `1-boardengine-hold-judgement`
 
 **Intent:** D4's one shared rig for `internal/slackengine`, replacing the per-loop harnesses.
 `internal/slackengine/rig_test.go`, package `slackengine_test`, untagged: it holds support only, no test.

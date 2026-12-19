@@ -12,6 +12,9 @@
 **Uses:**
 - `internal/boardengine/doc.go`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** Move sync's two decisions in `internal/boardengine/sync.go` into pure functions, per D1 and D3.
 `syncStepProgressed` is the step's progress rule, `committed || losses > 0`, which `syncBoard`'s step returns with `len(losses)` from `bolt.Push`;
 the comment on why the appended lines count as progress moves onto the function.
@@ -19,7 +22,7 @@ the comment on why the appended lines count as progress moves onto the function.
 The `pushledger.Update` callback keeps the entry when it stands and drops it otherwise, so the reads and their order are unchanged (D2).
 The loop until the tree is clean stays in `fabricengine`'s `Bolt.Sync`.
 
-`TestSyncRules` is a tier0 table test in an internal test file of `internal/boardengine`, with two sub-tables and literal values.
+`TestSyncRules` is a tier0 table test in the new internal test file `internal/boardengine/syncrules_test.go`, with two sub-tables and literal values.
 Progress rows: committed with no loss, a loss with no commit, both, neither.
 Ledger rows: no entry found, an entry equal to the owed one, one with a later `FirstOwed`, one with a later `LastAttempt`.
 It adds about 0.1 seconds to one tier0 run.

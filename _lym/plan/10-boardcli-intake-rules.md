@@ -1,4 +1,4 @@
-# Card 11 — boardcli-intake-rules
+# Card 10 — boardcli-intake-rules
 
 **Create:**
 - `plan:internal/boardcli#splitStrandListing` -> `func splitStrandListing(open []hubissues.IssueRead, listed func(number int) bool, recorded map[int][]string, seenUntrusted map[int]bool) (reads []hubissues.IssueRead, waiting []int, verdicts map[int]bool)`
@@ -15,6 +15,9 @@
 **Uses:**
 - `internal/boardcli/doc.go`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** Move intake's filtering, import and close decisions of `internal/boardcli/intake.go` into pure functions, per D1 to D3.
 
 - `splitStrandListing` is `strandListing`'s loop over the open issues: an issue the listing does not hold is skipped; a listed one gets its untrusted verdict;
@@ -30,7 +33,7 @@
   an issue whose state is not `open` with `issue #%d is already closed (state %q, reason %q): nothing to close`, and an open issue returns the empty string.
   `intakeClose` calls it after `issueToClose`, with the same words.
 
-`TestIntakeRules` is a tier0 table test in an internal test file of `internal/boardcli` with three sub-tables and literal values, asserting each refusal's whole text.
+`TestIntakeRules` is a tier0 table test in the new internal test file `internal/boardcli/intakerules_test.go` with three sub-tables and literal values, asserting each refusal's whole text.
 Listing rows: unlisted, listed and recorded, listed and untrusted now, listed and seen untrusted before, listed and trusted, and a mix that keeps the input order.
 Import rows: entries recorded, recorded and tented (recorded wins), tented with none recorded, neither.
 Close rows: a pull request, a closed issue with its reason, an open issue.

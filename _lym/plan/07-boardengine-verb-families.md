@@ -1,4 +1,4 @@
-# Card 8 — boardengine-verb-families
+# Card 7 — boardengine-verb-families
 
 **Create:**
 - `plan:internal/boardengine_test#TestUpsertVerbs` -> `func TestUpsertVerbs(t *testing.T)`
@@ -22,7 +22,11 @@
 **Uses:**
 - `internal/boardengine_test#newTestBoard`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** D5's tier0 broad tests, one per verb family that both the `Store` and the `Board` facade test today, over a temp-dir board, since there the facade tests repeat the store tests.
+The three go in the new file `internal/boardengine/verbfamilies_test.go`.
 Each is a table in package `boardengine_test`, built on `newTestBoard`; a row names the verb and whether it runs through the store or the facade, and asserts the stored and rendered result or the refusal with literal values.
 
 - `TestUpsertVerbs` holds `TestUpsertTask` (facade) and the store's `TestUpsertTaskNewTaskSequentialID`, `TestUpsertTaskDefaults`, `TestUpsertTaskPreservesFields`, `TestUpsertTaskGroupKeyError` and `TestUpsertTasksBatch`.

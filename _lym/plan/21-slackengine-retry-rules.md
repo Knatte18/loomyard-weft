@@ -1,4 +1,4 @@
-# Card 22 — slackengine-retry-rules
+# Card 21 — slackengine-retry-rules
 
 **Create:**
 - `plan:internal/slackengine#failingWindow` -> `func failingWindow(failingKey, key string, failingSince, now time.Time) (since time.Time, givenUp bool)`
@@ -18,6 +18,9 @@
 **Uses:**
 - `internal/slackengine/doc.go`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** Move the retry cap and hold over attempts and times in the inbound, outbound and bridge-out paths, and the bridge reader's retention reaction, into pure functions, per D1 to D3.
 
 - `failingWindow` is the rule `inbound.retryOrGiveUp` and `bridgeReader.givenUp` both hold: a new failing key starts its window at now; a failure is given up once its window is `retryWindow` old.
@@ -34,13 +37,13 @@ The bridge sender's holds stay where they are: `bridgeSender.hold` records a hol
 The reads and their order do not change (D2).
 Each rule stays in the file of its loop or reader, and no file joins `unboundedWaitFiles`, since none holds a wait.
 
-`TestRetryRules` is a tier0 table test in an internal test file of `internal/slackengine`, four sub-tables with literal times, counts and errors:
+`TestRetryRules` is a tier0 table test in the new internal test file `internal/slackengine/retryrules_test.go`, four sub-tables with literal times, counts and errors:
 a new key, the same key inside and at the window's end, a key change restarting the window;
 an API refusal, a refused channel, a rate limit with its `RetryAfter` and a transport error;
 counts below, at and over the cap;
 a message posted inside retention and one posted before it.
 The retention rows build their post times from `creelengine.MachineInboundRetention` as an input, so they pin the slack reader's reaction and not creel's value, and assert literal booleans.
 It adds about 0.1 seconds to one tier0 run.
-D6 deletes `internal/slackengine`'s re-checks of creel's own retention value in card 25; the retention reaction itself is held here.
+D6 deletes `internal/slackengine`'s re-checks of creel's own retention value in card 24; the retention reaction itself is held here.
 
 **ImpactSummary:** Six unexported loop methods call four new pure rules in their own files; the loops, waits, records and exported constructors stay as they are.

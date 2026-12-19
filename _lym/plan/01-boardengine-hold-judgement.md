@@ -31,7 +31,7 @@ with none such, `repeated` reports whether a held hold has the same kind and the
 returns with `result.Standing` set for a standing hold and writes nothing for a repeat, so the reads and their order are unchanged (D2).
 Its doc comment stays true as written.
 
-`TestJudgeHoldWrite` is a tier0 table test in an internal test file of `internal/boardengine`, with literal holds and a `sameMachine` stub that maps a former name to its machine.
+`TestJudgeHoldWrite` is a tier0 table test in the new internal test file `internal/boardengine/holdjudge_test.go`, with literal holds and a `sameMachine` stub that maps a former name to its machine.
 Rows: no hold stands; another machine's hold stands and is returned; a former name of this machine reads as the same machine; the same kind and subjects repeat; the same machine with another kind is appended; the same machine with other subjects is appended;
 another machine's hold after one of this machine's still stands.
 It adds about 0.1 seconds to one tier0 run.

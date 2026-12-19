@@ -1,4 +1,4 @@
-# Card 10 — boardcli-run-settings-rule
+# Card 9 — boardcli-run-settings-rule
 
 **Create:**
 - `plan:internal/boardcli#callerFacts` -> `type callerFacts struct`
@@ -17,6 +17,9 @@
 - `internal/boardcli#autonomyBlock`
 - `internal/boardcli/doc.go`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** Move the run-settings caller refusals of `internal/boardcli/runsettings.go` into the pure `judgeRunSettingsCaller`, per D1 to D3.
 It decides over the strand name and the facts the board reads, and its `callerRead` result names the read due next, so the code reads no more than the rule needs and in the same order as before (D2).
 
@@ -30,10 +33,10 @@ It decides over the strand name and the facts the board reads, and its `callerRe
   A `BeamUnder` or `ParentBeamOf` error is returned as it is, as today.
 - `refuseSandboxProfile` and `refuseBeamOrchOutsideBeam` are deleted; their only caller is `refuseRunSettingsCaller`, and their words move into the judge unchanged.
 
-`TestJudgeRunSettingsCaller` is a tier0 table test in an internal test file of `internal/boardcli`, every row with literal facts and, for a refusal, the whole error text with its way forward as a literal.
+`TestJudgeRunSettingsCaller` is a tier0 table test in the new internal test file `internal/boardcli/runsettingsrule_test.go`, every row with literal facts and, for a refusal, the whole error text with its way forward as a literal.
 Rows: no slug, triage, a task session refused, a task session's profile alone on a sandbox hub, the same with an autonomy-setting profile refused, a sandbox check that fails, a sandbox check that says no,
 an orch within its beam, an orch with a link outside its beam refused naming the parent orch, an orch whose stored project leaves the beam, and each `callerRead` step asked for in order.
 It adds about 0.1 seconds to one tier0 run.
-It holds the refusal family `TestCLI`'s steps `stepRunSettings`, `stepAccount` and `stepProjectRunSettings` prove through the CLI; card 13 cuts those steps to one refusal per family.
+It holds the refusal family `TestCLI`'s steps `stepRunSettings`, `stepAccount` and `stepProjectRunSettings` prove through the CLI; card 12 cuts those steps to one refusal per family.
 
 **ImpactSummary:** One unexported caller check in `runsettings.go` is rebuilt over a pure judge; its single caller `prepareEntrySettings` and every refusal's words stay as they are, and two unexported helpers with no other caller go.

@@ -1,4 +1,4 @@
-# Card 16 — creelengine-mail-rules
+# Card 15 — creelengine-mail-rules
 
 **Create:**
 - `internal/creelengine/mailrules.go`
@@ -23,6 +23,9 @@
 **Uses:**
 - `internal/creelengine/doc.go`
 
+**After:**
+- `1-boardengine-hold-judgement`
+
 **Intent:** Move the validation inside the mail verb bodies of `internal/creelengine/verbs.go` into pure functions in a new file, per D1 to D3, and shrink the ratcheted `verbs.go`.
 
 `internal/creelengine/mailrules.go` opens with a comment naming what it holds: the mail verbs' pure checks.
@@ -41,11 +44,11 @@
 `cmd/lym/filelength_test.go`'s `fileLengthRatchet` entry for `internal/creelengine/verbs.go` is lowered to the file's new `wc -l`, or removed once the file is at or under the 1000-line cap, in this card (PATTERN-file-length).
 The new file holds no wait, so it joins no `unboundedWaitFiles` list.
 
-`TestMailRules` is a tier0 table test in an internal test file of `internal/creelengine`, with literal bodies, senders and targets and each refusal's whole text:
+`TestMailRules` is a tier0 table test in the new internal test file `internal/creelengine/mailrules_test.go`, with literal bodies, senders and targets and each refusal's whole text:
 an empty and a blank body, a body over `maxBodyBytes`, a line over the hook budget, a fitting line;
-a task session holding another strand, a task session holding itself, a privileged sender holding another strand, a strand holding an orch, a program holding an orch;
+a task session holding another strand, a task session holding itself, a privileged sender holding another strand, an orch strand and an EXTERNAL sender each holding an orch and refused with the orch refusal's text, a program holding an orch;
 an unhooked and a hooked interrupt target; and an interrupt refusal of each kind.
 It adds about 0.1 seconds to one tier0 run.
-It holds the wording cases of `TestStore_Mail` and `TestStore_InjectAndHold` that card 18 cuts.
+It holds the wording cases of `TestStore_Mail` and `TestStore_InjectAndHold` that card 17 cuts.
 
 **ImpactSummary:** Pure helpers move between two files of one package, and `Store.Hold` and `Store.interruptBeforePost` call new checks with today's words; exported `LineFits` keeps its name and signature, and one ratchet entry follows `verbs.go`'s new count.
