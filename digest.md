@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:06:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:06:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-wait-process-fold
+
+- 12-19 20:06 settle by ly:RELAY: started an answerer for question #10334 from ly:lym-wait-process-fold:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-19 19:15 settle by ly:RELAY: relayed ly:orch's answer to question #10304 to ly:lym-wait-process-fold:darn, because the orch answered the forward of the question
+- 12-19 19:14 settle by ly:orch: decision add: Start-floor heap scope and calls A to C, because Grown heap needs live runs on an installed binary, which a run cannot take; the start floor and the process fold are what this change moves.
+- 12-19 19:14 settle by ly:RELAY: handed question #10304 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open, and in part narrows the stated scope. Scope item 3 of the board entry and the decision record says: "Heap-profile every long-lived process kind, `gate` kinds included, from a test, and state the figures and a per-run total before and after in the change description." The goal is "a few MB per waiting process and tens of MB per run." The writer proposes that the test measure only each kind's start floor, not the heap a waiting loom step, the dobby or the pusher grows while working, that the per-run total be process count times start figures with the earlier live before table beside it, and that the live after figures of grown processes become a board note instead of part of the change description. Nothing in the entry or the record allows or refuses that limit: the record's Decisions, Constraints and Acceptance criteria sections are empty. The measurement calls A to C (at most 3 foreground `lym gate test --tier tier1 ./cmd/lym` calls running `TestWaitingProcesses_StartHeapStaysWithinBudget`) serve scope item 3, but the record states no call limit for them, and their use depends on whether the start-floor scope is accepted. They compare heap figures, not times, so the timed gate call host rule does not apply to them.
+- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
+- 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
+- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
+- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## test-fold-ideengine
 
@@ -292,19 +306,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
 - 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
-
-## lym-wait-process-fold
-
-- 12-19 19:15 settle by ly:RELAY: relayed ly:orch's answer to question #10304 to ly:lym-wait-process-fold:darn, because the orch answered the forward of the question
-- 12-19 19:14 settle by ly:orch: decision add: Start-floor heap scope and calls A to C, because Grown heap needs live runs on an installed binary, which a run cannot take; the start floor and the process fold are what this change moves.
-- 12-19 19:14 settle by ly:RELAY: handed question #10304 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open, and in part narrows the stated scope. Scope item 3 of the board entry and the decision record says: "Heap-profile every long-lived process kind, `gate` kinds included, from a test, and state the figures and a per-run total before and after in the change description." The goal is "a few MB per waiting process and tens of MB per run." The writer proposes that the test measure only each kind's start floor, not the heap a waiting loom step, the dobby or the pusher grows while working, that the per-run total be process count times start figures with the earlier live before table beside it, and that the live after figures of grown processes become a board note instead of part of the change description. Nothing in the entry or the record allows or refuses that limit: the record's Decisions, Constraints and Acceptance criteria sections are empty. The measurement calls A to C (at most 3 foreground `lym gate test --tier tier1 ./cmd/lym` calls running `TestWaitingProcesses_StartHeapStaysWithinBudget`) serve scope item 3, but the record states no call limit for them, and their use depends on whether the start-floor scope is accepted. They compare heap figures, not times, so the timed gate call host rule does not apply to them.
-- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
-- 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
-- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
-- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## lym-idle-process-memory
 
@@ -1556,7 +1557,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:06 settle by ly:RELAY: dropped the run-watch item of farm-release-swa-followup-73d2f5, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1576,9 +1576,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:08 settle by ly:RELAY: started an answerer for question #9626 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #9619 to ly:burler-fix-no-review-on-resume:darn, because the orch answered the forward of the question
 - 12-18 20:06 settle by ly:orch: decision add: Close as overtaken by d2661462a, because The writer traced the only counted-Stuck path from the fix row that archives the review to the gate-failed exit, which d2661462a fixes with a test; no other path is known, so the narrower reading is to close rather than widen scope.
-- 12-18 20:06 settle by ly:RELAY: handed question #9619 on to ly:orch, because the answerer escalated: The records do not answer whether the task is overtaken. The decision record has an empty Scope, Decisions and Acceptance criteria; its Goal repeats the entry body. The Goal's "What to do" offers two fixes: make the fixer find the accepted review, or make the first halt's way forward name goto to Code-Burler-Review. It does not say whether landed commit d2661462a already meets it. Closing the task as overtaken, or naming what remains, is a design and scope choice the record leaves open. The run has no plan under _lym/plan to settle it either. Hand the question to the orch.
-- 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## dobby-runs-in-process
 
