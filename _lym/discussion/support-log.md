@@ -59,7 +59,16 @@ Every lens fork returned a report: interactions, existing-paths, bound-breaker, 
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1 (D11's command refused before measuring): fixed; D11 names the exact command with `-tags integration,tmux` and `./` patterns, pins the tool facts, and names the stderr evidence line.
+- F2 (D3's master and verify exemptions are stand-ins): fixed; D3 drops them and keeps `gateFake`'s own seams, D5 moves the run level onto `realMasterStarter` and the verify gate onto `verifytree.Verify`, D10 and the criterion follow.
+  This supersedes Turn 3's fixes of interactions 3 and walkthrough 2.
+- F3 (D4 leaves the engine's internal tier1 tests homeless): fixed; D4 exempts the git wrapper's boundary tests and sends the other internal tier1 tests through D5 or D7.
+- F4 (D9's unscoped cost read): fixed; reads with `--slug test-cut-webster`, with the call's test count and start time.
+- F5 (nil-`Git` rule unmeetable): fixed; D3 checks tier0 `git_calls` of 0 instead.
+- F6 (PATTERN headroom across concurrent runs): a decision for the run's parent.
+- Fixer self-check: the tier0 `--slug` check now names the whole-package tier0 call it reads after; D4's wrapper exemption narrowed to the probe tests; the scripted gate fixers classed as stand-ins; D11's follow-up note placed in the plan-writer notes.
 
 ## Question ledger
 
