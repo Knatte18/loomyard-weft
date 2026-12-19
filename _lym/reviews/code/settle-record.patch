@@ -1,0 +1,51 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 7088000b5..f2f96894b 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -415,7 +415,9 @@ and leaves the rest of the report as it was.
+   and step 3 was rerun on both hubs and `lyt` (`trial-step3-rer-1b9c97-decisions`).
+ - [trial-step3-rer-1b9c97-decisions](trial-step3-rer-1b9c97-decisions.md) — step 3 of the third trial rerun with the write probe fixed: each hub's outcome, the loopback bind refused on `cs` and the load around each call.
+   Outcome: open; no tented start was refused, `sbone` and `lyt` landed tented,
+-  and `cs` is red because the tent denies the loopback bind vstest needs.
++  and `cs` is red because the tent denies the loopback bind vstest needs;
++  the `session_bytes` overruns are traced to tented .NET restores,
++  and docs/tenter-network.md records their measured basis (`tent-session-bytes-overrun`).
+ - [tenting-dotnet-nuget-denied](tenting-dotnet-nuget-denied.md) — why `dotnet restore` and `dotnet build` fail inside a tent on `cs`: MSBuild's worker nodes cannot bind their pipe in `/tmp`, and behind that NuGet cannot read `~/.nuget/NuGet/NuGet.Config`, with the grants that cure both and why the `/tmp` one should not ship as it stands.
+   Outcome: open; the shipped agent policy took tenter v0.13.0's private `/tmp` and home, in which NuGet keeps its own config, and a read-only grant on `~/.nuget/packages`.
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+diff --git a/docs/research/trial-step3-rer-1b9c97-decisions.md b/docs/research/trial-step3-rer-1b9c97-decisions.md
+index 309284c91..026e4c16b 100644
+--- a/docs/research/trial-step3-rer-1b9c97-decisions.md
++++ b/docs/research/trial-step3-rer-1b9c97-decisions.md
+@@ -7,7 +7,8 @@ by: trial-step3-rer-1b9c97-decisions, darn writer on claude-sonnet-5-5
+ status: open
+ outcome: >-
+   open; no tented start was refused; sbone and lyt committed and landed tented;
+-  cs is red, since the tent denies the loopback bind vstest needs, and its tenting is off again.
++  cs is red, since the tent denies the loopback bind vstest needs, and its tenting is off again;
++  the session_bytes overruns are traced to tented .NET restores, and docs/tenter-network.md records their measured basis (`tent-session-bytes-overrun`).
+ ```
+ 
+ A second rerun of step 3 of [the third sandbox trial](area-trial-sandboxes-round-3.md),
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index 55e4ac3cc..928ce8bb6 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -113,6 +113,17 @@ network:
+ 
+ - Only bytes a tented program sends to an untrusted host count against a budget.
+   A package download costs its request heads alone, so package registries need no entry.
++- tenter's proxy events of the `lym-agent` policy on 2026-12-18 and 2026-12-19 show tented .NET restores
++  opening up to 16 tunnels to `api.nuget.org` at once.
++  A tunnel the budget left open mostly sent about 1.9 KB, so 16 of them would send about 31 KB.
++  No start that opened many tunnels sent that much, because the `session_bytes` budget of 16384 cut each first:
++  a write past the budget closes its tunnel, and every later untrusted tunnel is refused.
++  21 of the 27 starts cut this way ended with status 0.
++  The other 6 began during the test runs that [a trial](research/trial-step3-rer-1b9c97-decisions.md) records
++  as failing on a refused loopback bind.
++  A restore that must download a package is expected to fail under such a budget, which was not measured.
++- A tented Claude Code session sent about 2 KB to untrusted hosts on those two days,
++  and at most about 4.2 KB in the same proxy events file from 2026-12-13 on.
+ - The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
+ - lym alerts the orchestrating session when a session's budget or the day's budget is spent,
+   and when the first host budget of a kind is spent each day.
