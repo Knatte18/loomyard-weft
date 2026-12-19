@@ -1,0 +1,21 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "fb6b4e8d6da79ad4fb867146d07d8efd5c7cce7f8a5cf78bca45175027e61d22",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy report runs over tier0 and tier1, is evidence checked by hand, and the plan's other cards are named",
+      "digest": "5e6c86bc0f73a71eb75d2a8466cc1ddf518e3a4d0056263fb32cfc3078991b49"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    }
+  ]
+}

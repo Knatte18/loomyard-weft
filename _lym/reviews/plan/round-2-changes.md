@@ -1,0 +1,10 @@
+_lym/plan/00-overview.md
+_lym/plan/07-loomcli-badreed-steps.md
+_lym/plan/08-loomcli-parentpush-lower-answers.md
+_lym/plan/12-planglyph-two-flows.md
+_lym/plan/15-planparser-findings-table.md
+_lym/plan/19-loomrecipe-variants-table.md
+_lym/plan/21-loomrecipe-shed-flows.md
+_lym/plan/27-burlerengine-rig.md
+_lym/plan/28-burlerengine-conclusion-rule.md
+_lym/plan/31-burlerengine-records-table.md
