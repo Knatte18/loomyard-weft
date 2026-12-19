@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 10:51 UTC; every age below is as of then.
+Rendered 2026-12-19 10:52 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -31,8 +31,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **lym peer approve always asks for hubs and slots, and shows the pairing code**<br>• An approve with no --hubs or --slots asks for them, or refuses, instead of approving a peer for no hub at a default of 1 or 2 slots; every approve shows the pairing code; add lym version | [`peer-approve-hubs-slots`](design-peer-approve-hubs-slots.md) | darn | Darn-Write | neve |  | 9m<br>9m | farm |
-| T11 | **Record Septim's kernel release from the real machine** | [`farm-probe-wsl-o-followup-c9700c`](design-farm-probe-wsl-o-followup-c9700c.md) | darn | Code-Burler-Review | neve | `A [1]` | 15m<br>4m | farm |
+| T7 | **lym peer approve always asks for hubs and slots, and shows the pairing code**<br>• An approve with no --hubs or --slots asks for them, or refuses, instead of approving a peer for no hub at a default of 1 or 2 slots; every approve shows the pairing code; add lym version | [`peer-approve-hubs-slots`](design-peer-approve-hubs-slots.md) | darn | Darn-Write | neve | `A [1]` | 10m<br>10m | farm |
+| T11 | **Record Septim's kernel release from the real machine** | [`farm-probe-wsl-o-followup-c9700c`](design-farm-probe-wsl-o-followup-c9700c.md) | darn | Code-Burler-Fix | neve | `A [1]` | 16m<br>5m | farm |
 
 ## [P2 Make the gates fast again](project-gate-speed.md) (5)
 
@@ -50,7 +50,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 1h<br>1m | gate |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 1h<br>2m | gate |
 
 ### Layer C (1)
 
@@ -62,7 +62,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 59m<br>59m | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 1h<br>1h | gate, farm, deploy |
 
 ### Enhancements (1)
 
@@ -102,9 +102,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | Code-Burler-Review | neve | `A [1]` | 17m<br>17m |  |
-| T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | Darn-Write | neve | `A [1]` | 14h<br>1m | dobby |
-| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Darn-Write | neve | `A [1]` | 14h<br>14h | dobby, batten |
+| T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | Code-Burler-Review | neve | `A [1]` | 18m<br>18m |  |
+| T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | Darn-Write | neve | `A [1]` | 15h<br>2m | dobby |
+| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Darn-Write | neve | `A [1]` | 15h<br>14h | dobby, batten |
 
 ### Layer B (4)
 
@@ -112,14 +112,14 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T14<br>T1 |  |  | 1h<br>1h | dobby, tender, batten, board, landing |
 | T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | T6<br>T5 |  |  | 13h<br>13h | shuttle, creel |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>1m | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>2m | shuttle |
 | T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | T6 |  |  | 1h<br>1h | cwd, fabric |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 40m<br>39m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 40m<br>40m | dobby, batten, landing |
 
 ### Enhancements (1)
 
