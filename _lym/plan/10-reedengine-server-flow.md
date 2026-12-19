@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/reedengine/serverflow_integration_test.go`
-- `plan:internal/reedengine#TestServer_RealTmux` -> `func TestServer_RealTmux(t *testing.T)`
-- `plan:internal/reedengine#TestServerSerial_RealTmux` -> `func TestServerSerial_RealTmux(t *testing.T)`
+- `internal/reedengine#TestServer_RealTmux`
+- `internal/reedengine#TestServerSerial_RealTmux`
 
 **Delete:**
 - `internal/reedengine/serverconfig_integration_test.go`

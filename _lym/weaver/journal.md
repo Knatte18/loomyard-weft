@@ -76,3 +76,19 @@ Family 3's subtests are named functions in clientflow_integration_test.go, each 
 
 Reads:
 - `internal/reedengine/clientflow_integration_test.go` lines 30-65: the family 3 flow, its subtest list and the Linux-only skip helper
+
+## Batch 10-reedengine-server-flow, attempt 2
+
+Cards 10, 11 and 13 are committed. The batch gate and a tier2 run of internal/reedengine (1406 passed, 1 farm skip rerun locally) passed.
+Card 11 moved reedengine's tier0 tests into the four family tests of verbfamilies_test.go as t.Run subtests.
+Their bodies stay as unexported testX functions in the concern files, which therefore hold no Test function and were not deleted.
+A new test of a moved rule becomes a row in one of those bodies or a new entry in a family list.
+The four family tests are serial (process-global logger, env and version probe).
+tmuxfloor_windows_test.go and proctree_linux_test.go are gone.
+The second redundancy run's removable set for reedengine is pure-function tables only, which stay.
+TestSmokeRemoveLastStrandThenAddRunsTheNewCommand (Windows-only file in reedcli) was still not run.
+
+Reads:
+- `internal/reedengine/verbfamilies_test.go` lines 20-60: the familySubtest helper and the strand family's subtest list; the other families' lists head their own test functions
+- `internal/reedcli/tented_test.go`: TestTentedRefusals, with literal refused and allowed verb lists a new reed verb must join
+- `internal/reedcli/button_test.go` lines 18-65: TestValidateVerbFlags, the flag-check table of button, switch and follow

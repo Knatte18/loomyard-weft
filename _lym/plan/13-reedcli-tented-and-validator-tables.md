@@ -1,9 +1,9 @@
 # Card 13 — reedcli-tented-and-validator-tables
 
 **Create:**
-- `plan:internal/reedcli#tentedRemoveFlagRefusal` -> `func tentedRemoveFlagRefusal(recursive, detach bool) error`
-- `plan:internal/reedcli#TestTentedRefusals` -> `func TestTentedRefusals(t *testing.T)`
-- `plan:internal/reedcli#TestValidateVerbFlags` -> `func TestValidateVerbFlags(t *testing.T)`
+- `internal/reedcli#tentedRemoveFlagRefusal`
+- `internal/reedcli#TestTentedRefusals`
+- `internal/reedcli#TestValidateVerbFlags`
 
 **Edit:**
 - `internal/reedcli#reedCLI.tentedRemoveRefusal`

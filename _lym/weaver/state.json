@@ -1,7 +1,7 @@
 {
   "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
   "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
-  "planFingerprint": "d5d12f78741ce0875dbd26ba0cf164c82e3c417cebf7ae594bc30d8dd63728a0",
+  "planFingerprint": "c3428adb99d1ea309b429e590fe043c59b5f398b98ac06794e7197d30035c6e4",
   "planFileHashes": {
     "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
     "01-reedengine-verb-family-call-tests.md": "285eb4c53a575d8c1a5903273c2d7bb17a92a675465398b3a61602144da4dc96",
@@ -13,10 +13,10 @@
     "07-reedengine-strand-lifecycle-flow.md": "5044b198b3c62bf6f4344dbe3c0f11a3dbfeefb6c40424266d7bb1608b0a1c3e",
     "08-reedengine-windows-layout-flow.md": "0da39172864ce44d5a46b5331d891ab717fd075ca04efc1370c2175298510193",
     "09-reedengine-attached-client-flow.md": "8a464ee473c147af52aaf294b9209379840b3a6682ad95ea44d7e78a4c43202e",
-    "10-reedengine-server-flow.md": "165c964fb2b224f19eaad756042bd0e957c639e55c98e9ecdb56ad9436b86a7b",
+    "10-reedengine-server-flow.md": "d83e5e11c7993c9c17350f3863c9f9125a762091cdfe0a6d1a1bde675e715a84",
     "11-reedengine-redundancy-cut.md": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
     "12-reedcli-window-decisions.md": "43c3a9d74c9e894bc10d3666ad9b0d1a5d8311ede5791d82fcb14d8c96aa3d41",
-    "13-reedcli-tented-and-validator-tables.md": "44d942441474e8e501dcf727af71badffe1402a47b8b692eb3de5008e6d671e8",
+    "13-reedcli-tented-and-validator-tables.md": "123de837ab2d3a7979b8fb51a86428b0c7ca5c36c5c0c30d6ecbb715d92ecf9e",
     "14-reedcli-rig.md": "69ea36867e5abbd349c7725745fdbe89fab2b7956a340ab6258854e0ab63416b",
     "15-reedcli-window-flow.md": "355449d97c24c2276a088726b92f44101b5e9abb40703e1259d8084858af7fd9",
     "16-reedcli-recovery-flow.md": "14d93ca0673a3c29cf976571db64e2b474785fe752470f918fcfe0ab4c304648",
@@ -621,16 +621,25 @@
         "13-reedcli-tented-and-validator-tables"
       ],
       "cardHashes": {
-        "10-reedengine-server-flow": "165c964fb2b224f19eaad756042bd0e957c639e55c98e9ecdb56ad9436b86a7b",
+        "10-reedengine-server-flow": "d83e5e11c7993c9c17350f3863c9f9125a762091cdfe0a6d1a1bde675e715a84",
         "11-reedengine-redundancy-cut": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
-        "13-reedcli-tented-and-validator-tables": "44d942441474e8e501dcf727af71badffe1402a47b8b692eb3de5008e6d671e8"
+        "13-reedcli-tented-and-validator-tables": "123de837ab2d3a7979b8fb51a86428b0c7ca5c36c5c0c30d6ecbb715d92ecf9e"
       },
       "startSha": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc",
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:19:36Z",
       "begunAt": "2026-12-19T17:19:36Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T19:03:36Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-reedengine-server-flow",
+        "status": "done",
+        "head_sha": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693"
+      },
+      "cardShas": [
+        "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693"
+      ]
     },
     "6": {
       "slug": "reedengine-tier2-rig",
@@ -810,19 +819,28 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/10-reedengine-server-flow-a1.yaml",
       "strandGuid": "4cbf37a6bd80bf005115f58f52264de1",
       "strandName": "ly:test-cut-reed:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:19:36Z"
+    },
+    {
+      "batch": 10,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/10-reedengine-server-flow-a2.yaml",
+      "strandGuid": "1629d947e3e6d9242c703fcbc496261d",
+      "strandName": "ly:test-cut-reed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:40:18Z"
     }
   ],
   "batchEnds": {
     "1": "53a60961c72c7b22b8b55bad58dc17c9ec051efa",
-    "10": "e092a08574e57bdc96f6a23bf90136e501255a08",
+    "10": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693",
     "6": "e6c24fee81db1b576ecb6b84a87b7d373ab0db78",
     "7": "219163d2f56817f0566b7c4f1fbbc93cd485c6d7",
     "8": "1fd76c1e65a7bf803342705dde28151e167cb9ce",
     "9": "dcbbdd88a9092bc179c915b0aef5536f2076a9dc"
   },
-  "lastEnd": "e092a08574e57bdc96f6a23bf90136e501255a08"
+  "lastEnd": "b5f1fd2cf56e1bbbef20c100ab6c7b9397f1b693"
 }
