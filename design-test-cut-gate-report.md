@@ -2,8 +2,6 @@
 
 `test-cut-gate-report` · Task · enhancement, testkit · starting · Seed-Child
 
-Depends on: [`test-growth-guard`](design-test-growth-guard.md)
-
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
