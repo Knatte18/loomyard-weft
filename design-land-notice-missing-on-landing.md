@@ -7,10 +7,15 @@ Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-
 ## What happened
 
 On 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56, with `land_notice: on`.
-The orch got no mail of its own for it.
-The line `testtiming-redundancy-memory: landed as dea5cc2561e9` came only as one of seven events in a `[dobby report]` batch, about 40 minutes later.
-The orch was waiting for that landing to lift nine holds, so the runs stood still until the operator asked.
+Its notice reached the orch only as one of seven events in a `[dobby report]` batch, about 40 minutes later.
+The orch was waiting for that landing to lift nine holds.
+
+## Cause
+
+The shipped default `orch_wake_batched: "landing,lym-settle"` in `internal/dobbyengine/template.yaml` puts every landing in the batched report.
+The loomyard hub now sets it to `lym-settle` in its own beam.yaml.
 
 ## Scope
 
-A landing notice of a task with `land_notice` on reaches the orch as its own creel mail when the task lands, never only inside the batched report.
+A landing of a task with `land_notice` on wakes the orch at once in every hub:
+take `landing` out of the shipped default, and make the role text and the key comment say that `land_notice` on means a wake.
