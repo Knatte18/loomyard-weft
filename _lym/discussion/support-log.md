@@ -10,6 +10,7 @@ Read the board entry, the `test-cut` project, the touching entries (`dobby-pass-
 `dobby-pass-wave-followup-a0c69b` depends on this task and changes battenshed and battencli after it lands; `dobby-pass-pause-followup-ed4690` touches battencli and has not started.
 Read the five model commits' messages, `PATTERN-test-speed`, `PATTERN-test-stand-ins`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-research-preamble` and the stand-in inventory rows for the three packages.
 Four explore subagents mapped dobbyengine's tests, battencli's `tier1` flows, battencli's `tier0` tests and battenshed's tests.
+The `test-cut` project's `test-growth-guard` entry, left out of this read list, was read in review round 1 and grounds the no-cap pick (Q5).
 
 Figures read on 2026-12-19:
 
@@ -57,9 +58,9 @@ Six lens forks returned reports; none was missing.
 
 - A `dobbycore` or `battencore` package: no tier gain, since dobbyengine and battenshed make no git calls, and it would need a new PATTERN entry like `PATTERN-loom-core`.
 - Replacing every standing fake with the real module over a `hubforge` hub: pushes the `tier0` flows to `tier1`, raising git calls against the project's aim, and the inventory's target for dobbyengine's pass fakes is `internal/beamcli`, which `test-cut-cli-misc` owns.
-- A per-package cap on top-level tests or fixture calls, as `TestEngineTests_StayWithinTheBuilderCallCap` in fabric: the cost baseline already stops a package's counts from rising, and the test-economy rule governs new tests.
+- A per-package cap on top-level tests or fixture calls, as `TestEngineTests_StayWithinTheBuilderCallCap` in fabric: the `test-cut` project's `test-growth-guard` entry adds a gate baseline of each package's top-level test and subtest count, which this cut lowers once it lands.
 - Editing the inventory tables to strike deleted fakes: `PATTERN-research-preamble` has a change that acts on a study update its preamble and index entry and leave the rest as it was.
-- Keeping dobbyengine's real-lock subtests: they wait out a production duration, which `PATTERN-test-speed` bars.
+- Keeping dobbyengine's real-lock subtests as they are: their fixed holds of up to 600 ms are `time.Sleep` calls the package's `tier0` sleep time counts, and the two fresh-start ones wait `lock.ProbeGrace`, a production duration `PATTERN-test-speed` bars; their rules stay as loop-flow steps (D9).
 - Dropping the fresh-start lock refusal from the loop flow: leaves a rule untested.
 - Asserting only Go-filled values of a refusal: `PATTERN-refusal-way-forward` asks a test that reaches a refusal to assert its message and way forward.
 - Regenerating `docs/benchmarks/test-redundancy.md`: a measurement report of one run, and its run sits outside the gate.
@@ -74,7 +75,7 @@ _No rounds yet._
 - Q2 (auto-pick): battencli's `tier1` rig is `internal/battencli/flowrig_integration_test.go` with a small `tier0` rig beside it; dobbyengine and battenshed get one `rig_test.go` each. Resolved, D2.
 - Q3 (auto-pick): no standing fake is replaced; kept tests reuse fakes already in use. Resolved, D8.
 - Q4 (auto-pick): a past case survives as a row only when it guards something critical. Resolved, D6.
-- Q5 (auto-pick): no cap test. Resolved as an auto-mode assumption; raised to the parent in Open risks.
+- Q5 (auto-pick): no cap test, since the `test-cut` project's `test-growth-guard` entry plans a gate baseline of each package's test count. Resolved as an auto-mode assumption; raised to the parent in Open risks.
 - Q6 (auto-pick): figures are test lines, top-level test counts, battencli's hub copies and `tier1` git calls from `package_costs`. Resolved, D10.
 - Q7 (auto-pick): the two dobbyengine `tier1` tests become `tier0`; battenshed's child-process test stays `tier1`. Resolved, D4.
 - Q8 (auto-pick): the loop's fresh-start lock wait becomes a field so no test waits the lock package's probe grace. Resolved, D9.
