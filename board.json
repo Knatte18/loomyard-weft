@@ -105,7 +105,6 @@
       "created": "2026-12-16T07:50:26Z",
       "revised": "2026-12-18T19:11:52Z",
       "project": "peer-machines",
-      "parked": "runs only when the operator is home with Neve and Septim and says go (operator, 2026-12-16)",
       "triage_skip": "waits for the operator at home with Neve and Septim on one LAN (operator, 2026-12-16)"
     },
     {
