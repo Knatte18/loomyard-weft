@@ -1,6 +1,6 @@
 # Tented sessions overrun the 16384 session_bytes budget
 
-`tent-session-bytes-overrun` · Task · bug, shuttle · running · Preflight
+`tent-session-bytes-overrun` · Task · bug, shuttle · running · Record-Write
 
 Depends on: [`tent-local-tcp-blocks-vstest`](design-tent-local-tcp-blocks-vstest.md)
 
