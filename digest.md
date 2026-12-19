@@ -3,21 +3,22 @@
 The important events of the 24 hours up to 2026-12-19T11:01:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## peer-approve-hubs-slots
-
-- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
-- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
-
 ## tenter-bytes-notice-names-no-run
 
+- 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
 - 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
 - 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
+
+## peer-approve-hubs-slots
+
+- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
+- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## farm-probe-wsl-o-followup-c9700c
 
