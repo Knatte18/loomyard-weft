@@ -1,6 +1,6 @@
 # Rewrite internal/boardengine tests as broad flow tests
 
-`boardengine-broad-flow-tests` · Task · enhancement, testkit · starting · Seed-Child
+`boardengine-broad-flow-tests` · Task · enhancement, testkit · starting · Open-Window
 
 ## Aim
 
