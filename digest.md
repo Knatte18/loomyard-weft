@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:15:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:23:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-wait-process-fold
@@ -1358,7 +1358,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
 - 12-18 21:17 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:46 board-write by ly:orch: changed T2 budget-findings-halt-landing: body, issues, labels, touches; merged B1 budget-only-gate-failure-loops into budget-findings-halt-landing, because B1 asks for the same fix as T2 (route a budget-only gate failure straight to one halt); T2 has not started, so it takes B1 in, a solid darn as triage recommended
-- 12-18 19:17 board-write by ly:orch: changed T2 budget-findings-halt-landing: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -1408,7 +1407,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:18 landing by ly:DOBBY: burler-fix-gate-no-comment-lint: landed as 345b070cf8ee
 - 12-18 20:49 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T22 burler-fix-gate-no-comment-lint: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## creel-broker-smoke-load-flake
 
@@ -1452,8 +1450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
 - 12-18 19:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T1 creel-machine-mail-peer-links: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## gitrepo-empty-ref-race
 
@@ -1491,7 +1487,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:11 settle by arbiter: driver spawn at failed of Finalize: arbiter spawned, to attempt-1
 - 12-18 20:10 settle by tackler: driver restep at failed of Finalize: tackler resume
 - 12-18 20:10 settle by tackler: driver spawn at failed of Finalize: tackler spawned, to attempt-1
-- 12-18 19:17 board-write by ly:orch: changed T20 gate-place-ignores-host-load: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## E5 dobby-pass-wave-followup-ea1338
 
@@ -1500,8 +1495,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## bouncer-gate-misses-guards
 
 - 12-18 20:46 landing by ly:DOBBY: bouncer-gate-misses-guards: landed as 3485b5b8e5d5
-- 12-18 19:18 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
-- 12-18 19:17 board-write by ly:orch: changed T11 bouncer-gate-misses-guards: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## farm-release-swa-followup-73d2f5
 
@@ -1514,7 +1507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
 - 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1555,7 +1547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:06 settle by ly:RELAY: started an answerer for question #9619 from ly:burler-fix-no-review-on-resume:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## dobby-runs-in-process
 
@@ -1575,18 +1566,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-own-user-test-leftover
 
 - 12-18 20:18 landing by ly:DOBBY: farm-own-user-test-leftover: landed as cc2d0bfff4bb
-- 12-18 19:18 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, because Both touch internal/gatecli (its farmlink test under bouncer-gate-misses-guards package dir); chain on the shared path, bouncer first for full auto.
-- 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## burler-fix-no-accepted-review
 
 - 12-18 20:05 landing by ly:DOBBY: burler-fix-no-accepted-review: landed as d2661462a03f
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:18 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: released, because Full auto is the top priority (operator, 2026-12-18): the gate and burler stop fixes go first.
-- 12-18 19:18 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:17 board-write by ly:orch: changed T18 burler-fix-no-accepted-review: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 
 ## U2 approve-sandbox-agent-policy
 
@@ -1623,7 +1606,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## skills-only-load-sources
 
 - 12-18 19:31 landing by ly:DOBBY: skills-only-load-sources: landed as 78e9528462b8
-- 12-18 19:19 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 
 ## peer-watch-relea-followup-e1f1b8
 
