@@ -49,5 +49,6 @@
       "title": "Plan review's undriven focus entries are accepted",
       "digest": "6c48f39c3c27ded0c2f9b2831e757c2c0af578c47b3f7bcb5f7c5a0962682ed4"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
