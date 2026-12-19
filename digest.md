@@ -1,7 +1,53 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:23:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:24:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-gate-report
+
+- 12-19 20:24 settle by ly:RELAY: started an answerer for question #10369 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:15 settle by ly:RELAY: handed question #10348 on to ly:orch, because the answerer escalated: The records do not answer it; the cases are 'needs a view across runs' and 'in doubt'. The weaver of test-cut-gate-report says the card 9 gate is refused by the farm, with card 9 edits uncommitted: 'the farm on septim takes no run of this hub: the farm runs lym build eb04cb4e8217 and this hub's is build 5853f43432d0, and this machine holds no verified release'. It needs septim able to take this hub, or permission to run the card and batch gates with this machine as host (--host). The decision record names --host local only for D7's before and after measuring calls (D7: 'lym gate test --tier 1 --no-carry --host local ./internal/gatecli'), and neither it nor the plan (00-overview.md, 09-farm-tier0-tables.md) says which host the card and batch gates use. The timed-host rule covers only calls whose times are compared, so it settles nothing here. Changing the gate host or septim's build is for the orch to decide.
+- 12-19 20:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:15 settle by ly:RELAY: batched the held-turn notice #10349 of ly:test-cut-gate-report:weaver, because an answerer works on its question #10348
+- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10348 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #10332 to ly:test-cut-gate-report:weaver, because the orch answered the forward of the question
+- 12-19 20:05 settle by ly:RELAY: handed question #10332 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about restoring a farm that refuses this hub's lym build, or about when it takes the hub again. Two hand-on cases hold: the question asks for a step only the operator can take (a run of the peer setup script on septim), and saying when the farm takes this hub needs a view across runs and machines. docs/gate-farm.md in the run's worktree says the farm's lym changes by a signed release or by a run of the peer setup script with the operator's lym. The weaver reports cards 5, 7 and 8 committed at 176a96bab, a clean worktree, and verify gate evaluation 1 refused at tier1 with no failing test (farm lym build 3c205b29df1f, hub eb04cb4e8217, no verified release on that machine). The weaver is waiting to rerun the gate.
+- 12-19 20:05 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:05 settle by ly:RELAY: filed the user note step-test-cut-gate-repo-f9c01ed5 for test-cut-gate-report, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 20:05 settle by ly:RELAY: started an answerer for question #10332 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:30 settle by ly:orch: resume, because Hold lifted after testtiming-redundancy-memory landed; Weave was interrupted by the reboot
+- 12-19 18:30 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
+- 12-19 18:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:45 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
+- 12-19 17:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
+- 12-19 17:15 settle by ly:orch: decision add: F6: keep the gateLoadRefusal way-forward test, because The branch choice is behaviour only this test holds, and no row or flow reaching gateLoadRefusal is verified to take it; deleting it would drop the rule.
+- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
+- 12-19 17:15 settle by ly:orch: decision add: F5: one Compute table test, because D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
+- 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
+- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
+- 12-19 16:05 settle by ly:orch: resume
+- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## U1 step-test-cut-gate-repo-f9c01ed5
 
@@ -49,51 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
 - 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
 - 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
-
-## test-cut-gate-report
-
-- 12-19 20:15 settle by ly:RELAY: handed question #10348 on to ly:orch, because the answerer escalated: The records do not answer it; the cases are 'needs a view across runs' and 'in doubt'. The weaver of test-cut-gate-report says the card 9 gate is refused by the farm, with card 9 edits uncommitted: 'the farm on septim takes no run of this hub: the farm runs lym build eb04cb4e8217 and this hub's is build 5853f43432d0, and this machine holds no verified release'. It needs septim able to take this hub, or permission to run the card and batch gates with this machine as host (--host). The decision record names --host local only for D7's before and after measuring calls (D7: 'lym gate test --tier 1 --no-carry --host local ./internal/gatecli'), and neither it nor the plan (00-overview.md, 09-farm-tier0-tables.md) says which host the card and batch gates use. The timed-host rule covers only calls whose times are compared, so it settles nothing here. Changing the gate host or septim's build is for the orch to decide.
-- 12-19 20:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:15 settle by ly:RELAY: batched the held-turn notice #10349 of ly:test-cut-gate-report:weaver, because an answerer works on its question #10348
-- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10348 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:06 settle by ly:RELAY: relayed ly:orch's answer to question #10332 to ly:test-cut-gate-report:weaver, because the orch answered the forward of the question
-- 12-19 20:05 settle by ly:RELAY: handed question #10332 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about restoring a farm that refuses this hub's lym build, or about when it takes the hub again. Two hand-on cases hold: the question asks for a step only the operator can take (a run of the peer setup script on septim), and saying when the farm takes this hub needs a view across runs and machines. docs/gate-farm.md in the run's worktree says the farm's lym changes by a signed release or by a run of the peer setup script with the operator's lym. The weaver reports cards 5, 7 and 8 committed at 176a96bab, a clean worktree, and verify gate evaluation 1 refused at tier1 with no failing test (farm lym build 3c205b29df1f, hub eb04cb4e8217, no verified release on that machine). The weaver is waiting to rerun the gate.
-- 12-19 20:05 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:05 settle by ly:RELAY: filed the user note step-test-cut-gate-repo-f9c01ed5 for test-cut-gate-report, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 20:05 settle by ly:RELAY: started an answerer for question #10332 from ly:test-cut-gate-report:weaver, because an answerer reads the run's records before its question reaches the orch
-- 12-19 18:30 settle by ly:orch: resume, because Hold lifted after testtiming-redundancy-memory landed; Weave was interrupted by the reboot
-- 12-19 18:30 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
-- 12-19 18:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:45 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
-- 12-19 17:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
-- 12-19 17:15 settle by ly:orch: decision add: F6: keep the gateLoadRefusal way-forward test, because The branch choice is behaviour only this test holds, and no row or flow reaching gateLoadRefusal is verified to take it; deleting it would drop the rule.
-- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
-- 12-19 17:15 settle by ly:orch: decision add: F5: one Compute table test, because D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
-- 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
-- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
-- 12-19 16:05 settle by ly:orch: resume
-- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## lym-wait-process-fold
 
