@@ -239,6 +239,12 @@ Decision: Not v0.15.0. go.mod moves to tenter v0.16.0 (tag on c256f7e), and inte
 
 Rationale: The board entry's addition by the run's parent, dated 2026-12-19 and so later than the record's D9 and arbiter entry, names the release and says it replaces D9 for session_bytes. The plan's choice of v0.15.0 rests on D9 alone against v0.16.0, and that addition removes the ground. The addition also leaves the budget to this task, since tent-session-bytes-overrun lands docs only. It rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
 
+### Added after Discussion (parent, 2026-12-19): Card 3's missing-layer rows inject an opaque error, not tenter's text
+
+Decision: Option (a), narrowed: the rows ARequiredLayerMissingStartsNoSession and ALayerMissingSinceTheApprovalStartsNoSession inject an opaque check error that copies no tenter wording, and assert only that lym starts no session and passes the error on. No recording of a tenter refusal is made.
+
+Rationale: The rows test lym's reaction to a failed check, not tenter's wording, so a neutral error covers them without imitating tenter; the operator bars pre-recorded behaviour that mimics a real tool, which rules out option (b).
+
 ## Constraints
 
 - `PATTERN-tent-exits` holds unchanged: no new trusted route (D9); the check start's probes gain D6's npmrc probe.
