@@ -68,7 +68,13 @@ The families the exploration found, which the plan judges rule by rule:
 - `shedverbs`: the step envelope's kind, refusal, busy and transient mapping;
   the waiter's stop judgement (snapshot, loop exit evidence, unmarked exit cause).
 - `sheddriver`: each `TestGoDriver_Settle` case whose outcome `sheddriver.decideDrive` or one of its fact functions decides becomes a row of the existing pure function that decides it, in `internal/sheddriver/driverules.go`:
-  `sheddriver.decideDrive` for the settle action, and the functions that compute its facts, such as the repair count and the last re-step, for the wake-stamp and repair-count cases.
+  `sheddriver.decideDrive` for the settle action, `sheddriver.repairCount` for the repair-count cases,
+  and `sheddriver.lastRestepAt` for the last re-step, with rows that a re-step made for the run's next driver sets no date and that the newest counted record wins.
+  The wake-restart decision, now inline in the driver's facts step in `internal/sheddriver/drive.go`, moves into a pure function in a new production file of `internal/sheddriver`, staged as D2 says:
+  a counted stop whose completed-wake stamp is at least `wakeRestartGap` past `sheddriver.lastRestepAt` restarts the repair count, and a failing stamp read leaves the count.
+  The `CompletedWake` read stays in the facts step, on its branch where the repair count is above 0,
+  and the function takes the count, the stamp, whether one was found, the read's error and the last re-step.
+  Its `tier0` table holds the no-stamp, eleven-minute, five-minute, second-crash and failing-read cases of `TestGoDriver_Settle`.
 - `shedrecipe`: none; its construction rules are already reached without a flow (D5).
 
 Rationale: the fabric method; a table row is the cheapest home for a rule, and a production change is made only where a rule has no other home.
@@ -96,7 +102,7 @@ Each package gets a few flow tests that prove its reads, decisions and effects w
   so the package's entry in `cmd/lym/treesitterlink_integration_test.go`'s allowed links stays true.
   `tier1`: one verify gate flow over a scratch repo, replacing `TestVerifyGate_Scenario` and `TestVerifyGate_RoundScenario`,
   one table for the clean gate,
-  and one red-first table holding only the cases that need real git, the hold that runs nothing until a commit or the record lands and the final on the held tree;
+  and one red-first table holding only the cases that need real git, the hold that runs nothing until a commit or the record lands, the final on the held tree, and the two diff cases that read the changed paths from the merge base, a prose-only diff that passes and a code-beside-prose diff that runs the check;
   the per-label verdict, record and exit-code cases move to D2's `tier0` rows.
 - `shedrecipe`, `tier0`: `internal/shedrecipe/conformance_test.go`'s sweep over every registry name becomes the one construction table,
   holding the construction failures, unknown keys, relative paths and nil seams the per-row tests now each assert;
@@ -109,9 +115,10 @@ Each package gets a few flow tests that prove its reads, decisions and effects w
   its envelope assertions in `internal/shedverbs/step_test.go`;
   one loop flow over the loop fixture; one waiter flow over its world, which holds the driver-beat case D5 keeps.
   `tier1`: the loop's process-tree tests as one table, and `TestLoopIntegration_ArmingRefusalStopsAsBootstrap` as the one flow over a built `lym` and a real hub (D5).
-- `sheddriver`, `tier0`: one loop flow table over its rig through a re-step, a tackler call, an arbiter call and a hand-back,
-  asserting the settle records the loop appends and what the hand-back leaves on disk,
-  with one row per optional group or closure on `Deps` that the driver wires today, the nil `CommitRecords` included,
+- `sheddriver`, `tier0`: one loop flow table over its rig through a re-step, a tackler call, an arbiter call, a hand-back, a network-failure wait under its wait record, a pause hold, and a hand-over to a newer build with a failed successor spawn among its rows,
+  asserting the seam calls in order, the hand-over's notice, lock release and spawn order,
+  the settle records the loop appends and what the hand-back leaves on disk,
+  with one row per optional group or closure on `Deps` that the driver wires today, `Wait` excepted, the nil `CommitRecords` included,
   left nil and pinning the stop meeting the later rows unchanged, as `PATTERN-shed-driver` states.
 
 A flow asserts outcomes the package exports, records or writes, never an unexported field.
@@ -151,7 +158,7 @@ Rationale: the entry's method, and the test-economy rule that a case gets its ow
 ### D6 — No package grows costlier
 
 No package's cost baseline is raised: each package's `tier1` git calls and processes after the cut are at most its figures before,
-and a package that holds no `tier1` test after the cut states 0 `tier1` git calls and processes after, with that reason, in place of a row.
+and a package that holds no `tier1` test after the cut states 0 `tier1` git calls and processes after, with that reason, in place of a row;
 and a CPU time the gate finds past its allowance is fixed by trimming the flows, never by a raise.
 A `tier1` test is kept or added only where its real module spawns, per `PATTERN-test-speed`;
 a rule a `tier1` test proves that a row can hold moves to `tier0`.
@@ -164,9 +171,13 @@ the test lines (`wc -l` over the package's `*_test.go`), the count of top-level 
 and the `tier1` git calls and processes from `lym gate report --slug test-cut-shed`'s `package_costs` for that package.
 The before figures are measured on the unchanged packages: the lines and counts at the merge base,
 and the costs from a whole-package `tier1` gate call over the six packages that the run makes before its first change to them.
-Right after that call the run copies each package's before row, its `tier1` git calls, processes and measured time, into the change description's figures,
-before any card that changes the six packages runs, since `package_costs` keeps only each package's newest row per tier.
-The after figures come from the run's own last whole-package `tier1` call over them.
+Right after that call the run writes each package's before row, its `tier1` git calls, processes and measured time, beside its test lines and top-level test count, into the run's record file `_lym/landing/test-cut-figures.md` (new),
+before any card that changes the six packages runs, since `package_costs` keeps only each package's newest row per tier;
+the run's own record commit carries the file.
+The `Describe` writer copies those rows into the change description.
+The before call and the after figures' call, the run's own last whole-package `tier1` call over them, run with `lym gate test --no-carry`,
+so a tier whose last green run covers the unchanged tree still runs;
+a package the Go test cache answers stays unmeasured even so, which the measured-time rule below catches.
 A cost figure counts only when its row's measured time is later than the start of the call it comes from,
 which shows the call ran the package's tests rather than a cached result.
 Pinned in `internal/gatecli/report.go`, which sets a row's `measured` to its tier run record's start,
@@ -222,6 +233,14 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 - `test-cut-dobby-batten` deletes `internal/battenshed` tests that re-check `internal/shedengine`'s state legality once the lower package's test confirms the rule.
   This cut keeps that rule in a row or flow (D5), but may rename or fold the test the peer names; whichever run lands second checks the name it relies on.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - d7-before-cost-rows-not-kept (class design, severity MEDIUM, open in rounds 1, 2)
+  - godriver-settle-effect-and-nil-group-tests (class design, severity MEDIUM, open in rounds 1, 2)
+  - red-first-verdict-two-tiers (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: each of `shedadapters`, `loomshed`, `shedrecipe`, `shedengine`, `shedverbs` and `sheddriver` has fewer test lines than at the merge base and no more top-level tests, and every gate passes.
@@ -237,7 +256,7 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 - Review: D3 — each package's helpers sit in one rig file set, no test file declares its own copy of a rig helper, and no new kind of stand-in appears in the diff.
 - D4: the flows listed in D4 exist at their tiers and pass, each asserting exported outcomes, records or written files;
   the tree-sitter link guard of `cmd/lym/treesitterlink_integration_test.go` passes with `internal/loomshed` still listed;
-  the `sheddriver` flow holds a nil row per optional group or closure on `Deps` that the driver wires, `CommitRecords` included.
+  the `sheddriver` flow holds rows for the wait record, the pause hold and the hand-over order, and a nil row per optional group or closure on `Deps` that the driver wires, `Wait` excepted and `CommitRecords` included.
 - Review: D5 — for each deleted test, the change description's per-package list names the row or flow now holding its rule,
   or names it as a wording pin, a lower package's own answer, or a past finding with no kept break, or a case past its rule's branch rows.
 - D5: the tests and cases D5 keeps remain and pass, the two `internal/shedengine` tests under the names `pattern/PATTERN-run-fsm.md` gives,
@@ -252,4 +271,4 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 
 - In each package the rig card precedes its rule-move, flow and fold cards; `shedadapters`, the largest, splits by its families over several cards.
 - D7's before costs need a whole-package `tier1` gate call before the first card that changes the six packages,
-  and the card that makes it records the before rows as D7 says.
+  and the card that makes it writes the before rows into `_lym/landing/test-cut-figures.md` (new) as D7 says.
