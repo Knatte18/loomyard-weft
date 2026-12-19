@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:08:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:08:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## testtiming-redundancy-memory
+
+- 12-19 18:08 landing by ly:DOBBY: testtiming-redundancy-memory: landed as dea5cc2561e9
+- 12-19 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #10252 to ly:testtiming-redundancy-memory:darn, because the orch answered the forward of the question
+- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:50 settle by ly:orch: decision add: Keep the module-wide column with compact block indices, because The column is a documented safety signal for prunes; compact indices cost a few hundred KB per test against about 25 MB now, which removes the runaway that hung Neve.
+- 12-19 17:50 settle by ly:RELAY: handed question #10252 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. Scope point 1 (decision-record.md line 16, same as the board entry) says to keep per test run only the covered positions of the measured package's blocks, "so memory grows with the package's own blocks, not the module's". Neither the entry nor the record mentions the "Contained module-wide" column, its removal or an exception for it, and the record holds no decision and no "Added after Discussion" entry. The column is documented in pattern/PATTERN-test-speed.md (lines 456-457), filled by judgePackage in cmd/testtiming/redundancy.go through moduleContained, and pinned in cmd/testtiming/redundancy_test.go. Option (a) drops that documented report column, which the entry does not ask for. Option (b) keeps it, but memory then grows with each test's module-wide covered blocks, which departs from the wording of point 1. The asker recommends (b); its size figures (a few hundred KB against ~25 MB per test) were not verified here.
+- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:49 settle by ly:RELAY: started an answerer for question #10252 from ly:testtiming-redundancy-memory:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 17:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:45 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, profile solid → speed, because Operator: solid takes too long; cut scope to the root cause and a one-at-a-time lock
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, because Operator: the same runaway can start on Septim
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
+- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
+- 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
 
 ## testtiming-redundancy-capped
 
@@ -38,21 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
 - 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
 - 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
-
-## testtiming-redundancy-memory
-
-- 12-19 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #10252 to ly:testtiming-redundancy-memory:darn, because the orch answered the forward of the question
-- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:50 settle by ly:orch: decision add: Keep the module-wide column with compact block indices, because The column is a documented safety signal for prunes; compact indices cost a few hundred KB per test against about 25 MB now, which removes the runaway that hung Neve.
-- 12-19 17:50 settle by ly:RELAY: handed question #10252 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. Scope point 1 (decision-record.md line 16, same as the board entry) says to keep per test run only the covered positions of the measured package's blocks, "so memory grows with the package's own blocks, not the module's". Neither the entry nor the record mentions the "Contained module-wide" column, its removal or an exception for it, and the record holds no decision and no "Added after Discussion" entry. The column is documented in pattern/PATTERN-test-speed.md (lines 456-457), filled by judgePackage in cmd/testtiming/redundancy.go through moduleContained, and pinned in cmd/testtiming/redundancy_test.go. Option (a) drops that documented report column, which the entry does not ask for. Option (b) keeps it, but memory then grows with each test's module-wide covered blocks, which departs from the wording of point 1. The asker recommends (b); its size figures (a few hundred KB against ~25 MB per test) were not verified here.
-- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:49 settle by ly:RELAY: started an answerer for question #10252 from ly:testtiming-redundancy-memory:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 17:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:45 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, profile solid → speed, because Operator: solid takes too long; cut scope to the root cause and a one-at-a-time lock
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: body, because Operator: the same runaway can start on Septim
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
-- 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
-- 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
 
 ## test-cut-cli-misc
 
