@@ -1,6 +1,6 @@
 # Copy loomcli's test hubs from shared hubforge templates
 
-`hub-templates-loomcli` · Task · enhancement, gate, testkit · starting · Worktree-Create
+`hub-templates-loomcli` · Task · enhancement, gate, testkit · starting · Seed-Child
 
 ## Goal
 
