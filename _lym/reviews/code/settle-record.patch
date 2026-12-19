@@ -1,0 +1,460 @@
+diff --git a/internal/fabricengine/parenttips.go b/internal/fabricengine/parenttips.go
+index b4469beb1..676bf6371 100644
+--- a/internal/fabricengine/parenttips.go
++++ b/internal/fabricengine/parenttips.go
+@@ -56,17 +56,24 @@ func (f *Fabric) runParentTips(branch string, fetch bool) (fabriccore.Snapshot,
+ 		}
+ 		return nil
+ 	})
+-	readAncestry := func(*fabriccore.Snapshot) error {
+-		counts, err := repo.AheadBehind(facts.Local, facts.Upstream)
++	// Ancestry checks classify the tips, since each answers in process on a short history where a count runs git.
++	// The rule asks for the second only when the local tip is not behind.
++	reader.field(fabriccore.FieldParentTipBehind, func(*fabriccore.Snapshot) error {
++		behind, err := repo.IsAncestor(facts.Local, facts.Upstream)
+ 		if err != nil {
+ 			return failed("classify: ", err)
+ 		}
+-		facts.BehindRead, facts.AheadRead = true, true
+-		facts.Behind, facts.Ahead = counts.Ahead == 0, counts.Behind == 0
++		facts.BehindRead, facts.Behind = true, behind
+ 		return nil
+-	}
+-	reader.field(fabriccore.FieldParentTipBehind, readAncestry)
+-	reader.field(fabriccore.FieldParentTipAhead, readAncestry)
++	})
++	reader.field(fabriccore.FieldParentTipAhead, func(*fabriccore.Snapshot) error {
++		ahead, err := repo.IsAncestor(facts.Upstream, facts.Local)
++		if err != nil {
++			return failed("classify: ", err)
++		}
++		facts.AheadRead, facts.Ahead = true, ahead
++		return nil
++	})
+ 	reader.publishing(func(snapshot *fabriccore.Snapshot) { snapshot.ParentTips = facts })
+ 	start := fabriccore.ParentTipsRule(fabriccore.Snapshot{ParentTips: facts})
+ 	return runRule(fabriccore.ParentTipsRule, start, reader, nil, nil, nil)
+@@ -191,11 +198,12 @@ func (f *Fabric) HeadHoldsCommitsNotIn(ref string) (bool, error) {
+ 	if err != nil {
+ 		return false, fmt.Errorf("fabricengine: HEAD commits not in %s: %w", ref, err)
+ 	}
+-	shas, err := f.code.CommitsNotIn(headSHA, refSHA)
++	// HEAD holds a commit ref lacks exactly when HEAD is not ref or one of its ancestors.
++	held, err := f.code.IsAncestor(headSHA, refSHA)
+ 	if err != nil {
+ 		return false, fmt.Errorf("fabricengine: HEAD commits not in %s: %w", ref, err)
+ 	}
+-	return len(shas) > 0, nil
++	return !held, nil
+ }
+ 
+ const shortSHALength = 7
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 007d42bb3..7dff76aa8 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -26,17 +26,22 @@
+ // So do the reads whose answer is git's own judgment or listing.
+ // These are the porcelain status, the remote listing, commit walks and counts,
+ // and the ahead-and-behind count of a pair of commits.
+-// The tree and diff listings, line counts, the ignore rules and the worktree list run git too.
++// The tree listings, the other diff listings, line counts, the ignore rules and the worktree list run git too.
+ //
+ // Some reads answer in process where they can answer exactly as git would, and run git everywhere else.
+ // They are the config listing, the ref listings, branch checkouts, reflogs and commit probes.
+ // The ancestry check and the unpushed and unpulled checks answer in process on a history of a few hundred commits.
+ // The conflicted paths and the tracked-file listing are read from the index.
++// The paths that differ between two commits are read by diffing their trees.
++// git answers for a filter, a pattern or a repository with a replace ref.
++// It also answers for a pathspec on a handle off a checkout root.
++// It also answers for a revision other than a full commit name, HEAD or the full name of a ref all worktrees share.
+ // Each runs git for a wrapped handle and for a repository whose refs are in a backend other than files.
+ // Each but the config listing also runs git where the environment redirects what git reads, as GIT_INDEX_FILE does.
+ // So does the fast-import chain writer, which writes commits over existing trees and touches no working tree.
+ // So does the reflog expiry, which drops the entries a ref's tip no longer reaches.
+ // Each parses git's output once here, so a caller gets typed values and never reads git's text.
++// The merge tree of two commits runs git once per process, which keeps the answer for the next caller.
+ //
+ // goGit never calls git.PlainOpen or sets DetectDotGit, and keeps KeepDescriptors false:
+ //
+diff --git a/internal/gitrepo/merge.go b/internal/gitrepo/merge.go
+index 358b52ebd..70b5dd71f 100644
+--- a/internal/gitrepo/merge.go
++++ b/internal/gitrepo/merge.go
+@@ -11,6 +11,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
++	"sync"
+ 
+ 	"github.com/go-git/go-git/v5"
+ 	"github.com/go-git/go-git/v5/plumbing"
+@@ -364,6 +365,8 @@ func (r *Repo) CommitTree(sha string) (string, error) {
+ // ours and theirs are validated before git runs, and an invalid one returns ErrInvalidSHA.
+ // It runs the CLI, since go-git has no merge machinery.
+ // It is therefore on the gitrepo Client Boundary Invariant's pinned list.
++// The process keeps git's answer for two full commit names of one repository and gives it again without running git.
++// A change to the repository's merge config or attributes made while the process runs is not seen by a kept answer.
+ //
+ // Inside a tent, the objects the merge computes go to a private directory that is removed before the call returns,
+ // so the repository's object store is not written and the returned tree does not stay readable.
+@@ -371,6 +374,20 @@ func (r *Repo) MergeTree(ours, theirs string) (tree string, clean bool, err erro
+ 	if !validSHA(ours) || !validSHA(theirs) {
+ 		return "", false, ErrInvalidSHA
+ 	}
++	key, keyed := r.mergeTreeKey(ours, theirs)
++	if keyed {
++		mergeTreeAnswers.Lock()
++		answer, kept := mergeTreeAnswers.answers[key]
++		mergeTreeAnswers.Unlock()
++		if kept {
++			return answer.tree, answer.clean, nil
++		}
++		defer func() {
++			if err == nil {
++				keepMergeTreeAnswer(key, mergeTreeAnswer{tree: tree, clean: clean})
++			}
++		}()
++	}
+ 
+ 	var env []string
+ 	if tenting.Inside() {
+@@ -397,6 +414,51 @@ func (r *Repo) MergeTree(ours, theirs string) (tree string, clean bool, err erro
+ 	}
+ }
+ 
++// mergeTreeAnswerLimit bounds the MergeTree answers the process keeps; reaching it drops every kept answer.
++const mergeTreeAnswerLimit = 256
++
++// mergeTreeKey names one MergeTree question: the repository's common directory and the two commits, lower-cased.
++type mergeTreeKey struct {
++	commonDir, ours, theirs string
++}
++
++// mergeTreeAnswer is git's answer to one MergeTree question.
++type mergeTreeAnswer struct {
++	tree  string
++	clean bool
++}
++
++// mergeTreeAnswers holds the MergeTree answers the process keeps.
++// The merge of two commits is decided by the commits, so a kept answer stays true however refs move.
++var mergeTreeAnswers = struct {
++	sync.Mutex
++	answers map[mergeTreeKey]mergeTreeAnswer
++}{answers: map[mergeTreeKey]mergeTreeAnswer{}}
++
++// mergeTreeKey returns the key the answer for ours and theirs is kept under.
++// keyed is false when either is an abbreviated name, since a later object can make it ambiguous.
++// It is false too when the handle's common directory cannot be read.
++func (r *Repo) mergeTreeKey(ours, theirs string) (key mergeTreeKey, keyed bool) {
++	if !sameFullSHA(ours, ours) || !sameFullSHA(theirs, theirs) {
++		return mergeTreeKey{}, false
++	}
++	commonDir, err := r.CommonDir()
++	if err != nil {
++		return mergeTreeKey{}, false
++	}
++	return mergeTreeKey{commonDir: commonDir, ours: strings.ToLower(ours), theirs: strings.ToLower(theirs)}, true
++}
++
++// keepMergeTreeAnswer keeps answer under key, first dropping every kept answer once mergeTreeAnswerLimit is reached.
++func keepMergeTreeAnswer(key mergeTreeKey, answer mergeTreeAnswer) {
++	mergeTreeAnswers.Lock()
++	defer mergeTreeAnswers.Unlock()
++	if len(mergeTreeAnswers.answers) >= mergeTreeAnswerLimit {
++		clear(mergeTreeAnswers.answers)
++	}
++	mergeTreeAnswers.answers[key] = answer
++}
++
+ // privateObjectDirEnv returns the variables that make git write objects into a new temporary directory.
+ // Git still reads the repository's own objects under them.
+ // The returned remove function deletes the directory.
+diff --git a/internal/gitrepo/parity_test.go b/internal/gitrepo/parity_test.go
+index 53c1d41e3..2f85f9a62 100644
+--- a/internal/gitrepo/parity_test.go
++++ b/internal/gitrepo/parity_test.go
+@@ -9,6 +9,7 @@ package gitrepo_test
+ import (
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"sort"
+@@ -509,6 +510,65 @@ func TestParity(t *testing.T) {
+ 				}
+ 			}
+ 		}},
++		// ChangedPaths answers in process for two commits with no filter and plain pathspecs, and through git elsewhere.
++		// Each answer, in order, must equal git's own, whichever side gave it.
++		// The repository is this step's own, so the steps after it see the shared one as it was.
++		{"ChangedPaths agrees with git on commits, trees, filters and pathspecs", func(t *testing.T) {
++			diffDir, diffRepo := newRepo(t)
++			for _, name := range []string{"keep.txt", "edit.txt", "gone.txt", "run.sh", "becomes-dir", "nested/deep/old.txt"} {
++				writeFile(t, diffDir, name, name)
++			}
++			commitAll(t, diffDir, "before")
++			before := resolveRevOrFatal(t, diffDir, "HEAD")
++
++			writeFile(t, diffDir, "edit.txt", "edited")
++			if err := os.Remove(filepath.Join(diffDir, "gone.txt")); err != nil {
++				t.Fatalf("remove gone.txt: %v", err)
++			}
++			if err := os.Chmod(filepath.Join(diffDir, "run.sh"), 0o755); err != nil {
++				t.Fatalf("make run.sh executable: %v", err)
++			}
++			if err := os.Remove(filepath.Join(diffDir, "becomes-dir")); err != nil {
++				t.Fatalf("remove becomes-dir: %v", err)
++			}
++			for _, name := range []string{"becomes-dir/inner.txt", "nested/deep/new.txt", "a-b.txt", "a/b.txt", "a0.txt"} {
++				writeFile(t, diffDir, name, name)
++			}
++			gitkit.MustRun(t, diffDir, "git", "add", "-A")
++			gitkit.MustRun(t, diffDir, "git", "commit", "-m", "after")
++			after := resolveRevOrFatal(t, diffDir, "HEAD")
++
++			tests := []struct {
++				name     string
++				from, to string
++				q        gitrepo.DiffQuery
++			}{
++				{"Commits", before, after, gitrepo.DiffQuery{}},
++				{"Reversed", after, before, gitrepo.DiffQuery{}},
++				{"Head", before, "HEAD", gitrepo.DiffQuery{}},
++				{"BranchRef", before, "refs/heads/main", gitrepo.DiffQuery{}},
++				{"SameCommit", before, before, gitrepo.DiffQuery{}},
++				{"Tree", before, resolveRevOrFatal(t, diffDir, "HEAD^{tree}"), gitrepo.DiffQuery{}},
++				{"ShortBranchName", before, "main", gitrepo.DiffQuery{}},
++				{"DirectoryPathspec", before, after, gitrepo.DiffQuery{Pathspec: []string{"nested"}}},
++				{"SlashPathspec", before, after, gitrepo.DiffQuery{Pathspec: []string{"nested/deep/"}}},
++				{"FilePathspecs", before, after, gitrepo.DiffQuery{Pathspec: []string{"edit.txt", "missing.txt", "becomes-dir"}}},
++				{"GlobPathspec", before, after, gitrepo.DiffQuery{Pathspec: []string{"*.txt"}}},
++				{"Filter", before, after, gitrepo.DiffQuery{Filter: "D"}},
++			}
++			for _, tt := range tests {
++				args := []string{"diff", "--name-only", "-z", "--no-renames", "--ignore-submodules=none"}
++				if tt.q.Filter != "" {
++					args = append(args, "--diff-filter="+tt.q.Filter)
++				}
++				args = append(append(args, tt.from, tt.to, "--"), tt.q.Pathspec...)
++				want := strings.FieldsFunc(gitkit.Git(t, diffDir, args...), func(r rune) bool { return r == 0 })
++				got, err := diffRepo.ChangedPaths(tt.from, tt.to, tt.q)
++				if err != nil || !slices.Equal(got, want) {
++					t.Errorf("%s: ChangedPaths(%s, %s, %+v) = (%q, %v); want (%q, nil)", tt.name, tt.from, tt.to, tt.q, got, err, want)
++				}
++			}
++		}},
+ 		// gitrepo returns ErrInvalidSHA before it resolves or diffs anything.
+ 		{"ChangedFilesSince rejects a non-hex sha", func(t *testing.T) {
+ 			if _, err := repo.ChangedFilesSince("not-a-sha!!"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
+diff --git a/internal/gitrepo/treereads.go b/internal/gitrepo/treereads.go
+index 9133b736d..5c34a16f7 100644
+--- a/internal/gitrepo/treereads.go
++++ b/internal/gitrepo/treereads.go
+@@ -1,6 +1,6 @@
+ // treereads.go holds the reads of trees, diffs, the index and the ignore rules that run git.
+ // They cover the tree listings and file reads at a revision.
+-// They cover the changed paths and line counts between two revisions.
++// They cover the changed paths and line counts between two revisions; the changed paths of two commits read in process.
+ // They also cover patches, the patch id, index and file listings, the ignore check and the tree of the working tree.
+ 
+ package gitrepo
+@@ -10,12 +10,14 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 
+ 	"github.com/go-git/go-git/v5"
+ 	"github.com/go-git/go-git/v5/plumbing/filemode"
+ 	"github.com/go-git/go-git/v5/plumbing/format/index"
++	"github.com/go-git/go-git/v5/plumbing/object"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+@@ -165,10 +167,16 @@ type DiffQuery struct {
+ // ChangedPaths returns the slash-separated paths that differ between from and to, in git's order.
+ // from and to may each name a commit or a tree.
+ // A rename counts as a deletion and an addition, so both its paths are listed.
++// Two commits with no filter and only plain pathspecs are diffed in process.
++// A plain pathspec has no glob character, magic prefix or "." element.
++// Git answers every other query, and one the in-process read cannot answer as git would.
+ func (r *Repo) ChangedPaths(from, to string, q DiffQuery) ([]string, error) {
+ 	if !validRev(from) || !validRev(to) {
+ 		return nil, ErrInvalidSHA
+ 	}
++	if paths, err := r.changedPathsInProcess(from, to, q); err == nil {
++		return paths, nil
++	}
+ 	args := []string{"diff", "--name-only", "-z", "--no-renames", "--ignore-submodules=none"}
+ 	if q.Filter != "" {
+ 		args = append(args, "--diff-filter="+q.Filter)
+@@ -181,6 +189,65 @@ func (r *Repo) ChangedPaths(from, to string, q DiffQuery) ([]string, error) {
+ 	return nulFields(stdout), nil
+ }
+ 
++// changedPathsInProcess lists the paths that differ between the trees of the commits from and to, diffed through go-git.
++// Each path is listed once, in bytewise order, which is git's order for the paths of two trees.
++// It is errAskGit when this handle reads through git, or q sets a filter or a pathspec that is not plain.
++// It is errAskGit when from or to is no revision commitOf resolves to a commit.
++// A repository with a replace ref is errAskGit too, since git would diff the replacement.
++// git reads a pathspec relative to the directory it runs in, so a pathspec on a handle off a checkout root is errAskGit.
++func (r *Repo) changedPathsInProcess(from, to string, q DiffQuery) ([]string, error) {
++	if q.Filter != "" || !r.readsInProcess() {
++		return nil, errAskGit
++	}
++	if len(q.Pathspec) > 0 {
++		if _, err := r.geometry(); err != nil {
++			return nil, errAskGit
++		}
++	}
++	for _, spec := range q.Pathspec {
++		if !isPlainPathspec(spec) {
++			return nil, errAskGit
++		}
++	}
++	selected := func(path string) bool {
++		return len(q.Pathspec) == 0 || slices.ContainsFunc(q.Pathspec, func(spec string) bool { return matchesPlainPathspec(path, spec) })
++	}
++	paths, err := readGoGit(r, func(repo *git.Repository) ([]string, error) {
++		replaced, err := readRefValues(repo, []string{replaceRefPrefix})
++		if err != nil || len(replaced) > 0 {
++			return nil, errAskGit
++		}
++		var trees [2]*object.Tree
++		for i, rev := range []string{from, to} {
++			commit, err := commitOf(repo, rev)
++			if err != nil {
++				return nil, err
++			}
++			if trees[i], err = commit.Tree(); err != nil {
++				return nil, errAskGit
++			}
++		}
++		changes, err := object.DiffTree(trees[0], trees[1])
++		if err != nil {
++			return nil, errAskGit
++		}
++		paths := []string{}
++		for _, change := range changes {
++			for _, path := range []string{change.From.Name, change.To.Name} {
++				if path != "" && selected(path) {
++					paths = append(paths, path)
++				}
++			}
++		}
++		slices.Sort(paths)
++		return slices.Compact(paths), nil
++	})
++	if err != nil {
++		return nil, errAskGit
++	}
++	return paths, nil
++}
++
+ // StagedPaths returns the slash-separated paths whose index entry differs from HEAD.
+ // A non-empty pathspec limits them to the paths it matches.
+ // A rename counts as a deletion and an addition.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index e33344d56..7002a70bd 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -174,7 +174,7 @@ func NewFinalize(deps Deps) (*Finalize, error) {
+ // so the landing texts list their failures.
+ // The wiring enables the gate's rerun of a test failure and the landing texts' flaky section.
+ func assembleFinalize(deps Deps, resolver resolver, gate verifyGate) *Finalize {
+-	fz := &Finalize{deps: deps, resolver: resolver, gate: gate}
++	fz := &Finalize{deps: withSharedReads(deps), resolver: resolver, gate: gate}
+ 	fz.gate.onFlakyPass = func(pass flakyPass) { fz.flaky = append(fz.flaky, pass) }
+ 	return fz
+ }
+diff --git a/internal/landingshed/finalize_reads.go b/internal/landingshed/finalize_reads.go
+new file mode 100644
+index 000000000..2af8bcaab
+--- /dev/null
++++ b/internal/landingshed/finalize_reads.go
+@@ -0,0 +1,64 @@
++// finalize_reads.go shares across one Finalize's steps the git reads several of them ask alike.
++// The steps that check a change, judge a merge and narrow the gate each list the paths between two commits.
++
++package landingshed
++
++import (
++	"encoding/hex"
++	"slices"
++	"sync"
++)
++
++// The lengths of a full object name in hex, for a SHA-1 and a SHA-256 repository.
++const (
++	sha1HexLength   = 40
++	sha256HexLength = 64
++)
++
++// withSharedReads returns deps with its changed-path read answered once per pair of commits, for the life of deps.
++func withSharedReads(deps Deps) Deps {
++	deps.ChangedPaths = changedPathsOnce(deps.ChangedPaths)
++	return deps
++}
++
++// changedPathsOnce returns read with each answer kept, keyed by the two commits it was asked about.
++// Two full hex object names name fixed trees, so a kept answer never goes stale.
++// A pair holding any other revision, such as a branch name, is read afresh each time, and a failed read is not kept.
++// Each answer is a copy, so a caller that changes it changes no kept answer.
++// A nil read stays nil, so a step that checks the seam for nil still finds it unwired.
++func changedPathsOnce(read func(from, to string) ([]string, error)) func(from, to string) ([]string, error) {
++	if read == nil {
++		return nil
++	}
++	var mu sync.Mutex
++	kept := map[[2]string][]string{}
++	return func(from, to string) ([]string, error) {
++		if !fullObjectName(from) || !fullObjectName(to) {
++			return read(from, to)
++		}
++		key := [2]string{from, to}
++		mu.Lock()
++		paths, held := kept[key]
++		mu.Unlock()
++		if held {
++			return slices.Clone(paths), nil
++		}
++		paths, err := read(from, to)
++		if err != nil {
++			return nil, err
++		}
++		mu.Lock()
++		kept[key] = paths
++		mu.Unlock()
++		return slices.Clone(paths), nil
++	}
++}
++
++// fullObjectName reports whether name is a full hex object name of a SHA-1 or a SHA-256 repository.
++func fullObjectName(name string) bool {
++	if len(name) != sha1HexLength && len(name) != sha256HexLength {
++		return false
++	}
++	_, err := hex.DecodeString(name)
++	return err == nil
++}
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index 4f720c12b..7418a4117 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -16,8 +16,9 @@ Go-git and the `dotgit` geometry read own local reads;
+ - A local read runs git too where its answer is git's own judgment or listing,
+   as a porcelain status, the ignore rules, or a commit count.
+   The config listing reads in process through `gitexec` and runs git only where that read cannot answer as git would.
+-  So do the ref listings, the branch checkouts, the reflogs, the commit probes, the index reads
+-  and the ancestry checks on a short history: each answers in process and runs git only where that read cannot.
++  So do the ref listings, the branch checkouts, the reflogs, the commit probes, the index reads,
++  the paths that differ between two commits and the ancestry checks on a short history:
++  each answers in process and runs git only where that read cannot.
+   It parses git's output in `internal/gitrepo` and returns typed values, so no caller parses git's text.
+ - Fabric parses no git output.
+   Its reads are typed `gitrepo` methods and `dotgit` geometry, which parse git's text and on-disk formats for it.
