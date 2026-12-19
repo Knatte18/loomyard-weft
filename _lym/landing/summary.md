@@ -1,41 +1,47 @@
-# Run testtiming -redundancy under a memory cap on any machine
+# Run testtiming -redundancy under a memory cap
 
-`go run ./cmd/testtiming -redundancy` builds a coverage binary per package and runs each test alone.
-Each test binary already ran under a 2 GiB memory cap, but the measurement's own process ran under no cap at all, and neither did the go builds and the timing `go test` run it starts.
-A runaway parent therefore grew until the machine's swap filled, instead of being killed.
+`testtiming -redundancy` once grew its own process to 6.8 GB, filled swap and hung the machine.
+The memory cap covered only each test binary it ran alone, never the measuring process.
+The measurement now runs as `testtiming` started again under an 8 GiB cap.
+The capped process takes the machine-wide one-run-at-a-time lock and writes the report.
 
-## What changes
+What the cap holds depends on the host:
 
-- A `-redundancy` run now starts itself again, with the same arguments, under `proc.RunMemoryCapped` at 8 GiB (`redundancyRunMemory`).
-  The restarted process carries `LYM_TESTTIMING_REDUNDANCY_CAPPED=1` and measures in place.
-  It holds the machine-wide redundancy lock and writes the report, so one measurement at a time still runs on a machine.
-- The cap is a systemd user scope with no swap where the host's user manager can cap one.
-  Elsewhere, a headless farm host included, it is a limit on each process's data segment.
-  These are the same means the per-test cap uses, so both caps hold on any machine that runs the measurement.
-- When the capped run is killed, as at its cap, the outer process reports it and exits 1, and no report is written.
-  A failing capped run's exit code is reported the same way.
-- The package doc of `cmd/testtiming` describes the cap.
+- Where the user's systemd manager can cap a scope, the whole process tree runs under one cap with no swap.
+  Each test run alone keeps its own lower limit, outside this cap where it is a scope.
+- On a Linux host that cannot, a headless one included, the cap limits each process's data segment alone.
+  No tree-wide cap is built for such a host: it gets the same kind of limit the test binaries already get.
+- On Windows the cap is the memory limit of a job object.
 
-## Design decisions
+Where the measurement runs in a scope, a kill is reported as follows:
 
-- The cap covers the measurement's whole process tree: the parent, the module's go builds and the one timing `go test` run.
-  It is sized at 8 GiB for that reason, the size an agent pane's cap has for the same kind of work.
-  Each test run alone stays in its own capped scope, outside this one, so it does not count against it.
-- Restarting the program under `proc.RunMemoryCapped` reuses the cap the test binaries already run under, with its fallbacks.
-  Moving the running process into a scope would need a user bus, which a headless host lacks.
-- `TestCappedRedundancyCommand` is a new top-level test.
-  No test of the package covered how the mode starts, and it pins the restart's arguments, mark and streams, and that the capped run does not restart again.
+- If the capped process is killed, the run fails and says that no report was written.
+- If another process in its tree is killed at the scope's limit, the run fails and says not to trust a written report.
+
+On the other hosts the cap fails an allocation inside a process instead of killing it.
+A measuring process that runs out of memory there fails the run with its exit status,
+and the message names no cap and says nothing about the report.
+
+On every host, a timing `go test` ended by a signal now fails the run, since its timings are partial.
+
+SIGINT, SIGTERM and SIGHUP are forwarded to the capped process, and an ignored signal stays ignored.
+On Linux the capped process is also killed when the outer one dies.
+
+`internal/proc` gains `RunMemoryCappedVia`, which caps a command started through the caller's own start function
+and also reports a kill anywhere in its tree. `RunMemoryCapped` now calls it.
 
 ## Check by hand
 
-The peak RSS of a loomcli redundancy run was not measured, either before or after this change.
-Measure both on a quiet machine, before at `dea5cc256` and after on this change:
-
-```
-/usr/bin/time -v go run ./cmd/testtiming -redundancy -tags tier0,tier1,tier2 -pkg ./internal/loomcli
-```
-
-Read "Maximum resident set size". After the change, the capped run's scope stays under 8 GiB, and a run that would exceed the cap is killed and reported.
+- Peak RSS of a `loomcli` redundancy run is unmeasured, both before and after this change.
+  To measure it, run this at the merge base and again with the change:
+  `/usr/bin/time -v go run ./cmd/testtiming -redundancy -pkg ./internal/loomcli`,
+  and read "Maximum resident set size".
+  The figure is the peak of the largest single process, not of the tree.
+  The run rewrites the report at its default `-out` path.
+  At the merge base the measuring process has no cap, so run it on a machine you can afford to have hang.
+- Confirm the weaker bound is acceptable on a Linux host that cannot cap a scope
+  (`runRedundancyCapped` in `cmd/testtiming/redundancy.go`):
+  the 8 GiB limit is per process, so it bounds neither the measurement's process tree nor its swap use and kills nothing.
 
 ## Merge danger
 
