@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:02:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:02:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 test-fold-tenting
+
+- 12-19 21:02 board-write by ly:orch: changed T33 test-fold-tenting: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T33 test-fold-tenting: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T33 test-fold-tenting (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T32 test-fold-forkaudit
 
@@ -262,11 +268,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:28 board-write by ly:orch: changed T34 test-fold-verifytree: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
 - 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T33 test-fold-tenting
-
-- 12-19 20:28 board-write by ly:orch: changed T33 test-fold-tenting: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T33 test-fold-tenting (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-gate-report
 
