@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:49:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:49:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 fixture-pair-add-followup-603b7a
+
+- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## fixture-pair-add-cheap
 
