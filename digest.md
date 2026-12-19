@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:02:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:02:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reedcli-ctrlc-smoke-flaky
+
+- 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
+- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
+- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
+- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## reedcli-ctrlc-smoke-flaky
-
-- 12-19 13:01 settle by ly:RELAY: started an answerer for question #9996 from ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
-- 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
-- 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
 
 ## dobby-pass-wave-followup-0ae4d0
 
