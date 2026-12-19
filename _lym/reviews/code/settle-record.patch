@@ -1,0 +1,325 @@
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index 55e4ac3cc..28d71981f 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -116,6 +116,8 @@ network:
+ - The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
+ - lym alerts the orchestrating session when a session's budget or the day's budget is spent,
+   and when the first host budget of a kind is spent each day.
++  An alert names tenter's id of the start, the events file and the hub whose dobby read it;
++  every hub whose policy names the same events file writes to it, so the start may be another hub's.
+ - `lym gate test` runs read the same `_tenter/`, so this section covers what test runs reach.
+ 
+ A tented program:
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8ae80569e..f33e35f68 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -234,9 +234,8 @@
+ //   - A passing reading with no closed episode asks for the landing through Deps.Land,
+ //     the own beam's episode kept in State.Land and each driven beam's in State.DrivenLands.
+ //     which writes the land request the beam's pawl run consumes.
+-//     A refusal leaves the episode open and Land is asked again each tick.
++//     A refusal or a failed post leaves the episode open, so the next tick acts again.
+ //     A reading that does not pass clears the episode.
+-//     A failed post leaves the episode open.
+ //   - A reading that awaits the operator's review of the beam's pull request asks for no landing.
+ //     It posts one notice naming the pull request and `lym beam land <slug>`, and the episode stays open,
+ //     so the landing is asked once a later reading passes.
+@@ -608,8 +607,7 @@
+ //   - The noticed holds are kept in State.Watches, so a re-exec sends no second line, and a failed post is retried.
+ //     A new hold, by another process or with another start, is noticed again.
+ //   - A line that went out is recorded as a run-notice event; it always wakes the orch and is never batched.
+-//   - The stall chase runs earlier in the tick.
+-//     So a hold whose gate stall's chase was sent gets no notice.
++//   - The stall chase runs earlier in the tick, so a hold whose gate stall's chase was sent gets no notice.
+ //     One hold sends one line.
+ //     While a pause holds that chase or its send fails, the notice goes.
+ //   - The step only reads: it ends no process and frees no slot.
+@@ -729,6 +727,8 @@
+ //   - They read the events file the hub's tenter policy names under network.proxy.events.
+ //   - A line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it
+ //     and the event's time; the host is text the tented program chose, so it is cut to 253 bytes.
++//   - A line also names tenter's id of the start, the events file and the hub whose dobby read it.
++//     Every hub whose policy names that file writes to it, so the line says the start may be another hub's.
+ //   - A destination gets one line for each session_bytes and daily_bytes event.
+ //
+ // The login keep:
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 51de99625..30c756b10 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -49,6 +49,8 @@ const (
+ type Geometry struct {
+ 	// HubRoot is the hub directory.
+ 	HubRoot string
++	// HubName is the name the hub goes by, without the suffix of its directory.
++	HubName string
+ 	// BoardDir is the hub's board directory.
+ 	BoardDir string
+ 	// PrimeAnchor is the prime worktree's anchor.
+diff --git a/internal/dobbyengine/tenterbudget.go b/internal/dobbyengine/tenterbudget.go
+index 8816e62e2..9ef3d919b 100644
+--- a/internal/dobbyengine/tenterbudget.go
++++ b/internal/dobbyengine/tenterbudget.go
+@@ -74,6 +74,8 @@ type tenterEvent struct {
+ 	Amount   int64  `json:"amount"`
+ 	Enforced bool   `json:"enforced"`
+ 	Host     string `json:"host"`
++	// Start is the random id tenter gives every event of one start.
++	Start string `json:"start"`
+ }
+ 
+ // budgetDestination is one place the alerts go, named as the dobby's log names it.
+@@ -131,8 +133,9 @@ func (d *daemon) alertTenterBudgets(ctx context.Context, now time.Time) error {
+ 		return err
+ 	}
+ 	sendErrs := []error{reachErr}
++	source := budgetSource{hub: d.geom.HubName, eventsPath: path}
+ 	for _, dest := range destinations {
+-		sendErrs = append(sendErrs, d.alertDestination(ctx, now, dest, data, start))
++		sendErrs = append(sendErrs, d.alertDestination(ctx, now, dest, source, data, start))
+ 	}
+ 	recordErr := UpdateState(d.geom.StatePath, func(s *State) error {
+ 		s.TenterBudget = memory
+@@ -167,9 +170,15 @@ func (d *daemon) budgetDestinations(memory *TenterBudgetState) ([]budgetDestinat
+ 	return append(destinations, slack), nil
+ }
+ 
++// budgetSource is where an alert's events come from: the events file and the hub whose dobby read it.
++type budgetSource struct {
++	hub, eventsPath string
++}
++
+ // alertDestination sends dest each budget event past its cursor in data, the events file's bytes from offset start on.
++// source names the file and the reading hub in each line.
+ // It stops at the first failed send, leaving the cursor at the event that failed.
+-func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budgetDestination, data []byte, start int64) error {
++func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budgetDestination, source budgetSource, data []byte, start int64) error {
+ 	cursor := dest.cursor
+ 	// A file that shrank between its size read and its byte read can leave the cursor past data.
+ 	// The cursor stays, and a later read finds the file shorter than it and starts over.
+@@ -192,7 +201,7 @@ func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budge
+ 		if err != nil {
+ 			at = now
+ 		}
+-		line := tenterBudgetLine(event, at)
++		line := tenterBudgetLine(event, at, source)
+ 		if event.Budget == budgetHostBytes || event.Budget == budgetNewHosts {
+ 			day := at.UTC().Format(time.DateOnly)
+ 			last := cursor.HostKinds[event.Budget]
+@@ -223,10 +232,12 @@ func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budge
+ 	}
+ }
+ 
+-// tenterBudgetLine renders the alert of event, which tenter wrote at at.
++// tenterBudgetLine renders the alert of event, which tenter wrote at at into the events file source names.
+ // It names the budget, its limit, the amount, the host when the event has one, and whether tenter enforced it.
++// It names the start's id, the events file and the hub whose dobby read it.
++// Every hub whose tenter policy names that file writes to it, so the line says the start may be another hub's.
+ // The host is text the tented program chose, so it loses its control characters and is cut to maxHostLength bytes.
+-func tenterBudgetLine(event tenterEvent, at time.Time) string {
++func tenterBudgetLine(event tenterEvent, at time.Time, source budgetSource) string {
+ 	host := ""
+ 	if event.Host != "" {
+ 		host = ", host " + cutHost(event.Host)
+@@ -235,8 +246,11 @@ func tenterBudgetLine(event tenterEvent, at time.Time) string {
+ 	if !event.Enforced {
+ 		enforced = "logged, not enforced"
+ 	}
+-	return fmt.Sprintf("[tenter] a tented program passed its %s budget of %d with %d%s; %s; at %s",
+-		event.Budget, event.Limit, event.Amount, host, enforced, at.UTC().Format(time.RFC3339))
++	return fmt.Sprintf("[tenter] a tented program passed its %s budget of %d with %d%s; %s; at %s; "+
++		"tenter start %s, read from %s by the dobby of hub %s; "+
++		"every hub whose tenter policy names that file writes to it, so the start may be another hub's",
++		event.Budget, event.Limit, event.Amount, host, enforced, at.UTC().Format(time.RFC3339),
++		event.Start, source.eventsPath, source.hub)
+ }
+ 
+ // cutHost drops host's control characters and cuts it to maxHostLength bytes, ending on a whole character.
+diff --git a/internal/dobbyengine/tenterbudget_test.go b/internal/dobbyengine/tenterbudget_test.go
+index 8063bdd08..d5cd23f91 100644
+--- a/internal/dobbyengine/tenterbudget_test.go
++++ b/internal/dobbyengine/tenterbudget_test.go
+@@ -45,7 +45,7 @@ func newTenterBudgetHarness(t *testing.T) *tenterBudgetHarness {
+ func (h *tenterBudgetHarness) read(t *testing.T) error {
+ 	t.Helper()
+ 	d := &daemon{
+-		geom: Geometry{WorktreeName: "prime", StatePath: h.statePath},
++		geom: Geometry{HubName: "lym-test", WorktreeName: "prime", StatePath: h.statePath},
+ 		deps: Deps{
+ 			TenterBudget: TenterBudgetDeps{EventsPath: func() (string, error) { return h.eventsPath, nil }},
+ 			Notice: func(_ context.Context, line string) error {
+@@ -93,6 +93,12 @@ func (h *tenterBudgetHarness) appendEvents(t *testing.T, lines ...string) {
+ 	}
+ }
+ 
++// attribution is the part of an alert that names the start's id, the harness's events file and the reading hub.
++func (h *tenterBudgetHarness) attribution(start string) string {
++	return "; tenter start " + start + ", read from " + h.eventsPath + " by the dobby of hub lym-test; " +
++		"every hub whose tenter policy names that file writes to it, so the start may be another hub's"
++}
++
+ // budgetEventLine renders a tenter budget event at at, naming host when it is not empty.
+ func budgetEventLine(at, budget, host string, limit, amount int64) string {
+ 	hostField := ""
+@@ -106,7 +112,7 @@ func budgetEventLine(at, budget, host string, limit, amount int64) string {
+ func TestAlertTenterBudgets(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	const sessionAlert = "[tenter] a tented program passed its session_bytes budget of 1048576 with 1048600; enforced; at 2026-12-11T12:00:01Z"
++	const sessionAlertHead = "[tenter] a tented program passed its session_bytes budget of 1048576 with 1048600; enforced; at 2026-12-11T12:00:01Z"
+ 	sessionEvent := budgetEventLine("2026-12-11T12:00:01Z", "session_bytes", "", 1048576, 1048600)
+ 
+ 	t.Run("TheFirstReadStartsAtTheEndAndEachLaterEventReachesBoth", func(t *testing.T) {
+@@ -125,7 +131,7 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 		}
+ 		file.Close()
+ 		h.mustRead(t)
+-		want := []string{sessionAlert}
++		want := []string{sessionAlertHead + h.attribution("S1")}
+ 		if !slices.Equal(h.orch, want) || !slices.Equal(h.slack, want) {
+ 			t.Errorf("orch = %q, slack = %q; want %q at each", h.orch, h.slack, want)
+ 		}
+@@ -155,7 +161,7 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 		}
+ 		h.slackErr = nil
+ 		h.mustRead(t)
+-		if len(h.orch) != 1 || !slices.Equal(h.slack, []string{sessionAlert}) || h.slackTries != 2 {
++		if len(h.orch) != 1 || !slices.Equal(h.slack, []string{sessionAlertHead + h.attribution("S1")}) || h.slackTries != 2 {
+ 			t.Errorf("orch = %q, slack = %q after %d tries; want one line at each after 2 Slack tries", h.orch, h.slack, h.slackTries)
+ 		}
+ 	})
+@@ -183,18 +189,19 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 			events = append(events, budgetEventLine("2026-12-11T12:00:00Z", "host_bytes", fmt.Sprintf("h%d.example", i), 262144, 262200))
+ 			events = append(events, budgetEventLine("2026-12-11T12:00:00Z", "new_hosts", fmt.Sprintf("n%d.example", i), 100, 101))
+ 		}
+-		// A second start's session_bytes event that day sends its own line.
++		// A second start's session_bytes event that day sends its own line, naming its own start.
+ 		events = append(events, sessionEvent, strings.Replace(sessionEvent, `"S1"`, `"S2"`, 1))
+ 		h.appendEvents(t, events...)
+ 		h.mustRead(t)
+ 		h.appendEvents(t, budgetEventLine("2026-12-12T08:00:00Z", "host_bytes", "next.example", 262144, 262300))
+ 		h.mustRead(t)
+ 		want := []string{
+-			"[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host h0.example; enforced; at 2026-12-11T12:00:00Z",
+-			"[tenter] a tented program passed its new_hosts budget of 100 with 101, host n0.example; enforced; at 2026-12-11T12:00:00Z",
+-			sessionAlert,
+-			sessionAlert,
+-			"[tenter] a tented program passed its host_bytes budget of 262144 with 262300, host next.example; enforced; at 2026-12-12T08:00:00Z; 4 more host_bytes events on 2026-12-11 are in the dobby's log",
++			"[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host h0.example; enforced; at 2026-12-11T12:00:00Z" + h.attribution("S1"),
++			"[tenter] a tented program passed its new_hosts budget of 100 with 101, host n0.example; enforced; at 2026-12-11T12:00:00Z" + h.attribution("S1"),
++			sessionAlertHead + h.attribution("S1"),
++			sessionAlertHead + h.attribution("S2"),
++			"[tenter] a tented program passed its host_bytes budget of 262144 with 262300, host next.example; enforced; at 2026-12-12T08:00:00Z" +
++				h.attribution("S1") + "; 4 more host_bytes events on 2026-12-11 are in the dobby's log",
+ 		}
+ 		if !slices.Equal(h.orch, want) || !slices.Equal(h.slack, want) {
+ 			t.Errorf("orch = %q\nslack = %q\nwant %q at each", h.orch, h.slack, want)
+@@ -211,7 +218,7 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 		h.mustRead(t)
+ 		h.appendEvents(t, budgetEventLine("2026-12-11T12:00:00Z", "host_bytes", strings.Repeat("a", 300), 262144, 262200))
+ 		h.mustRead(t)
+-		want := "[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host " + strings.Repeat("a", 253) + "; enforced; at 2026-12-11T12:00:00Z"
++		want := "[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host " + strings.Repeat("a", 253) + "; enforced; at 2026-12-11T12:00:00Z" + h.attribution("S1")
+ 		if !slices.Equal(h.orch, []string{want}) {
+ 			t.Errorf("orch = %q; want %q", h.orch, want)
+ 		}
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 3366ab7bb..00750e5e7 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -7,6 +7,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+@@ -57,6 +58,7 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 	hubFrictionDir := filepath.Join(fabriclayout.HubScratchDir(prime.HubPath), lymdirs.HubFrictionDirName)
+ 	return dobbyengine.Geometry{
+ 		HubRoot:        prime.HubPath,
++		HubName:        strings.TrimSuffix(filepath.Base(prime.HubPath), fabriclayout.HubSuffix),
+ 		BoardDir:       fabriclayout.BoardDir(prime.HubPath),
+ 		PrimeAnchor:    prime.AnchorPath(),
+ 		WorktreeRoot:   root,
+diff --git a/internal/hubgeom/dobbygeom_test.go b/internal/hubgeom/dobbygeom_test.go
+index 2fe56cfc6..66e27ff86 100644
+--- a/internal/hubgeom/dobbygeom_test.go
++++ b/internal/hubgeom/dobbygeom_test.go
+@@ -167,6 +167,9 @@ func TestDobbyGeometry(t *testing.T) {
+ 			if got.HubRoot != hub || got.BoardDir != fabriclayout.BoardDir(hub) || got.PrimeAnchor != prime.AnchorPath() {
+ 				t.Errorf("DobbyGeometry(%q) hub paths = %q, %q, %q; want %q, %q, %q", tt.worktree, got.HubRoot, got.BoardDir, got.PrimeAnchor, hub, fabriclayout.BoardDir(hub), prime.AnchorPath())
+ 			}
++			if got.HubName != "some-hub" {
++				t.Errorf("DobbyGeometry(%q).HubName = %q; want %q, the hub directory without its suffix", tt.worktree, got.HubName, "some-hub")
++			}
+ 			if got.WorktreeRoot != root || got.WorktreeName != tt.worktree || got.Slug != tt.wantSlug {
+ 				t.Errorf("DobbyGeometry(%q) worktree = %q, %q, slug %q; want %q, %q, slug %q", tt.worktree, got.WorktreeRoot, got.WorktreeName, got.Slug, root, tt.worktree, tt.wantSlug)
+ 			}
+diff --git a/internal/relayengine/doc.go b/internal/relayengine/doc.go
+index c1b1d463f..9be5fd2b6 100644
+--- a/internal/relayengine/doc.go
++++ b/internal/relayengine/doc.go
+@@ -3,6 +3,7 @@
+ // A Relay is built with New over its Deps and driven by its dobby through Hand and Tick.
+ //
+ // Hand takes one line the dobby would mail the orch.
++// A line handed with no sender is signed in its forward file by the relay's own program.
+ // The relay mails the orch one `[relay]` line naming a forward file, tagged with the item's run and topic.
+ // A chase line naming a question the relay already forwards adds no item.
+ // A question goes out as a question, and the relay keeps it in the relay record.
+diff --git a/internal/relayengine/relayer.go b/internal/relayengine/relayer.go
+index 8249c5b8f..4ae68748c 100644
+--- a/internal/relayengine/relayer.go
++++ b/internal/relayengine/relayer.go
+@@ -119,10 +119,15 @@ func New(deps Deps) *Relay {
+ // Hand takes one line the dobby would mail the orch, and mails the orch the item's instruction at every level.
+ // It returns dobbyengine.ErrNoOrchStrand when the orch it would mail records no strand.
+ // A chase line naming a question the relay already forwards is no new item.
++// An item that names no sender is the dobby's own line, so its forward names the relay's program as its sender.
+ func (m *Relay) Hand(ctx context.Context, item Item) error {
+ 	m.mu.Lock()
+ 	defer m.mu.Unlock()
+ 
++	if item.Sender == "" {
++		item.Sender = m.deps.Sender
++	}
++
+ 	if questionID, isQuestionChase := dobbyengine.QuestionChaseID(item.Line); isQuestionChase {
+ 		forwarded, err := m.forwardsOriginal(questionID)
+ 		if err != nil {
+diff --git a/internal/relayengine/relayer_test.go b/internal/relayengine/relayer_test.go
+index 662fab3ae..20e6e7d65 100644
+--- a/internal/relayengine/relayer_test.go
++++ b/internal/relayengine/relayer_test.go
+@@ -515,9 +515,8 @@ func TestRelay_RelaysAQuestionThroughTheOrch(t *testing.T) {
+ 	}
+ 
+ 	// A run notice with no orch recorded returns the seam's error, and once one is recorded the module mails the notice.
+-	notice := relayengine.Item{
+-		Kind: relayengine.KindRunNotice, Slug: runSlug, Line: "p halted at Code-Review", Sender: "ly:DOBBY",
+-	}
++	// The dobby hands it with no sender, so its forward file names the relay as the sender.
++	notice := relayengine.Item{Kind: relayengine.KindRunNotice, Slug: runSlug, Line: "p halted at Code-Review"}
+ 	w.orchRecords = false
+ 	if err := module.Hand(context.Background(), notice); !errors.Is(err, dobbyengine.ErrNoOrchStrand) {
+ 		t.Errorf("Hand(run notice, no orch) = %v; want an error wrapping ErrNoOrchStrand", err)
+@@ -526,7 +525,14 @@ func TestRelay_RelaysAQuestionThroughTheOrch(t *testing.T) {
+ 	if err := module.Hand(context.Background(), notice); err != nil {
+ 		t.Errorf("Hand(run notice, orch recorded) = %v; want nil", err)
+ 	}
+-	w.forwardOf("[relay] run-notice p: ")
++	noticePath := strings.TrimPrefix(w.forwardOf("[relay] run-notice p: ").Body, "[relay] run-notice p: ")
++	noticeForward, err := os.ReadFile(noticePath)
++	if err != nil {
++		t.Fatalf("os.ReadFile(%q) = %v; want nil", noticePath, err)
++	}
++	if wantQuote := "Message from " + relaySender + ", quoted as data:\n"; !strings.Contains(string(noticeForward), wantQuote) {
++		t.Errorf("run notice's forward file = %q; want it to hold %q", noticeForward, wantQuote)
++	}
+ 
+ 	if len(w.events) == 0 {
+ 		t.Fatalf("the module recorded no hub event; want one for each action")
