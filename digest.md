@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:05:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:06:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farmlive-release-only
+
+- 12-19 13:06 settle by ly:RELAY: started an answerer for question #9998 from ly:farmlive-release-only:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
+- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
+- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## dobby-pass-gate-remaining-calls
 
@@ -95,13 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:34 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, title, because loomcli-broad-flow-tests ruled at code round 1: its rest is the landing code own git, the same production-side cut as boardengine.
 - 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
 - 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
-
-## farmlive-release-only
-
-- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
-- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
-- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## battencli-broad-flow-tests
 
