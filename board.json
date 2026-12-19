@@ -1338,7 +1338,11 @@
         517
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "dobby-pass-wave-followup-a0c69b",
+        "land-notice-missing-on-landing",
+        "lym-long-lived-heap-cut"
+      ],
       "touches": [
         "internal/landingshed",
         "internal/fabricengine/landing.go",
@@ -1349,7 +1353,7 @@
       "body": "Imported from [issue #517](https://github.com/Knatte18/loomyard/issues/517).\n\n## Seen\n\n`lym beam merge-parent \u003cbeam\u003e` filed `\u003cbeam\u003e-merge-in`. Its run made the right merge commit on its task branch,\na true merge whose parents are the beam's head and the parent branch's head, with a tree equal to the beam's head,\nsince the parent's new commit only carried changes the beam already held.\n\nThe dobby then posted `[dobby notice] \u003cbeam\u003e-merge-in: landed as a31394d9d429`,\nnaming an older merge commit of the beam with the same subject, \"Merge main into \u003cbeam\u003e\", from an earlier merge-in three days before.\nThe beam branch was not advanced: it stayed on its old head, without the parent in its history,\nso `lym beam pr open` kept refusing with the conflict against the parent.\nTeardown then deleted the task branch locally and on origin, leaving the merge commit reachable from no branch.\n\nThe orch recovered it by pointing a local branch at the merge commit and running `lym fabric merge` from the beam worktree.\n\n## Expected\n\nThe landing of a merge-in task advances the beam to the task's merge commit, keeping the parent in the beam's history,\nalso when the merge's tree equals the beam's head.\nIt never reports a landing by an older commit found by subject, and it never deletes the task branch before the beam holds its commit.",
       "status": "draft",
       "created": "2026-12-19T20:50:55Z",
-      "revised": "2026-12-19T20:51:49Z",
+      "revised": "2026-12-19T20:52:19Z",
       "profile": "solid"
     },
     {
