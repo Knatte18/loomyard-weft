@@ -1,6 +1,6 @@
 # P2 Make the gates fast again
 
-Rendered 2026-12-19 10:42 UTC; every age below is as of then.
+Rendered 2026-12-19 10:46 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
@@ -23,19 +23,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 55m<br>55m | gate |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | T6 |  |  | 59m<br>59m | gate |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T6<br>T3 |  |  | 55m<br>55m | gate, testkit |
+| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T6<br>T3 |  |  | 59m<br>59m | gate, testkit |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 50m<br>50m | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T3<br>T9<br>T6 |  |  | 54m<br>54m | gate, farm, deploy |
 
 ## Enhancements (1)
 
