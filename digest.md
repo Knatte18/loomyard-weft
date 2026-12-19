@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:23:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:23:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## loomcli-pair-beam-git-cut
 
+- 12-19 14:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 14:23 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the per-package git listing was the measurement step that chose the cuts, done through the census calls the record's first added entry allowed and acted on in its second added entry and the change description's caller breakdown; not a separate deliverable, so no fixer work. F1 and F2 are closed by the verifier, no BLOCKING finding is open and the live gate is not red.
 - 12-19 14:05 settle by ly:RELAY: relayed ly:orch's answer to question #10039 to ly:loomcli-pair-beam-git-cut:darn, because the orch answered the forward of the question
 - 12-19 14:04 settle by ly:orch: decision add: Land the in-scope cuts; production git goes to separate tasks, because The rest of the git cost lives in landingshed, hubforge and fabricengine, outside this run's touches and partly under git-reads-in-process; a separate task per area keeps runs from colliding.
