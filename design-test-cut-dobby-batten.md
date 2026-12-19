@@ -2,8 +2,6 @@
 
 `test-cut-dobby-batten` · Task · enhancement, testkit
 
-Depends on: [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md)
-
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
