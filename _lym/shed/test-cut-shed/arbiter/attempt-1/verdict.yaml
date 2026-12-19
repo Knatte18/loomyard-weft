@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  Hard-cap escalation of Discussion-Bouncer round 2. Round 2 holds no open BLOCKING finding:
+  verification closed F1 (wake-restart rule staged into its own pure function, decision-record.md:73-77)
+  and F2 (Wait excepted from the nil rows, :121 and :251). The ledger still marks open the round-1
+  carries F3 and F5 (design-wrong) and F4 (mechanical), only because no round past the hard cap
+  re-reviews them, but the round-2 fixer applied each and the record now answers them:
+  F3: D4's sheddriver flow (:118-122) and its criterion (:251) add the network-failure wait under its
+  wait record, the pause hold and the hand-over with a failed successor spawn, asserting seam-call order
+  and the hand-over's notice, lock release and spawn order; these match the TestGoDriver_Settle cases
+  at drive_test.go:375-393, :745 and :760.
+  F4: D4's loomshed tier1 red-first table (:105) now holds the prose-only and code-beside-prose
+  merge-base diff cases.
+  F5: D7 (:174-180) and the Notes (:266) write the before rows into a tracked record file before any
+  changing card, have Describe copy them, and run the before and after calls with --no-carry, a flag
+  `lym gate test --help` documents.
+  The fix in place answers every open design-wrong finding, so the call-rules' hard-cap rule lets the
+  arbiter accept. The scope is still open (Discussion), so no rulings apply; no decision was needed
+  beyond what the record already says.
+verbs:
+  - |-
+    lym loom circling accept test-cut-shed
