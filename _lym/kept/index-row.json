@@ -1,0 +1,17 @@
+{
+  "slug": "test-growth-guard",
+  "handle": "T20",
+  "title": "Keep test suites from regrowing: fix rows over new tests, and a test count baseline",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ee855466727454189d0bdca911ba1ac9c4546f6d",
+  "landing_time": "2026-12-19T15:38:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
