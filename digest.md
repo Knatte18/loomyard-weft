@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:32:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:32:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 land-notice-missing-on-landing
+
+- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## test-cut-loom-plan
 
