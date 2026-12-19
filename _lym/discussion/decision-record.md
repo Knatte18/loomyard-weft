@@ -38,6 +38,20 @@ A further 95 were picked by the chooser, with no cause given: tier0 (74) is weig
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F6 (class decision, severity MEDIUM, open in rounds 1)
+  - F7 (class decision, severity MEDIUM, open in rounds 1)
+  - farm-first-wait-bounded-per-call-not-per-run (class design, severity MEDIUM, open in rounds 1)
+  - farm-first-waits-on-ssh-start-of-down-peer (class decision, severity MEDIUM, open in rounds 1)
+  - farm-wait-lost-behind-draining-listener (class design, severity MEDIUM, open in rounds 1)
+  - gate-host-settings-text-stale (class consistency, severity MEDIUM, open in rounds 1)
+  - no-verdict-rerun-local-during-redeploy (class decision, severity MEDIUM, open in rounds 1)
+  - summary-omits-unrun-tier1-tests (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
