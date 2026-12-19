@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 12:19 UTC; every age below is as of then.
+Rendered 2026-12-19 12:22 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -27,34 +27,33 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 3d · Owner `neve`
 
-## [P2 Make the gates fast again](project-gate-speed.md) (9)
+## [P2 Make the gates fast again](project-gate-speed.md) (8)
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
-### Running (5)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | landing · Finalize | neve | `A [1]` | 2h<br>56m | gate |
-| T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 55m<br>55m | testkit |
-| T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 54m<br>54m | testkit |
-| T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 54m<br>54m | testkit |
-| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `B [2]` | 54m<br>54m | testkit |
+| T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 57m<br>57m | testkit |
+| T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 57m<br>57m | testkit |
+| T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 57m<br>57m | testkit |
+| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Code-Burler-Fix | neve | `A [1]` | 57m<br>57m | testkit |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn |  | 1 |  | 2h<br>58m | gate, testkit |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | T14 |  |  | 15h<br>15h | dobby, batten |
-| T9 | **Cut internal/gatecli test time to the 60 s package budget** | [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md) | darn | T3 |  |  | 2h<br>56m | gate, testkit |
-
-### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 2h<br>55m | gate, farm, deploy |
+| T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | T9 |  |  | 2h<br>58m | gate, farm, deploy |
 
 ### Enhancements (1)
 
@@ -74,11 +73,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Layer C (1)
+### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T10 |  |  | 16h<br>55m | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | T10 |  |  | 16h<br>58m | shuttle, cwd, gate, codex, docs |
 
 ### Enhancements (1)
 
@@ -94,7 +93,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | landing · Finalize | neve | `B [2]` | 16h<br>16h | dobby, batten |
+| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | landing · Finalize | neve | `A [1]` | 16h<br>16h | dobby, batten |
 
 ### Layer B (1)
 
@@ -102,17 +101,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T14<br>T1 |  |  | 2h<br>2h | dobby, tender, batten, board, landing |
 
-### Layer C (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 2h<br>2h | dobby, batten, landing |
-
-### Layer D (1)
+### Layer C (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 16h<br>1h | shuttle |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 2h<br>2h | dobby, batten, landing |
 
 ### Enhancements (1)
 

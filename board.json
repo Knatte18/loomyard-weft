@@ -324,7 +324,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\n`lym gate report` lists the slowest tests per tier, each with its package, elapsed seconds and the host it ran on,\nread from the go-json output the gate's tier runs already record, newest whole-tree run per package.\nA run cutting test time then starts from that list, as the fabricengine cut started from its slowest tests.\n\nIt also lists each tier run's own figures, its tier, host, wall seconds and CPU seconds,\nso a whole-tree timing such as `docs/research/bench-tier-times-neve-septim.md` reads tier 1 and tier 2 per host from the verb alone\n(finding 1 of that report: the report today gives no tier, wall or CPU seconds per run, and reading the run records in place of the verb is ruled out since `98be4f72a`).\n\n## Limits\n\n- Read only what the tier runs record now; add no new measuring run.\n  Where a run record lacks a figure, record it at the tier run and say so in the change description.\n- Fold the proof into an existing gate report test as rows; add no test function.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-19T09:47:17Z",
       "revised": "2026-12-19T11:23:32Z",
       "released": "2026-12-19T09:47:25Z",
