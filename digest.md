@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:05:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:06:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-ideengine
+
+- 12-19 20:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
+- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
+- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
+- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
+- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
+- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
+- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## U1 step-test-cut-gate-repo-f9c01ed5
 
@@ -72,19 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## T13 test-fold-ideengine
-
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, because The pilot gates the further wave
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Re-release the pilot as darn
-- 12-19 20:04 board-write by ly:orch: changed T13 test-fold-ideengine: profile light → none, recipe tapestry → darn, because Operator: the pilot runs as darn; the brief already names the tests to fold and the measure
-- 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 20:04 settle by ly:orch: cancel --remove, because Operator switches the pilot from tapestry to darn: the brief already names the tests to fold and the measure
-- 12-19 20:04 board-write by operator: changed T13 test-fold-ideengine: status running · Discussion-Write → draft
-- 12-19 19:58 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
-- 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
-- 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
 
 ## test-cut-webster
 
