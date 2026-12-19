@@ -60,13 +60,25 @@ Duplicates across lenses are merged into one line.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1 — D2 left the `loomcli` candidates to the plan: fixed; each candidate now carries a verdict from the code, and none moves into `loomcore`.
+- F2 — burler's pure function lacked the run-error branches and read order: fixed; D2 names the precedence, D5 keeps the run-error rows, a criterion checks them.
+- F3 — D6's cost call could be carried: fixed; D6 prescribes `--no-carry`, a non-zero processes figure, and pins the tool facts.
+- F4 — rows asked per case, finding and marker: fixed in D2's criterion and D4's `planparser` and `burlerengine` bullets.
+- F5 — the `stencilpins` flow had no home: fixed; it becomes a step of the flow holding the `smoke_prebootstrap` steps.
+- F6 — `EncloseAt` kept an inline precedence: fixed; it calls the same function, with the length check as a fact.
+- F7 — the git failure was not stated matchable: fixed in the criterion.
+- F8 — fixture deletion ignored tier0 readers: fixed in D5.
+- F9 — snapshot zeroes: fixed in the Constraints table.
 
 ## Question ledger
 
 - Q1 (auto-pick): cut each package on its own, `loomcli` mainly by fold since its rules already moved. Picked as D1, from the earlier `loomcli` commits.
 - Q2 (auto-pick): which rules move. Picked D2: `loomcli` leftovers into `loomcore`, `planglyph`'s git failure mapping, `burlerengine`'s outcome mapping; no move elsewhere.
+  Round 1 found every `loomcli` candidate already decided elsewhere, so no `loomcli` rule moves.
 - Q3 (auto-pick): one rig per package, folding standing fakes with no new stand-in kind. Picked as D3.
 - Q4 (auto-pick): the flows per package, `planglyph` `tier1` eight to two, `loomcli` single-case flows into families with the builder cap lowered. Picked as D4.
 - Q5 (auto-pick): `internal/loomcore` in scope as the home of moved rules though the touch list omits it, since `PATTERN-loom-core` names it.
+  Round 1 moved it to Scope Out, since no rule moves into it.
 - Q6 (auto-pick): no PATTERN entry changes; the cut follows `PATTERN-loom-core` and `PATTERN-test-speed` as they stand.
