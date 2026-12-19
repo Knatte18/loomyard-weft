@@ -26,6 +26,12 @@ Its tests matter when a release goes out, not on each change.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): The hub orch applies the tier5 gate config after landing
+
+Decision: This run lands the code only. Once it lands, the hub orch applies the three gate.yaml changes the run named (tiers.tier5 with its watch_paths, gates.release with tiers [5] and scope all, and tier 5 added to gates.batch, webster-fix, darn-write, code-burler-fix and harden-burler-fix) from the prime, with the lym built from the landing. After figures are measured after that, outside this run.
+
+Rationale: gate.yaml is hub-wide and a run may not write it; the installed lym may not accept watch_paths or a release gate key until the landing's build is installed, so the config follows the landing.
+
 ## Constraints
 
 ## Auto-mode assumptions
