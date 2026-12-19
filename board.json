@@ -743,6 +743,23 @@
       "revised": "2026-12-19T19:59:37Z",
       "released": "2026-12-19T19:59:48Z",
       "profile": "solid"
+    },
+    {
+      "id": 3164,
+      "handle": "U1",
+      "slug": "step-test-cut-gate-repo-f9c01ed5",
+      "title": "Operator step for test-cut-gate-report, asked in question #10332",
+      "kind": "note",
+      "labels": [
+        "user"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Agent `ly:test-cut-gate-report:weaver` of run `test-cut-gate-report` asked, in its question #10332, for a step only the operator can take.\n\nThe step: `lym peer start   # on septim, then run the peer setup script it prints (inside the distribution), with a lym that takes hub build eb04cb4e8217`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-test-cut-gate-repo-f9c01ed5\",\"status\":\"done\"}'`.\n",
+      "created": "2026-12-19T20:05:17Z",
+      "revised": "2026-12-19T20:05:17Z"
     }
   ],
   "prime_owner": "neve",
