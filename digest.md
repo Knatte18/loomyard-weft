@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:25:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:25:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stale-five-hour-window-shown
+
+- 12-19 20:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. The Scope aims that the pick and fallback cap never weigh a stale five-hour figure; a window whose reset is still ahead is at most five hours old and not stale, and the board entry's Where to look names that a missing window has more than one cause (a not-yet-started window, an unreadable one), so dropping a running figure on one lacking reading would lose a real figure. F2-F6 fixed by the round's fixer; no BLOCKING finding, live gate not red.
+- 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: released, status draft → none, because release of the darn task made from B1: no feature label, no operator hold
+- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: a bug note becomes a darn task of profile light (lym board entry-types)
+- 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## test-cut-gate-report
 
@@ -296,13 +304,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
 - 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
-
-## stale-five-hour-window-shown
-
-- 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: released, status draft → none, because release of the darn task made from B1: no feature label, no operator hold
-- 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: body, handle B1 → T3, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: a bug note becomes a darn task of profile light (lym board entry-types)
-- 12-19 19:43 board-write by ly:orch: created B1 stale-five-hour-window-shown (note), because The operator says B has no five-hour window any more; lym still weighs a stale one
 
 ## U1 test-cut-second-wave
 
