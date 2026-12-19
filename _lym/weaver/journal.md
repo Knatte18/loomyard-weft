@@ -152,3 +152,14 @@ Reads:
 - `internal/shedverbs/loopwait_test.go` lines 1-420: the second-waiter subtests, the waiter flow, the exit-evidence and snapshot tables and the envelope currency table
 - `internal/shedverbs/loop_test.go` lines 35-180: the loop flow table over scripted children
 - `internal/shedverbs/loop_unix_integration_test.go`: the process-tree table and the helpers its rows call
+
+## Batch 23-shedverbs-cut, attempt 1
+
+shedverbs is done: 71 top-level tests and 6535 test lines, tier1 110 git calls and 123 processes (before: 138 and 151).
+The card named `waitFor` and `waitUntil` as pollers to fold, but `waitFor` runs one `step --until-stop` invocation and does not poll, so both stay.
+The status seeds are folded into `seedStatus`, which takes an optional halted state.
+Grouping every deletion of one file into small Edit blocks, one block per function or table row, worked without a failed match.
+The card gate's farm run ran short of free space twice and was repeated on this machine; its cold fixer added a comment-wrap commit.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver, shedrecipe, shedengine and shedverbs

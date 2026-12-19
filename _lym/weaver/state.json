@@ -638,7 +638,7 @@
         "23-shedverbs-cut"
       ],
       "profile": "dag",
-      "estimate": 239312,
+      "estimate": 242948,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -654,7 +654,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 100400,
+        "read_union": 104036,
         "cards": [
           {
             "card": 23,
@@ -666,14 +666,14 @@
               "file:internal/shedverbs/goto_test.go": 2892,
               "file:internal/shedverbs/human_test.go": 3528,
               "file:internal/shedverbs/loop_helper_test.go": 552,
-              "file:internal/shedverbs/loop_integration_test.go": 1800,
-              "file:internal/shedverbs/loop_test.go": 18636,
-              "file:internal/shedverbs/loopwait_test.go": 13800,
+              "file:internal/shedverbs/loop_integration_test.go": 1812,
+              "file:internal/shedverbs/loop_test.go": 18768,
+              "file:internal/shedverbs/loopwait_test.go": 15264,
               "file:internal/shedverbs/pause_test.go": 3408,
               "file:internal/shedverbs/run_test.go": 3300,
               "file:internal/shedverbs/status.go": 3432,
               "file:internal/shedverbs/status_test.go": 10788,
-              "file:internal/shedverbs/step_test.go": 11928,
+              "file:internal/shedverbs/step_test.go": 13956,
               "file:internal/shedverbs/steprecord_test.go": 4536,
               "file:internal/shedverbs/testsupport_test.go": 9084,
               "package:_lym/landing": 2000,
@@ -1583,6 +1583,30 @@
         "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c"
       ]
     },
+    "23": {
+      "slug": "shedverbs-cut",
+      "cards": [
+        "23-shedverbs-cut"
+      ],
+      "cardHashes": {
+        "23-shedverbs-cut": "1005f16db66c86226f4d2eec78e76cffd516c86921ba1d1c1a076366ed18083a"
+      },
+      "startSha": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:21:33Z",
+      "begunAt": "2026-12-19T20:21:33Z",
+      "endedAt": "2026-12-19T20:46:44Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "23-shedverbs-cut",
+        "status": "done",
+        "head_sha": "d8360b92a27a179d8cfec157ca69782cfe13d2fd"
+      },
+      "cardShas": [
+        "d8360b92a27a179d8cfec157ca69782cfe13d2fd"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1821,6 +1845,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:52:12Z"
+    },
+    {
+      "batch": 23,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/23-shedverbs-cut-a1.yaml",
+      "strandGuid": "c5ca32ce548a6f2639c3d8c600708173",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:21:33Z"
     }
   ],
   "batchEnds": {
@@ -1830,10 +1864,11 @@
     "16": "1d20882de29b582a56269b4a711dc2fddeb97a6c",
     "17": "56a97a23417c2eda6892721d4c56cd9c5ec95cf6",
     "18": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c",
+    "23": "d8360b92a27a179d8cfec157ca69782cfe13d2fd",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c"
+  "lastEnd": "d8360b92a27a179d8cfec157ca69782cfe13d2fd"
 }

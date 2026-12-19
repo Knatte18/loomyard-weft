@@ -1,0 +1,11 @@
+status: OK
+head_sha: d8360b92a27a179d8cfec157ca69782cfe13d2fd
+journal: |
+  shedverbs is done: 71 top-level tests and 6535 test lines, tier1 110 git calls and 123 processes (before: 138 and 151).
+  The card named `waitFor` and `waitUntil` as pollers to fold, but `waitFor` runs one `step --until-stop` invocation and does not poll, so both stay.
+  The status seeds are folded into `seedStatus`, which takes an optional halted state.
+  Grouping every deletion of one file into small Edit blocks, one block per function or table row, worked without a failed match.
+  The card gate's farm run ran short of free space twice and was repeated on this machine; its cold fixer added a comment-wrap commit.
+reads:
+  - path: _lym/landing/test-cut-figures.md
+    holds: "before rows per package and the finished Deleted tests sections for sheddriver, shedrecipe, shedengine and shedverbs"
