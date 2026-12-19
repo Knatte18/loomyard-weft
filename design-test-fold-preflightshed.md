@@ -1,6 +1,6 @@
 # Fold preflightshed tests into a few broad flows that build fixtures once
 
-`test-fold-preflightshed` · Task · enhancement, testkit · draft
+`test-fold-preflightshed` · Task · enhancement, testkit
 
 ## Why
 
