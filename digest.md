@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:25:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:25:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 test-growth-guard
 
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
 - 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## loomcli-pair-beam-git-cut
@@ -1362,7 +1363,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: chained after weave-batch-skew-misclassed, which already waits on the other two named waits; the run it follows is kept.
 - 12-18 14:26 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: depends_on, because Triage of E4: waits its listing names; the task shares the loom label with each.
 - 12-18 14:25 board-write by ly:triage: changed T14 planparser-exten-followup-8869ec: handle E4 → T14, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of E4 alone: enhancement note becomes a darn light task by the entry-types rule for enhancement.
-- 12-18 14:25 board-write by operator: created E4 planparser-exten-followup-8869ec (note)
 
 ## gates-skip-guards-and-new-tests
 
@@ -1615,8 +1615,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 14:27 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F2 (LOW, decision) accepted as a gap, as the parent's and the round-1 arbiter's rulings in the decision record already settle (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up already on the board as planparser-exten-followup-8869ec). Round 2 is at the hard cap, CONVERGED, no open BLOCKING finding, no refusal, live gate not red; the ruling leaves no fixer work.
-- 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## fork-git-guard-heredoc-data
 
