@@ -10265,3 +10265,4 @@
 {"time":"2026-12-19T14:19:56.300858239Z","id":"27b91771fc12bd21","machine":"neve","actor":"ly:orch","handle":"T9","slug":"test-cut-webster","kind":"board-write","what":"created T9 test-cut-webster (task)","why":""}
 {"time":"2026-12-19T14:19:57.486806888Z","id":"5f2bd1ddfe29701a","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-shuttle","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T14:20:01.38602273Z","id":"134a0cc026d35f13","machine":"neve","actor":"ly:orch","handle":"T9","slug":"test-cut-webster","kind":"board-write","what":"changed T9 test-cut-webster: released, status draft → none","why":"Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts."}
+{"time":"2026-12-19T14:20:02.64960124Z","id":"3d0ee86f234403df","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-webster","kind":"run-start","what":"started the run's first pass","why":""}
