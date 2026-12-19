@@ -1,6 +1,6 @@
 # Change an approved peer's slot cap with lym peer slots
 
-`peer-slots-verb` · Task · enhancement, farm, cli · running · Preflight
+`peer-slots-verb` · Task · enhancement, farm, cli · running · Record-Write
 
 ## Problem
 
