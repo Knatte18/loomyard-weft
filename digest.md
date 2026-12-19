@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:25:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:25:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-five-hour-window-shown
 
+- 12-19 20:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 20:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. The Scope aims that the pick and fallback cap never weigh a stale five-hour figure; a window whose reset is still ahead is at most five hours old and not stale, and the board entry's Where to look names that a missing window has more than one cause (a not-yet-started window, an unreadable one), so dropping a running figure on one lacking reading would lose a real figure. F2-F6 fixed by the round's fixer; no BLOCKING finding, live gate not red.
 - 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
 - 12-19 19:43 board-write by ly:triage: changed T3 stale-five-hour-window-shown: released, status draft → none, because release of the darn task made from B1: no feature label, no operator hold
