@@ -1,0 +1,30 @@
+[
+  {
+    "strandGuid": "17329a30ea14baf47ceb1140d3f0dc3a",
+    "sessionId": "f3c6aeb6-4baf-443e-8b13-8642aa0d664b",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T17:49:11Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/.lym/shuttle/42c99adc130202069702ac7463633dfb",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/.lym/shuttle/42c99adc130202069702ac7463633dfb/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T17:50:47Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "f40da359bcea62999a2e665515ca71a6",
+    "sessionId": "21baa790-4cd6-4444-9276-bd913849d747",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T17:51:30Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/.lym/shuttle/36c25c0b57f4e85f4777c7e4b6d0877b",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/.lym/shuttle/36c25c0b57f4e85f4777c7e4b6d0877b/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/deploy-race-two-landings/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-19T17:53:41Z",
+    "verdict": "passed"
+  }
+]
