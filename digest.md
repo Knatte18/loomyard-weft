@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:54:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:54:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 raddle-cross-hub-depends
+## raddle-cross-hub-depends
 
+- 12-19 08:54 landing by ly:DOBBY: raddle-cross-hub-depends: landed as 0ff86b5f2720
 - 12-19 08:54 board-write by operator: removed T7 raddle-cross-hub-depends
 - 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: released, status draft → none, because Release of the task made from B1 under the triage agent release write.
