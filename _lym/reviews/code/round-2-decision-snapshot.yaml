@@ -1,0 +1,2 @@
+titles:
+    - Git-dir ref and upstream-config writes may run in process under git's lock files
