@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:38:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:39:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-templates-fabriccli
@@ -1425,6 +1425,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:39 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; changed T5 tent-session-bytes-overrun: depends_on; changed R1 trial-step3-rer-c9a015-decisions: depends_on; changed T8 tenter-bytes-notice-names-no-run: depends_on; changed F2 bench-tier-time-b4678b-decisions: depends_on; removed T4 tent-local-tcp-blocks-vstest; removed T2 cost-baseline-gate-noise-floor; removed T12 bench-tier-times-neve-septim
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:28 board-write by operator: changed T8 tenter-bytes-notice-names-no-run: depends_on; removed T3 creel-machine-mail-link-gate; removed T7 red-first-prose-only-pass
 - 12-19 09:22 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
