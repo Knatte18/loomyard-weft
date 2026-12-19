@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:12:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:14:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-machines-live-trial
+
+- 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
+- 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
+- 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
+- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
+- 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
+- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
+- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
+- 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
+- 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
 
 ## T18 dobby-pass-pause-followup-ed4690
 
@@ -55,23 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
-
-## peer-machines-live-trial
-
-- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
-- 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
-- 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
-- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
-- 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
-- 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
 
 ## T10 farmlive-release-only
 
