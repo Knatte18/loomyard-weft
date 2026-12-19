@@ -1,0 +1,690 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 1c19e3cc8..0fa5a5475 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -110,6 +110,7 @@ func main() {
+ 
+ // runTenter runs tenter's command on args, which open with its name, and returns the exit status.
+ // The command writes its lines to stderr.
++// It drops the line for a read-only path the policy expects may be absent, which it would print at every start.
+ // It is mounted under a parent of lym's name,
+ // so each process of this binary it starts for one of its roles reaches it again through main.
+ // A failure the command has not printed itself is printed as one line.
+@@ -117,7 +118,7 @@ func runTenter(args []string, stderr io.Writer) int {
+ 	parent := &cobra.Command{Use: tenting.HostCommand, SilenceErrors: true, SilenceUsage: true}
+ 	parent.AddCommand(tentercli.Command())
+ 	parent.SetArgs(args)
+-	parent.SetErr(stderr)
++	parent.SetErr(tenting.WithoutSkippedReadOnlyLines(stderr))
+ 	err := parent.Execute()
+ 	var exit *tentercli.ExitError
+ 	// The command has printed the line of an *ExitError itself.
+diff --git a/docs/overview.md b/docs/overview.md
+index ac5bacf9a..aedfaea5b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -323,7 +323,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/autonomyengine/      the autonomy module each dobby runs at `full`, acting through `lym` verbs as children: the triage agent's start over the triage lines its dobby hands it, the timed intake, the board tidy's note removals and the draft offers
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request, bringing back the Slack relay and restarting creel's daemon while tenting is on or at shim)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while tenting is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full hands each line, and its intake and tidy lines, to the autonomy module
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also concludes the intake agent and trims the hub scoper's build cache and squashes the board branch's history daily behind `fabric.bolt_squash`, expires the records store's archive tags on origin daily behind `fabric.origin_archive_tag_retention_days`, and tells the orch when the hub's tenter policy changes and which of its keys lag the agent policy lym ships, renews the hub's account logins near their token's expiry while tenting is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full hands each line, and its intake and tidy lines, to the autonomy module
+ ├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
+ ├── internal/specverb/            the read-only verb that prints one deployed spec, the one text of a job several roles share, such as `lym board entry-types` and `lym beam triage-rules`
+ ├── internal/hubboard/            a hub's board config: the `board` module's config with the layout and foreign-hub seams set, shared by the board and view CLIs
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 410b7eacc..5238c31c8 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -420,7 +420,9 @@ and leaves the rest of the report as it was.
+   the tent now allows local TCP (`e9d520791`, `tent-local-tcp-blocks-vstest`), and a rerun is green on `cs` (`trial-step3-rer-c9a015-decisions`).
+ - [trial-step3-rer-c9a015-decisions](trial-step3-rer-c9a015-decisions.md) — step 3 of the third trial rerun on `cs` with local TCP allowed in its tent: the run's steps, its tented test calls, the budget overruns and the load around each call.
+   Outcome: open; `cs` is green, landed tented as `a751c9b`, and keeps tenting on;
+-  tented sessions still overrun `session_bytes`.
++  tented sessions still overrun `session_bytes`;
++  the orch is told which keys of a hub's approved policy lag the shipped one,
++  and the missing worktree `.claude` prints no line (`tent-policy-lag-claude-notice`).
+ - [tenting-dotnet-nuget-denied](tenting-dotnet-nuget-denied.md) — why `dotnet restore` and `dotnet build` fail inside a tent on `cs`: MSBuild's worker nodes cannot bind their pipe in `/tmp`, and behind that NuGet cannot read `~/.nuget/NuGet/NuGet.Config`, with the grants that cure both and why the `/tmp` one should not ship as it stands.
+   Outcome: open; the shipped agent policy took tenter v0.13.0's private `/tmp` and home, in which NuGet keeps its own config, and a read-only grant on `~/.nuget/packages`.
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+diff --git a/docs/research/trial-step3-rer-c9a015-decisions.md b/docs/research/trial-step3-rer-c9a015-decisions.md
+index 55e6e8572..8adda3ce5 100644
+--- a/docs/research/trial-step3-rer-c9a015-decisions.md
++++ b/docs/research/trial-step3-rer-c9a015-decisions.md
+@@ -7,7 +7,9 @@ by: trial-step3-rer-c9a015-decisions, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+   open; cs is green: its tented run committed, ran every .NET test inside the tent and landed as a751c9b;
+-  cs keeps tenting on, and the tented sessions still overran the session_bytes budget of 16384.
++  cs keeps tenting on, and the tented sessions still overran the session_bytes budget of 16384;
++  the prime's dobby now names to the orch each key of a hub's approved policy that lags the shipped one,
++  and no tented start prints a line for a missing worktree .claude (tent-policy-lag-claude-notice).
+ ```
+ 
+ A third rerun of step 3 of [the third sandbox trial](area-trial-sandboxes-round-3.md) on `cs`,
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index 80924a71b..df772da0a 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -10,6 +10,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -80,6 +81,14 @@ func hubTenterPolicy(prime *lymcwd.Location) dobbyengine.TenterPolicyDeps {
+ 		},
+ 		ChangeLine: fmt.Sprintf("[tenter] the hub's %s policy in %s changed; sessions already running keep the policy approved at their start, and unless this content is already approved on this machine, %s refuses the next launch or restart; way forward: review and approve it with %s from your own terminal, outside tenter",
+ 			tenting.Program, confinement.ConfigDir, tenting.Program, confinement.ApproveLine()),
++		LagLine: func() (string, error) {
++			keys, err := tenting.AgentPolicyLag(confinement.ConfigDir)
++			if err != nil || len(keys) == 0 {
++				return "", err
++			}
++			return fmt.Sprintf("[tenter] the hub's %s policy %s differs from %s of the loomyard repository, at the commit the running lym was built from, at %s; a key the hub sets on purpose stays as it is; way forward: bring each other key in line with the shipped policy, then ask the operator to approve the file with %s from their own terminal, outside tenter",
++				tenting.Program, confinement.GrantsFile(), tenting.AgentPolicyFile, strings.Join(keys, ", "), confinement.ApproveLine()), nil
++		},
+ 	}
+ }
+ 
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8ae80569e..c5d0e5ece 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -722,14 +722,14 @@
+ //   - Sessions already running keep the policy approved at their start;
+ //     the line names the operator's approval.
+ //     Without it the next launch or restart stops, unless this machine already approved that content.
++//   - While the policy differs from the agent policy lym ships, a line names the policy's file and the keys that differ.
++//     The orch writes the policy and the operator approves it, so the orch gets the line, and the watch edits no policy.
++//     The orch gets it each time the lag line changes, so a binary that rewords the line names the keys again.
+ //
+ // The tenter budget alerts:
+ //
+ //   - Only the dobby wired with Deps.TenterBudget.EventsPath, the prime's, runs them, right after the tenter policy watch.
+ //   - They read the events file the hub's tenter policy names under network.proxy.events.
+-//   - A line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it
+-//     and the event's time; the host is text the tented program chose, so it is cut to 253 bytes.
+-//   - A destination gets one line for each session_bytes and daily_bytes event.
+ //
+ // The login keep:
+ //
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 5d8d92d30..98e89188d 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -289,7 +289,8 @@ type Deps struct {
+ 	// TrimBuildCache removes the build cache entries no build used for a day, and returns a line naming what it removed.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TrimBuildCache trims nothing.
+ 	TrimBuildCache func(ctx context.Context, now time.Time) (string, error)
+-	// TenterPolicy watches the hub's tenter policy and posts the operator's approval once it changed.
++	// TenterPolicy watches the hub's tenter policy and posts the operator's approval once it changed,
++	// and the keys where it lags the policy lym ships.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TenterPolicy.Fingerprint watches nothing.
+ 	TenterPolicy TenterPolicyDeps
+ 	// TenterBudget reads tenter's events file and alerts the orch and Slack on each budget event.
+diff --git a/internal/dobbyengine/tenterbudget.go b/internal/dobbyengine/tenterbudget.go
+index 8816e62e2..f5aada03f 100644
+--- a/internal/dobbyengine/tenterbudget.go
++++ b/internal/dobbyengine/tenterbudget.go
+@@ -225,6 +225,7 @@ func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budge
+ 
+ // tenterBudgetLine renders the alert of event, which tenter wrote at at.
+ // It names the budget, its limit, the amount, the host when the event has one, and whether tenter enforced it.
++// It also names the event's time.
+ // The host is text the tented program chose, so it loses its control characters and is cut to maxHostLength bytes.
+ func tenterBudgetLine(event tenterEvent, at time.Time) string {
+ 	host := ""
+diff --git a/internal/dobbyengine/tenterpolicy.go b/internal/dobbyengine/tenterpolicy.go
+index 36ae39d78..aa172a91e 100644
+--- a/internal/dobbyengine/tenterpolicy.go
++++ b/internal/dobbyengine/tenterpolicy.go
+@@ -1,10 +1,12 @@
+ // tenterpolicy.go implements the prime dobby's watch of the hub's tenter policy.
+ // It posts the operator's approval to the orch once for each change of the policy's content.
++// It names to the orch, each time the lag line changes, the keys where the policy lags the one lym ships.
+ 
+ package dobbyengine
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"time"
+ )
+ 
+@@ -17,19 +19,28 @@ type TenterPolicyDeps struct {
+ 	Fingerprint func() (string, error)
+ 	// ChangeLine is the line the orch gets when the policy changed, naming the operator's approval as the way forward.
+ 	ChangeLine string
++	// LagLine reads the line the orch gets while the policy differs from the one lym ships, which names the keys that differ.
++	// It reads "" while the two agree, and a nil LagLine names no lag.
++	LagLine func() (string, error)
+ }
+ 
+ // TenterPolicyState is the memory of the tenter policy the dobby last saw, which a restarted dobby reads.
+ type TenterPolicyState struct {
+ 	// Fingerprint is the digest of the policy last seen, empty before the first read.
+ 	Fingerprint string `json:"fingerprint,omitempty"`
++	// Lag is the lag line last posted, empty while the policy last read agreed with the one lym ships.
++	Lag string `json:"lag,omitempty"`
+ }
+ 
+ // watchTenterPolicy reads the tenter policy at most once every tenterPolicyInterval.
+ // It posts the change line once the policy's digest differs from the one State.TenterPolicy records, and then records it.
+-// The first read records the digest and posts nothing, since it has nothing to differ from.
++// The first read records the digest and posts no change line, since it has nothing to differ from.
+ // A change made before a machine's first read shows only at the next launch's or restart's refusal, if one comes.
+-// A failed post records nothing, so the next read posts again.
++// It posts the lag line, the first read's included, once it differs from the lag line State.TenterPolicy records,
++// so a shipped change that a deployed binary brings names the lag once, and a lag made good is forgotten.
++// A failed read of the digest or the state posts nothing.
++// A failed lag read keeps the lag line last posted, still posts the change line and returns its error.
++// A failed post leaves its line unrecorded, so the next read posts it again.
+ // It runs only on the dobby wired with Deps.TenterPolicy.Fingerprint.
+ func (d *daemon) watchTenterPolicy(ctx context.Context, now time.Time) error {
+ 	watch := d.deps.TenterPolicy
+@@ -45,17 +56,34 @@ func (d *daemon) watchTenterPolicy(ctx context.Context, now time.Time) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	seen := current.TenterPolicy.Fingerprint
+-	if seen == fingerprint {
+-		return nil
++	seen := current.TenterPolicy
++	lag := ""
++	var lagErr error
++	if watch.LagLine != nil {
++		if lag, lagErr = watch.LagLine(); lagErr != nil {
++			lag = seen.Lag
++		}
++	}
++	if seen == (TenterPolicyState{Fingerprint: fingerprint, Lag: lag}) {
++		return lagErr
+ 	}
+-	if seen != "" {
++	if seen.Fingerprint != "" && seen.Fingerprint != fingerprint {
+ 		if err := d.deps.Notice(ctx, watch.ChangeLine); err != nil {
+-			return err
++			return errors.Join(err, lagErr)
+ 		}
+ 	}
+-	return UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.TenterPolicy.Fingerprint = fingerprint
++	recorded := TenterPolicyState{Fingerprint: fingerprint, Lag: lag}
++	var postErr error
++	if lag != "" && lag != seen.Lag {
++		if postErr = d.deps.Notice(ctx, lag); postErr != nil {
++			recorded.Lag = seen.Lag
++		}
++	}
++	if err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.TenterPolicy = recorded
+ 		return nil
+-	})
++	}); err != nil {
++		return errors.Join(err, lagErr)
++	}
++	return errors.Join(postErr, lagErr)
+ }
+diff --git a/internal/dobbyengine/tenterpolicy_test.go b/internal/dobbyengine/tenterpolicy_test.go
+index 744e9de15..995c081bf 100644
+--- a/internal/dobbyengine/tenterpolicy_test.go
++++ b/internal/dobbyengine/tenterpolicy_test.go
+@@ -1,5 +1,5 @@
+-// tenterpolicy_test.go pins the prime dobby's tenter policy watch over a fake digest and a temp state record.
+-// It pins when a change posts the approval line, what it records, and how often it reads.
++// tenterpolicy_test.go pins the prime dobby's tenter policy watch over a fake digest, a fake lag and a temp state record.
++// It pins when a change posts the approval line and a lag its lag line, what it records, and how often it reads.
+ 
+ package dobbyengine
+ 
+@@ -17,13 +17,16 @@ import (
+ // tenterPolicyChangeLine is the change line the harness wires.
+ const tenterPolicyChangeLine = "approve the policy"
+ 
+-// tenterPolicyHarness drives a daemon's tenter policy watch over a fake digest read and a recording notice.
++// tenterPolicyHarness drives a daemon's tenter policy watch over a fake digest and lag read and a recording notice.
+ type tenterPolicyHarness struct {
+ 	d *daemon
+ 	// fingerprint and readErr are what each read returns, and reads counts the reads.
+ 	fingerprint string
+ 	readErr     error
+ 	reads       int
++	// lag and lagErr are what each lag read returns.
++	lag    string
++	lagErr error
+ 	// postErr is what each notice returns, and posted holds the lines noticed.
+ 	postErr error
+ 	posted  []string
+@@ -41,6 +44,7 @@ func newTenterPolicyHarness(t *testing.T) *tenterPolicyHarness {
+ 					return h.fingerprint, h.readErr
+ 				},
+ 				ChangeLine: tenterPolicyChangeLine,
++				LagLine:    func() (string, error) { return h.lag, h.lagErr },
+ 			},
+ 			Notice: func(_ context.Context, line string) error {
+ 				h.posted = append(h.posted, line)
+@@ -51,14 +55,14 @@ func newTenterPolicyHarness(t *testing.T) *tenterPolicyHarness {
+ 	return h
+ }
+ 
+-// seen reads the digest the state record holds.
+-func (h *tenterPolicyHarness) seen(t *testing.T) string {
++// seen reads the memory of the policy the state record holds.
++func (h *tenterPolicyHarness) seen(t *testing.T) TenterPolicyState {
+ 	t.Helper()
+ 	current, _, err := ReadState(h.d.geom.StatePath)
+ 	if err != nil {
+ 		t.Fatalf("ReadState() = %v; want nil", err)
+ 	}
+-	return current.TenterPolicy.Fingerprint
++	return current.TenterPolicy
+ }
+ 
+ func TestWatchTenterPolicy(t *testing.T) {
+@@ -66,52 +70,88 @@ func TestWatchTenterPolicy(t *testing.T) {
+ 	t.Parallel()
+ 	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+ 
+-	t.Run("a changed digest posts the line once and is recorded", func(t *testing.T) {
++	t.Run("a changed digest or lag posts its line once and is recorded", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name string
+-			// seen is the digest the state record holds before the read, empty for none.
+-			seen       string
+-			read       string
+-			readErr    error
+-			postErr    error
+-			wantPosted bool
+-			wantSeen   string
+-			wantErr    bool
++			// seen is the memory the state record holds before the read, the zero value for none.
++			seen      TenterPolicyState
++			read      string
++			readErr   error
++			lag       string
++			lagErr    error
++			postErr   error
++			wantPosts []string
++			wantSeen  TenterPolicyState
++			wantErr   bool
+ 		}{
+-			{name: "TheFirstReadRecordsWithoutAPost", read: "a", wantSeen: "a"},
+-			{name: "AnUnchangedPolicyPostsNothing", seen: "a", read: "a", wantSeen: "a"},
+-			{name: "AChangedPolicyPostsAndIsRecorded", seen: "a", read: "b", wantPosted: true, wantSeen: "b"},
+-			{name: "AFailedPostKeepsTheDigestLastSeen", seen: "a", read: "b", postErr: errors.New("creel down"), wantPosted: true, wantSeen: "a", wantErr: true},
+-			{name: "TenterOffWatchesNothing", seen: "a", wantSeen: "a"},
+-			{name: "AFailedReadPostsNothing", seen: "a", readErr: errors.New("unreadable"), wantSeen: "a", wantErr: true},
++			{name: "TheFirstReadRecordsWithoutAPost", read: "a", wantSeen: TenterPolicyState{Fingerprint: "a"}},
++			{name: "AnUnchangedPolicyPostsNothing", seen: TenterPolicyState{Fingerprint: "a"}, read: "a", wantSeen: TenterPolicyState{Fingerprint: "a"}},
++			{
++				name: "AChangedPolicyPostsAndIsRecorded", seen: TenterPolicyState{Fingerprint: "a"}, read: "b",
++				wantPosts: []string{tenterPolicyChangeLine}, wantSeen: TenterPolicyState{Fingerprint: "b"},
++			},
++			{
++				name: "AFailedPostKeepsTheDigestLastSeen", seen: TenterPolicyState{Fingerprint: "a"}, read: "b", postErr: errors.New("creel down"),
++				wantPosts: []string{tenterPolicyChangeLine}, wantSeen: TenterPolicyState{Fingerprint: "a"}, wantErr: true,
++			},
++			{name: "TenterOffWatchesNothing", seen: TenterPolicyState{Fingerprint: "a"}, lag: "lags x", wantSeen: TenterPolicyState{Fingerprint: "a"}},
++			{name: "AFailedReadPostsNothing", seen: TenterPolicyState{Fingerprint: "a"}, readErr: errors.New("unreadable"), wantSeen: TenterPolicyState{Fingerprint: "a"}, wantErr: true},
++			{
++				name: "TheFirstReadPostsALag", read: "a", lag: "lags x",
++				wantPosts: []string{"lags x"}, wantSeen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"},
++			},
++			{
++				name: "AnUnchangedLagPostsNothing", seen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, read: "a", lag: "lags x",
++				wantSeen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"},
++			},
++			{
++				name: "AChangedLagPostsAndIsRecorded", seen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, read: "a", lag: "lags x and y",
++				wantPosts: []string{"lags x and y"}, wantSeen: TenterPolicyState{Fingerprint: "a", Lag: "lags x and y"},
++			},
++			{
++				name: "AChangedPolicyThatLagsPostsBothLines", seen: TenterPolicyState{Fingerprint: "a"}, read: "b", lag: "lags x",
++				wantPosts: []string{tenterPolicyChangeLine, "lags x"}, wantSeen: TenterPolicyState{Fingerprint: "b", Lag: "lags x"},
++			},
++			{
++				name: "ALagMadeGoodIsForgotten", seen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, read: "b",
++				wantPosts: []string{tenterPolicyChangeLine}, wantSeen: TenterPolicyState{Fingerprint: "b"},
++			},
++			{
++				name: "AFailedLagReadStillPostsTheChange", seen: TenterPolicyState{Fingerprint: "a"}, read: "b", lagErr: errors.New("unparsable"),
++				wantPosts: []string{tenterPolicyChangeLine}, wantSeen: TenterPolicyState{Fingerprint: "b"}, wantErr: true,
++			},
++			{
++				name: "AFailedLagReadOfAnUnchangedPolicyKeepsTheLagAndFails", seen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, read: "a",
++				lagErr: errors.New("unparsable"), wantSeen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, wantErr: true,
++			},
++			{
++				name: "AFailedLagPostKeepsTheLagLastSeen", seen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, read: "a", lag: "lags y",
++				postErr: errors.New("creel down"), wantPosts: []string{"lags y"}, wantSeen: TenterPolicyState{Fingerprint: "a", Lag: "lags x"}, wantErr: true,
++			},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				h := newTenterPolicyHarness(t)
+-				if tt.seen != "" {
++				if tt.seen != (TenterPolicyState{}) {
+ 					if err := UpdateState(h.d.geom.StatePath, func(s *State) error {
+-						s.TenterPolicy.Fingerprint = tt.seen
++						s.TenterPolicy = tt.seen
+ 						return nil
+ 					}); err != nil {
+ 						t.Fatalf("UpdateState() = %v; want nil", err)
+ 					}
+ 				}
+-				h.fingerprint, h.readErr, h.postErr = tt.read, tt.readErr, tt.postErr
++				h.fingerprint, h.readErr, h.lag, h.lagErr, h.postErr = tt.read, tt.readErr, tt.lag, tt.lagErr, tt.postErr
+ 				err := h.d.watchTenterPolicy(context.Background(), now)
+ 				if (err != nil) != tt.wantErr {
+ 					t.Errorf("watchTenterPolicy() = %v; want an error: %v", err, tt.wantErr)
+ 				}
+-				var wantPosts []string
+-				if tt.wantPosted {
+-					wantPosts = []string{tenterPolicyChangeLine}
+-				}
+-				if !slices.Equal(h.posted, wantPosts) {
+-					t.Errorf("posted = %q; want %q", h.posted, wantPosts)
++				if !slices.Equal(h.posted, tt.wantPosts) {
++					t.Errorf("posted = %q; want %q", h.posted, tt.wantPosts)
+ 				}
+ 				if got := h.seen(t); got != tt.wantSeen {
+-					t.Errorf("recorded digest = %q; want %q", got, tt.wantSeen)
++					t.Errorf("recorded memory = %+v; want %+v", got, tt.wantSeen)
+ 				}
+ 			})
+ 		}
+diff --git a/internal/tenting/policylag.go b/internal/tenting/policylag.go
+new file mode 100644
+index 000000000..eef0016a5
+--- /dev/null
++++ b/internal/tenting/policylag.go
+@@ -0,0 +1,82 @@
++// policylag.go names each key where a hub's approved grants file differs from the agent policy lym ships.
++
++package tenting
++
++import (
++	_ "embed"
++	"errors"
++	"fmt"
++	"maps"
++	"os"
++	"path/filepath"
++	"reflect"
++	"slices"
++
++	"gopkg.in/yaml.v3"
++)
++
++// shippedAgentPolicy is the agent policy this binary was built with.
++//
++//go:embed agentpolicy/grants.yaml
++var shippedAgentPolicy []byte
++
++// AgentPolicyLag answers the keys where the grants file in configDir differs from the agent policy this binary ships.
++// A hub's approved copy keeps its old content after a shipped change until someone edits it and the operator approves it,
++// so the keys name what such a copy lags.
++// A key is a dotted path of mapping keys, such as `network.local_tcp`, and names the shallowest entry that differs:
++// one that only one of the two holds, or one whose values differ where either value is no mapping.
++// Comments and the order of keys do not count, and the keys come sorted.
++// A missing config directory or grants file answers none, since tenter refuses the start that finds either one missing.
++// It fails when the file cannot be read or parsed.
++func AgentPolicyLag(configDir string) ([]string, error) {
++	path := filepath.Join(configDir, grantsFileName)
++	data, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("tenting: read %s: %w; way forward: make the file readable", path, err)
++	}
++	var approved, shipped map[string]any
++	if err := yaml.Unmarshal(data, &approved); err != nil {
++		return nil, fmt.Errorf("tenting: parse %s: %w; way forward: fix the file, then approve it with %s", path, err, Confinement{ConfigDir: configDir}.ApproveLine())
++	}
++	if err := yaml.Unmarshal(shippedAgentPolicy, &shipped); err != nil {
++		panic(fmt.Sprintf("tenting: the agent policy built into this binary does not parse: %v", err))
++	}
++	return differingKeys("", approved, shipped), nil
++}
++
++// differingKeys answers the sorted keys below prefix where the mappings approved and shipped differ.
++func differingKeys(prefix string, approved, shipped map[string]any) []string {
++	var keys []string
++	for _, name := range slices.Sorted(maps.Keys(mergedKeys(approved, shipped))) {
++		key := name
++		if prefix != "" {
++			key = prefix + "." + name
++		}
++		approvedValue, inApproved := approved[name]
++		shippedValue, inShipped := shipped[name]
++		approvedMapping, approvedIsMapping := approvedValue.(map[string]any)
++		shippedMapping, shippedIsMapping := shippedValue.(map[string]any)
++		switch {
++		case inApproved && inShipped && approvedIsMapping && shippedIsMapping:
++			keys = append(keys, differingKeys(key, approvedMapping, shippedMapping)...)
++		case !inApproved || !inShipped || !reflect.DeepEqual(approvedValue, shippedValue):
++			keys = append(keys, key)
++		}
++	}
++	return keys
++}
++
++// mergedKeys answers the set of keys either mapping holds.
++func mergedKeys(first, second map[string]any) map[string]bool {
++	keys := map[string]bool{}
++	for name := range first {
++		keys[name] = true
++	}
++	for name := range second {
++		keys[name] = true
++	}
++	return keys
++}
+diff --git a/internal/tenting/tenterlines.go b/internal/tenting/tenterlines.go
+new file mode 100644
+index 000000000..2f0fea6c1
+--- /dev/null
++++ b/internal/tenting/tenterlines.go
+@@ -0,0 +1,43 @@
++// tenterlines.go filters the lines tenter prints about a start before they reach the start's standard error.
++
++package tenting
++
++import (
++	"bytes"
++	"io"
++	"regexp"
++)
++
++// skippedReadOnlyLine matches the line tenter prints for a read-only entry under `missing: skip` whose path is absent.
++var skippedReadOnlyLine = regexp.MustCompile(`^` + regexp.QuoteMeta(HostCommand+" "+Program+": the read-only path ") +
++	`\S+ names .*, which matches no existing path; it is skipped, and nothing keeps it read-only\n?$`)
++
++// WithoutSkippedReadOnlyLines returns a writer that passes on to w each line written to it but one.
++// It drops the line tenter prints for a read-only entry under `missing: skip` whose path is absent.
++// Such an entry names a path the policy expects may be absent, such as a worktree's .claude,
++// so the line tells nothing the policy does not, and tenter prints it again at every start.
++// It judges each line a Write holds whole; a line split across two Writes is passed on.
++func WithoutSkippedReadOnlyLines(w io.Writer) io.Writer {
++	return skippedReadOnlyFilter{w: w}
++}
++
++// skippedReadOnlyFilter is the writer WithoutSkippedReadOnlyLines returns.
++type skippedReadOnlyFilter struct {
++	w io.Writer
++}
++
++// Write implements io.Writer, dropping each whole line skippedReadOnlyLine matches.
++func (f skippedReadOnlyFilter) Write(p []byte) (int, error) {
++	var kept []byte
++	for line := range bytes.Lines(p) {
++		if !skippedReadOnlyLine.Match(line) {
++			kept = append(kept, line...)
++		}
++	}
++	if len(kept) > 0 {
++		if _, err := f.w.Write(kept); err != nil {
++			return 0, err
++		}
++	}
++	return len(p), nil
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index aefc36796..589606dd0 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -19,6 +19,8 @@
+ // No grant reaches that file.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
++// It names the keys where a hub's approved policy differs from the agent policy the binary ships.
++// It drops the line tenter prints at every start for a read-only path the policy expects may be absent.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ //
+ // Its agentpolicy directory holds lym's tenter policy for a task session.
+@@ -670,8 +672,8 @@ func (c Confinement) GrantsFile() string {
+ 	return filepath.Join(c.ConfigDir, grantsFileName)
+ }
+ 
+-// agentPolicyFile is the shipped agent policy, relative to the root of lym's repository.
+-const agentPolicyFile = "internal/tenting/agentpolicy/" + grantsFileName
++// AgentPolicyFile is the shipped agent policy, relative to the root of lym's repository.
++const AgentPolicyFile = "internal/tenting/agentpolicy/" + grantsFileName
+ 
+ // OutdatedAgentPolicyWayForward returns the way forward of a start under c whose policy is older than the shipped one.
+ // It installs the shipped agent policy over the start's grants file and approves it.
+@@ -681,7 +683,7 @@ func (c Confinement) OutdatedAgentPolicyWayForward() string {
+ 	if c.ConfigDir != "" {
+ 		target = "the hub's " + lymdirs.TenterConfigDirName + "/" + grantsFileName + ", " + target
+ 	}
+-	return "from a host shell, copy " + agentPolicyFile + " of the loomyard repository, at the commit the running lym was built from, " +
++	return "from a host shell, copy " + AgentPolicyFile + " of the loomyard repository, at the commit the running lym was built from, " +
+ 		"to " + target + ", then approve it with " + c.ApproveLine()
+ }
+ 
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index be432de46..6ad0004e6 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -683,6 +683,103 @@ func TestLayerNames(t *testing.T) {
+ 	}
+ }
+ 
++func TestAgentPolicyLag(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	shipped, err := os.ReadFile(agentPolicyPath)
++	if err != nil {
++		t.Fatalf("read the shipped agent policy: %v", err)
++	}
++	// edited answers the shipped policy with each old text replaced by its new one, failing when one is absent.
++	edited := func(t *testing.T, replacements ...string) string {
++		t.Helper()
++		text := string(shipped)
++		for i := 0; i < len(replacements); i += 2 {
++			if !strings.Contains(text, replacements[i]) {
++				t.Fatalf("the shipped agent policy holds no %q", replacements[i])
++			}
++			text = strings.Replace(text, replacements[i], replacements[i+1], 1)
++		}
++		return text
++	}
++	const rmGuardGrant = "  claude-rm-guard:\n    kind: path\n    path: \"${account_dir}/rm-guard\"\n    access: [read, exec]\n"
++	tests := []struct {
++		name string
++		// grants is the hub's grants file, built from the shipped policy; noGrants leaves the config directory without one.
++		grants   func(t *testing.T) string
++		noGrants bool
++		want     []string
++		wantErr  bool
++	}{
++		{name: "TheShippedPolicyLagsNothing", grants: func(t *testing.T) string { return string(shipped) }},
++		{name: "CommentsDoNotCount", grants: func(t *testing.T) string { return "# the hub's copy\n" + string(shipped) }},
++		{name: "NoGrantsFileLagsNothing", noGrants: true},
++		{
++			name:   "AChangedValueNamesItsKey",
++			grants: func(t *testing.T) string { return edited(t, "\n  local_tcp: allow", "\n  local_tcp: deny") },
++			want:   []string{"network.local_tcp"},
++		},
++		{
++			name:   "AChangedListNamesItsKey",
++			grants: func(t *testing.T) string { return edited(t, "ports: [443]", "ports: [443, 80]") },
++			want:   []string{"network.proxy.untrusted.ports"},
++		},
++		{
++			name:   "AMissingAndAnAddedEntryNameTheirKeys",
++			grants: func(t *testing.T) string { return edited(t, rmGuardGrant, "") + "extra: {kind: path}\n" },
++			want:   []string{"extra", "grants.claude-rm-guard"},
++		},
++		{name: "AnUnparsableGrantsFileFails", grants: func(t *testing.T) string { return "grants: [\n" }, wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			configDir := t.TempDir()
++			if !tt.noGrants {
++				if err := os.WriteFile(filepath.Join(configDir, tenting.GrantsFileName), []byte(tt.grants(t)), 0o644); err != nil {
++					t.Fatalf("write the grants file: %v", err)
++				}
++			}
++			got, err := tenting.AgentPolicyLag(configDir)
++			if (err != nil) != tt.wantErr || !slices.Equal(got, tt.want) {
++				t.Errorf("AgentPolicyLag() = %q, %v; want %q and an error: %v", got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
++
++func TestWithoutSkippedReadOnlyLines(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const skipped = "lym tenter: the read-only path worktree-claude names /h/my task/.claude, which matches no existing path; it is skipped, and nothing keeps it read-only\n"
++	const notEnforced = "lym tenter: not enforced: terminal (legacy_tiocsti is 1)\n"
++	const refused = "lym tenter: the read-only path hub-config names /h/_lym/config, which matches no existing path; set missing: skip on the entry to start without it\n"
++	tests := []struct {
++		name   string
++		writes []string
++		want   string
++	}{
++		{"DropsTheSkippedLine", []string{skipped}, ""},
++		{"KeepsTheOtherLinesOfAWrite", []string{notEnforced + skipped + refused}, notEnforced + refused},
++		{"KeepsEveryOtherWrite", []string{notEnforced, skipped, refused}, notEnforced + refused},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var out strings.Builder
++			filter := tenting.WithoutSkippedReadOnlyLines(&out)
++			for _, write := range tt.writes {
++				if n, err := filter.Write([]byte(write)); n != len(write) || err != nil {
++					t.Errorf("Write(%q) = %d, %v; want %d, nil", write, n, err, len(write))
++				}
++			}
++			if got := out.String(); got != tt.want {
++				t.Errorf("the writes passed on %q; want %q", got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestCheckOf(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index 1a851b0a1..b079ded4b 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -35,6 +35,7 @@ Each on-disk format has one parser; consumers read only its model.
+ - The language table file: `internal/langtable`, through `Parse`.
+ - The placeholders a tenter grants file declares, and whether it holds a `git_check` section:
+   `internal/tenting`, through `ForAgent`;
++  the keys where a hub's grants file differs from the shipped agent policy: `internal/tenting`, through `AgentPolicyLag`;
+   every other check of the file is tenter's own.
+ - A pane line that starts a program inside tenter, as a stored strand line holds it: `internal/tenting`, through `Unwrap`;
+   `Confinement.Line` writes the shape it reads.
