@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:12:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:12:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-session-bytes-overrun
 
+- 12-19 11:12 settle by ly:RELAY: handed question #9909 on to ly:orch, because the answerer escalated: The run's records do not settle this, and three of the hand-on cases hold: an open design choice, a change of scope, and a need for a view across runs. The latest decision record entry, "Added after Discussion (parent, 2026-12-19): Bump to the next tenter release, not v0.13.2", says the run bumps go.mod "to the release ten:orch cuts with the lym-agent fixture's session_bytes at 1048576 (asked as v0.15.1), not to v0.13.2". It does not cover that release being v0.16.0, or v0.16.0 carrying the other tent-policy-agent-cache fixture changes that the asker reports (not checked here: it needs tenter's repository). - Option (a), cutting v0.13.2, reverses that entry, whose rationale is that a v0.13.2 tag on an old branch "would leave loomyard behind tenter's current releases". - Option (b) drops the go.mod bump and policy edit that the record's two entries put in this run, folds the budget into T6 and changes T6's dependency on this run. - Whether ten:orch can still cut v0.15.1, or another release with only the session_bytes change on top of v0.15.0, is tenter-side state that the records do not hold. The orch may want to check this as option (c). The asker's commit 4456baa8d holds the policy, test and docs edits and is waiting on this choice of tag.
 - 12-19 11:12 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:12 settle by ly:RELAY: started an answerer for question #9909 from ly:tent-session-bytes-overrun:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:11 settle by ly:orch: hold lift, because The tenter release the hold waited for, v0.16.0 with session_bytes 1048576, is tagged.
