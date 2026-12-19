@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:40:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:41:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-panic-containment
@@ -507,7 +507,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
 - 12-18 10:58 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: released, status draft → none, because Draft offer b13dcc599000 at full auto; holds checked
 - 12-18 10:57 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on, because Draft offer b13dcc599000: waits on every open entry sharing a module label
-- 12-18 10:40 board-write by ly:triage: changed T52 dobby-pass-wave-followup-5af1cb: handle E4 → T52, kind note → task, profile none → solid, recipe none → darn, status none → draft, because Triage of E4 alone: a lone enhancement note becomes a draft darn task, solid since it adds two readings to the dobby run listing.
 
 ## T1 dobby-pass-wave-followup-0ae4d0
 
@@ -1236,7 +1235,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:52 board-write by ly:orch: changed T11 autonomy-two-lev-followup-a5f6b1: depends_on
 - 12-18 14:40 board-write by ly:triage: changed T11 autonomy-two-lev-followup-a5f6b1: handle E5 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, because Lone note E5 made a darn light task by the entry-types rule for enhancement notes.
 - 12-18 14:40 board-write by ly:orch: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip
-- 12-18 10:40 board-write by ly:triage: changed E5 autonomy-two-lev-followup-a5f6b1: triage_skip, because E5 has nothing to change until that part exists.
 
 ## E2 stencil-shared-c-followup-992085
 
@@ -1511,7 +1509,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: released, status draft → none, because Release at once
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: profile none → solid, recipe none → darn, because Process scopes and restart logic need more review
 - 12-18 10:45 board-write by ly:orch: changed T56 dobby-death-unnoticed: handle B1 → T56, kind note → task, status none → draft, because It stopped the whole queue for 2h20m; operator asked how to fix it
-- 12-18 10:40 board-write by ly:orch: changed B1 dobby-death-unnoticed: body, brief, title, because Cause found in the kernel log
 
 ## stencil-repeats-settle
 
@@ -1585,12 +1582,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
-## E3 dobby-pass-wave-followup-004f87
-
-- 12-18 10:40 board-write by ly:triage: changed E3 dobby-pass-wave-followup-004f87: triage_skip, because E3 needs a deployed build and live load outside this machine's agents.
-
 ## Events with no entry
 
+- 12-19 10:41 board-write by operator: changed T14 dobby-pass-panic-containment: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T12 peer-machines-live-trial; removed T13 dobby-pass-pause-gate
 - 12-19 10:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-probe-wsl-o-followup-c9700c`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note: its recording needs the operator to run a command on Septim, which no run agent can do, so it waits on work outside this machine's agents.
 - 12-19 10:36 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-probe-wsl-o-followup-c9700c, because the note-to-task row gives the module the line's notes
 - 12-19 10:33 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
@@ -1806,6 +1800,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:triage-2: the triage agent settled its line: tasks made: `landing-cpu-baseline-noise-stops` (`landing-cpu-baseline-noise-stops`), `burler-fork-audit-bare-repo-push` (`burler-fork-audit-bare-repo-push`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-cpu-baseline-noise-stops`, `burler-fork-audit-bare-repo-push`, because Both bug notes sit in different packages, so each became its own darn task, and each was released with its waits set. landing-cpu-baseline-noise-stops is profile solid, since it needs several gate and landing changes; burler-fork-audit-bare-repo-push is profile light.
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:41 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-5af1cb` (`dobby-pass-wave-followup-5af1cb`); notes skipped: `dobby-pass-wave-followup-004f87`, `autonomy-two-lev-followup-a5f6b1`; notes waiting: none; notes gone: none; tasks released: none, because E4 became a draft darn task with profile solid in project gate-speed; it stays a draft since that project is neither a beam nor a done project. E3 needs a deployed build under real load, and E5 waits on a part no entry builds yet, so both got a triage_skip.
-- 12-18 10:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
