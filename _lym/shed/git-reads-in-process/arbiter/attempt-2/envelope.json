@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 of Code-Bouncer escalated with cause decision. It is at the hard cap, the extra round is closed and the brief names no refusal.\nThe judge's verdict is CONVERGED and the review is APPROVED. The round has no BLOCKING finding, and the brief's front matter reads live_red false.\nThe brief lists one decision finding, F1 (MEDIUM): the latest tier1 git_calls for internal/fabricengine is 5,404, against the Done-when bar of 4,209.\nThe task's scope is closed, so lym loom decision add refuses the call. The decision record's ## Rulings already carries the parent's ruling\nparent-4c461b on F1. It says: \"Accept about 5,400 tier1 git calls for internal/fabricengine, a fall of about 36% from 8,418, as the outcome; the run moves no more reads to chase the 4,209 bar.\"\nThe review confirms that the 5,404 row bears that premise out. The only part of F1 still open is that the held finding has no record of its own.\nSo I ruled F1 by applying the parent's ruling. The ruling leaves the fixer no work and keeps the task within the entry's goal,\nand it sits over no open BLOCKING finding and no red gate.\nAt the hard cap the closing verb is accept, and it answered ok.\nF2 (design, LOW: the tip and commitFileAt helpers accept an absent ref) and F3 (consistency, MEDIUM: summary figures labelled tier1 are tier2 baselines)\nstay open and pass with the round, recorded as unconverged. Neither is a decision finding, and the fixer did not hand either over as a design finding.\nThe work the ruling leaves outside the run is the git started by fixture setup and transport in the fabricengine test rig.\nI found no board note for it, so it goes in the ruling's follow_up.\nI made no commit and recorded no decision.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept git-reads-in-process --why \"Arbiter ruling F1: accept 5,404 tier1 git calls for internal/fabricengine as the outcome, per the parent's recorded ruling parent-4c461b; no fixer work, follow-up note for the test-rig git. Round 2 is at the hard cap with no BLOCKING finding and no red gate.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/git-reads-in-process/_lym/shed/git-reads-in-process/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/git-reads-in-process/_lym/shed/git-reads-in-process/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step git-reads-in-process --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept 5,404 tier1 git calls for internal/fabricengine (a fall of about 36% from 8,418) as the outcome, applying the parent's ruling parent-4c461b; the run moves no more reads to chase the 4,209 bar, and the fixer has no work for F1.",
+      "follow_up": {
+        "title": "Cut fixture-setup and transport git in the fabricengine test rig",
+        "body": "The task that moved the fabric engine's production git reads in process brought internal/fabricengine's tier1 git calls from 8,418 to 5,404. That misses the halving bar of 4,209.\nIts census in the landing summary shows that most of the remaining processes do not come from production reads.\nAbout 2,163 are children of another git (transport and hooks), about 1,725 are fixture setup and about 1,164 are writes and transport kept as git. Only about 748 are reads.\nThe halving cannot be reached by moving reads alone. It needs the test rig's fixture-setup git cut, for example by building fixtures once and copying them, or by writing them in process.\nIt also needs the transport children reduced. That work lies outside the finished task's Change, so the ruling left it to a later task.",
+        "labels": [
+          "fabric",
+          "git"
+        ]
+      }
+    }
+  ]
+}
