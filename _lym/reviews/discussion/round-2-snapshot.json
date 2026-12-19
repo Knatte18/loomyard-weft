@@ -10,5 +10,6 @@
       "title": "Deletion goes by the redundancy report, one card per package",
       "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
