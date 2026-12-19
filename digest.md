@@ -1,30 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:24:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:32:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T8 wait-process-live-after-figures
+## test-cut-landing-fabric
 
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
-- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
-
-## lym-wait-process-fold
-
-- 12-19 19:15 settle by ly:RELAY: relayed ly:orch's answer to question #10304 to ly:lym-wait-process-fold:darn, because the orch answered the forward of the question
-- 12-19 19:14 settle by ly:orch: decision add: Start-floor heap scope and calls A to C, because Grown heap needs live runs on an installed binary, which a run cannot take; the start floor and the process fold are what this change moves.
-- 12-19 19:14 settle by ly:RELAY: handed question #10304 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open, and in part narrows the stated scope. Scope item 3 of the board entry and the decision record says: "Heap-profile every long-lived process kind, `gate` kinds included, from a test, and state the figures and a per-run total before and after in the change description." The goal is "a few MB per waiting process and tens of MB per run." The writer proposes that the test measure only each kind's start floor, not the heap a waiting loom step, the dobby or the pusher grows while working, that the per-run total be process count times start figures with the earlier live before table beside it, and that the live after figures of grown processes become a board note instead of part of the change description. Nothing in the entry or the record allows or refuses that limit: the record's Decisions, Constraints and Acceptance criteria sections are empty. The measurement calls A to C (at most 3 foreground `lym gate test --tier tier1 ./cmd/lym` calls running `TestWaitingProcesses_StartHeapStaysWithinBudget`) serve scope item 3, but the record states no call limit for them, and their use depends on whether the start-floor scope is accepted. They compare heap figures, not times, so the timed gate call host rule does not apply to them.
-- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
-- 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
-- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
-- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
-
-## T16 test-cut-landing-fabric
-
+- 12-19 19:32 settle by arbiter: decision add: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule, because The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
 - 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:09 settle by ly:orch: decision add: F11: no second redundancy run, because Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
 - 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
@@ -48,6 +29,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
+
+## T8 wait-process-live-after-figures
+
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
+- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
+
+## lym-wait-process-fold
+
+- 12-19 19:15 settle by ly:RELAY: relayed ly:orch's answer to question #10304 to ly:lym-wait-process-fold:darn, because the orch answered the forward of the question
+- 12-19 19:14 settle by ly:orch: decision add: Start-floor heap scope and calls A to C, because Grown heap needs live runs on an installed binary, which a run cannot take; the start floor and the process fold are what this change moves.
+- 12-19 19:14 settle by ly:RELAY: handed question #10304 on to ly:orch, because the answerer escalated: The question asks for a design choice the record leaves open, and in part narrows the stated scope. Scope item 3 of the board entry and the decision record says: "Heap-profile every long-lived process kind, `gate` kinds included, from a test, and state the figures and a per-run total before and after in the change description." The goal is "a few MB per waiting process and tens of MB per run." The writer proposes that the test measure only each kind's start floor, not the heap a waiting loom step, the dobby or the pusher grows while working, that the per-run total be process count times start figures with the earlier live before table beside it, and that the live after figures of grown processes become a board note instead of part of the change description. Nothing in the entry or the record allows or refuses that limit: the record's Decisions, Constraints and Acceptance criteria sections are empty. The measurement calls A to C (at most 3 foreground `lym gate test --tier tier1 ./cmd/lym` calls running `TestWaitingProcesses_StartHeapStaysWithinBudget`) serve scope item 3, but the record states no call limit for them, and their use depends on whether the start-floor scope is accepted. They compare heap figures, not times, so the timed gate call host rule does not apply to them.
+- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
+- 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
+- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
+- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## lym-idle-process-memory
 
@@ -1512,8 +1513,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:06 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the repeated fetch while the peer's deploy lock is held, bounded by the other hub's deploy and check; the keepFetched and keepRunning docs already say it keeps nothing under a held lock and that the next Hello acts again, so no fixer work remains. Option (b) would hold the hub-wide offer claim, and so every other farm's offer, for another hub's deploy. No BLOCKING finding is open and the gate is green.
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1606,16 +1605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:39 settle by ly:RELAY: relayed ly:orch's answer to question #9544 to ly:tent-grants-by-c0d30c-decisions:raddle, because the orch answered the forward of the question
 - 12-18 19:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:31 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:31 board-write by ly:orch: changed T4 tent-grants-by-c0d30c-decisions: depends_on, handle S1 → T4, kind note → task, recipe none → raddle, released, because A raddle run only splits the record and reads the board as it stands; the parts it files carry the waits on T23 and T2 (operator, 2026-12-18)
-
-## skills-only-load-sources
-
-- 12-18 19:31 landing by ly:DOBBY: skills-only-load-sources: landed as 78e9528462b8
-
-## peer-watch-relea-followup-e1f1b8
-
-- 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
 
 ## Events with no entry
 
@@ -1805,6 +1794,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:42 settle by ly:triage: the triage agent settled its line: tasks made: `raddle-cross-hub-depends` (`raddle-cross-hub-depends`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `raddle-cross-hub-depends`, because Made B1 a darn task of profile solid (parser and Raddle-File change), touches set, waiting on dobby-catchup-board-ahead as the listing says, then released it. The upsert warned that its body names creating tasks on another hub; the task only changes depends_on parsing, so I judged it a false positive.
 - 12-18 19:41 settle by ly:AUTONOMY: started the triage agent ly:triage over raddle-cross-hub-depends, because the note-to-task row gives the module the line's notes
 - 12-18 19:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:30 board-write by operator: changed P3 unattended-nights: order; changed T21 farm-release-swa-followup-73d2f5: depends_on; removed T7 peer-watch-relea-followup-e1f1b8; removed T19 skills-only-load-sources
-- 12-18 19:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
