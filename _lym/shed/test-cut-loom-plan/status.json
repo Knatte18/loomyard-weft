@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -230,6 +230,23 @@
       "output": "",
       "at": "2026-12-19T15:14:49Z",
       "reason": "arras.plan.split = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/plan/00-overview.md",
+      "at": "2026-12-19T15:44:33Z",
+      "started_at": "2026-12-19T15:14:51Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-19T15:43:23.877951386Z",
+          "end": "2026-12-19T15:44:32.532333759Z"
+        }
+      ],
       "block": "Arras"
     }
   ],
