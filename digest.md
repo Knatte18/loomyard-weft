@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:56:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:56:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 bench-tier-times-neve-septim
+
+- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## red-first-prose-only-pass
 
