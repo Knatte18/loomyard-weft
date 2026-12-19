@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:20:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:29:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 driftcli-repeats-engine-cases
@@ -1560,7 +1560,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:30 settle by ly:RELAY: handed question #9468 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam', with the red-first check accepted as unable to fail on the merge base's code. The board entry and the decision record state none of this. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's Idea only says to rewrite the test if the dropped #() job is intended. An answerer records no decision and grants nothing the records do not state, and accepting a red-first exemption is a choice the record leaves open. The orch decides it and records it.
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
 
 ## farm-skipped-tests-hide-failures
 
@@ -1579,11 +1578,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 17:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 17:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: fixer edits to files the card's uncommitted diff already touches may ride in the card's commit, accepting the change description's design decision (a path-level check cannot tell them from card work; issue #487's defect is an edit outside the card's work, which the diff commits apart or refuses). No ruling leaves fixer work; F1, the only BLOCKING finding, is closed by the verifier and the live gate is not red; F2, F4 and F5 were fixed in round 1.
-- 12-18 17:24 settle by ly:orch: hold lift, because Operator: fix rather than park; the change serves weaver.
-- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator: no park; the fixes are in weaverengine and gatecli card fixer, used by weaver runs, so the run finishes.
-- 12-18 17:23 settle by ly:orch: hold: Operator: no time on webster now; awaiting word on cancel or finish., because Operator said no work on webster today.
-- 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
 
 ## planparser-exten-followup-8869ec
 
@@ -1596,14 +1590,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## abandon-held-run-hangs
 
 - 12-18 17:37 landing by ly:DOBBY: abandon-held-run-hangs: landed as 43271f832aac
-
-## batten-fabric-test-restructure
-
-- 12-18 17:27 landing by ly:DOBBY: batten-fabric-test-restructure: landed as 6c43198413d1
-
-## run-watch-stale-escalation
-
-- 12-18 17:27 landing by ly:DOBBY: run-watch-stale-escalation: landed as d4a07616b484
 
 ## Events with no entry
 
@@ -1807,5 +1793,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:36 board-write by operator: changed T12 battencli-code-share-restructure: depends_on; removed T5 abandon-held-run-hangs
 - 12-18 17:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 17:26 board-write by operator: changed T20 gate-place-ignores-host-load: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T12 battencli-code-share-restructure: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; removed T46 gates-skip-guards-and-new-tests; removed T2 batten-fabric-test-restructure; removed T31 run-watch-stale-escalation
 
