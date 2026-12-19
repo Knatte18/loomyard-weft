@@ -1,0 +1,626 @@
+{
+  "runGuid": "64e1cfdb5a842f5cc767985f4d3030ab",
+  "planRecordsCommit": "a173afd8addf3a5b6a56c4b8dcce1ba31e36a3d7",
+  "planFingerprint": "a1049c894b1cc1e33f0edd7b4d61f8a300ec5fbea2bddcfb0e95ce9cbaf7f86f",
+  "planFileHashes": {
+    "00-overview.md": "8631ae624bdb4e69730c418841bb62c788e544ae46877a2bccc837db2e6c5a80",
+    "01-reedengine-verb-family-call-tests.md": "d63e06360a7b810aac3b81d8fe8c910c725ee7282125c80550f510c4fe8ef4e8",
+    "02-reedengine-shell-window-fix-table.md": "68fbac5d2638e0970570796147165c69c519dd077aa27589d28db1001eb8c189",
+    "03-reedengine-strands-window-table.md": "011e2e82b4ec61c1c211870dfac998b75d37dc590110a13a9bab47d2077106ed",
+    "04-reedengine-recorded-session-stages.md": "81daf2aa5591b6b7ae23b13127c7443ff8d203f3792960051df9a20a2261aa1b",
+    "05-reedengine-pure-rule-rows.md": "5623776ec5262112bb88790e53ec895814681a54e82f33e9eb39353c1ff0fdd5",
+    "06-reedengine-tier2-rig.md": "0901ef72839f58f1c1d60476d1ea3fe1d79798921225cbabe2378765a6eb37e6",
+    "07-reedengine-strand-lifecycle-flow.md": "aec37d899f3f9e8ef79d8d1a4ef7d924ae24e1e79c494933507b32f2a12c9e3f",
+    "08-reedengine-windows-layout-flow.md": "d9d487f2811e3aaef62022b71a652f191012dd68e0107a1761c86aa10926f13b",
+    "09-reedengine-attached-client-flow.md": "c74a7356dab54727483f31b7357cf37cee6a4572a3976a0ab5461da51d8053b7",
+    "10-reedengine-server-flow.md": "165c964fb2b224f19eaad756042bd0e957c639e55c98e9ecdb56ad9436b86a7b",
+    "11-reedengine-redundancy-cut.md": "5b3053296451234aa29625b509848eda8f688185f05352e4c7b5aa59807a24e0",
+    "12-reedcli-window-decisions.md": "470ee85f772076ac8f8faaf78c9367e11f14af7c157640be5086aa1176029087",
+    "13-reedcli-tented-and-validator-tables.md": "44d942441474e8e501dcf727af71badffe1402a47b8b692eb3de5008e6d671e8",
+    "14-reedcli-rig.md": "69ea36867e5abbd349c7725745fdbe89fab2b7956a340ab6258854e0ab63416b",
+    "15-reedcli-window-flow.md": "355449d97c24c2276a088726b92f44101b5e9abb40703e1259d8084858af7fd9",
+    "16-reedcli-recovery-flow.md": "14d93ca0673a3c29cf976571db64e2b474785fe752470f918fcfe0ab4c304648",
+    "17-reedcli-cli-lifecycle-flow.md": "6542eec54b91465b18e834798af555e4eff994cb71f2622c5360fe61da32110d",
+    "18-reedcli-watchdog-flow.md": "53ecf22c370790d8c569259f08b0ee030adec1cb8030ec92e0acea6245acd9f2",
+    "19-reedcli-redundancy-cut.md": "94e7681edabcd305db11d5cf4c15bc2b21a015bd4c782399c27639d1fe31f44c"
+  },
+  "planOverviewFrameHash": "235f019c753ed25d96a016d5cb3d9b18b8f367c014501fdee2db3209cd76ef19",
+  "partition": [
+    {
+      "cards": [
+        "01-reedengine-verb-family-call-tests",
+        "02-reedengine-shell-window-fix-table",
+        "03-reedengine-strands-window-table",
+        "04-reedengine-recorded-session-stages",
+        "05-reedengine-pure-rule-rows"
+      ],
+      "profile": "dag",
+      "estimate": 186766,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 12220,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 852,
+            "reads": {
+              "file:internal/reedengine/bindingsplan_oplock_test.go": 1212,
+              "file:internal/reedengine/windowtarget_test.go": 360,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 5.94,
+            "written": 41838
+          },
+          {
+            "card": 2,
+            "card_text": 540,
+            "reads": {
+              "file:internal/reedengine/doc.go": 3852,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 2.16,
+            "written": 15444.000000000002
+          },
+          {
+            "card": 3,
+            "card_text": 480,
+            "reads": {
+              "file:internal/reedengine/doc.go": 3852,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 1.08,
+            "written": 7932.000000000001
+          },
+          {
+            "card": 4,
+            "card_text": 516,
+            "reads": {
+              "file:internal/reedengine/doc.go": 3852,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19146
+          },
+          {
+            "card": 5,
+            "card_text": 408,
+            "reads": {
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 1.62,
+            "written": 11586
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-reedengine-tier2-rig"
+      ],
+      "profile": "dag",
+      "estimate": 244810.00000000003,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 4996,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 996,
+            "reads": {
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 23.220000000000002,
+            "written": 161214.00000000003
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-reedengine-strand-lifecycle-flow"
+      ],
+      "profile": "dag",
+      "estimate": 179986,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 29500,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1092,
+            "reads": {
+              "file:internal/reedengine/endsession_integration_test.go": 1068,
+              "file:internal/reedengine/ensuresession_integration_test.go": 2004,
+              "file:internal/reedengine/launchscript_integration_test.go": 1200,
+              "file:internal/reedengine/namerepair_integration_test.go": 1848,
+              "file:internal/reedengine/naming_integration_test.go": 1104,
+              "file:internal/reedengine/panememory_integration_test.go": 720,
+              "file:internal/reedengine/paste_integration_test.go": 1368,
+              "file:internal/reedengine/revive_integration_test.go": 2580,
+              "file:internal/reedengine/spawn_integration_test.go": 2016,
+              "file:internal/reedengine/status_integration_test.go": 984,
+              "file:internal/reedengine/strand_integration_test.go": 5496,
+              "file:internal/reedengine/strandops_integration_test.go": 3072,
+              "file:internal/reedengine/switch_integration_test.go": 948,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 10.260000000000002,
+            "written": 71886.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-reedengine-windows-layout-flow",
+        "12-reedcli-window-decisions"
+      ],
+      "profile": "dag",
+      "estimate": 188540,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 26456,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 876,
+            "reads": {
+              "file:internal/reedengine/follow_integration_test.go": 1848,
+              "file:internal/reedengine/overlay_integration_test.go": 2172,
+              "file:internal/reedengine/ownwindow_integration_test.go": 3756,
+              "file:internal/reedengine/selvagepane_integration_test.go": 1512,
+              "file:internal/reedengine/sharedwindowresize_integration_test.go": 1032,
+              "file:internal/reedengine/window_integration_test.go": 1908,
+              "file:internal/reedengine/windoworder_integration_test.go": 2208,
+              "file:internal/reedengine/windowtarget_integration_test.go": 1764,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49314
+          },
+          {
+            "card": 12,
+            "card_text": 636,
+            "reads": {
+              "file:internal/reedcli/doc.go": 744,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 4.86,
+            "written": 34170
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-reedengine-attached-client-flow"
+      ],
+      "profile": "dag",
+      "estimate": 136630,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 23824,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 672,
+            "reads": {
+              "file:internal/reedengine/activity_integration_test.go": 912,
+              "file:internal/reedengine/attach_integration_test.go": 1956,
+              "file:internal/reedengine/bar_integration_test.go": 4356,
+              "file:internal/reedengine/bindings_integration_test.go": 5364,
+              "file:internal/reedengine/buttonclick_integration_test.go": 2688,
+              "file:internal/reedengine/mouse_boot_integration_test.go": 1608,
+              "file:internal/reedengine/remotecontrol_integration_test.go": 2268,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 4.86,
+            "written": 34206
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-reedengine-server-flow",
+        "11-reedengine-redundancy-cut",
+        "13-reedcli-tented-and-validator-tables"
+      ],
+      "profile": "dag",
+      "estimate": 194252,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 30992,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 996,
+            "reads": {
+              "file:internal/reedengine/attachgeometry_integration_test.go": 1416,
+              "file:internal/reedengine/downforcekill_integration_test.go": 1272,
+              "file:internal/reedengine/generation_integration_test.go": 1272,
+              "file:internal/reedengine/lifecycle_integration_test.go": 3180,
+              "file:internal/reedengine/listreconcile_integration_test.go": 1332,
+              "file:internal/reedengine/reconcile_integration_test.go": 840,
+              "file:internal/reedengine/serverconfig_integration_test.go": 2304,
+              "file:internal/reedengine/serverpanes_integration_test.go": 3036,
+              "file:internal/reedengine/slacktoggle_integration_test.go": 432,
+              "file:internal/reedengine/slacktoggle_test.go": 996,
+              "file:internal/reedengine/stopserver_integration_test.go": 516,
+              "file:internal/reedengine/tmuxconf_integration_test.go": 2964,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56886.00000000001
+          },
+          {
+            "card": 11,
+            "card_text": 1056,
+            "reads": {
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 0.54,
+            "written": 4782
+          },
+          {
+            "card": 13,
+            "card_text": 636,
+            "reads": {
+              "file:internal/reedcli/doc.go": 744,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 3.24,
+            "written": 22992
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-reedcli-rig"
+      ],
+      "profile": "dag",
+      "estimate": 170554,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 5500,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 756,
+            "reads": {
+              "file:internal/reedcli/doc.go": 744,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 12.420000000000002,
+            "written": 86454.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-reedcli-window-flow"
+      ],
+      "profile": "dag",
+      "estimate": 131620,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 15184,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 576,
+            "reads": {
+              "file:internal/reedcli/endpairprocesses_integration_test.go": 1068,
+              "file:internal/reedcli/entersession_integration_test.go": 1080,
+              "file:internal/reedcli/handterminalwindow_integration_test.go": 624,
+              "file:internal/reedcli/oomnotice_integration_test.go": 1560,
+              "file:internal/reedcli/placewindow_integration_test.go": 756,
+              "file:internal/reedcli/placewindowchild_integration_test.go": 5052,
+              "file:internal/reedcli/terminalwindowtitle_integration_test.go": 468,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 5.4,
+            "written": 37836
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "16-reedcli-recovery-flow"
+      ],
+      "profile": "dag",
+      "estimate": 106330,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 8512,
+        "cards": [
+          {
+            "card": 16,
+            "card_text": 588,
+            "reads": {
+              "file:internal/reedcli/smoke_staterecovery_test.go": 3924,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 2.7,
+            "written": 19218
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-reedcli-cli-lifecycle-flow"
+      ],
+      "profile": "dag",
+      "estimate": 164876,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 40784,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 780,
+            "reads": {
+              "file:internal/reedcli/naming_integration_test.go": 3156,
+              "file:internal/reedcli/smoke_coldstart_test.go": 2472,
+              "file:internal/reedcli/smoke_debuglog_test.go": 1404,
+              "file:internal/reedcli/smoke_lifecycle_test.go": 4608,
+              "file:internal/reedcli/smoke_proctree_test.go": 1428,
+              "file:internal/reedcli/smoke_selvage_keepalive_test.go": 3720,
+              "file:internal/reedcli/smoke_teardown_test.go": 2712,
+              "file:internal/reedcli/smoke_warmpath_test.go": 2688,
+              "file:internal/reedcli/unlessname_integration_test.go": 1884,
+              "file:tools/sandbox/SANDBOX-REED-SUITE.md": 7932,
+              "package:internal/reedcli": 2000,
+              "package:tools/sandbox": 2000,
+              "tests:internal/reedcli": 2000,
+              "tests:tools/sandbox": 2000
+            },
+            "messages": 6.48,
+            "written": 45492
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-reedcli-watchdog-flow",
+        "19-reedcli-redundancy-cut"
+      ],
+      "profile": "dag",
+      "estimate": 103312,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 8656,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 384,
+            "reads": {
+              "file:internal/reedcli/watchdogreap_integration_test.go": 3504,
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 1.62,
+            "written": 11562
+          },
+          {
+            "card": 19,
+            "card_text": 768,
+            "reads": {
+              "package:internal/reedcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 0.54,
+            "written": 4494
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "reedengine-verb-family-call-tests",
+      "cards": [
+        "01-reedengine-verb-family-call-tests",
+        "02-reedengine-shell-window-fix-table",
+        "03-reedengine-strands-window-table",
+        "04-reedengine-recorded-session-stages",
+        "05-reedengine-pure-rule-rows"
+      ],
+      "cardHashes": {
+        "01-reedengine-verb-family-call-tests": "d63e06360a7b810aac3b81d8fe8c910c725ee7282125c80550f510c4fe8ef4e8",
+        "02-reedengine-shell-window-fix-table": "68fbac5d2638e0970570796147165c69c519dd077aa27589d28db1001eb8c189",
+        "03-reedengine-strands-window-table": "011e2e82b4ec61c1c211870dfac998b75d37dc590110a13a9bab47d2077106ed",
+        "04-reedengine-recorded-session-stages": "81daf2aa5591b6b7ae23b13127c7443ff8d203f3792960051df9a20a2261aa1b",
+        "05-reedengine-pure-rule-rows": "5623776ec5262112bb88790e53ec895814681a54e82f33e9eb39353c1ff0fdd5"
+      },
+      "startSha": "215fa5d7bb3c40d0eec76610a05363b03fe1457d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:58:42Z",
+      "begunAt": "2026-12-19T15:58:42Z",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/weaver/reports/01-reedengine-verb-family-call-tests-a1.yaml",
+      "strandGuid": "2850f6c1804686c91624381061244f49",
+      "strandName": "ly:test-cut-reed:weaver",
+      "inFlight": true,
+      "outcome": "failed",
+      "cause": "runplan: the post-batch done-checks reported a blocking finding: delete-not-done/1-reedengine-verb-family-call-tests[blocking]: Delete target \"internal/reedengine/windowtarget_test.go#\" still resolves: looked up \"internal/reedengine/windowtarget_test.go#\", quarry answered found",
+      "beganAt": "2026-12-19T15:58:43Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "cd391aaf35abdc67bd9f2553a804147578f16d75"
+  },
+  "lastEnd": "cd391aaf35abdc67bd9f2553a804147578f16d75"
+}

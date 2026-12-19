@@ -1,0 +1,24 @@
+status: OK
+head_sha: cd391aaf35abdc67bd9f2553a804147578f16d75
+journal: |
+  The card gate fails a package with more top-level tests and subtests than the merge base; a table row counts as a subtest when it runs through t.Run.
+  Card 1 therefore has no PasteSubmit or ShellWindow wrapper subtests (rows are named "PasteSubmit/<row>" and "ShellWindow/<row>/<via>"),
+  and TestWindowVerbs_TmuxCalls' WindowTarget subtest is one body with no children.
+  Card 2 ran `lym gate baseline raise` for internal/reedengine for this task.
+  TestWindowVerbs_TmuxCalls carries the //testtiming:keep marker of the former TestPinGeometryOptionsLocked, whose subtests are now under its Geometry subtest.
+  windowsize_test.go holds TestPinArgvs beside the two shared helpers.
+  Card 3 created a new windowtarget_test.go for TestStrandsWindowChoice after card 1 deleted the old one.
+  Comment lint fails a comment line over the length limit or wrapped mid-sentence.
+reads:
+  - path: internal/reedengine/verbfamilies_test.go
+    holds: "the four per-verb-family tier0 tests, one per family"
+  - path: internal/reedengine/faketmux_test.go
+    holds: "the fakeTmux script, its verb names and its derived session listings"
+  - path: internal/reedengine/enginefixture_helper_test.go
+    lines: 15-62
+    holds: "newTestEngine"
+  - path: internal/reedengine/strand_test.go
+    lines: 550-566
+    holds: "installIfAbsentTmux"
+  - path: internal/reedengine/generation_test.go
+    holds: "answerGenerations, unprobeableSession and the classification table"
