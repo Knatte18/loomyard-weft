@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:21:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:21:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-growth-guard
 
+- 12-19 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: option (a). The board entry names one way out, lym gate baseline raise <package> --reason <why>, the same verb as the cost rise and with no extra flag, so the coupling the change description states is kept as the narrower reading; option (b), a separate count-only raise kind, is not taken. The fixer states in the test count section of pattern/PATTERN-test-speed.md that the rise also drops the package's cost baselines until the landing sets them again; the raise Long help already says so. Round 1's re-review of the F1-F3 fixes also needs the round.
 - 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
@@ -1666,11 +1667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by ly:orch: goto Code-Burler-Review
 - 12-18 15:38 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-18 15:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## autonomy-two-lev-followup-a5f6b1
-
-- 12-18 15:21 landing by ly:DOBBY: autonomy-two-lev-followup-a5f6b1: landed as 3ad52b39449d
-- 12-18 15:21 board-write by operator: removed T11 autonomy-two-lev-followup-a5f6b1
 
 ## Events with no entry
 
