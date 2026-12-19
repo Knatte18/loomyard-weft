@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:50:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:50:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 cold-restore-sent-bytes
 
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
 - 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
