@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Round 2 of Discussion-Bouncer escalated with cause hard-cap. Its extra round is closed, and the round holds no open BLOCKING finding: the verifier closed F14 (d6-landingshed-flows-no-reachable-deps).
+  Two MEDIUM keys stay open in the ledger. The hard-cap rule lets me accept where the fix in place already answers a finding, so I read the round 2 fix in the decision record against the code:
+  - F16 (d11-kept-for-tests-stand-ins-marked-done, design-wrong): D4 now keeps fakeSubstrates only as a test of wiring no flow reaches, the pull-request close's place in the call order. TestTeardown_CallSequence (teardown_test.go:1246) and TestEndForCancel (cancel_test.go:218) assert that order through closePRs, and the close itself is left to TestCloseOpenPullRequest over closeRecordingAPI. D4 names recordingParentMerger under finalize_gate_test.go and finalize_pr_test.go, the git closures under finalize_gate_test.go and prreview_wait_test.go, and fakeVerifyTree under prreview_wait_test.go. Each of these matches the files that build on it. D11's rows and the D4 criterion say "naming them" in general terms, so they follow D4.
+  - F15 (d8-d9-test-count-rises-before-deletions, mechanical): D8 now raises the count from the first card that raises it, through a top-level test or a subtest call. It also raises internal/landingcore (new) from 0 by its import path. The verb needs the import path, since baselineraise.go:93-96 refuses a directory path.
+  Both fixes are in the record, so I accepted the round rather than handing it on. The scope is still open, and I list no rulings.
+verbs:
+  - |-
+    lym loom circling accept test-cut-landing-fabric --why "Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (...); F16 (...)."

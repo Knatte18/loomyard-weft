@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Discussion-Bouncer",
+    "history_length": 10,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T19:28:56.938117202+01:00",
+  "deadline": "2026-12-19T19:58:56.938117202+01:00",
+  "strand_guid": "d90307bd737e9eaca285d55a988f2686",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/drive-reports/drive-envelope-20261219-192856-89e6.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/shed/test-cut-landing-fabric/drive-reports/drive-report-20261219-192856-adf3.md",
+  "snapshot": {
+    "head": "255c945f48646f30b8c6296984d00b969416bd0a",
+    "branch": "test-cut-landing-fabric",
+    "dirty": {}
+  }
+}
