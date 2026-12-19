@@ -1,0 +1,1678 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 487046371..47169b43f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -426,6 +426,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/standalonestate/     target-path-to-hash8-and-state-directory derivation, also resolving the per-user config directory, a stdlib-only leaf
+ ├── internal/segmentcolor/        the loom segments, lym's color palette and its tmux colors, a stdlib-only leaf
+ ├── internal/selfexec/            the self-re-exec helper a long-lived pane process calls on a changed binary, and `LymBinary`, the one lookup of the running lym binary for a pinned or spawned command, which refuses a test binary; a leaf over the standard library and `internal/logger`
++├── internal/gopanic/             starts a goroutine whose panic goes to the catcher its context carries, so a panic in a pass a dobby runs in process ends that pass alone, or, for a group of goroutines, to the one that waits for them; a stdlib-only leaf
+ ├── internal/runproc/             the owner record of a run's detached and long-lived processes, one file per process under the run's slug or the hub scope, and the one sequence that ends them, a leaf over the standard library, `internal/proc`, `internal/state` and `internal/logger`
+ ├── internal/fswatch/             the one file-change event source over fsnotify, a leaf
+ ├── internal/configengine/        shared config resolution
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index 746475d2e..337a18333 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -121,6 +121,8 @@
+ // "lym batten run <slug>" is one pass: it runs the run to its next halt or yield and exits.
+ // The dobby that drives the run runs each pass inside its own process, on a goroutine, through `RunPassInProcess`.
+ // Such a pass registers an in-process record, watches for a cancel of its run, and leaves the dobby alone at its end.
++// A panic of the pass ends that pass alone with the panicked exit code.
++// So does a panic of a goroutine its batten or shed code starts.
+ // A pass started by hand runs in a process of its own and afterwards makes sure the parent worktree's dobby is live.
+ // It brings up a dobby that is down, with its orch, through `orchcli.BeamUpWorktree`, as `lym beam start` does.
+ // It never brings up the dobby alone.
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 971565eb9..2f8d41a54 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -409,6 +409,8 @@ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *D
+ 		view.PairKept, view.KeptSince = reading.PairKept, keptSince(reading, records.Batten)
+ 		view.OwnedElsewhere, view.BoltHeld = inputs.OwnedElsewhere, inputs.Held
+ 		reads := []func() error{
++			// The loop lock is read before the status time, so a free lock means that time holds the loop's last write.
++			func() (err error) { view.LoopLockHeld, err = lockHeld(shedrun.LoopLock(prime, slug)); return },
+ 			func() (err error) { view.StatusModified, err = modTimeOf(shedrun.StatusFile(prime, slug)); return },
+ 			func() error {
+ 				reading, err := readCancelMarker(prime, slug)
+diff --git a/internal/battencli/gostatement_enforcement_test.go b/internal/battencli/gostatement_enforcement_test.go
+new file mode 100644
+index 000000000..09b2768f7
+--- /dev/null
++++ b/internal/battencli/gostatement_enforcement_test.go
+@@ -0,0 +1,17 @@
++// gostatement_enforcement_test.go refuses a go statement in this package's production files.
++
++package battencli_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// A pass run inside its host's process must hand a goroutine's panic to the catcher its context carries.
++func TestNoBareGoStatement(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	scankit.RequireNoGoStatements(t, "internal/battencli", nil, "start the goroutine with gopanic.Go")
++}
+diff --git a/internal/battencli/inprocess.go b/internal/battencli/inprocess.go
+index b9ddd9a3a..7bab771b6 100644
+--- a/internal/battencli/inprocess.go
++++ b/internal/battencli/inprocess.go
+@@ -7,11 +7,14 @@ import (
+ 	"context"
+ 	"fmt"
+ 	"io"
+-	"runtime/debug"
++	"sync"
++	"sync/atomic"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gopanic"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -25,8 +28,6 @@ const (
+ 	// The wait starts at the floor and doubles to the ceiling while no cancel begins.
+ 	cancelWatchFloor   = time.Second
+ 	cancelWatchCeiling = 30 * time.Second
+-	// passPanicExit is the exit code of an in-process pass that panicked, the code a panicking Go program exits with.
+-	passPanicExit = 2
+ )
+ 
+ // inProcessPass is what a pass run inside its caller's process keeps beside its receiver.
+@@ -37,8 +38,37 @@ type inProcessPass struct {
+ 	stop context.CancelFunc
+ 	// network is the pass's context carrying the pass's own network gate; nil until the pass is wired in a hub.
+ 	network context.Context
++
++	// mu guards unregister and ended.
++	// A pass that panicked returns while a goroutine of it may still register its record.
++	mu sync.Mutex
+ 	// unregister removes the pass's in-process record; nil until the pass registers one.
+ 	unregister func()
++	// ended reports that the pass returned, so a record registered later is removed at once.
++	ended bool
++}
++
++// keepUnregister keeps the removal of the pass's in-process record for the pass's end.
++// A pass that already ended removes the record at once.
++func (p *inProcessPass) keepUnregister(unregister func()) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if p.ended {
++		unregister()
++		return
++	}
++	p.unregister = unregister
++}
++
++// end removes the pass's in-process record, when it registered one, and marks the pass ended.
++func (p *inProcessPass) end() {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	p.ended = true
++	if p.unregister != nil {
++		p.unregister()
++		p.unregister = nil
++	}
+ }
+ 
+ // RunPassInProcess runs one pass of `lym batten run` inside this process, as the verb runs in primeAnchor.
+@@ -52,29 +82,65 @@ type inProcessPass struct {
+ // The pass carries a network gate of its own on its context, whatever gate this process installed.
+ // A pause holds the network calls the pass makes on its own goroutine through it, under its run's pause entry.
+ // A wait there ends when the pass's context ends.
+-// A panic of the pass is recovered and logged with its stack; the pass then writes an error envelope and returns 2.
+-func RunPassInProcess(ctx context.Context, primeAnchor string, args []string, out io.Writer) (code int) {
++// A panic of the pass is recovered and logged with its stack.
++// So is a panic of a goroutine its batten or shed code starts.
++// The pass then ends its context, writes an error envelope and returns dobbyengine.PassExitPanicked at once.
++// It waits for none of its other goroutines, which may hold file locks only the end of this process frees.
++// A goroutine that panics after the pass returned is logged only, and its exit code tells nothing of it.
++func RunPassInProcess(ctx context.Context, primeAnchor string, args []string, out io.Writer) int {
+ 	ctx, stop := context.WithCancel(ctx)
+ 	defer stop()
+-	c := newBattenCLI()
+-	c.inProcess = &inProcessPass{ctx: ctx, stop: stop}
+-	defer func() {
+-		if c.inProcess.unregister != nil {
+-			c.inProcess.unregister()
++	pass := &inProcessPass{stop: stop}
++	// Deferred here, so the record of a pass that panicked is removed without waiting for its body.
++	defer pass.end()
++	return runPassInProcess(ctx, args, out, func(ctx context.Context) int {
++		pass.ctx = ctx
++		c := newBattenCLI()
++		c.inProcess = pass
++		cmd := c.command()
++		cmd.SetOut(out)
++		cmd.SetErr(out)
++		cmd.SetArgs(args)
++		return clihelp.RunRootCtx(lymcwd.WithCwd(ctx, primeAnchor), cmd, out)
++	})
++}
++
++// runPassInProcess runs a pass's body on its own goroutine, under a context carrying the pass's panic catcher.
++// It returns the body's code.
++// A panic of the body, or of a goroutine started under its context, ends that context.
++// It then writes an error envelope to out and returns dobbyengine.PassExitPanicked without waiting for the body.
++// args name the pass in the log.
++func runPassInProcess(ctx context.Context, args []string, out io.Writer, run func(ctx context.Context) int) int {
++	ctx, stop := context.WithCancel(ctx)
++	defer stop()
++	panicked := make(chan any, 1)
++	// Set ahead of the log line, so the pass's own exit cannot overtake a panic that precedes it while it is logged.
++	var panicking atomic.Bool
++	ctx = gopanic.WithCatcher(ctx, func(recovered any, stack []byte) {
++		panicking.Store(true)
++		// Logged ahead of the send, so the stack is written before the caller can end the process over the exit.
++		logger.Error("battencli: a pass run in process panicked", "args", args, "panic", fmt.Sprint(recovered), "stack", string(stack))
++		select {
++		case panicked <- recovered:
++		default:
+ 		}
+-	}()
+-	defer func() {
+-		if recovered := recover(); recovered != nil {
+-			logger.Error("battencli: a pass run in process panicked", "args", args, "panic", fmt.Sprint(recovered), "stack", string(debug.Stack()))
+-			output.Err(out, fmt.Sprintf("battencli: the pass panicked: %v; the trace log of the dobby's process holds its stack", recovered))
+-			code = passPanicExit
++	})
++	exited := make(chan int, 1)
++	gopanic.Go(ctx, func() {
++		exited <- run(ctx)
++	})
++	var recovered any
++	select {
++	case code := <-exited:
++		if !panicking.Load() {
++			return code
+ 		}
+-	}()
+-	cmd := c.command()
+-	cmd.SetOut(out)
+-	cmd.SetErr(out)
+-	cmd.SetArgs(args)
+-	return clihelp.RunRootCtx(lymcwd.WithCwd(ctx, primeAnchor), cmd, out)
++		recovered = <-panicked
++	case recovered = <-panicked:
++	}
++	stop()
++	output.Err(out, fmt.Sprintf("battencli: the pass panicked: %v; the trace log of the dobby's process holds its stack", recovered))
++	return dobbyengine.PassExitPanicked
+ }
+ 
+ // gateNetworkCalls makes a pause hold the pass's network calls under slug's pause entry.
+@@ -121,11 +187,11 @@ func (c *battenCLI) registerSeededRun(location *lymcwd.Location, runID, verb str
+ 		return
+ 	}
+ 	if c.inProcess != nil {
+-		c.inProcess.unregister = func() {
++		c.inProcess.keepUnregister(func() {
+ 			if err := runproc.Remove(dir, runID, record); err != nil {
+ 				logger.Warn("battencli: could not remove the in-process batten record", "slug", runID, "error", err.Error())
+ 			}
+-		}
++		})
+ 	}
+ }
+ 
+@@ -133,9 +199,10 @@ func (c *battenCLI) registerSeededRun(location *lymcwd.Location, runID, verb str
+ // It watches until ctx ends or the function it returns is called.
+ // It first reads the run's cancel lock after cancelWatchFloor.
+ // It doubles the wait to cancelWatchCeiling while no cancel holds the lock.
++// A panic of the watch goes to the catcher ctx carries.
+ func (c *battenCLI) stopOnCancel(ctx context.Context) (stopWatch func()) {
+ 	done := make(chan struct{})
+-	go func() {
++	gopanic.Go(ctx, func() {
+ 		wait := cancelWatchFloor
+ 		for {
+ 			timer := time.NewTimer(wait)
+@@ -153,7 +220,7 @@ func (c *battenCLI) stopOnCancel(ctx context.Context) (stopWatch func()) {
+ 			}
+ 			wait = min(wait*2, cancelWatchCeiling)
+ 		}
+-	}()
++	})
+ 	return func() { close(done) }
+ }
+ 
+diff --git a/internal/battencli/inprocess_test.go b/internal/battencli/inprocess_test.go
+new file mode 100644
+index 000000000..51dd6220e
+--- /dev/null
++++ b/internal/battencli/inprocess_test.go
+@@ -0,0 +1,128 @@
++// inprocess_test.go pins what a pass run in process returns and writes when its body returns or panics.
++
++package battencli
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"strings"
++	"sync"
++	"testing"
++	"testing/synctest"
++
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/gopanic"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// heldPanic is a panic value whose formatting blocks until release closes, which holds the catcher that logs it.
++type heldPanic struct {
++	// formatting closes when the value is first formatted.
++	formatting chan struct{}
++	once       *sync.Once
++	release    <-chan struct{}
++}
++
++func (p heldPanic) String() string {
++	p.once.Do(func() { close(p.formatting) })
++	<-p.release
++	return "held boom"
++}
++
++func TestRunPassInProcess_AnExitDoesNotOvertakeAPanicStillBeingLogged(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	synctest.Test(t, func(t *testing.T) {
++		release := make(chan struct{})
++		held := heldPanic{formatting: make(chan struct{}), once: new(sync.Once), release: release}
++		returned := make(chan int, 1)
++		go func() {
++			var out bytes.Buffer
++			returned <- runPassInProcess(context.Background(), nil, &out, func(ctx context.Context) int {
++				gopanic.Go(ctx, func() { panic(held) })
++				<-held.formatting
++				return 0
++			})
++		}()
++
++		synctest.Wait()
++		select {
++		case code := <-returned:
++			t.Errorf("runPassInProcess() = %d while the panic was being logged; want no return yet", code)
++			close(release)
++			return
++		default:
++		}
++		close(release)
++		if code := <-returned; code != dobbyengine.PassExitPanicked {
++			t.Errorf("runPassInProcess() = %d; want %d", code, dobbyengine.PassExitPanicked)
++		}
++	})
++}
++
++func TestRunPassInProcess_APanicEndsThePassAlone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// run is the pass's body; release stays open until the row's assertions are done.
++		run      func(ctx context.Context, release <-chan struct{}) int
++		wantCode int
++		// wantPanic is the panic value the error envelope names, empty for a pass that writes none.
++		wantPanic string
++	}{
++		{
++			name: "APanicOfAGoroutineTheBodyStartedReturnsWhileTheBodyStillRuns",
++			run: func(ctx context.Context, release <-chan struct{}) int {
++				gopanic.Go(ctx, func() { panic("boom in a goroutine") })
++				<-release
++				return 0
++			},
++			wantCode:  dobbyengine.PassExitPanicked,
++			wantPanic: "boom in a goroutine",
++		},
++		{
++			name:      "APanicOfTheBody",
++			run:       func(context.Context, <-chan struct{}) int { panic("boom in the body") },
++			wantCode:  dobbyengine.PassExitPanicked,
++			wantPanic: "boom in the body",
++		},
++		{
++			name: "ABodyThatReturns",
++			run:  func(context.Context, <-chan struct{}) int { return 0 },
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			release := make(chan struct{})
++			t.Cleanup(func() { close(release) })
++			var out bytes.Buffer
++			code := runPassInProcess(context.Background(), []string{"run", "task"}, &out, func(ctx context.Context) int {
++				return tt.run(ctx, release)
++			})
++			if code != tt.wantCode {
++				t.Errorf("runPassInProcess() = %d; want %d", code, tt.wantCode)
++			}
++			if tt.wantPanic == "" {
++				if out.Len() != 0 {
++					t.Errorf("out = %q; want nothing written", out.String())
++				}
++				return
++			}
++			var envelope struct {
++				OK    bool   `json:"ok"`
++				Error string `json:"error"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++				t.Fatalf("out = %q; want one envelope: %v", out.String(), err)
++			}
++			if envelope.OK || !strings.Contains(envelope.Error, tt.wantPanic) {
++				t.Errorf("envelope = %+v; want an error naming %q", envelope, tt.wantPanic)
++			}
++		})
++	}
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 99c7c8cc4..19b70f73f 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -453,7 +453,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		Watch: func() (<-chan struct{}, func() dobbyengine.WatchChanges, func(), error) {
+ 			return openDobbyWatch(dobbyWatchDirs(prime, pause.RecordPath, boardDir, hibernateRequestPath))
+ 		},
+-		CheckBinary: selfexec.New().CheckWith,
++		CheckBinary: selfexec.New().CheckWith, Reexec: selfexec.New().Reexec,
+ 		// A watcher of its own, so its sightings never count toward the re-exec's two.
+ 		BinaryReplaced: selfexec.New().Replaced,
+ 		ProbeInterval:  probe,
+@@ -592,7 +592,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			return dobbyengine.Deps{}, err
+ 		}
+ 		deps.Tick = primeTick(prime, programs, carrier, startPusher)
+-		deps.CheckBinary = holdReexec(carrier.HoldsReexec, deps.CheckBinary)
++		deps.CheckBinary, deps.Reexec = holdReexec(carrier.HoldsReexec, deps.CheckBinary), holdReexec(carrier.HoldsReexec, deps.Reexec)
+ 		deps.PushSummary, deps.FileRecurring = hubPushSummary(prime), hubFileRecurring(prime)
+ 		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
+ 			logger.Warn("beamcli: the intake agent's model or shuttle does not resolve; the dobby's intake is off", "error", err)
+diff --git a/internal/beamcli/dobbypass.go b/internal/beamcli/dobbypass.go
+index b886ab298..e22741c44 100644
+--- a/internal/beamcli/dobbypass.go
++++ b/internal/beamcli/dobbypass.go
+@@ -45,7 +45,7 @@ func passArgs(slug string, continuePass, noReopen, resumeParked bool) []string {
+ // The pass runs as `lym <args>` would in the prime's anchor, and its own children are started as before.
+ // It delivers the pass's exit once: its exit code, and the error text its output carries.
+ // The pass registers its in-process record in the run-process registry, so dobby registers nothing.
+-// A panic of the pass ends that pass alone, with exit code 2.
++// A panic of the pass, or of a goroutine it started, ends that pass alone with dobbyengine.PassExitPanicked.
+ // In a test binary it runs no pass and returns dobbyengine.ErrSpawnUnderTest, so no test's dobby drives a real run.
+ func spawnPass(geom dobbyengine.Geometry, args []string) (<-chan dobbyengine.PassExit, error) {
+ 	if testing.Testing() {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8ae80569e..054d17dea 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -47,6 +47,7 @@
+ //     So does a hand-over waiting on a run's detached code worktree.
+ //   - A tick's failure is logged once per episode and the loop goes on.
+ //   - Between ticks the binary check re-execs onto a changed lym binary once no pass is in flight; no pass starts till then.
++//   - A pass that exits PassExitPanicked owes a re-exec once no pass is in flight; no pass starts while one is tried.
+ //   - Any existing path of Geometry.MoveRecords means an anchor change stands.
+ //     While it stands, a tick spawns no pass, starts no task, runs no tidy or landing step and sends no notice.
+ //     An owed full pass stays owed, and an empty list gates nothing.
+@@ -71,6 +72,7 @@
+ //     A run never gets a pass while one of its passes is in flight, and a held driver lock reads as in flight.
+ //     A halted or paused run gets no pass until the orch or the operator resumes it with a hand pass,
+ //     bar the hand-back of a pause.
++//   - A run whose pass panicked is halted by RunState.PassPanic until batten's status file passes the mark's baseline.
+ //   - While a pause covers a run, the stop the run makes is its hand-back for that pause:
+ //     a stop other than the one it stood at when the dobby first saw the pause,
+ //     or that one when batten's newest history entry is no older than the pause, to the second.
+@@ -497,8 +499,7 @@
+ //   - A remembered run whose landing changed no code path on its parent branch owes its landing line
+ //     whatever `beam.land_notice` reads, since none of its work landed.
+ //     The line names the run's committed change description in the run's records and the verb that restores it.
+-//   - A landed line asks the orch for nothing:
+-//     a member landing under a recorded pull request gets the description rewrite.
++//   - A landed line asks the orch for nothing: a landing under a recorded pull request gets the description rewrite.
+ //   - An owed line stays in the state record and is posted every tick until a post succeeds.
+ //   - A landing line whose delivery reads batched is recorded as a batched landing event and not posted.
+ //     Its memory is dropped only once that append succeeded; a failed one posts the line at once.
+@@ -719,8 +720,7 @@
+ // The tenter policy watch:
+ //
+ //   - Only the dobby wired with Deps.TenterPolicy.Fingerprint, the prime's, runs it, right after the archive tag expiry.
+-//   - Sessions already running keep the policy approved at their start;
+-//     the line names the operator's approval.
++//   - Sessions already running keep the policy approved at their start; the line names the operator's approval.
+ //     Without it the next launch or restart stops, unless this machine already approved that content.
+ //
+ // The tenter budget alerts:
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 51de99625..503e7198d 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -25,6 +25,11 @@ const (
+ 	// The pass acted on no run, and dobby counts it as no failing pass.
+ 	// Dobby answers a first pass that exits with it with a board sync and one more start of the task.
+ 	PassExitBoardPushDeferred = 83
++	// PassExitPanicked is the exit code of an in-process `lym batten run` pass that a panic ended.
++	// The panic may come on the pass's own goroutine or on one the pass started.
++	// The pass may leave file locks held that only the end of the dobby's process image frees.
++	// Dobby therefore halts the run and re-execs once no other pass is in flight.
++	PassExitPanicked = 84
+ )
+ 
+ const (
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 5d8d92d30..201981c1c 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -96,6 +96,12 @@ type Deps struct {
+ 	// BinaryReplaced reports whether the lym binary on disk differs from the one the dobby runs, on two calls in a row.
+ 	// While it does, no pass starts, so the passes in flight end before the re-exec that waits for them; nil holds none.
+ 	BinaryReplaced func() bool
++	// Reexec re-execs onto the lym binary, changed or not, and returns only when the exec failed.
++	// It calls beforeExec right before the exec and failed with the error of an exec that failed.
++	// The dobby calls it after a pass panicked, once no pass is in flight,
++	// so the end of the process image frees the file locks that pass held.
++	// A nil Reexec re-execs nothing, and a panicked pass then holds no pass.
++	Reexec func(beforeExec func(), failed func(error))
+ 	// StartTicks returns the start time `proc.StartTime` reads, empty when unreadable; nil reads this process's pid.
+ 	StartTicks func() string
+ 	// PrimeTidyShuttle stops the board-tidy, describer and friction reflection agents of a beam with no worktree.
+@@ -136,7 +142,7 @@ type Deps struct {
+ 	// SpawnPass runs `lym batten run <slug>` with the hidden continue and no-reopen flags as asked.
+ 	// It runs the pass in this process on a goroutine of its own, as the verb runs in the prime's anchor, logged at Info.
+ 	// The pass registers itself in `internal/runproc`, so dobby registers nothing; the channel delivers the exit once.
+-	// A panic of the pass ends that pass alone.
++	// A panic of the pass, or of a goroutine it started, ends that pass alone with PassExitPanicked.
+ 	SpawnPass func(slug string, continuePass, noReopen bool) (<-chan PassExit, error)
+ 	// ResumePass starts the resume pass of the parked run slug.
+ 	// That is a full pass that reopens the run's window, with the hidden flag that sets the park aside.
+@@ -675,10 +681,14 @@ type daemon struct {
+ 	// archiveTagExpiry delivers the outcome of the expiry in flight, nil when none is; the failures field guards its step.
+ 	archiveTagExpiry         <-chan archiveTagExpiryOutcome
+ 	archiveTagExpiryFailures logger.Episode
+-	// passesHeld reports that the tick starts no pass, since a replaced binary's re-exec waits for the passes in flight.
+-	// reexecFailed reports that a re-exec failed, after which a replaced binary holds no pass in this process.
++	// passesHeld reports that the tick starts no pass, since a re-exec waits for the passes in flight:
++	// a replaced binary's, or the one a panicked pass owes.
++	// reexecFailed reports that the binary check's re-exec failed.
++	// A replaced binary then holds no pass in this process.
+ 	passesHeld   bool
+ 	reexecFailed bool
++	// panicRecovery is what the dobby keeps of the passes that panicked.
++	panicRecovery
+ 	// heldExits holds, by slug, the exit of a pass whose run's next pass a hold refused, until that run is given a pass.
+ 	heldExits map[string]passEnd
+ }
+@@ -815,18 +825,7 @@ func (d *daemon) loop(ctx context.Context, events <-chan struct{}) error {
+ 		}
+ 		d.rememberKeptAgents(keptTidy, keptDescribe, readErr)
+ 
+-		// A re-exec would cut a teardown, a build cache trim, a board squash, an archive tag expiry or a pass in flight short,
+-		// so the check waits for each to end.
+-		if d.teardown == nil && d.cacheTrim == nil && d.boltSquash == nil && d.archiveTagExpiry == nil && len(d.flights) == 0 {
+-			d.deps.CheckBinary(
+-				func() { d.logOwn(d.deps.Now(), "re-exec onto the changed lym binary") },
+-				func(err error) {
+-					d.reexecFailed = true
+-					d.logOwn(d.deps.Now(), fmt.Sprintf("re-exec failed: %v; the dobby keeps running", err))
+-					d.post(ctx, fmt.Sprintf("%s: the dobby could not re-exec onto the changed lym binary: %v; it keeps running on the old binary; way forward: fix the binary, then run lym beam stop and lym beam start", d.geom.WorktreeName, err))
+-				},
+-			)
+-		}
++		d.reexecWhenIdle(ctx)
+ 
+ 		wait = nextWait(wait, d.inFlight, woke)
+ 		if wait == 0 {
+@@ -871,11 +870,13 @@ func (d *daemon) standingMove() string {
+ // While it stands owed the tick holds the scheduling and the landing step as under an anchor change.
+ // The push summary runs whatever else is held, bar an anchor change, since an unreachable origin holds the catch-up.
+ // A replaced binary holds every pass, a task's first and a parked run's resume included, until the re-exec.
++// So does a pass that panicked in this process image.
++// After a failed re-exec it holds none through the next probe tick, nor before the retry is due.
+ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	if d.deps.TickStarts != nil {
+ 		d.deps.TickStarts()
+ 	}
+-	d.passesHeld = d.deps.BinaryReplaced != nil && !d.reexecFailed && d.deps.BinaryReplaced()
++	d.passesHeld = d.panicHoldsPasses(now) || d.deps.BinaryReplaced != nil && !d.reexecFailed && d.deps.BinaryReplaced()
+ 	d.sleepWatch.Observe(now, d.deps.Awake())
+ 	seen := d.sleepWatch.Sleeps()
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+diff --git a/internal/dobbyengine/parked.go b/internal/dobbyengine/parked.go
+index e9744963e..7a87513d2 100644
+--- a/internal/dobbyengine/parked.go
++++ b/internal/dobbyengine/parked.go
+@@ -114,6 +114,7 @@ func (d *daemon) closeParked(ctx context.Context, now time.Time, slug string) bo
+ // A run resumed Deps.ParkResumeCap times with its park mark still committed is resumed no more.
+ // One dead-driver notice then names the cap and the way forward.
+ // A nil ResumePass resumes nothing, and so does a step while the catch-up from origin is owed or the passes are held.
++// A run a panicked pass halts is not resumed.
+ func (d *daemon) resumeParkedRuns(ctx context.Context, now time.Time) error {
+ 	if d.catchUpOwed || d.passesHeld || d.deps.ResumePass == nil {
+ 		return nil
+@@ -131,7 +132,7 @@ func (d *daemon) resumeParkedRuns(ctx context.Context, now time.Time) error {
+ 	for _, run := range d.runs {
+ 		_, inFlight := d.flights[run.Slug]
+ 		rs := current.Runs[run.Slug]
+-		if !awaitingResume(run, inFlight) || run.CancelMarker || run.Verdict.Reason != runfsm.ReasonParked || rs.OwnedElsewhere {
++		if !awaitingResume(run, inFlight) || run.CancelMarker || run.Verdict.Reason != runfsm.ReasonParked || rs.OwnedElsewhere || d.panicHalted[run.Slug] {
+ 			continue
+ 		}
+ 		covered, err := d.deps.PauseCovers(run.Slug)
+diff --git a/internal/dobbyengine/passes.go b/internal/dobbyengine/passes.go
+index b4db6c05f..c3c5727ee 100644
+--- a/internal/dobbyengine/passes.go
++++ b/internal/dobbyengine/passes.go
+@@ -62,6 +62,9 @@ type RunView struct {
+ 	Verdict runfsm.Verdict
+ 	// DriverLockHeld reports whether the run's driver lock is held, which a pass in flight does.
+ 	DriverLockHeld bool
++	// LoopLockHeld reports whether the liveness lock of the run's detached shed loop is held.
++	// Such a loop outlives the pass that started it and writes batten's status file at each step.
++	LoopLockHeld bool
+ 	// ChildDriverLockHeld reports whether the driver lock of the run's child in its task worktree is held.
+ 	// It is read for a parked run only.
+ 	ChildDriverLockHeld bool
+@@ -260,6 +263,7 @@ type passEnd struct {
+ 
+ // drivePasses reads exited passes, owes full passes, and spawns the pass each listed run's trigger calls for.
+ // It records the listing it read in the listing record.
++// A run a panicked pass halts is planned no pass, and leaves d.busy alone.
+ // A run batten does not read running gets the full pass its lifted pause episode owes, as planLiftPass decides.
+ // A listed run whose verdict hands it over while its pair is here owes the catch-up from origin.
+ // Right after the listing, the bolt-hold entries of the runs the catch-up covers are synced with the hold.
+@@ -291,14 +295,21 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 	if err != nil {
+ 		return err
+ 	}
++	d.panicHalted, err = d.settlePanicHalts(now, runs, current)
++	if err != nil {
++		return err
++	}
+ 
+ 	d.busy = false
+ 	for _, run := range runs {
+ 		rs := current.Runs[run.Slug]
+ 		trigger := d.triggerFor(run)
+-		kind := planPass(run, rs, trigger)
+-		if kind == passNone {
+-			kind = planLiftPass(run, rs, trigger)
++		kind := passNone
++		if !d.panicHalted[run.Slug] {
++			kind = planPass(run, rs, trigger)
++			if kind == passNone {
++				kind = planLiftPass(run, rs, trigger)
++			}
+ 		}
+ 		if kind == passNone {
+ 			delete(d.heldExits, run.Slug)
+@@ -314,6 +325,7 @@ func (d *daemon) drivePasses(ctx context.Context, now time.Time) error {
+ 		case kind != passNone:
+ 			d.busy = true
+ 			d.spawn(run, kind, now)
++		case d.panicHalted[run.Slug]:
+ 		case planPass(run, rs, probe) != passNone || planLiftPass(run, rs, probe) != passNone || drivable(run) && (run.ChildDriving || run.ChildHaltQuiet):
+ 			// A run whose child drives or whose child's halt is quiet gets no pass from a probe tick.
+ 			// Its notices and stall watch still run on one, and a later probe tick reads whether its halt turned due.
+@@ -558,7 +570,8 @@ func (d *daemon) triggerFor(run RunView) passTrigger {
+ 
+ // spawn starts a pass of the given kind for run.
+ // A spawn that fails counts as a failed pass whose text is the spawn error.
+-// While a replaced binary holds the passes it starts none, and the run keeps the lift and the pass exit it may owe.
++// While a re-exec holds the passes, a replaced binary's or the one a panicked pass owes, it starts none,
++// and the run keeps the lift and the pass exit it may owe.
+ func (d *daemon) spawn(run RunView, kind passKind, now time.Time) {
+ 	if d.passesHeld {
+ 		if end, exited := d.exitsRead[run.Slug]; exited {
+@@ -590,6 +603,7 @@ func (d *daemon) logLine(at time.Time, text string) {
+ // collectExits reads the exit of every pass that has ended, without waiting for one that has not.
+ // That includes an exit the loop's wait already received.
+ // It adds the exits it read to d.exitsRead for the pass planning.
++// A panicked exit, a first pass's included, owes the re-exec and holds every pass from this tick on.
+ func (d *daemon) collectExits(now time.Time) {
+ 	if d.exitsRead == nil {
+ 		d.exitsRead = map[string]passEnd{}
+@@ -606,6 +620,9 @@ func (d *daemon) collectExits(now time.Time) {
+ 		}
+ 		delete(d.flights, slug)
+ 		d.exitsRead[slug] = passEnd{code: exit.Code, historyLen: f.historyLen, producer: f.producer}
++		if exit.Code == PassExitPanicked {
++			d.owePanicReexec(slug)
++		}
+ 		if f.first {
+ 			d.firstPassExited(slug, f, exit, now)
+ 			continue
+@@ -632,8 +649,9 @@ func readExit(exit PassExit, ok bool) PassExit {
+ // Each of them owes the catch-up from origin.
+ // Any other exit counts a failure by its error text.
+ // Once the count reaches failingPassNoticeAfter, one notice per error text goes to the nearest live orch.
++// A panicked exit counts no failure: it marks the run halted, and its notice goes out at once.
+ func (d *daemon) passExited(slug string, full bool, code int, errText string, at time.Time) {
+-	noticeDue, failingStarted, succeedsAgain := false, false, false
++	noticeDue, failingStarted, succeedsAgain, panicked := false, false, false, false
+ 	err := UpdateState(d.geom.StatePath, func(s *State) error {
+ 		rs := s.Runs[slug]
+ 		rs.LastPassExit = at
+@@ -648,6 +666,9 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 		case PassExitContinueRefused:
+ 			rs.FullPassOwed = true
+ 		case PassExitCovered, PassExitDriverLive, PassExitOwnedElsewhere, PassExitOriginWait, PassExitCatchUpRefused, PassExitBoardPushDeferred:
++		case PassExitPanicked:
++			rs.PassPanic = &PassPanic{At: at, Error: errText}
++			panicked = true
+ 		default:
+ 			if errText == rs.FailingPassError {
+ 				rs.FailingPassCount++
+@@ -665,6 +686,10 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 	})
+ 	if err != nil {
+ 		logger.Warn("dobbyengine: the pass exit could not be recorded", "slug", slug, "error", err)
++		if code == PassExitPanicked {
++			d.owePanicMark(slug, PassPanic{At: at, Error: errText})
++			d.panickedPassHalted(slug, errText, at)
++		}
+ 		return
+ 	}
+ 	if failingStarted {
+@@ -676,6 +701,9 @@ func (d *daemon) passExited(slug string, full bool, code int, errText string, at
+ 	if noticeDue {
+ 		d.noticeFailingPass(slug, errText)
+ 	}
++	if panicked {
++		d.panickedPassHalted(slug, errText, at)
++	}
+ 	if code == PassExitOriginWait || code == PassExitCatchUpRefused || code == PassExitBoardPushDeferred {
+ 		d.oweCatchUp()
+ 	}
+diff --git a/internal/dobbyengine/passes_test.go b/internal/dobbyengine/passes_test.go
+index 5a19880b2..bb5fba7a9 100644
+--- a/internal/dobbyengine/passes_test.go
++++ b/internal/dobbyengine/passes_test.go
+@@ -736,6 +736,91 @@ func TestDrivePasses_ExitHandling(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a panicked pass halts its run past a status write of its own image and holds every pass until the re-exec", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("task"), runningRun("other"))
++		reexecs := 0
++		h.d.deps.Reexec = func(func(), func(error)) { reexecs++ }
++		h.fake.hold = true
++		h.tick(true)
++		h.fake.open["task"] <- PassExit{Code: PassExitPanicked, Error: "boom"}
++		h.tick(true)
++		h.d.reexecWhenIdle(context.Background())
++		if reexecs != 0 {
++			t.Fatalf("re-execs with another pass in flight = %d; want 0", reexecs)
++		}
++		if rs := h.state(); rs.PassPanic == nil || rs.PassPanic.Error != "boom" || rs.FailingPassCount != 0 {
++			t.Errorf("state after the panicked exit = %+v; want a halt mark carrying the text and no failing pass", rs)
++		}
++		if len(h.fake.notices) != 1 || !strings.HasPrefix(h.fake.notices[0], "task: a batten pass panicked: boom; the dobby halts the run") {
++			t.Errorf("notices = %q; want one naming the run, the text and the halt", h.fake.notices)
++		}
++
++		// A write by a goroutine of the panicked pass, still running in this image, lifts nothing.
++		h.fake.runs[0].StatusModified = h.clock.now()
++		h.fake.open["other"] <- PassExit{}
++		h.fake.hold = false
++		h.tick(true)
++		h.d.reexecWhenIdle(context.Background())
++		if got := len(h.fake.spawned); got != 2 || reexecs != 1 {
++			t.Fatalf("passes, re-execs once the other pass exited = %d, %d; want no new pass and one re-exec", got, reexecs)
++		}
++
++		h.restartDobby()
++		h.fake.runs[0].LoopLockHeld = true
++		h.tick(true)
++		if got, others := len(h.fake.spawnsOf("task")), len(h.fake.spawnsOf("other")); got != 1 || others != 2 {
++			t.Fatalf("passes of the halted run, of the other run after the re-exec = %d, %d; want 1, 2", got, others)
++		}
++		// A step of the run's shed loop, which outlived the panicked image, lifts nothing, during the loop or after it.
++		h.fake.runs[0].StatusModified = h.clock.now()
++		h.tick(true)
++		h.fake.runs[0].LoopLockHeld = false
++		h.tick(true)
++		if got := len(h.fake.spawnsOf("task")); got != 1 {
++			t.Fatalf("passes of the halted run after its loop's status write = %d; want 1", got)
++		}
++		h.fake.runs[0].StatusModified = h.clock.now()
++		h.tick(false)
++		if got := len(h.fake.spawnsOf("task")); got != 2 || h.state().PassPanic != nil {
++			t.Errorf("passes of the run after a status write past the baseline = %d, mark = %+v; want 2 and the mark gone", got, h.state().PassPanic)
++		}
++	})
++
++	t.Run("a failed panic re-exec releases the passes and is tried again a probe interval later", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t, runningRun("task"), runningRun("other"))
++		reexecs := 0
++		h.d.deps.CheckBinary = func(func(), func(error)) {}
++		h.d.deps.Reexec = func(_ func(), failed func(error)) {
++			reexecs++
++			failed(errors.New("text file busy"))
++		}
++		h.fake.hold = true
++		h.tick(true)
++		h.fake.open["task"] <- PassExit{Code: PassExitPanicked, Error: "boom"}
++		h.fake.open["other"] <- PassExit{}
++		h.fake.hold = false
++		h.tick(true)
++		h.d.reexecWhenIdle(context.Background())
++		h.d.reexecWhenIdle(context.Background())
++		if reexecs != 1 {
++			t.Fatalf("re-execs within the probe interval of the failed one = %d; want 1", reexecs)
++		}
++
++		// The loop sleeps at least a probe interval, so the retry is due at the next timer tick, which must still start passes.
++		h.clock.sleep(context.Background(), h.d.probe)
++		h.tick(true)
++		if got := len(h.fake.spawnsOf("other")); got != 2 {
++			t.Fatalf("passes of the other run on the probe tick after the failed re-exec = %d; want 2", got)
++		}
++		h.tick(true)
++		h.d.reexecWhenIdle(context.Background())
++		if reexecs != 2 || len(h.fake.notices) != 2 {
++			t.Errorf("re-execs, notices after that tick = %d, %q; want 2, and the halt's and one failure's", reexecs, h.fake.notices)
++		}
++	})
++
+ 	t.Run("an origin-wait or owned-elsewhere exit owes the catch-up", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, code := range []int{PassExitOriginWait, PassExitCatchUpRefused, PassExitOwnedElsewhere} {
+diff --git a/internal/dobbyengine/passpanic.go b/internal/dobbyengine/passpanic.go
+new file mode 100644
+index 000000000..aecca025f
+--- /dev/null
++++ b/internal/dobbyengine/passpanic.go
+@@ -0,0 +1,227 @@
++// passpanic.go halts a run whose pass panicked, and re-execs the dobby once nothing is in flight.
++// A pass that exits PassExitPanicked may leave file locks held that only the end of the process image frees.
++// The dobby then marks its run halted in RunState.PassPanic.
++// It re-execs through Deps.Reexec once no other pass is in flight; no pass starts till then.
++// A failed re-exec releases the passes through the next probe tick.
++// It is tried again no sooner than a probe interval later.
++// The halt holds against every trigger, a parked run's resume included.
++// A later image records a baseline once the run's detached shed loop has ended,
++// and the halt lifts once batten's status file is written past it.
++
++package dobbyengine
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// PassPanic is the dobby's mark of a run whose pass panicked.
++// It halts the run: no trigger gives the run a pass until batten's status file is written past the mark's baseline.
++type PassPanic struct {
++	// At is when the dobby read the panicked pass's exit, and Error is the error text the pass left.
++	At    time.Time `json:"at"`
++	Error string    `json:"error,omitempty"`
++	// Baseline is the modification time of batten's status file that a later write must pass to lift the halt.
++	// It is zero for a run with no status file.
++	// It stays nil while the process image that ran the panicked pass runs:
++	// a goroutine of that pass may still write the file.
++	// It also stays nil while the run's detached shed loop runs, since each step of that loop writes the file.
++	// The first tick of a later image that finds no such loop records it.
++	Baseline *time.Time `json:"baseline,omitempty"`
++}
++
++// panicRecovery is what a dobby keeps of the passes that panicked: the re-exec and the marks they owe.
++// Its zero value is that of a process image in which no pass panicked.
++type panicRecovery struct {
++	// reexecOwed reports that a pass panicked in this process image, so the dobby owes a re-exec once no pass is in flight.
++	reexecOwed bool
++	// panicReexecRetryAt is when the owed re-exec is next tried after a failed attempt, zero before one failed.
++	panicReexecRetryAt time.Time
++	// panicReexecYield reports that a failed attempt owes the passes a probe tick, through which the re-exec holds none.
++	panicReexecYield bool
++	// owedPanicMarks holds, by slug, the mark of each panicked pass that the state record has not taken yet.
++	owedPanicMarks map[string]PassPanic
++	// panickedHere holds the slugs whose pass panicked in this process image, whose goroutines may still run.
++	panickedHere map[string]bool
++	// panicHalted holds the slugs a panicked pass halts, as the tick's pass step read them.
++	panicHalted map[string]bool
++}
++
++// panicHalt decides, for one listed run and its mark, whether the mark still halts the run, and the mark to keep.
++// panickedHere reports that the panicked pass ran in this process image.
++// A mark from an earlier image takes the run's current status time as its baseline once the run's shed loop has ended,
++// and a status write past the baseline lifts the halt, which keeps no mark.
++func panicHalt(mark *PassPanic, run RunView, panickedHere bool) (halts bool, next *PassPanic) {
++	switch {
++	case mark == nil:
++		return false, nil
++	case panickedHere, mark.Baseline == nil && run.LoopLockHeld:
++		return true, mark
++	case mark.Baseline == nil:
++		based := *mark
++		based.Baseline = &run.StatusModified
++		return true, &based
++	case run.StatusModified.After(*mark.Baseline):
++		return false, nil
++	}
++	return true, mark
++}
++
++// settlePanicHalts applies panicHalt to every listed run and records each mark it changed.
++// It returns the slugs a mark still halts, a mark not yet written included, and logs each halt a status write lifted.
++func (d *daemon) settlePanicHalts(now time.Time, runs []RunView, current State) (map[string]bool, error) {
++	halted := map[string]bool{}
++	for slug := range d.owedPanicMarks {
++		halted[slug] = true
++	}
++	changed := map[string]*PassPanic{}
++	for _, run := range runs {
++		mark := current.Runs[run.Slug].PassPanic
++		halts, next := panicHalt(mark, run, d.panickedHere[run.Slug])
++		if halts {
++			halted[run.Slug] = true
++		}
++		if next != mark {
++			changed[run.Slug] = next
++		}
++	}
++	if len(changed) == 0 {
++		return halted, nil
++	}
++	for slug, next := range changed {
++		if next == nil {
++			d.logLine(now, "run "+slug+": its batten status moved on, so the halt of its panicked pass lifts")
++		}
++	}
++	return halted, UpdateState(d.geom.StatePath, func(s *State) error {
++		for slug, next := range changed {
++			rs, found := s.Runs[slug]
++			if !found {
++				continue
++			}
++			rs.PassPanic = next
++			s.Runs[slug] = rs
++		}
++		return nil
++	})
++}
++
++// owePanicReexec remembers that a pass of slug panicked in this process image.
++// It owes the re-exec that ends the image, and holds every pass until it is tried.
++// A nil Deps.Reexec owes none and holds nothing.
++func (d *daemon) owePanicReexec(slug string) {
++	if d.panickedHere == nil {
++		d.panickedHere = map[string]bool{}
++	}
++	d.panickedHere[slug] = true
++	if d.deps.Reexec == nil {
++		return
++	}
++	d.reexecOwed, d.passesHeld = true, true
++}
++
++// owePanicMark keeps the mark of slug's panicked pass that the state record did not take, to be written again.
++func (d *daemon) owePanicMark(slug string, mark PassPanic) {
++	if d.owedPanicMarks == nil {
++		d.owedPanicMarks = map[string]PassPanic{}
++	}
++	d.owedPanicMarks[slug] = mark
++}
++
++// writeOwedPanicMarks records each mark still owed in the state record, and keeps them all when the write fails.
++func (d *daemon) writeOwedPanicMarks() {
++	if len(d.owedPanicMarks) == 0 {
++		return
++	}
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		if s.Runs == nil {
++			s.Runs = map[string]RunState{}
++		}
++		for slug, mark := range d.owedPanicMarks {
++			rs := s.Runs[slug]
++			rs.PassPanic = &mark
++			s.Runs[slug] = rs
++		}
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the halt of a panicked pass could not be recorded", "worktree", d.geom.WorktreeName, "error", err)
++		return
++	}
++	d.owedPanicMarks = nil
++}
++
++// panicReexecDue reports whether the re-exec a panicked pass owes is to be tried at now.
++func (d *daemon) panicReexecDue(now time.Time) bool {
++	return d.reexecOwed && !now.Before(d.panicReexecRetryAt)
++}
++
++// panicHoldsPasses reports whether the owed re-exec of a panicked pass holds the passes of the tick at now.
++// A probe tick ends the yield a failed attempt left, once it has been read.
++func (d *daemon) panicHoldsPasses(now time.Time) bool {
++	holds := d.panicReexecDue(now) && !d.panicReexecYield
++	if d.probeDue {
++		d.panicReexecYield = false
++	}
++	return holds
++}
++
++// panickedPassHalted logs and notices the halt of slug, whose pass panicked with errText.
++func (d *daemon) panickedPassHalted(slug, errText string, at time.Time) {
++	d.logLine(at, "pass "+slug+" panicked: "+oneLine(errText)+"; the run halts")
++	d.post(d.tickCtx, fmt.Sprintf("%s: a batten pass panicked: %s; the dobby halts the run and re-execs once no other pass is in flight, "+
++		"which frees the locks the pass held; way forward: fix the cause the stack in the dobby's trace log names, then run lym batten run %s, "+
++		"and again if the halt still stands after the run's shed loop ended", slug, errText, slug))
++}
++
++// reexecWhenIdle re-execs the dobby once nothing a re-exec would cut short is in flight:
++// a teardown, a build cache trim, a board squash, an archive tag expiry or a pass.
++// It re-execs at once when a panicked pass owes it and no failed attempt's retry wait stands.
++// The goroutines of that pass count as no flight.
++// Otherwise it re-execs only through the binary check onto a changed binary.
++// It first records any halt of a panicked pass still owed to the state record, and re-execs at nothing while one is owed.
++func (d *daemon) reexecWhenIdle(ctx context.Context) {
++	d.writeOwedPanicMarks()
++	if d.teardown != nil || d.cacheTrim != nil || d.boltSquash != nil || d.archiveTagExpiry != nil || len(d.flights) != 0 {
++		return
++	}
++	if len(d.owedPanicMarks) != 0 {
++		return
++	}
++	if d.panicReexecDue(d.deps.Now()) {
++		d.reexecForPanic(ctx)
++		return
++	}
++	d.deps.CheckBinary(
++		func() { d.logOwn(d.deps.Now(), "re-exec onto the changed lym binary") },
++		func(err error) {
++			d.reexecFailed = true
++			d.logOwn(d.deps.Now(), fmt.Sprintf("re-exec failed: %v; the dobby keeps running", err))
++			d.post(ctx, fmt.Sprintf("%s: the dobby could not re-exec onto the changed lym binary: %v; it keeps running on the old binary; way forward: fix the binary, then run lym beam stop and lym beam start", d.geom.WorktreeName, err))
++		},
++	)
++}
++
++// reexecForPanic re-execs the dobby onto its binary.
++// The end of the image a pass panicked in frees the locks that pass held.
++// A failed re-exec leaves it owed: the passes are released through the next probe tick,
++// and it is tried again no sooner than a probe interval later.
++// Only the first failure of the image is logged and noticed.
++func (d *daemon) reexecForPanic(ctx context.Context) {
++	d.deps.Reexec(
++		func() { d.logOwn(d.deps.Now(), "re-exec to free the locks of a panicked pass") },
++		func(err error) {
++			first := d.panicReexecRetryAt.IsZero()
++			// The loop waits at least a probe interval after this attempt, so a due time alone would hold every later tick.
++			d.panicReexecRetryAt, d.panicReexecYield = d.deps.Now().Add(d.probe), true
++			if !first {
++				return
++			}
++			d.logOwn(d.deps.Now(), fmt.Sprintf("re-exec after a panicked pass failed: %v; the dobby keeps running and tries again", err))
++			d.post(ctx, fmt.Sprintf("%s: the dobby could not re-exec after a pass panicked: %v; the locks that pass held stay held, and the dobby tries again; way forward: if they stay held, run lym beam stop, then lym beam start", d.geom.WorktreeName, err))
++		},
++	)
++}
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index 382ceb67a..68e0eb283 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -155,7 +155,8 @@ func readyToStart(task TaskView, here string, covered bool) bool {
+ // Another hold then holds it.
+ // While the beam is flagged ready, the step starts no task at all.
+ // Nor does it while the catch-up from origin is owed, which a first pass read earlier in the tick can owe.
+-// Nor does it while a replaced binary holds the passes; a task's account wait then stands for the next start step.
++// Nor does it while a replaced binary holds the passes, or the re-exec a panicked pass owes does;
++// a task's account wait then stands for the next start step.
+ // Otherwise the step first rereads the waits on other hubs' entries, so a task whose wait ended can start in it.
+ func (d *daemon) startReady(ctx context.Context, now time.Time) error {
+ 	if d.catchUpOwed {
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 72bd659fa..5a5ee3db0 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -147,6 +147,8 @@ type RunState struct {
+ 	FailingPassCount int    `json:"failing_pass_count,omitempty"`
+ 	// Noticed holds the failing-pass texts already noticed.
+ 	Noticed []string `json:"noticed,omitempty"`
++	// PassPanic is the mark of a pass of the run that panicked, nil while no panic halts the run.
++	PassPanic *PassPanic `json:"pass_panic,omitempty"`
+ 	// Notice is the memory of the run notices of the run's child.
+ 	Notice RunNoticeState `json:"notice,omitzero"`
+ 	// OperatorWait is the wait of the run's child on the operator, zero while it is in none.
+diff --git a/internal/fabricengine/add.go b/internal/fabricengine/add.go
+index 489a59ba6..c32cc1ac3 100644
+--- a/internal/fabricengine/add.go
++++ b/internal/fabricengine/add.go
+@@ -9,13 +9,13 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+-	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/gopanic"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+@@ -231,7 +231,7 @@ type addRead struct {
+ 	// facts are copied into the snapshot after every read and action list.
+ 	facts fabriccore.AddFacts
+ 
+-	probes       sync.WaitGroup
++	probes       gopanic.Group
+ 	probeCode    bool
+ 	weftProbe    weftLeftover
+ 	weftProbeErr error
+@@ -331,15 +331,13 @@ func (s *addRead) readBranches(reader *snapshotReader) error {
+ 	s.probeCode = opts.probesOrigins() && (!codeExists || opts.AdoptOnly)
+ 	if s.probeCode {
+ 		code := reader.repo(l.WorktreePath())
+-		s.probes.Add(1)
+-		go func() {
+-			defer s.probes.Done()
++		s.probes.Go(func() {
+ 			s.codeTipErr = opts.RetryOriginReadInTransit("warp", func() error {
+ 				var err error
+ 				s.codeTip, err = remoteHeadTip(code, l.WorktreePath(), codeBranch)
+ 				return err
+ 			})
+-		}()
++		})
+ 	}
+ 	if opts.OriginBranch != "" {
+ 		// Reading the branch as absent on origin also drops a tracking ref a fetch of the author's records left.
+@@ -348,15 +346,13 @@ func (s *addRead) readBranches(reader *snapshotReader) error {
+ 	}
+ 	// The add's reader is not safe for concurrent use, so the weft probe reads through its own.
+ 	weftProbeReader := newSnapshotReader(l.HubPath, nil)
+-	s.probes.Add(1)
+-	go func() {
+-		defer s.probes.Done()
++	s.probes.Go(func() {
+ 		s.weftProbeErr = opts.RetryOriginReadInTransit("weft", func() error {
+ 			var err error
+ 			s.weftProbe, err = weftLiveness(weftProbeReader, l, slug, weftBranch, weftExists, opts)
+ 			return err
+ 		})
+-	}()
++	})
+ 	return nil
+ }
+ 
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index df7e3ffa2..5c6fe53fe 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -9,13 +9,13 @@ import (
+ 	"slices"
+ 	"sort"
+ 	"strings"
+-	"sync"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/gopanic"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+@@ -124,17 +124,14 @@ func branchStopWayForward(reader *snapshotReader, b fabriclayout.BranchOutcome)
+ // A non-transport failure wins over a transport one, so a retrying caller never retries a refusal.
+ func lsRemoteOnce(warpRepo, recordsRepo *gitrepo.Repo, warpDir, recordsDir string, opts ReconcileOptions) (warp, records map[string]string, err error) {
+ 	var warpErr, recordsErr error
+-	var wait sync.WaitGroup
+-	wait.Add(2)
+-	go func() {
+-		defer wait.Done()
++	var probes gopanic.Group
++	probes.Go(func() {
+ 		warp, warpErr = lsRemoteHeads(warpRepo, fabriclayout.RepoCode, warpDir, opts)
+-	}()
+-	go func() {
+-		defer wait.Done()
++	})
++	probes.Go(func() {
+ 		records, recordsErr = lsRemoteHeads(recordsRepo, fabriclayout.RepoRecords, recordsDir, opts)
+-	}()
+-	wait.Wait()
++	})
++	probes.Wait()
+ 
+ 	switch {
+ 	case warpErr != nil && !gitexec.IsTransportFailure(warpErr):
+diff --git a/internal/gopanic/gopanic.go b/internal/gopanic/gopanic.go
+new file mode 100644
+index 000000000..b5dad1d13
+--- /dev/null
++++ b/internal/gopanic/gopanic.go
+@@ -0,0 +1,90 @@
++// Package gopanic starts goroutines whose panic goes to a catcher the goroutine's context carries.
++// A process that runs several pieces of work, as a dobby runs its batten passes, puts a catcher on each piece's context.
++// A panic of any goroutine of that piece then ends that piece alone and leaves the process running.
++// A goroutine whose context carries no catcher panics again with the recovered value,
++// so a process that runs one piece of work crashes as it does on any unrecovered panic.
++// Group is for work that carries no context: it raises a goroutine's panic on the goroutine that waits for it.
++//
++// Leaf rule: production code imports the standard library only.
++// leaf_enforcement_test.go enforces it.
++package gopanic
++
++import (
++	"context"
++	"fmt"
++	"runtime/debug"
++	"sync"
++)
++
++// Catcher receives the value a goroutine panicked with and that goroutine's stack.
++// Several goroutines may call it at once.
++type Catcher func(recovered any, stack []byte)
++
++// catcherKey is the context key the catcher is carried under.
++type catcherKey struct{}
++
++// WithCatcher returns a copy of ctx that carries catch, so a goroutine Go starts under it hands its panic to catch.
++func WithCatcher(ctx context.Context, catch Catcher) context.Context {
++	return context.WithValue(ctx, catcherKey{}, catch)
++}
++
++// Group runs goroutines and waits for them.
++// It raises a panic of one on the waiting goroutine, so whatever recovers a panic of the waiter covers them all.
++// The zero Group is ready to use.
++type Group struct {
++	running sync.WaitGroup
++
++	// mu guards panicked.
++	mu sync.Mutex
++	// panicked is the text of a panic no Wait has raised yet, empty for none.
++	panicked string
++}
++
++// Go runs fn on a new goroutine of the group and keeps a panic of fn for Wait.
++func (g *Group) Go(fn func()) {
++	g.running.Add(1)
++	go func() {
++		defer g.running.Done()
++		defer func() {
++			if recovered := recover(); recovered != nil {
++				g.mu.Lock()
++				defer g.mu.Unlock()
++				g.panicked = fmt.Sprintf("%v\n\nthe goroutine that panicked:\n%s", recovered, debug.Stack())
++			}
++		}()
++		fn()
++	}()
++}
++
++// Wait returns once every goroutine of the group ended.
++// When one of them panicked, it panics with that goroutine's panic value and stack as text, once for the panic.
++func (g *Group) Wait() {
++	g.running.Wait()
++	g.mu.Lock()
++	panicked := g.panicked
++	g.panicked = ""
++	g.mu.Unlock()
++	if panicked != "" {
++		panic(panicked)
++	}
++}
++
++// Go runs fn on a new goroutine and recovers a panic of fn.
++// The recovered value and the goroutine's stack go to the catcher ctx carries.
++// With no catcher on ctx, the goroutine panics again with the value.
++func Go(ctx context.Context, fn func()) {
++	go func() {
++		defer func() {
++			recovered := recover()
++			if recovered == nil {
++				return
++			}
++			catch, ok := ctx.Value(catcherKey{}).(Catcher)
++			if !ok {
++				panic(recovered)
++			}
++			catch(recovered, debug.Stack())
++		}()
++		fn()
++	}()
++}
+diff --git a/internal/gopanic/gopanic_test.go b/internal/gopanic/gopanic_test.go
+new file mode 100644
+index 000000000..c4b65da17
+--- /dev/null
++++ b/internal/gopanic/gopanic_test.go
+@@ -0,0 +1,49 @@
++// gopanic_test.go pins where a goroutine's panic goes: the catcher its context carries, or a group's waiter.
++
++package gopanic_test
++
++import (
++	"context"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gopanic"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestGroup_WaitRaisesAGoroutinesPanicOnItsCaller(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	var group gopanic.Group
++	group.Go(func() { panic("boom") })
++	raised := func() (recovered any) {
++		defer func() { recovered = recover() }()
++		group.Wait()
++		return nil
++	}()
++	if text, _ := raised.(string); !strings.HasPrefix(text, "boom\n") {
++		t.Errorf("Wait panicked with %v; want the goroutine's panic value and stack", raised)
++	}
++	group.Wait()
++}
++
++func TestGo_HandsAPanicToTheContextsCatcher(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	type caught struct {
++		recovered any
++		stack     string
++	}
++	catches := make(chan caught, 1)
++	ctx := gopanic.WithCatcher(context.Background(), func(recovered any, stack []byte) {
++		catches <- caught{recovered, string(stack)}
++	})
++	gopanic.Go(ctx, func() { panic("boom") })
++	got := <-catches
++	if got.recovered != "boom" {
++		t.Errorf("recovered = %v; want boom", got.recovered)
++	}
++	if !strings.Contains(got.stack, "gopanic_test.TestGo_HandsAPanicToTheContextsCatcher") {
++		t.Errorf("stack = %q; want the panicking goroutine's frames", got.stack)
++	}
++}
+diff --git a/internal/gopanic/leaf_enforcement_test.go b/internal/gopanic/leaf_enforcement_test.go
+new file mode 100644
+index 000000000..b25869bf2
+--- /dev/null
++++ b/internal/gopanic/leaf_enforcement_test.go
+@@ -0,0 +1,15 @@
++// leaf_enforcement_test.go enforces the gopanic leaf invariant: production code imports only the standard library.
++
++package gopanic_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLeafInvariant_StandardLibraryOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	scankit.AssertImportAllowlist(t, "internal/gopanic")
++}
+diff --git a/internal/gopanic/testmain_test.go b/internal/gopanic/testmain_test.go
+new file mode 100644
+index 000000000..baa4b88d7
+--- /dev/null
++++ b/internal/gopanic/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under testmain.Main,
++// so their temp files live in the process run directory and go with it.
++
++package gopanic_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/selfexec/doc.go b/internal/selfexec/doc.go
+index be166abe5..eab5dab37 100644
+--- a/internal/selfexec/doc.go
++++ b/internal/selfexec/doc.go
+@@ -17,6 +17,7 @@
+ // A changed identity is acted on only when it is seen on two consecutive checks,
+ // so a binary caught mid-write is not exec'd.
+ // A failed exec marks that identity as failed, so no later check execs for it again.
++// Reexec execs the recorded path whether it changed or not, for a process that must end its own image.
+ // The new image keeps the process's children but none of the goroutines that waited on them,
+ // so a caller that starts children reaps them again with `proc.ReapInheritedChildren` before it starts one.
+ // Nothing a poll repeats logs above Debug.
+diff --git a/internal/selfexec/selfexec.go b/internal/selfexec/selfexec.go
+index e79e06383..9a1337dfe 100644
+--- a/internal/selfexec/selfexec.go
++++ b/internal/selfexec/selfexec.go
+@@ -20,6 +20,9 @@ type identity struct {
+ // errNoFileIdentity reports a platform that gives a file no comparable identity.
+ var errNoFileIdentity = errors.New("selfexec: no file identity on this platform")
+ 
++// errNoExecutable is what Reexec hands its failed callback when the running executable never resolved.
++var errNoExecutable = errors.New("selfexec: the running executable did not resolve")
++
+ // errUnderTest is what execSelf returns instead of exec'ing inside a test binary.
+ var errUnderTest = errors.New("selfexec: exec skipped under go test")
+ 
+@@ -99,6 +102,30 @@ func (w *Watcher) CheckWith(beforeExec func(), failed func(error)) {
+ 	}
+ }
+ 
++// Reexec replaces the process with the binary at the recorded path, changed or not.
++// A process whose exec succeeds does not return.
++// beforeExec runs right before the exec.
++// failed receives the error of an exec that failed, or errNoExecutable when the path never resolved, which execs nothing.
++// A nil callback is skipped.
++// It takes no guard against a binary caught mid-write and marks no identity as failed,
++// so a caller that needs the re-exec calls it again after a failure.
++func (w *Watcher) Reexec(beforeExec func(), failed func(error)) {
++	err := errNoExecutable
++	if w.exec != nil {
++		logger.Info("selfexec: the process replaces itself", "path", w.path)
++		if beforeExec != nil {
++			beforeExec()
++		}
++		if err = w.exec(w.path, os.Args, os.Environ()); err == nil {
++			return
++		}
++	}
++	logger.Warn("selfexec: could not re-exec; the process keeps running", "path", w.path, "err", err)
++	if failed != nil {
++		failed(err)
++	}
++}
++
+ // Replaced reports whether the binary there differs from the start binary on two consecutive calls.
+ // It never execs, so a process that exits on a replaced binary can use it instead of replacing itself.
+ func (w *Watcher) Replaced() bool {
+diff --git a/internal/selfexec/selfexec_test.go b/internal/selfexec/selfexec_test.go
+index c180ae0f3..311a175a3 100644
+--- a/internal/selfexec/selfexec_test.go
++++ b/internal/selfexec/selfexec_test.go
+@@ -118,6 +118,47 @@ func TestWatcher_Check(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("Reexec execs an unchanged binary, hands a failed exec to failed, and execs nothing for an unresolved executable", func(t *testing.T) {
++		execFailure := errors.New("exec failed")
++		reexecs := []struct {
++			name       string
++			resolved   bool
++			execErr    error
++			wantExec   int
++			wantFailed error
++		}{
++			{"UnchangedBinary", true, nil, 1, nil},
++			{"FailedExec", true, execFailure, 1, execFailure},
++			{"UnresolvedExecutable", false, nil, 0, errNoExecutable},
++		}
++		for _, tt := range reexecs {
++			logcapture.CaptureVerbose(t)
++			var calls []execCall
++			w := &Watcher{}
++			if tt.resolved {
++				stat := func(string) (identity, error) { return identity{inode: 1}, nil }
++				w = newWatcher("/bin/self", stat, func(path string, argv, env []string) error {
++					calls = append(calls, execCall{path, argv, env})
++					return tt.execErr
++				})
++			}
++			var beforeCalls int
++			var failedErr error
++			w.Reexec(func() { beforeCalls++ }, func(err error) { failedErr = err })
++			if len(calls) != tt.wantExec || beforeCalls != tt.wantExec {
++				t.Errorf("%s: exec calls, beforeExec calls = %d, %d; want %d each", tt.name, len(calls), beforeCalls, tt.wantExec)
++			}
++			for _, call := range calls {
++				if call.path != "/bin/self" || !reflect.DeepEqual(call.argv, os.Args) {
++					t.Errorf("%s: exec call = %+v; want the recorded path and os.Args", tt.name, call)
++				}
++			}
++			if !errors.Is(failedErr, tt.wantFailed) || (failedErr == nil) != (tt.wantFailed == nil) {
++				t.Errorf("%s: failed error = %v; want %v", tt.name, failedErr, tt.wantFailed)
++			}
++		}
++	})
++
+ 	t.Run("execSelf under go test refuses before it can replace the test binary", func(t *testing.T) {
+ 		err := execSelf("/nonexistent/selfexec-test-binary", os.Args, os.Environ())
+ 		if !errors.Is(err, errUnderTest) {
+diff --git a/internal/shedverbs/loop_unix_integration_test.go b/internal/shedverbs/loop_unix_integration_test.go
+index 6f2dda2d3..cd2b136b0 100644
+--- a/internal/shedverbs/loop_unix_integration_test.go
++++ b/internal/shedverbs/loop_unix_integration_test.go
+@@ -325,7 +325,7 @@ func TestLoopIntegration_ProcessExitsAreMarked(t *testing.T) {
+ 	t.Parallel()
+ 	// spawnAndReap runs script as a keeper the waiter's spawn starts and reaps.
+ 	spawnAndReap := func(t *testing.T, spec *Spec, script string, wantCode, wantStarts int) {
+-		exited, err := spawnLoop(spec, "loop-x", []string{"-c", script})
++		exited, err := spawnLoop(context.Background(), spec, "loop-x", []string{"-c", script})
+ 		if err != nil {
+ 			t.Fatalf("spawnLoop = %v; want the process started", err)
+ 		}
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index c5aec75c6..77195d8d9 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -18,6 +18,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fswatch"
++	"github.com/Knatte18/loomyard/internal/gopanic"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -109,7 +110,7 @@ func runUntilStop(ctx context.Context, spec *Spec, argv []string, out io.Writer)
+ 			loopID := logger.NewTraceID()
+ 			spawn := loop.Spawn
+ 			if spawn == nil {
+-				spawn = func(spawnArgv []string) (<-chan struct{}, error) { return spawnLoop(spec, loopID, spawnArgv) }
++				spawn = func(spawnArgv []string) (<-chan struct{}, error) { return spawnLoop(ctx, spec, loopID, spawnArgv) }
+ 			}
+ 			spawned, err := spawn(append(slices.Clone(argv), "--"+UntilStopFlag, "--"+LoopKeeperFlag+"="+loopID))
+ 			if err != nil {
+@@ -142,7 +143,8 @@ func runUntilStop(ctx context.Context, spec *Spec, argv []string, out io.Writer)
+ // The loop log gets a mark that the loop is starting before the keeper starts.
+ // It gets a second mark naming the keeper's pid and exit status once the spawn reaps it.
+ // The channel it returns is closed when the keeper exits, after that mark is written.
+-func spawnLoop(spec *Spec, loopID string, argv []string) (<-chan struct{}, error) {
++// A panic of the goroutine that reaps the keeper goes to the catcher ctx carries.
++func spawnLoop(ctx context.Context, spec *Spec, loopID string, argv []string) (<-chan struct{}, error) {
+ 	loop := spec.Loop
+ 	if err := os.MkdirAll(filepath.Dir(loop.LogPath), 0o755); err != nil {
+ 		return nil, fmt.Errorf("shedverbs: create the loop log directory: %w", err)
+@@ -174,7 +176,7 @@ func spawnLoop(spec *Spec, loopID string, argv []string) (<-chan struct{}, error
+ 	pid := cmd.Process.Pid
+ 	logger.Info("shed: loop keeper spawned", "pid", pid, "executable", loop.Executable, "log", loop.LogPath)
+ 	exited := make(chan struct{})
+-	go func() {
++	gopanic.Go(ctx, func() {
+ 		waitErr := cmd.Wait()
+ 		logger.Info("shed: spawned loop keeper exited", "pid", pid, "error", errorText(waitErr))
+ 		status := "exit status 0"
+@@ -183,7 +185,7 @@ func spawnLoop(spec *Spec, loopID string, argv []string) (<-chan struct{}, error
+ 		}
+ 		appendLoopLogMark(loop.LogPath, loopLogMark(loopID, fmt.Sprintf("keeper process %d exited: %s", pid, status)))
+ 		close(exited)
+-	}()
++	})
+ 	return exited, nil
+ }
+ 
+@@ -380,7 +382,7 @@ func (s loopSnapshot) key(followedID string) string {
+ // It returns the context's error when the wait is cancelled.
+ func waitLoopEnvelope(ctx context.Context, spec *Spec, follow *loopFollow) (loopWaitResult, error) {
+ 	loop := spec.Loop
+-	events, stopWatching := watchLoopFiles(loop)
++	events, stopWatching := watchLoopFiles(ctx, loop)
+ 	defer stopWatching()
+ 
+ 	delay := waitPollFloor
+@@ -479,10 +481,13 @@ func pauseWait(ctx context.Context, loop LoopSpec, delay time.Duration, events,
+ 
+ // watchLoopFiles watches the steps directory for the loop's envelope and pid files.
+ // It returns a nil channel and a no-op stop where no watch opens, and the waiter then polls on its timer alone.
+-func watchLoopFiles(loop LoopSpec) (<-chan struct{}, func()) {
++// The production watch's forwarding goroutine hands a panic to the catcher ctx carries.
++func watchLoopFiles(ctx context.Context, loop LoopSpec) (<-chan struct{}, func()) {
+ 	watch := loop.Watch
+ 	if watch == nil {
+-		watch = watchDirectory
++		watch = func(dir string, names ...string) (<-chan struct{}, func(), error) {
++			return watchDirectory(ctx, dir, names...)
++		}
+ 	}
+ 	events, stop, err := watch(filepath.Dir(loop.EnvelopePath), filepath.Base(loop.EnvelopePath), filepath.Base(loop.PIDPath))
+ 	if err != nil || stop == nil {
+@@ -493,20 +498,21 @@ func watchLoopFiles(loop LoopSpec) (<-chan struct{}, func()) {
+ }
+ 
+ // watchDirectory is the production Watch: it forwards the events of an fswatch watcher as bare wake-ups.
+-func watchDirectory(dir string, names ...string) (<-chan struct{}, func(), error) {
++// A panic of the forwarding goroutine goes to the catcher ctx carries.
++func watchDirectory(ctx context.Context, dir string, names ...string) (<-chan struct{}, func(), error) {
+ 	watcher, err := fswatch.Watch(dir, names...)
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+ 	wake := make(chan struct{}, 1)
+-	go func() {
++	gopanic.Go(ctx, func() {
+ 		for range watcher.Events() {
+ 			select {
+ 			case wake <- struct{}{}:
+ 			default:
+ 			}
+ 		}
+-	}()
++	})
+ 	return wake, func() { _ = watcher.Close() }, nil
+ }
+ 
+diff --git a/internal/shedverbs/seam_enforcement_test.go b/internal/shedverbs/seam_enforcement_test.go
+index 9e1a429b4..a2c590dfd 100644
+--- a/internal/shedverbs/seam_enforcement_test.go
++++ b/internal/shedverbs/seam_enforcement_test.go
+@@ -25,10 +25,14 @@ import (
+ //
+ // logger is admitted for step-boundary logging and for logger.TraceFile/logger.TraceDir, the only
+ // path sources admitted into this package, each returning the logger's own sink location verbatim.
++//
++// gopanic is admitted so a panic on a goroutine this package starts reaches the catcher its context carries;
++// it imports only the standard library, so it brings no path resolution with it.
+ var shedverbsAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/buildvcs",
+ 	"github.com/Knatte18/loomyard/internal/clihelp",
+ 	"github.com/Knatte18/loomyard/internal/fswatch",
++	"github.com/Knatte18/loomyard/internal/gopanic",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/output",
+@@ -89,6 +93,20 @@ func TestNoResolverNoModuleCLIInvariant_AllowlistOnly(t *testing.T) {
+ 	}
+ }
+ 
++// TestNoBareGoStatement refuses a go statement in this package's production files.
++// A pass run inside its host's process must hand a goroutine's panic to the catcher its context carries.
++// The exempt files run only in the loop's and the keeper's own processes.
++func TestNoBareGoStatement(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	ownProcess := "runs only in a process of its own, where a crash ends nothing else"
++	scankit.RequireNoGoStatements(t, "internal/shedverbs", []scankit.Entry{
++		{Key: "internal/shedverbs/loop.go", Why: ownProcess},
++		{Key: "internal/shedverbs/loopkeeper.go", Why: ownProcess},
++		{Key: "internal/shedverbs/loopwatchdog.go", Why: ownProcess},
++	}, "start the goroutine with gopanic.Go")
++}
++
+ // TestNoResolverInvariant_NoOSGetwd verifies that no production file in this package references
+ // os.Getwd, matching the no-resolver clause the new Shed Verb-Set Invariant carries in batch 6. A
+ // selector-expression walk is enough, since the package imports no shell runner through which
+diff --git a/internal/testkit/scankit/gostatements.go b/internal/testkit/scankit/gostatements.go
+new file mode 100644
+index 000000000..e57c9b4f7
+--- /dev/null
++++ b/internal/testkit/scankit/gostatements.go
+@@ -0,0 +1,28 @@
++// gostatements.go refuses go statements in a package's production files.
++
++package scankit
++
++import (
++	"go/ast"
++	"testing"
++)
++
++// RequireNoGoStatements fails t for each go statement in the production files directly inside dir.
++// dir and the keys of exempt are slash paths relative to the module root.
++// A file exempt names may hold them, and an entry that matches no go statement fails as stale.
++// Each failure ends with advice.
++func RequireNoGoStatements(t testing.TB, dir string, exempt []Entry, advice string) {
++	t.Helper()
++	allowed := NewAllowlist(exempt)
++	scanned := Walk(t, Options{Roots: []string{dir}, Shallow: true}, func(f *File) {
++		ast.Inspect(f.AST(t, SharedMode), func(node ast.Node) bool {
++			statement, ok := node.(*ast.GoStmt)
++			if ok && !allowed.Allowed(f.Rel) {
++				t.Errorf("%s:%d: go statement; %s", f.Rel, f.FileSet().Position(statement.Pos()).Line, advice)
++			}
++			return true
++		})
++	})
++	RequireFloor(t, scanned, 1, dir+" go-statement scan")
++	allowed.RequireNoStale(t)
++}
+diff --git a/internal/testkit/scankit/scankit.go b/internal/testkit/scankit/scankit.go
+index 57356179f..696e25fa0 100644
+--- a/internal/testkit/scankit/scankit.go
++++ b/internal/testkit/scankit/scankit.go
+@@ -7,6 +7,7 @@
+ // It guards a scan against running vacuously and checks a package's imports.
+ // ImportGraph and TestFileImports read the module's own import edges, and Closure follows them.
+ // RequireFixtureBuilderCap caps a package's test-file call sites into the repository fixture builders.
++// RequireNoGoStatements refuses go statements in a package's production files.
+ // It imports the standard library only.
+ package scankit
+ 
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index e8abd9a67..cc9118c9d 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -87,6 +87,13 @@ Imports only the standard library and `internal/logger`.
+ It owns `LymBinary`, the one lookup of the running lym binary that every command pinned into tmux or a process goes through,
+ so every package that pins one can import it.
+ 
++## `internal/gopanic`
++
++Imports only the standard library.
++It starts goroutines whose panic goes to the catcher their context carries,
++or, for a group that carries no context, to the goroutine that waits for them,
++so every package whose goroutines a dobby's in-process pass starts can import it.
++
+ ## `internal/pattern`
+ 
+ Imports only the standard library, `lymdirs`, `stencilstore` and `stencil`.
