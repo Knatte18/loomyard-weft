@@ -39,3 +39,9 @@ Rationale: gate.yaml is hub-wide and a run may not write it; the installed lym m
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6e53cc -->
+- Ruled by arbiter on 2026-12-19, on finding F1, at round 1 at Code-Bouncer of run farmlive-release-only: Option (a). Keep TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime in tier5 with no //lym:only marker. Reword the upkeep carve-out in pattern/PATTERN-test-speed.md to say that this tier5 .NET test runs at a task key whose change touches a gate.tiers.tier5.watch_paths path, and that this is accepted because a farm change must be proved before it lands. Replace "tier5 already keeps the test out of every task gate" in _lym/landing/summary.md with that same account.
+<!-- /lym:ruling arbiter-r1-6e53cc -->
