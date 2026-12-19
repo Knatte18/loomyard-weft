@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:53:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:53:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-reed
 
+- 12-19 20:53 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 20:53 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-19 20:52 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-19 18:41 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
