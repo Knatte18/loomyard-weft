@@ -1,0 +1,31 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision, below the hard cap, with no BLOCKING finding, no refusal and a green live gate.\nThe task's scope is closed, so decision add refuses; both decision findings are ruled under the arbiter's rulings.\nThe board entry and the decision record do not settle either finding, and each ruling keeps the task within the entry's goal.\nBoth rulings leave fixer work, so the segment continues with F1 and F2 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-reexec-hold-bound --in-scope F1 --in-scope F2 --why \"\u003crulings on F1 and F2\u003e\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-reexec-hold-bound/_lym/shed/dobby-reexec-hold-bound/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-reexec-hold-bound/_lym/shed/dobby-reexec-hold-bound/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-reexec-hold-bound --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Choice (b): keep the per-deploy bound in the diff, since the Idea measures and bounds the hold that stands after a deploy, and a further deploy is a new deploy with its own hold. The fixer changes no hold logic. It rewords doc.go:50, the reexecHoldBound and holdsPassesForReexec doc comments and the summary's 'The hold now lasts five minutes at most' so they say each hold lasts the bound at most, and a further deploy or a failed stat during a hold ends it and starts a fresh bound. It adds a row to the new passes_test.go hold subtest where BinaryReplaced reads false for one tick at minute four and true again, asserting that passes run on that tick and a fresh five-minute hold starts after it. The proof is lym gate test ./internal/dobbyengine."
+    },
+    {
+      "finding": "F2",
+      "call": "Accept the gap: the one-morning estimate stands as the measurement, since it shows holds of about 5 to 10 minutes that stop every run's next pass, which meets the Idea's condition that the hold costs runs real time. Keep reexecHoldBound at five minutes. The fixer adds one sentence to the summary's '## Why five minutes' section saying the figures cover one morning of 2026-12-19, not a day of landings.",
+      "follow_up": {
+        "title": "Measure the re-exec hold over a day and retune its bound",
+        "body": "The five-minute bound on how long a replaced lym binary holds every pass (reexecHoldBound in internal/dobbyengine/reexechold.go) rests on estimates from one morning's landing times, since the dobby's log had no line for a hold's start. The bound now logs a line when each hold starts and one naming how long it stood when it ends. Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value. The ruling on the run's F2 accepted the morning's estimate and leaves this measurement outside the run.",
+        "labels": [
+          "dobby"
+        ]
+      }
+    }
+  ]
+}
