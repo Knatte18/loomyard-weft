@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:59:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:01:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 test-cut-rank-by-cost-decisions
+
+- 12-19 20:01 board-write by ly:orch: removed F1 test-cut-rank-by-cost-decisions, because Decided: pilot filed as T13; hubforge stays out of the further wave; shellguard, tmuxrec, machinecost, unusedimports and lymcwd stay out; wave-one packages are re-ranked after they land.
 
 ## T20 cold-restore-bytes-in-lym
 
