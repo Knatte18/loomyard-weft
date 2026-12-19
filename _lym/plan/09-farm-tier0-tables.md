@@ -44,7 +44,7 @@
   A row leaves the fields of the other calls at their zero values, which no call reads.
 
 Every row of each deleted test is kept.
-The package's count falls from thirteen top-level tests and their loops to two tests and their loops, by eleven,
-and the two tables add under 0.1 s to one `tier0` run, the in-process listener of the leaser rows included.
+Each table has one loop, so the package's count falls by eighteen: thirteen tests and their nine `Run` calls become two tests and two loops.
+The two tables add under 0.1 s to one `tier0` run, the in-process listener of the leaser rows included.
 
 **ImpactSummary:** Test-only; thirteen tier0 tests become two tables over the same fakes and the same production calls.

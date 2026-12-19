@@ -26,12 +26,15 @@
   It replaces both, and `junit_test.go`, then empty, is removed with `git rm`.
   `TestResultsArgsRefusal` is a refusal table of its own and stays.
 - `TestVSTestCounterInvocationClosesAnOpenSummary`'s two cases become rows of `TestCounters`.
-  A row gains an optional `boundary` field naming `startInvocation` or `replaceInvocation`, and optional lines written before it:
-  the row writes those lines (`Total tests: 9` in both cases today), takes the boundary step on the `vstestCounter`, then writes its own lines (`Passed: 4`),
+  A row gains an optional `boundary func(c *vstestCounter)` step, as the source test has, and optional lines written before it:
+  such a row calls `startInvocation`, writes those lines (`Total tests: 9` in both cases today), runs the boundary step, then writes its own lines (`Passed: 4`),
   so the rows keep the source test's order and its wants, `{discovered: 9}` for a started invocation and `{discovered: 1, passed: 1}` for a replaced one.
+  The replaced row's step calls `replaceInvocation` with the `trxResults` the source row passes.
   A row with no `boundary` writes its lines alone, as every row of `TestCounters` does today.
 - `TestRunTierEndsAVSTestSummaryWithItsInvocation` stays: it is the one test that drives `runTier` over two VSTest invocations, so it fails when `runTier` stops closing a summary between them.
 
-The package's test count falls by two, and `TestReadResultFiles` and the widened `TestCounters` add under 0.05 s to one `tier0` run.
+`TestReadResultFiles` has one loop, so the package's test count falls by seven:
+three tests and their six `Run` calls become one test and one loop.
+And `TestReadResultFiles` and the widened `TestCounters` add under 0.05 s to one `tier0` run.
 
 **ImpactSummary:** Test-only; three tier0 tests fold into one new table and one widened table.

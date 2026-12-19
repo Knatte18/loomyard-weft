@@ -40,8 +40,10 @@ None of these tests carries a `//lym:only` marker, and each calls `t.Parallel`, 
   `TestExitCodeOf`, `TestFailureReport_ReadsARealRepository`, `TestRunTierStrayFiles`, `TestRunInvocationsCoveredTierShares` and `TestBuildWorktree_AnswersWhetherTheWorktreeAsItStandsBuilds`,
   each over the repository or hub it builds today.
   `TestRunInvocationsCoveredTierShares`'s skip stays on its own step's `t`, so it skips no other step.
+  The steps from `TestExitCodeOf` and `TestRunTierStrayFiles` each open with a `runtime.GOOS == "windows"` skip on the step's own `t`:
+  their source files are `//go:build !windows`, since their commands run a POSIX shell, and `test_integration_test.go` has no build constraint.
   Each test becomes one `t.Run` step whose body is the test's body after its `tiergate.Require` and `t.Parallel` calls; its own subtests stay inside it.
-- **A step of `TestGateTest_DetachedRun_FrontLifeCycle`**, `tier1`, no marker, parallel: `TestGateTest_DetachedRun_OutsideAHub`, over `standaloneWorktree` as today.
+- **A step of `TestGateTest_DetachedRun_FrontLifeCycle`**, `tier1`, no marker, parallel: `TestGateTest_DetachedRun_OutsideAHub`, over `standaloneWorktree` as today, as one `t.Run` step.
 - **`TestCardPackageReach`**, `tier1`, in `carddependents_integration_test.go`, one table over the real `go list` reads of the four tests of that file:
   a row names its call (the card-dependents read, `importersOf` or `scanGuards`), its module and its wants, and holds every check of `TestCardDependents_…`, `TestImportersOf_…` and both `TestScanGuards_…`.
 - The files left empty, `cardverify_integration_test.go`, `exitcode_integration_test.go`, `failurereport_integration_test.go`, `strayfiles_integration_test.go`,

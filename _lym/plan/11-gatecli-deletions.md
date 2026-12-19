@@ -23,6 +23,7 @@
 
 **After:**
 - `8-narrow-tier1-steps`
+- `9-farm-tier0-tables`
 
 **Intent:** Delete the narrow `internal/gatecli` tests no earlier card removed (D5, D6), working from the redundancy run.
 

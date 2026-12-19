@@ -31,6 +31,12 @@
 - `internal/gatecli#newStrayRepo`
 - `internal/gatecli#strayRequest`
 - `internal/gatecli#strayRun`
+- `internal/gatecli#strayLinePrefix`
+- `internal/gatecli#peerLink.approve`
+- `internal/gatecli#peerLink.callOn`
+- `internal/gatecli#peerLink.writeHoldingFixture`
+- `internal/gatecli#peerLink.startFarm`
+- `internal/gatecli#peerLink.setPolicy`
 - `internal/gatecli#verifyCard`
 - `internal/gatecli#writeTierModule`
 - `internal/gatecli#writeFixtureFile`
@@ -54,6 +60,13 @@
 - `internal/gatecli#newDotnetFarmRig`
 - `internal/gatecli#runTierShell`
 - `internal/gatecli#runBuildShell`
+- `internal/gatecli#dotnetFixtureFiles`
+- `internal/gatecli#writeProxyModule`
+- `internal/gatecli#peerLink.setKeys`
+- `internal/gatecli#farmRig.onFarm`
+- `internal/gatecli#farmRig.makeUnreadable`
+- `internal/gatecli#farmRig.awaitProvisioned`
+- `internal/gatecli#sshPairing`
 
 **Edit:**
 - `internal/gatecli#scenarioHub.requireFree`
@@ -95,9 +108,9 @@ It takes, with their methods and doc comments, every hub builder, repo or module
 - from `redfirst_integration_test.go`: `seedRedFirstModule` and `editRedFirstCalc`;
 - from `redfirstpython_integration_test.go` and `redfirsttypescript_integration_test.go`: `pythonCallFixture`, `pythonCallConfig` and `typescriptCallFixture` with their methods;
 - from `redfirstdotnet_test.go`: `writeFixtureFile`, which only writes files;
-- from `dotnetfixture_integration_test.go`: `writeDotnetFixture` and `runDotnetProbe`;
+- from `dotnetfixture_integration_test.go`: `writeDotnetFixture` with `dotnetFixtureFiles`, and `runDotnetProbe`;
 - from `junit_integration_test.go`: `runInDir` and `runPytest`;
-- from `strayfiles_integration_test.go`: `newStrayRepo`, `strayRequest` and `strayRun`;
+- from `strayfiles_integration_test.go`: `newStrayRepo`, `strayRequest` and `strayRun`, with `strayLinePrefix`, which the flow reads once its file is gone;
 - from `cardverify_integration_test.go`: `verifyCard`;
 - from `testtargets_test.go`: `writeTierModule`, which only writes files;
 - from `farm_integration_linux_test.go`: `setGateKey`, the gate config writer `farmRig.declareTier` wraps, so the live farm rig builds on the shared rig.
@@ -107,6 +120,14 @@ The Linux-only helpers go into `farmrun_integration_linux_test.go`, the Linux ri
 the farm helpers of `farm_integration_linux_test.go` (`farmStatusDoc`, `requireRefusal`, `waitFarmStatus`, `freePort`, `captureStderr`, `endProcess`, `reflectingClient` and `flipConn`),
 `dotnetFarmRig` with `newDotnetFarmRig` from `farmdotnet_integration_linux_test.go`,
 and the confined-shell runners `runTierShell` and `runBuildShell` from `tierrun_memorycap_linux_test.go`.
+So do the seeders, config writers and rig methods the other farm files declare:
+`writeProxyModule` from `farmmodules_integration_linux_test.go`,
+`peerLink`'s `approve`, `setKeys`, `callOn`, `writeHoldingFixture`, `startFarm` and `setPolicy` from `farmpeerlink_integration_linux_test.go`,
+`farmRig.onFarm` and `farmRig.makeUnreadable` from `farmattempt_integration_linux_test.go`, `farmRig.awaitProvisioned` from `farmdotnet_integration_linux_test.go`
+and `sshPairing` from `pair_integration_linux_test.go`.
+`runAttemptRows`, which declares the farm-attempt table, and `farmRig.runFallbackCase`, the row body of the fallback table, stay in their files:
+each holds its table's assertions, so it is no rig helper.
+The `peerLink` steps that assert where a run went, and `dotnetFarmRig.farmRunOf`, which checks a call's records, stay for the same reason.
 `farm_integration_linux_test.go` keeps `TestFarmListenAuthenticatesTheFarm` alone.
 A test that calls `hubforge.CopyHub` or `gitkit` inline declares no builder, so those calls stay where they are.
 

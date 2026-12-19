@@ -42,6 +42,8 @@ They go in a new file `internal/gatecore/tiershare.go`, standard library only.
   `shareUnderTierFilter` keeps its signature, reads the facts (the filter terms through `dotnetimpact` as today, only once a filter applies) and acts on the outcome:
   it keeps the share, returns the empty `tierScope{}`, or returns `tierScope{noTests: true}` and prints its "selects none of the test classes" line on both filtered outcomes.
   The empty-share rule leaves `narrowTiersByDir`, whose loop takes the share `shareUnderTierFilter` returns.
+  The run-planning rule in `tiers.go` for a `noTests` share stays as it is:
+  the diff path empties the share before planning, while the computed-scope path runs the tier whole.
   `doc.go` of either package names no rule this card moves, so both stay as they are.
 
 The facts are plain values and the outcomes `gatecore`'s own types, so `internal/gatecore` stays as `PATTERN-leaf-packages` defines it, with no farm decision.
@@ -53,6 +55,7 @@ rows of `DecideSharedType` for a kind that counts shared types over one and two 
 rows of `DecideFilteredShare`, one per outcome branch above, a whole share whose filter would select nothing kept included, and both filtered outcomes.
 Before the gate, run `lym gate baseline raise internal/gatecore --reason "TestDecideFilteredShare holds the dotnet share rules moved from gatecli's scope flow"`;
 the change description names the test.
+The table has one loop, so `internal/gatecore`'s test count rises by two.
 It adds under 0.1 s to one `tier0` run.
 
 `TestGateTest_ScopeFlows` keeps its dotnet `diff_only` step whole.

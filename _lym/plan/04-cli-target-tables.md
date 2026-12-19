@@ -29,12 +29,13 @@
   - a capped call, calling `cappedCall` with the fake `detachSeams` and wanting the bool, as `TestCappedCall_…`'s rows do;
   - command-line args, running `Command()` through `clihelp.ExecuteIn` in an empty temp dir and wanting exit 1, the refusal substring and "way forward",
     as `TestGateTest_RefusesBeforeResolvingTheHub`'s rows do.
+  The table has one loop.
   The capped rows set process env with `t.Setenv`, so the top-level test and those rows run without `t.Parallel`; every other row calls `t.Parallel`.
   Every row of the four tests is kept, with its want.
 - **Targets.** `TestRenderTargetList` and the two tests of `targetpath_test.go` move into `testtargets_test.go`, unchanged, beside the other target tests D4 puts there;
   `targetlist_test.go` and `targetpath_test.go`, then empty, are removed with `git rm`.
 
 The table adds under 0.01 s to one `tier0` run beyond the rows it takes.
-The package's test count falls by three.
+The package's test count falls by six: four tests and their four loops become one test and one loop.
 
 **ImpactSummary:** Test-only; four tier0 refusal tests become one table, three tests change file and two test files go.

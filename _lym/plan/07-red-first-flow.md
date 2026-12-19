@@ -17,6 +17,10 @@ Two cases go:
   and the kept cases `AChangedTestDoesNotRunUnderItsNameInAnotherTargetPackage` and `ANonGoFileNoProductionFileEmbedsLeavesTheVerdictToTheTests` assert the green exit.
 
 The refusal table, the unjudged and no-test exits and the three cases above stay, since each needs the real probes or the real run.
+The kept case `AChangedTestDoesNotRunUnderItsNameInAnotherTargetPackage` gains one call before its run, the one the removed green case makes:
+`writeTest("TestTwoIsTwo", "\tif Two() != 2 {\n\t\tt.Fatal(\"Two() != 2\")\n\t}\n")`.
+It and the two cases after it start from the `calc` test file the removed cases wrote,
+and without that file its changed tests lie in `other` alone, so it would not check the per-package split.
 The Go, .NET, Python and TypeScript red-first runs keep their tests, markers and skips.
 
 **ImpactSummary:** Test-only; one tier1 test loses two cases its tier0 rows hold.

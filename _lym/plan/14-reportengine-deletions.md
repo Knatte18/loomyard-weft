@@ -12,6 +12,7 @@
 
 **After:**
 - `1-gatecli-rig`
+- `11-gatecli-deletions`
 - `13-reportengine-tables`
 
 **Intent:** Cut what D5 deletes from `internal/reportengine`, working from the redundancy run (D6), then record D7's after figures. Production code does not change (D1).
@@ -20,7 +21,7 @@ Run `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./internal/repor
 the run splices its own package's section into it beside `internal/gatecli`'s, and the card judges from what its own run writes. The file is not committed.
 When the run fails or writes no section, it is run once more; when that fails too, the card judges from the plan-time run below, and the change description says the card's own run did not complete.
 The run at plan time listed four removable candidates.
-Card 13 folded three: `TestReadSegments_CodeSubdirAndItsArchivedGeneration`, `TestCompute_ReadsBattenStatusesOnlyOverEachRunsSpan` and `TestComputeTiming_WalksTheRecordsBranchOnce`.
+Card 13 folded three of them into its tables: the code-subdir segments test, the batten-status read test and the records-walk test.
 The fourth, `TestToldGeometryInvariant_AllowlistOnly` in `seam_enforcement_test.go`, D5 keeps.
 `TestLandingJoiner_HoldsNoParsedBoard` is kept by its marker. No test lacked coverage.
 A run on the tree as this card finds it that lists another candidate leaves it as it is, and the change description names it.
@@ -47,6 +48,8 @@ A run on the tree as this card finds it that lists another candidate leaves it a
   the `latest` git calls and processes of `internal/gatecli`'s `tier: 1` row, the call's skipped-test count, and its `tier_runs` entry, whose `start` falls in the same second as that `latest` entry's `measured` time.
 - Write them into `.scratch/test-cut-gate-report-figures.md` beside card 1's, with `internal/reportengine`'s `tier1` figures as none, since it holds no `tier1` test.
 - When the run merged a parent commit that adds or removes tests in either package, name those tests beside the figures.
+- Compare each package's test lines with its before figure: `internal/gatecli`'s are expected below it and `internal/reportengine`'s at or below it.
+  When either is missed, ask the parent with `lym creel post --parent --expect-reply`, naming both figures.
 
 `internal/gatecli`'s `tier1` processes after are expected at or under the before figure when no such merge happened; the change description states both whatever they show.
 
