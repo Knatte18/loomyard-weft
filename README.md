@@ -27,36 +27,30 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 3d · Owner `neve`
 
-## [P2 Make the gates fast again](project-gate-speed.md) (6)
+## [P2 Make the gates fast again](project-gate-speed.md) (5)
 
 [`gate-speed`](design-gate-speed.md) · Age 2d · Lane `fast` · Owner `neve`
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 16h<br>15h | dobby, batten |
-| T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | landing · Finalize | neve | `A [1]` | 1h<br>1h | testkit |
 
-### Ready (1)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid |  | 2 |  | 23m<br>7m | testkit, board |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn |  | 1 |  | 3h<br>1h | gate, farm, deploy |
-
-### Layer A (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid | T16 |  |  | 23m<br>6m | testkit, board |
 
 ### Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | `draft` **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light |  |  |  | 9m<br>8m | testkit, reed |
+| T4 | `draft` **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light |  |  |  | 9m<br>9m | testkit, reed |
 
 ### Enhancements (1)
 
