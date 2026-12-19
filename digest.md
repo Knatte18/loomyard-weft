@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:49:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:49:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 api-retry-prompt-new-wording
+
+- 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
 
 ## creel-machine-mail-link-gate
 
