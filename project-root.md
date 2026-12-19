@@ -35,6 +35,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Carry an in-process pass's gate to its board sync, records push, owner pull and registration**<br>• A pause still lets a few network calls of a pass the dobby runs in process go out unheld and unmarked | [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md) | darn · solid | T13<br>T14<br>T1 |  |  | 4m<br>4m | dobby, tender, batten, board, landing |
 
+## Operator steps (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1 |  | **Operator step for trial-step3-rer-c9a015-decisions, asked in question #9804** | [`step-trial-step3-rer-c9-531fcad3`](design-step-trial-step3-rer-c9-531fcad3.md) |  | 0m<br>0m |  |
+
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
