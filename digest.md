@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:31:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:31:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-pause-gate
@@ -1583,6 +1583,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 10:31 board-write by operator: removed T11 run-scripts-in-repo-language; removed U2 step-peer-machines-live-e65dc38c; removed U3 step-peer-machines-live-77bf6d4b; removed U4 step-peer-machines-live-862009c9
 - 12-19 10:18 board-write by operator: changed T10 farmlive-release-only: depends_on; removed T16 farmlive-test-sleep
 - 12-19 10:17 board-write by operator: removed T4 trial-step3-rer-c9a015-decisions; removed U1 step-trial-step3-rer-c9-531fcad3
 - 12-19 10:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-862009c9`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which the entry types rule never makes a task, so I set triage_skip on it and made no task.
