@@ -1,6 +1,6 @@
 # Rewrite internal/loomcli tests as broad flow tests
 
-`loomcli-broad-flow-tests` · Task · enhancement, testkit · starting · Seed-IDE
+`loomcli-broad-flow-tests` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Aim
 
