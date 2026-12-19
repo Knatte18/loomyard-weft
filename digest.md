@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:41:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:42:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-read-sharing
+
+- 12-19 15:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
+- 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
+- 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
+- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## test-growth-guard
 
@@ -134,16 +145,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:45 board-write by ly:orch: changed T7 peer-slots-verb: released, status draft → none
 - 12-19 14:44 board-write by ly:orch: changed T7 peer-slots-verb: touches
 - 12-19 14:44 board-write by ly:orch: created T7 peer-slots-verb (task)
-
-## finalize-read-sharing
-
-- 12-19 15:20 settle by ly:RELAY: relayed the answerer's answer to question #10098 to ly:finalize-read-sharing:darn, because the answerer answered within the run's records
-- 12-19 15:19 settle by ly:RELAY: batched the held-turn notice #10099 of ly:finalize-read-sharing:darn, because an answerer works on its question #10098
-- 12-19 15:19 settle by ly:RELAY: started an answerer for question #10098 from ly:finalize-read-sharing:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T2 finalize-read-sharing: depends_on
-- 12-19 14:05 board-write by ly:orch: created T2 finalize-read-sharing (task)
 
 ## T16 test-cut-landing-fabric
 
