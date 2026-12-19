@@ -210,6 +210,12 @@ Decision: Take (b): card 13 folds the TestCompute_* tests of Compute into one ta
 
 Rationale: D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
 
+### Added after Discussion (parent, 2026-12-19): F6: keep the gateLoadRefusal way-forward test
+
+Decision: Take (a): card 11 keeps TestGateLoadRefusal_NamesTheStepAndTheWayForward, and 00-overview.md records as a Shared Decision that which way forward gateLoadRefusal picks per step is a rule, not wording.
+
+Rationale: The branch choice is behaviour only this test holds, and no row or flow reaching gateLoadRefusal is verified to take it; deleting it would drop the rule.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ee8554667`, 2026-12-19, for scale; D7's measurements are the figures the change states:
