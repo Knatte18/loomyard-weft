@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
