@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:18:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:22:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gatecli-test-cost-cut
+
+- 12-19 12:22 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T9 gatecli-test-cost-cut: depends_on, because Gate speed first: drop the wait on tent-policy-agent-cache; it shares internal/gatecli with gate-report-slowest-tests.
+- 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
+- 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
 
 ## boardengine-broad-flow-tests
 
@@ -167,12 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
 - 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
 - 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
-
-## T9 gatecli-test-cost-cut
-
-- 12-19 11:23 board-write by ly:orch: changed T9 gatecli-test-cost-cut: depends_on, because Gate speed first: drop the wait on tent-policy-agent-cache; it shares internal/gatecli with gate-report-slowest-tests.
-- 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
-- 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
 
 ## gate-report-slowest-tests
 
@@ -1465,7 +1466,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-package-rat-followup-6a6f0c
 
 - 12-18 13:15 landing by ly:DOBBY: gate-package-rat-followup-6a6f0c: landed as 8e23250ff96c
-- 12-18 12:19 run-start by ly:DOBBY: started the run's first pass
 
 ## tenter-bump-probe-fix
 
@@ -1489,10 +1489,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 tenter-release-probe-fix
 
 - 12-18 12:29 board-write by ly:orch: removed U2 tenter-release-probe-fix
-
-## guards-refused-scoper-none
-
-- 12-18 12:20 landing by ly:DOBBY: guards-refused-scoper-none: landed as 46dab74f33b1
 
 ## Events with no entry
 
@@ -1693,6 +1689,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:25 settle by ly:triage: the triage agent settled its line: tasks made: `burler-fix-rerun-no-review` (`burler-fix-rerun-no-review`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `burler-fix-rerun-no-review`, because B2 was a lone bug note, so it became a darn task with profile solid, since the cause of the rerun is unknown. Its depends_on was set to the four waits the line named, and it was released.
-- 12-18 12:20 board-write by operator: changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T47 fork-git-guard-heredoc-data: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T9 farm-skipped-tests-hide-failures: depends_on; removed T30 guards-refused-scoper-none
-- 12-18 12:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
