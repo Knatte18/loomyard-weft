@@ -147,6 +147,17 @@
       "routed_to": "Run-Shed",
       "reason": "child running → awaiting at Code-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Describe",
+      "at": "2026-12-19T12:49:37Z",
+      "started_at": "2026-12-19T12:49:37Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Describe",
+      "machine": "neve"
     }
   ]
 }
