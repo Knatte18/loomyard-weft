@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:18:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:18:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T16 test-cut-landing-fabric
@@ -1670,6 +1670,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:18 settle by ly:RELAY: dropped ly:orch's reply #10097, because its forward has no entry in the relay record
 - 12-19 15:11 board-write by operator: changed T18 dobby-pass-pause-followup-ed4690: depends_on; changed T2 finalize-read-sharing: depends_on; changed T8 fixture-pair-add-cheap: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T3 git-reads-in-process
 - 12-19 15:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:03 settle by ly:triage: the triage agent settled its line: tasks made: `git-reads-in-pro-followup-da5076` (`git-reads-in-pro-followup-da5076`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E4 into the draft darn task T22, profile solid as a wide change to the test rig. It stays a draft with no depends_on set, since it sits in project gate-speed and the draft offer releases it with its project; the line's waits for that release are git-reads-in-process, finalize-read-sharing and fixture-pair-add-cheap.
