@@ -190,3 +190,18 @@ Reads:
 - `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes
 - `internal/battenshed/innerrunflow_test.go`: inner-run, failure and notice flows
 - `internal/battenshed/produceroutcomes_test.go`: create, teardown, land and seed-child outcome tables
+
+## Batch 22-shed-cut, attempt 1
+
+internal/battenshed went from 123 to 48 top-level tests; TestEntryErrAndCancelErr in internal/shedadapters is
+another test of the same name and stays.
+D10: the whole-package call `lym gate test --tier 1 ./internal/battenshed` ran after both commits
+(378 discovered, 378 passed, log 20261219T204151Z-tier1-2386390).
+TestInnerRunFlow gained a dead-driver revive step and TestInnerRun_BinaryChangeRestepsADriverlessGoChild a
+hand-back row. The D8 note in docs/research/no-fake-other-modules.md and its README entry is in no card
+target here and was not written.
+
+Reads:
+- `internal/battenshed/rig_test.go`: the package's shared fake clock, per-row harnesses and seam fakes, waitChild included
+- `internal/battenshed/innerrunflow_test.go`: inner-run, failure and notice flows
+- `internal/battenshed/produceroutcomes_test.go`: create, teardown, land and seed-child outcome tables
