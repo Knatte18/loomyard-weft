@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:23:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:23:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:23 settle by ly:RELAY: handed question #10157 on to ly:orch, because the answerer escalated: The question needs a step only the operator can take, and a view across hubs. The entry's Work section (also the decision record's Goal) says: 'The orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.' The records show neither step as done, and give no events file paths. They also name no one to start the tented session in each sandbox hub (lyt, cs, sbone) from outside this run. The orch needs to: write the mode: log policy into each hub's _tenter/; have the operator approve it; arrange one tented session with an empty agent cache per hub to run the restore; and send the run each hub's events file path and the session_bytes in force. The tent-policy-agent-cache entry's 'Added by the orch (2026-12-19)' section gives session_bytes 1048576 in the lym-agent fixture of tenter v0.16.0; whether that is the value in force in each hub is not confirmed by these records. The asker makes no measurement call until answered.
 - 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
