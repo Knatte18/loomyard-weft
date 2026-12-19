@@ -235,7 +235,7 @@
       "isolated": false,
       "brief": "",
       "body": "Both parts need one thing: a record of an llm driver's strand state that battenshed reads from a file, without a process, telling a live driver strand from a dead one, such as a heartbeat the driver writes.\nThe strand reading today is the DriverStrand seam wired in battencli, through the multiplexer.\n\n## Skip idle probe passes\n\nThe dobby skips probe passes for an llm-driven running child only while a step holds the child's run lock.\nBetween steps, a live llm driver still gets a three-process pass on every probe interval,\nbecause the only way to read strand liveness today goes through the multiplexer.\nWith the record, the dobby skips those passes too.\n\nThe arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F2 of round 1 at Code-Bouncer.\n\n## Late strand after a `none` revived marker\n\nHaltQuiet treats a `none` revived marker as a spent revive.\nWhen a driver strand appears later in the same halt and then dies,\nits once-per-episode revive waits for a status write or a due binary re-step, which never comes for a hand-back halt.\nThe fix: HaltQuiet treats `none` as spent only while the child's recorded driver-strand state still shows no strand, read from the record above.\n\nThe arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run when it ruled finding F4 of round 1 at Code-Bouncer.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-18T20:48:46Z",
       "revised": "2026-12-18T21:00:43Z",
       "released": "2026-12-18T21:00:48Z",
