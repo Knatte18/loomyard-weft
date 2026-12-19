@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:09:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:13:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-wait-process-fold
+
+- 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
+- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
+- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## T16 test-cut-landing-fabric
 
@@ -51,12 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
 - 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
 - 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
-
-## lym-wait-process-fold
-
-- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
-- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
-- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## T21 farm-gate-drops-update-files
 
@@ -1093,7 +1094,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
-- 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
 
 ## run-scripts-in-repo-language
 
@@ -1464,8 +1464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:59 settle by ly:RELAY: started an answerer for question #9610 from ly:halt-note-flattens-stop-report:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:46 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: released, status draft → none, because triage agent release: no waits, no overlapping open task found
 - 12-18 19:45 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: handle B2 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task by entry-types
-- 12-18 19:13 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as e11482f81da5
-- 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
 
 ## flaky-startcapture-wait-record
 
@@ -1567,9 +1565,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 19:13 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 19:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 19:12 settle by arbiter: circling continue: Code-Bouncer round 1, because budget escalation at round 1, below the hard cap: BLOCKING F1 (inprocess-pass-rewrites-process-pause-gate-slug) is open and not deferred, the accept is closed and the continue is open, so the segment takes one more round for the reviewer to judge the fixer's fixed-differently answer to F1. Decision findings F4 and F6 are not ruled here: --in-scope and rulings do not apply at a budget cause.
 
 ## farm-own-user-test-leftover
 
@@ -1816,5 +1811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:30 board-write by operator: changed P3 unattended-nights: order; changed T21 farm-release-swa-followup-73d2f5: depends_on; removed T7 peer-watch-relea-followup-e1f1b8; removed T19 skills-only-load-sources
 - 12-18 19:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
