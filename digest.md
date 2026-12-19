@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:56:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:56:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T12 bench-tier-times-neve-septim
-
-- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
-
-## red-first-prose-only-pass
-
-- 12-19 08:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:56 board-write by ly:orch: changed T7 red-first-prose-only-pass: released, status draft → none, because Operator said go; cuts a recurring full-auto stop
-- 12-19 08:56 board-write by ly:orch: created T7 red-first-prose-only-pass (task), because Operator said go (2026-12-19): prose-only bug fixes stall their run until the orch records a No test seam decision, which breaks full auto
 
 ## tent-local-tcp-blocks-vstest
 
+- 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:56 settle by ly:RELAY: started an answerer for question #9728 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:44 settle by ly:RELAY: relayed ly:orch's answer to question #9708 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
 - 12-18 21:44 settle by ly:orch: decision add: Bump to tenter v0.13.1 carrying only the local_tcp fixture change, because v0.15.0's fixture also carries T6's agent_cache and private-size work, which lym at this base cannot run, so every tented start would be refused; a patch tag keeps this task narrow and lets it land ahead of T6, which is the record's reason for it.
@@ -34,6 +25,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
 - 12-18 21:11 board-write by ly:triage: changed T4 tent-local-tcp-blocks-vstest: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule.
 - 12-18 21:11 board-write by ly:orch: created B1 tent-local-tcp-blocks-vstest (note), because cs:orch reported it from cs-quantity-isnegative; network.local_tcp: deny confirmed in the shipped policy
+
+## T12 bench-tier-times-neve-septim
+
+- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
+
+## red-first-prose-only-pass
+
+- 12-19 08:56 run-start by ly:DOBBY: started the run's first pass
+- 12-19 08:56 board-write by ly:orch: changed T7 red-first-prose-only-pass: released, status draft → none, because Operator said go; cuts a recurring full-auto stop
+- 12-19 08:56 board-write by ly:orch: created T7 red-first-prose-only-pass (task), because Operator said go (2026-12-19): prose-only bug fixes stall their run until the orch records a No test seam decision, which breaks full auto
 
 ## raddle-cross-hub-depends
 
