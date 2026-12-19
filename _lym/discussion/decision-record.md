@@ -42,32 +42,38 @@ Each decision that a test now proves only through a real tmux server, or only th
 The candidates the inventory found:
 
 - the shell-window fix and its window lookups in `internal/reedengine/windoworder.go` (`planShellWindowFix`, `highestWindow`, `findSessionWindow`);
-- `pruneWindowGroups` in `internal/reedengine/ownwindow.go`;
+- `pruneWindowGroups` in `internal/reedengine/ownwindow.go`, which makes no tmux call (`ownwindow.go:339-350`), so it gets a table only;
 - the strand-window target choice in `internal/reedengine/windowtarget.go` (`markedStrandsWindow`, `strandWindowTarget`);
 - the live, foreign or unprobeable classification inside `classifyRecordedSessionLocked` in `internal/reedengine/generation.go`;
-- the dead-holder name reclaim inside `strandNameLocked` in `internal/reedengine/strand.go`;
 - the argv choices `shellOptionArgvs` and `statusFormatPinArgvs` in `internal/reedengine/windowsize.go`, which are pure already and get table rows.
 
 An extraction keeps each verb's tmux calls as they are: the same reads in the same order, and no probe added.
 Each extraction's calls are pinned by a tier0 test of D5's per-verb-family set, which asserts the calls of the verb that runs the decision.
-It is built only from answers today's tier0 `fakeTmux` tests of the candidate's file already script, so the Constraints' no-new-answers rule holds,
+It is built only from answers today's tier0 `fakeTmux` tests already script, or the fake's default empty answer to an unscripted verb, so the Constraints' no-new-answers rule holds,
 and it passes unchanged across the extraction:
 
 - the shell-window fix and its window lookups: family 2's test, over the shell-window fix `ensureShellWindowLocked` runs;
-- `pruneWindowGroups`: family 1's test, over the strand verbs and resume that regroup windows through it;
-- the strand-window target: family 2's test, over add's window-target choice;
-- the generation classification: family 4's test, over up's reads of the recorded session after a server rebirth;
-- the dead-holder name reclaim: family 1's test, over add;
+- the strand-window target: family 2's test, over add's window-target choice.
+  Its calls, `list-panes -s` and then the strands-marker `list-windows`, are reached at tier0 through the fake's derived `@0` session listing and its default empty answer (`internal/reedengine/faketmux_test.go`, `fakeStrandWindow` and the `fakeTmux` doc);
+- the generation classification: family 4's tier0 test, which takes in `TestAdoptPaneGenerationLocked_RefusesAnUnprobeableRecordedSession` from `internal/reedengine/generation_test.go` and, before the extraction, gains an assertion of the classification's `list-sessions` and `display-message` calls in order.
+  `answerGenerations` scripts those reads;
+  today its answers reach the unidentifiable verdict in that test and the live one in `calleefailures_test.go` and `spawn_test.go`;
 - `shellOptionArgvs`: family 2's test, over the window-geometry pinning `pinGeometryOptionsLocked` runs;
 - `statusFormatPinArgvs`: family 3's test, over the bindings boot, and family 2's, over the window-geometry pinning.
 
 A decision whose next read depends on an earlier decision, such as the generation classification, splits into staged pure functions, one per read.
 A decision that is only a conjunction of flags and one read, such as `reviveDueLocked`, gets no table of its own; its family flow covers it.
+The dead-holder name reclaim in `reclaimDeadNameLocked` in `internal/reedengine/strand.go`, which `AddStrand` calls, is the one exception to the first rule of D2 and is not extracted.
+Its reads past the pane listing are engine liveness and pane age (`strand.go:292-297`), and no tier0 answer reaches them:
+its decision rows run only at tier2, in `TestAddStrand_ReclaimsADeadHoldersName` (`internal/reedengine/strand_integration_test.go:248`).
+An extraction would have no sequence pin without new scripted answers, which the Constraints refuse, so D5's family 1 holds the rule as a kept flow.
 Plan maps the full set: every decision a deleted test proved gets a row or a kept flow (D7).
 
 Rationale: this is the fabric method's first step (`836cd4121`), and it is what lets D5 delete the per-file real-tmux twins.
 Keeping the call sequences also keeps every `tmuxrec` replay that reaches reed, in its own and other packages, answering.
-Those replays reach only the session start, stop, paste, status and pane-listing path, so they pin no extraction above; the tests named above do.
+Those replays reach the session start, stop, paste, status and pane-listing path.
+On it the recordings also hold the shell-window fix's `rename-window`, the strands-marker `list-windows` and the geometry and status-format pins,
+and a replay refuses any call its recording lacks (`internal/testkit/tmuxrec/tmuxrec.go:399-421`), so they pin those calls on that path; the tests named above pin the rest.
 
 ### D3 — Rules reedcli proves through a hub or tmux get a pure function and a table
 
@@ -101,7 +107,15 @@ Once each is a table row, one tier1 flow (D6) proves the wiring.
 - Server sharing, in either package:
   - A subtest takes `tmuxkit.PackageServer`, or a hub server its flow shares, only when it names its own sessions, kills no server, and asserts nothing about the server's whole session set or client set.
   - Key bindings live in server-wide key tables, a server option (`-s`) is one value for the whole server, and a global option (`-g`) is the value every session of the server takes unless it sets its own.
-    Reed's own boot writes such state the same way for every session of one config: it binds its `-n` keys and sets `remain-on-exit`, `mouse`, the status-format, bar and bindings options with `-g`, and `exit-unattached` and the `tmux.conf` claim with `-s`.
+    Pinned by tmux(1), as installed on this host: KEY BINDINGS says keys are bound in a key table,
+    and OPTIONS says the server has a set of global server options which do not apply to any particular window or session or pane,
+    and that sessions which do not have a particular option configured inherit the value from the global session options.
+    Reed's own boot writes such state the same way for every session of one config: it binds its `-n` keys and sets `remain-on-exit`, `mouse`, `destroy-unattached`, the status-format, bar and bindings options with `-g`, and `exit-unattached` and the `tmux.conf` claim with `-s`.
+    The sites: `bind-key -n` and the bindings options in `internal/reedengine/bindings.go`;
+    `set-option -g remain-on-exit` and `-g mouse` in `internal/reedengine/lifecycle.go`;
+    the status-format pins in `internal/reedengine/windowsize.go`;
+    the bar options in `internal/reedengine/barstate.go`;
+    `-g destroy-unattached`, `-s exit-unattached` and the `-s` `tmux.conf` claim in `internal/reedengine/tmuxconf.go`.
     The subtests on one shared server boot reed with one config.
     A subtest that sets a global or server option, a key binding, a hook or a sourced config file to a value of its own, such as a mouse setting, a `reed.tmux_conf` or a pinned server config, or that asserts such a value, takes its own key.
   - A subtest that asserts one session's whole pane set, or needs a session with no strand tracked, boots its own worktree, so its session is its own.
@@ -121,12 +135,14 @@ The tier2 tests become one broad test per family, each with named subtests over 
    The sole-strand removal now in `contract_integration_test.go`, `TestRemoveStrand_SoleStrandEmptiesSessionSucceeds`, becomes a subtest here.
    It pins no last-pane fate `doc.go` lists: Selvage keeps the session alive, so the empty-session branch is never reached.
    The subtest gains a step that adds a strand after the removal and asserts that strand live after a reconciling verb.
+   `TestAddStrand_ReclaimsADeadHoldersName` folds in as a subtest and holds the dead-holder name reclaim rule as a kept flow (D2).
 2. Windows and layout: own window, window order, Selvage pane and its healing, follow, window target and shared-window resize.
 3. The attached client, through ptykit: attach, bar, bindings, button click, remote-control marks, activity, and the mouse and tmux.conf boot.
 4. The server: server config pins, `reed.tmux_conf`, log prune, stop server, down's force kill of hangup-immune children, generation, and the panes listing and its reconcile.
 
 A family test calls `t.Parallel` and runs its subtests in parallel.
 The subtests that set process-global state, such as `t.Setenv("HOME", …)` in today's server-config and ensure-session tests, go into one serial test of their family, which names that state in a comment.
+The tier0 per-verb-family test runs serially too when it takes in a test that captures the process-wide logger, such as `TestEnsureShellWindow`.
 
 Each test of `internal/reedengine/contract_integration_test.go` that pins a wire behaviour listed under `internal/reedengine/doc.go`'s multiplexer contract stays a test of its own.
 These include `TestMultiplexerContract`, `TestExactSessionTargetsNeverPrefixMatchSiblings`, `TestSessionNameRewriteIsSilentAndExactTargetsMissIt` and `TestDisplayMessageDoesNotErrorForAnAbsentSession`.
@@ -139,7 +155,7 @@ the session reap goes to family 2, and the Slack toggle's server-boot test goes 
 Otherwise it is deleted under D7 when a D2 table row decides the same thing.
 The tier0 `fakeTmux` tests that re-check a pure rule a table already holds are deleted.
 Those that pin a tmux call sequence fold into one tier0 test per verb family, such as paste-submit's single invocation.
-That test asserts, in order, the tmux calls of every verb whose decision D2 extracts.
+That test asserts, in order, the tmux calls of every verb whose decision D2 extracts, apart from `pruneWindowGroups`, which makes no tmux call and gets a table only.
 Plan may merge two families into one test, but never splits a family back into per-file tests.
 
 ### D6 — reedcli's broad flows
@@ -148,7 +164,8 @@ Plan may merge two families into one test, but never splits a family back into p
   1. CLI lifecycle, kept in `internal/reedcli/cli_integration_test.go`, the path `cmd/lym/cwdmutation_test.go` and a comment in `internal/webstercli/cli_tmux_test.go` cite.
      It covers cold hub refusals, state file, up, add including the `--if-absent` reopen and a strand pane spawned at its told anchor, naming and list, status, `--unless-name`, attach,
      remove detached, from inside a strand included, and foreground, the retiring field of status, debug-log prune, Selvage keep-alive,
-     a foreign pane that up reaps and add never adopts, its pid polled gone, the refusal of a worktree name tmux would rewrite, down and teardown.
+     a foreign pane that up reaps and add never adopts, its pid polled gone, the refusal of a worktree name tmux would rewrite, down and teardown,
+     with down in one worktree leaving a sibling's session, pane subtree and backing server alive, on a hub of its own (D4).
      The refusal subtest boots a sibling worktree under such a name and reads the socket's session list for two names only:
      no session under the rewritten name, and the prime worktree's session still there.
      It replaces `TestCommand_ColdHub`, `TestStrandNamingAndList`, `TestSmokeColdStart`, `TestSmokeAttach`, `TestSmokeDebugLog`, `TestSmokeSelvage`, `TestSmokeTeardown` and `TestSmokeUpRefusesAWorktreeNameTmuxWouldRewrite`,
@@ -160,7 +177,9 @@ Plan may merge two families into one test, but never splits a family back into p
      The rig's hub release helper takes the worktree path and never calls `os.Chdir`.
   2. Recovery, in a file apart from `cli_integration_test.go`:
      - a stale state file whose strand the CLI restores;
-     - an orphan session whose remove never kills a sibling's panes;
+     - an orphan session whose remove never kills a sibling's panes,
+       whose refused resume leaves no second session, whose down names the session it abandons without killing it,
+       and whose named remedy clears the refusal, each a step of that subtest, on a hub and key of its own (D4), after which `TestSmokeOrphanSession` is deleted;
      - up after `reed.json` is removed while the session is up rebuilds Selvage under a new pane id, keeps the record-bound strand panes alive, and the next add succeeds,
        taken from the subtest `UpSurvivesAScrubbedStateFileWhileTheSessionIsUp`, on a worktree of its own (D4), after which `TestSmokeSessionReconcile` is deleted;
      - resume after the server is killed: the up after the kill clears the strand's stale binding, and resume rebuilds the strand live.
@@ -180,7 +199,8 @@ Plan may merge two families into one test, but never splits a family back into p
 A reedcli flow test calls `t.Parallel` and runs its subtests in parallel.
 The subtests that set process-global state go into one serial test of their flow, which names that state in a comment:
 `t.Setenv` of `agentname.StrandNameEnv` (`oomnotice_integration_test.go`), of `PATH` and `pauserecord.RunProcessEnv` (`placewindowchild_integration_test.go`),
-and the `pauserecord.InstallGate` of `TestEndPairProcesses` (`endpairprocesses_integration_test.go`).
+and the `pauserecord.InstallGate` of `TestEndPairProcesses` (`endpairprocesses_integration_test.go`),
+and the process-wide logger output and verbosity that `logcapture.Capture` and `logcapture.CaptureVerbose` repoint, with the durable log sink directory a cleanup resets through `logger.SetDurableSinkDir` (`placewindowchild_integration_test.go`).
 
 The reedcli flows assert what the CLI wires: its envelopes, state file and the strands it leaves.
 They do not re-check a reedengine rule's cases.
@@ -213,7 +233,10 @@ These are critical:
 - an unreadable worktree root read as gone (`TestWorktreeRootGoneAndHubIsLiveDir`);
 - exact-name targets matching by prefix, held by the contract tests;
 - a reap kill target matched by prefix;
-- down leaving hangup-immune pane children alive.
+- down leaving hangup-immune pane children alive;
+- down abandoning a live recorded session, reporting ok and deleting `reed.json` while the session runs (`internal/reedcli/smoke_staterecovery_test.go`, `DownReportsTheSessionItAbandons`);
+- a refused resume of an orphan session leaving a second session on the shared server (same file, `DiagnosticVerbsNameTheOrphanSessionRatherThanPointingAtResume`);
+- a down in one worktree killing a sibling worktree's session, pane subtree or backing server (`internal/reedcli/smoke_teardown_test.go`, `DownInOneWorktreeLeavesSiblingSessionAlive`).
 
 The source-scanning tests `internal/reedengine/panebin_enforcement_test.go` and `internal/reedengine/selvagepane_enforcement_test.go` pin a code shape a PATTERN rule names.
 They stay.
@@ -287,10 +310,15 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 
 ## Open risks
 
-- D2's sequence tests are built only from answers today's tier0 `fakeTmux` tests already script.
-  Whether those answers reach the generation classification's and the dead-holder name reclaim's reads is unverified:
-  `generation_test.go` asserts no tmux calls today.
-  Plan reads them first, and a candidate they do not reach is raised before its extraction, never given new scripted answers.
+None.
+The questions the earlier entry left to Plan are settled in D2.
+
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - d6-flows-no-process-global-rule (class design, severity MEDIUM, open in rounds 1, 2)
+  - d7-critical-definition-departs-from-test-economy (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
 
 ## Acceptance criteria
 
@@ -299,7 +327,7 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
   Every rule a deleted test proved has a table row or a kept flow subtest (D7).
 - The tmux call sequences are unchanged (D2):
   each D2 extraction's sequence test that D2 names passes unchanged across the extraction,
-  and `internal/testkit/tmuxrec`'s tier0 replay of every recorded scenario passes, as do the other packages' tests that replay through it, for the session start, stop, paste and status path its scenarios reach.
+  and `internal/testkit/tmuxrec`'s tier0 replay of every recorded scenario passes, as do the other packages' tests that replay through it, for the session start, stop, paste, status and pane-listing path its scenarios reach.
 - reedengine's tier2 tests are the D5 family flows, their serial process-global tests, and the contract tests that pin a wire behaviour `internal/reedengine/doc.go` lists, under their current names (D5).
 - reedcli's tests are the D6 flows at tier1 and tier2, their serial process-global tests, the tier0 tables and scripted flows, and the kept tier3 test (D6).
 - `cli_integration_test.go` and every rig helper it calls change no working directory (D4, D6).
