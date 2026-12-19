@@ -116,3 +116,15 @@ A card gate started a cold fixer that committed its own comment rewrap with a gr
 Reads:
 - `internal/orchengine/watcher_test.go` lines 224-290: watchEnv fields and newWatchEnv
 - `internal/orchengine/watcher_test.go` lines 478-715: the four options, restartStrand, stopOnLimit and the compaction, pause and refusal helpers
+
+## Batch 17-orch-trigger-table, attempt 1
+
+internal/orchengine after card 20: 7692 test lines and 100 top-level tests, against 8102 and 142 before; it has no tier1 cost.
+Change description, internal/orchengine list (deleted test: where its rule is now held) is in the card 20 commit message, card 17's eleven included, with Loosened-Check trailers on that commit.
+Card 20 added one unplanned top-level test, TestWatcher_SoftDefer, which folds the soft defer tests.
+TestWatcher_HookDeliveredPointerIsSkippedAndAnythingElseIsTyped is keep-marked and stays apart from the compact pointer table.
+TestWatcher_RestartFlow is not parallel, since its rows capture the logger output, and carries the refused-resume keep reason.
+A card gate can start a cold fixer that edits and leaves the edit uncommitted: check the diff before committing.
+
+Reads:
+- `internal/orchengine/watcher_test.go` lines 224-720: the watcher rig: watchEnv, its options and drive helpers

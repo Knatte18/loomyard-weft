@@ -1,7 +1,7 @@
 # Card 18 — orch-cycle-flow
 
 **Create:**
-- `plan:internal/orchengine#TestWatcher_CycleFlow` -> `func TestWatcher_CycleFlow(t *testing.T)`
+- `internal/orchengine#TestWatcher_CycleFlow`
 
 **Uses:**
 - `internal/orchengine#newWatchEnv`

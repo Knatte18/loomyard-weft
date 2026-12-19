@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "c910458840d68e3b11abf9445d9cbbde61b1742202dacc94af7f2729e37cfb61",
+  "planFingerprint": "b6a06851452509b9127172b702b1ca4c095e1a7a0e00aa7715ede1ae8f3db657",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -20,9 +20,9 @@
     "14-farm-cited-tests.md": "e307d3c5f1d062439c99af19c684420e8d65b51666f801a797345eef23fe47c2",
     "15-farm-cut.md": "768a8b399331ce9e30578f461d578056b78ceabdd0ca3fd4aff9e687d35b2664",
     "16-orch-rig.md": "2921e5da3c9d29c895dcfb5918c2f73c0bb66b2de97d012043f690bc28e09cc6",
-    "17-orch-trigger-table.md": "3dd173ce6b8270d331102651ef6e9e90deb454f90a28383da15f645ab888f2da",
-    "18-orch-cycle-flow.md": "5166f8c9badb8299e2bca3e92fafc739b520bcffc56daa75cdecf18e2f6429a0",
-    "19-orch-restart-flow.md": "417ffa17369ad2b0b7d911a1395c0ef9fbd4c368b9d6bb4c2c4b0236c645a5b0",
+    "17-orch-trigger-table.md": "02d492eef5fb8e79e97985db8f69eb380ec915a562d5ac2ba85a6d22cc2fdad8",
+    "18-orch-cycle-flow.md": "1d69d5ff32e15c2154e9e20e298b17c1c64aebc9927e282625e764b6c662865d",
+    "19-orch-restart-flow.md": "6193623e7bcaa5f7d7bd4fa519a1ea350878b95de2bbfc9b9cf89ef8826323c9",
     "20-orch-cut.md": "3bf50a61a37b21c3c0f44c7af8f89f5e833803301935a617d838a7659b2dc27b",
     "21-orchcli-rigs.md": "20b23fa1df926783343c9edac9dd4e0dd3517a329eff968b13b830b7fa7430e6",
     "22-orchcli-rules.md": "46dddfdbc72c7380e336237bdddb3024843ccfc1901ce9d38dfb519cd17bb298",
@@ -969,6 +969,36 @@
         "5319703ecddc831ebb44303bced6553d3e432d58"
       ]
     },
+    "17": {
+      "slug": "orch-trigger-table",
+      "cards": [
+        "17-orch-trigger-table",
+        "18-orch-cycle-flow",
+        "19-orch-restart-flow",
+        "20-orch-cut"
+      ],
+      "cardHashes": {
+        "17-orch-trigger-table": "02d492eef5fb8e79e97985db8f69eb380ec915a562d5ac2ba85a6d22cc2fdad8",
+        "18-orch-cycle-flow": "1d69d5ff32e15c2154e9e20e298b17c1c64aebc9927e282625e764b6c662865d",
+        "19-orch-restart-flow": "6193623e7bcaa5f7d7bd4fa519a1ea350878b95de2bbfc9b9cf89ef8826323c9",
+        "20-orch-cut": "3bf50a61a37b21c3c0f44c7af8f89f5e833803301935a617d838a7659b2dc27b"
+      },
+      "startSha": "5319703ecddc831ebb44303bced6553d3e432d58",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:15:11Z",
+      "begunAt": "2026-12-19T19:15:11Z",
+      "endedAt": "2026-12-19T19:46:25Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "17-orch-trigger-table",
+        "status": "done",
+        "head_sha": "06e221e2dea836ae7a108475c6700f25b46a120d"
+      },
+      "cardShas": [
+        "06e221e2dea836ae7a108475c6700f25b46a120d"
+      ]
+    },
     "2": {
       "slug": "drift-rig",
       "cards": [
@@ -1195,6 +1225,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:06:30Z"
+    },
+    {
+      "batch": 17,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/17-orch-trigger-table-a1.yaml",
+      "strandGuid": "6003ea64412ed94f6d7d1e7ccce548b4",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:15:11Z"
     }
   ],
   "batchEnds": {
@@ -1202,10 +1242,11 @@
     "10": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
     "13": "932aa98a7300ddca33909a012732758bc836f885",
     "16": "5319703ecddc831ebb44303bced6553d3e432d58",
+    "17": "06e221e2dea836ae7a108475c6700f25b46a120d",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "5319703ecddc831ebb44303bced6553d3e432d58"
+  "lastEnd": "06e221e2dea836ae7a108475c6700f25b46a120d"
 }

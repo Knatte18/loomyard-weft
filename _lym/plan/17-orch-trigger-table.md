@@ -1,7 +1,7 @@
 # Card 17 — orch-trigger-table
 
 **Create:**
-- `plan:internal/orchengine#TestWatcher_Triggers` -> `func TestWatcher_Triggers(t *testing.T)`
+- `internal/orchengine#TestWatcher_Triggers`
 
 **Delete:**
 - `internal/orchengine#TestWatcher_BelowThresholdNoInjection`

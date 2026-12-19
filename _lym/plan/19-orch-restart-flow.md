@@ -1,7 +1,7 @@
 # Card 19 — orch-restart-flow
 
 **Create:**
-- `plan:internal/orchengine#TestWatcher_RestartFlow` -> `func TestWatcher_RestartFlow(t *testing.T)`
+- `internal/orchengine#TestWatcher_RestartFlow`
 
 **Uses:**
 - `internal/orchengine#newWatchEnv`
