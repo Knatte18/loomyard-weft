@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:38:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:43:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-004f87
+
+- 12-19 20:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released
+- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released, status draft → none, because Release now while the load is live
+- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: profile none → research, recipe none → darn, because A measurement with a committed report
+- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: handle R2 → T18, kind note → task, status none → draft
+- 12-19 19:48 board-write by ly:orch: changed R2 dobby-pass-wave-followup-004f87: handle E3 → R2, labels, triage_skip, because Operator: take E3 now; the hub drives about twelve runs on a deployed build holding 5b909d441
+- 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
 
 ## T3 lym-long-lived-heap-cut
 
@@ -397,16 +408,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-
-## dobby-pass-wave-followup-004f87
-
-- 12-19 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released
-- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: released, status draft → none, because Release now while the load is live
-- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: profile none → research, recipe none → darn, because A measurement with a committed report
-- 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: handle R2 → T18, kind note → task, status none → draft
-- 12-19 19:48 board-write by ly:orch: changed R2 dobby-pass-wave-followup-004f87: handle E3 → R2, labels, triage_skip, because Operator: take E3 now; the hub drives about twelve runs on a deployed build holding 5b909d441
-- 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
 
 ## T13 test-cut-rank-by-cost
 
@@ -1846,5 +1847,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:46 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T24 creel-broker-smoke-load-flake: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T17 creel-machine-ma-followup-2b2ddd: depends_on; removed T1 creel-machine-mail-peer-links; removed T11 bouncer-gate-misses-guards; removed T5 gitrepo-empty-ref-race
 - 12-18 20:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:43 board-write by operator: removed T21 farm-release-swa-followup-73d2f5; removed T12 flaky-startcapture-wait-record
-- 12-18 20:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
