@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:17:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:17:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## farmlive-test-sleep
-
-- 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
-- 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
-- 12-19 09:47 settle by ly:RELAY: started an answerer for question #9826 from ly:farmlive-test-sleep:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:32 board-write by ly:orch: changed T16 farmlive-test-sleep: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T16 farmlive-test-sleep (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## U4 step-peer-machines-live-862009c9
-
-- 12-19 10:16 board-write by ly:triage: changed U4 step-peer-machines-live-862009c9: triage_skip, because user note: the entry types rule makes it never a task, and its step (lym peer revoke) is the operator's
 
 ## peer-machines-live-trial
 
+- 12-19 10:17 settle by ly:RELAY: batched the held-turn notice #9856 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T10:16:42Z and it has posted nothing since
 - 12-19 10:16 settle by ly:RELAY: relayed ly:orch's answer to question #9852 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
 - 12-19 10:16 settle by ly:RELAY: handed question #9852 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: revoking the peer on Septim. The run's board entry says "The operator runs the steps on Septim from a host shell", and its step 4 is "Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward." The asker (darn) reports step 3 done and waits for mail when the revoke is done, then makes the one refused --host farm call from Neve.
 - 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -42,6 +30,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
 - 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
+
+## farmlive-test-sleep
+
+- 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
+- 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
+- 12-19 09:47 settle by ly:RELAY: started an answerer for question #9826 from ly:farmlive-test-sleep:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:32 board-write by ly:orch: changed T16 farmlive-test-sleep: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T16 farmlive-test-sleep (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
+
+## U4 step-peer-machines-live-862009c9
+
+- 12-19 10:16 board-write by ly:triage: changed U4 step-peer-machines-live-862009c9: triage_skip, because user note: the entry types rule makes it never a task, and its step (lym peer revoke) is the operator's
 
 ## git-call-census
 
