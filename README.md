@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 11:23 UTC; every age below is as of then.
+Rendered 2026-12-19 11:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,11 +39,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Find what makes the gates heavy, cut it, and keep the test rule in one place
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn |  | 1 |  | 1h<br>0m | gate |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | starting · Worktree-Create | neve |  | 1h<br>0m | gate |
 
 ### Layer A (2)
 
@@ -92,7 +92,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 19m<br>19m |  |
+| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 20m<br>20m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
 
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | landing · Finalize | neve | `A [1]` | 13h<br>27m | shuttle, creel |
+| T8 | **Tenter session_bytes notice names no program, run or hub, and repeats every few seconds** | [`tenter-bytes-notice-names-no-run`](design-tenter-bytes-notice-names-no-run.md) | darn · solid | landing · Finalize | neve | `A [1]` | 13h<br>28m | shuttle, creel |
 | T12 | **Bound how long a replaced binary holds every pass**<br>• Once a replaced lym binary is seen, no pass starts until every pass in flight ends | [`dobby-reexec-hold-bound`](design-dobby-reexec-hold-bound.md) | darn | landing · Finalize | neve | `A [1]` | 15h<br>33m | dobby |
 | T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 15h<br>15h | dobby, batten |
 | T15 | **Pusher writes .lym at the worktree root: the anchor falls back to root before its record exists**<br>• A location resolved before .lym-anchor is written falls back to the worktree root, so the pusher can write .lym there and block Preflight | [`anchor-root-fallback`](design-anchor-root-fallback.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1h<br>27m | cwd, fabric |
