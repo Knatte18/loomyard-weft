@@ -1,0 +1,21 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "8575ade478f52d04cc3eb11602f74c27f1b9de0e62cae104be4c25e6f18c3331",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    },
+    {
+      "title": "Shedengine tier1 rows share a hub only when they touch their own pair alone",
+      "digest": "fcdbfafd749efe078a291c67c1d33a0be123a7b5321031c381b78700be359d84"
+    }
+  ]
+}
