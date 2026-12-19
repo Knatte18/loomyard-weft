@@ -23,6 +23,6 @@ Run no `cmd/testtiming` and no redundancy measurement.
 
 - The orch files one tapestry task for the pilot package in project test-cut, aimed at fewer processes and git setups through broad flows.
 - When the pilot lands, the orch compares its process and git-setup counts before and after.
-  If they fell clearly, the orch files tasks for the next packages of the ranking, at most three running at once.
+  If they fell clearly, the orch files tasks for every further package of the ranking at once, so the runs fill `beam.max_runs`: the aim is to use the quota to about 95 percent by the next morning.
   If not, the orch files nothing more and puts the result to the operator as a user note.
 - A pilot or research run that stops on something the orch cannot settle is a knock-off, never a new round.
