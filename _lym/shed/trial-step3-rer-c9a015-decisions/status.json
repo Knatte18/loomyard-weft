@@ -1,0 +1,17 @@
+{
+  "current_producer": "",
+  "state": "running",
+  "error": "",
+  "pause_requested": false,
+  "activity": {
+    "now": "",
+    "last": "",
+    "wait": ""
+  },
+  "history": [],
+  "product": {
+    "slug": "trial-step3-rer-c9a015-decisions",
+    "parent": "main",
+    "start_sha": null
+  }
+}
