@@ -1,6 +1,6 @@
 # driftcli integration tests repeat the engine capture and compare cases
 
-`driftcli-repeats-engine-cases` · Task · enhancement, drift · draft
+`driftcli-repeats-engine-cases` · Task · enhancement, drift
 
 Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
 
