@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:39:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:39:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shed
@@ -1779,5 +1779,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:45 settle by ly:triage: the triage agent settled its line: tasks made: `budget-findings-halt-landing` (`budget-findings-halt-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `budget-findings-halt-landing`, because B3 is a lone bug note, made a draft darn task with profile solid and touches, then released with its listed waits set. The waits' tasks record no touches (notices from set-deps), so the orch may fill them in and drop label-only waits.
 - 12-18 17:45 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T45 weave-batch-skew-misclassed; removed T14 planparser-exten-followup-8869ec
 - 12-18 17:44 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
-- 12-18 17:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
