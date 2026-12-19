@@ -1,8 +1,8 @@
 # Card 9 — farm-tier0-tables
 
 **Create:**
-- `plan:internal/gatecli#TestPlacement` -> `func TestPlacement(t *testing.T)`
-- `plan:internal/gatecli#TestListener` -> `func TestListener(t *testing.T)`
+- `internal/gatecli#TestPlacement`
+- `internal/gatecli#TestListener`
 
 **Delete:**
 - `internal/gatecli#TestPlaceTier_FarmRequestLostWithTheFarm`

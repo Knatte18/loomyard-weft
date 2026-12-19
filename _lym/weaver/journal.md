@@ -42,3 +42,19 @@ Reads:
 - `internal/gatecli/trx_test.go`: TestReadResultFiles, the one table of the TRX and JUnit readers, and TestResultsArgsRefusal
 - `internal/gatecli/test_integration_test.go` lines 610-700: the head of TestGateTest_LiveFlowsOverOneHub; its last steps are the moved narrow tier1 tests
 - `internal/gatecli/carddependents_integration_test.go`: TestCardPackageReach, the one table of the go list reads
+
+## Batch 09-farm-tier0-tables, attempt 1
+
+Cards 9 and 10 are committed, and the batch gate passed. internal/gatecli's test lines stand 448 below the merge base ee8554667.
+The farm on septim refused the hub twice with a lym build mismatch after a landing; a rerun after the release reached septim passed.
+The card gate skips TestPeerLinkFlows; it passed, both subtests, with TestFarmPair and TestFarmLeaseFlowsOnOneLiveFarm under
+lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmLeaseFlowsOnOneLiveFarm|TestPeerLinkFlows|TestFarmPair)$'.
+TestFarmListenerLifeCycle, TestFarmWorktreeFlowsOnOneLiveFarm, TestGateTest_DotnetFixture and the .NET farm fixture run were not run; no card here changes their rig.
+farmlink_integration_linux_test.go is gone; its own-user flow is a subtest of TestPeerLinkFlows in farmpeerlink_integration_linux_test.go.
+docs/research/finalize-webster-gate-time.md still names TestAnOwnUserRunnerTakesRunsOverThePeerLink, left as that study's measured record.
+No scripted fallback row sets fallbackCase.wantShortage any more; the field and its comparison remain.
+
+Reads:
+- `internal/gatecli/farmchoice_test.go`: TestPlacement, the one table of placeTier, placeRun and placed, with the farm leaser fakes above it
+- `internal/gatecli/farm_test.go`: TestListener, the one table of the listener leaser, rereadListenerConfig and listenerDrainCause
+- `internal/gatecli/farmpeerlink_integration_linux_test.go`: TestPeerLinkFlows and the peerLink steps

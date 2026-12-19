@@ -1,7 +1,7 @@
 {
   "runGuid": "9591ba371de754d2024d5b42b43eea76",
   "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
-  "planFingerprint": "aaf453a797ad6bb2fd043e0894d6f7824c628cff1a7904e8024dad1228e4af2f",
+  "planFingerprint": "7eaaa2b5cc15bfd2441666da092e152879d7749bee39879ded4c4b3a41357b16",
   "planFileHashes": {
     "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
     "01-gatecli-rig.md": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d",
@@ -12,8 +12,8 @@
     "06-budget-green-flows.md": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8",
     "07-red-first-flow.md": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
     "08-narrow-tier1-steps.md": "20d457d303a468d99b0c08a6b9fb1cb3b6a086f454cdc61dde7f507025ff35d6",
-    "09-farm-tier0-tables.md": "f767690cd9868db3f48485d3f81476f2fe4cc7f70ea9274964ef56fdeaea82e9",
-    "10-farm-tier1-flows.md": "5b398b5156874c86e5f43a1fcf66587a5ee3169c18c994923850170d76b18631",
+    "09-farm-tier0-tables.md": "e1748d0a872db61efa0f4ed39e679dda31538ede4f3f01c9a8dd551d8cd70dfa",
+    "10-farm-tier1-flows.md": "42fbf524478810c165cbceb6d8063eefc6d657e601959416552d91dcb28502da",
     "11-gatecli-deletions.md": "651ade4a943f282ac7031cb63fe1ba99582f6bba34b1aa2ee520b14e4fe2b787",
     "12-reportengine-rig.md": "2c8a6c2cd6f1827cdd3f1451b6eb5d2486f1c277f757db71cfad93f7d883ab66",
     "13-reportengine-tables.md": "5f6e0c9a01a02c4f8d8db02ac80779fffa61a5275d9e0ab67f848fea2f72ce3c",
@@ -449,6 +449,36 @@
       "cardShas": [
         "176a96bab1c7b596087e1ad48c26d5f9c0993640"
       ]
+    },
+    "9": {
+      "slug": "farm-tier0-tables",
+      "cards": [
+        "09-farm-tier0-tables",
+        "10-farm-tier1-flows"
+      ],
+      "cardHashes": {
+        "09-farm-tier0-tables": "e1748d0a872db61efa0f4ed39e679dda31538ede4f3f01c9a8dd551d8cd70dfa",
+        "10-farm-tier1-flows": "42fbf524478810c165cbceb6d8063eefc6d657e601959416552d91dcb28502da"
+      },
+      "startSha": "176a96bab1c7b596087e1ad48c26d5f9c0993640",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:09:56Z",
+      "begunAt": "2026-12-19T20:09:56Z",
+      "endedAt": "2026-12-19T20:35:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-farm-tier0-tables",
+        "status": "done",
+        "head_sha": "31acab23f32a8f8610107c1cdc4e5a2bf4db9734",
+        "deviations": [
+          "internal/gatecli/farmchoice_test.go",
+          "internal/gatecli/farmpeerlink_integration_linux_test.go"
+        ]
+      },
+      "cardShas": [
+        "31acab23f32a8f8610107c1cdc4e5a2bf4db9734"
+      ]
     }
   },
   "attempts": [
@@ -492,12 +522,23 @@
       "strandName": "ly:test-cut-gate-report:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:32:20Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/09-farm-tier0-tables-a1.yaml",
+      "strandGuid": "79722106865d3679ef739e031431ee9e",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:09:56Z"
     }
   ],
   "batchEnds": {
     "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
     "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59",
-    "5": "176a96bab1c7b596087e1ad48c26d5f9c0993640"
+    "5": "176a96bab1c7b596087e1ad48c26d5f9c0993640",
+    "9": "31acab23f32a8f8610107c1cdc4e5a2bf4db9734"
   },
-  "lastEnd": "176a96bab1c7b596087e1ad48c26d5f9c0993640"
+  "lastEnd": "31acab23f32a8f8610107c1cdc4e5a2bf4db9734"
 }

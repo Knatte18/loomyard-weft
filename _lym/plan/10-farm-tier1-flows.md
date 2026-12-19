@@ -1,7 +1,7 @@
 # Card 10 — farm-tier1-flows
 
 **Create:**
-- `plan:internal/gatecli#TestPeerLinkFlows` -> `func TestPeerLinkFlows(t *testing.T)`
+- `internal/gatecli#TestPeerLinkFlows`
 
 **Edit:**
 - `internal/gatecli#TestFarmBar`
