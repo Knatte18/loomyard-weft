@@ -14,3 +14,16 @@ Reads:
 - `internal/sheddriver/stopidentity_test.go` lines 1-220: haltRun, haltOutcome, driveHaltRun, seedHaltRecords and checkHandBackStamp
 - `internal/sheddriver/driverules_test.go` lines 1-275: TestDecideDrive and TestWakeRestarts rule tables
 - `internal/sheddriver/drive.go` lines 749-825: goDriver.facts, including the wake block
+
+## Batch 05-sheddriver-cut, attempt 1
+
+sheddriver is done: 28 top-level tests and 4800 test lines, tier1 git calls 0 and processes 1 (as before).
+The line budget took much more than the redundancy report's removable set: most of the cut is rows and narrow
+assertions another row or flow already drives, each named in the card commit's Loosened-Check trailers.
+Start a cut card by counting lines per file against the budget; plan the row trims before editing.
+The card gate's cold fixer re-wraps test doc comments over 120 characters, which adds lines: keep new doc comment
+lines under the limit, or a package sitting at its line budget goes over it after the gate.
+Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the sheddriver Deleted tests section as a model for later cut cards

@@ -121,7 +121,7 @@
         "05-sheddriver-cut"
       ],
       "profile": "dag",
-      "estimate": 212696,
+      "estimate": 213068,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -137,21 +137,23 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 73880,
+        "read_union": 74252,
         "cards": [
           {
             "card": 5,
             "card_text": 600,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/sheddriver/config_test.go": 3780,
-              "file:internal/sheddriver/drive_test.go": 19248,
+              "file:internal/sheddriver/drive_test.go": 18072,
               "file:internal/sheddriver/drivehandback_test.go": 2532,
-              "file:internal/sheddriver/driverules_test.go": 3888,
-              "file:internal/sheddriver/landingrerun_test.go": 1620,
-              "file:internal/sheddriver/lymsettle_test.go": 3324,
+              "file:internal/sheddriver/driverules_test.go": 4716,
+              "file:internal/sheddriver/landingrerun_test.go": 1416,
+              "file:internal/sheddriver/lymsettle_test.go": 2928,
+              "file:internal/sheddriver/rig_test.go": 1728,
               "file:internal/sheddriver/settle_test.go": 1356,
               "file:internal/sheddriver/stopcount_test.go": 1932,
-              "file:internal/sheddriver/stopidentity_test.go": 9600,
+              "file:internal/sheddriver/stopidentity_test.go": 8952,
               "file:internal/sheddriver/stopkey_test.go": 240,
               "file:internal/sheddriver/tackler_test.go": 10896,
               "file:internal/sheddriver/tacklerconsume_test.go": 2256,
@@ -257,7 +259,7 @@
         "09-shedrecipe-cut"
       ],
       "profile": "dag",
-      "estimate": 340238,
+      "estimate": 340478,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -273,12 +275,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 122876,
+        "read_union": 123116,
         "cards": [
           {
             "card": 9,
             "card_text": 900,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/shedrecipe/config_test.go": 4356,
               "file:internal/shedrecipe/conformance_test.go": 1644,
               "file:internal/shedrecipe/entries_aheadcheck_test.go": 1860,
@@ -450,7 +453,7 @@
         "16-shedengine-cut"
       ],
       "profile": "dag",
-      "estimate": 306698,
+      "estimate": 306938,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -466,12 +469,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 119228,
+        "read_union": 119468,
         "cards": [
           {
             "card": 16,
             "card_text": 816,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/shedengine/activity_test.go": 2892,
               "file:internal/shedengine/awaiting_test.go": 3036,
               "file:internal/shedengine/budgetexempt_test.go": 3552,
@@ -634,7 +638,7 @@
         "23-shedverbs-cut"
       ],
       "profile": "dag",
-      "estimate": 235988,
+      "estimate": 236228,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -650,12 +654,13 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 97076,
+        "read_union": 97316,
         "cards": [
           {
             "card": 23,
             "card_text": 696,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/shedverbs/buildidentity_test.go": 408,
               "file:internal/shedverbs/export_integration_test.go": 360,
               "file:internal/shedverbs/goto_test.go": 3372,
@@ -844,7 +849,7 @@
         "31-loomshed-cut"
       ],
       "profile": "dag",
-      "estimate": 387980,
+      "estimate": 388220,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -860,12 +865,13 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 151892,
+        "read_union": 152132,
         "cards": [
           {
             "card": 31,
             "card_text": 996,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/loomshed/aheadcheck_test.go": 5016,
               "file:internal/loomshed/aheadscope_test.go": 3816,
               "file:internal/loomshed/amendment_test.go": 1536,
@@ -1122,7 +1128,7 @@
         "38-shedadapters-cut"
       ],
       "profile": "dag",
-      "estimate": 490508,
+      "estimate": 490748,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1138,12 +1144,13 @@
         },
         "position": 21,
         "startup": 78600,
-        "read_union": 224516,
+        "read_union": 224756,
         "cards": [
           {
             "card": 38,
             "card_text": 1092,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "file:internal/shedadapters/archive_test.go": 2580,
               "file:internal/shedadapters/attachprobe_test.go": 3348,
               "file:internal/shedadapters/bouncer_amendment_test.go": 4488,
@@ -1208,7 +1215,7 @@
         "39-measure-after"
       ],
       "profile": "dag",
-      "estimate": 86998,
+      "estimate": 87238,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1224,12 +1231,13 @@
         },
         "position": 22,
         "startup": 78600,
-        "read_union": 4336,
+        "read_union": 4576,
         "cards": [
           {
             "card": 39,
             "card_text": 336,
             "reads": {
+              "file:_lym/landing/test-cut-figures.md": 240,
               "package:_lym/landing": 2000,
               "tests:_lym/landing": 2000
             },
@@ -1270,6 +1278,30 @@
       "cardShas": [
         "7f0e0709ee71333be0dfec2d78224959e486a4bc"
       ]
+    },
+    "5": {
+      "slug": "sheddriver-cut",
+      "cards": [
+        "05-sheddriver-cut"
+      ],
+      "cardHashes": {
+        "05-sheddriver-cut": "ff53460cfa7c1b1d0bfd4913a7b441e29fed683cbcbf7d15d13a35f750a148e6"
+      },
+      "startSha": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:40:14Z",
+      "begunAt": "2026-12-19T16:40:14Z",
+      "endedAt": "2026-12-19T16:55:46Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-sheddriver-cut",
+        "status": "done",
+        "head_sha": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb"
+      },
+      "cardShas": [
+        "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb"
+      ]
     }
   },
   "attempts": [
@@ -1282,10 +1314,21 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:09:44Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/05-sheddriver-cut-a1.yaml",
+      "strandGuid": "8e62d096b4709bc116c735e1f2ca9f2f",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:40:14Z"
     }
   ],
   "batchEnds": {
-    "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+    "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
+    "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb"
   },
-  "lastEnd": "7f0e0709ee71333be0dfec2d78224959e486a4bc"
+  "lastEnd": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb"
 }
