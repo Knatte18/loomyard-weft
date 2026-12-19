@@ -18,5 +18,6 @@
       "title": "D3 exempts no stand-in of another module",
       "digest": "8d45fbda77eba3c38e1bc655a3efef293f89c0a2c1fbdc51a308bb33519f95a8"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
