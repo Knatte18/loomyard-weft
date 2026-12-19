@@ -13,5 +13,6 @@
       "title": "D9's redundancy runs go ahead serially with no wait (F9)",
       "digest": "fbe78165553b3d0071abee9605e558190ee45007afb892980566af5b5033d5ac"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
