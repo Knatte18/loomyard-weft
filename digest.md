@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:56:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:56:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 anchor-root-fallback
+## anchor-root-fallback
 
+- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:56 board-write by ly:orch: changed T15 anchor-root-fallback: depends_on, because deps audit: its lymcwd, fabricengine and loomcli paths share none with tent-policy-agent-cache
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
 - 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
