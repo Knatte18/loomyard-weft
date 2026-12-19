@@ -1,30 +1,23 @@
-# hubreconcile: build one hub template for the package's tests
+# hubreconcile tests: drop the second hub template
 
-The `internal/hubreconcile` tests copied two hub templates: a hub with the pair `pair-a` for the walks over pairs, and a hub with no pair for the walks whose rules concern only the prime and the board.
-The test binary built each template from scratch with a full clone and wiring.
-Every test now copies the `pair-a` hub, so the binary builds one template.
-The tests that copied the no-pair hub now also walk `pair-a`.
-That pair holds the template's config, so the walk moves and commits nothing in it, and their assertions on the prime, the board, the mail and the stamp hold as before.
+The `internal/hubreconcile` tests that used a hub with no pair now copy the same template as the `pair-a` tests,
+so the test binary no longer builds a second template for them.
+The goal is fewer processes and git calls in the package's tests.
+Only `ensure_integration_test.go` changes: `newPrimeOnlyHub` is removed and its callers use `newStaleHub`.
 
-Measured on the same machine (septim), one run before and one after, over the package's tests at the level that runs every test on each change:
+No tests are folded, added or removed, and no production code changes.
+The tests this change touches already copy a hub template that is built once, not one built per test,
+so they have no per-test build to fold away.
 
-| | Before | After |
-|---|---|---|
-| Processes | 880 | 836 |
-| Git calls | 880 | 836 |
-| Top-level tests | 30 | 30 |
+One template build is removed, but each moved test now walks `pair-a` too, which is added work.
+The net effect on processes and git calls is unknown.
+The moved tests concern the prime alone, and they rely on a pair holding the template's config moving nothing,
+as the `staleHub` comment states.
 
-## Design decisions
-
-- No tests were folded into shared flows.
-  Every test copies a prebuilt template, and a copy starts one git process.
-  So folding the tests of one hub into a flow saves about one process per test.
-  The rest of the cost is the walks each test runs, and folding keeps every walk, since each one checks its own hub state.
-  The one cost a fold could shed was the second template build.
-- No rule a test checked was dropped, and no production code changed.
-- User CPU time was 6.80 s before and 7.33 s after, one run each, so this change claims no CPU saving.
+To check by hand: the package's processes, git calls and top-level tests were not measured before and after,
+so whether this change cuts cost at all is open until they are.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tests
+**Blast radius:** hubreconcile
