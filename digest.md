@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:17:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:17:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 farm-refuses-during-deploy-gap
-
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
-- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-fold-ideengine
 
+- 12-19 20:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:16 settle by ly:orch: decision add: One more tier2 run for the after figures, because The failed run ended the Spawn scenario early, so its cost figures are no after figure; the pilot's whole point is that comparison.
 - 12-19 20:16 settle by ly:RELAY: handed question #10355 on to ly:orch, because the answerer escalated: I am in doubt, and a second tier2 run would exceed what the records I can read grant. The entry asks for before and after figures "from the gate's cost figures" but states no number of calls, and the decision record has no Added after Discussion entry allowing any. The writer's instructions say to run only the measurement calls the parent's answer allows, within its limits. The question speaks of "the allowed tier2 run", a limit set outside the entry and the record, and the timed host rule (lym gate timed-host-rule) counts a repeat among the allowed calls, one past the limit being reported to the parent. So the orch decides whether to allow one more `lym gate test --tier tier2 ./internal/ideengine` after the fix in b519421ae. Note for that answer: the question's call passes no --host, and the timed host rule asks every compared timed call to pass one, --host farm when a farm peer's scoper serves Go, else --host local, the same as the before figures.
 - 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -26,6 +22,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
 - 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
+
+## T1 farm-refuses-during-deploy-gap
+
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## wait-process-live-after-figures
 
