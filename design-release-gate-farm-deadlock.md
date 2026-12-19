@@ -1,6 +1,6 @@
 # Release gate deadlocks under gate_host farm after every landing
 
-`release-gate-farm-deadlock` · Task · bug, gate, farm · landing · Finalize
+`release-gate-farm-deadlock` · Task · bug, gate, farm · done
 
 ## Problem
 
