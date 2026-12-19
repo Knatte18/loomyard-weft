@@ -1,6 +1,6 @@
 # Rewrite internal/battencli tests as broad flow tests
 
-`battencli-broad-flow-tests` · Task · enhancement, testkit · running · Describe
+`battencli-broad-flow-tests` · Task · enhancement, testkit · running · PR-Review
 
 ## Aim
 
