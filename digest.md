@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:30:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:30:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-landing-fabric
+## T16 test-cut-landing-fabric
 
+- 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
 - 12-19 18:30 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
