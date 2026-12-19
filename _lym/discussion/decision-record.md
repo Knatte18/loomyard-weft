@@ -33,6 +33,12 @@ Decision: The six census calls are allowed as asked, one package each at tier1, 
 
 Rationale: git-reads-in-process owns internal/gitrepo; two runs editing the same methods would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-19): Land the in-scope cuts; production git goes to separate tasks
+
+Decision: Option (a): land the 28-29% cuts in pairteardown and beamcli and the loomcli template cut, below the one-third bar. One more census call on pairteardown at the final commit is allowed to measure its after figure. Items (1)-(3) are filed by the orch as separate tasks, so this run files no notes for them.
+
+Rationale: The rest of the git cost lives in landingshed, hubforge and fabricengine, outside this run's touches and partly under git-reads-in-process; a separate task per area keeps runs from colliding.
+
 ## Constraints
 
 ## Auto-mode assumptions
