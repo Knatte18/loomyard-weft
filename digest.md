@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:59:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:59:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shuttle
+
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
+- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
+- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
+- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
+- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## T16 test-cut-landing-fabric
 
@@ -98,17 +110,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
 - 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
-
-## T1 test-cut-shuttle
-
-- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
-- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
-- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
-- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## tent-policy-agent-cache
 
@@ -1639,10 +1640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 stencil-shared-c-followup-992085
 
 - 12-18 15:03 board-write by ly:orch: removed E2 stencil-shared-c-followup-992085
-
-## stall-watch-open-concerns
-
-- 12-18 14:59 landing by ly:DOBBY: stall-watch-open-concerns: landed as 41446b591544
 
 ## Events with no entry
 
