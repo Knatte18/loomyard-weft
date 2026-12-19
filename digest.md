@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:08:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:09:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-read-sharing
@@ -1653,6 +1653,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:03 settle by ly:triage: the triage agent settled its line: tasks made: `git-reads-in-pro-followup-da5076` (`git-reads-in-pro-followup-da5076`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note E4 into the draft darn task T22, profile solid as a wide change to the test rig. It stays a draft with no depends_on set, since it sits in project gate-speed and the draft offer releases it with its project; the line's waits for that release are git-reads-in-process, finalize-read-sharing and fixture-pair-add-cheap.
 - 12-19 15:03 settle by ly:AUTONOMY: started the triage agent ly:triage over git-reads-in-pro-followup-da5076, because the note-to-task row gives the module the line's notes
 - 12-19 14:50 settle by ly:triage: the triage agent settled its line: tasks made: `farm-gate-drops-update-files` (`farm-gate-drops-update-files`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-gate-drops-update-files`, because Made the lone bug note a darn task with profile light (T21) and released it, waiting on the entries the line names and on test-cut-gate-report, which a set-deps notice asked to chain.
