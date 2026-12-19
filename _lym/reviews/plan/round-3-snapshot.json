@@ -1,0 +1,21 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "44fc0d360d61039dafc0c78882e188a59a81ec35deb120dad3ecec42720fc7ca",
+  "added_decisions": [
+    {
+      "title": "Order against farm-keep-runs-on-septim",
+      "digest": "12338c211b357a2519d1e6225a0051a627814dc404a201b30eb0de3646c730a1"
+    },
+    {
+      "title": "F5: one Compute table test",
+      "digest": "2a27f867488e406c3e573945bfbb515ff83195707a4f4d3324d4440935db6104"
+    },
+    {
+      "title": "F6: keep the gateLoadRefusal way-forward test",
+      "digest": "914131ad6b2663672b8ee38bd8deded9d4e71e61e478e830cdf82d9d09d6bfff"
+    }
+  ]
+}
