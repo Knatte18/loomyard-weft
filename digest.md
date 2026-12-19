@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:12:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:14:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## wait-process-live-after-figures
@@ -1520,7 +1520,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:34 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, decision escalation at round 2 at the hard cap. F3 ruled as the record's ruling arbiter-r1-2b2ddd already settles it: accept the narrowing that peer-link mail still needs the orch's slack button and the daemon's Slack bridge; its follow-up is the existing board note creel-machine-ma-followup-2b2ddd. F1 and F2 were fixed in commits 17ad48e7d, 99c56beca and f1f713371 and closed by the round's verifier, so no BLOCKING finding is open and the live gate is not red.
 - 12-18 20:15 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 20:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 20:14 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings. F1: keep peerservice.MachineMail; the goal of carrying creel mail over a lymnet peer link needs lym to hand creel's mail in through an interface it implements, as HubFacts does, since lymnet imports no lym package; the fixer rewords the Rule line in pattern/PATTERN-network-module.md and the PATTERN-network-module line in PATTERN.md from 'its two interfaces'/'two interfaces' to 'its interfaces', so the rule matches the list of what crosses into the module. F6: accept the narrowing that peer-link mail still needs the slack button and the daemon's Slack bridge, keeping the orch-only trust gate; the Slack-less case is filed as a board note.
 
 ## gitrepo-empty-ref-race
 
@@ -1571,6 +1570,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 20:14 board-write by operator: changed T8 wait-process-live-after-figures: depends_on; removed T7 lym-wait-process-fold
 - 12-19 20:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-test-cut-gate-repo-f9c01ed5`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note has type user, which the board entry-types rules never make a task, and its step waits on the operator and the machine septim, so I set a triage_skip on it and made no task.
 - 12-19 20:05 settle by ly:AUTONOMY: started the triage agent ly:triage over step-test-cut-gate-repo-f9c01ed5, because the note-to-task row gives the module the line's notes
 - 12-19 19:56 board-write by operator: changed F1 test-cut-rank-by-cost-decisions: depends_on; removed T13 test-cut-rank-by-cost
