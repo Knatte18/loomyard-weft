@@ -64,7 +64,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md)<br>[Sketch](decision-test-cut-gate-report.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>4h | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>5h | testkit |
 | T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>5h | testkit |
-| T13 | **Rank Go test packages by gate cost for a second test-cut wave**<br>• Rank packages by processes spawned, git setups and gate cost, after wave one lands, and name the pilot package | [`test-cut-rank-by-cost`](design-test-cut-rank-by-cost.md) | darn · research | Drift-Await | neve |  | 3h<br>1m | testkit, gate |
+| T13 | **Rank Go test packages by gate cost for a second test-cut wave**<br>• Rank packages by processes spawned, git setups and gate cost, after wave one lands, and name the pilot package | [`test-cut-rank-by-cost`](design-test-cut-rank-by-cost.md) | darn · research | Drift-Expect | neve |  | 3h<br>1m | testkit, gate |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>5h | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>5h | testkit |
 | T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 5h<br>4h | testkit |
@@ -97,7 +97,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>3m | shuttle, claude |
+| T3 | **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>3m | shuttle, claude |
 | T7 | **Fold lym wait-only processes and heap-profile each long-lived kind**<br>• Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after | [`lym-wait-process-fold`](design-lym-wait-process-fold.md) | darn | Code-Burler-Fix | neve | `A [1]` | 50m<br>50m | loom, shed, gate |
 
 ### Layer A (2)
