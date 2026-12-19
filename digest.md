@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:13:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:13:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-capped
 
+- 12-19 18:13 settle by ly:RELAY: relayed ly:orch's answer to question #10266 to ly:testtiming-redundancy-capped:darn, because the orch answered the forward of the question
 - 12-19 18:13 settle by ly:orch: decision add: Peak RSS left unmeasured, because A loomcli redundancy run is what hung Neve; the agent shell refuses go run ./cmd/testtiming, and a before checkout outside the worktree needs a cross-run view the run lacks.
 - 12-19 18:13 settle by ly:RELAY: handed question #10266 on to ly:orch, because the answerer escalated: Two "hand the question on" cases hold. First, the entry asks: "Measure the peak RSS of a loomcli redundancy run before and after, and state both in the change description." The before figure needs a checkout of another commit (dea5cc256) outside the run's worktree, which needs a view across runs. Second, the records state the measurement but no way for an agent session to run it, and no limits: docs/benchmarks/test-suite-timing.md line 396 of the run's worktree says `go run ./cmd/testtiming` is refused to an agent's session. The decision record has no Decisions, Constraints or Added after Discussion entry, and the run has no plan. Recording the figures as unmeasured would drop something the entry asks for, so it does not follow from the records and is not settled here. For the orch to choose: provide the before checkout and a permitted way to run both measurements (or have the operator run them), or allow the run to hand off with both figures named as unmeasured and a Check by hand step.
 - 12-19 18:13 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
