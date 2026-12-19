@@ -1,6 +1,6 @@
 # Relay answerer settles a decision the run's records already imply, and lym records it
 
-`answerer-records-decision` · Task · enhancement, dobby, loom · starting · Seed-Child
+`answerer-records-decision` · Task · enhancement, dobby, loom · starting · Open-Window
 
 ## What is wrong
 
