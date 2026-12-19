@@ -2,7 +2,7 @@
 
 `gatecli-test-cost-cut` · Task · enhancement, gate, testkit
 
-Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md), [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md)
+Depends on: [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md)
 
 ## Goal
 
