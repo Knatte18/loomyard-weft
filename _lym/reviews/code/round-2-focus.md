@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "Git-call target: the board entry's Done when asks the git calls per tier run of internal/battencli to fall by at least half. Settle what the current tree measures against the 8476 baseline (tier1, git_calls in the verify gate's record), whether the run's parent has ruled on the bar, and whether docs/research/test-git-call-sources.md (line 29), the matching index sentence in docs/research/README.md (line 598) and _lym/landing/summary.md all state the same figures and the same run status."
+  - "Process-global seams: in internal/battencli, check that every test installing one, including the once-only boardkit.InstallReplay, takes its hub copies first, as PATTERN-test-isolation's Hub fixtures section says. Look at cancelflow_integration_test.go around line 129 and at the other flow tests."
+  - "Shared-hub state between steps: check what each step leaves behind when it passes and when it fails partway. Sites: internal/battencli/catchupflow_integration_test.go (tracking ref deletion around line 227, records origin URL change around line 329), readoptflow_integration_test.go (origin URL change around line 146) and dobbyflow_integration_test.go (state record written around line 347)."
+  - "Coverage kept by the rewrite: check that each behaviour the deleted tests asserted is still asserted or is named in _lym/landing/summary.md as dropped. Sites: beam membership through a grouping project (beamflow_integration_test.go around line 54) and the half-finished removal states (teardownflow_integration_test.go around lines 117-121)."
+  - "Rewrite scope: settle whether each git-backed tier1 test in internal/battencli that still copies a hub per row or per test, such as landpull_integration_test.go around line 49, either shares a hub or has its reason stated."
+---
