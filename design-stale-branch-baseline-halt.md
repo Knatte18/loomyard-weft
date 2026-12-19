@@ -1,6 +1,6 @@
 # Cost gate halts a run on baselines set by landings the branch lacks
 
-`stale-branch-baseline-halt` · Task · bug, gate, loom · starting · Open-IDE
+`stale-branch-baseline-halt` · Task · bug, gate, loom · running · Preflight
 
 Imported from [issue #514](https://github.com/Knatte18/loomyard/issues/514).
 
