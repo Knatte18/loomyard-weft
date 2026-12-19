@@ -233,6 +233,12 @@ Decision: From the change that lands this design, D5 governs where a tented NuGe
 
 Rationale: The note's Decided section is not a recorded operator decision: its body does not state that it records one, and the support log shows no operator turn. The board entry asks this Discussion to settle the tent grant design including the read-only cache kind, and D5 is that settlement for NuGet; it keeps every safety point of the note and moves only the http-cache from the private home to the per-hub agent cache, which D4 makes. The record's scope names no change to another board entry, so the narrower reading leaves the note's trial as written.
 
+### Added after Discussion (answerer, 2026-12-19): The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included
+
+Decision: Not v0.15.0. go.mod moves to tenter v0.16.0 (tag on c256f7e), and internal/tenting/agentpolicy/grants.yaml takes that release's lym-agent fixture whole, session_bytes 1048576 included. This replaces D9's "budgets stay as they are" for session_bytes only; the rest of D9 stands. It also names the release for the arbiter's "One landing change" entry, in place of the first release that carries D1 and D11. The plan changes where it rests on v0.15.0 or on unchanged budgets: the overview's Shared Decision on the release, card 2, the docs card, and any D9 wording or example that assumes a 16384-byte session budget. Check what the plan and its lens review read at v0.15.0 (tenter's refusal line texts, the fixture's local_tcp: allow and claude-rm-guard lines) again at v0.16.0.
+
+Rationale: The board entry's addition by the run's parent, dated 2026-12-19 and so later than the record's D9 and arbiter entry, names the release and says it replaces D9 for session_bytes. The plan's choice of v0.15.0 rests on D9 alone against v0.16.0, and that addition removes the ground. The addition also leaves the budget to this task, since tent-session-bytes-overrun lands docs only. It rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
+
 ## Constraints
 
 - `PATTERN-tent-exits` holds unchanged: no new trusted route (D9); the check start's probes gain D6's npmrc probe.
