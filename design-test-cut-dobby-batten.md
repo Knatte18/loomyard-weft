@@ -1,6 +1,6 @@
 # Replace the dobby's and batten's narrow tests with broad flows
 
-`test-cut-dobby-batten` · Task · enhancement, testkit · starting · Open-IDE
+`test-cut-dobby-batten` · Task · enhancement, testkit · running · Motif
 
 ## Goal
 
