@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T19:09:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T16 test-cut-landing-fabric
+## test-cut-landing-fabric
 
+- 12-19 19:09 settle by ly:orch: decision add: F11: no second redundancy run, because Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
 - 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-19 19:09 settle by ly:orch: decision add: F10: per-file accounting at run time, because Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
 - 12-19 19:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
