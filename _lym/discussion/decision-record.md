@@ -28,3 +28,9 @@ When a fresh usage reading carries no five-hour window, drop the stored one and 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-de53bc -->
+- Ruled by arbiter on 2026-12-19, on finding F1, at round 1 at Code-Bouncer of run stale-five-hour-window-shown: Keep the change. mergeUsage drops a stored window the reading lacks once its reset is at or before the reading's latest ReadAt. A window whose reset is still ahead is at most five hours old, so it is no stale figure, and a missing window has more than one cause, as the board entry's Where to look says. This meets the Scope's aim that no stale five-hour figure is weighed.
+<!-- /lym:ruling arbiter-r1-de53bc -->
