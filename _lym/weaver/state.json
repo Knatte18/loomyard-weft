@@ -1,0 +1,404 @@
+{
+  "runGuid": "9591ba371de754d2024d5b42b43eea76",
+  "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
+  "planFingerprint": "54ca3df98ca45074c8399bb5ee13f91d05086665b53216bc68bbd224aa8c7d89",
+  "planFileHashes": {
+    "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
+    "01-gatecli-rig.md": "6c0bb622163260ba15b5d202c3a567b23489dbe73beba9c4af86fd4e078a616e",
+    "02-tier-share-rules.md": "38805127241819c2ea51f042d9421005d1d4e700ef4aea6b81e51c8ec9077e0e",
+    "03-scope-flow-steps.md": "458bc5f852317adfe6fb9a85c32fa7b484825deff15d38e81ca4f86daa43fdfb",
+    "04-cli-target-tables.md": "d2641c659f872b92940c6a37075db8837a1211582deb0655ff3c8600b81a2102",
+    "05-reader-tables.md": "e37844ecae909b01223a57d892ff1cd07c111f0652fe73abb0c20a243461b6be",
+    "06-budget-green-flows.md": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8",
+    "07-red-first-flow.md": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
+    "08-narrow-tier1-steps.md": "916261e02a7bd4fcb752c0b29204c7553649043f42dd36efc63df234a49d703a",
+    "09-farm-tier0-tables.md": "f767690cd9868db3f48485d3f81476f2fe4cc7f70ea9274964ef56fdeaea82e9",
+    "10-farm-tier1-flows.md": "5b398b5156874c86e5f43a1fcf66587a5ee3169c18c994923850170d76b18631",
+    "11-gatecli-deletions.md": "651ade4a943f282ac7031cb63fe1ba99582f6bba34b1aa2ee520b14e4fe2b787",
+    "12-reportengine-rig.md": "2c8a6c2cd6f1827cdd3f1451b6eb5d2486f1c277f757db71cfad93f7d883ab66",
+    "13-reportengine-tables.md": "5f6e0c9a01a02c4f8d8db02ac80779fffa61a5275d9e0ab67f848fea2f72ce3c",
+    "14-reportengine-deletions.md": "c6e18f4bfc60e9d16eae55788d31f2fbf7d98a82a840fff89c9b455185e22e6c"
+  },
+  "planOverviewFrameHash": "38435e920af5b6efee5af7cb37f1a586bb3b1e0737bbde23fac299676e30b227",
+  "partition": [
+    {
+      "cards": [
+        "01-gatecli-rig"
+      ],
+      "profile": "dag",
+      "estimate": 347648,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 21404,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 1728,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11676,
+              "package:.scratch": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:.scratch": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 35.64,
+            "written": 247644
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-tier-share-rules",
+        "03-scope-flow-steps",
+        "04-cli-target-tables",
+        "06-budget-green-flows"
+      ],
+      "profile": "dag",
+      "estimate": 198992,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 21644,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 780,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11676,
+              "file:internal/gatecore/doc.go": 96,
+              "package:internal/gatecli": 2000,
+              "package:internal/gatecore": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/gatecore": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56670.00000000001
+          },
+          {
+            "card": 3,
+            "card_text": 288,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 0.54,
+            "written": 4014.0000000000005
+          },
+          {
+            "card": 4,
+            "card_text": 492,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 4.32,
+            "written": 30300.000000000004
+          },
+          {
+            "card": 6,
+            "card_text": 312,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 1.08,
+            "written": 7764.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-reader-tables",
+        "07-red-first-flow",
+        "08-narrow-tier1-steps"
+      ],
+      "profile": "dag",
+      "estimate": 167596,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 5512,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 480,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 2.7,
+            "written": 19110
+          },
+          {
+            "card": 7,
+            "card_text": 312,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 0.54,
+            "written": 4038.0000000000005
+          },
+          {
+            "card": 8,
+            "card_text": 720,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 8.64,
+            "written": 60336.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-farm-tier0-tables",
+        "10-farm-tier1-flows"
+      ],
+      "profile": "dag",
+      "estimate": 182068,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 5296,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 600,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56490.00000000001
+          },
+          {
+            "card": 10,
+            "card_text": 696,
+            "reads": {
+              "package:internal/gatecli": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 5.94,
+            "written": 41682
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-gatecli-deletions",
+        "12-reportengine-rig"
+      ],
+      "profile": "dag",
+      "estimate": 176226,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 18072,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 840,
+            "reads": {
+              "file:.scratch/test-redundancy-test-cut-gate-report.md": 1032,
+              "package:.scratch": 2000,
+              "package:internal/gatecli": 2000,
+              "tests:.scratch": 2000,
+              "tests:internal/gatecli": 2000
+            },
+            "messages": 4.86,
+            "written": 34374
+          },
+          {
+            "card": 12,
+            "card_text": 468,
+            "reads": {
+              "file:internal/reportengine/doc.go": 3732,
+              "package:internal/reportengine": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 6.48,
+            "written": 45180
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-reportengine-tables"
+      ],
+      "profile": "dag",
+      "estimate": 199864,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 8608,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 876,
+            "reads": {
+              "file:internal/reportengine/doc.go": 3732,
+              "package:internal/reportengine": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 16.200000000000003,
+            "written": 112656.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-reportengine-deletions"
+      ],
+      "profile": "dag",
+      "estimate": 107606,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 9704,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 672,
+            "reads": {
+              "file:.scratch/test-redundancy-test-cut-gate-report.md": 1032,
+              "package:.scratch": 2000,
+              "package:internal/reportengine": 2000,
+              "tests:.scratch": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19302
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "gatecli-rig",
+      "cards": [
+        "01-gatecli-rig"
+      ],
+      "cardHashes": {
+        "01-gatecli-rig": "6c0bb622163260ba15b5d202c3a567b23489dbe73beba9c4af86fd4e078a616e"
+      },
+      "startSha": "ee855466727454189d0bdca911ba1ac9c4546f6d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:29:38Z",
+      "begunAt": "2026-12-19T17:29:38Z",
+      "terminal": false,
+      "status": ""
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/01-gatecli-rig-a1.yaml",
+      "strandGuid": "668d857aa7513e1d6d613080a63adbed",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T17:29:38Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "ee855466727454189d0bdca911ba1ac9c4546f6d"
+  },
+  "lastEnd": "ee855466727454189d0bdca911ba1ac9c4546f6d"
+}
