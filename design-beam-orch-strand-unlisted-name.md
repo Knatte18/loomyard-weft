@@ -2,6 +2,8 @@
 
 `beam-orch-strand-unlisted-name` · Task · bug, orch, creel · draft
 
+Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
+
 ## Seen
 
 `orchStrandFullName` in `internal/orchcli/start.go` names an unlisted orch strand `<shortname>:orch`, with no slug, also inside a beam.
