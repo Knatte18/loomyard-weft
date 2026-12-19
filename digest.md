@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-reexec-hol-followup-ef7bb3
 
+- 12-19 11:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:38 settle by ly:RELAY: batched the held-turn notice #9932 of ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer works on its question #9931
 - 12-19 11:37 settle by ly:RELAY: started an answerer for question #9931 from ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer reads the run's records before its question reaches the orch
