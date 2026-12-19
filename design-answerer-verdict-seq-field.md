@@ -1,6 +1,6 @@
 # Accept or prevent a list in the relay answerer verdict string field
 
-`answerer-verdict-seq-field` · Task · bug, creel, dobby · draft
+`answerer-verdict-seq-field` · Task · bug, creel, dobby
 
 Depends on: [`dobby-pass-gate-remaining-calls`](design-dobby-pass-gate-remaining-calls.md), [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md), [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md)
 
