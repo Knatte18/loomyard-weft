@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision on one finding, F4: commit 528fa1c38 changes clihelp.Execute and ExecuteIn so that nil args run with an empty list, in a task whose board entry asks only for a report under docs/research. Neither the board entry nor the decision record settles this, and the scope is closed, so I ruled on it as a keep-or-revert of a change in the diff. Keep: the change is narrow and correct, no production caller passes nil, the fixer pinned it with a red-checked test (TestExecute_NilArgsIgnoresProcessArgs, commit 1dd1c3000, which settles F7), and the report's Method names 528fa1c38 as part of how the census was taken. Reverting it would leave the method unrepeatable and would mean taking the census again or rewriting it, which is more work outside the goal. The ruling leaves the fixer nothing to do. The round holds no BLOCKING finding, its live gate is green (live_red false), and the brief names no refusal. So the rule is accept, and round 1's fixer had already fixed F1, F2, F3, F5, F6 and F8.
+verbs:
+  - |-
+    lym loom circling accept git-call-census --why "Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green."
+rulings:
+  - finding: F4
+    call: Keep 528fa1c38 (clihelp Execute and ExecuteIn run nil args as an empty list) and its test from 1dd1c3000. The fix is correct, no production caller reaches it, and the report's Method depends on it.
