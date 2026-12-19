@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:51:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:51:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T19 test-cut-cli-misc
+## test-cut-cli-misc
 
+- 12-19 15:51 settle by ly:RELAY: recorded the answerer's decision "D2 moves no function for the configured-dir, parent-orch and root-hold families" on question #10138 from ly:test-cut-cli-misc:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: D2's heading and first paragraph (a decision moves into a pure function, and a row never builds another module's output), D2's bound that a rule already pure does not move and only its tests fold, D5 'Deleted' (an assertion that re-checks a lower package's own answer goes; the package's decision over that answer stays tested), the Goal, and carry-over d2-lists-families-its-criterion-excludes.
 - 12-19 15:51 board-write by operator: replaced the decision record of T19 test-cut-cli-misc
 - 12-19 15:50 settle by ly:RELAY: started an answerer for question #10138 from ly:test-cut-cli-misc:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-19 15:18 board-write by operator: replaced the decision record of T19 test-cut-cli-misc
