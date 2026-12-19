@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:06:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:06:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 tent-policy-lag-claude-notice
+## tent-policy-lag-claude-notice
 
+- 12-19 11:06 landing by ly:DOBBY: tent-policy-lag-claude-notice: landed as 989001895953
 - 12-19 11:06 board-write by operator: removed T4 tent-policy-lag-claude-notice
 - 12-19 10:34 board-write by ly:orch: changed T4 tent-policy-lag-claude-notice: depends_on, because Both change internal/tenting and its shipped agent policy; T6 rewrites that policy
 - 12-19 10:34 run-start by ly:DOBBY: started the run's first pass
