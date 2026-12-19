@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:47:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 boardengine-git-calls-rest
+
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: released, status draft → none, because Full auto, gate speed first: the production-side git cut the four broad-flow rewrites pointed to.
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, touches, because Release prep: the note names the landing code and shared hub builder too; the operator asked that wide rewrites go to subagents.
+- 12-19 12:38 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because battencli-broad-flow-tests ruled at code round 2: its rest is per-flow pair builds, item 1 of this note.
+- 12-19 12:34 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, title, because loomcli-broad-flow-tests ruled at code round 1: its rest is the landing code own git, the same production-side cut as boardengine.
+- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
+- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## battencli-broad-flow-tests
 
@@ -25,14 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:25 board-write by ly:orch: changed T11 battencli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T11 battencli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
-
-## T3 boardengine-git-calls-rest
-
-- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, touches, because Release prep: the note names the landing code and shared hub builder too; the operator asked that wide rewrites go to subagents.
-- 12-19 12:38 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because battencli-broad-flow-tests ruled at code round 2: its rest is per-flow pair builds, item 1 of this note.
-- 12-19 12:34 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, title, because loomcli-broad-flow-tests ruled at code round 1: its rest is the landing code own git, the same production-side cut as boardengine.
-- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
-- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## T4 reedcli-ctrlc-smoke-flaky
 
