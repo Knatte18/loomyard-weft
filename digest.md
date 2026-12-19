@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:25:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:25:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gatecli-test-cost-cut
 
+- 12-19 12:25 settle by ly:RELAY: relayed the answerer's answer to question #9953 to ly:gatecli-test-cost-cut:darn, because the answerer answered within the run's records
 - 12-19 12:25 settle by ly:RELAY: batched the held-turn notice #9954 of ly:gatecli-test-cost-cut:darn, because an answerer works on its question #9953
 - 12-19 12:25 settle by ly:RELAY: started an answerer for question #9953 from ly:gatecli-test-cost-cut:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 12:22 run-start by ly:DOBBY: started the run's first pass
