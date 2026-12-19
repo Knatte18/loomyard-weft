@@ -1,7 +1,37 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:40:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:40:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shed
+
+- 12-19 17:40 knock-off by ly:DOBBY: knock-off test-cut-shed Weave/20261219T174019.474832030Z-4: failed at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: shedverbs: step Weave interrupted (loop-exited); way forward: read loop.trace_copy and loop.stderr_path, apply the interrupted rule under loop.interrupt_policy, then re-run lym shed step test-cut-shed; way forward: reply here with how to settle it
+- 12-19 17:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:32 settle by ly:orch: resume
+- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:31 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-2
+- 12-19 15:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:30 settle by ly:RELAY: relayed ly:orch's answer to question #10101 to ly:test-cut-shed:plan, because the orch answered the forward of the question
+- 12-19 15:30 board-write by operator: replaced the decision record of T15 test-cut-shed
+- 12-19 15:30 settle by ly:orch: decision add: Shedengine tier1 rows share a hub only when they touch their own pair alone, because Rows whose asserted state keys on the one prime cannot share it; resetting the prime between rows is untested and would add code to save a few hubs, while D6's cap still bounds the cost.
+- 12-19 15:30 settle by ly:RELAY: handed question #10101 on to ly:orch, because the answerer escalated: The records do not settle this: it relaxes D4's words "the three takeover tests D5 keeps, over one shared real hub" (the shedengine bullet), and no contradiction forces that, so it is a choice the record leaves open and I am in doubt. Checked in internal/shedengine/takeoverrun_integration_test.go: the asker is right that the rows do not share a hub as written, since each primeAhead row pushes the prime's records and leaves its takeover and commits there. A shared hub still looks possible if each sequential prime row first resets the prime's records worktree and its origin branch to a base tip and uses run slugs of its own; that is untested. So the orch chooses between that reset and a hub per prime row, within D6 ("each package's tier1 git calls and processes after the cut are at most its figures before"). Two faults in the proposed wording, if it is recorded: TestTakeOverRun_KeepsTheStatusFileBytes has no subtests and does commit and push the prime's records (lines 682-706), so it belongs with the rows that move them; and D4 asks only for "one replay-finalize flow", so a hub per TestReplayFinalizeCheck row departs from plan card 15 (15-shedengine-hub-flows.md, "TestReplayFinalizeCheck builds one hub"), not from D4. Card 15 also already reads "one shared real hub each", one hub per kept test rather than D4's one hub.
+- 12-19 15:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:29 settle by ly:RELAY: started an answerer for question #10101 from ly:test-cut-shed:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:18 board-write by operator: replaced the decision record of T15 test-cut-shed
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:03 board-write by operator: changed T15 test-cut-shed: discussed, record_body_sha256
+- 12-19 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:02 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## test-cut-loom-plan
 
@@ -122,35 +152,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
 - 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
 - 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
-
-## test-cut-shed
-
-- 12-19 17:32 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:32 settle by ly:orch: resume
-- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:31 settle by arbiter: driver spawn at blocked of Weave: arbiter spawned, to attempt-2
-- 12-19 15:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:30 settle by ly:RELAY: relayed ly:orch's answer to question #10101 to ly:test-cut-shed:plan, because the orch answered the forward of the question
-- 12-19 15:30 board-write by operator: replaced the decision record of T15 test-cut-shed
-- 12-19 15:30 settle by ly:orch: decision add: Shedengine tier1 rows share a hub only when they touch their own pair alone, because Rows whose asserted state keys on the one prime cannot share it; resetting the prime between rows is untested and would add code to save a few hubs, while D6's cap still bounds the cost.
-- 12-19 15:30 settle by ly:RELAY: handed question #10101 on to ly:orch, because the answerer escalated: The records do not settle this: it relaxes D4's words "the three takeover tests D5 keeps, over one shared real hub" (the shedengine bullet), and no contradiction forces that, so it is a choice the record leaves open and I am in doubt. Checked in internal/shedengine/takeoverrun_integration_test.go: the asker is right that the rows do not share a hub as written, since each primeAhead row pushes the prime's records and leaves its takeover and commits there. A shared hub still looks possible if each sequential prime row first resets the prime's records worktree and its origin branch to a base tip and uses run slugs of its own; that is untested. So the orch chooses between that reset and a hub per prime row, within D6 ("each package's tier1 git calls and processes after the cut are at most its figures before"). Two faults in the proposed wording, if it is recorded: TestTakeOverRun_KeepsTheStatusFileBytes has no subtests and does commit and push the prime's records (lines 682-706), so it belongs with the rows that move them; and D4 asks only for "one replay-finalize flow", so a hub per TestReplayFinalizeCheck row departs from plan card 15 (15-shedengine-hub-flows.md, "TestReplayFinalizeCheck builds one hub"), not from D4. Card 15 also already reads "one shared real hub each", one hub per kept test rather than D4's one hub.
-- 12-19 15:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:29 settle by ly:RELAY: started an answerer for question #10101 from ly:test-cut-shed:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:18 board-write by operator: replaced the decision record of T15 test-cut-shed
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:03 board-write by operator: changed T15 test-cut-shed: discussed, record_body_sha256
-- 12-19 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:02 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## T4 driftcli-repeats-engine-cases
 
