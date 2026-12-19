@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:07:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:11:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P4 test-cut
+
+- 12-19 14:11 board-write by ly:orch: created P4 test-cut (project)
 
 ## tent-policy-agent-cache
 
@@ -864,7 +868,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
 - 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
-- 12-18 14:08 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: depends_on
 
 ## tent-probe-private-home
 
@@ -963,7 +966,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:29 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T21 farm-release-swa-followup-73d2f5: depends_on
 
 ## trial-step3-rerun-cs-sbone
 
@@ -1205,7 +1207,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:15 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 18:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F5: accept the gap that a run already reported failed before the next dobby's pass stays halted; the case seen is covered, every Go driver path re-steps a resume_stop stop, and the dobby's pick-up of such a failed run is filed as a follow-up note. The ruling leaves no fixer work, F1 (the only BLOCKING finding) was verified fixed, and the round has no live red gate.
 - 12-18 17:12 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
 
 ## typing-lag-no-status-job
 
@@ -1240,7 +1241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
 - 12-18 17:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T9 farm-skipped-tests-hide-failures: depends_on
 
 ## burler-fix-rerun-no-review
 
@@ -1332,7 +1332,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:42 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
 - 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
-- 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 
 ## landing-cpu-baseline-noise-stops
 
@@ -1340,7 +1339,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
 - 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
-- 12-18 14:07 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 
 ## triage-line-undelivered
 
@@ -1350,7 +1348,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:08 board-write by ly:orch: changed T55 triage-line-undelivered: depends_on
 
 ## answerer-swallows-operator-step
 
@@ -1385,7 +1382,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:24 landing by ly:DOBBY: farm-vcs-stamp-cost-split: landed as 3d75211f530a
 - 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
 - 12-18 16:01 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T32 farm-vcs-stamp-cost-split: depends_on
 
 ## stencil-shared-run-calls
 
@@ -1542,12 +1538,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
 
 ## fork-git-guard-heredoc-data
 
 - 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
-- 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
 
 ## loomcli-core-records-await
 
@@ -1759,5 +1753,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
 - 12-18 14:26 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-exten-followup-8869ec` (`planparser-exten-followup-8869ec`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-exten-followup-8869ec`, because E4 alone became the darn task planparser-exten-followup-8869ec with profile light, since it is an enhancement note in one package. Its waits were chained after weave-batch-skew-misclassed, which already waits on the others, and it was released.
 - 12-18 14:18 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T6 pattern-md-at-headroom: depends_on; removed T48 loomcli-core-records-await
-- 12-18 14:07 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
