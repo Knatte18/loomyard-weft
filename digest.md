@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:44:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:44:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## trial-step3-rer-c9a015-decisions
@@ -1467,6 +1467,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rer-c9-531fcad3, because the note-to-task row gives the module the line's notes
 - 12-19 09:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:40 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-gate-remaining-calls` (`dobby-pass-gate-remaining-calls`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-gate-remaining-calls`, because Made the one listed bug note a darn task with profile solid, since its change spans several packages, and released it waiting on dobby-pass-pause-gate (the note's own wait), dobby-pass-panic-containment and dobby-pass-wave-followup-0ae4d0 (chained on internal/battencli, as the board notices asked).
