@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-reexec-hold-bound",
+  "handle": "T12",
+  "title": "Bound how long a replaced binary holds every pass",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0809ebc3433af4b6d8523af49d90a9b7b3258cb2",
+  "landing_time": "2026-12-19T11:21:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
