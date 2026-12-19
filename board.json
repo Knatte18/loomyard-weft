@@ -752,7 +752,7 @@
       "isolated": false,
       "brief": "farmserve.ProbeMachine runs the swap and interop probes with WSL ways forward on every machine, so lym peer start on native Linux fails its own-user farm server",
       "body": "## Finding\n\nOn Neve, a native Kubuntu laptop, `lym peer start` in own-user mode wrote and enabled both units and started the peer service.\nThe own-user farm server then failed its start probe with two WSL-only demands:\n\n- `/proc/swaps lists the swap /swapfile; way forward: set swap=0 under [wsl2] in the Windows user's .wslconfig ...`\n- `/etc/wsl.conf lacks [interop] enabled=false, so Windows interop stays on; way forward: add enabled=false under [interop] ...`\n\n`farmserve.ProbeMachine` in `lymnet/farmserve/probe.go` joins `probeSwaps`, `probeInterop` and `probeWindowsDrives` unconditionally,\nwhile `internal/peercli/start.go` already knows whether it runs in WSL through `wslDistro`.\n\n## Change\n\n- Run the interop and Windows-drive probes only in a WSL distribution; a machine with no WSL settings file passes them.\n- On native Linux the swap probe either names a Linux way forward (`swapoff` and the fstab line) or is dropped,\n  decided from why the probe exists: a run's files live in memory and must not reach a swap file.\n  Record the choice as a decision.\n- Prove it with rows in the probe's existing table test: a native Linux machine with swap and no `/etc/wsl.conf`.\n",
-      "status": "running · Preflight",
+      "status": "running · Record-Write",
       "created": "2026-12-19T10:10:56Z",
       "revised": "2026-12-19T10:10:56Z",
       "released": "2026-12-19T10:11:06Z",

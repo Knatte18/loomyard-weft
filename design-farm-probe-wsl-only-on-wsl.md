@@ -1,6 +1,6 @@
 # Farm start probe asks a native Linux machine for WSL settings
 
-`farm-probe-wsl-only-on-wsl` · Task · bug, farm · running · Preflight
+`farm-probe-wsl-only-on-wsl` · Task · bug, farm · running · Record-Write
 
 ## Finding
 
