@@ -3,6 +3,16 @@
 The important events of the 24 hours up to 2026-12-19T09:39:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## cost-baseline-gate-noise-floor
+
+- 12-19 09:39 landing by ly:DOBBY: cost-baseline-gate-noise-floor: landed as 052ec8f85e5d
+- 12-19 08:49 run-start by ly:DOBBY: started the run's first pass
+- 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
+- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
+- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
+
 ## hub-templates-boardengine
 
 - 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
@@ -179,15 +189,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: depends_on, because B1 listing names a wait on dobby-catchup-board-ahead.
 - 12-18 19:41 board-write by ly:triage: changed T7 raddle-cross-hub-depends: handle B1 → T7, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B1 alone: bug note becomes a darn solid task (cross-hub check spans parser and Raddle-File).
 - 12-18 19:41 board-write by ly:orch: created B1 raddle-cross-hub-depends (note), because Found by T4 tent-grants-by-c0d30c-decisions raddle, 2026-12-18; the orch had to add the edge by hand
-
-## cost-baseline-gate-noise-floor
-
-- 12-19 08:49 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
-- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## T6 tent-policy-agent-cache
 
