@@ -10636,3 +10636,4 @@
 {"time":"2026-12-19T16:57:18.359051949Z","id":"97ba46d54d56c9c0","machine":"neve","actor":"ly:RELAY","slug":"cold-restore-sent-bytes","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T16:57:24.619823822Z","id":"c0e647f61c7de8f2","machine":"neve","actor":"ly:orch","handle":"T13","slug":"cold-restore-sent-bytes","kind":"board-write","what":"removed T13 cold-restore-sent-bytes","why":""}
 {"time":"2026-12-19T16:59:58.42030557Z","id":"c89dfd7c0db23dcd","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-pause-followup-ed4690","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T17:00:02.958458098Z","id":"066da09cd3662922","machine":"neve","actor":"ly:DOBBY","slug":"fixture-pair-add-followup-603b7a","kind":"run-start","what":"started the run's first pass","why":""}
