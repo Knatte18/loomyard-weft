@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:08:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:09:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 beam-orch-strand-unlisted-name
+## T13 beam-orch-strand-unlisted-name
 
+- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note B1 (beam-orch-strand-unlisted-name): a bug note becomes a darn task of profile light under lym board entry-types.
 - 12-19 21:08 board-write by ly:orch: created B1 beam-orch-strand-unlisted-name (note), because Weaver of test-cut-cli-misc found a naming mismatch between orchStrandFullName and OrchStrandOf; code checked
 
 ## test-cut-cli-misc
