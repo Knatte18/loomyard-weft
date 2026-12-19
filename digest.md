@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## peer-machines-live-trial
 
+- 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
