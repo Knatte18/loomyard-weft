@@ -1,0 +1,16 @@
+{
+  "slug": "reedcli-ctrlc-smoke-flaky",
+  "handle": "T4",
+  "title": "Fix the flaky reedcli Ctrl-C smoke subtest",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "14742590d0dc1cd38fd97071a3e1550480037b65",
+  "landing_time": "2026-12-19T13:30:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
