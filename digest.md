@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:43:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:43:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## answerer-records-decision
+
+- 12-19 09:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
+- 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
 
 ## tent-session-bytes-overrun
 
@@ -168,12 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
 - 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
-
-## answerer-records-decision
-
-- 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
-- 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
 
 ## review-fix-login-file-rule
 
