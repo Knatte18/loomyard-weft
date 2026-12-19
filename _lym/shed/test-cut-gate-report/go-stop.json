@@ -1,15 +1,19 @@
 {
   "stop": {
-    "id": "20261219T161639.562469073Z-2",
+    "id": "20261219T174003.552694460Z-3",
     "stop_key": {
-      "current_producer": "Discussion-Bouncer",
-      "history_length": 10,
-      "state": "awaiting"
+      "current_producer": "Weave",
+      "history_length": 30,
+      "state": "failed"
     },
-    "history_index": 9,
-    "class": "review-escalation",
-    "facts": {}
+    "class": "unnamed",
+    "facts": {
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Weave/20261219T174003.552694460Z-3"
+    }
   },
   "open": true,
-  "opened": 2
+  "opened": 3
 }
