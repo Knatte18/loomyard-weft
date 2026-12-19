@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:48:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:48:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-probe-wsl-o-followup-c9700c
@@ -1359,7 +1359,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
-- 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
 
 ## gate-package-rat-followup-6a6f0c
 
@@ -1543,6 +1542,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 10:48 board-write by operator: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on; changed T7 peer-approve-hubs-slots: depends_on; removed T17 farm-probe-wsl-only-on-wsl
 - 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:41 board-write by operator: changed T14 dobby-pass-panic-containment: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T12 peer-machines-live-trial; removed T13 dobby-pass-pause-gate
