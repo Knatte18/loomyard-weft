@@ -202,6 +202,12 @@ Decision: This entry amends the parent's entry 'Deletion goes by the redundancy 
 
 Rationale: The parent's entry holds the operator's call to delete per package by the redundancy report. As written it cannot carry that out. -tags integration,tmux selects tier0 alone (cmd/testtiming/main.go tierSelection), so tier1 tests are never judged. -pkg resolves only in the module the command runs in, and lymnet is a separate module (lymnet/go.mod). -out defaults to docs/benchmarks/test-redundancy.md (cmd/testtiming/redundancy.go defaultRedundancyOut), which D8 keeps unchanged. The candidate list excludes only keep-marked tests, so it can name tests that D5 and D6 keep under their names. A report run after the cut has no row for a deleted test. This entry keeps the operator's per-package method and restores what D5, D6 and D8 already settle; tier1 holds no tmux server (pattern/PATTERN-test-speed.md), so the range asks for no tmux-tier run. It settles round-2 Discussion review finding F1.
 
+### Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file
+
+Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>[,./<package>...] -out .scratch/test-redundancy-<task slug>.md, with tier2 added to the tags when a measured package holds tier2 tests. It replaces the integration,tmux spelling in this record's earlier entries. The file is not committed; the plan names the stderr line 'redundancy: <pkg> (<n> tests)' and the report's candidate list as the evidence.
+
+Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ffbdc9460`, 2026-12-19, for scale; D7's measurements are the figures the change states:
