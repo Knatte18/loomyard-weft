@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:32:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:35:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 boardengine-git-calls-rest
+
+- 12-19 13:35 board-write by operator: removed T3 boardengine-git-calls-rest
+- 12-19 13:27 settle by ly:RELAY: dropped the run-watch item of boardengine-git-calls-rest, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 13:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 13:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 13:27 settle by arbiter: circling continue: Code-Bouncer round 1, because budget cause: open BLOCKING gc-off-pairs-repeated-literal-in-initquietbare (F5) is not deferred and the continue is open, so one more round; the fixer's commit 82bc47326 already makes initQuietBare range over autoGCOffSettings, for round 2 to confirm
+- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-19 12:48 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because Two pattern findings of boardengine-broad-flow-tests accepted at its hard cap; this task rewrites the same fixtures next.
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: depends_on, because Shares internal/boardengine with boardengine-broad-flow-tests; battencli-broad-flow-tests has landed.
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: released, status draft → none, because Full auto, gate speed first: the production-side git cut the four broad-flow rewrites pointed to.
+- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, touches, because Release prep: the note names the landing code and shared hub builder too; the operator asked that wide rewrites go to subagents.
+- 12-19 12:38 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because battencli-broad-flow-tests ruled at code round 2: its rest is per-flow pair builds, item 1 of this note.
+- 12-19 12:34 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, title, because loomcli-broad-flow-tests ruled at code round 1: its rest is the landing code own git, the same production-side cut as boardengine.
+- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
+- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## reedcli-ctrlc-smoke-flaky
 
@@ -17,22 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:56 board-write by ly:orch: changed T4 reedcli-ctrlc-smoke-flaky: released, status draft → none, because Full auto: the gate-speed queue is empty and this flake fails landings.
 - 12-19 12:46 board-write by ly:triage: changed T4 reedcli-ctrlc-smoke-flaky: body, handle B1 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because Note reedcli-ctrlc-smoke-flaky alone: a bug note becomes a darn task of profile light (board entry-types).
 - 12-19 12:46 board-write by ly:orch: created B1 reedcli-ctrlc-smoke-flaky (note), because Board tidy 20261219T124349Z: the same subtest flaked in two landings today; a flake costs every landing a rerun.
-
-## boardengine-git-calls-rest
-
-- 12-19 13:27 settle by ly:RELAY: dropped the run-watch item of boardengine-git-calls-rest, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 13:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 13:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 13:27 settle by arbiter: circling continue: Code-Bouncer round 1, because budget cause: open BLOCKING gc-off-pairs-repeated-literal-in-initquietbare (F5) is not deferred and the continue is open, so one more round; the fixer's commit 82bc47326 already makes initQuietBare range over autoGCOffSettings, for round 2 to confirm
-- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
-- 12-19 12:48 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because Two pattern findings of boardengine-broad-flow-tests accepted at its hard cap; this task rewrites the same fixtures next.
-- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: depends_on, because Shares internal/boardengine with boardengine-broad-flow-tests; battencli-broad-flow-tests has landed.
-- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: released, status draft → none, because Full auto, gate speed first: the production-side git cut the four broad-flow rewrites pointed to.
-- 12-19 12:47 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, touches, because Release prep: the note names the landing code and shared hub builder too; the operator asked that wide rewrites go to subagents.
-- 12-19 12:38 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, because battencli-broad-flow-tests ruled at code round 2: its rest is per-flow pair builds, item 1 of this note.
-- 12-19 12:34 board-write by ly:orch: changed T3 boardengine-git-calls-rest: body, title, because loomcli-broad-flow-tests ruled at code round 1: its rest is the landing code own git, the same production-side cut as boardengine.
-- 12-19 12:32 board-write by ly:triage: changed T3 boardengine-git-calls-rest: handle E4 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because Lone enhancement note boardengine-git-calls-rest becomes a darn task, profile solid since the shared hub builder is used across test packages (entry-types: wide change).
-- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## farmlive-release-only
 
@@ -1513,10 +1514,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:38 settle by ly:RELAY: handed question #9318 on to ly:orch, because the answerer escalated: The decision record and the board entry do not mention the pattern headroom lint, a Pattern-Departure trailer, or any edit to other PATTERN.md entries. D11 and the PATTERN changes section only add the PATTERN-loom-core line and its background file. Choosing between (a), (b) and (c) is a design choice the record leaves open. Options (a) and (c) would also widen the run's scope, because they edit other entries' wording in PATTERN.md. The orch decides.
 - 12-18 13:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:38 settle by ly:RELAY: started an answerer for question #9318 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #9313 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
-- 12-18 13:34 settle by ly:RELAY: handed question #9313 on to ly:orch, because the answerer escalated: The record covers part of the request and is silent on the rest, so I am in doubt, and the orch should decide. Calls (5) to (10), the measurements after the cuts, rest on the record. The D6 criterion requires records at most 700 and history at most 500 git calls, stated in E's change description. The D7 criterion requires await at most 1,000 and pusher at most 723. The D10 criterion requires the whole-package tier1 and tier2 figures in G's change description. The Constraints section measured them in the same form, `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<family pattern>'`. Calls (1) to (4), run before the cuts to calibrate them, are in no line of the entry or the record. The Auto-mode assumptions line says the bars are set "not from a trial cut". Whether a calibration run is allowed, and how many gate calls the run may spend, is a choice the record leaves open. The orch should say whether (1) to (4) may run. Calls (5) to (10) are git-call counts, not times compared across hosts. `lym gate timed-host-rule` therefore does not apply to them, and no `--host` value is needed.
-- 12-18 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 13:34 settle by ly:RELAY: started an answerer for question #9313 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
