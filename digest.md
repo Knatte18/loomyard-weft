@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:54:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:56:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 red-first-prose-only-pass
+
+- 12-19 08:56 board-write by ly:orch: created T7 red-first-prose-only-pass (task), because Operator said go (2026-12-19): prose-only bug fixes stall their run until the orch records a No test seam decision, which breaks full auto
 
 ## raddle-cross-hub-depends
 
