@@ -93,5 +93,9 @@
       "reason": "child failed → running at Weave",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-19T18:47:13+01:00"
+  }
 }
