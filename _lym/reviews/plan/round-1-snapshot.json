@@ -45,5 +45,6 @@
       "title": "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped",
       "digest": "2e036354c15cfd01e9c4e2ad0c9472d4ae43ed122a58c9d7db78791634dcf405"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
