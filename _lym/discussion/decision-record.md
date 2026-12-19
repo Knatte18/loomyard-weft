@@ -217,6 +217,12 @@ Decision: F6: this task adds no PATTERN-webster-core entry and no other PATTERN 
 
 Rationale: Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
 
+### Added after Discussion (parent, 2026-12-19): D11 runs testtiming with the report's tags
+
+Decision: F1: take the first way. D11 runs go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./internal/websterengine,./internal/webstercli,./internal/webstercore, states that the run judges tier0 tests only and lists the tier1 flows as skipped, and names the stderr line 'redundancy: <pkg> (<n> tests)' as the evidence; the acceptance criterion follows.
+
+Rationale: It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
