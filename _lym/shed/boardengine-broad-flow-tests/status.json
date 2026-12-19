@@ -1,13 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 3 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept boardengine-broad-flow-tests`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `boardengine-broad-flow-tests` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept boardengine-broad-flow-tests\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": ""
+    "wait": "bouncer Code-Bouncer: round 3 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decide with `lym loom circling accept boardengine-broad-flow-tests`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -318,6 +318,14 @@
       "settle": "orch",
       "halts_at_row": 2,
       "halt": "Code-Bouncer/20261219T124827.267543070Z-4"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-bouncer-ledger.md",
+      "at": "2026-12-19T12:48:51Z",
+      "started_at": "2026-12-19T12:48:51Z",
+      "by": "shed"
     }
   ],
   "product": {
