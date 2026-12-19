@@ -15,3 +15,5 @@ Measure with `lym gate report`'s package_costs row.
 3. The landing code's git: `internal/loomcli`'s three landing flows (TestFinalizeQueue_RunsLandOverOneHub, TestParentPush_HeldLandingsSettleWithTheirDoneWrites, TestLocalLanding_FlowOverOneHub) cost about 1,960 tier1 git processes, almost all run by the landing code itself (`internal/landingshed`, `internal/runpusher`). After loomcli-broad-flow-tests the package runs 7,157 tier1 and 8,281 tier2 git calls.
 
 The broad-flow rewrites showed that fixtures are the smaller share: most git calls in these packages are run by the production code, so batching or moving those calls in process is what cuts gate time now.
+
+4. The pair builds of `internal/battencli`'s flows: after battencli-broad-flow-tests the package runs 5,464 tier1 git calls (from 8,476), most of them in per-flow pair builds, which the shared hub builder of item 1 would cut.
