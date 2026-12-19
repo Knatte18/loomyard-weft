@@ -1,6 +1,6 @@
 # Cut internal/gatecli test time to the 60 s package budget
 
-`gatecli-test-cost-cut` · Task · enhancement, gate, testkit · starting · Open-Window
+`gatecli-test-cost-cut` · Task · enhancement, gate, testkit · starting · Seed-IDE
 
 Depends on: [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md)
 
