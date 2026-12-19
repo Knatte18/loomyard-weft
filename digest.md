@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:23:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:24:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
@@ -1623,12 +1623,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:26 landing by ly:DOBBY: tent-grants-by-tool-query: landed as 4a28de31d4db
 
-## farm-vcs-stamp-cost-split
-
-- 12-18 16:24 landing by ly:DOBBY: farm-vcs-stamp-cost-split: landed as 3d75211f530a
-
 ## Events with no entry
 
+- 12-19 16:24 settle by ly:RELAY: dropped ly:cold-restore-sent-bytes:darn's reply #10164, because its forward has no entry in the relay record
 - 12-19 16:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-cold-restore-sent-32a623a0, because the note-to-task row gives the module the line's notes
 - 12-19 15:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `test-cut-second-wave`; notes waiting: none; notes gone: none; tasks released: none, because test-cut-second-wave is a user note, which is never a task; it is a decision to take after test-cut-shuttle lands, so I set triage_skip on it and made nothing.
 - 12-19 15:54 settle by ly:AUTONOMY: started the triage agent ly:triage over test-cut-second-wave, because the note-to-task row gives the module the line's notes
@@ -1824,5 +1821,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:30 settle by ly:triage: the triage agent settled its line: tasks made: `battencli-code-share-restructure` (`battencli-code-share-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 alone became draft darn task T12 (profile light, touches internal/battencli) by the enhancement rule; it stays in project gate-speed, so no release write applied and the draft offer releases it with its project.
 - 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
 - 12-18 16:26 board-write by operator: changed F1 tent-grants-by-c0d30c-decisions: depends_on; removed T12 tent-grants-by-tool-query
-- 12-18 16:24 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T32 farm-vcs-stamp-cost-split
 
