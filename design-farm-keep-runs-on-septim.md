@@ -2,8 +2,6 @@
 
 `farm-keep-runs-on-septim` · Task · enhancement, gate, farm · starting · Open-Window
 
-Depends on: [`test-growth-guard`](design-test-growth-guard.md)
-
 ## Why
 
 The operator wants every gate run that can go to the farm machine to go there: neve runs the agents and is overloaded.
