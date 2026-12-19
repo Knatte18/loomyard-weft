@@ -14,10 +14,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 11h<br>11m | gate, shed |
+| T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 11h<br>12m | gate, shed |
 | T7 | **Red-first gate passes a bug fix whose diff changes only prose** | [`red-first-prose-only-pass`](design-red-first-prose-only-pass.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>4m | loom, stencil |
 | T9 | **Dobby resumes a run already failed by a beam stop's resumable end** | [`beam-stop-strand-followup-637556`](design-beam-stop-strand-followup-637556.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 14h<br>14h | dobby |
-| T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | Drift-Recheck | neve | `A [1]` | 10m<br>10m | shuttle, tender |
+| T11 | **Revive misreads Claude Code's new API-error retry prompt as a draft** | [`api-retry-prompt-new-wording`](design-api-retry-prompt-new-wording.md) | darn · light | Describe | neve | `A [1]` | 11m<br>11m | shuttle, tender |
 | T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Darn-Write | neve | `A [1]` | 4m<br>4m | gate, farm |
 
 ## Layer A (1)
