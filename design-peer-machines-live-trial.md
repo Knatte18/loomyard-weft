@@ -1,6 +1,6 @@
 # Live trial of peer machines: Neve sends a gate run to Septim under WSL2
 
-`peer-machines-live-trial` · Task · research, farm, gate · running · Drift-Recheck
+`peer-machines-live-trial` · Task · research, farm, gate · running · Describe
 
 A driver trial of the peer-machines project on real machines, run once every other entry of the project has landed.
 The fake-based tests prove the code paths; this trial proves the OS pieces they stand in for:
