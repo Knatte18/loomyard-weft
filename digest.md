@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:48:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:48:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-probe-wsl-only-on-wsl
+
+- 12-19 10:48 landing by ly:DOBBY: farm-probe-wsl-only-on-wsl: landed as 57c226c714c4
+- 12-19 10:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 10:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 10:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.
+- 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
+- 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## farm-probe-wsl-o-followup-c9700c
 
@@ -90,15 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
 - 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
 - 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## farm-probe-wsl-only-on-wsl
-
-- 12-19 10:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.
-- 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
-- 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## T4 tent-policy-lag-claude-notice
 
@@ -1358,7 +1359,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:23 settle by tackler: driver spawn at failed of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
 
 ## gate-package-rat-followup-6a6f0c
 
