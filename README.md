@@ -108,7 +108,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Tell the orch when a hub's approved tent policy lags lym's, and quiet the missing .claude grant**<br>• After a shipped agent policy change, name to the hub orch each approved grants.yaml that lags it; stop the read-only worktree-claude grant from warning on every call of a worktree without .claude | [`tent-policy-lag-claude-notice`](design-tent-policy-lag-claude-notice.md) | darn | Darn-Write | neve | `B [2]` | 7m<br>7m |  |
-| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | starting · Seed-IDE | neve |  | 14h<br>14h | dobby, batten |
+| T14 | **Contain a panic in a goroutine an in-process pass starts**<br>• A panic in a goroutine a pass starts ends the dobby; a recovered pass panic leaves its file locks held | [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md) | darn · solid | starting · Open-IDE | neve |  | 14h<br>14h | dobby, batten |
 
 ### Layer B (3)
 
@@ -122,7 +122,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 29m<br>28m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T14<br>T1<br>T2 |  |  | 29m<br>29m | dobby, batten, landing |
 
 ### Research (1)
 
