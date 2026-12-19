@@ -1,6 +1,6 @@
 # An account keeps a stale five-hour reading after its plan dropped the window
 
-`stale-five-hour-window-shown` · Task · bug, shuttle, claude · running · Drift-Expect
+`stale-five-hour-window-shown` · Task · bug, shuttle, claude · running · Darn-Write
 
 ## What happened
 
