@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:26:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:26:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## baseline-stale-branch
 
+- 12-19 14:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 14:26 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: the hand-back form, in which the gate fails the package, names the lacked landing in its line and names the merge of the parent branch as the way forward that the sent-back run performs, builds the Change's merge-and-re-run branch. This is the narrower reading the entry admits; a gate that merges into the tree it tests would change the tree under test. The rulings leave no fixer work; F1, the one BLOCKING finding, is closed by the verifier, and the round's live gate is not red.
 - 12-19 13:54 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:54 board-write by ly:orch: changed T7 baseline-stale-branch: released, status draft → none, because Halted two runs today; full auto, gate speed first.
@@ -1823,5 +1824,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:40 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:36 board-write by operator: changed T23 scoper-none-silent-nested-module: depends_on; changed T54 burler-fork-audit-bare-repo-push: depends_on; changed T14 planparser-exten-followup-8869ec: depends_on; removed T11 planparser-extensionless-targets; removed T47 fork-git-guard-heredoc-data
-- 12-18 14:26 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-exten-followup-8869ec` (`planparser-exten-followup-8869ec`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-exten-followup-8869ec`, because E4 alone became the darn task planparser-exten-followup-8869ec with profile light, since it is an enhancement note in one package. Its waits were chained after weave-batch-skew-misclassed, which already waits on the others, and it was released.
 
