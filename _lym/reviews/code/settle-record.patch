@@ -1,0 +1,1639 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 1c19e3cc8..356c404f8 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -77,6 +77,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/stencilcli"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/versioncli"
+ 	"github.com/Knatte18/loomyard/internal/viewcli"
+ 	"github.com/Knatte18/loomyard/internal/weavercli"
+ 	"github.com/Knatte18/loomyard/internal/webstercli"
+@@ -247,7 +248,7 @@ envelope: what it did, each error and warning, and each way forward, with long
+ lists collapsed to a count. --envelope prints the full envelope instead; any
+ output that is no terminal, as an agent's or a script's, gets the envelope.
+ 
+-Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, view, peer, sandbox, help.
++Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, view, peer, sandbox, version, help.
+ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under their own heading in lym --help.`,
+ 		SilenceUsage:  true,
+ 		SilenceErrors: true,
+@@ -345,6 +346,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 		heddlecli.Command(),
+ 		machinecli.Command(),
+ 		peercli.Command(),
++		versioncli.Command(),
+ 		claudecli.Command(),
+ 		hardencli.Command(),
+ 		viewcli.Command(),
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 6c0a108b8..20bbd4acf 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -168,7 +168,9 @@ A machine holds at most 64 pending offers, 8 from one source address, and an off
+ 
+ Both machines show one pairing code for an approval, derived from both machines' offers.
+ `lym peer approve <machine>` shows that code, the hubs the offer names by origin, their packages, the slot cap and the release key the approval pins,
+-and asks the operator for one yes.
++and asks the operator for one yes at a terminal.
++It does so for every approval: of a pending offer, of an `--offer` token and a change of a peer already approved.
++With no terminal it refuses.
+ The operator checks that the code matches the one on the other machine before saying yes.
+ A machine that trusts no release key pins the one the offers name with its first yes.
+ The yes approves per hub, and each machine approves the other.
+@@ -191,10 +193,16 @@ A hub also has its farm token, which proves the hub's listener and the farm's se
+ 
+ An approval limits what the peer may run here:
+ `--hubs` lists the origin repositories of the hubs whose runs this machine takes.
+-With `--offer`, and for a change of an approved peer with no pending offer, an approval takes none without it.
+-Approving a pending offer takes the offer's hubs that the peer's record does not list as declined unless `--hubs` names others,
+-and keeps the hubs the peer has accepted already.
+-`--slots` caps the run slots the peer's runs hold at once, 1 without it.
++Without it the verb lists the offer's hubs and those the peer has accepted already, or for a change of an approved peer its accepted and declined hubs,
++and asks which to admit.
++An empty answer takes them all but those the peer's record lists as declined with the same packages.
++An approval that would leave the peer with no hub is refused, naming `--hubs`.
++`--slots` caps the run slots the peer's runs hold at once.
++Without it the verb shows this machine's slot capacity and where it comes from; Enter keeps it and a typed count replaces it.
++The capacity is the retired `gate.farm.slots` a machine file still sets, the count the farm ran on before approvals sized its pool.
++With none it is the largest `gate.slots` of the machine's live hubs,
++or the count that suits its hardware threads, two per 16 and at least one, while it has no live hub.
++With no terminal the approval is refused, naming `--hubs` and `--slots` when the command line lacks them.
+ For each such hub it pins one port on this machine's loopback, which no other peer gets.
+ `lym peer serve off` stops new runs of every peer, and `lym peer revoke <machine>` ends one peer's approval;
+ a run that was granted before either still finishes.
+@@ -391,7 +399,7 @@ the unit takes over at the next boot, or at the next `lym machine start` once th
+ A machine that served otherwise before needs a new offer from each peer's point of view,
+ and `lym peer start` runs there first where the record holds no SSH port:
+ the verb names, for each peer, `lym peer offer <peer>` on this machine and `lym peer approve <this machine> --offer <token>` on the peer.
+-That approval replaces the peer's entry and its mode, and repeats the `--hubs` and `--slots` given before, since an approval without them drops the hubs and resets the cap.
++That approval replaces the peer's entry and its mode; without `--hubs` and `--slots` it asks for the hubs and takes the slot capacity as the cap.
+ 
+ A sender approves an own-user runner's offer by writing one line into the operator's own `~/.ssh/authorized_keys`:
+ `restrict,command="PATH=<path> <lym> peer link <peer>" <key type> <key> lym-peer-<peer>`.
+@@ -419,7 +427,7 @@ since that login runs `lym farm entry`, which serves no hub of a runner that ser
+ The runner's log, `farm-own-user/lymfarm.log`, names why a sender is not served: once per episode as a warning, and then as debug lines.
+ A sender that refuses the runner's key is one whose entry for the runner names another mode or none:
+ run `lym peer offer <sender>` on the runner and `lym peer approve <runner> --offer <token>` on the sender once more,
+-with the `--hubs` and `--slots` the sender gave before, since an approval without them replaces both.
++naming the hubs and slots the sender gave before, since the approval replaces both.
+ 
+ The server runs in a user and mount namespace of its own.
+ Each peer's runs run there as one of the operator's subordinate ids, with no supplementary group.
+@@ -463,8 +471,7 @@ To move it:
+    Then run the peer setup script `lym peer start` printed, inside the distribution, see Peers above,
+    which turns sshd's root login off and removes the hub's key from root.
+ 3. Approve the two machines on each other with `lym peer offer` and `lym peer approve`, see Peers above.
+-   The farm machine's `lym peer approve --offer <token>` names the origin of every hub to move in `--hubs`, since that approval takes no hub without it.
+-   An approval of a pending offer takes the offer's undeclined hubs without the flag.
++   The farm machine's `lym peer approve` admits every hub to move, named in `--hubs` or picked from its list.
+ 4. On the hub's machine, run `lym gate farm start`.
+    The farm user's server is sent each toolchain once more, into `/var/lib/lymfarm-toolchains`.
+ 
+@@ -794,8 +801,9 @@ lym peer approve <machine> --slots 4
+ The server reads the sum again at every lease and resizes its pool while it runs,
+ so an approval that raises a cap takes effect with no restart, and its queue report names the current pool.
+ A pool that shrinks leaves the runs that hold slots alone, and grants nothing new until enough of them end.
+-`lym peer approve` prints the sum beside the count that suits the machine's hardware threads, two per 16 and at least one;
++`lym peer approve` prints the sum as `pool_slots` beside the slot capacity an approval with no `--slots` takes, as `default_slots`;
+ a sum above the machine's threads is named there and never refused.
++With `--slots`, a capacity that cannot be read refuses nothing, and `default_slots` is left out.
+ No hub's config names a count.
+ 
+ ## Throttling a farm machine for a while
+diff --git a/docs/overview.md b/docs/overview.md
+index 487046371..a994d31c3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -417,6 +417,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+ ├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+ ├── internal/peercli/             the `lym peer` command: `start`, `offer`, `approve`, `join`, which is groundwork that approves nothing, `revoke`, `keep-off`, `list`, `serve on|off` and the forced command `link`, which lists the hubs an own-user runner may link to and relays its session to a hub's listener, thin calls into `lymnet/peerengine`
++├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+ ├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token, the Claude accounts and tenter's kernel checks, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index b69e49eac..3853f056d 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -86,6 +86,9 @@ type Config struct {
+ 	Risk RiskConfig `yaml:"risk"`
+ 	// Farm is the gate farm's settings.
+ 	Farm FarmConfig `yaml:"farm"`
++	// RetiredFarmSlots is the count the machine file still sets as the retired gate.farm.slots, 0 when it sets none.
++	// The farm ran on it before peer approvals sized its pool, so an approval with no cap of its own offers it.
++	RetiredFarmSlots int `yaml:"-"`
+ }
+ 
+ // BudgetExemption is one Go test package whose time budget in a tier run is its own, above the default.
+@@ -418,24 +421,24 @@ func LoadConfig(dirs configengine.Dirs) (Config, error) {
+ 		var guided guidedError
+ 		return Config{}, classRefusal(dirs, err, files, local, !errors.As(err, &guided))
+ 	}
+-	warnRetiredFarmSlots(files)
++	cfg.RetiredFarmSlots = retiredFarmSlots(files)
+ 	return cfg, nil
+ }
+ 
+ // warnedRetiredFarmSlots holds each machine file whose retired gate.farm.slots this process has warned of.
+ var warnedRetiredFarmSlots sync.Map
+ 
+-// warnRetiredFarmSlots warns when the machine file still sets gate.farm.slots.
++// retiredFarmSlots returns the count the machine file still sets as gate.farm.slots, 0 when it sets none or no count.
+ // files are the hub file and, when present, the machine file.
+-// No loader reads the key and no reconcile touches a machine file, so the warning names the unset that removes it.
++// It warns when the file sets the key, naming the unset that removes it, since no reconcile touches a machine file.
+ // It warns once a process per file, so a loader in a poll loop warns once.
+-func warnRetiredFarmSlots(files []string) {
++func retiredFarmSlots(files []string) int {
+ 	if len(files) < 2 {
+-		return
++		return 0
+ 	}
+ 	data, err := os.ReadFile(files[1])
+ 	if err != nil {
+-		return
++		return 0
+ 	}
+ 	var machine struct {
+ 		Farm struct {
+@@ -443,14 +446,22 @@ func warnRetiredFarmSlots(files []string) {
+ 		} `yaml:"farm"`
+ 	}
+ 	if yaml.Unmarshal(data, &machine) != nil || machine.Farm.Slots.Kind == 0 {
+-		return
++		return 0
+ 	}
+-	if _, warned := warnedRetiredFarmSlots.LoadOrStore(files[1], true); warned {
+-		return
++	var count int
++	if machine.Farm.Slots.Decode(&count) != nil || count < 1 {
++		count = 0
+ 	}
+-	logger.Warn("gate config: the machine file sets "+keyName(retiredFarmSlotsKey)+", which is retired and which no loader reads; "+
+-		"a farm's slots are the sum of the caps its peers are approved with",
+-		"file", files[1], "way_forward", `run "lym config `+configModule+` --layer machine --unset `+retiredFarmSlotsKey+`" from the prime`)
++	if _, warned := warnedRetiredFarmSlots.LoadOrStore(files[1], true); !warned {
++		message := "gate config: the machine file sets " + keyName(retiredFarmSlotsKey) + ", which is retired; " +
++			"a farm's slots are the sum of the caps its peers are approved with"
++		if count > 0 {
++			message += ", and only an approval with no --slots offers this count"
++		}
++		logger.Warn(message,
++			"file", files[1], "way_forward", `run "lym config `+configModule+` --layer machine --unset `+retiredFarmSlotsKey+`" from the prime`)
++	}
++	return count
+ }
+ 
+ // classRefusal returns the config refusal err as a *configengine.NewerBuildError when a newer build reconciled the hub.
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index ada4acfd4..9ced7691c 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -674,6 +674,10 @@ inert_paths: ["*.md", "docs/*"]
+ 			name: "a machine go_parallel is dropped as retired", hub: baseKeys, machine: "go_parallel: 8\n",
+ 			want: hubWith(func(*Config) {}),
+ 		},
++		{
++			name: "a machine retired farm.slots loads and is kept as the retired count", hub: baseKeys, machine: "farm:\n  slots: 8\n",
++			want: hubWith(func(c *Config) { c.RetiredFarmSlots = 8 }),
++		},
+ 		{
+ 			name: "a machine farm.peers entry decodes in its order", hub: baseKeys, machine: "farm:\n  peers: [septim, neve]\n",
+ 			want: hubWith(func(c *Config) { c.Farm.Peers = []string{"septim", "neve"} }),
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 10fbf3094..a47978a4a 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -168,7 +168,8 @@
+ // `gate.farm.slots` is retired: a farm's pool is the sum of the caps its peers are approved with.
+ // The spec's move table drops the key from the hub, worktree and local files on every reconcile.
+ // No reconcile touches a machine file, so one that still holds it loads.
+-// LoadConfig then warns once a process, naming the unset that removes it.
++// LoadConfig then warns once a process, naming the unset that removes it, and returns the count as RetiredFarmSlots.
++// A peer approval with no cap of its own offers that count, the one the farm ran on before approvals sized its pool.
+ // `gate.farm.peers` lists the peer machine names the hub's code may go to, in preference order, empty in the template.
+ // A machine skips its own name, so one list serves every machine of the hub.
+ // LoadConfig refuses an entry that is empty, holds a space or control character, or is listed twice,
+diff --git a/internal/peercli/approve.go b/internal/peercli/approve.go
+index 98dbe3bbe..2ecfaf019 100644
+--- a/internal/peercli/approve.go
++++ b/internal/peercli/approve.go
+@@ -1,5 +1,6 @@
+-// approve.go approves a peer from the offer discovery left pending.
+-// The operator confirms the pairing code at a terminal first.
++// approve.go runs the approve verb.
++// Every approval shows the pairing code, the hubs and the slot cap at a terminal.
++// It records the peer on the operator's yes.
+ 
+ package peercli
+ 
+@@ -10,84 +11,136 @@ import (
+ 	"io"
+ 	"os"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"time"
++	"unicode"
+ 
+ 	"golang.org/x/term"
+ 
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ )
+ 
+-// confirmPrompt ends the text an approval shows, and asks for the one yes.
+-const confirmPrompt = "Approve? [y/N] "
++const (
++	// confirmPrompt ends the text an approval shows, and asks for the one yes.
++	confirmPrompt = "Approve? [y/N] "
++	// hubChoicePrompt ends the question that asks which hubs to admit.
++	hubChoicePrompt = "Hubs to admit, by number such as 1,2; empty takes those marked default: "
++	// slotsPrompt ends the question that asks for the slot cap.
++	slotsPrompt = "Slots, or Enter to keep the figure shown: "
++	// hubsWayForward names the flag that names the hubs on the command line.
++	hubsWayForward = "name the hubs to admit with --hubs <origin>[,<origin>...]"
++)
+ 
+ // noReleaseTravelsNote says what an approval leaves undone while neither machine trusts a release key.
+ const noReleaseTravelsNote = "neither machine trusts a release key, so no release travels between the two until both trust one key; " +
+ 	"`lym machine release trust` or a new approval after one side has made a key gives it"
+ 
+-// approvePending approves the one pending offer of peer after the operator confirms its pairing code.
+-// It returns the exit code.
+-// It refuses with no terminal, with no pending offer, with two, and when the answer is not a yes.
+-// hubs are the origins to accept, and all the offer's hubs the operator has not declined when empty.
+-func approvePending(out io.Writer, d deps, dirs peerengine.Dirs, machine, peer string, hubs []string, slots int) int {
++// approveRequest is what the approve command line names.
++type approveRequest struct {
++	// peer is the machine to approve.
++	peer string
++	// token is the --offer token, empty when the flag is not given.
++	token string
++	// hubs are the --hubs origins, and hubsGiven reports that the flag is given.
++	hubs      []string
++	hubsGiven bool
++	// slots is the --slots cap, and slotsGiven reports that the flag is given.
++	slots      int
++	slotsGiven bool
++}
++
++// approvalSubject is the peer's side of an approval.
++type approvalSubject struct {
++	// offer is the token's offer, the pending offer, or the approved peer's entry for a change of an approved peer.
++	offer peerengine.Offer
++	// offered reports that offer comes from a token or the pending store, not from the record.
++	offered bool
++	// pendingDigest is the digest of the pending offer, empty for a token or a change.
++	pendingDigest string
++}
++
++// runApprove records peer as approved after the operator's yes at a terminal, and returns the exit code.
++// It approves the --offer token, else the peer's one pending offer, else changes an approved peer's hubs and slots.
++// Every form shows the pairing code both machines derive, the hubs by origin with their OS packages and the slot cap.
++// With no --hubs it lists the candidate hubs and asks which to admit, every one but those declined before by default.
++// With no --slots it shows this machine's slot capacity and asks the operator to keep it or type another cap.
++// It refuses inside a tent, under a strand, with no terminal, for a slot count below 1 and for an approval of no hub.
++// The refusal with no terminal names --hubs and --slots when the command line lacks them.
++// Its result names the farm server's pool, the sum of the approved peers' caps, beside that slot capacity when it reads.
++// A pool above the threads is named in a note and never refused.
++func runApprove(out io.Writer, d deps, request approveRequest) int {
++	if refusal := refuseGrant(d); refusal != "" {
++		return outputErr(out, "approve", refusal)
++	}
++	if request.slotsGiven && request.slots < 1 {
++		return outputErr(out, "approve", "--slots must be 1 or more; way forward: pass --slots 1 or more, or leave it out to be asked")
++	}
+ 	if !d.terminal() {
+-		return outputErr(out, "approve", "the approval asks for the operator's yes at a terminal and this process has none; "+
+-			"way forward: run the verb in a terminal, or pass --offer with a token from `lym peer offer "+machine+"` run on "+peer)
++		var missing []string
++		if !request.hubsGiven {
++			missing = append(missing, "--hubs <origin>[,<origin>...]")
++		}
++		if !request.slotsGiven {
++			missing = append(missing, "--slots <count>")
++		}
++		wayForward := "way forward: run the verb in a terminal"
++		if len(missing) > 0 {
++			wayForward += ", naming " + strings.Join(missing, " and ") + " or answering its questions for them"
++		}
++		return outputErr(out, "approve", "the approval shows the pairing code and asks for the operator's yes at a terminal, "+
++			"and this process has none; "+wayForward)
+ 	}
+-	held, err := peerengine.PendingOffers(dirs, peer, time.Now())
++	dirs, err := d.dirs()
+ 	if err != nil {
+ 		return outputErr(out, "approve", err.Error())
+ 	}
+-	switch {
+-	case len(held) == 0:
+-		return outputErr(out, "approve", "peer "+peer+" has no pending offer on this machine; way forward: run `lym peer start` on both machines "+
+-			"so discovery exchanges the offers, or pass --offer with a token from `lym peer offer "+machine+"` run on "+peer)
+-	case len(held) > 1:
+-		return outputErr(out, "approve", "peer "+peer+": "+peerengine.ErrTwoPendingOffers.Error())
++	machine, err := d.machine()
++	if err != nil {
++		return outputErr(out, "approve", err.Error()+"; way forward: set the name with lym machine name <name>")
+ 	}
+-	pending := held[0]
+-
+-	own, err := peerengine.BuildOffer(dirs, peerengine.OfferRequest{Machine: machine, Peer: peer})
++	record, err := peerengine.ReadRecord(dirs)
+ 	if err != nil {
+ 		return outputErr(out, "approve", err.Error())
+ 	}
+-	code, err := peerengine.PairingCode(own, pending.Offer)
+-	if err != nil {
+-		return outputErr(out, "approve", err.Error()+"; way forward: the pending offer keeps its key until the next exchange, "+
+-			"so run `lym peer offer "+machine+"` on "+peer+" and approve with its token as --offer")
++	subject, refusal := subjectOf(dirs, record, machine, request)
++	if refusal != "" {
++		return outputErr(out, "approve", refusal)
+ 	}
+-	digest, err := pending.Digest()
++
++	own, err := peerengine.BuildOffer(dirs, peerengine.OfferRequest{Machine: machine, Peer: request.peer})
+ 	if err != nil {
+ 		return outputErr(out, "approve", err.Error())
+ 	}
+-	record, err := peerengine.ReadRecord(dirs)
++	code, err := peerengine.PairingCode(own, subject.offer)
+ 	if err != nil {
+-		return outputErr(out, "approve", err.Error())
++		return outputErr(out, "approve", err.Error()+"; way forward: run `lym peer offer "+machine+"` on "+request.peer+
++			" after the release keys agree, and approve with its token as --offer")
+ 	}
+-	accepted, revoked := heldHubs(record, pending.Offer, d.farmUser())
+-	if len(hubs) == 0 {
+-		hubs = undeclinedHubs(pending.Offer, record, peer)
+-		if !revoked {
+-			for _, hub := range accepted {
+-				if !slices.Contains(hubs, hub.Origin) {
+-					hubs = append(hubs, hub.Origin)
+-				}
+-			}
+-		}
+-	} else {
+-		cleaned := make([]string, len(hubs))
+-		for i, origin := range hubs {
+-			cleaned[i] = peerengine.StripOriginCredentials(strings.TrimSpace(origin))
++	accepted, revoked := heldHubs(record, subject.offer, d.farmUser())
++	hubs, refusal := admittedHubs(d, record, subject, request, accepted, revoked)
++	if refusal != "" {
++		return outputErr(out, "approve", refusal)
++	}
++	// With --slots the capacity is only reported, so a failed read leaves it 0 and refuses nothing.
++	capacity, source, err := slotCapacity(d)
++	if err != nil && !request.slotsGiven {
++		return outputErr(out, "approve", err.Error()+"; way forward: pass --slots with the cap")
++	}
++	slots := request.slots
++	if !request.slotsGiven {
++		if slots, refusal = askedSlots(d, request.peer, capacity, source); refusal != "" {
++			return outputErr(out, "approve", refusal)
+ 		}
+-		hubs = cleaned
+ 	}
+ 	_, trusting, err := lymrelease.Trusted(dirs.Release)
+ 	if err != nil {
+ 		return outputErr(out, "approve", "read the release key this machine trusts: "+err.Error())
+ 	}
+-	pins := !trusting && pending.Offer.ReleaseKey != ""
++	pins := subject.offered && !trusting && subject.offer.ReleaseKey != ""
+ 
+ 	shown := accepted
+ 	if revoked {
+@@ -97,34 +150,232 @@ func approvePending(out io.Writer, d deps, dirs peerengine.Dirs, machine, peer s
+ 			shown[i] = peerengine.AcceptedHub{Origin: hub.Origin}
+ 		}
+ 	}
+-	yes, err := d.confirm(approvalText(code, pending.Offer, hubs, slots, pins, shown))
++	// Only a change of an approved peer gives a declined hub its packages back.
++	var declined []peerengine.DeclinedHub
++	if !subject.offered {
++		declined = declinedHubs(record, request.peer)
++	}
++	yes, err := d.confirm(approvalText(code, subject.offer, hubs, slots, pins, shown, declined))
+ 	if err != nil {
+ 		return outputErr(out, "approve", "read the operator's answer: "+err.Error())
+ 	}
+ 	if !yes {
+-		return outputErr(out, "approve", "the answer was not yes, so nothing changed; way forward: run `lym peer approve "+peer+"` again to be asked again")
++		return outputErr(out, "approve", "the answer was not yes, so nothing changed; way forward: run `lym peer approve "+request.peer+"` again to be asked again")
+ 	}
+ 
+ 	approved, written, err := peerengine.Approve(dirs, peerengine.Approval{
+-		Machine: machine, Peer: peer, Pending: true, PendingDigest: digest, Hubs: hubs, Slots: slots, FarmUser: d.farmUser(),
++		Machine: machine, Peer: request.peer, Token: request.token, Pending: subject.pendingDigest != "", PendingDigest: subject.pendingDigest,
++		Hubs: hubs, Slots: slots, FarmUser: d.farmUser(),
+ 	})
+ 	if err != nil {
+-		return outputErr(out, "approve", approvalFailure(dirs, approved, peer, err))
++		return outputErr(out, "approve", approvalFailure(dirs, approved, request.peer, err))
+ 	}
+-	if err := peerengine.SyncLinkLine(dirs, peer); err != nil {
++	if err := peerengine.SyncLinkLine(dirs, request.peer); err != nil {
+ 		return outputErr(out, "approve", linkLineRefusal(dirs, err, ""))
+ 	}
+-	result := approvedResult(d, dirs, approved, written, peer)
++	result := approvedResult(d, dirs, approved, written, request.peer, capacity)
+ 	result["pairing_code"] = code
+ 	switch {
+ 	case pins:
+-		result["pinned_release_key"] = pending.Offer.ReleaseKey
+-	case !trusting && pending.Offer.ReleaseKey == "":
++		result["pinned_release_key"] = subject.offer.ReleaseKey
++	case subject.offered && !trusting && subject.offer.ReleaseKey == "":
+ 		result["release_note"] = noReleaseTravelsNote
+ 	}
+ 	return output.Ok(out, map[string]any{peerEnvelopeKey: result})
+ }
+ 
++// subjectOf returns what the approval of request approves from, or the refusal with its way forward.
++// A token names the offer.
++// With none, the peer's one pending offer does, or the approved peer's entry while it has none pending.
++func subjectOf(dirs peerengine.Dirs, record peerengine.Record, machine string, request approveRequest) (approvalSubject, string) {
++	peer := request.peer
++	if request.token != "" {
++		offer, err := peerengine.ReadOffer(request.token)
++		if err != nil {
++			return approvalSubject{}, err.Error()
++		}
++		if offer.Machine != peer {
++			return approvalSubject{}, fmt.Sprintf("the offer token comes from machine %s, not %s; way forward: "+
++				"approve it under the name %s, or run a fresh `lym peer offer %s` on %s", offer.Machine, peer, offer.Machine, machine, peer)
++		}
++		return approvalSubject{offer: offer, offered: true}, ""
++	}
++	held, err := peerengine.PendingOffers(dirs, peer, time.Now())
++	if err != nil {
++		return approvalSubject{}, err.Error()
++	}
++	index := slices.IndexFunc(record.Peers, func(candidate peerengine.Peer) bool { return candidate.Name == peer })
++	switch {
++	case len(held) > 1:
++		return approvalSubject{}, "peer " + peer + ": " + peerengine.ErrTwoPendingOffers.Error()
++	case len(held) == 1:
++		digest, err := held[0].Digest()
++		if err != nil {
++			return approvalSubject{}, err.Error()
++		}
++		return approvalSubject{offer: held[0].Offer, offered: true, pendingDigest: digest}, ""
++	case index < 0:
++		return approvalSubject{}, "peer " + peer + " has no pending offer on this machine; way forward: run `lym peer start` on both machines " +
++			"so discovery exchanges the offers, or pass --offer with a token from `lym peer offer " + machine + "` run on " + peer
++	}
++	approved := record.Peers[index]
++	return approvalSubject{offer: peerengine.Offer{Machine: approved.Name, PublicKey: approved.PublicKey, SSH: approved.SSH, Mode: approved.Mode}}, ""
++}
++
++// admittedHubs returns the origins the approval admits, or the refusal with its way forward.
++// --hubs names them; without it the operator picks from the candidate hubs, all but those declined before by default.
++// An approval that would leave the peer with no hub is refused.
++func admittedHubs(
++	d deps, record peerengine.Record, subject approvalSubject, request approveRequest, accepted []peerengine.AcceptedHub, revoked bool,
++) ([]string, string) {
++	noHub := "the approval would leave peer " + request.peer + " with no hub to run work for; way forward: " + hubsWayForward
++	if request.hubsGiven {
++		hubs := make([]string, 0, len(request.hubs))
++		for _, origin := range request.hubs {
++			hubs = append(hubs, peerengine.StripOriginCredentials(strings.TrimSpace(origin)))
++		}
++		if len(hubs) == 0 {
++			return nil, noHub
++		}
++		return hubs, ""
++	}
++	candidates, defaults := hubChoices(record, subject, request.peer, accepted, revoked)
++	if len(candidates) == 0 {
++		return nil, "the offer names no hub and the peer has none accepted, so " + noHub
++	}
++	answer, err := d.ask(hubChoiceText(request.peer, candidates, defaults), hubChoicePrompt)
++	if err != nil {
++		return nil, "read the operator's answer: " + err.Error()
++	}
++	hubs, err := chosenHubs(answer, candidates, defaults)
++	if err != nil {
++		return nil, err.Error() + "; way forward: run the verb again and answer with numbers from the list, or " + hubsWayForward
++	}
++	if len(hubs) == 0 {
++		return nil, noHub
++	}
++	return hubs, ""
++}
++
++// hubChoices returns the hubs the operator picks from and those an empty answer takes.
++// From an offer they are the offer's hubs and the hubs accepted already, unless the approval revokes those;
++// the default leaves out a hub the record lists as declined with the same packages.
++// For a change of an approved peer they are its accepted hubs, taken by default, and its declined ones.
++func hubChoices(
++	record peerengine.Record, subject approvalSubject, peer string, accepted []peerengine.AcceptedHub, revoked bool,
++) (candidates, defaults []string) {
++	add := func(list []string, origin string) []string {
++		if slices.Contains(list, origin) {
++			return list
++		}
++		return append(list, origin)
++	}
++	if subject.offered {
++		for _, hub := range subject.offer.Hubs {
++			candidates = add(candidates, hub.Origin)
++		}
++		defaults = undeclinedHubs(subject.offer, record, peer)
++		if !revoked {
++			for _, hub := range accepted {
++				candidates = add(candidates, hub.Origin)
++				defaults = add(defaults, hub.Origin)
++			}
++		}
++		return candidates, defaults
++	}
++	for _, hub := range accepted {
++		candidates = add(candidates, hub.Origin)
++		defaults = add(defaults, hub.Origin)
++	}
++	for _, hub := range declinedHubs(record, peer) {
++		candidates = add(candidates, hub.Origin)
++	}
++	return candidates, defaults
++}
++
++// declinedHubs returns the hubs the record lists as declined for peer.
++func declinedHubs(record peerengine.Record, peer string) []peerengine.DeclinedHub {
++	if index := slices.IndexFunc(record.Peers, func(held peerengine.Peer) bool { return held.Name == peer }); index >= 0 {
++		return record.Peers[index].Declined
++	}
++	return nil
++}
++
++// hubChoiceText returns the question that lists candidates by number and marks those in defaults.
++func hubChoiceText(peer string, candidates, defaults []string) string {
++	var text strings.Builder
++	fmt.Fprintf(&text, "Which hubs may %s run work for on this machine?\n", peer)
++	for i, origin := range candidates {
++		mark := ""
++		if slices.Contains(defaults, origin) {
++			mark = " (default)"
++		}
++		fmt.Fprintf(&text, "  %d. %s%s\n", i+1, origin, mark)
++	}
++	return text.String()
++}
++
++// chosenHubs returns the candidates the answer names by number, in the answer's order, and defaults for an empty answer.
++// Numbers are separated by commas or spaces; an answer that holds anything but numbers of the list is refused.
++func chosenHubs(answer string, candidates, defaults []string) ([]string, error) {
++	answer = strings.TrimSpace(answer)
++	if answer == "" {
++		return defaults, nil
++	}
++	var chosen []string
++	for _, field := range strings.FieldsFunc(answer, func(r rune) bool { return r == ',' || unicode.IsSpace(r) }) {
++		number, err := strconv.Atoi(field)
++		if err != nil || number < 1 || number > len(candidates) {
++			return nil, fmt.Errorf("the answer %q names no hub of the list: each part must be a number from 1 to %d", answer, len(candidates))
++		}
++		if origin := candidates[number-1]; !slices.Contains(chosen, origin) {
++			chosen = append(chosen, origin)
++		}
++	}
++	return chosen, nil
++}
++
++// slotCapacity returns this machine's slot capacity and the words that name its source.
++// It is the largest retired gate.farm.slots a live hub's machine file still sets, the count the farm ran on before.
++// With none it is the largest gate.slots of the live hubs.
++// With no live hub it is the count that suits the hardware threads.
++func slotCapacity(d deps) (int, string, error) {
++	live, err := d.liveHubs()
++	if err != nil {
++		return 0, "", fmt.Errorf("read this machine's live hubs for its slot capacity: %w", err)
++	}
++	retired, slots := 0, 0
++	for _, hub := range live {
++		retired = max(retired, hub.RetiredFarmSlots)
++		slots = max(slots, hub.Slots)
++	}
++	switch {
++	case retired > 0:
++		return retired, "the retired gate.farm.slots this machine's farm ran on", nil
++	case slots > 0:
++		return slots, "the largest gate.slots of this machine's live hubs", nil
++	}
++	return farmserve.DefaultSlots(d.threads()), "two per 16 of this machine's hardware threads", nil
++}
++
++// askedSlots shows capacity with its source and returns the cap the operator keeps with Enter or types instead.
++// An answer that is no count of 1 or more is refused with its way forward.
++func askedSlots(d deps, peer string, capacity int, source string) (int, string) {
++	answer, err := d.ask(fmt.Sprintf("Slots: %s's runs may take at most %d at once, from %s.\n", peer, capacity, source), slotsPrompt)
++	if err != nil {
++		return 0, "read the operator's answer: " + err.Error()
++	}
++	answer = strings.TrimSpace(answer)
++	if answer == "" {
++		return capacity, ""
++	}
++	slots, err := strconv.Atoi(answer)
++	if err != nil || slots < 1 {
++		return 0, fmt.Sprintf("the answer %q is no slot count of 1 or more; way forward: run the verb again and answer with a count, or pass --slots <count>", answer)
++	}
++	return slots, ""
++}
++
+ // heldHubs returns the hubs the record accepts from the peer that offer names, and whether approving offer revokes them.
+ // A farm-user machine revokes a peer's hubs when the offer brings another public key than the record holds.
+ func heldHubs(record peerengine.Record, offer peerengine.Offer, farmUser bool) (hubs []peerengine.AcceptedHub, revoked bool) {
+@@ -138,10 +389,7 @@ func heldHubs(record peerengine.Record, offer peerengine.Offer, farmUser bool) (
+ // undeclinedHubs returns the origins of the hubs offer names.
+ // It leaves out those peer's record lists as declined with the same packages, in any order.
+ func undeclinedHubs(offer peerengine.Offer, record peerengine.Record, peer string) []string {
+-	var declined []peerengine.DeclinedHub
+-	if index := slices.IndexFunc(record.Peers, func(held peerengine.Peer) bool { return held.Name == peer }); index >= 0 {
+-		declined = record.Peers[index].Declined
+-	}
++	declined := declinedHubs(record, peer)
+ 	var origins []string
+ 	for _, hub := range offer.Hubs {
+ 		stillDeclined := slices.ContainsFunc(declined, func(held peerengine.DeclinedHub) bool {
+@@ -159,28 +407,28 @@ func undeclinedHubs(offer peerengine.Offer, record peerengine.Record, peer strin
+ // It holds the pairing code, the hubs by origin with their packages, and the slot cap.
+ // A hub the offer does not list shows the packages the record holds for it.
+ // held are the hubs the record accepts from the peer already, and those the yes stops accepting are named.
++// declined are the declined hubs whose packages the yes records again.
+ // When the yes pins the offer's release key, it holds that key too.
+-func approvalText(code string, offer peerengine.Offer, hubs []string, slots int, pins bool, held []peerengine.AcceptedHub) string {
++func approvalText(
++	code string, offer peerengine.Offer, hubs []string, slots int, pins bool,
++	held []peerengine.AcceptedHub, declined []peerengine.DeclinedHub,
++) string {
+ 	var text strings.Builder
+ 	fmt.Fprintf(&text, "Approve machine %s to run work on this machine.\n", offer.Machine)
+ 	fmt.Fprintf(&text, "Pairing code: %s\n", code)
+ 	text.WriteString("The other machine must show the same code.\n")
+-	if len(hubs) == 0 {
+-		text.WriteString("Hubs: none\n")
+-	} else {
+-		text.WriteString("Hubs it may run work for, with the OS packages its setup installs:\n")
+-		for _, origin := range hubs {
+-			packages := "none"
+-			if names := hubPackages(offer, held, origin); len(names) > 0 {
+-				packages = strings.Join(names, ", ")
+-			}
+-			note := ""
+-			if !slices.ContainsFunc(offer.Hubs, func(hub peerengine.OfferHub) bool { return hub.Origin == origin }) &&
+-				slices.ContainsFunc(held, func(hub peerengine.AcceptedHub) bool { return hub.Origin == origin }) {
+-				note = " (accepted before, not in this offer)"
+-			}
+-			fmt.Fprintf(&text, "  %s: %s%s\n", origin, packages, note)
++	text.WriteString("Hubs it may run work for, with the OS packages its setup installs:\n")
++	for _, origin := range hubs {
++		packages := "none"
++		if names := hubPackages(offer, held, declined, origin); len(names) > 0 {
++			packages = strings.Join(names, ", ")
+ 		}
++		note := ""
++		if !slices.ContainsFunc(offer.Hubs, func(hub peerengine.OfferHub) bool { return hub.Origin == origin }) &&
++			slices.ContainsFunc(held, func(hub peerengine.AcceptedHub) bool { return hub.Origin == origin }) {
++			note = " (accepted before, not in this offer)"
++		}
++		fmt.Fprintf(&text, "  %s: %s%s\n", origin, packages, note)
+ 	}
+ 	var stopped []string
+ 	for _, hub := range held {
+@@ -198,25 +446,39 @@ func approvalText(code string, offer peerengine.Offer, hubs []string, slots int,
+ 	return text.String()
+ }
+ 
+-// hubPackages returns the packages of the hub with origin: the offer's when it lists the hub, else the record's.
+-func hubPackages(offer peerengine.Offer, held []peerengine.AcceptedHub, origin string) []string {
++// hubPackages returns the packages of the hub with origin.
++// They are the offer's when it lists the hub, else those of its accepted entry, else those of its declined one.
++func hubPackages(offer peerengine.Offer, held []peerengine.AcceptedHub, declined []peerengine.DeclinedHub, origin string) []string {
+ 	if index := slices.IndexFunc(offer.Hubs, func(hub peerengine.OfferHub) bool { return hub.Origin == origin }); index >= 0 {
+ 		return offer.Hubs[index].Packages
+ 	}
+ 	if index := slices.IndexFunc(held, func(hub peerengine.AcceptedHub) bool { return hub.Origin == origin }); index >= 0 {
+ 		return held[index].Packages
+ 	}
++	if index := slices.IndexFunc(declined, func(hub peerengine.DeclinedHub) bool { return hub.Origin == origin }); index >= 0 {
++		return declined[index].Packages
++	}
+ 	return nil
+ }
+ 
+-// terminalConfirm writes text and the prompt to stderr, reads one line from stdin and reports whether it is y or yes.
+-// A closed stdin reads as no.
+-func terminalConfirm(text string) (bool, error) {
+-	if _, err := fmt.Fprint(os.Stderr, text, confirmPrompt); err != nil {
+-		return false, err
++// terminalAsk writes text and prompt to stderr, reads one line from in and returns it.
++// A closed stdin reads as an empty line.
++func terminalAsk(in *bufio.Reader, text, prompt string) (string, error) {
++	if _, err := fmt.Fprint(os.Stderr, text, prompt); err != nil {
++		return "", err
+ 	}
+-	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
++	line, err := in.ReadString('\n')
+ 	if err != nil && !errors.Is(err, io.EOF) {
++		return "", err
++	}
++	return line, nil
++}
++
++// terminalConfirm asks text with the confirm prompt on in and reports whether the answer is y or yes.
++// A closed stdin reads as no.
++func terminalConfirm(in *bufio.Reader, text string) (bool, error) {
++	line, err := terminalAsk(in, text, confirmPrompt)
++	if err != nil {
+ 		return false, err
+ 	}
+ 	answer := strings.ToLower(strings.TrimSpace(line))
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index e34c537a0..18777f351 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -3,6 +3,7 @@
+ package peercli
+ 
+ import (
++	"bufio"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -89,8 +90,11 @@ type deps struct {
+ 	localBeams func(prime *lymcwd.Location) ([]string, error)
+ 	// sshSession returns the command the login asked for and the login's connection, each empty when sshd set none.
+ 	sshSession func() (command, connection string)
+-	// terminal reports whether stdin and stderr are both terminals, where the operator can answer the approval's question.
++	// terminal reports whether stdin and stderr are both terminals, where the operator can answer the approval's questions.
+ 	terminal func() bool
++	// ask shows text to the operator, ends it with prompt and returns the answer line.
++	// The approval asks which hubs to admit and which slot cap to take through it.
++	ask func(text, prompt string) (string, error)
+ 	// confirm shows text to the operator, asks for one yes and returns the answer.
+ 	confirm func(text string) (bool, error)
+ 	// discovers reports whether this machine runs discovery.
+@@ -118,7 +122,9 @@ func productionDirs() (peerengine.Dirs, error) {
+ }
+ 
+ // productionDeps returns the seams over this machine's own state.
++// The approval's questions read stdin through one buffer, so an answer typed ahead reaches the next question.
+ func productionDeps() deps {
++	stdin := bufio.NewReader(os.Stdin)
+ 	return deps{
+ 		dirs:        productionDirs,
+ 		machine:     machinename.Name,
+@@ -152,7 +158,8 @@ func productionDeps() deps {
+ 			return os.Getenv(peerengine.OriginalCommandEnv), os.Getenv(peerengine.ConnectionEnv)
+ 		},
+ 		terminal:  func() bool { return stdioIsTerminal(os.Stdin, os.Stderr) },
+-		confirm:   terminalConfirm,
++		ask:       func(text, prompt string) (string, error) { return terminalAsk(stdin, text, prompt) },
++		confirm:   func(text string) (bool, error) { return terminalConfirm(stdin, text) },
+ 		discovers: discoversHere,
+ 	}
+ }
+@@ -255,43 +262,48 @@ Example:
+ 		Short:       "approve a machine to run this machine's gate tier runs from the hubs named",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `approve records machine as a peer, with the hubs this machine accepts work from
+-it for and the most slots its runs take at once. Run without --offer, it takes
+-the offer discovery left pending for machine, shows the pairing code, the hubs
+-by origin with their OS packages, the slot cap and, when this machine trusts no
+-release key, the release key the same yes pins, and asks for one yes at a
+-terminal. The other machine shows the same code. It refuses with no terminal, and
+-while two pending offers name machine. --offer approves from a token printed by
+-lym peer offer on machine and asks nothing. With no pending offer, it changes the
+-hubs and slots of a peer already approved. The link is
+-live only once the other machine approves this one too. This machine's farm
+-server offers the sum of its peers' slots, which approve prints beside the
+-default count for its hardware threads, naming a sum above the threads; the
+-sum is never refused. For an offer of own-user
+-mode it also writes the peer's relay key line into the operator's authorized_keys,
+-and an offer of another mode removes it. It refuses inside a tent
+-and in a process whose environment names a lym strand: run it from a shell
+-outside any lym session.
++it for and the most slots its runs take at once. It approves the --offer token
++printed by lym peer offer on machine, else the offer discovery left pending for
++machine, else changes the hubs and slots of a peer already approved. Every form
++shows the pairing code, the hubs by origin with their OS packages, the slot cap
++and, when this machine trusts no release key, the release key the same yes pins,
++and asks for one yes at a terminal. The other machine shows the same code.
++Without --hubs it lists the offer's hubs and those accepted already and asks
++which to admit, all but those declined before by default. Without --slots it
++shows this machine's slot capacity, which Enter keeps and another count
++replaces: the retired gate.farm.slots a machine file still sets, else the
++largest gate.slots of its live hubs, else two per 16 hardware threads. It
++refuses with no terminal, naming --hubs and --slots when they are missing, while
++two pending offers name machine, and when the approval would leave the peer with
++no hub. The link is live only once the other machine approves this one too. This machine's farm server offers the sum of its
++peers' slots, which approve prints beside a readable slot capacity, naming a sum
++above the threads; the sum is never refused. For an offer of own-user mode it also
++writes the peer's relay key line into the operator's authorized_keys, and an
++offer of another mode removes it. It refuses inside a tent and in a process
++whose environment names a lym strand: run it from a shell outside any lym
++session.
+ 
+ Example:
+   lym peer approve septim
+-  lym peer approve septim --offer <token> --hubs git@example.com:org/hub.git`,
++  lym peer approve septim --offer <token> --hubs git@example.com:org/hub.git --slots 4`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			token, _ := cmd.Flags().GetString(offerFlag)
+-			hubs, _ := cmd.Flags().GetStringSlice(hubsFlag)
+-			slots, _ := cmd.Flags().GetInt(slotsFlag)
+-			clihelp.SetExit(cmd.Context(), runApprove(cmd.OutOrStdout(), d, args[0], token, hubs, slots))
++			flags := cmd.Flags()
++			request := approveRequest{peer: args[0], hubsGiven: flags.Changed(hubsFlag), slotsGiven: flags.Changed(slotsFlag)}
++			request.token, _ = flags.GetString(offerFlag)
++			request.hubs, _ = flags.GetStringSlice(hubsFlag)
++			request.slots, _ = flags.GetInt(slotsFlag)
++			clihelp.SetExit(cmd.Context(), runApprove(cmd.OutOrStdout(), d, request))
+ 			return nil
+ 		},
+ 	}
+ 	approve.Flags().String(offerFlag, "", "the offer `token` the peer printed")
+-	approve.Flags().StringSlice(hubsFlag, nil, "the origin repositories of the hubs to accept work from the peer for; "+
+-		"without --offer and with a pending offer the default is the offer's hubs the peer's record does not list as declined, beside the hubs already accepted; "+
+-		"with --offer, or on a change of an approved peer, the hubs named are the whole accepted set, and every other offered hub is recorded as declined")
+-	approve.Flags().Int(slotsFlag, 1, "the most `slots` the peer's runs take at once")
++	approve.Flags().StringSlice(hubsFlag, nil, "the origin repositories of the hubs to accept work from the peer for, the whole accepted set; "+
++		"every other offered hub is recorded as declined; without it the verb asks which hubs to admit")
++	approve.Flags().Int(slotsFlag, 0, "the most `slots` the peer's runs take at once; without it the verb shows this machine's slot capacity to keep or replace")
+ 	peer.AddCommand(approve)
+ 
+ 	join := &cobra.Command{
+diff --git a/internal/peercli/cli_test.go b/internal/peercli/cli_test.go
+index 1aa1e97c7..4c387e234 100644
+--- a/internal/peercli/cli_test.go
++++ b/internal/peercli/cli_test.go
+@@ -49,10 +49,18 @@ type harness struct {
+ 	name string
+ 	dirs peerengine.Dirs
+ 	d    deps
+-	// asked holds the text of each question the approval put to the operator.
++	// asked holds the text of each yes-or-no question the approval put to the operator.
+ 	asked []string
+-	// answer is what the operator answers the approval's question; newHarness sets yes.
++	// answer is what the operator answers the approval's yes-or-no question; newHarness sets yes.
+ 	answer bool
++	// hubQuestions holds the text of each question that asked which hubs to admit.
++	hubQuestions []string
++	// hubAnswer is what the operator answers that question; empty takes the default hubs.
++	hubAnswer string
++	// slotQuestions holds the text of each question that asked for the slot cap.
++	slotQuestions []string
++	// slotAnswer is what the operator answers that question; empty keeps the figure shown.
++	slotAnswer string
+ 	// systemd answers the machine's systemctl and loginctl calls from recordings.
+ 	systemd *farmkit.Systemd
+ 	// unitDir is the directory the machine's unit files are written to.
+@@ -117,6 +125,14 @@ func newHarness(t *testing.T, name string, farmUser bool) *harness {
+ 		h.asked = append(h.asked, text)
+ 		return h.answer, nil
+ 	}
++	h.d.ask = func(text, prompt string) (string, error) {
++		if prompt == slotsPrompt {
++			h.slotQuestions = append(h.slotQuestions, text)
++			return h.slotAnswer, nil
++		}
++		h.hubQuestions = append(h.hubQuestions, text)
++		return h.hubAnswer, nil
++	}
+ 	return h
+ }
+ 
+@@ -276,8 +292,8 @@ func TestPeerVerbs(t *testing.T) {
+ 		if got := neve.record(t).Peers[0].Hubs[0]; got.Origin != wantHubs[0] || strings.Join(got.Packages, " ") != wantHubs[1] {
+ 			t.Errorf("approved hub = %q with packages %q; want %q with packages %q", got.Origin, got.Packages, wantHubs[0], wantHubs[1])
+ 		}
+-		if len(neve.asked) != 0 {
+-			t.Errorf("approve --offer asked %q; want no question", neve.asked)
++		if shown := pairingOf(t, out).PairingCode; len(neve.asked) != 1 || shown == "" || !strings.Contains(neve.asked[0], shown) {
++			t.Errorf("approve --offer asked %q with pairing_code %q; want one question that shows the code", neve.asked, shown)
+ 		}
+ 		if code, out := septim.run(t, "approve", "neve", "--offer", neveToken, "--hubs", peerHub); code != 0 {
+ 			t.Fatalf("approve of neve exit = %d, output %q; want 0", code, out)
+@@ -423,8 +439,8 @@ func TestPeerVerbs(t *testing.T) {
+ 		neve.recordPendingFrom(t, septim, peerengine.ModeOwnUser)
+ 		septim.recordPendingFrom(t, neve, peerengine.ModeOwnUser)
+ 
+-		_, neveOut := neve.run(t, "approve", "septim")
+-		_, septimOut := septim.run(t, "approve", "neve")
++		_, neveOut := neve.run(t, "approve", "septim", "--hubs", peerHub)
++		_, septimOut := septim.run(t, "approve", "neve", "--hubs", peerHub)
+ 
+ 		if neveCode, septimCode := pairingOf(t, neveOut).PairingCode, pairingOf(t, septimOut).PairingCode; neveCode == "" || neveCode != septimCode {
+ 			t.Errorf("pairing codes = %q and %q; want one code, shown on both machines", neveCode, septimCode)
+@@ -441,7 +457,7 @@ func TestPeerVerbs(t *testing.T) {
+ 		offered := neve.recordPendingFrom(t, septim, peerengine.ModeOwnUser)
+ 		septim.recordPendingFrom(t, neve, peerengine.ModeOwnUser)
+ 
+-		code, neveOut := neve.run(t, "approve", "septim")
++		code, neveOut := neve.run(t, "approve", "septim", "--hubs", peerHub)
+ 
+ 		if code != 0 || offered.ReleaseKey == "" || pairingOf(t, neveOut).PinnedReleaseKey != offered.ReleaseKey {
+ 			t.Fatalf("approve exit = %d, output %q; want 0 naming the pinned key %q", code, neveOut, offered.ReleaseKey)
+@@ -452,40 +468,62 @@ func TestPeerVerbs(t *testing.T) {
+ 		if _, trusting, err := lymrelease.Trusted(neve.dirs.Release); err != nil || !trusting {
+ 			t.Errorf("Trusted() = %v, %v after the yes; want a trusted key", trusting, err)
+ 		}
+-		_, septimOut := septim.run(t, "approve", "neve")
++		_, septimOut := septim.run(t, "approve", "neve", "--hubs", peerHub)
+ 		if got, want := pairingOf(t, septimOut).PairingCode, pairingOf(t, neveOut).PairingCode; got != want {
+ 			t.Errorf("the second machine's code = %q; want the first's %q", got, want)
+ 		}
+ 	})
+ 
+-	t.Run("an approval from a pending offer that is not answered yes, has no terminal or finds two offers changes nothing", func(t *testing.T) {
++	t.Run("an approval from a pending offer that is not answered yes, has no terminal, finds two offers or admits no hub changes nothing", func(t *testing.T) {
+ 		t.Parallel()
++		hub := peerengine.OfferHub{Origin: peerHub, Packages: []string{"git"}}
+ 		tests := []struct {
+-			name      string
+-			noTerm    bool
+-			answer    bool
+-			twoOffers bool
+-			want      string
+-			wantAsked int
++			name       string
++			args       []string
++			offerHubs  []peerengine.OfferHub
++			hubAnswer  string
++			slotAnswer string
++			noTerm     bool
++			answer     bool
++			twoOffers  bool
++			want       string
++			wantAsked  int
++			// otherToken passes, as --offer, the token of a machine other than the named peer.
++			otherToken bool
+ 		}{
+-			{"ANoAnswer", false, false, false, "nothing changed", 1},
+-			{"NoTerminal", true, true, false, "--offer", 0},
+-			{"TwoPendingOffers", false, true, true, "--offer", 0},
++			{"ANoAnswer", []string{"--hubs", peerHub}, nil, "", "", false, false, false, "nothing changed", 1, false},
++			{"NoTerminalAndNoHubsOrSlots", nil, []peerengine.OfferHub{hub}, "", "", true, true, false,
++				"naming --hubs \\u003corigin\\u003e[,\\u003corigin\\u003e...] and --slots \\u003ccount\\u003e or answering its questions", 0, false},
++			{"NoTerminalAndNoSlots", []string{"--hubs", peerHub}, nil, "", "", true, true, false,
++				"in a terminal, naming --slots \\u003ccount\\u003e or answering", 0, false},
++			{"TwoPendingOffers", []string{"--hubs", peerHub}, nil, "", "", false, true, true, "--offer", 0, false},
++			{"AnOfferOfNoHubAndNoHubs", nil, nil, "", "", false, true, false,
++				"with no hub to run work for; way forward: name the hubs to admit with --hubs", 0, false},
++			{"AHubAnswerOffTheList", nil, []peerengine.OfferHub{hub}, "1,3", "", false, true, false, "names no hub of the list", 0, false},
++			{"ASlotAnswerThatIsNoCount", []string{"--hubs", peerHub}, nil, "", "0", false, true, false, "is no slot count of 1 or more", 0, false},
++			{"ATokenOfAnotherMachine", []string{"--hubs", peerHub}, nil, "", "", false, true, false, "comes from machine twin, not septim", 0, true},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+ 				neve := newHarness(t, "neve", false)
+ 				neve.answer = tt.answer
++				neve.hubAnswer = tt.hubAnswer
++				neve.slotAnswer = tt.slotAnswer
+ 				neve.d.terminal = func() bool { return !tt.noTerm }
+ 				held := 1
+-				neve.recordPendingFrom(t, newHarness(t, "septim", false), peerengine.ModeOwnUser)
++				neve.recordPendingFrom(t, newHarness(t, "septim", false), peerengine.ModeOwnUser, tt.offerHubs...)
+ 				if tt.twoOffers {
+ 					neve.recordPendingFrom(t, newHarness(t, "septim", false), peerengine.ModeOwnUser)
+ 					held = 2
+ 				}
+ 
+-				code, out := neve.run(t, "approve", "septim")
++				args := append([]string{"approve", "septim"}, tt.args...)
++				if tt.otherToken {
++					args = append(args, "--offer", newHarness(t, "twin", false).offerToken(t, "neve"))
++				}
++
++				code, out := neve.run(t, args...)
+ 
+ 				if code == 0 || !strings.Contains(out, tt.want) {
+ 					t.Errorf("approve exit = %d, output %q; want a refusal naming %q", code, out, tt.want)
+@@ -503,6 +541,109 @@ func TestPeerVerbs(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("an approval with no --hubs or --slots asks for both, and a re-approve shows the code and offers the slot capacity", func(t *testing.T) {
++		t.Parallel()
++		const otherHub = "git@example.com:org/other.git"
++		neve := newHarness(t, "neve", false)
++		septim := newHarness(t, "septim", false)
++		neve.recordPendingFrom(t, septim, peerengine.ModeOwnUser,
++			peerengine.OfferHub{Origin: peerHub, Packages: []string{"git"}}, peerengine.OfferHub{Origin: otherHub, Packages: []string{"jq"}})
++		neve.hubAnswer = "2"
++		neve.slotAnswer = " 2 "
++
++		code, out := neve.run(t, "approve", "septim")
++
++		if code != 0 {
++			t.Fatalf("approve exit = %d, output %q; want 0", code, out)
++		}
++		firstCode := pairingOf(t, out).PairingCode
++		// A machine with no live hub offers the thread default, 1 under the harness's 4 threads.
++		wantSlotQuestion := "Slots: septim's runs may take at most 1 at once, from two per 16 of this machine's hardware threads.\n"
++		if len(neve.slotQuestions) != 1 || neve.slotQuestions[0] != wantSlotQuestion {
++			t.Errorf("slot questions = %q; want one, %q", neve.slotQuestions, wantSlotQuestion)
++		}
++		if got := neve.record(t).Peers[0].Slots; got != 2 {
++			t.Errorf("approved peer slots = %d; want the 2 the operator typed", got)
++		}
++		wantQuestion := "Which hubs may septim run work for on this machine?\n  1. " + peerHub + " (default)\n  2. " + otherHub + " (default)\n"
++		if len(neve.hubQuestions) != 1 || neve.hubQuestions[0] != wantQuestion {
++			t.Errorf("hub questions = %q; want one, %q", neve.hubQuestions, wantQuestion)
++		}
++		peer := neve.record(t).Peers[0]
++		if len(peer.Hubs) != 1 || peer.Hubs[0].Origin != otherHub || len(peer.Declined) != 1 || peer.Declined[0].Origin != peerHub {
++			t.Errorf("approved peer = %+v; want %s admitted and %s declined", peer, otherHub, peerHub)
++		}
++
++		neve.hubAnswer, neve.slotAnswer = "", ""
++		neve.d.liveHubs = func() ([]linkedHub, error) { return []linkedHub{{Slots: 6}, {Slots: 3, RetiredFarmSlots: 8}}, nil }
++		code, out = neve.run(t, "approve", "septim")
++
++		if code != 0 {
++			t.Fatalf("re-approve exit = %d, output %q; want 0", code, out)
++		}
++		if got := pairingOf(t, out).PairingCode; got != firstCode || len(neve.asked) != 2 || !strings.Contains(neve.asked[1], firstCode) {
++			t.Errorf("re-approve pairing_code = %q, asked %q; want a second question showing the first approval's code %q", got, neve.asked, firstCode)
++		}
++		wantReSlotQuestion := "Slots: septim's runs may take at most 8 at once, from the retired gate.farm.slots this machine's farm ran on.\n"
++		if len(neve.slotQuestions) != 2 || neve.slotQuestions[1] != wantReSlotQuestion {
++			t.Errorf("re-approve slot questions = %q; want the second %q", neve.slotQuestions, wantReSlotQuestion)
++		}
++		wantReQuestion := "Which hubs may septim run work for on this machine?\n  1. " + otherHub + " (default)\n  2. " + peerHub + "\n"
++		if len(neve.hubQuestions) != 2 || neve.hubQuestions[1] != wantReQuestion {
++			t.Errorf("re-approve hub questions = %q; want the second %q", neve.hubQuestions, wantReQuestion)
++		}
++		peer = neve.record(t).Peers[0]
++		if len(peer.Hubs) != 1 || peer.Hubs[0].Origin != otherHub || peer.Slots != 8 {
++			t.Errorf("re-approved peer = %+v; want %s kept at the 8 slots Enter took", peer, otherHub)
++		}
++		if got := approvedPoolOf(t, out); got.DefaultSlots != 8 || got.PoolSlots != 8 {
++			t.Errorf("re-approve pool report = %+v; want a default and a pool of 8", got)
++		}
++
++		// With no retired count the largest gate.slots is offered, and a declined hub comes back with its packages.
++		neve.hubAnswer = "2"
++		neve.d.liveHubs = func() ([]linkedHub, error) { return []linkedHub{{Slots: 6}, {Slots: 3}}, nil }
++		code, out = neve.run(t, "approve", "septim")
++
++		if code != 0 {
++			t.Fatalf("re-approve of a declined hub exit = %d, output %q; want 0", code, out)
++		}
++		wantSlotsQuestion := "Slots: septim's runs may take at most 6 at once, from the largest gate.slots of this machine's live hubs.\n"
++		if len(neve.slotQuestions) != 3 || neve.slotQuestions[2] != wantSlotsQuestion {
++			t.Errorf("slot questions = %q; want the third %q", neve.slotQuestions, wantSlotsQuestion)
++		}
++		peer = neve.record(t).Peers[0]
++		if len(peer.Hubs) != 1 || peer.Hubs[0].Origin != peerHub || strings.Join(peer.Hubs[0].Packages, " ") != "git" || peer.Slots != 6 {
++			t.Errorf("re-approved peer = %+v; want %s with git, and 6 slots", peer, peerHub)
++		}
++		if len(neve.asked) != 3 || !strings.Contains(neve.asked[2], peerHub+": git") {
++			t.Errorf("questions = %q; want the third to name git for %s", neve.asked, peerHub)
++		}
++
++		// A given --slots needs no capacity, so unreadable live hubs refuse nothing.
++		neve.hubAnswer = ""
++		neve.d.liveHubs = func() ([]linkedHub, error) { return nil, errors.New("hubs unread") }
++		code, out = neve.run(t, "approve", "septim", "--slots", "3")
++
++		if code != 0 || strings.Contains(out, "default_slots") || neve.record(t).Peers[0].Slots != 3 {
++			t.Errorf("approve --slots with unreadable hubs exit = %d, output %q; want 0, 3 slots and no default_slots", code, out)
++		}
++
++		// The engine takes an empty hub set, which leaves the peer approved with declined hubs alone.
++		if _, _, err := peerengine.Approve(neve.dirs, peerengine.Approval{Machine: "neve", Peer: "septim"}); err != nil {
++			t.Fatal(err)
++		}
++		before := neve.record(t)
++		code, out = neve.run(t, "approve", "septim", "--slots", "3")
++
++		if code == 0 || !strings.Contains(out, "with no hub to run work for; way forward: name the hubs to admit with --hubs") {
++			t.Errorf("re-approve that admits no hub exit = %d, output %q; want a refusal naming --hubs", code, out)
++		}
++		if diff := cmp.Diff(before, neve.record(t)); diff != "" {
++			t.Errorf("record after the refusal mismatch (-want +got):\n%s", diff)
++		}
++	})
++
+ 	t.Run("list in a hub whose farm destination several peers match names gate.farm.peers", func(t *testing.T) {
+ 		t.Parallel()
+ 		neve := newHarness(t, "neve", false)
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index 828a02d8c..d7aaee767 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -43,20 +43,31 @@
+ // and that a forward the peer holds ends within a minute.
+ // Run in the production seams, the verbs hand peerengine the running lym as the one the scripts install.
+ //
+-// `approve <machine>` with no `--offer` approves the offer discovery left pending for that machine, in `approvePending`.
+-// It shows the pairing code both machines derive, each hub by origin with its OS packages, and the slot cap.
++// `approve <machine>` approves the `--offer` token, else the offer discovery left pending for that machine.
++// With neither, it changes the hubs and slots of a peer already approved.
++// Every form shows the pairing code both machines derive, each hub by origin with its OS packages, and the slot cap.
++// For a change, the code is derived from this machine's offer and the peer's key in the record.
+ // When this machine trusts no release key and the offer names one, it shows that key, which the same yes pins.
+ // It asks for one yes on the terminal; any other answer changes nothing.
+-// It refuses with no terminal, with no pending offer, and while two pending offers name the machine.
+-// Each refusal names `--offer` or `lym peer start` as the way forward.
+-// A peer already approved with no pending offer keeps the change of its hubs and slots, which asks nothing.
+-// Without `--hubs` the hubs are the offer's, less those the operator declined with unchanged packages.
+-// `approve --offer <token>` keeps the manual path, asks nothing and pins the token's key on a machine that trusts none.
+-// Only the operator's yes at a terminal approves from a pending offer, and the strand and tent refusals stay.
++// Without `--hubs` it first lists the candidate hubs by number and asks which to admit.
++// The candidates are the offer's hubs and those accepted already, or for a change the accepted and declined ones.
++// An empty answer takes all but those the record lists as declined with unchanged packages.
++// For a change it takes the accepted hubs.
++// A declined hub the operator then picks gets back the packages it was declined with.
++// Without `--slots` it shows the machine's slot capacity and its source, which Enter keeps and a typed count replaces.
++// The capacity is the retired `gate.farm.slots` a live hub's machine file still sets, the count the farm ran on before.
++// With none it is the largest `gate.slots` of the live hubs.
++// With no live hub it is the count that suits the hardware threads.
++// With no terminal the refusal names `--hubs` and `--slots` when the command line lacks them.
++// It refuses with no terminal, with no pending offer of an unapproved machine and while two pending offers name it.
++// It also refuses when the approval would leave the peer with no hub.
++// Each refusal names `--hubs`, `--offer` or `lym peer start` as the way forward.
++// Only the operator's yes at a terminal approves, and the strand and tent refusals stay.
+ //
+ // `approve` prints the farm server's pool, the sum of the approved peers' caps, as `pool_slots`.
+-// Beside it are `default_slots`, the count that suits the machine's `threads`,
++// Beside it are `default_slots`, the slot capacity an approval with no `--slots` takes, the machine's `threads`,
+ // and a `pool_note` when the sum passes the threads; such a sum is the operator's choice and never refused.
++// With `--slots`, a capacity that cannot be read refuses nothing, and `default_slots` is left out.
+ //
+ // `approve` and `revoke` also keep the operator's own `authorized_keys` matching the record:
+ // an approved peer whose offer names own-user mode has one relay key line there, and no other peer has any.
+@@ -109,7 +120,7 @@
+ // # Seams
+ //
+ // Every outside effect goes through a deps value that the command closes over, never a package-level variable.
+-// The approval's question goes through the `terminal` and `confirm` seams.
++// The approval's questions go through the `terminal`, `ask` and `confirm` seams.
+ // The production deps wire both to the real terminal.
+ // Tests build a deps by hand, so none reads or writes the developer's peer record, machine name or hubs.
+ package peercli
+diff --git a/internal/peercli/link.go b/internal/peercli/link.go
+index 17c1aed98..28775d161 100644
+--- a/internal/peercli/link.go
++++ b/internal/peercli/link.go
+@@ -44,6 +44,10 @@ type linkedHub struct {
+ 	Origin string
+ 	// Packages are the OS packages a machine needs to run the hub's work.
+ 	Packages []string
++	// Slots is gate.slots, how many gate runs the hub executes at once on this machine.
++	Slots int
++	// RetiredFarmSlots is the retired gate.farm.slots the machine file still sets, 0 when it sets none.
++	RetiredFarmSlots int
+ }
+ 
+ // liveHubs returns every live hub of this machine's record of hubs whose gate config reads, in shortname order.
+@@ -80,7 +84,8 @@ func liveHubs() ([]linkedHub, error) {
+ 		hubs = append(hubs, linkedHub{
+ 			Shortname: entry.Shortname, Prime: prime, Enabled: config.Farm.Enabled, Peers: config.Farm.Peers, Scoper: config.Scoper,
+ 			SSH: config.Farm.SSH, Listen: config.Farm.Listen, FarmLanguage: config.Language().Gate.FarmLanguage != "",
+-			Origin: peerengine.StripOriginCredentials(origin), Packages: config.OfferPackages(),
++			Origin: peerengine.StripOriginCredentials(origin), Packages: config.OfferPackages(), Slots: config.Slots,
++			RetiredFarmSlots: config.RetiredFarmSlots,
+ 		})
+ 	}
+ 	return hubs, nil
+diff --git a/internal/peercli/verbs.go b/internal/peercli/verbs.go
+index 788c39223..f9a3d8ba8 100644
+--- a/internal/peercli/verbs.go
++++ b/internal/peercli/verbs.go
+@@ -18,8 +18,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/lymnet/farmcore"
+-	"github.com/Knatte18/lymnet/farmserve"
+-	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/spawn"
+ 	"github.com/Knatte18/lymnet/sshdest"
+@@ -284,73 +282,6 @@ func quoted(text string) string {
+ 	return `"` + text + `"`
+ }
+ 
+-// runApprove records peer as approved and returns the exit code.
+-// It refuses inside a tent, under a strand and for a slot count below 1.
+-// With no token it approves peer's pending offer, which approvePending does.
+-// When peer is approved already and has no pending offer, it changes that peer's hubs and slots instead.
+-// Its result names the farm server's pool, the sum of the approved peers' caps.
+-// Beside it stands the default count for the machine's hardware threads.
+-// A pool above the threads is named in a note and never refused.
+-func runApprove(out io.Writer, d deps, peer, token string, hubs []string, slots int) int {
+-	if refusal := refuseGrant(d); refusal != "" {
+-		return outputErr(out, "approve", refusal)
+-	}
+-	if slots < 1 {
+-		return outputErr(out, "approve", "--slots must be 1 or more; way forward: pass --slots 1 or more")
+-	}
+-	dirs, err := d.dirs()
+-	if err != nil {
+-		return outputErr(out, "approve", err.Error())
+-	}
+-	machine, err := d.machine()
+-	if err != nil {
+-		return outputErr(out, "approve", err.Error()+"; way forward: set the name with lym machine name <name>")
+-	}
+-	if token == "" {
+-		held, err := peerengine.ReadRecord(dirs)
+-		if err != nil {
+-			return outputErr(out, "approve", err.Error())
+-		}
+-		pending, err := peerengine.PendingOffers(dirs, peer, time.Now())
+-		if err != nil {
+-			return outputErr(out, "approve", err.Error())
+-		}
+-		approved := slices.ContainsFunc(held.Peers, func(candidate peerengine.Peer) bool { return candidate.Name == peer })
+-		if !approved || len(pending) > 0 {
+-			return approvePending(out, d, dirs, machine, peer, hubs, slots)
+-		}
+-	}
+-	// pinnedKey is the release key the token's approval pins, and noReleaseKey says neither machine trusts one.
+-	pinnedKey, noReleaseKey := "", false
+-	if offer, err := peerengine.ReadOffer(token); err == nil {
+-		_, trusting, err := lymrelease.Trusted(dirs.Release)
+-		if err != nil {
+-			return outputErr(out, "approve", "read the release key this machine trusts: "+err.Error())
+-		}
+-		if !trusting {
+-			pinnedKey = offer.ReleaseKey
+-			noReleaseKey = offer.ReleaseKey == ""
+-		}
+-	}
+-	record, written, err := peerengine.Approve(dirs, peerengine.Approval{
+-		Machine: machine, Peer: peer, Token: token, Hubs: hubs, Slots: slots, FarmUser: d.farmUser(),
+-	})
+-	if err != nil {
+-		return outputErr(out, "approve", approvalFailure(dirs, record, peer, err))
+-	}
+-	if err := peerengine.SyncLinkLine(dirs, peer); err != nil {
+-		return outputErr(out, "approve", linkLineRefusal(dirs, err, ""))
+-	}
+-	result := approvedResult(d, dirs, record, written, peer)
+-	switch {
+-	case pinnedKey != "":
+-		result["pinned_release_key"] = pinnedKey
+-	case noReleaseKey:
+-		result["release_note"] = noReleaseTravelsNote
+-	}
+-	return output.Ok(out, map[string]any{peerEnvelopeKey: result})
+-}
+-
+ // approvalFailure returns the refusal of an approval that failed with cause.
+ // A failure after the record changed leaves the peer approved,
+ // so it also brings the peer's relay key line in step with the record.
+@@ -366,13 +297,18 @@ func approvalFailure(dirs peerengine.Dirs, record peerengine.Record, peer string
+ }
+ 
+ // approvedResult returns the envelope fields of an approval of peer that changed record.
+-// They name the farm server's pool and, on a farm-user machine, the notes of the change.
+-func approvedResult(d deps, dirs peerengine.Dirs, record peerengine.Record, written peerengine.PolicyWrite, peer string) map[string]any {
++// They name the farm server's pool beside capacity, the cap an approval with no --slots takes.
++// A capacity of 0 is one that could not be read, and is left out.
++// On a farm-user machine they also hold the notes of the change.
++func approvedResult(d deps, dirs peerengine.Dirs, record peerengine.Record, written peerengine.PolicyWrite, peer string, capacity int) map[string]any {
+ 	threads := d.threads()
+ 	pool := record.Pool()
+ 	result := map[string]any{
+ 		"peers": len(record.Peers), "approved": peer,
+-		"pool_slots": pool, "default_slots": farmserve.DefaultSlots(threads), "threads": threads,
++		"pool_slots": pool, "threads": threads,
++	}
++	if capacity > 0 {
++		result["default_slots"] = capacity
+ 	}
+ 	if pool > threads {
+ 		result["pool_note"] = fmt.Sprintf("the approved peers' slots sum to %d, above this machine's %d hardware threads; "+
+@@ -530,8 +466,8 @@ func ownUserOfferNote(before peerengine.Record, machine string) string {
+ 	if _, held := before.SetupPort(); !held {
+ 		lead += "first run `lym peer start` here, which records the SSH port an offer names; then "
+ 	}
+-	return lead + strings.Join(steps, "; ") + "; the approval replaces the peer's entry and its mode, and it repeats the --hubs and --slots given there before, " +
+-		"since an approval without them drops the hubs and resets the cap"
++	return lead + strings.Join(steps, "; ") + "; the approval replaces the peer's entry and its mode, " +
++		"and without --hubs and --slots it asks there for the hubs and takes that machine's slot capacity as the cap"
+ }
+ 
+ // linkLineRefusal returns the refusal of a verb whose record change went through and whose relay key line did not.
+diff --git a/internal/versioncli/testmain_test.go b/internal/versioncli/testmain_test.go
+new file mode 100644
+index 000000000..666da580c
+--- /dev/null
++++ b/internal/versioncli/testmain_test.go
+@@ -0,0 +1,17 @@
++// testmain_test.go runs the package's tests under the hermetic git environment and testmain.Main,
++// so no test reaches the operator's gitconfig, and every temp file lives in the process run directory.
++
++package versioncli
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/versioncli/version.go b/internal/versioncli/version.go
+new file mode 100644
+index 000000000..8e39551c0
+--- /dev/null
++++ b/internal/versioncli/version.go
+@@ -0,0 +1,105 @@
++// Package versioncli builds `lym version`.
++// The verb prints the running lym's build and the release serial this machine holds.
++// A check of two paired machines reads it to tell which lym each one runs.
++// The serial is the one the manifest in the machine's release directory names.
++// A machine that holds no release says so in a note, and a manifest that does not read is named beside the build.
++package versioncli
++
++import (
++	"io"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/buildinfo"
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/lymnet/lymrelease"
++)
++
++// versionEnvelopeKey is the envelope key the verb carries its result under.
++const versionEnvelopeKey = "version"
++
++// deps holds the seams the verb reads through, so a test hands in a build and a release directory of its own.
++type deps struct {
++	// build returns the running binary's VCS identity.
++	build func() buildvcs.Identity
++	// channel returns the build channel the deploy tool stamped, empty for an unstamped build.
++	channel func() string
++	// releaseDir returns the directory that holds this machine's release.
++	releaseDir func() (string, error)
++}
++
++// Command returns the cobra command for `lym version`.
++func Command() *cobra.Command {
++	return newCommand(deps{
++		build:   buildvcs.Running,
++		channel: func() string { return buildinfo.Channel },
++		releaseDir: func() (string, error) {
++			dirs, err := netstate.PeerDirs()
++			if err != nil {
++				return "", err
++			}
++			return dirs.Release.ReleaseDir(), nil
++		},
++	})
++}
++
++// newCommand builds `lym version` over d.
++func newCommand(d deps) *cobra.Command {
++	return &cobra.Command{
++		Use:         "version",
++		Short:       "print the running lym's build and the release serial this machine holds",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `version prints the running lym's build: its commit, shortened and marked when the
++tree was modified, the full revision, the modified flag, the commit time and the
++channel the deploy tool stamped. It also prints the serial of the release this
++machine holds, or a note that it holds none. It changes nothing and runs from
++any directory.
++
++Example:
++  lym version`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, _ []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), runVersion(cmd.OutOrStdout(), d))
++			return nil
++		},
++	}
++}
++
++// runVersion prints the build and the release serial this machine holds, and returns the exit code.
++// A release directory that does not resolve, or a manifest that does not read, is named in release_error.
++// Neither fails the verb.
++func runVersion(out io.Writer, d deps) int {
++	id := d.build()
++	result := map[string]any{"build": id.Label(), "vcs_revision": id.Revision, "vcs_modified": id.Modified}
++	if !id.Time.IsZero() {
++		result["vcs_time"] = id.Time
++	}
++	if channel := d.channel(); channel != "" {
++		result["channel"] = channel
++	}
++	serial, held, err := heldSerial(d)
++	switch {
++	case err != nil:
++		result["release_error"] = err.Error()
++	case held:
++		result["release_serial"] = serial
++	default:
++		result["release_note"] = "this machine holds no release"
++	}
++	return output.Ok(out, map[string]any{versionEnvelopeKey: result})
++}
++
++// heldSerial returns the serial of the release this machine holds, and false when it holds none.
++func heldSerial(d deps) (uint64, bool, error) {
++	dir, err := d.releaseDir()
++	if err != nil {
++		return 0, false, err
++	}
++	return lymrelease.ReleaseSerial(dir)
++}
+diff --git a/internal/versioncli/version_test.go b/internal/versioncli/version_test.go
+new file mode 100644
+index 000000000..e977b14f0
+--- /dev/null
++++ b/internal/versioncli/version_test.go
+@@ -0,0 +1,84 @@
++// version_test.go covers `lym version` through the command built over a fixed build and a temporary release directory.
++
++package versioncli
++
++import (
++	"bytes"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/google/go-cmp/cmp"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/testkit/netkit"
++)
++
++// printedVersion is the result `lym version` prints under its envelope key.
++type printedVersion struct {
++	Build         string `json:"build"`
++	VCSRevision   string `json:"vcs_revision"`
++	VCSModified   bool   `json:"vcs_modified"`
++	Channel       string `json:"channel"`
++	ReleaseSerial uint64 `json:"release_serial"`
++	ReleaseNote   string `json:"release_note"`
++}
++
++func TestVersionPrintsTheBuildAndTheHeldReleaseSerial(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	built := buildvcs.Identity{Revision: "0123456789abcdef0123", Modified: true}
++	tests := []struct {
++		name string
++		// serial is the serial of the release the machine holds, 0 for none.
++		serial uint64
++		want   printedVersion
++	}{
++		{"AHeldRelease", 42, printedVersion{
++			Build: "0123456789ab-modified", VCSRevision: built.Revision, VCSModified: true, Channel: "production", ReleaseSerial: 42,
++		}},
++		{"NoRelease", 0, printedVersion{
++			Build: "0123456789ab-modified", VCSRevision: built.Revision, VCSModified: true, Channel: "production",
++			ReleaseNote: "this machine holds no release",
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			releaseDir := t.TempDir()
++			if tt.serial > 0 {
++				lym := filepath.Join(t.TempDir(), "lym")
++				if err := os.WriteFile(lym, []byte("lym"), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				ref, pluginTar := netkit.Plugin(t, "plugin")
++				signed := netkit.Release(t, netkit.Signer(1), tt.serial, "abc", lym, ref, pluginTar)
++				if err := lymrelease.WriteRelease(releaseDir, signed, bytes.NewReader(pluginTar)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			d := deps{
++				build:      func() buildvcs.Identity { return built },
++				channel:    func() string { return "production" },
++				releaseDir: func() (string, error) { return releaseDir, nil },
++			}
++			var out bytes.Buffer
++
++			code := clihelp.Execute(newCommand(d), &out, nil)
++
++			var envelope struct {
++				Version printedVersion `json:"version"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil || code != 0 {
++				t.Fatalf("version exit = %d, output %q, error %v; want 0 with a JSON envelope", code, out.String(), err)
++			}
++			if diff := cmp.Diff(tt.want, envelope.Version); diff != "" {
++				t.Errorf("version mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/lymnet/peerengine/record.go b/lymnet/peerengine/record.go
+index f0a60d729..4461a7b17 100644
+--- a/lymnet/peerengine/record.go
++++ b/lymnet/peerengine/record.go
+@@ -140,6 +140,7 @@ type Approval struct {
+ // An approval with no offer changes only the hubs and slots of a peer already approved.
+ // Each offered hub the approval leaves out, and each accepted hub it drops, is recorded as declined.
+ // A hub the approval keeps that the offer does not list keeps the packages the record holds for it.
++// A declined hub that a change with no offer admits takes the packages it was declined with.
+ // An approved offer, from a token or from the store, leaves every pending offer of the machine out of the store,
+ // and the approved peer's key is no longer marked.
+ // On a farm-user machine, an offer whose public key differs from the approved peer's key revokes the old key:
+@@ -238,9 +239,13 @@ func Approve(dirs Dirs, approval Approval) (Record, PolicyWrite, error) {
+ 				declined = append(declined, DeclinedHub{Origin: hub.Origin, Packages: hub.Packages})
+ 			}
+ 			for i := range hubs {
+-				index := slices.IndexFunc(peer.Hubs, func(hub AcceptedHub) bool { return hub.Origin == hubs[i].Origin })
+-				if index >= 0 {
+-					hubs[i].Packages = peer.Hubs[index].Packages
++				inRecord := slices.IndexFunc(peer.Hubs, func(hub AcceptedHub) bool { return hub.Origin == hubs[i].Origin })
++				inDeclined := slices.IndexFunc(peer.Declined, func(hub DeclinedHub) bool { return hub.Origin == hubs[i].Origin })
++				switch {
++				case inRecord >= 0:
++					hubs[i].Packages = peer.Hubs[inRecord].Packages
++				case inDeclined >= 0:
++					hubs[i].Packages = peer.Declined[inDeclined].Packages
+ 				}
+ 			}
+ 		}
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 6c3e5d990..07009459a 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -84,6 +84,7 @@ Deviations:
+ - `peercli` uses `lymnet/peerengine` and calls the functions of `netstate`, `farmcore`, `gateslot`, `fabricengine`, `machinename`, `tenting`, `agentname`, `lymcwd`, `lymdirs`, `selfexec`, `gatecli`, `hubregistry`, `hubgeom` and `sshdest`.
+ - `reviewcli` uses `internal/reviewtask`, with no engine package of its own.
+ - `sandboxcli` uses `internal/sandboxhub`, with no engine package of its own.
++- `versioncli` calls the functions of `buildvcs`, `buildinfo`, `netstate` and `lymrelease`, with no engine package of its own.
+ - `viewcli` uses `internal/hubview` and calls the functions of `hubgeom`, `hubregistry`, `fabricengine`, `fabriclayout`, `boardengine`, `standalonestate`, `selfexec`, `proc`, `logger`, `shuttleengines`, `gatecli`, `gateslot`, `dobbyengine`, `orchcli`, `reedengine`, `shuttleengine`, `loomrecipe`, `shedrun`, `pairteardown`, `runfsm`, `burlerengine`, `landingshed`, `reportcli`, `reportengine`, `hubboard`, `farmserve` and `peerengine`, with no `viewengine`.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
+diff --git a/pattern/PATTERN-peer-join.md b/pattern/PATTERN-peer-join.md
+index 8587faeb2..fcb106899 100644
+--- a/pattern/PATTERN-peer-join.md
++++ b/pattern/PATTERN-peer-join.md
+@@ -34,7 +34,10 @@ Held by review alone.
+ Rule: Approving a peer: only the operator's yes to `lym peer approve`, after the pairing code both machines show matches, per hub; no strand and no tent approves. (test)
+ 
+ - Both machines derive the one code from both offers, and the operator checks that the two codes match before the yes.
++- Every approval shows the code and takes the yes at a terminal: of a pending offer, of a token and a change of an approved peer alike.
++  With no terminal it refuses.
+ - An approval names the hubs it takes by origin, and a hub not named gets no grant.
++  With no `--hubs` the operator picks them from a list; an approval that would leave a peer with no hub is refused.
+ - The verb refuses a strand and a tent.
+ 
+ Held by `TestPeerVerbs`' approve rows, `TestBothMachinesDeriveTheSamePairingCode` in `lymnet/peerengine` and the strand and tent refusals the rows cover.
+diff --git a/tools/sandbox/SANDBOX-CORE-SUITE.md b/tools/sandbox/SANDBOX-CORE-SUITE.md
+index 943158ce5..0a0ace4f1 100644
+--- a/tools/sandbox/SANDBOX-CORE-SUITE.md
++++ b/tools/sandbox/SANDBOX-CORE-SUITE.md
+@@ -454,6 +454,22 @@ Is anything on disk or in the hub's history different afterwards?
+ 
+ ---
+ 
++### S14 -- Which lym runs here
++
++**Goal:** "Find out which build of lym runs on this machine and which release it holds."
++
++**Covers:** version
++
++**Watch:** Does `lym version` print one `{"ok":true}` envelope?
++Does it hold `build`, `vcs_revision` and `vcs_modified`?
++Does it hold either `release_serial` or a `release_note` saying the machine holds no release?
++Does `lym version extra` refuse the argument?
++Is anything on disk different afterwards?
++
++**Verdict:** `OK` / `WARN` / `FAIL`
++
++---
++
+ reed has its own suite, `SANDBOX-REED-SUITE.md` in this same directory, launched via `sandbox/reed-suite.cmd`.
+ It needs a live tmux server and visual verification, a different test mode from this suite.
+ 
