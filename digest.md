@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:47:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:47:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-cli-misc
 
+- 12-19 17:47 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
 - 12-19 17:47 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
