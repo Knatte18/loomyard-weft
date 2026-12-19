@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:57:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:57:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shuttle
 
+- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
 - 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
@@ -1591,7 +1592,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:57 settle by ly:RELAY: handed question #9353 on to ly:orch, because the answerer escalated: Doubt, and a call on the run's gate-call budget that the records do not settle. D7 (decision-record.md lines 75-78) names two runs of the gate command, a before run and an after run, and the after run is made "on the part's final change". Lines 100-104 name one census run per package that misses its target, taken "on the after tree". The record sets no cap on after runs or census runs and does not mention a third after run. The "third (the one you allowed for a failure)" the asker cites is an allowance that appears in no record I can read. Whether the three template moves committed after the second after run justify a rerun of the after command (D7 asks only for an after run on the final change), and whether that run counts as the failure allowance or a new one, is the orch's decision. The same applies to the three censuses on the new tree (beamcli, boardengine and fabriccli). Hand it to the orch. The records give two points the orch can rest on. D7 requires the after figures and the census to describe the final tree, so a stale after run is not enough. The Added after Discussion entry (lines 126-130) gives fabriccli no D7 target, so a fabriccli census is not required by D7, which asks for censuses only of packages that miss a target. If the orch allows the run, the timed-host rule gives `--host local`: the record's D7 command (line 77) names it, and the rule allows `--host local` when the record names local times. The call is `lym gate test --tier 2 --host local --no-carry ./internal/battencli ./internal/beamcli ./internal/boardengine ./internal/fabriccli`.
 - 12-18 14:57 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 14:57 settle by ly:RELAY: started an answerer for question #9353 from ly:hubforge-batten-beam-board-fab:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## scoper-none-silent-nested-module
 
