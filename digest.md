@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:36:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:37:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-battencli
+
+- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## hub-templates-fabriccli
 
@@ -11,13 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## hub-templates-battencli
-
-- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T16 farmlive-test-sleep
 
