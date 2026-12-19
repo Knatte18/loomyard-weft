@@ -1,12 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/relayengine; the change under test edits the test or fixture files of github.com/Knatte18/loomyard/internal/relayengine, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/answerer-records-decision/.lym/verify/verify-4.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose",
+  "halt_kind": "budget-only",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "PR-Review → done",
-    "wait": ""
+    "last": "Finalize → stuck",
+    "wait": "landing stop: landing gate's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/relayengine; the change under test edits the test or fixture files of github.com/Knatte18/loomyard/internal/relayengine, after merging parent branch \"main\", so no rerun or fixer runs; output: /home/knatte/Code/loomyard-LYMHUB/answerer-records-decision/.lym/verify/verify-4.log; way forward: send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise \u003cpackage\u003e --reason \u003cwhy\u003e\", then run \"lym loom goto --to Finalize\" and \"lym loom resume\" in the task worktree; each package's budget finding line in the output names what rose"
   },
   "history": [
     {
@@ -239,6 +240,14 @@
       "output": "",
       "at": "2026-12-19T09:39:54Z",
       "started_at": "2026-12-19T09:39:54Z"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-19T09:43:20Z",
+      "started_at": "2026-12-19T09:40:03Z",
+      "budget_exempt": true
     }
   ],
   "product": {
