@@ -1,0 +1,16 @@
+{
+  "slug": "answerer-records-decision",
+  "handle": "T10",
+  "title": "Relay answerer settles a decision the run's records already imply, and lym records it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ede59689a073d017f9dc023787b1a945a3a904ae",
+  "landing_time": "2026-12-19T09:49:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
