@@ -1,6 +1,6 @@
 # Hold an in-process pass's network calls under a pause
 
-`dobby-pass-pause-gate` · Task · bug, dobby, tender · running · Darn-Write
+`dobby-pass-pause-gate` · Task · bug, dobby, tender · running · Drift-Verify
 
 ## Seen
 
