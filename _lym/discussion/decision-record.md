@@ -44,4 +44,11 @@ Rationale: Without --all a tier call runs only the diff scope, not the whole tre
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - neve-cpu-cells-missing (class scope, severity MEDIUM, open in rounds 1)
+  - tier1-comparison-omits-network-module (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
