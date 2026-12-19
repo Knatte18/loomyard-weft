@@ -564,7 +564,7 @@
       "isolated": false,
       "brief": "testtiming-redundancy-memory landed at 19:06 on 2026-12-19; its notice reached the orch only in a batched dobby report about 40 minutes later",
       "body": "## What happened\n\nOn 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56, with `land_notice: on`.\nIts notice reached the orch only as one of seven events in a `[dobby report]` batch, about 40 minutes later.\nThe orch was waiting for that landing to lift nine holds.\n\n## Cause\n\nThe shipped default `orch_wake_batched: \"landing,lym-settle\"` in `internal/dobbyengine/template.yaml` puts every landing in the batched report.\nThe loomyard hub now sets it to `lym-settle` in its own beam.yaml.\n\n## Scope\n\nA landing of a task with `land_notice` on wakes the orch at once in every hub:\ntake `landing` out of the shipped default, and make the role text and the key comment say that `land_notice` on means a wake.",
-      "status": "running · Drift-Expect",
+      "status": "running · Darn-Write",
       "created": "2026-12-19T18:32:28Z",
       "revised": "2026-12-19T20:28:24Z",
       "released": "2026-12-19T18:32:59Z",
