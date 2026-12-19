@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · running · Plan-Burler-Fix
+`test-cut-loom-plan` · Task · enhancement, testkit · running · Plan-Bouncer
 
 Decision record: [Sketch](decision-test-cut-loom-plan.md)
 
