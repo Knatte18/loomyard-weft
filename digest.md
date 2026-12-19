@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:50:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:50:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shuttle
 
+- 12-19 19:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 19:50 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F4: keep the !windows constraint on hookcmd_integration_test.go and accept the lost Windows compile of the env-file and status-line rows; every rule still sits in a row that runs on every host (the windows-rendered env-file rows take goos as a row parameter), card 13 and the plan review chose the constraint, and PATTERN-test-speed allows the platform term. The ruling leaves no fixer work, the round has no open BLOCKING finding and its live gate is not red.
 - 12-19 18:29 settle by ly:orch: hold lift, because testtiming-redundancy-memory landed as dea5cc256; the redundancy measurement is bounded now
 - 12-19 17:44 settle by ly:orch: hold: Waits for testtiming-redundancy-memory to land: its testtiming -redundancy calls hung Neve on 2026-12-19
@@ -1596,7 +1597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: body, because Correct the commands: lym tenter approve reads TENTER_CONFIG_DIR, not the working directory
 - 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status done → none, because Reopened: the commands lacked TENTER_CONFIG_DIR, so the approvals did not reach the hubs' _tenter
 - 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
-- 12-18 19:50 board-write by ly:triage: changed U2 approve-sandbox-agent-policy: triage_skip, because U2 is a user-type note; entry-types makes no task of it and it needs the operator to act from a host shell.
 
 ## U3 step-trial-step3-rerun-99d8c0f5
 
