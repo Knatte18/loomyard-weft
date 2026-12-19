@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:42:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:42:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-keep-runs-on-septim
 
+- 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
 - 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:46 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: project gate-speed → unattended-nights
