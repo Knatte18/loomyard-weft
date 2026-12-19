@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:04:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:05:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-start-label-attribution
+
+- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## peer-approve-hubs-slots
 
