@@ -631,7 +631,7 @@
       "isolated": false,
       "brief": "Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after",
       "body": "## Problem\n\nEach run keeps `loom drive`, an `--until-stop` keeper and its detached waiter, `loom checklist` and `creel hook-wait` alive.\n`lym-idle-process-memory` bounded the go-git object cache and set GOGC for waiting commands,\nbut its review left two findings outside it:\nno wait-only process is folded away, and no verb loads less;\nand no heap profile or after figure was taken.\nIts before table puts `loom step` at 167-227 MB and `beam dobby` at 264 MB.\n\n## Scope\n\n1. Fold each process that only waits for another into the process it waits on.\n2. Load only what each verb needs at start.\n3. Heap-profile every long-lived process kind, `gate` kinds included, from a test, and state the figures and a per-run total before and after in the change description.\n\nGoal: a few MB per waiting process and tens of MB per run.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-19T18:56:08Z",
       "revised": "2026-12-19T18:56:08Z",
       "released": "2026-12-19T18:56:14Z"
