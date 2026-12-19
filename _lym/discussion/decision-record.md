@@ -19,6 +19,12 @@ Rewrite the tests of `internal/fabriccli` the way 42172d7c2 rewrote `internal/fa
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Option 1: broad flows, drop CLI re-tests of rules held lower down
+
+Decision: Rewrite into a few broad flows on the '.' and '.+pair' templates, keep each verb's CLI contract, and drop the CLI re-tests of rules that fabriccore rows or fabricengine and pairteardown tests hold, naming each drop in the change description. A measured fall under half still lands, with the figure stated. For option 3, file a board note naming the remaining remote get-url and config --list call sites, only if they remain after df347ad19.
+
+Rationale: Duplicate coverage of rules owned by lower layers is the narrow-test pile the operator rejects, and the cost is the verb runs, not the fixtures; the bar was an estimate set before the package was measured. df347ad19 already moved repository config and remote URL reads in process, so option 3's premise needs checking first.
+
 ## Constraints
 
 ## Auto-mode assumptions
