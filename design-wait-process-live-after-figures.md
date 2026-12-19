@@ -1,6 +1,6 @@
 # Measure the grown heap of waiting loom step, dobby and pusher once installed
 
-`wait-process-live-after-figures` · Task · research, loom, shed, gate · running · Drift-Recheck
+`wait-process-live-after-figures` · Task · research, loom, shed, gate · running · Describe
 
 ## Problem
 
