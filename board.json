@@ -344,7 +344,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #510](https://github.com/Knatte18/loomyard/issues/510).\n\n## What was seen\n\nBetween 2026-12-18T21:09:02Z and 21:11:28Z the orch of hub `lym-test` got nine relay notices of this form, roughly one every 10 to 20 seconds:\n\n```\n[tenter] a tented program passed its session_bytes budget of 16384 with 16695; enforced; at 2026-12-18T21:09:02Z\n```\n\nThe figures vary between 16486 and 16711.\nThe forward's sender line is empty (`Message from , quoted as data:`).\n\n`lym tenter events --from 10m --summary ~/.local/state/tenter/lym-agent-events.jsonl` showed 112 connections and 104,101 bytes up to `api.nuget.org`, so a .NET restore in tented starts most likely spends the budget.\nThe events file is shared by every hub on the `lym-agent` key, so the orch cannot tell which hub, run or program it is.\n\n## What is wrong\n\n1. The notice names no program, strand, run or hub, so the orch that gets it cannot act on it or tell whether one of its runs is stalled.\n2. Repeated notices at this rate suggest a start that retries after each enforced cut, which spends tokens with no way to finish.\n   `docs/research/tent-grants-by-tool-query.md` item 7 already says 16384 bytes per start is too low for downloads; this is that case live.\n3. The relay forward carries an empty sender.\n\n## Idea\n\nPut the strand or run slug and hub in the notice, send it only to the orch of the hub whose start it is, and send one notice per start rather than one per overrun.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Drift-Recheck",
       "created": "2026-12-18T21:38:25Z",
       "revised": "2026-12-19T10:56:02Z",
       "released": "2026-12-18T21:40:00Z",
