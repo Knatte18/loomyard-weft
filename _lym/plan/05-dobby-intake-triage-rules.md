@@ -1,11 +1,11 @@
 # Card 5 — dobby-intake-triage-rules
 
 **Create:**
-- `plan:internal/dobbyengine#intakeConclusion` -> `type intakeConclusion struct`
-- `plan:internal/dobbyengine#concludeIntakeAt` -> `func concludeIntakeAt(waiting, recorded []int, level AutonomyLevel, moduleRuns bool) intakeConclusion`
-- `plan:internal/dobbyengine#triageAgentVerdict` -> `type triageAgentVerdict int`
-- `plan:internal/dobbyengine#judgeTriageAgent` -> `func judgeTriageAgent(report TriageAgentReport, written, unreadable bool, now, deadline time.Time) triageAgentVerdict`
-- `plan:internal/dobbyengine#TestIntakeTriageRules` -> `func TestIntakeTriageRules(t *testing.T)`
+- `internal/dobbyengine#intakeConclusion`
+- `internal/dobbyengine#concludeIntakeAt`
+- `internal/dobbyengine#triageAgentVerdict`
+- `internal/dobbyengine#judgeTriageAgent`
+- `internal/dobbyengine#TestIntakeTriageRules`
 
 **Edit:**
 - `internal/dobbyengine#daemon.concludeIntake`

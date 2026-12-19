@@ -26,3 +26,16 @@ Reads:
 - `internal/dobbyengine/starts.go` lines 540-800: taskLimitHolds, hubCapHolds, admitStart, the account-wait clearing and firstPassExited
 - `internal/dobbyengine/starts_test.go` lines 194-500: TestStartReady_RefusalsAndBackoff subtests
 - `internal/dobbyengine/starts_test.go` lines 1131-1202: laneProject, memberTask and the fast-lane table
+
+## Batch 04-dobby-cadence-rules, attempt 1
+
+Card 4 rules are in cadencerules.go (TestCadenceRules), card 5 rules in intakerules.go (TestIntakeTriageRules).
+Card 5 split handToModule out of handOrPost in module.go, so concludeIntake reads moduleRuns once.
+remindOfKnockOffs still checks the age of a due key, since two knock-offs may share one reminder key.
+The narrow tests the new tables cover are still in place for the package's cut card.
+
+Reads:
+- `internal/dobbyengine/waitreminder.go` lines 50-275: waitReminders, remindOfWaits and remindOfKnockOffs
+- `internal/dobbyengine/reportflush.go` lines 51-145: deliversBatched, reportFlush and readReportMark
+- `internal/dobbyengine/triageagent.go` lines 165-215: concludeTriageAgent
+- `internal/dobbyengine/intake.go` lines 66-130: concludeIntake

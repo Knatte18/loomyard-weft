@@ -1,0 +1,20 @@
+status: OK
+head_sha: 86ae5b9633e2f2f2227ca27d3ffa65be05d68678
+journal: |
+  Card 4 rules are in cadencerules.go (TestCadenceRules), card 5 rules in intakerules.go (TestIntakeTriageRules).
+  Card 5 split handToModule out of handOrPost in module.go, so concludeIntake reads moduleRuns once.
+  remindOfKnockOffs still checks the age of a due key, since two knock-offs may share one reminder key.
+  The narrow tests the new tables cover are still in place for the package's cut card.
+reads:
+  - path: internal/dobbyengine/waitreminder.go
+    lines: 50-275
+    holds: "waitReminders, remindOfWaits and remindOfKnockOffs"
+  - path: internal/dobbyengine/reportflush.go
+    lines: 51-145
+    holds: "deliversBatched, reportFlush and readReportMark"
+  - path: internal/dobbyengine/triageagent.go
+    lines: 165-215
+    holds: "concludeTriageAgent"
+  - path: internal/dobbyengine/intake.go
+    lines: 66-130
+    holds: "concludeIntake"

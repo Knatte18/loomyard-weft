@@ -1,15 +1,15 @@
 # Card 4 — dobby-cadence-rules
 
 **Create:**
-- `plan:internal/dobbyengine#apiErrorDue` -> `func apiErrorDue(memory RunNoticeState, key string, statusTime time.Time) (next RunNoticeState, notice, revive bool)`
-- `plan:internal/dobbyengine#waitCheckDue` -> `func waitCheckDue(now, last time.Time) bool`
-- `plan:internal/dobbyengine#waitRemindersDue` -> `func waitRemindersDue(now time.Time, interval time.Duration, waits map[string]OperatorWaitState, last map[string]time.Time) []string`
-- `plan:internal/dobbyengine#knockOffRemindersDue` -> `func knockOffRemindersDue(now time.Time, interval time.Duration, posts map[string][]openKnockOff, last map[string]time.Time) []string`
-- `plan:internal/dobbyengine#reportDue` -> `func reportDue(now time.Time, mark ReportMark, minutes int) bool`
-- `plan:internal/dobbyengine#advanceReportMark` -> `func advanceReportMark(mark ReportMark, listed []string, held map[string]bool, now time.Time) ReportMark`
-- `plan:internal/dobbyengine#batchedClass` -> `func batchedClass(class, batched string) bool`
-- `plan:internal/dobbyengine#keptPairsNotice` -> `func keptPairsNotice(worktree string, runs []RunView) string`
-- `plan:internal/dobbyengine#TestCadenceRules` -> `func TestCadenceRules(t *testing.T)`
+- `internal/dobbyengine#apiErrorDue`
+- `internal/dobbyengine#waitCheckDue`
+- `internal/dobbyengine#waitRemindersDue`
+- `internal/dobbyengine#knockOffRemindersDue`
+- `internal/dobbyengine#reportDue`
+- `internal/dobbyengine#advanceReportMark`
+- `internal/dobbyengine#batchedClass`
+- `internal/dobbyengine#keptPairsNotice`
+- `internal/dobbyengine#TestCadenceRules`
 
 **Edit:**
 - `internal/dobbyengine#daemon.apiErrorNoticeDue`

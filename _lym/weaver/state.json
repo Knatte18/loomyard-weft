@@ -1,14 +1,14 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "1691636f8c29c458a00c9b924352fb0f4bc29011d97dd25dfde72566fc550a55",
+  "planFingerprint": "9a66a9259f730003ec68aa714cbd773394262249976b77ff5bcd467347b73660",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
     "02-dobby-stall-rules.md": "adcffc7b2ee4f2b914b3996518cfcdbb78baf0936b55a3d49ebdd8a8b0b0911c",
     "03-dobby-start-rules.md": "7d8a5dfb7bff2be2d881cd7a8d90cee6ca42445960ceb8dc1ac9db821cd67bb0",
-    "04-dobby-cadence-rules.md": "ad965e3f1813f41d9f2b1f6828a4cea3b80d1cb5545ae69e6fb5bf7be8ebab2a",
-    "05-dobby-intake-triage-rules.md": "206be3d50d9ec68f547fe52a8f6b54453bf0ffd1260945d2c849022bfc1a9d1f",
+    "04-dobby-cadence-rules.md": "a145d2573aaaed30938c934667caaed19a4f0691e6aac2ac559eca837fa2f72f",
+    "05-dobby-intake-triage-rules.md": "31315c4ab5865eadac11fca4b8906d52cc5b4478cfe3e13035f95057cf066854",
     "06-dobby-lock-wait.md": "cc2d65e1d404a16cf73201cf8e4a3fd86df60fa9c215b86c47fa344c431b2b76",
     "07-dobby-rig.md": "3b7943c87055b6b465f5d09e638f7bb02b38b5761fe73a940cbe23c899fb7386",
     "08-dobby-pass-flows.md": "79d842f4943c00cf7e8297e968dd6823ee6284e7a7b6fb051fb50bbf4360b3a1",
@@ -909,6 +909,36 @@
       "cardShas": [
         "250af2875626fbc0ef1cfadce4089646f986674f"
       ]
+    },
+    "4": {
+      "slug": "dobby-cadence-rules",
+      "cards": [
+        "04-dobby-cadence-rules",
+        "05-dobby-intake-triage-rules"
+      ],
+      "cardHashes": {
+        "04-dobby-cadence-rules": "a145d2573aaaed30938c934667caaed19a4f0691e6aac2ac559eca837fa2f72f",
+        "05-dobby-intake-triage-rules": "31315c4ab5865eadac11fca4b8906d52cc5b4478cfe3e13035f95057cf066854"
+      },
+      "startSha": "250af2875626fbc0ef1cfadce4089646f986674f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:26:07Z",
+      "begunAt": "2026-12-19T16:26:07Z",
+      "endedAt": "2026-12-19T16:36:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-dobby-cadence-rules",
+        "status": "done",
+        "head_sha": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
+        "deviations": [
+          "internal/dobbyengine/intakerules.go",
+          "internal/dobbyengine/module.go"
+        ]
+      },
+      "cardShas": [
+        "86ae5b9633e2f2f2227ca27d3ffa65be05d68678"
+      ]
     }
   },
   "attempts": [
@@ -931,11 +961,22 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:18:37Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/04-dobby-cadence-rules-a1.yaml",
+      "strandGuid": "feee382440ed436c032f0c527545727f",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:26:07Z"
     }
   ],
   "batchEnds": {
     "1": "14dd47c381e2e6b4bd538495f6337b2295b35777",
-    "3": "250af2875626fbc0ef1cfadce4089646f986674f"
+    "3": "250af2875626fbc0ef1cfadce4089646f986674f",
+    "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678"
   },
-  "lastEnd": "250af2875626fbc0ef1cfadce4089646f986674f"
+  "lastEnd": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678"
 }
