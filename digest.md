@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:18:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:22:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
 - 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
