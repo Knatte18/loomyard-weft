@@ -1,6 +1,6 @@
 # Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive
 
-`dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten · running · PR-Review
+`dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten · landing · Finalize
 
 Both parts need one thing: a record of an llm driver's strand state that battenshed reads from a file, without a process, telling a live driver strand from a dead one, such as a heartbeat the driver writes.
 The strand reading today is the DriverStrand seam wired in battencli, through the multiplexer.
