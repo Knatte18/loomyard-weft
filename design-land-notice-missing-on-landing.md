@@ -1,6 +1,6 @@
 # A landing notice waits for the batched dobby report instead of reaching the orch at once
 
-`land-notice-missing-on-landing` · Task · bug, dobby, creel · running · Drift-Baseline
+`land-notice-missing-on-landing` · Task · bug, dobby, creel · running · Drift-Await
 
 ## What happened
 
