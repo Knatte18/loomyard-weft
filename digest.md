@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:07:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:07:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## answerer-verdict-seq-field
@@ -1047,7 +1047,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:18 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, because Both touch internal/gatecli (its farmlink test under bouncer-gate-misses-guards package dir); chain on the shared path, bouncer first for full auto.
 - 12-18 19:17 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on, touches, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
-- 12-18 14:07 board-write by ly:orch: changed T3 farm-own-user-test-leftover: depends_on
 
 ## burler-fix-no-accepted-review
 
@@ -1250,7 +1249,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: released
 - 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
-- 12-18 14:07 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
 
 ## weave-batch-skew-misclassed
 
@@ -1267,7 +1265,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
-- 12-18 14:07 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
 
 ## planparser-exten-followup-8869ec
 
@@ -1295,7 +1292,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T46 gates-skip-guards-and-new-tests: depends_on
 
 ## abandon-held-run-hangs
 
@@ -1516,7 +1512,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 14:58 landing by ly:DOBBY: burler-fork-audit-bare-repo-push: landed as bc805978b9d3
 - 12-18 14:35 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T54 burler-fork-audit-bare-repo-push: depends_on
 
 ## arras-hint-lacks-motif-reason
 
@@ -1546,13 +1541,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:25 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling: F2 accepted as a gap (pre-existing write-then-remove behaviour of CardPackages, outside the entry's goal; follow-up note filed). Bare continue because the judge's CONTINUE stands on F1 (relabelled design, design-wrong), whose fixer change (CardTargetDirs remap, SizeSource.IsFile) a fresh round must re-review.
 - 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 run-start by ly:DOBBY: started the run's first pass
 
 ## fork-git-guard-heredoc-data
 
 - 12-18 14:36 landing by ly:DOBBY: fork-git-guard-heredoc-data: landed as 835eeab5fdc9
 - 12-18 14:08 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T47 fork-git-guard-heredoc-data: depends_on
 
 ## loomcli-core-records-await
 
