@@ -1,6 +1,6 @@
 # Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory
 
-`preflight-untracked-dot-lym` · Task · bug, preflight, fabric · draft
+`preflight-untracked-dot-lym` · Task · bug, preflight, fabric
 
 Imported from [issue #515](https://github.com/Knatte18/loomyard/issues/515).
 
