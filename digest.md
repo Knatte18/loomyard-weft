@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:02:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:03:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shed
+
+- 12-19 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:02 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## git-reads-in-process
 
@@ -25,17 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 git-reads-in-pro-followup-da5076
 
 - 12-19 15:02 board-write by operator: created E4 git-reads-in-pro-followup-da5076 (note)
-
-## test-cut-shed
-
-- 12-19 15:02 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:29 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## test-cut-webster
 
