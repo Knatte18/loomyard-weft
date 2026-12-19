@@ -1,6 +1,6 @@
 # Replace the dobby's and batten's narrow tests with broad flows
 
-`test-cut-dobby-batten` · Task · enhancement, testkit · running · Drift-Await
+`test-cut-dobby-batten` · Task · enhancement, testkit · running · Drift-Expect
 
 Decision record: [Sketch](decision-test-cut-dobby-batten.md)
 
