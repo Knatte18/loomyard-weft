@@ -10506,3 +10506,4 @@
 {"time":"2026-12-19T15:38:41.086743789Z","id":"884c7f98d79ebe55","machine":"neve","actor":"ly:DOBBY","slug":"farm-keep-runs-on-septim","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T15:38:45.628121751Z","id":"0d35a7e2b31cc0aa","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-gate-report","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T15:39:02.80302116Z","id":"0979120a2a381039","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-19T15:39:20.230324916Z","id":"beb17b90cfdc20a7","machine":"neve","actor":"operator","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"replaced the decision record of T11 test-cut-reed","why":""}

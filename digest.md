@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:39:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:39:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 test-cut-reed
+
+- 12-19 15:39 board-write by operator: replaced the decision record of T11 test-cut-reed
+- 12-19 15:18 board-write by operator: replaced the decision record of T11 test-cut-reed
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:05 board-write by operator: changed T11 test-cut-reed: discussed, record_body_sha256
+- 12-19 15:05 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 15:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:05 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
+- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## test-cut-gate-report
 
@@ -177,21 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
 - 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
-
-## T11 test-cut-reed
-
-- 12-19 15:18 board-write by operator: replaced the decision record of T11 test-cut-reed
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:05 board-write by operator: changed T11 test-cut-reed: discussed, record_body_sha256
-- 12-19 15:05 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 15:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:05 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:21 board-write by ly:orch: changed T11 test-cut-reed: profile none → light
-- 12-19 14:21 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
 ## T1 test-cut-shuttle
 
@@ -1647,11 +1648,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by ly:orch: goto Finalize
 - 12-18 15:39 settle by ly:orch: hold lift
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by ly:RELAY: held hubforge-batten-beam-board-fab: the halt Finalize/20261218T153746.654191389Z-5 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume hubforge-batten-beam-board-fab`, because the halt is stamped settle: operator, so the run waits for the operator
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 15:39 settle by arbiter: driver spawn at blocked of Finalize: arbiter spawned, to attempt-1
 
 ## scoper-none-silent-nested-module
 
