@@ -1,6 +1,6 @@
 # Record Septim's kernel release from the real machine
 
-`farm-probe-wsl-o-followup-c9700c` · Task · enhancement, farm · landing · Finalize
+`farm-probe-wsl-o-followup-c9700c` · Task · enhancement, farm · done
 
 `lymnet/testkit/farmkit/probes/septim-osrelease` was rebuilt by hand in run farm-probe-wsl-only-on-wsl,
 from the kernel release named in the version lines of the other Septim recordings.
