@@ -2,7 +2,7 @@
 
 `test-cut-gate-report` · Task · enhancement, testkit
 
-Depends on: [`baseline-stale-branch`](design-baseline-stale-branch.md), [`test-growth-guard`](design-test-growth-guard.md)
+Depends on: [`test-growth-guard`](design-test-growth-guard.md)
 
 ## Goal
 
