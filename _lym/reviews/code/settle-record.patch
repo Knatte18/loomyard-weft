@@ -1,0 +1,561 @@
+diff --git a/internal/farmlive/ownuser_integration_linux_test.go b/internal/farmlive/ownuser_integration_linux_test.go
+index b3fa9fe58..6f00c654a 100644
+--- a/internal/farmlive/ownuser_integration_linux_test.go
++++ b/internal/farmlive/ownuser_integration_linux_test.go
+@@ -138,7 +138,7 @@ func TestAReleaseOfTheServersMachineInstallsOnTheMachineItServes(t *testing.T) {
+ 	opts.BuildID = buildIDOf(t, serving.Lym)
+ 	startServer(t, ownUserOptions(opts, serving))
+ 
+-	waitUntil(t, "the install of the release on the machine served", func() bool {
++	waitUntil(t, "the install of the release on the machine served", filepath.Dir(receiver.Lym), func() bool {
+ 		return buildIDOf(t, receiver.Lym) == deployedBuild
+ 	})
+ 	if got := storedSerial(t, receiver.Dirs.ReleaseDir(), signer); got != 10 {
+diff --git a/internal/farmlive/peerservice_integration_linux_test.go b/internal/farmlive/peerservice_integration_linux_test.go
+index 401c2590c..1d5605d61 100644
+--- a/internal/farmlive/peerservice_integration_linux_test.go
++++ b/internal/farmlive/peerservice_integration_linux_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/lymnet/lymrelease"
++	"github.com/Knatte18/lymnet/netdirs"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/peerservice"
+ 	"github.com/Knatte18/lymnet/testkit/netkit"
+@@ -31,15 +32,30 @@ const peerRecheck = 2 * time.Second
+ // pushLine is the line a service logs when a peer's release push reaches it.
+ const pushLine = "peerservice: receiving a release push"
+ 
++// roundLine is the debug line a service logs each time it weighs pushing its release over a link.
++// It weighs that as the link opens and at each recheck.
++const roundLine = "peerservice: weighing a push of this machine's release"
++
+ // lockedBuffer collects a process's standard error while the test reads it.
++// Each write wakes a wait of waitFor.
+ type lockedBuffer struct {
+ 	mu     sync.Mutex
+ 	buffer bytes.Buffer
++	// wrote holds one pending signal of a write since the last wake.
++	wrote chan struct{}
++}
++
++func newLockedBuffer() *lockedBuffer {
++	return &lockedBuffer{wrote: make(chan struct{}, 1)}
+ }
+ 
+ func (b *lockedBuffer) Write(p []byte) (int, error) {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
++	select {
++	case b.wrote <- struct{}{}:
++	default:
++	}
+ 	return b.buffer.Write(p)
+ }
+ 
+@@ -49,6 +65,20 @@ func (b *lockedBuffer) String() string {
+ 	return b.buffer.String()
+ }
+ 
++// waitFor checks the text collected so far after each write until holds reports true of it.
++// It fails the test past the session deadline.
++func (b *lockedBuffer) waitFor(t *testing.T, what string, holds func(string) bool) {
++	t.Helper()
++	deadline := time.After(sessionDeadline)
++	for !holds(b.String()) {
++		select {
++		case <-b.wrote:
++		case <-deadline:
++			t.Fatalf("%s did not happen", what)
++		}
++	}
++}
++
+ // peerMachine is one machine that runs a peer service: its own home, state and installed lym.
+ type peerMachine struct {
+ 	name, home, address string
+@@ -73,7 +103,7 @@ func newPeerMachine(t *testing.T, name, host, port, bin string) *peerMachine {
+ 	release := netkit.Machine(t, lymbin.InstallFarm(t, bin))
+ 	release.Dirs, release.Home = dirs.Release, home
+ 	return &peerMachine{
+-		name: name, home: home, address: net.JoinHostPort(host, port), release: release, dirs: dirs, log: &lockedBuffer{},
++		name: name, home: home, address: net.JoinHostPort(host, port), release: release, dirs: dirs, log: newLockedBuffer(),
+ 	}
+ }
+ 
+@@ -97,7 +127,7 @@ func (m *peerMachine) start(t *testing.T, peer *peerMachine) {
+ 	cmd.Env = append(os.Environ(),
+ 		"HOME="+m.home, "XDG_CONFIG_HOME="+filepath.Join(m.home, ".config"),
+ 		"XDG_STATE_HOME="+filepath.Join(m.home, "state"), "LYM_STATE_HOME="+filepath.Join(m.home, "state"),
+-		"LYM_LOG_LEVEL=info")
++		"LYM_LOG_LEVEL=debug")
+ 	cmd.Stderr = m.log
+ 	mustDo(t, cmd.Start())
+ 	m.process = cmd
+@@ -131,6 +161,11 @@ func (m *peerMachine) linked(t *testing.T, peer *peerMachine) bool {
+ 	return false
+ }
+ 
++// meetingsDir returns the directory of the machine's record of the peers it met, which a link's opening and end write.
++func (m *peerMachine) meetingsDir() string {
++	return filepath.Join(m.dirs.State, netdirs.PeersDirName)
++}
++
+ // pushes returns how many release pushes have reached the machine.
+ func (m *peerMachine) pushes() int {
+ 	return strings.Count(m.log.String(), pushLine)
+@@ -155,9 +190,15 @@ func (m *peerMachine) wantUntouched(t *testing.T, hash string) {
+ 	}
+ }
+ 
+-// stayLinked lets several rechecks pass on an open link, which records nothing a test can wait on.
+-func stayLinked() {
+-	time.Sleep(3 * peerRecheck)
++// stayLinked returns once three more rounds in which the machine could push to its peer are decided and sent.
++// A link's rounds run one after another, so the fourth round's line follows the third round's send.
++// An open link records nothing else a test can wait on.
++func (m *peerMachine) stayLinked(t *testing.T) {
++	t.Helper()
++	from := strings.Count(m.log.String(), roundLine)
++	m.log.waitFor(t, "four more link rounds of "+m.name, func(log string) bool {
++		return strings.Count(log, roundLine) >= from+4
++	})
+ }
+ 
+ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHolds(t *testing.T) {
+@@ -189,7 +230,8 @@ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHol
+ 		t.Helper()
+ 		want := hashOf(t, sender.release.Lym)
+ 		running := filepath.Join("/proc", strconv.Itoa(receiver.process.Process.Pid), "exe")
+-		waitUntil(t, "the receiver's process running the release's lym", func() bool {
++		// The restarted process records its new link after it starts, so the meetings record changes once it runs.
++		waitUntil(t, "the receiver's process running the release's lym", receiver.meetingsDir(), func() bool {
+ 			sum, err := lymrelease.FileSHA256(running)
+ 			return err == nil && sum == want
+ 		})
+@@ -209,16 +251,16 @@ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHol
+ 		receiver.start(t, sender)
+ 		sender.start(t, receiver)
+ 
+-		waitUntil(t, "the receiver's refusal of the release", func() bool {
++		waitUntil(t, "the receiver's refusal of the release", receiver.dirs.Release.PinDir(), func() bool {
+ 			refusal, refused, err := lymrelease.ReadRefused(receiver.dirs.Release)
+ 			return err == nil && refused && refusal.Serial == 5
+ 		})
+ 		receiver.wantUntouched(t, kept)
+ 		sender.stop()
+-		waitUntil(t, "the end of the link", func() bool { return !receiver.linked(t, sender) })
++		waitUntil(t, "the end of the link", receiver.meetingsDir(), func() bool { return !receiver.linked(t, sender) })
+ 		sender.start(t, receiver)
+-		waitUntil(t, "a later link", func() bool { return receiver.linked(t, sender) })
+-		stayLinked()
++		waitUntil(t, "a later link", receiver.meetingsDir(), func() bool { return receiver.linked(t, sender) })
++		sender.stayLinked(t)
+ 
+ 		if got := receiver.pushes(); got != 1 {
+ 			t.Errorf("release pushes to the receiver = %d; want the refused one alone", got)
+@@ -234,8 +276,8 @@ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHol
+ 		sender.start(t, receiver)
+ 
+ 		awaitInstalled(t, sender, receiver, 6)
+-		waitUntil(t, "the link of the restarted receiver", func() bool { return receiver.linked(t, sender) })
+-		stayLinked()
++		waitUntil(t, "the link of the restarted receiver", receiver.meetingsDir(), func() bool { return receiver.linked(t, sender) })
++		receiver.stayLinked(t)
+ 		if got := sender.pushes(); got != 0 {
+ 			t.Errorf("release pushes back to the sender = %d; want none", got)
+ 		}
+@@ -246,7 +288,7 @@ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHol
+ 		sender, receiver := pair(t, "127.0.3.", 1)
+ 		receiver.start(t, sender)
+ 		sender.start(t, receiver)
+-		waitUntil(t, "the link", func() bool { return receiver.linked(t, sender) && sender.linked(t, receiver) })
++		waitUntil(t, "the link", receiver.meetingsDir(), func() bool { return receiver.linked(t, sender) && sender.linked(t, receiver) })
+ 
+ 		hold(t, sender, 7, commit)
+ 
+@@ -260,9 +302,9 @@ func TestAPeerServiceInstallsOnlyAVerifiedNewerProbedReleaseAndPushesTheOneItHol
+ 		hold(t, sender, 8, commit)
+ 		receiver.start(t, sender)
+ 		sender.start(t, receiver)
+-		waitUntil(t, "the link", func() bool { return receiver.linked(t, sender) })
++		waitUntil(t, "the link", receiver.meetingsDir(), func() bool { return receiver.linked(t, sender) })
+ 
+-		stayLinked()
++		sender.stayLinked(t)
+ 
+ 		if got := receiver.pushes(); got != 0 {
+ 			t.Errorf("release pushes to the receiver = %d; want none", got)
+diff --git a/internal/farmlive/releaseprobe_integration_linux_test.go b/internal/farmlive/releaseprobe_integration_linux_test.go
+index ce322dffc..9015269be 100644
+--- a/internal/farmlive/releaseprobe_integration_linux_test.go
++++ b/internal/farmlive/releaseprobe_integration_linux_test.go
+@@ -11,7 +11,6 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+@@ -95,19 +94,11 @@ func TestAProbedReleaseIsInstalled(t *testing.T) {
+ 		sendParts(t, conn, parts)
+ 
+ 		// The new lym is renamed in last, so the release is installed once it is.
+-		deadline := time.Now().Add(time.Minute)
+-		for ; ; time.Sleep(10 * time.Millisecond) {
++		waitUntil(t, "the install of the release's lym", filepath.Dir(receiving.machine.Lym), func() bool {
+ 			sum, err := lymrelease.FileSHA256(receiving.machine.Lym)
+-			if err != nil {
+-				t.Fatal(err)
+-			}
+-			if sum == manifest.LymSHA256 {
+-				break
+-			}
+-			if time.Now().After(deadline) {
+-				t.Fatal("the release's lym was never installed")
+-			}
+-		}
++			mustDo(t, err)
++			return sum == manifest.LymSHA256
++		})
+ 	})
+ 
+ 	t.Run("AFailedProbeRefusesTheReleaseForThisAndLaterConnections", func(t *testing.T) {
+diff --git a/internal/farmlive/support_test.go b/internal/farmlive/support_test.go
+index 25033aa1b..c5bc1bfbc 100644
+--- a/internal/farmlive/support_test.go
++++ b/internal/farmlive/support_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fswatch"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/pollkit"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+@@ -40,11 +41,53 @@ func mustDo(t *testing.T, err error) {
+ 	}
+ }
+ 
+-// waitUntil polls done until it holds, failing the test past the session deadline.
+-func waitUntil(t *testing.T, what string, done func() bool) {
++// eventBackstop bounds how long a wait on file events goes without checking its condition,
++// so a change whose event the kernel dropped still ends the wait.
++const eventBackstop = time.Second
++
++// waitUntil checks done each time an entry of dir changes, until it holds, failing the test past the session deadline.
++// Until dir exists its parent is watched, and dir itself once it appears.
++// Where neither can be watched, it polls done.
++func waitUntil(t *testing.T, what, dir string, done func() bool) {
+ 	t.Helper()
+-	if !pollkit.Until(sessionDeadline, 5*time.Millisecond, done) {
+-		t.Fatalf("%s did not happen", what)
++	deadline := time.Now().Add(sessionDeadline)
++	var watcher *fswatch.Watcher
++	watched := ""
++	defer func() {
++		if watcher != nil {
++			watcher.Close()
++		}
++	}()
++	for {
++		target := dir
++		if !exists(dir) {
++			target = filepath.Dir(dir)
++		}
++		// The watch opens before the check, so a change between the two still wakes the wait.
++		if target != watched {
++			if watcher != nil {
++				watcher.Close()
++			}
++			opened, err := fswatch.Watch(target)
++			if err != nil {
++				watcher = nil
++				if !pollkit.Until(time.Until(deadline), 5*time.Millisecond, done) {
++					t.Fatalf("%s did not happen", what)
++				}
++				return
++			}
++			watcher, watched = opened, target
++		}
++		if done() {
++			return
++		}
++		if !time.Now().Before(deadline) {
++			t.Fatalf("%s did not happen", what)
++		}
++		select {
++		case <-watcher.Events():
++		case <-time.After(eventBackstop):
++		}
+ 	}
+ }
+ 
+diff --git a/internal/farmlive/update_integration_linux_test.go b/internal/farmlive/update_integration_linux_test.go
+index 23e2495c1..e9b16c192 100644
+--- a/internal/farmlive/update_integration_linux_test.go
++++ b/internal/farmlive/update_integration_linux_test.go
+@@ -156,7 +156,7 @@ func checkInstalled(t *testing.T, installed, build string) {
+ 		t.Errorf("installed build = %s; want %s", got, build)
+ 	}
+ 	previous := filepath.Join(filepath.Dir(installed), lymdirs.FarmPreviousServerName)
+-	waitUntil(t, "the removal of the previous binary", func() bool { return !exists(previous) })
++	waitUntil(t, "the removal of the previous binary", filepath.Dir(previous), func() bool { return !exists(previous) })
+ }
+ 
+ // farmHolding returns a state check for a provisioned farm of build whose Hello names the release with serial.
+@@ -251,7 +251,9 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	}
+ 	installs := func(machine lymrelease.Machine, build string) {
+ 		t.Helper()
+-		waitUntil(t, "the install of lym build "+build[:12], func() bool { return buildIDOf(t, machine.Lym) == build })
++		waitUntil(t, "the install of lym build "+build[:12], filepath.Dir(machine.Lym), func() bool {
++			return buildIDOf(t, machine.Lym) == build
++		})
+ 	}
+ 	cached := func(machine lymrelease.Machine) string {
+ 		return filepath.Join(lymrelease.PluginCacheDir(machine.Home, ref), "content")
+@@ -297,7 +299,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 
+ 	pinning := receives(signer, r0, "older")
+ 	joinHub(t, installed, "pinning", pinning)
+-	waitUntil(t, "the pin of the signer's key", func() bool { return pins(signer) })
++	waitUntil(t, "the pin of the signer's key", farmDirs.PinDir(), func() bool { return pins(signer) })
+ 
+ 	signed0 := release(signer, 5, r0, commit)
+ 	restartFirst(signs(signer, r0, signed0))
+@@ -339,7 +341,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	mustDo(t, os.WriteFile(cached(matching), []byte("other content"), 0o600))
+ 	joinHub(t, installed, "matching", matching)
+ 	// The release record is written after the plugin, and the lym needs no change.
+-	waitUntil(t, "the install on the machine of the farm's build", func() bool {
++	waitUntil(t, "the install on the machine of the farm's build", matching.Dirs.ReleaseDir(), func() bool {
+ 		return storedSerial(t, matching.Dirs.ReleaseDir(), signer) == 10
+ 	})
+ 	checkPlugin(matching)
+@@ -396,7 +398,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	secondListener, stopSecond := farmkit.StartOnAddressFrom(t, addressBelowEphemeralPorts, farmkit.ShortPaths(t),
+ 		holding(unreleased), func(opts *farmlisten.Options) { mustDo(t, farmlisten.MarkRepin(opts.Paths)) })
+ 	handPairing(t, installed, "second", secondListener.Addr)
+-	waitUntil(t, "the pin of the second key", func() bool { return pins(second) })
++	waitUntil(t, "the pin of the second key", farmDirs.PinDir(), func() bool { return pins(second) })
+ 	if got := storedSerial(t, storedDir, second); got != 0 {
+ 		t.Errorf("stored release serial after the repin = %d; want the old key's release dropped", got)
+ 	}
+@@ -473,7 +475,7 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	}
+ 	stopSecond = farmkit.RestartListener(t, secondListener)
+ 	keptDir := filepath.Join(deployDir, lymdirs.DeployKeptDirName)
+-	waitUntil(t, "the keep of release 30", func() bool { return storedSerial(t, keptDir, second) == 30 })
++	waitUntil(t, "the keep of release 30", keptDir, func() bool { return storedSerial(t, keptDir, second) == 30 })
+ 
+ 	stuck := scriptRunner(t, "exec sleep 600")
+ 	stopSecond()
+@@ -521,10 +523,10 @@ func TestAFarmSwapsOnlyToAVerifiedNewerReleaseAndCarriesItOn(t *testing.T) {
+ 	holding(signs(second, lym60, release(second, 60, lym60, commit)))(&secondListener)
+ 	stopSecond = farmkit.RestartListener(t, secondListener)
+ 	freshKept := filepath.Join(freshDir, lymdirs.DeployKeptDirName)
+-	waitUntil(t, "the keep of the farm's release 30", func() bool { return storedSerial(t, freshKept, second) == 30 })
++	waitUntil(t, "the keep of the farm's release 30", freshKept, func() bool { return storedSerial(t, freshKept, second) == 30 })
+ 	serveStarted()
+ 	farmkit.WaitState(t, secondListener.Paths, farmHolding(r60Build, 60))
+-	waitUntil(t, "the keep of release 60", func() bool { return storedSerial(t, freshKept, second) == 60 })
++	waitUntil(t, "the keep of release 60", freshKept, func() bool { return storedSerial(t, freshKept, second) == 60 })
+ 	checkFarm(r60Build, second, 60)
+ }
+ 
+@@ -550,7 +552,7 @@ func TestUpdate(t *testing.T) {
+ 		request := commandRequest(active.Answer().Tree, heldSleep("active", marker)+` wait`)
+ 		request.TimeoutSeconds, request.GraceSeconds = 600, 600
+ 		runOn(active, request, noTree)
+-		waitUntil(t, "the marker "+marker, func() bool { return exists(marker) })
++		waitUntil(t, "the marker "+marker, filepath.Dir(marker), func() bool { return exists(marker) })
+ 
+ 		dirtyMachine := releaseMachine(t, dirty, 2)
+ 		second := joinHub(t, installed, "two", dirtyMachine)
+diff --git a/lymnet/peerservice/release.go b/lymnet/peerservice/release.go
+index 0fdf48417..93f6aaf7d 100644
+--- a/lymnet/peerservice/release.go
++++ b/lymnet/peerservice/release.go
+@@ -30,6 +30,7 @@ func (d *Discovery) pushRelease(open *heldLink) error {
+ 	if machine.Lym == "" {
+ 		return nil
+ 	}
++	netlog.Debug("peerservice: weighing a push of this machine's release", "peer", open.peer)
+ 	signed, manifest, holds, err := farmlisten.HeldRelease(machine)
+ 	if err != nil {
+ 		netlog.Warn("peerservice: the held release is not read", "err", err)
+diff --git a/lymnet/testkit/farmkit/farmkit.go b/lymnet/testkit/farmkit/farmkit.go
+index 58e2382ce..9d623df20 100644
+--- a/lymnet/testkit/farmkit/farmkit.go
++++ b/lymnet/testkit/farmkit/farmkit.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmwire"
+ 	"github.com/Knatte18/lymnet/internal/tempdir"
++	"github.com/Knatte18/lymnet/internal/watch"
+ 	"github.com/Knatte18/lymnet/testkit/netkit"
+ )
+ 
+@@ -117,25 +118,119 @@ func start(t testing.TB, opts farmlisten.Options) (stop func(), failed error) {
+ 		}
+ 	})
+ 	t.Cleanup(stop)
+-	deadline := time.Now().Add(time.Minute)
+-	for ; ; time.Sleep(5 * time.Millisecond) {
+-		// A listener may end before it writes any record, so its end is watched beside the record.
++	// A listener may end before it writes any record, so its end is watched beside the record.
++	record, found, held := awaitState(t, opts.Paths, done, func(s farmlisten.State) bool {
++		// A record an earlier listener left at the paths names its bind cause, so only this one's counts.
++		return s.Address == opts.Addr && s.BindCause == ""
++	})
++	if held {
++		return stop, nil
++	}
++	select {
++	case <-done:
++		failed = ended
++		return stop, failed
++	default:
++	}
++	t.Fatalf("the listener on %s never bound; last record = %+v, found %v", opts.Addr, record, found)
++	return stop, nil
++}
++
++// stateWaitBound bounds a wait on a state record; no passing wait comes near it.
++const stateWaitBound = time.Minute
++
++// stateBackstop bounds how long a wait on a state record goes without reading it,
++// so a replace whose file event the platform dropped still ends the wait.
++const stateBackstop = time.Second
++
++// stateWatch wakes a wait on the state record at path.
++// It watches the record's directory, or that directory's parent while the directory cannot be watched.
++type stateWatch struct {
++	path     string
++	watcher  *watch.Watcher
++	onRecord bool
++}
++
++// advance moves the watch as close to the record as the directories present allow.
++func (w *stateWatch) advance() {
++	if w.onRecord || w.watchRecord() || w.watcher != nil {
++		return
++	}
++	dir := filepath.Dir(w.path)
++	parent, err := watch.Watch(filepath.Dir(dir), filepath.Base(dir))
++	if err != nil {
++		return
++	}
++	w.watcher = parent
++	// The directory may have appeared before its parent's watch opened.
++	w.watchRecord()
++}
++
++// watchRecord replaces the watch held with one on the record's directory, and reports whether that one opened.
++func (w *stateWatch) watchRecord() bool {
++	watcher, err := watch.Watch(filepath.Dir(w.path), filepath.Base(w.path))
++	if err != nil {
++		return false
++	}
++	w.close()
++	w.watcher, w.onRecord = watcher, true
++	return true
++}
++
++// events returns the channel of the watch held, or nil when none is.
++func (w *stateWatch) events() <-chan watch.Event {
++	if w.watcher == nil {
++		return nil
++	}
++	return w.watcher.Events()
++}
++
++func (w *stateWatch) close() {
++	if w.watcher != nil {
++		w.watcher.Close()
++	}
++}
++
++// awaitState reads the state record at paths each time it is replaced, until holds reports true of a record found.
++// It returns that record and true, or the last read and false once ended closes or stateWaitBound passes first.
++// A nil ended never closes.
++// While the record's directory is missing, it wakes as that directory appears in its parent.
++// Where neither directory can be watched, it reads the record every five milliseconds instead.
++func awaitState(
++	t testing.TB, paths farmlisten.Paths, ended <-chan struct{}, holds func(farmlisten.State) bool,
++) (record farmlisten.State, found, held bool) {
++	t.Helper()
++	watched := &stateWatch{path: paths.State}
++	defer watched.close()
++	deadline := time.Now().Add(stateWaitBound)
++	for {
++		// The watch opens before the read, so a replace between the two still wakes the wait.
++		watched.advance()
+ 		select {
+-		case <-done:
+-			failed = ended
+-			return stop, failed
++		case <-ended:
++			return record, found, false
+ 		default:
+ 		}
+-		record, found, err := farmlisten.ReadState(opts.Paths)
++		var err error
++		record, found, err = farmlisten.ReadState(paths)
+ 		if err != nil {
+ 			t.Fatalf("ReadState() error = %v", err)
+ 		}
+-		// A record an earlier listener left at the paths names its bind cause, so only this one's counts.
+-		if found && record.Address == opts.Addr && record.BindCause == "" {
+-			return stop, nil
++		if found && holds(record) {
++			return record, true, true
+ 		}
+ 		if time.Now().After(deadline) {
+-			t.Fatalf("the listener on %s never bound; last record = %+v, found %v", opts.Addr, record, found)
++			return record, found, false
++		}
++		replaced := watched.events()
++		if replaced == nil {
++			time.Sleep(5 * time.Millisecond)
++			continue
++		}
++		select {
++		case <-replaced:
++		case <-ended:
++		case <-time.After(stateBackstop):
+ 		}
+ 	}
+ }
+@@ -162,22 +257,15 @@ func RestartListener(t testing.TB, opts farmlisten.Options) (stop func()) {
+ 	}
+ }
+ 
+-// WaitState polls the state record until it satisfies holds, and returns it.
++// WaitState reads the state record each time the listener replaces it, until it satisfies holds, and returns it.
++// A wait past a minute fails the test.
+ func WaitState(t testing.TB, paths farmlisten.Paths, holds func(farmlisten.State) bool) farmlisten.State {
+ 	t.Helper()
+-	deadline := time.Now().Add(time.Minute)
+-	for ; ; time.Sleep(5 * time.Millisecond) {
+-		record, found, err := farmlisten.ReadState(paths)
+-		if err != nil {
+-			t.Fatalf("ReadState() error = %v", err)
+-		}
+-		if found && holds(record) {
+-			return record
+-		}
+-		if time.Now().After(deadline) {
+-			t.Fatalf("state never held what the test waits for; last = %+v, found %v", record, found)
+-		}
++	record, found, held := awaitState(t, paths, nil, holds)
++	if !held {
++		t.Fatalf("state never held what the test waits for; last = %+v, found %v", record, found)
+ 	}
++	return record
+ }
+ 
+ // Pairing returns what a farm server installed in installDir reads to pair with a caller of token at candidates.
