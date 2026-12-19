@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Plan-Bouncer round 1 escalated with cause budget. The budget facts say every input read and the live gate is green. One BLOCKING ledger entry is open, card13-triagestart-refusals-dropped (F1). The fixer report does not defer it: it records F1 as a ruling the parent already made (option b, under \"Added after Discussion (parent, 2026-12-19)\") and carried out in the plan. The accept is closed and the continue is open, and round 1 is below the hard cap. Under the call-rules budget rule, an open BLOCKING finding that is not deferred, with the continue open, means continue. Round 2 re-reviews the plan with F1's fix in place, along with the round-2 focus the judge carried over. The task's scope is still open because no Code-Review round has run, so I made no rulings and ruled nothing in scope. I made no commit, so no goto is needed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue test-cut-board-creel-slack"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/shed/test-cut-board-creel-slack/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/shed/test-cut-board-creel-slack/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step test-cut-board-creel-slack --until-stop --arbiter-attempt 1"
+}

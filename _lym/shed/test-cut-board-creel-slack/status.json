@@ -1,14 +1,13 @@
 {
   "current_producer": "Plan-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Plan-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/reviews/plan/round-1-escalation.md; decide with `lym loom circling accept test-cut-board-creel-slack` or `lym loom circling continue test-cut-board-creel-slack`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `test-cut-board-creel-slack` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/reviews/plan/round-1-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept test-cut-board-creel-slack\" or \"lym loom circling continue test-cut-board-creel-slack\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Plan-Bouncer",
     "last": "Plan-Bouncer → awaiting",
-    "wait": "bouncer Plan-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/reviews/plan/round-1-escalation.md; decide with `lym loom circling accept test-cut-board-creel-slack` or `lym loom circling continue test-cut-board-creel-slack`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {
