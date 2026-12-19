@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:09:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:09:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 api-retry-prompt-new-wording
@@ -1373,6 +1373,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:05 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 08:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:40 settle by ly:triage: the triage agent settled its line: tasks made: `cost-baseline-gate-noise-floor` (`cost-baseline-gate-noise-floor`), `tenter-bytes-notice-names-no-run` (`tenter-bytes-notice-names-no-run`), `review-fix-login-file-rule` (`review-fix-login-file-rule`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `cost-baseline-gate-noise-floor`, `tenter-bytes-notice-names-no-run`, `review-fix-login-file-rule`, because Each note touches different packages, so each became its own darn task, and all three were released with their waits set. The waits of the first two are tasks, not notes.
