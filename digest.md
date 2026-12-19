@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:47:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:48:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 test-cut-rank-by-cost
@@ -589,7 +589,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
 - 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
 - 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
-- 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 
 ## U2 step-cold-restore-sent-32a623a0
 
@@ -1599,6 +1598,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:48 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 19:43 settle by ly:triage: the triage agent settled its line: tasks made: `stale-five-hour-window-shown` (`stale-five-hour-window-shown`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stale-five-hour-window-shown`, because Made the bug note B1 a darn task of profile light (now T3), with touches internal/shuttleengine/claudeengine, and released it with no depends_on, as it names no wait and no open task overlaps it.
 - 12-19 19:43 board-write by operator: changed T6 stale-branch-baseline-halt: depends_on; removed T3 release-gate-farm-deadlock
