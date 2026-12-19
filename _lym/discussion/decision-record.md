@@ -33,3 +33,9 @@ Split the work by area and hand each to its own subagent.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-1fcd2a -->
+- Ruled by parent on 2026-12-19, on finding F1: Accept the reachable fall, about 340 processes to 4,720 in internal/loomcli tier1, as the outcome and keep the change description's To check entry; the fixture-setup processes go to fixture-pair-add-cheap, which already owns them.
+<!-- /lym:ruling parent-1fcd2a -->
