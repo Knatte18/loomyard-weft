@@ -10960,3 +10960,4 @@
 {"time":"2026-12-19T19:48:55.039016253Z","id":"9fc126e410964ec8","machine":"neve","actor":"ly:orch","handle":"T18","slug":"dobby-pass-wave-followup-004f87","kind":"board-write","what":"changed T18 dobby-pass-wave-followup-004f87: released","why":""}
 {"time":"2026-12-19T19:48:57.976042704Z","id":"cf344569a26b18c3","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 13 → 14 in the default layer","why":"Start the live-load measurement now, while about twelve runs drive"}
 {"time":"2026-12-19T19:48:57.976042705Z","id":"7869720c2dcc87cf","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 13 → 14 in the default layer","why":"Start the live-load measurement now, while about twelve runs drive"}
+{"time":"2026-12-19T19:49:02.521524655Z","id":"eb6b20742b37bc6a","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-wave-followup-004f87","kind":"run-start","what":"started the run's first pass","why":""}
