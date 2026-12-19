@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/shuttleengine/codexengine/hookcmd_test.go`
-- `plan:internal/shuttleengine/codexengine#TestHookCommands_RunUnderSh` -> `func TestHookCommands_RunUnderSh(t *testing.T)`
+- `internal/shuttleengine/codexengine#TestHookCommands_RunUnderSh`
 
 **Delete:**
 - `internal/shuttleengine/codexengine/guards_run_test.go`

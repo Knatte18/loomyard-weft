@@ -95,3 +95,15 @@ Reads:
 - `internal/shuttleengine/codexengine/prepare_test.go` lines 30-225: the widened TestPrepare_Launch flow
 - `internal/shuttleengine/codexengine/slicerule_test.go`: TestSliceReason rows
 - `internal/shuttleengine/codexengine/sandboxanswer_test.go`: TestSandboxProbeAnswer rows
+
+## Batch 19-codex-hook-table, attempt 1
+
+Both cards are committed; the redundancy tables, per-test deletion reasons and Loosened-Check trailers are in the body of "20: codex-cut".
+D7's before and after figures for the four packages are in the body of the empty commit "20: codex-cut (fix)" on top of it.
+The after call passed (call_id 1797707656019736720-980750, host neve); any later change to the four packages makes it stale.
+codexengine after card 20: 4546 test lines, 48 top-level tests, 26 tier1 processes (before 4808, 63, 26).
+The comment linter flags a doc-comment line that wraps at a comma; write one sentence per line.
+
+Reads:
+- `internal/shuttleengine/codexengine/hookcmd_test.go`: the one tier1 hook-command table and its row builders
+- `internal/shuttleengine/codexengine/prepare_test.go`: the Prepare flows: launch and lym home, refusals before writing, subagent terms and first turn

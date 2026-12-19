@@ -1,7 +1,7 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "fdf5d30c1e0555f18c42574e4a79ab035d2e0a1b83e7829163ee5350b456637c",
+  "planFingerprint": "9926a7225959d977f97a5a308ae5cd4ac364d958041c672f30bf18128f54f58f",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
@@ -22,7 +22,7 @@
     "16-codex-slice-rule.md": "72fcdb3264dd684c6e2602c1da4269a2aa78043aafef3867e8226bf6f795633d",
     "17-codex-sandbox-rule.md": "a34158b35f04ac77d2e42924e961b39e6d46295f26ec626d01de4a9b318b0032",
     "18-codex-prepare-flow.md": "85b18b39149acaefb1f5fcdb84f9b8d841cf4813539dc3a57123b1145d2efef6",
-    "19-codex-hook-table.md": "9fc45a6814fe2fda577416bc002ab9f67a23c9ed365aa79c820d33e35a092a1d",
+    "19-codex-hook-table.md": "1a1f733dfc6a68987c705652b1193a79da1c9891ffa9a92e57ce5aa0852ce6f8",
     "20-codex-cut.md": "cb65d91144b9d3650582058f0e8827a565e2d1725e3cd3048d3fe1d35174fb12"
   },
   "planOverviewFrameHash": "b64a0a3d6609f0f3d8130c0a6d98997362fef4c43cdcff994a43dbfb5c160423",
@@ -615,6 +615,32 @@
         "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e"
       ]
     },
+    "19": {
+      "slug": "codex-hook-table",
+      "cards": [
+        "19-codex-hook-table",
+        "20-codex-cut"
+      ],
+      "cardHashes": {
+        "19-codex-hook-table": "1a1f733dfc6a68987c705652b1193a79da1c9891ffa9a92e57ce5aa0852ce6f8",
+        "20-codex-cut": "cb65d91144b9d3650582058f0e8827a565e2d1725e3cd3048d3fe1d35174fb12"
+      },
+      "startSha": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T18:50:08Z",
+      "begunAt": "2026-12-19T18:50:08Z",
+      "endedAt": "2026-12-19T19:14:55Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "19-codex-hook-table",
+        "status": "done",
+        "head_sha": "92c7af0cec35975ad2f56917f358c437fc6a7568"
+      },
+      "cardShas": [
+        "92c7af0cec35975ad2f56917f358c437fc6a7568"
+      ]
+    },
     "2": {
       "slug": "root-gate-rules",
       "cards": [
@@ -757,6 +783,16 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:44:14Z"
+    },
+    {
+      "batch": 19,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/19-codex-hook-table-a1.yaml",
+      "strandGuid": "e39d8cbd67e2af1c7267bcdb877884af",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:50:08Z"
     }
   ],
   "batchEnds": {
@@ -765,8 +801,9 @@
     "13": "c55d7c1d515139812236f30726b607cd49ecb4b1",
     "15": "631795f75627fd8ca3febe6056fcc4090b45f153",
     "16": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e",
+    "19": "92c7af0cec35975ad2f56917f358c437fc6a7568",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "e40fbfab9c3a1e59aa78577b977f1d3ac428ac2e"
+  "lastEnd": "92c7af0cec35975ad2f56917f358c437fc6a7568"
 }
