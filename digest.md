@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:37:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:38:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-reexec-hol-followup-ef7bb3
 
+- 12-19 11:38 settle by ly:RELAY: batched the held-turn notice #9932 of ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer works on its question #9931
 - 12-19 11:37 settle by ly:RELAY: started an answerer for question #9931 from ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:34 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:26 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: released, status draft → none, because Operator 2026-12-19: release E4.
