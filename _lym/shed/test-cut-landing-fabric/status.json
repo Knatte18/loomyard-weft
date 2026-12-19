@@ -92,6 +92,28 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Discussion-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Plan-Bouncer",
+      "at": "2026-12-19T19:30:08Z",
+      "started_at": "2026-12-19T19:30:07Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Plan-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Plan-Bouncer",
+      "at": "2026-12-19T19:32:31Z",
+      "started_at": "2026-12-19T19:32:31Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Plan-Bouncer",
+      "machine": "neve"
     }
   ]
 }
