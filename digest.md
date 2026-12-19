@@ -3,6 +3,21 @@
 The important events of the 24 hours up to 2026-12-19T17:05:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## fixture-pair-add-cheap
+
+- 12-19 17:05 landing by ly:DOBBY: fixture-pair-add-cheap: landed as 09fd488225b5
+- 12-19 16:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 16:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 16:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F2 accept 37 git processes per pair add as a gap against the bar of 24 (the rest needs in-process ref and config writes, filed as a follow-up note); F3 drop the push fold, since the code and records stores are two local repositories and one push sends from one object store; F4 keep the origin probes, since they run exactly when the add makes the branch, to find a branch a removed pair left on origin. F1 closed by the verifier; no BLOCKING finding left open; gates green.
+- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
+- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
+- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
+
 ## T3 deploy-race-two-landings
 
 - 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: released, status draft → none, because triage of note deploy-race-two-landings: the made task carries no feature label and no operator hold
@@ -62,20 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## R1 cold-restore-measure
 
 - 12-19 16:56 board-write by ly:orch: created R1 cold-restore-measure (note)
-
-## fixture-pair-add-cheap
-
-- 12-19 16:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 16:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 16:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F2 accept 37 git processes per pair add as a gap against the bar of 24 (the rest needs in-process ref and config writes, filed as a follow-up note); F3 drop the push fold, since the code and records stores are two local repositories and one push sends from one object store; F4 keep the origin probes, since they run exactly when the add makes the branch, to find a branch a removed pair left on origin. F1 closed by the verifier; no BLOCKING finding left open; gates green.
-- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
-- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
-- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## farm-keep-runs-on-septim
 
