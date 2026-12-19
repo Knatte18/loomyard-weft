@@ -38,3 +38,8 @@ Rewrite the tests of `internal/boardengine` the way 42172d7c2 rewrote `internal/
 - Ruled by parent on 2026-12-19, on finding F2: Accept at the hard cap; the move of InstallReplay into each subtest after its copy goes to the follow-up task, which rewrites these fixtures next.
   Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
 <!-- /lym:ruling parent-b674ad -->
+
+<!-- lym:ruling parent-b1d9fe -->
+- Ruled by parent on 2026-12-19, on finding F3: Accept at the hard cap; deriving newOwnerFixture's paths from the template's fixture goes to the follow-up task, which rewrites these fixtures next.
+  Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
+<!-- /lym:ruling parent-b1d9fe -->
