@@ -1,40 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:40:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:40:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## test-cut-gate-report
-
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
-- 12-19 17:15 settle by ly:orch: decision add: F6: keep the gateLoadRefusal way-forward test, because The branch choice is behaviour only this test holds, and no row or flow reaching gateLoadRefusal is verified to take it; deleting it would drop the rule.
-- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
-- 12-19 17:15 settle by ly:orch: decision add: F5: one Compute table test, because D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
-- 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
-- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
-- 12-19 16:05 settle by ly:orch: resume
-- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
-- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
-- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-webster
 
+- 12-19 17:40 settle by piecer: the piecer settled the run-notice driver-dead|running|1797695941457279212 with respawn, because The dobby reported run test-cut-webster running at Weave with its driver strand dead since 2026-12-19T15:59:01Z; the run was not paused or halted. I ran `lym loom start`, which returned ok with driver go, and the status then showed a new trace (91d7b687e580027a) and a new vcs revision at Weave, so the run moved on under a live driver.
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:58 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 15:58 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
@@ -71,6 +42,36 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## test-cut-gate-report
+
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
+- 12-19 17:15 settle by ly:orch: decision add: F6: keep the gateLoadRefusal way-forward test, because The branch choice is behaviour only this test holds, and no row or flow reaching gateLoadRefusal is verified to take it; deleting it would drop the rule.
+- 12-19 17:15 board-write by operator: replaced the decision record of T10 test-cut-gate-report
+- 12-19 17:15 settle by ly:orch: decision add: F5: one Compute table test, because D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
+- 12-19 17:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:18 board-write by operator: changed T10 test-cut-gate-report: discussed, record_body_sha256
+- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
+- 12-19 16:05 settle by ly:orch: resume
+- 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:59 board-write by ly:orch: changed T10 test-cut-gate-report: body
+- 12-19 14:25 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:21 board-write by ly:orch: changed T10 test-cut-gate-report: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T10 test-cut-gate-report: depends_on
+- 12-19 14:20 board-write by ly:orch: created T10 test-cut-gate-report (task)
 
 ## test-cut-shed
 
@@ -1479,7 +1480,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:41 settle by ly:orch: decision add: The bump waits for tenter to give a nested start a writable temp dir, because Option A breaks lym gate test and card-verify from every tented session, which is how runs gate; option B leaves a host dir that persists between starts and that a session can plant in for later builds.
 - 12-18 17:40 settle by ly:RELAY: handed question #9479 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says to adapt every call site and remove lym-side workarounds the private /tmp and home make needless. It does not say whether gate tests run from inside a tented session may fail after the bump (A), whether the nested code run gets a per-run temp dir under ~/.cache/lym-agent (B), or whether the bump waits (C). The decision record's sections (Scope, Decisions, Constraints, Open risks) are empty, and the run has no plan. Option A drops a working capability and B widens what a session can plant for later builds, so the orch decides.
 - 12-18 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## tent-grants-by-c0d30c-decisions
 
