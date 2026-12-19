@@ -1,6 +1,6 @@
 # Copy fabriccli's test hubs from shared hubforge templates
 
-`hub-templates-fabriccli` · Task · enhancement, gate, testkit · starting · Open-IDE
+`hub-templates-fabriccli` · Task · enhancement, gate, testkit · running · Preflight
 
 ## Goal
 
