@@ -53,7 +53,7 @@
 Make `internal/driftengine`'s rig one file set per tier (D3), ahead of the package's rule, flow and cut cards.
 
 - First, before any card changes the package's tests, run `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./internal/driftengine -out .scratch/test-redundancy-test-cut-cli-misc.md` from the repository root, the overview's `## Shared Decisions` command.
-  This is the package's before-cut report: cards 4 and 6 delete tests before the cut card runs, so the report is taken here, while every test still stands.
+  This is the package's before-cut report: cards 4 and 5 delete tests before the cut card runs, so the report is taken here, while every test still stands.
   Its stderr line `redundancy: github.com/Knatte18/loomyard/internal/driftengine (<n> tests)` and its candidate list are the evidence the package's deletions rest on; the file is not committed.
   When the command fails or is refused, the card names the failure in its report, and the package's deletions go by D5's criteria alone.
 - `internal/driftengine/commitstore_test.go` becomes the `tier0` rig: it keeps `commitStore` and `newCommitStore`, and takes every per-verb fixture over that store and every tree writer, reader and config seeder the `tier0` files declare, the members listed above from `newBaselineFixture` to `requireRecordsCommits`.
@@ -64,7 +64,7 @@ Make `internal/driftengine`'s rig one file set per tier (D3), ahead of the packa
   It takes `readFile`, `slotFree`, `eventually`, `newCaptureFixture`, `newCompareFixture` and `holdLock` from `capture_test.go` and `compare_test.go`.
   Its build constraint is the one of every file using its helpers, no narrower (D3).
 - A move changes no name and no body, so no caller changes.
-  The near-duplicates the exploration found, `writeTree` and `writeCaptureTree`, `writeTestFile`, `writeExpectFile` and `writeFileString`, `readFile` and `readFileString`, `requireOneRecordsCommit` and `requireRecordsCommits`, and `seedLocalDrift` with `reinterpret_test.go`'s `writeLocalDrift`, now sit side by side; card 7 folds each pair into one once its deletions leave their callers.
+  The near-duplicates the exploration found, `writeTree` and `writeCaptureTree`, `writeTestFile`, `writeExpectFile` and `writeFileString`, `readFile` and `readFileString`, `requireOneRecordsCommit` and `requireRecordsCommits`, and `seedLocalDrift` with `reinterpret_test.go`'s `writeLocalDrift`, now sit side by side; card 6 folds each pair into one once its deletions leave their callers.
   `reinterpret_test.go` is the external package `driftengine_test` and cannot reach the rig, so `writeLocalDrift` stays there.
 - After the card, `lym quarry glyphs --text internal/driftengine` lists no fixture constructor or tree writer in a `*_test.go` file outside the two rig files, bar `writeLocalDrift`.
 

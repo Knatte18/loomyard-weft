@@ -1,13 +1,13 @@
-# Card 25 — orchcli-beam-flows
+# Card 24 — orchcli-beam-flows
 
 **Edit:**
 - `internal/orchcli#TestOrchInBeam`
 - `internal/orchcli#TestInstallPushNotifier`
 
 **Delete:**
-- `internal/orchcli#TestOrchIntegration_Refusals`
-- `internal/orchcli#TestReconcileNotifierFor`
-- `internal/orchcli#TestNotifyHalt_CarriesTheRunsAutonomy`
+- `internal/orchcli/refusal_integration_test.go`
+- `internal/orchcli/reconcilenotifier_integration_test.go`
+- `internal/orchcli/notifyhalt_integration_test.go`
 - `internal/orchcli#TestCreelNoticeTags`
 
 **Uses:**
@@ -15,14 +15,15 @@
 - `internal/orchcli#startHubOrchDaemon`
 - `internal/orchcli#postedMails`
 - `internal/orchcli#writeBeamAutonomy`
+- `internal/orchcli#refusalCase`
 - `internal/orchcli#TestWireCLI_EndDobbyMarksItsEndForTheNextDriver`
 
 **After:**
-- `22-orchcli-rigs`
-- `23-orchcli-rules`
+- `21-orchcli-rigs`
+- `22-orchcli-rules`
 
 **Intent:**
-Make `internal/orchcli`'s `tier1` flows the three D4 names, over the rig card 22 made.
+Make `internal/orchcli`'s `tier1` flows the three D4 names, over the rig card 21 made.
 
 - Beam up and down in a beam worktree: `TestOrchInBeam` becomes a table that brings the orch up in a beam pair through `BeamUp`, reads it among the hub's orchs, and brings it down through `BeamDown`, asserting the envelope, the hub's orch listing and the saved state.
   It takes `TestOrchIntegration_Refusals`'s cases as rows: `BeamUp` from a task pair and from a worktree that is neither prime nor beam is refused with the geometry's way forward, the only real-hub reach of `readBeamFacts`.

@@ -26,7 +26,7 @@ Make `TestDriftVerify` a table whose rows are the verify cases its subtests hold
   and the seed-rulings, run, Done-or-Stuck cases (no stored ruling, stored ruling, does-not-match, open range with its why).
   Every other subtest becomes one row, its assertions kept.
 - `TestDriftVerify_ParentAgreementCarriedWhileAsking` and `TestDriftVerify_RunAgentCapsTheParentAskByTheRunsStart` (`judgeparent_test.go`) drive the same verify pass, so each becomes a row of the table and is deleted.
-  `TestParentAgreementGate`, `TestJudgeAskLimit`, `TestJudgeAskLine` and `TestJudgementSummary` test other functions and stay for card 7 to judge.
+  `TestParentAgreementGate`, `TestJudgeAskLimit`, `TestJudgeAskLine` and `TestJudgementSummary` test other functions and stay for card 6 to judge.
 - A row asserts outcomes the package exports or records (D4): the `Result` the verb returns and the records the commit store holds, never an unexported field.
 
 The table holds the cases its subtests and the two folded tests hold, so its run time stays about the four seconds those take today in one `tier0` run.

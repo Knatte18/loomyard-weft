@@ -1,4 +1,4 @@
-# Card 28 — beam-dobby-rules
+# Card 27 — beam-dobby-rules
 
 **Create:**
 - `internal/beamcli/dobbyrules.go`
@@ -36,7 +36,7 @@
 - `internal/beamcli#hubDobbyDepsStarting`
 
 **After:**
-- `27-beam-rig`
+- `26-beam-rig`
 
 **Intent:**
 Move the dobby's rules that `internal/beamcli`'s tests reach only through a real hub (D2) into pure functions in the new production file `internal/beamcli/dobbyrules.go`.
@@ -58,7 +58,7 @@ Move the dobby's rules that `internal/beamcli`'s tests reach only through a real
 
 `TestDobbyRules` is in the new `tier0` file `internal/beamcli/dobbyrules_test.go`.
 It is one table per function with literal expectations, holding the cases the `tier1` tests reach today: each note kind and status; each run status and state; the prime and a beam; each landed-pair reason and none; each leftover kind's request; each junction, record and mark; root-driven and self-driven beams.
-These rules' tests are all `tier1` over real hubs (`TestHubIntakeDeps_ReadsTheBoard`, `TestTearDownLeftovers_…`, `TestOwnerArchiveBeforeRefusal_SkipsWhileAnAdoptCoversTheWorktree`, `TestHubStopWorktrees_SplitsBeamsFromTaskPairs`, `TestDobbyStatus_ShowsTheIdentityRefusal`), so the table is new (the overview's reading of D2); each keeps one wiring row in card 33 or 34.
+These rules' tests are all `tier1` over real hubs (`TestHubIntakeDeps_ReadsTheBoard`, `TestTearDownLeftovers_…`, `TestOwnerArchiveBeforeRefusal_SkipsWhileAnAdoptCoversTheWorktree`, `TestHubStopWorktrees_SplitsBeamsFromTaskPairs`, `TestDobbyStatus_ShowsTheIdentityRefusal`), so the table is new (the overview's reading of D2); each keeps one wiring row in card 32 or 34.
 The table adds under 0.1 seconds to one `tier0` run.
 
 Bound: no moved function waits, sleeps, locks, spawns or assigns a deps field.

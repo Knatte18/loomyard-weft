@@ -1,8 +1,17 @@
-# Card 8 — farm-rig
+# Card 7 — farm-rig
 
 **Create:**
 - `lymnet/farmserve/rig_test.go`
 - `lymnet/farmserve/rig_linux_test.go`
+- `plan:lymnet/farmserve#TestRun` -> `func TestRun(t *testing.T)`
+- `plan:lymnet/farmserve#pipeDial` -> `func pipeDial(answers map[string][]answer) func(context.Context, string, string) (net.Conn, error)`
+- `plan:lymnet/farmserve#awaitHello` -> `func awaitHello(t *testing.T, hellos <-chan farmwire.Hello, done <-chan error) farmwire.Hello`
+- `plan:lymnet/farmserve#caller` -> `func caller(token []byte, hellos chan<- farmwire.Hello, holds bool) answer`
+- `plan:lymnet/farmserve#options` -> `func options(t *testing.T, installDir string, pairing io.Reader) Options`
+- `plan:lymnet/farmserve#waitRecorder` -> `type waitRecorder struct`
+
+**Uses:**
+- `lymnet/farmserve/doc.go`
 
 **Edit:**
 - `lymnet/farmserve_test#tokenOne`
@@ -47,6 +56,7 @@
 - `lymnet/farmserve#closedBy`
 - `lymnet/farmserve#updaterIn`
 - `lymnet/farmserve#updateRequestBody`
+- `lymnet/farmserve#sessionDeadline`
 - `lymnet/farmserve#plentiful`
 - `lymnet/farmserve#atOnce`
 - `lymnet/farmserve#commandRequest`
@@ -76,9 +86,10 @@ Make `lymnet/farmserve`'s connect-and-lease helpers one rig file and its run-lea
   No package-level declaration of `farmserve` holds the name of a test or const of the switched files.
   The tests of the switched files keep their names: `TestServerLogsToItsRAMRoot`, which `pattern/PATTERN-gate-farm.md` cites, is still in `lymnet/farmserve`.
 - `lymnet/farmserve/rig_linux_test.go` is a support file of package `farmserve`, `untagged`, built on linux by its suffix like every file using its helpers.
-  It takes the run-lease and polling helpers of `runsession_integration_linux_test.go` that other `_linux` files use: `plentiful` to `heldSleep` above.
+  It takes the run-lease and polling helpers of `runsession_integration_linux_test.go`: `sessionDeadline` and `plentiful` to `heldSleep` above.
+  Some are read by other `_linux` files; the rest are run helpers that `TestRunSession`'s file reads today and that sit with them, `outcomeOf` among them, which card 13's socket rows use.
   The session-only helpers (`leasedSession` and its methods, `tarOf`, `strayingSleep`, `ownPID`, `exists` and the two `check…` helpers) stay beside `TestRunSession`.
-  `listenersocket_integration_linux_test.go`'s helpers move in card 14, which folds that file.
+  `listenersocket_integration_linux_test.go`'s helpers move in card 13, which folds that file.
 - `lymnet/farmserve/starthost_test.go` keeps only the farm-mode host it holds today (D3), and a farm server still starts only through `lymnet/testkit/farmstart`.
 - A move changes no name and no body, so no caller changes beyond the three package clauses.
 - After the card, no `_test.go` file outside the two rig files declares a helper they hold.

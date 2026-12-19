@@ -1,4 +1,4 @@
-# Card 6 — drift-capture-compare-flows
+# Card 5 — drift-capture-compare-flows
 
 **Edit:**
 - `internal/driftengine#TestRunCapture`

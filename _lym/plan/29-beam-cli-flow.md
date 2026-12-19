@@ -1,4 +1,4 @@
-# Card 30 — beam-cli-flow
+# Card 29 — beam-cli-flow
 
 **Create:**
 - `internal/beamcli/cli_integration_test.go`
@@ -14,7 +14,7 @@
 - `internal/beamcli/export_test.go`
 
 **After:**
-- `27-beam-rig`
+- `26-beam-rig`
 
 **Intent:**
 Add `internal/beamcli`'s one `tier1` CLI flow that reaches each verb's own refusal through a real hub (D4), folding the four refusal files.

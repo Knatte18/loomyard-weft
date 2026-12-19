@@ -1,4 +1,4 @@
-# Card 9 — farm-update-rules
+# Card 8 — farm-update-rules
 
 **Create:**
 - `lymnet/farmserve/updaterules.go`
@@ -26,7 +26,7 @@
 - `lymnet/farmserve#updateRecord.refuseRelease`
 
 **After:**
-- `8-farm-rig`
+- `7-farm-rig`
 
 **Intent:**
 Move the lease and update choice (D2) into pure functions in the new production file `lymnet/farmserve/updaterules.go`, in `lymnet/farmserve` and not `lymnet/farmcore`, which holds the hub side's decisions.
@@ -46,10 +46,10 @@ Move the lease and update choice (D2) into pure functions in the new production 
   `leaseSlots` and the scheduler's drain and update hold stay in `scheduler.go`, their rows in `TestScheduler`.
 
 Each function's table joins the `tier0` test that already tests its rule (D2), as a subtest table over its fact struct with literal expectations, so no top-level test is added:
-- `TestBeginRefusesWhileTheFarmDrains` takes the `updateBeginRefusal` rows: a draining farm, a build refused for good, an installed, a shared and a taken-from-another pending update, and a free farm; card 16 keeps it as the begin rule's table.
+- `TestBeginRefusesWhileTheFarmDrains` takes the `updateBeginRefusal` rows: a draining farm, a build refused for good, an installed, a shared and a taken-from-another pending update, and a free farm; card 15 keeps it as the begin rule's table.
 - `TestACallerOfAnotherBuildIsGrantedNoRun`, which `pattern/PATTERN-lym-release.md` cites for the mismatch refusal and the release offer, takes the `judgeReport` rows, one per branch; it keeps its name.
 - `TestBeginProvisionRefusesWhatItCannotMeet`, whose subtest holds the kept-off refusal's end, takes the `keptOffEnded` rows, one per admission.
-Their live-connection cases stay; card 16 judges them against these rows and card 13's serve flow.
+Their live-connection cases stay; card 15 judges them against these rows and card 12's serve flow.
 The rows add under 0.1 seconds to one `tier0` run.
 
 Bound: no moved function waits, sleeps, locks, spawns or assigns a deps field; the lock stays in `updater.begin`, and `connection.go`, a file `cmd/lym/daemonwakeups_test.go` lists, keeps its name.

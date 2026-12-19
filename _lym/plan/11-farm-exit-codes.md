@@ -1,4 +1,4 @@
-# Card 12 — farm-exit-codes
+# Card 11 — farm-exit-codes
 
 **Create:**
 - `lymnet/farmserve/exitcodes.go`
@@ -20,7 +20,7 @@
 - `lymnet/farmserve#ProbeMachine`
 
 **After:**
-- `8-farm-rig`
+- `7-farm-rig`
 
 **Intent:**
 Move the handoff's exit code and the probe's exit-code mapping (D2) into pure functions in the new production file `lymnet/farmserve/exitcodes.go`.
@@ -34,7 +34,7 @@ Move the handoff's exit code and the probe's exit-code mapping (D2) into pure fu
   `runOwnUserMode`'s pass-through of its child's code stays at its site.
 
 `TestModeExitCodes`, in the new `tier0` file `lymnet/farmserve/exitcodes_test.go` of package `farmserve`, opening with `tiercheck.Require`, is a table over both fact structs with each error wrapped as the modes see it and literal codes.
-The mapping has no `tier0` test: `TestHandoff` and `TestProbeSelfCheckThatFailsExitsFive` reach it only through a spawned server (`tier1`), so the table is new (the overview's reading of D2) and those tests keep one exit row each as wiring, in card 16.
+The mapping has no `tier0` test: `TestHandoff` and `TestProbeSelfCheckThatFailsExitsFive` reach it only through a spawned server (`tier1`), so the table is new (the overview's reading of D2) and those tests keep one exit row each as wiring, in card 15.
 The table adds under 0.1 seconds to one `tier0` run.
 
 Bound: the functions hold no wait, sleep, lock or spawn; `handoff.go`, a file `cmd/lym/daemonwakeups_test.go` lists, is not changed.

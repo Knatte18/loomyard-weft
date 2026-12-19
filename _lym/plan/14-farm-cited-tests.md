@@ -1,4 +1,4 @@
-# Card 15 — farm-cited-tests
+# Card 14 — farm-cited-tests
 
 **Edit:**
 - `lymnet/farmserve_test#TestAPeersLoginIsHeldToItsForcedCommandAndPorts`
@@ -13,7 +13,7 @@
 - `lymnet/farmserve#TestRunnerNamespacesAndMounts`
 
 **After:**
-- `8-farm-rig`
+- `7-farm-rig`
 
 **Intent:**
 Trim each `lymnet/farmserve` test a `pattern/` background cites to one case per clause its citations name, through the real mode (D4).

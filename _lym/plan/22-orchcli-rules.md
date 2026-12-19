@@ -1,4 +1,4 @@
-# Card 23 — orchcli-rules
+# Card 22 — orchcli-rules
 
 **Create:**
 - `internal/orchcli/choices.go`
@@ -32,7 +32,7 @@
 - `internal/orchcli#orchCLI.orchSpec`
 
 **After:**
-- `22-orchcli-rigs`
+- `21-orchcli-rigs`
 
 **Intent:**
 Move `internal/orchcli`'s rules that a test reaches only through a real hub (D2) into pure functions in the new production file `internal/orchcli/choices.go`.
@@ -55,7 +55,7 @@ Move `internal/orchcli`'s rules that a test reaches only through a real hub (D2)
   and the parent orch strand choice is `orchroute`'s walk (`parentOrchStrand` and `nearestLiveParent` pass their inputs on), a lower package's answer (D5).
 
 `TestOrchChoices`, in the new `tier0` file `internal/orchcli/choices_test.go`, is one table per function with literal expectations: each hold step; the same and another hub; a directory, a dot and an underscore directory, a file; and `StampAutonomy` over a level, its line carrying the stamp separator and the level.
-The hold rule's only test today, `TestUnderOwnHold`, is `tier1` over a real hub, so the table is new (the overview's reading of D2), and `TestUnderOwnHold` keeps one wiring row in card 26.
+The hold rule's only test today, `TestUnderOwnHold`, is `tier1` over a real hub, so the table is new (the overview's reading of D2), and `TestUnderOwnHold` keeps one wiring row in card 25.
 The table adds under 0.1 seconds to one `tier0` run.
 
 Bound: no moved function waits, sleeps, locks, spawns or assigns a deps field; `internal/orchcli/dobbywatch.go`, the package's file `cmd/lym/daemonwakeups_test.go` lists, and `start.go`, its ratchet-listed file, are not changed.

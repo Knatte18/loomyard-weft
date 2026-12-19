@@ -1,4 +1,4 @@
-# Card 10 — farm-provision-rule
+# Card 9 — farm-provision-rule
 
 **Create:**
 - `lymnet/farmserve/provisionrule.go`
@@ -17,7 +17,7 @@
 - `lymnet/farmserve#keptOffPolicy`
 
 **After:**
-- `8-farm-rig`
+- `7-farm-rig`
 
 **Intent:**
 Move the provision refusals of a provision start (D2) into a pure function in the new production file `lymnet/farmserve/provisionrule.go`.

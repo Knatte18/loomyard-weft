@@ -1,4 +1,4 @@
-# Card 17 — orch-rig
+# Card 16 — orch-rig
 
 **Create:**
 - `plan:internal/orchengine#watchEnv.withCompaction` -> `func (e *watchEnv) withCompaction() *watchEnv`
@@ -45,7 +45,7 @@
 Make `internal/orchengine/watcher_test.go`'s `watchEnv` and `internal/orchengine/fakecreel_test.go` the package's one rig (D3), the narrower environments folding into it as options.
 
 - First, before any card changes the package's tests, run `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./internal/orchengine -out .scratch/test-redundancy-test-cut-cli-misc.md` from the repository root, the overview's `## Shared Decisions` command.
-  It is the package's before-cut report, taken while every test still stands, since card 18 deletes tests before the cut card runs.
+  It is the package's before-cut report, taken while every test still stands, since card 17 deletes tests before the cut card runs.
   Its stderr line `redundancy: github.com/Knatte18/loomyard/internal/orchengine (<n> tests)` and its candidate list are the evidence; the file is not committed.
   When the command fails or is refused, the card names the failure in its report, and the package's deletions go by D5's criteria alone.
 
@@ -55,7 +55,7 @@ Make `internal/orchengine/watcher_test.go`'s `watchEnv` and `internal/orchengine
   `withRestarts` wires `WatchRestart` to record each restart and its scripted failure, the fields `restartEnv` adds, which move onto `watchEnv`;
   `stoppedAtUsageLimit` ticks the environment to the usage-limit stop `limitedWatchEnv` reaches.
   `newWatchEnv` keeps its signature, so its many callers do not change.
-- `newCompactEnv`, `newSoftEnv`, `newRestartEnv` and `limitedWatchEnv` become one-line calls of `newWatchEnv(t)` and the option, and `restartEnv` an alias-free wrapper over the moved fields, so their callers keep working; card 21 replaces each call with the option and deletes the wrappers.
+- `newCompactEnv`, `newSoftEnv`, `newRestartEnv` and `limitedWatchEnv` become one-line calls of `newWatchEnv(t)` and the option, and `restartEnv` an alias-free wrapper over the moved fields, so their callers keep working; card 20 replaces each call with the option and deletes the wrappers.
 - The rig's helpers the other test files declare move into `watcher_test.go`, names and bodies unchanged: the compaction helpers of `watcher_compact_test.go`, the pause helpers of `watcher_pause_test.go`, `assertRefusals` of `watcher_replies_test.go`, `stopOnLimit` and `restartStrand` of `restart_test.go`, and the stencil seeders the rig calls from `prompt_test.go`.
   `fakeCreel` stays in `fakecreel_test.go`; `watchloop_test.go`'s `flakySession` and lock helpers drive the loop's own error cap and binary check (D2), and `dobbywatch_test.go`'s fakes drive another seam, so they stay.
 - `seam_enforcement_test.go` is untouched (D5).
