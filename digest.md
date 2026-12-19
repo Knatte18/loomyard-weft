@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:53:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:53:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 test-cut-second-wave
 
+- 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
 - 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
 
 ## T9 test-cut-webster
@@ -1272,7 +1273,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 - 12-18 15:54 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
-- 12-18 15:53 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: body
 
 ## burler-fix-no-review-on-resume
 
