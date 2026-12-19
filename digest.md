@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## reedcli-ctrlc-smoke-flaky
 
+- 12-19 13:17 settle by ly:RELAY: handed question #9996 on to ly:orch, because the answerer's verdict does not read: yaml: unmarshal errors: line 16: cannot unmarshal !!seq into string
 - 12-19 13:17 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 13:02 settle by ly:RELAY: batched the held-turn notice #9997 of ly:reedcli-ctrlc-smoke-flaky:darn, because an answerer works on its question #9996
