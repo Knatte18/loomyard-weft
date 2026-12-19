@@ -1,0 +1,9 @@
+status: OK
+head_sha: 612e74ea7e3cb0d328143944450680448672e3ae
+journal: |
+  Card 29: internal/beamcli/cli_integration_test.go (package beamcli_test) holds TestCLI_EachVerbReachesItsOwnRefusal.
+  It keeps every case of the four deleted files as a row, the start and stop rows first because they assert an unreconciled hub.
+  For card 33's list, the four deleted tests are each held by rows of that flow.
+reads:
+  - path: internal/beamcli/cli_integration_test.go
+    holds: the tier1 refusal flow over the BeamHub and TaskHub templates, one row per verb case

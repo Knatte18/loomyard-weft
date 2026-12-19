@@ -194,3 +194,12 @@ The refused farm call started a cold fixer, which changed nothing.
 Reads:
 - `internal/beamcli/deps.go` lines 131-520: hubLandDeps: its beam helpers and the HeldSlugs, PushBeam and ParentUnmerged closures
 - `internal/beamcli/landrules.go`: heldSlugFacts, parentTipFacts, pushBeamFacts and the three pure landing rules
+
+## Batch 29-beam-cli-flow, attempt 1
+
+Card 29: internal/beamcli/cli_integration_test.go (package beamcli_test) holds TestCLI_EachVerbReachesItsOwnRefusal.
+It keeps every case of the four deleted files as a row, the start and stop rows first because they assert an unreconciled hub.
+For card 33's list, the four deleted tests are each held by rows of that flow.
+
+Reads:
+- `internal/beamcli/cli_integration_test.go`: the tier1 refusal flow over the BeamHub and TaskHub templates, one row per verb case

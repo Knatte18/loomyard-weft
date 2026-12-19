@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/beamcli/cli_integration_test.go`
-- `plan:internal/beamcli_test#TestCLI_EachVerbReachesItsOwnRefusal` -> `func TestCLI_EachVerbReachesItsOwnRefusal(t *testing.T)`
+- `internal/beamcli_test#TestCLI_EachVerbReachesItsOwnRefusal`
 
 **Delete:**
 - `internal/beamcli/create_integration_test.go`
