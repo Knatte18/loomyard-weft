@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:32:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:32:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 land-notice-missing-on-landing
@@ -1626,6 +1626,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 18:32 settle by ly:AUTONOMY: started the triage agent ly:triage over land-notice-missing-on-landing, because the note-to-task row gives the module the line's notes
 - 12-19 18:08 board-write by operator: changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory
 - 12-19 18:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 17:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
