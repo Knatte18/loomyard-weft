@@ -21,5 +21,6 @@
       "title": "D2 moves no function for the configured-dir, parent-orch and root-hold families",
       "digest": "0fb74607fd228638228c40d56c006e5afb7392359f377225835fcb3c8dd00cd2"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
