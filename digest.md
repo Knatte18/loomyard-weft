@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lym-wait-process-fold
 
+- 12-19 19:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 19:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 19:14 settle by ly:RELAY: batched the held-turn notice #10305 of ly:lym-wait-process-fold:darn, because an answerer works on its question #10304
 - 12-19 19:13 settle by ly:RELAY: started an answerer for question #10304 from ly:lym-wait-process-fold:darn, because an answerer reads the run's records before its question reaches the orch
