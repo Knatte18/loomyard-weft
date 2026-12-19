@@ -1,54 +1,37 @@
-# Answer a landing's repeated git reads in process or once
+# landing: share and serve in process more of Finalize's git reads
 
-A landing's Finalize used to start a `git` process for many reads it repeats:
-the paths changed between two commits, the merge-tree conflict check and the classification of the parent's tips.
-This change answers those reads in process where go-git answers as `git` would, and asks `git` once where it must.
-Writes, merges, fetches and pushes stay `git` processes.
+A landing `Finalize` starts many git processes, several of which read the same commits again.
+This change shares some of those reads and answers others in process.
+Writes, merges and pushes still run git.
 
-## What changes
-
-- `gitrepo.ChangedPaths` diffs the trees of two commits in process when the query has no filter and only plain pathspecs.
-  `git` answers a filter, a glob or magic pathspec, a tree or abbreviated revision,
-  and a repository with replace refs.
-  Like the other in-process reads, it also asks `git` for a wrapped handle,
-  a ref backend other than files, and an environment that redirects what `git` reads.
-- `gitrepo.MergeTree` keeps `git`'s answer for two full commit names of one repository for the life of the process.
-  The cache holds at most 256 answers and is emptied when it fills.
-- The fabric engine classifies a parent branch against its upstream with two ancestry checks in place of a commit count.
-  `HeadHoldsCommitsNotIn` uses one ancestry check.
-  Both run in process on a short history.
-- Finalize keeps the changed-path answer for each pair of full commit names it is asked about.
-  Its two pre-landing change checks ask for the same pair, so the second is answered from memory.
-- The `gitrepo` package doc and `pattern/PATTERN-gitrepo-client-boundary.md` list the changed-path read
-  among the reads that answer in process.
+- `Finalize` lists the changed paths of two full commit names once and reuses the answer.
+- `gitrepo.ChangedPaths` diffs the trees of two commits through go-git
+  when there is no filter and every pathspec is plain.
+  git answers the other queries, and those the in-process read cannot answer as git would.
+- `gitrepo.MergeTree` keeps git's answer for two full commit names of one repository.
+- `ReadParentTips` and `HeadHoldsCommitsNotIn` use ancestry checks, which run in process on a short history,
+  in place of commit counts and listings that run git.
 
 ## Design decisions
 
-- **Fall back, never approximate.**
-  The in-process diff sorts paths bytewise, which is `git`'s order for two trees.
-  A new `TestParity` step checks its answers, in order, against `git diff --name-only`
-  over edits, deletions, a mode change, a file replaced by a directory, and several pathspecs.
-- **Kept answers are keyed by commits, never by names.**
-  The merge of two commits and the paths between them are decided by the commits.
-  A kept answer therefore stays true however refs move.
-  A change to the repository's merge config or attributes during the process is not seen by a kept merge-tree answer.
-- **Fetches stay.**
-  The parent sync fetches, and the parent pair's fast-forward fetches again right after.
-  Both are kept, since a fetch writes remote-tracking refs.
-- **The merge base needed no change.**
-  It already reads in process, and Finalize already keeps the one it read before its merge.
+- Kept `MergeTree` answers are process-wide, so every caller reads them, not only `Finalize`,
+  the parent-merge check in `internal/websterengine` among them.
+  The commits fix the merged content, but a change to the repository's merge config or attributes
+  during a running process is not seen by a kept answer.
+- The merge base is still read at each step, in process.
+  It is taken from `HEAD`, which `Finalize`'s parent merge moves, so keeping it for a whole `Finalize` would be wrong.
 
 ## To check
 
-- **The git process target is not shown to be met.**
-  On this branch, the git census of `internal/loomcli` at tier1 counted 4,721 `git` processes in one run
-  and 4,718 in a second, neither with a failure.
-  The second run split them into 2,857 marked as fixture setup and 1,861 from other code.
-  The aim was a fall of at least 1,000 from an earlier count of 5,058.
-  That count was not taken on this change's base, so the fall this change alone gives is not measured.
-  The census still counts 315 `rev-list`, 146 `status` and 127 `fetch` processes from production code.
+- The git processes started by `internal/loomcli`'s integration tests fall far less than the 1,000 aimed for.
+  They measured 4,721 and 4,718, with the second parent-tip ancestry check running for every tip.
+  The starting figure of 5,058 was not measured on this change's base, so the fall of about 340 is approximate.
+- Parent-tip classification in `runParentTips` (`internal/fabricengine/parenttips.go`):
+  the second ancestry check runs only for a local tip that is not behind.
+  On a history past the in-process walk limit, a diverged tip, or a tip ahead by at least that limit,
+  starts two `git merge-base` processes where one `rev-list` ran before.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** `gitrepo`
+**Blast radius:** gitrepo
