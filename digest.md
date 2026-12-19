@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:13:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:13:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 dobby-reexec-hol-followup-ef7bb3
+
+- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
+- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## tent-session-bytes-overrun
 
@@ -38,10 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 - 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
 - 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## E4 dobby-reexec-hol-followup-ef7bb3
-
-- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## tent-policy-lag-claude-notice
 
