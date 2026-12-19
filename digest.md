@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:02:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:04:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-wait-process-fold
@@ -1460,12 +1460,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:45 board-write by ly:triage: changed T10 halt-note-flattens-stop-report: handle B2 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task by entry-types
 - 12-18 19:13 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as e11482f81da5
 - 12-18 19:13 board-write by operator: removed T4 halt-note-flattens-stop-report
-- 12-18 19:04 settle by ly:orch: resume
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:03 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:03 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-18 19:02 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 
 ## flaky-startcapture-wait-record
 
@@ -1634,6 +1628,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:04 board-write by operator: changed T2 land-notice-missing-on-landing: depends_on; changed T6 stale-branch-baseline-halt: depends_on; changed T7 lym-wait-process-fold: depends_on; removed T8 lym-idle-process-memory
 - 12-19 18:51 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 18:50 settle by ly:AUTONOMY: started the triage agent ly:triage over stale-branch-baseline-halt, farm-update-copy-back, because the note-to-task row gives the module the line's notes
 - 12-19 18:50 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
