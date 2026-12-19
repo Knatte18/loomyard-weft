@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## battencli-broad-flow-tests
 
+- 12-19 11:29 settle by ly:RELAY: handed question #9919 on to ly:orch, because the answerer escalated: The records do not state this leave, so case "you are in doubt" holds, and granting it would give what neither record grants. The board entry sets the target ("The package's git calls per tier run, as `lym gate report` gives them, fall by at least half.") but names no measurement or filtered gate calls. The decision record was written from the entry with no interview, and its Decisions, Constraints and Auto-mode assumptions are empty. The run has no plan. The asker wants up to nine tier1 gate calls on ./internal/battencli: eight filtered by -run on the unchanged base, to read per-group git counts, and one whole-package call after the rewrite. It says it can restructure without them and leave the after figure to the verify gate's record. Its scope note (rewrite tier1 tests only, tier0 tests stay) is an own call the entry does not state either: the Aim says to rewrite the tests of internal/battencli without naming a tier.
 - 12-19 11:29 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:29 settle by ly:RELAY: started an answerer for question #9919 from ly:battencli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 run-start by ly:DOBBY: started the run's first pass
