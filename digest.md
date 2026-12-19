@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:32:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:32:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 boardengine-git-calls-rest
+
+- 12-19 12:32 board-write by ly:orch: created E4 boardengine-git-calls-rest (note), because Rest of the cut boardengine-broad-flow-tests could not reach by rewriting tests (ruled at code round 2).
 
 ## boardengine-broad-flow-tests
 
