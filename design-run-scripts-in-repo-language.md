@@ -1,6 +1,6 @@
 # Refuse a run a helper script in another language than its repository's
 
-`run-scripts-in-repo-language` · Task · enhancement, loom, stencil · starting · Seed-IDE
+`run-scripts-in-repo-language` · Task · enhancement, loom, stencil · starting · Open-IDE
 
 ## Goal
 
