@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:47:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:47:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## U1 septim-wsl-memory-48gb
@@ -1681,6 +1681,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 20:47 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `septim-wsl-memory-48gb`; notes waiting: none; notes gone: none; tasks released: none, because Set a triage_skip on the one listed note: it is type user, which the rule set never makes a task, and it is a step on another machine (Septim).
 - 12-19 20:46 settle by ly:AUTONOMY: started the triage agent ly:triage over septim-wsl-memory-48gb, because the note-to-task row gives the module the line's notes
 - 12-19 20:38 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 20:23 board-write by operator: changed T1 farm-refuses-during-deploy-gap: depends_on; changed F1 wait-process-li-6068b4-decisions: depends_on; removed T8 wait-process-live-after-figures; removed U1 step-test-cut-gate-repo-f9c01ed5
