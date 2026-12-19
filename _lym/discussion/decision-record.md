@@ -26,6 +26,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): One more tier2 run for the after figures
+
+Decision: After the fix in b519421ae, run lym gate test --tier tier2 --host farm ./internal/ideengine once more, with the same host as the before figures, and take the after figures from lym gate report tier2 latest. A further failure is fixed and reported, not rerun without asking.
+
+Rationale: The failed run ended the Spawn scenario early, so its cost figures are no after figure; the pilot's whole point is that comparison.
+
 ## Constraints
 
 ## Auto-mode assumptions
