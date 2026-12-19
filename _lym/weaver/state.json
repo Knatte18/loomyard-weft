@@ -1,17 +1,17 @@
 {
   "runGuid": "9591ba371de754d2024d5b42b43eea76",
   "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
-  "planFingerprint": "54ca3df98ca45074c8399bb5ee13f91d05086665b53216bc68bbd224aa8c7d89",
+  "planFingerprint": "edadf9f5f540826947e0f4688f71e7fd2e65a6c43bd6863e9424344b987c83c7",
   "planFileHashes": {
     "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
-    "01-gatecli-rig.md": "6c0bb622163260ba15b5d202c3a567b23489dbe73beba9c4af86fd4e078a616e",
+    "01-gatecli-rig.md": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d",
     "02-tier-share-rules.md": "38805127241819c2ea51f042d9421005d1d4e700ef4aea6b81e51c8ec9077e0e",
     "03-scope-flow-steps.md": "458bc5f852317adfe6fb9a85c32fa7b484825deff15d38e81ca4f86daa43fdfb",
     "04-cli-target-tables.md": "d2641c659f872b92940c6a37075db8837a1211582deb0655ff3c8600b81a2102",
     "05-reader-tables.md": "e37844ecae909b01223a57d892ff1cd07c111f0652fe73abb0c20a243461b6be",
     "06-budget-green-flows.md": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8",
     "07-red-first-flow.md": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
-    "08-narrow-tier1-steps.md": "916261e02a7bd4fcb752c0b29204c7553649043f42dd36efc63df234a49d703a",
+    "08-narrow-tier1-steps.md": "a68ba07ca0fe13547864be4a4a054583d64eb08b201a3684a8c01267767e7f74",
     "09-farm-tier0-tables.md": "f767690cd9868db3f48485d3f81476f2fe4cc7f70ea9274964ef56fdeaea82e9",
     "10-farm-tier1-flows.md": "5b398b5156874c86e5f43a1fcf66587a5ee3169c18c994923850170d76b18631",
     "11-gatecli-deletions.md": "651ade4a943f282ac7031cb63fe1ba99582f6bba34b1aa2ee520b14e4fe2b787",
@@ -140,7 +140,7 @@
         "08-narrow-tier1-steps"
       ],
       "profile": "dag",
-      "estimate": 167596,
+      "estimate": 167476,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -156,7 +156,7 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 5512,
+        "read_union": 5452,
         "cards": [
           {
             "card": 5,
@@ -180,13 +180,13 @@
           },
           {
             "card": 8,
-            "card_text": 720,
+            "card_text": 660,
             "reads": {
               "package:internal/gatecli": 2000,
               "tests:internal/gatecli": 2000
             },
             "messages": 8.64,
-            "written": 60336.00000000001
+            "written": 60276.00000000001
           }
         ]
       }
@@ -331,7 +331,7 @@
         "14-reportengine-deletions"
       ],
       "profile": "dag",
-      "estimate": 107606,
+      "estimate": 107798,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -347,12 +347,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 9704,
+        "read_union": 9896,
         "cards": [
           {
             "card": 14,
             "card_text": 672,
             "reads": {
+              "file:.scratch/test-cut-gate-report-figures.md": 192,
               "file:.scratch/test-redundancy-test-cut-gate-report.md": 1032,
               "package:.scratch": 2000,
               "package:internal/reportengine": 2000,
@@ -373,14 +374,23 @@
         "01-gatecli-rig"
       ],
       "cardHashes": {
-        "01-gatecli-rig": "6c0bb622163260ba15b5d202c3a567b23489dbe73beba9c4af86fd4e078a616e"
+        "01-gatecli-rig": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d"
       },
       "startSha": "ee855466727454189d0bdca911ba1ac9c4546f6d",
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:29:38Z",
       "begunAt": "2026-12-19T17:29:38Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T19:03:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-gatecli-rig",
+        "status": "done",
+        "head_sha": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
+      },
+      "cardShas": [
+        "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
+      ]
     }
   },
   "attempts": [
@@ -394,10 +404,20 @@
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:29:38Z"
+    },
+    {
+      "batch": 1,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/01-gatecli-rig-a2.yaml",
+      "strandGuid": "73be651c8c58a153e3cf82ef63f6487e",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T18:39:14Z"
     }
   ],
   "batchEnds": {
-    "1": "ee855466727454189d0bdca911ba1ac9c4546f6d"
+    "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
   },
-  "lastEnd": "ee855466727454189d0bdca911ba1ac9c4546f6d"
+  "lastEnd": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc"
 }

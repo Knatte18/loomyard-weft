@@ -1,0 +1,14 @@
+status: OK
+head_sha: 5c26fdebb663c32d62f5db1d015c907cf76cd7bc
+journal: |
+  Card 1 is committed. internal/gatecli's test lines after it are 25301, the same as at the merge base ee8554667, so later cards' ceilings count from there.
+  The before figures are in .scratch/test-cut-gate-report-figures.md (not committed).
+  The portable rig is internal/gatecli/rig_test.go; the Linux farm rig and farm helpers are in farmrun_integration_linux_test.go.
+  The card gate does not run the farm and .NET tests marked for other keys; after a change to their rig, run them with the -run filter the gate names (they passed after card 1).
+  The farm runs can wait several minutes for slots.
+reads:
+  - path: internal/gatecli/rig_test.go
+    holds: "gate runners, scenarioHub, scopesHub, detachRig, fixture seeders, requireSlotsFree, setGateKey"
+  - path: internal/gatecli/farmrun_integration_linux_test.go
+    lines: 110-720
+    holds: "farmRig, newFarmRig and the farm helpers moved from the other farm files (dotnetFarmRig, peerLink setup methods, sshPairing, runTierShell, runBuildShell)"
