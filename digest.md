@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:49 knock-off by ly:DOBBY: knock-off boardengine-broad-flow-tests Code-Bouncer/20261219T124853.134680388Z-5: awaiting at Code-Bouncer, class budget-escalation, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: bouncer Code-Bouncer: round 3 escalated to the parent (cause: budget); brief at _lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decid; way forward: reply here with how to settle it
 - 12-19 12:49 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:49 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:49 settle by ly:RELAY: held boardengine-broad-flow-tests: the halt Code-Bouncer/20261219T124853.134680388Z-5 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume boardengine-broad-flow-tests`, because the halt is stamped settle: operator, so the run waits for the operator
