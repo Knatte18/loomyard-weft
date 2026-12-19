@@ -1,7 +1,7 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "f95f4397c7843e1543a8ee684fadec1e56850bc267b70a4fd167008b444fbbdd",
+  "planFingerprint": "b5e75850392f72803a0071fecfaf57a2cb62e63c85274ff0d4ab00bce88a2e8f",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
@@ -14,7 +14,7 @@
     "08-root-startup-flow.md": "a047aa2a97d850b89624071de2527ef1666136c085250fee764adeaaa175f318",
     "09-root-cut.md": "7d89c12d9a7043dd10fe56e7465679eead9e4a4afdf104ac5ec60f3b49dc0948",
     "10-claude-rig.md": "c313929d850e1e108a9ec2ff91bda545456560c51b6588315fb5f0afc1df8a93",
-    "11-claude-slice-rule.md": "e36e42901a23f311d0a91459c8444c26de4c76653caf5dc6416fbbe332f24762",
+    "11-claude-slice-rule.md": "25009aff35c1b3a5ca2d0250932ea38db2c74a957d82e8d60185a961612f1e82",
     "12-claude-prepare-flow.md": "f186a6b9f1befec4639fcd9c328e2b631f68115bb06fcba7ac35ac4e7535ff53",
     "13-claude-hook-table.md": "a87da144d8345291a2f1c6acc2d835f6f2081b2105ffdcc4215ca14c7ab77004",
     "14-claude-cut.md": "7013195e8182d8090a6eb4064fd130e2cd58e6fc7565324784d62a5f1bc96694",
@@ -503,6 +503,34 @@
         "76a39304619aed5cecfab34816577828fb70f7ef"
       ]
     },
+    "10": {
+      "slug": "claude-rig",
+      "cards": [
+        "10-claude-rig",
+        "11-claude-slice-rule",
+        "12-claude-prepare-flow"
+      ],
+      "cardHashes": {
+        "10-claude-rig": "c313929d850e1e108a9ec2ff91bda545456560c51b6588315fb5f0afc1df8a93",
+        "11-claude-slice-rule": "25009aff35c1b3a5ca2d0250932ea38db2c74a957d82e8d60185a961612f1e82",
+        "12-claude-prepare-flow": "f186a6b9f1befec4639fcd9c328e2b631f68115bb06fcba7ac35ac4e7535ff53"
+      },
+      "startSha": "0eb4d2ee52677730cd7210e87ff48259ce6e3428",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:55:32Z",
+      "begunAt": "2026-12-19T16:55:32Z",
+      "endedAt": "2026-12-19T17:10:51Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-claude-rig",
+        "status": "done",
+        "head_sha": "85f2cea04dcc37a8afc4fb93e614b418299c8b71"
+      },
+      "cardShas": [
+        "85f2cea04dcc37a8afc4fb93e614b418299c8b71"
+      ]
+    },
     "2": {
       "slug": "root-gate-rules",
       "cards": [
@@ -594,12 +622,23 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:03:17Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/10-claude-rig-a1.yaml",
+      "strandGuid": "6f7968e994ebdf73a50638a7ff218053",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:55:32Z"
     }
   ],
   "batchEnds": {
     "1": "76a39304619aed5cecfab34816577828fb70f7ef",
+    "10": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
+  "lastEnd": "85f2cea04dcc37a8afc4fb93e614b418299c8b71"
 }

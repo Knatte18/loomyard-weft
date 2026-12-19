@@ -40,3 +40,21 @@ Reads:
 - `internal/shuttleengine/flow_test.go`: session, gated, usage-limit and startup flows over the rig
 - `internal/shuttleengine/limitrule.go`: limitFacts, limitAsksSwitch and limitActionOf
 - `internal/shuttleengine/fakes_test.go` lines 28-60: fakeReed scripted fields and hooks
+
+## Batch 10-claude-rig, attempt 1
+
+claudeengine's line builders and readPaneFixture now live in lines_test.go; look there, not in the per-area test files.
+appendEventsLine and promptTurnStartLine stay in corpus_test.go (external package).
+Card 11's gate cold fixer raised the claudeengine test-count baseline (396 against 394) for TestSliceReason;
+name TestSliceReason (the pure read-slice rule table) in the change description, and card 14 still has to meet its own bar.
+TestBatchingNudge keeps SlicedReadOfAnUnchangedFileReadBeforeFires as its sliced-read wiring row.
+TestPrepare_WritesArtifactsAndReturnsConsistentLaunch is now the tier0 Prepare flow:
+it asserts the settings env, scope, status line and batching hook, the manifest header with its skill-load and nudge items,
+the prompt line and the spec's effort.
+writeTranscript and writeBgTranscript write the same shape and are left for card 14 to fold.
+
+Reads:
+- `internal/shuttleengine/claudeengine/lines_test.go`: the transcript, hook-payload and events line builders and the pane fixture reader
+- `internal/shuttleengine/claudeengine/settings_test.go` lines 949-1210: the Prepare flow with its gate-config subtests
+- `internal/shuttleengine/claudeengine/manifest_test.go` lines 87-341: TestPrepare_WritesTheManifest and its rows
+- `internal/shuttleengine/claudeengine/slicerule_test.go`: TestSliceReason rows

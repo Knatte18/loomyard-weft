@@ -3,9 +3,9 @@
 **Create:**
 - `internal/shuttleengine/claudeengine/slicerule.go`
 - `internal/shuttleengine/claudeengine/slicerule_test.go`
-- `plan:internal/shuttleengine/claudeengine#sliceFacts` -> `type sliceFacts struct`
-- `plan:internal/shuttleengine/claudeengine#sliceReason` -> `func sliceReason(settings BatchingNudgeConfig, f sliceFacts) string`
-- `plan:internal/shuttleengine/claudeengine#TestSliceReason` -> `func TestSliceReason(t *testing.T)`
+- `internal/shuttleengine/claudeengine#sliceFacts`
+- `internal/shuttleengine/claudeengine#sliceReason`
+- `internal/shuttleengine/claudeengine#TestSliceReason`
 
 **Edit:**
 - `internal/shuttleengine/claudeengine#sliceBreach`
