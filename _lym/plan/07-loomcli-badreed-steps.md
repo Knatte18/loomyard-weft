@@ -30,9 +30,11 @@ Two steps join `TestLoomVerbsOverABadReedPair` (`internal/loomcli/smoke_preboots
    It guards run state: an untracked origin record would fail `fabricengine.Clean`'s first precondition row for good.
 2. The first-seed-only stencil pins, right after the heal and before the step that seeds a wrong parent.
    It reseeds a tapestry run, gives the hub's stencils directory the reconciled copies with `seedStencilCopies`, drops the run's status file,
+   removes the run's pins file at `shedrun.StencilPinsFile` where one is left from an earlier step's first seed,
    and enters through `lym loom step`, whose bootstrap seeds and writes the pins before reed Up refuses (`internal/loomcli/arm.go:720,733`; `sharedbootstrap.go:149-176`).
+   It asserts with `shedrun.ReadStencilPins` that the pins exist and equal `stencilstore.Pins` over the hub's stencils directory.
    It then edits an installed stencil with `editInstalledStencil`, enters through `lym loom step` again,
-   and asserts with `shedrun.ReadStencilPins` that the pins equal the first seed's.
+   and asserts that the pins still equal the value taken before the edit.
    The rule it pins is `seedAndCommitBootstrap`'s `seedErr == nil` guard around `writeStencilPins`, which stays in `loomcli` (D2).
 The wrong-parent step that follows reads a seeded run, so it removes the seed the stencil step left before it writes its own, as it does today.
 The test's doc comment lists the two new steps.

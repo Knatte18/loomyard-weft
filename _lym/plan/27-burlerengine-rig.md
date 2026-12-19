@@ -8,7 +8,7 @@
 
 The new support file `internal/burlerengine/rig_helper_test.go`, `untagged`, in package `burlerengine`, takes:
 - `fakeShuttle` with its methods, `halfScript`, `fakeHandle` with its methods, `fakeStrandPrefix`, `reviewHalfRole` and `fixHalfRole`, and the engine wiring `newEngineForTest` and `newEngineWith`, from `engine_test.go`;
-- the review fixtures `approvedReview`, `blockingReview` and `malformedReview` (`engine_test.go`), and `doneReview` (`review_test.go`), `nitReview`, `decisionReview`, `mixedReview`, `newFixCase` and `gateOf` (`fix_test.go`), and `writeDeclaredPatternRecord` (`review_test.go`), so the engine-flow card can delete `review_test.go` and `fix_test.go` whole;
+- the review fixtures `approvedReview`, `blockingReview` and `malformedReview` (`engine_test.go`), and `doneReview` (`review_test.go`), `nitReview`, `decisionReview`, `mixedReview`, `newFixCase`, `gateOf` and `fixInstructionFiles` (`fix_test.go`), and `writeDeclaredPatternRecord` (`review_test.go`), so the engine-flow card can delete `review_test.go` and `fix_test.go` whole;
 - one profile builder for `newEngineTestProfile`, `newAssistProfile`, `newValidProfileFixture` and `newComposableProfile`, taking the absolute-paths and rubric choices as options, with `writeFixtureFile`;
 - one fan-config fixture for `testClusterFanConfig` and `clusterTestConfig`;
 - the stencil seeders `newTestStencilsDir` and `seedEngineWords`.

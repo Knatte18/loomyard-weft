@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -101,7 +101,7 @@ Two rules move into pure functions, `planglyph`'s git-query classification and `
   - `planparser`: card 15, at least 1500 lines; card 16, at least 700; card 17, the rest.
   - `loomrecipe`: cards 19 and 20, at least 600 lines together; card 21, at least 500; card 22, the rest.
   - `loomengine`: cards 24 and 25, at least 800 lines together; card 26, the rest.
-  - `burlerengine`: card 29, at least 800 lines; cards 30 and 31, at least 600 together; card 32, the rest; card 28 adds its table and removes the outcome rows card 29 drops.
+  - `burlerengine`: card 29, at least 800 lines; cards 30 and 31, at least 600 together; card 32, the rest; card 28 adds its table, and card 29 removes the outcome tables whose rows `TestConcludeHalf` holds.
   The tests the cards keep: the guards D5 names, `TestValidate_GoldenFixture_ZeroFindings`, `TestParentAsks_KeptCopiesAcrossProcesses`, the `tier3` and loomcli `tier2` tests, every export another package's tests call, and each new table and flow.
   Card 33 measures the figures after; a figure that breaks the goal goes to the parent with the package and the figure, never folded outside that card's targets.
 - **Rationale:** the record's D1 and D4 criteria; every fold card replaces tests with fewer rows over shared setup.
@@ -109,8 +109,8 @@ Two rules move into pure functions, `planglyph`'s git-query classification and `
 
 ### Decision: tier0 budget
 
-- **Decision:** Each card that creates or widens a `tier0` test states its seconds: the folds add 0 seconds over the tests they replace, the two new rule tables under 0.1 seconds each, and `TestValidate_Findings` about 1 second.
-  The sum is under 2 seconds, inside the plan's 60-second budget.
+- **Decision:** Each card that creates or widens a `tier0` test states its seconds: the folds add 0 seconds over the tests they replace, the two new rule tables under 0.1 seconds each, and `TestValidate_Findings` about 2 seconds.
+  The sum is under 3 seconds, inside the plan's 60-second budget.
 - **Rationale:** the hub's plan tier0 budget line.
 - **Applies to:** all cards
 

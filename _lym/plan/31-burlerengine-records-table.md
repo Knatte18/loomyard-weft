@@ -39,7 +39,10 @@ The assist rows reach the unexported `keepAssistReports` through `KeepAssistRepo
 The parent-ask helpers of `parentreview_test.go`, such as `recordParentAsks`, `parentAskStates` and `expireAt`, stay and serve the rows.
 `TestReadParentReport`, `TestParentCopyPath` and `TestParentCoverageGateEntry_Gate` stay for the deletion card; `TestParentAsks_KeptCopiesAcrossProcesses`, the kept `tier1` test, and its `TestMain` branch are not touched.
 `parentask_lookup_test.go` is deleted whole: its one test, `TestParentAskRecord_LatestLookups`, becomes the lookup rows.
-The `//testtiming:keep` marker at `parentreview_test.go:585` goes with its test, or its reason moves onto the table's marker.
+The `//testtiming:keep` marker at `parentreview_test.go:585` stays on `TestParentCopyPath`,
+and its reason names `TestParentAskAndAssistRecordMoves`' settle rows in place of the settle test;
+those rows take the copy's path, the one expected value that is no literal, from `ParentCopyPath`, as the settle test does,
+so the literal suffix stays `TestParentCopyPath`'s own assertion.
 The prompt card before this one already removed the two keep reasons in `template_test.go` that named `TestAnswerParentAsk`, so no text names a removed test.
 
 Each deleted test gets its ledger line in the `burlerengine` section, naming its rows.

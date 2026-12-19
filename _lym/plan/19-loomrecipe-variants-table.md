@@ -31,7 +31,8 @@
 
 **Intent:** Fold the per-recipe shape tests into one table over the recipe variants, `TestRecipeVariants`, in `recipe_test.go` (D4).
 One row per variant, tapestry, darn, hardener, pawl, raddle, sampler and the motif and arras blocks, builds the recipe with `New` over `testEnv` and asserts the variant's row order, its rings (each row's `on_done` and `on_stuck` targets the recipe declares) and its profile settings, against the literal expectations the rig holds.
-The block rows read `testdata/tapestry-rows-before-motif.yaml` as `TestTapestryBlocks` does.
+The block rows read `testdata/tapestry-rows-before-motif.yaml` as `TestTapestryBlocks` does,
+and `withCurrentSettingNames` and `renameSettingRefs`, which that read needs, move from `blockrecipes_test.go` into `recipe_test.go` with them.
 
 The deleted tests and where each goes:
 - `TestNewDarn_RowsMatchTheDarnTable` and `TestPawlRecipe`, its New and Routing halves: the darn and pawl rows.

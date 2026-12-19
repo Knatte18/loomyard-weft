@@ -2,6 +2,7 @@
 
 **Create:**
 - `internal/burlerengine/conclude.go`
+- `internal/burlerengine/conclude_test.go`
 - `plan:internal/burlerengine#conclusionFacts` -> `type conclusionFacts struct`
 - `plan:internal/burlerengine#conclusion` -> `type conclusion struct`
 - `plan:internal/burlerengine#conclusionRead` -> `type conclusionRead int`
@@ -46,7 +47,8 @@ whether the fix audit ran with its warnings and fork count, and the ordered read
 The callers run the due reads in the conclusion's order, so a review's `keepAssistReports` then return, and `keepAssistReports` then `acceptReview`, are both expressible.
 The doc comments of `concludeReview` and `concludeFix` say they read, classify and act, and point at `concludeHalf` for the precedence; `doc.go` names neither and stays as it is.
 
-`TestConcludeHalf` is one `tier0` table test in package `burlerengine`, whose rows build `conclusionFacts` by hand, call no exec and no shuttle, and assert the conclusion from literals.
+`TestConcludeHalf` is one `tier0` table test in the new file `conclude_test.go`, in package `burlerengine`.
+It opens with `tiergate.Require(t, 0)`, and its rows build `conclusionFacts` by hand, call no exec and no shuttle, and assert the conclusion from literals.
 It holds a row for each branch of the precedence that broke before or guards a run's state:
 seat not stopped together with not started; not started without a setup screen;
 requirements unmet under a fix fan, and the single fixer's requirements unmet, which keeps the generic wrap with no fan key (the case `fix_test.go:315` pins);

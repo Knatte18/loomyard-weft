@@ -52,7 +52,9 @@ Each flow opens with `tiergate.Require(t, 0)`, calls `t.Parallel()`, and runs it
   From the three `TestBounceRouting_*` tests, the three `TestEscalation_*` tests, and `reviewbudget_test.go`'s three tests.
 
 `TestResume_PauseStopsAtBoundaryAndClearsFlag` is dropped with no row: the pause check and flag clearing are `shedengine`'s generic mechanics, and the recipe only names a row to plant (D5).
-`reviewbudget_test.go` is deleted whole; its tests, `TestReviewBudget_AppliedByNewAndRouting`, `TestZeroBudget_BouncerSettlesAtOnce` and `TestReviewBudget_NegativeRefused`, are rows of the escalation flow, and its helpers moved to the rig.
+`reviewbudget_test.go` is deleted whole; its tests, `TestReviewBudget_AppliedByNewAndRouting`, `TestZeroBudget_BouncerSettlesAtOnce` and `TestReviewBudget_NegativeRefused`, are rows of the escalation flow.
+The rig holds its `setBudgets`, `budgetsOf` and `loomReviewSegments`;
+its `assertReviewBudget` and `builtProducer` move into `escalation_test.go` where the budget rows use them, and are deleted otherwise.
 A helper of a deleted test that the flows still use, such as `countingProducer`, stays in the file of the flow that uses it.
 `docs/research/no-fake-other-modules/loom-landing.md`'s `## loomrecipe` row naming `reviewbudget_test.go` among the shed users names the flow files, its verdict kept (D8).
 The dated reports under `docs/research/loom/plan-split/` that name `TestResume_CrashRecoveryRecallsUnconditionally` and `reviewbudget_test.go` stay as they are.
