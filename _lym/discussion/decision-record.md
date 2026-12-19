@@ -32,3 +32,10 @@ Rationale: Eight base-tree gate calls cost more gate time than the ranking gains
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-41520c -->
+- Ruled by parent on 2026-12-19, on finding F1: Accept the 36% cut, 8,476 to 5,464 tier1 git calls with every behaviour kept, in place of the halving; the per-flow pair builds go to the follow-up note.
+  Follow-up work outside the run, filed as the board note boardengine-git-calls-rest.
+<!-- /lym:ruling parent-41520c -->
