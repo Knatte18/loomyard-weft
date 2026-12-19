@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:48:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:49:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 land-notice-missing-on-landing
@@ -1611,6 +1611,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 18:49 settle by ly:AUTONOMY: started the intake agent ly:intake over #514, #513, because the intake row gives the module the timed intake
 - 12-19 18:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 18:33 settle by ly:triage: the triage agent settled its line: tasks made: `land-notice-missing-on-landing` (`land-notice-missing-on-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `land-notice-missing-on-landing`, because Made the lone bug note a darn task with profile light and released it, waiting on dobby-pass-wave-followup-a0c69b and lym-idle-process-memory.
 - 12-19 18:32 settle by ly:AUTONOMY: started the triage agent ly:triage over land-notice-missing-on-landing, because the note-to-task row gives the module the line's notes
