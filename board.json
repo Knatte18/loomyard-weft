@@ -320,7 +320,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe run loomcli-pair-beam-git-cut measured on 2026-12-19 that `TestFinalizeQueue_RunsLandOverOneHub` alone starts 1,174 git processes inside `landingshed.Finalize` and the fabric engine reads it calls.\nOne Finalize runs about 8 diffs (name-only and conflict), 7 merge-base checks, status, `fetch --prune` and merge-tree.\nMany of them read the same commits again.\n\n## Change\n\n- Compute each Finalize's merge base, changed-path set and conflict check once and pass them down, rather than re-reading them per step.\n- Serve the reads that remain through the in-process go-git reader in `internal/gitrepo`.\n- Keep writes, merges and pushes as git processes.\n\n## Done when\n\nThe git census of `internal/loomcli` tier1 falls by at least 1,000 processes from 5,058, with no test dropped.\n\n## How to run it\n\nSplit the work by area and hand each to its own subagent.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-19T14:05:01Z",
       "revised": "2026-12-19T14:05:12Z",
       "released": "2026-12-19T14:05:22Z",
