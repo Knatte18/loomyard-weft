@@ -1,6 +1,6 @@
 # Replace landing, fabric and git layer narrow tests with broad flows
 
-`test-cut-landing-fabric` · Task · enhancement, testkit · running · Motif
+`test-cut-landing-fabric` · Task · enhancement, testkit · running · Discussion-Write
 
 Depends on: [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
 
