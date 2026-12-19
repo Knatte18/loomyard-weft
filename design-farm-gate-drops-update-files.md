@@ -24,4 +24,15 @@ Nothing in the result says that files written on the remote host are dropped, so
 
 A gate call that passes `-update` to a test binary should run locally, or say that the farm drops written files.
 
-Provenance: run-scripts-in-repo-language/burler-code-r2.md
+
+## Also reported
+
+[Issue #513](https://github.com/Knatte18/loomyard/issues/513) reports the same with `lym gate test ... -- -update` on a golden file.
+
+## Scope
+
+Cover any farm run whose tests write files in the tree, not only `-update`.
+Copy the written files back to the worktree as the fix, since gate runs stay on the farm; a farm run never falls back to this machine.
+Until a write is copied back, the result says the farm dropped it.
+
+Provenance: run-scripts-in-repo-language/burler-code-r2.md, peer-slots-verb/burler-code-r1.md
