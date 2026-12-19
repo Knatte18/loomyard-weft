@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 14:44 UTC; every age below is as of then.
+Rendered 2026-12-19 14:45 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | T3 |  |  | 39m<br>39m | git, gate, landing |
+| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | T3 |  |  | 40m<br>39m | git, gate, landing |
 | T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | T20 |  |  | 9m<br>9m | gate, farm |
 
 ### Layer B (1)
@@ -122,6 +122,12 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 Owner `neve`
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn |  | 1 |  | 0m<br>0m | farm, cli |
+
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -133,12 +139,6 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T3<br>T8 |  |  | 4h<br>39m | dobby, batten, landing |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn |  |  |  | 0m<br>0m | farm, cli |
 
 ### Enhancements (1)
 
