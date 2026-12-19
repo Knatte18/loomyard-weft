@@ -685,20 +685,27 @@
     },
     {
       "id": 3150,
-      "handle": "E4",
+      "handle": "T4",
       "slug": "driftcli-repeats-engine-cases",
       "title": "driftcli integration tests repeat the engine capture and compare cases",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "drift"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/driftcli"
+      ],
       "isolated": false,
       "brief": "internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold",
-      "body": "The integration tests of internal/driftcli repeat the capture and compare cases of the engine. TestRunCapture and TestRunCompare in internal/driftengine now hold those cases, so the driftcli tests are candidates for a cut down to their wiring.",
+      "body": "## Goal\n\nThe integration tests of `internal/driftcli` repeat the capture and compare cases of the engine.\n`TestRunCapture` and `TestRunCompare` in `internal/driftengine` now hold those cases,\nso cut the `driftcli` tests down to their wiring.\n\n## Method\n\n- Delete a `driftcli` case only when a `driftengine` test on the main branch proves the same rule.\n- Keep what only the built verbs show, such as a detached capture outliving its caller\n  and the end of a capture by a teardown.\n- Delete helpers nothing uses after the cut.\n\n## Done when\n\n- No rule is left untested.\n- The change description gives the package's test lines before and after.\n- Every gate passes.\n",
+      "status": "draft",
       "created": "2026-12-19T17:19:17Z",
-      "revised": "2026-12-19T17:19:17Z",
+      "revised": "2026-12-19T17:20:01Z",
+      "profile": "light",
       "project": "test-cut",
       "filed_by": "test-cut-cli-misc"
     }
