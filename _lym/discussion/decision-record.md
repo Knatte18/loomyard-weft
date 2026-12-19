@@ -46,3 +46,9 @@ Rationale: The rest of the git cost lives in landingshed, hubforge and fabriceng
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-9a72a6 -->
+- Ruled by arbiter on 2026-12-19, on finding F3, at round 1 at Code-Bouncer of run loomcli-pair-beam-git-cut: Dropped as a deliverable. The per-package listing was the measurement step that chose the cuts, made by the allowed census calls and acted on in the record's second added entry, so the fixer changes nothing.
+<!-- /lym:ruling arbiter-r1-9a72a6 -->
