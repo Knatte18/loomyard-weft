@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-loomcli
+
+- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
+- 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
+- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T9 hub-templates-boardengine
 
@@ -20,14 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
 - 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
-
-## hub-templates-loomcli
-
-- 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
-- 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## trial-step3-rer-c9a015-decisions
 
