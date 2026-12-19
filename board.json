@@ -735,35 +735,6 @@
       "profile": "light"
     },
     {
-      "id": 3160,
-      "handle": "T13",
-      "slug": "test-cut-rank-by-cost",
-      "title": "Rank Go test packages by gate cost for a second test-cut wave",
-      "kind": "task",
-      "labels": [
-        "research",
-        "testkit",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Rank packages by processes spawned, git setups and gate cost, after wave one lands, and name the pilot package",
-      "body": "## Why\n\nThe first test-cut wave cut test count but barely moved gate cost:\ncodexengine went from 63 to 48 top-level tests with 26 tier1 processes before and after.\nThe aim stays few broad tests over many narrow ones; a second wave picks where to start by cost.\n\n## Scope\n\n1. Read `lym gate baseline` and the cost records it rests on now; leave out every package a running or queued test-cut task touches, as `lym board list` shows them.\n2. Rank the Go test packages by processes spawned, git setups and gate cost, heaviest first, with the counts per package.\n3. Name the pilot: the package whose tests would shed the most processes and git setups if folded into a few broad flows, with the tests to fold.\n4. Commit the ranking as a report under `docs/benchmarks/`, and state the top ten and the pilot in the change description.\n\nRun no `cmd/testtiming` and no redundancy measurement.\n\n## After it lands (the orch's steps, operator 2026-12-19)\n\n- The orch files one tapestry task for the pilot package in project test-cut, aimed at fewer processes and git setups through broad flows.\n- When the pilot lands, the orch compares its process and git-setup counts before and after.\n  If they fell clearly, the orch files tasks for every further package of the ranking at once, so the runs fill `beam.max_runs`: the aim is to use the quota to about 95 percent by the next morning.\n  If not, the orch files nothing more and puts the result to the operator as a user note.\n- A pilot or research run that stops on something the orch cannot settle is a knock-off, never a new round.\n",
-      "status": "done",
-      "created": "2026-12-19T15:53:41Z",
-      "revised": "2026-12-19T19:45:26Z",
-      "released": "2026-12-19T13:13:44Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "on"
-        }
-      },
-      "profile": "research",
-      "project": "test-cut"
-    },
-    {
       "id": 3161,
       "handle": "F1",
       "slug": "test-cut-rank-by-cost-decisions",
@@ -773,9 +744,7 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [
-        "test-cut-rank-by-cost"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Pilot internal/ideengine; decide on hubforge and the non-git heavy packages",
       "body": "The ranking of Go test packages by gate cost is at `docs/benchmarks/test-package-cost-ranking.md`.\n\nFindings that ask for a decision:\n\n- Pilot: `internal/ideengine` (1073 processes, all git, from 35 hub and pair setup sites over 11 top-level tests). File its tapestry task in project test-cut, folding `TestFabricVerbsRegenerateHubWorkspace`, `TestRegenerateHubWorkspace_WritesTheBuiltFiles`, `TestCloneReset_CountsTheEditorFilesAsLyms`, `TestMenuScenario` and the per-step pairs of `TestSpawnScenario` and `TestSpawnAnchoredScenario` into a few flows over shared hubs.\n- `internal/hubforge` ranks first (1942 processes) but was not taken as pilot: its tests check the hub builder every other package's fixtures rest on. Decide whether it joins the further wave or stays out.\n- `internal/shellguard` and `internal/testkit/tmuxrec` spawn shells and tmux servers, not git, and `tools/machinecost`, `internal/unusedimports` and `internal/lymcwd` spend CPU in process: a hub fold sheds little there. Decide whether the further wave leaves them out.\n- The ranking leaves out every package the wave-one test-cut tasks touch, since none had landed; their costs need a fresh read after they land.\n",
