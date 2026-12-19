@@ -1,0 +1,73 @@
+# Support log — test-cut-webster
+
+## Interview
+
+### Turn 1 — exploration
+
+Autonomous mode: no operator answers.
+Four explore subagents mapped the engine's batch tests, the engine's verify, audit and template tests, the CLI's tests, and the fabric cut's method.
+Findings that shaped the design:
+
+- `internal/websterengine` holds about 13,300 production lines against 26,300 test lines, `internal/webstercli` about 4,400 against 8,900 (line counts of the merge base, read with `wc`).
+- Most engine tests are tier0 over `fakeGit` and `planindex` fakes, which `PATTERN-test-stand-ins` now forbids; the tier1 real-git tests are few and scattered over five scenario rigs.
+- The engine has four near-parallel fixtures; the CLI several more built from the same pieces.
+- Many rules are already pure inside the packages; the ones a test proves through git or a fake are reset refusals, suspect evidence, the merge and head-reconcile rules, the verify gate's choices, the post-batch outcome and several CLI outcome choices.
+- `scankit.RequireFixtureBuilderCap` is reusable as-is; neither package has a cap.
+- Cutting tests needs no baseline edit, since a landing lowers a baseline the package beats; only a rise needs `lym gate baseline raise`.
+- `PATTERN.md` stands at 13,470 bytes against a headroom line of 15,564 (`internal/pattern/check.go`), so one new entry fits.
+
+### Turn 2 — design, self-decided
+
+Every question below was auto-picked; see the question ledger.
+Questions: core package or in-package pure functions; one core or two; fate of `fakeGit`; which tests are kept above tier0; whether to add a PATTERN entry; how the figures are measured.
+
+### Turn 3 — lens review
+
+Every lens fork returned a report: interactions, existing-paths, bound-breaker, walkthrough, board-scope and leanness.
+
+- interactions 1 (refusal words unchecked once wording tests go): fixed; D7 has core rows assert the refusal's kind and way-forward verb, and a `Review:` criterion checks the moved words.
+- interactions 2 (one-rig criterion against kept tier2, tier3 and verify tests): fixed; D4 and its criterion exempt the kept tier2 and tier3 tests, and D6 folds the `verify` verb test onto the rig.
+- interactions 3 (D3's general rule reaches the verify and gate-fixer scripts): fixed; D3 keeps them under the stand-ins exemption for gate closures and names the bound.
+- interactions 4 (import set phrased as a test): fixed; now a `Review:` criterion.
+- interactions 5, walkthrough 1, bound-breaker 1, board-scope 1 (D9's before figure: no tier1 baseline exists, mixed sources): merged and fixed; both figures come from whole-package tier1 runs, with today's figures and the tier2 baselines recorded in D9's rationale.
+- existing-paths 1 (stale `test-redundancy.md` sections): fixed; D11 and a `Review:` criterion.
+- existing-paths 2 (`//lym:seam` marker in `config_test.go`): fixed; D7's last sentence and a plan-writer note.
+- existing-paths 3 (`webstercore` has no before figure): fixed in D9.
+- walkthrough 2 (the scripted master's grounds: repository modules fill `MasterHandle`): fixed; D3 now rests it on the exemption for an interface several modules fill, scripting seam outcomes only.
+- walkthrough 3, bound-breaker 3 (`hubforge` imports `websterengine`, so the rig must be external): merged and fixed in D4.
+- walkthrough 4 (does the `planindex` delta move?): fixed; D2 moves only the engine's reading of it, and Scope keeps the delta in `planindex`.
+- bound-breaker 2 (`runlevel.go` is also on the file-length ratchet): fixed in Constraints.
+- leanness: auto-mode assumptions restated decisions: fixed, cut to a reference and the one unstated bet.
+- leanness: D4's fixture list was perishable: fixed, generalised.
+- leanness: D7's `Regression330` sentence: fixed, dropped.
+- leanness: D2 rationale argued a rejected option: fixed, trimmed.
+- leanness: open risk repeated D9: fixed, dropped.
+- leanness: Constraints restated decisions: fixed, cut to the task-specific bullets.
+- leanness: Scope's out bullet repeats D7: rejected; Scope bounds what the task touches, D7 says which tests go, and the bullet now also keeps `planindex`'s delta out.
+- leanness: criterion 7 needs `Review:`: fixed, and checked per deleted test file instead of a sample.
+- leanness: plan-writer note conflicted with D9: fixed, aligned.
+- leanness: "unchanged in meaning" uncheckable: fixed, "no kept test's expected value changes".
+
+## Rejected alternatives
+
+- Pure functions inside `websterengine` and `webstercli`, no core package: cheaper, but "no I/O" is then held only by review, and the next change can put a read back beside the rule; the fabric and loom splits chose a leaf package for that reason.
+- A core per package (`websterenginecore`, `webstercore`): the CLI's rules decide over the same run state, so two cores would split one vocabulary.
+- Keeping `fakeGit` to hold tier1 cost down: forbidden by `PATTERN-test-stand-ins`; its tests stay narrow while it exists.
+- Moving every already-pure function into the core too: churn with no test gain.
+- Cutting the tier3 smoke tests and the tier2 tmux test: they prove the fork guard, a real fork transcript and reed's boot ordering, which no lower tier sees.
+- Stating a wall-second target: `PATTERN-test-speed` asks for counts from `lym gate report`.
+
+## Review rounds
+
+_No rounds yet._
+
+## Question ledger
+
+- Q1 Core package or in-package pure functions? Auto-pick: new leaf package `internal/webstercore` (D1). Rationale: matches `fabriccore` and `loomcore`, and its imports make "no I/O" checkable.
+- Q2 One core for both packages? Auto-pick: yes (D1). Rationale: one run-state vocabulary.
+- Q3 What happens to `fakeGit` and the `planindex` fakes? Auto-pick: deleted, their tests replaced by rows and flows (D3). Rationale: `PATTERN-test-stand-ins`.
+- Q4 Which tests stay above tier0? Auto-pick: the flows of D5 and D6, the verify-parity test, the parent-merge wedge, the tmux test and the smoke tests. Rationale: each proves wiring or a critical break no row can.
+- Q5 Add a PATTERN entry? Auto-pick: yes, `PATTERN-webster-core` (D10). Rationale: earlier one-run cuts regrew without one.
+- Q6 How are the figures measured? Auto-pick: test lines and top-level test counts by file, tier1 git calls from `lym gate report`'s `package_costs`, a rise stated with `lym gate baseline raise` (D9). Rationale: the board entry and `PATTERN-test-speed`.
+- Q8 Refresh the redundancy report's sections? Auto-pick: yes, with a `-pkg` run (D11). Rationale: the cut leaves it naming deleted tests; raised by the existing-paths lens.
+- Q7 Does the board entry say how much to cut? Resolved from the entry: no percentage; cut what the method allows.
