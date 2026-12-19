@@ -5,8 +5,8 @@
 
 **Uses:**
 - `internal/orchengine#newWatchEnv`
-- `plan:internal/orchengine#watchEnv.withRestarts`
-- `plan:internal/orchengine#watchEnv.withCompaction`
+- `internal/orchengine#watchEnv.withRestarts`
+- `internal/orchengine#watchEnv.withCompaction`
 - `internal/orchengine#restartEnv.stopOnLimit`
 - `internal/orchengine#LoadState`
 

@@ -102,3 +102,17 @@ A card gate can start a cold fixer that rewraps a comment and leaves it uncommit
 Reads:
 - `lymnet/farmserve/rig_linux_test.go`: farm server start, lease, run, refusal and wait helpers of the run-session flow
 - `lymnet/farmserve/runsession_integration_linux_test.go` lines 186-500: TestRunSession, the tier1 flow with the listener socket rows
+
+## Batch 16-orch-rig, attempt 1
+
+orchengine's before-cut redundancy report was taken before any test of the package changed;
+it is the internal/orchengine section of .scratch/test-redundancy-test-cut-cli-misc.md (stderr: "redundancy: internal/orchengine (142 tests)").
+The rig is watcher_test.go (watchEnv, its options and the moved helpers) with fakecreel_test.go; testPaths stays in state_test.go.
+The options withCompaction and withSoftTrigger rebuild the watcher, which drops the restarts withRestarts wires: apply withRestarts last.
+stoppedAtUsageLimit takes no argument: to state a reset time, set e.s.limits before calling it, as limitedWatchEnv now does.
+That is why limitedWatchEnv is not a one-line wrapper.
+A card gate started a cold fixer that committed its own comment rewrap with a grammar slip and a dropped detail; read its diff.
+
+Reads:
+- `internal/orchengine/watcher_test.go` lines 224-290: watchEnv fields and newWatchEnv
+- `internal/orchengine/watcher_test.go` lines 478-715: the four options, restartStrand, stopOnLimit and the compaction, pause and refusal helpers

@@ -1,0 +1,17 @@
+status: OK
+head_sha: 5319703ecddc831ebb44303bced6553d3e432d58
+journal: |
+  orchengine's before-cut redundancy report was taken before any test of the package changed;
+  it is the internal/orchengine section of .scratch/test-redundancy-test-cut-cli-misc.md (stderr: "redundancy: internal/orchengine (142 tests)").
+  The rig is watcher_test.go (watchEnv, its options and the moved helpers) with fakecreel_test.go; testPaths stays in state_test.go.
+  The options withCompaction and withSoftTrigger rebuild the watcher, which drops the restarts withRestarts wires: apply withRestarts last.
+  stoppedAtUsageLimit takes no argument: to state a reset time, set e.s.limits before calling it, as limitedWatchEnv now does.
+  That is why limitedWatchEnv is not a one-line wrapper.
+  A card gate started a cold fixer that committed its own comment rewrap with a grammar slip and a dropped detail; read its diff.
+reads:
+  - path: internal/orchengine/watcher_test.go
+    lines: 224-290
+    holds: "watchEnv fields and newWatchEnv"
+  - path: internal/orchengine/watcher_test.go
+    lines: 478-715
+    holds: "the four options, restartStrand, stopOnLimit and the compaction, pause and refusal helpers"

@@ -18,7 +18,7 @@
 
 **Uses:**
 - `internal/orchengine#newWatchEnv`
-- `plan:internal/orchengine#watchEnv.withSoftTrigger`
+- `internal/orchengine#watchEnv.withSoftTrigger`
 - `internal/orchengine#Watcher.Tick`
 
 **After:**

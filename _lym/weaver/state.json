@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "aa5b0dc3f86f29ad91749b390bc75693652d576bdc8899145136b25ab11af03d",
+  "planFingerprint": "c910458840d68e3b11abf9445d9cbbde61b1742202dacc94af7f2729e37cfb61",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -19,10 +19,10 @@
     "13-farm-run-session-flow.md": "9808d0d4df183ec6d00c07ce2ea5b9f0453d96b529fd945fd6676221c073ab4a",
     "14-farm-cited-tests.md": "e307d3c5f1d062439c99af19c684420e8d65b51666f801a797345eef23fe47c2",
     "15-farm-cut.md": "768a8b399331ce9e30578f461d578056b78ceabdd0ca3fd4aff9e687d35b2664",
-    "16-orch-rig.md": "ab45dd0ae30adc01f2d3ce12db7f9e33af4267a3c0431ab22969aefed11e18e4",
-    "17-orch-trigger-table.md": "63d353af0d1040f690456e2239f148f416dc32ab59080e263509f9e4ded47c84",
-    "18-orch-cycle-flow.md": "9339d136b7879aadf4e95ee5ad7f16f8d05314145a9abb48e7aa61512b749751",
-    "19-orch-restart-flow.md": "38d6f8a7d48c6336b46e7ed6ec26ee820dc80475f2307a738d6c096b3ff000b6",
+    "16-orch-rig.md": "2921e5da3c9d29c895dcfb5918c2f73c0bb66b2de97d012043f690bc28e09cc6",
+    "17-orch-trigger-table.md": "3dd173ce6b8270d331102651ef6e9e90deb454f90a28383da15f645ab888f2da",
+    "18-orch-cycle-flow.md": "5166f8c9badb8299e2bca3e92fafc739b520bcffc56daa75cdecf18e2f6429a0",
+    "19-orch-restart-flow.md": "417ffa17369ad2b0b7d911a1395c0ef9fbd4c368b9d6bb4c2c4b0236c645a5b0",
     "20-orch-cut.md": "3bf50a61a37b21c3c0f44c7af8f89f5e833803301935a617d838a7659b2dc27b",
     "21-orchcli-rigs.md": "20b23fa1df926783343c9edac9dd4e0dd3517a329eff968b13b830b7fa7430e6",
     "22-orchcli-rules.md": "46dddfdbc72c7380e336237bdddb3024843ccfc1901ce9d38dfb519cd17bb298",
@@ -945,6 +945,30 @@
         "932aa98a7300ddca33909a012732758bc836f885"
       ]
     },
+    "16": {
+      "slug": "orch-rig",
+      "cards": [
+        "16-orch-rig"
+      ],
+      "cardHashes": {
+        "16-orch-rig": "2921e5da3c9d29c895dcfb5918c2f73c0bb66b2de97d012043f690bc28e09cc6"
+      },
+      "startSha": "932aa98a7300ddca33909a012732758bc836f885",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:06:30Z",
+      "begunAt": "2026-12-19T19:06:30Z",
+      "endedAt": "2026-12-19T19:15:10Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "16-orch-rig",
+        "status": "done",
+        "head_sha": "5319703ecddc831ebb44303bced6553d3e432d58"
+      },
+      "cardShas": [
+        "5319703ecddc831ebb44303bced6553d3e432d58"
+      ]
+    },
     "2": {
       "slug": "drift-rig",
       "cards": [
@@ -1161,16 +1185,27 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T18:44:52Z"
+    },
+    {
+      "batch": 16,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/16-orch-rig-a1.yaml",
+      "strandGuid": "a1983b43709889bcd64a969eb30e9c96",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:06:30Z"
     }
   ],
   "batchEnds": {
     "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
     "10": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
     "13": "932aa98a7300ddca33909a012732758bc836f885",
+    "16": "5319703ecddc831ebb44303bced6553d3e432d58",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "932aa98a7300ddca33909a012732758bc836f885"
+  "lastEnd": "5319703ecddc831ebb44303bced6553d3e432d58"
 }

@@ -5,7 +5,7 @@
 
 **Uses:**
 - `internal/orchengine#newWatchEnv`
-- `plan:internal/orchengine#watchEnv.withCompaction`
+- `internal/orchengine#watchEnv.withCompaction`
 - `internal/orchengine#fakeCreel`
 - `internal/orchengine#LoadState`
 

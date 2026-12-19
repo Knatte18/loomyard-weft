@@ -1,10 +1,10 @@
 # Card 16 — orch-rig
 
 **Create:**
-- `plan:internal/orchengine#watchEnv.withCompaction` -> `func (e *watchEnv) withCompaction() *watchEnv`
-- `plan:internal/orchengine#watchEnv.withSoftTrigger` -> `func (e *watchEnv) withSoftTrigger() *watchEnv`
-- `plan:internal/orchengine#watchEnv.withRestarts` -> `func (e *watchEnv) withRestarts() *watchEnv`
-- `plan:internal/orchengine#watchEnv.stoppedAtUsageLimit` -> `func (e *watchEnv) stoppedAtUsageLimit() *watchEnv`
+- `internal/orchengine#watchEnv.withCompaction`
+- `internal/orchengine#watchEnv.withSoftTrigger`
+- `internal/orchengine#watchEnv.withRestarts`
+- `internal/orchengine#watchEnv.stoppedAtUsageLimit`
 
 **Edit:**
 - `internal/orchengine#watchEnv`
