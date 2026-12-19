@@ -1300,6 +1300,34 @@
         "4be9e8be6ab5204a891bc6487fd1099460febd2f"
       ]
     },
+    "24": {
+      "slug": "orchcli-beam-flows",
+      "cards": [
+        "24-orchcli-beam-flows",
+        "25-orchcli-cut",
+        "26-beam-rig"
+      ],
+      "cardHashes": {
+        "24-orchcli-beam-flows": "b1686e89adf04a90b19941104f80bb54fed6a54b1431d109305b68e4917215a1",
+        "25-orchcli-cut": "391d503c875a0b770c4facb57c2ff2be89e0cef5d93251996c895295190aa116",
+        "26-beam-rig": "da38a9a8f387d92c5fb315efe087afd3e1bd37bc04dac1075333f9a88274ad1b"
+      },
+      "startSha": "4be9e8be6ab5204a891bc6487fd1099460febd2f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:21:21Z",
+      "begunAt": "2026-12-19T20:21:21Z",
+      "endedAt": "2026-12-19T21:08:42Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "24-orchcli-beam-flows",
+        "status": "done",
+        "head_sha": "c5c8929d3c7bd65455009469ca28cfafce7c4d60"
+      },
+      "cardShas": [
+        "c5c8929d3c7bd65455009469ca28cfafce7c4d60"
+      ]
+    },
     "3": {
       "slug": "drift-step-rules",
       "cards": [
@@ -1528,6 +1556,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:04:25Z"
+    },
+    {
+      "batch": 24,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/24-orchcli-beam-flows-a1.yaml",
+      "strandGuid": "bb9859bdb696cee06ddbbe742b002a5a",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:21:21Z"
     }
   ],
   "batchEnds": {
@@ -1539,9 +1577,10 @@
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "21": "dba83750abef62fb7930c9926ff403f6bf0128a3",
     "22": "4be9e8be6ab5204a891bc6487fd1099460febd2f",
+    "24": "c5c8929d3c7bd65455009469ca28cfafce7c4d60",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "4be9e8be6ab5204a891bc6487fd1099460febd2f"
+  "lastEnd": "c5c8929d3c7bd65455009469ca28cfafce7c4d60"
 }

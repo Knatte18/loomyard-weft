@@ -1,0 +1,19 @@
+status: OK
+head_sha: c5c8929d3c7bd65455009469ca28cfafce7c4d60
+journal: |
+  internal/orchcli after card 25: test lines 7180 before commit "25: orchcli-cut (fix)" (which adds rows to TestUnderOwnHold) and 72 top-level tests, against 7502 and 80 before.
+  Change description, internal/orchcli list: deleted test and holder are in the "25: orchcli-cut" commit message, card 24's included;
+  its TestUnderOwnHold Loosened-Check line is replaced by the one in "25: orchcli-cut (fix)".
+  Possible product bug, sent to the parent and left unfixed: an unlisted beam orch strand is addressed as <shortname>:orch (start.go orchStrandFullName).
+  BeamUp on a real hub starts tmux, so TestOrchInBeam drives beamUp over wireCLI with the process seams faked.
+  beamcli's before-cut redundancy report is in .scratch/test-redundancy-test-cut-cli-misc.md (stderr: "redundancy: internal/beamcli (75 tests)"), which now holds only that package's section if no splice kept the others.
+  Cards 29 to 33: the rig is internal/beamcli/hubtemplates_integration_test.go.
+  The farm on septim refused this hub's lym build partway through, so later gates ran with --host local.
+  A card gate can start a cold fixer that rewraps comments and leaves them uncommitted: check the diff before committing.
+reads:
+  - path: internal/beamcli/hubtemplates_integration_test.go
+    holds: "the tier1 rig: hub templates, creel daemon, prime orch, mail readers and hub file helpers"
+  - path: internal/orchcli/harness_test.go
+    holds: "the tier0 start harness, verb runner and fakes"
+  - path: internal/orchcli/rig_integration_test.go
+    holds: "creel daemons, mail readers, writeBeamAutonomy, refusalCase"
