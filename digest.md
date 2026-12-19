@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:30:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:32:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reedcli-ctrlc-smoke-flaky
@@ -1520,6 +1520,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 13:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 13:18 settle by ly:triage: the triage agent settled its line: tasks made: `answerer-verdict-seq-field` (`answerer-verdict-seq-field`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `answerer-verdict-seq-field`, because Made the lone bug note a darn task of profile light (handle T1), set its depends_on to the three waits the triage line names, and released it.
 - 12-19 13:17 settle by ly:AUTONOMY: started the triage agent ly:triage over answerer-verdict-seq-field, because the note-to-task row gives the module the line's notes
 - 12-19 13:06 board-write by operator: changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T1 dobby-pass-wave-followup-0ae4d0
