@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-19T12:43:00Z",
       "started_at": "2026-12-19T12:42:14Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-0ae4d0/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-19T12:48:36Z",
+      "started_at": "2026-12-19T12:43:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T12:48:36.23311205Z",
+          "end": "2026-12-19T12:48:36.233508692Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T12:48:36.284088674Z",
+          "end": "2026-12-19T12:48:36.284339583Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
