@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:28:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:28:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 land-notice-missing-on-landing
+
+- 12-19 20:28 board-write by ly:orch: changed T2 land-notice-missing-on-landing: depends_on, because Deps audit: shares no path with dobby-pass-wave-followup-a0c69b and needs nothing it makes
+- 12-19 19:46 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, because Cause found: the shipped orch_wake_batched default batches landing
+- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
+- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
+- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
+- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## T37 test-fold-configcli
 
@@ -389,15 +399,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, depends_on, because Operator wants many runs tonight; rank now and leave out the packages wave one holds
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: released, status draft → none, because Operator agreed to the research, pilot, then wide wave chain
 - 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
-
-## T2 land-notice-missing-on-landing
-
-- 12-19 19:46 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, because Cause found: the shipped orch_wake_batched default batches landing
-- 12-19 18:48 board-write by ly:orch: changed T2 land-notice-missing-on-landing: body, brief, title, because Correct the bug note: the notice was delayed by batching, not lost
-- 12-19 18:33 board-write by ly:triage: changed T2 land-notice-missing-on-landing: released, status draft → none, because release of the triaged bug task: no feature label and no operator hold
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
-- 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
-- 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
 
 ## U1 test-cut-second-wave
 
@@ -1572,8 +1573,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
-- 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
 
 ## dobby-catchup-board-ahead
 
