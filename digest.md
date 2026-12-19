@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:45:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:46:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T38 farm-ram-root-from-memory
+
+- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## dobby-pass-wave-followup-004f87
 
@@ -1587,7 +1591,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:22 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get creel-machine-ma-followup-2b2ddd shows it
 - 12-18 21:22 board-write by operator: changed S1 creel-machine-ma-followup-2b2ddd: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-18 21:22 board-write by operator: changed T17 creel-machine-ma-followup-2b2ddd: discussed, record_body_sha256
-- 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
 
 ## dobby-catchup-board-ahead
 
@@ -1843,5 +1846,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:49 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-0ae4d0, dobby-pass-wave-followup-ea1338, because the note-to-task row gives the module the line's notes
 - 12-18 20:46 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T24 creel-broker-smoke-load-flake: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T17 creel-machine-ma-followup-2b2ddd: depends_on; removed T1 creel-machine-mail-peer-links; removed T11 bouncer-gate-misses-guards; removed T5 gitrepo-empty-ref-race
-- 12-18 20:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
