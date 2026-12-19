@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 15:21 UTC; every age below is as of then.
+Rendered 2026-12-19 15:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -37,13 +37,13 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | Darn-Write | neve | `B [2]` | 1h<br>1h | git, gate, landing |
+| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | Drift-Verify | neve | `B [2]` | 1h<br>1h | git, gate, landing |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | T2 |  |  | 1h<br>6m | git, gate, testkit |
+| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | T2 |  |  | 1h<br>9m | git, gate, testkit |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (4)
 
@@ -55,25 +55,25 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | T20 |  |  | 46m<br>35m | gate, farm |
+| T4 | **Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first** | [`farm-keep-runs-on-septim`](design-farm-keep-runs-on-septim.md) | darn · light | T20 |  |  | 48m<br>37m | gate, farm |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T8 |  |  | 5h<br>35m | dobby, batten, landing |
+| T18 | **Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile** | [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md) | darn · solid | T8 |  |  | 5h<br>37m | dobby, batten, landing |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6<br>T12<br>T15 |  |  | 2h<br>35m | dobby, batten |
+| T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T18<br>T6<br>T12<br>T15 |  |  | 2h<br>37m | dobby, batten |
 
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>35m | dobby, batten |
+| E3 |  | **Measure dobby pass process starts and CPU per hour after deploy** | [`dobby-pass-wave-followup-004f87`](design-dobby-pass-wave-followup-004f87.md) |  | 1d<br>37m | dobby, batten |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (11)
 
@@ -86,24 +86,24 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md)<br>[Sketch](decision-test-cut-shuttle.md) | tapestry · light | Plan-Burler-Review | neve | `B [2]` | 1h<br>1h | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md)<br>[Sketch](decision-test-cut-webster.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
-| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>59m | testkit |
+| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
-| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>59m | testkit |
+| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Plan-Write | neve | `A [1]` | 1h<br>1h | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
 | T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md)<br>[Sketch](decision-test-cut-cli-misc.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
-| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 56m<br>56m | gate, testkit, pattern, heddle, docs |
+| T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 58m<br>58m | gate, testkit, pattern, heddle, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T20 |  |  | 1h<br>2m | testkit |
+| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T20 |  |  | 1h<br>5m | testkit |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light | T8<br>T18 |  |  | 1h<br>2m | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light | T8<br>T18 |  |  | 1h<br>5m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
@@ -115,7 +115,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | Weave · Weaver | neve | `B [2]` | 19h<br>3h | shuttle, cwd, gate, codex, docs |
+| T6 | **One tent policy for every language: per-hub agent cache, row tent settings, home toolchains and the tenter release after v0.13.0** | [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)<br>[Sketch](decision-tent-policy-agent-cache.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 19h<br>4h | shuttle, cwd, gate, codex, docs |
 
 ### Enhancements (1)
 
@@ -131,7 +131,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn | landing · Finalize | neve | `B [2]` | 36m<br>36m | farm, cli |
+| T7 | **Change an approved peer's slot cap with lym peer slots**<br>• A slot-only verb for an approved peer, with --yes outside any strand so the Septim admin link can run it | [`peer-slots-verb`](design-peer-slots-verb.md) | darn | landing · Finalize | neve | `B [2]` | 39m<br>39m | farm, cli |
 
 ### Layer A (1)
 
@@ -143,7 +143,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 32m<br>31m | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 35m<br>33m | gate, farm |
 
 ### Enhancements (1)
 
