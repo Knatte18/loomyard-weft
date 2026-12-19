@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:50:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:53:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-gate-remaining-calls
 
+- 12-19 13:53 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-2
 - 12-19 13:50 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-19 13:43 settle by ly:RELAY: dropped the run-watch item of dobby-pass-gate-remaining-calls, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 13:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
