@@ -656,32 +656,6 @@
       "profile": "light"
     },
     {
-      "id": 3155,
-      "handle": "T3",
-      "slug": "release-gate-farm-deadlock",
-      "title": "Release gate deadlocks under gate_host farm after every landing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "tools/deploy",
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "The deploy release gate waits for the farm, and the farm refuses this hub until a newer signed release reaches it",
-      "body": "## Problem\n\nWith `beam.gate_host: farm`, the deploy after testtiming-redundancy-capped landed on 2026-12-19 failed at its release gate:\ntier5 found no peer that could take it, since Septim farm runs an older lym build and refuses this hub until a verified release reaches it.\nThat release is only written after the release gate passes, so every landing that changes the build deadlocks the same way.\nSee `tools/deploy/main.go`, which calls `lym gate test --wait --gate release` with no host.\n\n## Scope\n\nWhen the farm refuses a release-gate call only because it lacks the release being signed, run the release gate where it is, then let the signed release reach the farm.\nEvery other gate call keeps `gate_host: farm` and never falls back to this machine.",
-      "status": "done",
-      "created": "2026-12-19T18:43:06Z",
-      "revised": "2026-12-19T18:43:06Z",
-      "released": "2026-12-19T18:43:12Z"
-    },
-    {
       "id": 3156,
       "handle": "T6",
       "slug": "stale-branch-baseline-halt",
@@ -697,8 +671,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "farm-gate-drops-update-files",
-        "release-gate-farm-deadlock"
+        "farm-gate-drops-update-files"
       ],
       "touches": [
         "internal/verifytree",
