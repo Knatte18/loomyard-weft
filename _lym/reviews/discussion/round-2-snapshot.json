@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "002cbad9a3b679e8b204d616e3a15868176133cc80a15838c341f7d5fa621661",
+  "added_decisions": [
+    {
+      "title": "Order against farm-keep-runs-on-septim",
+      "digest": "12338c211b357a2519d1e6225a0051a627814dc404a201b30eb0de3646c730a1"
+    }
+  ]
+}
