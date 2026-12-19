@@ -3,6 +3,40 @@
 The important events of the 24 hours up to 2026-12-19T10:42:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## peer-machines-live-trial
+
+- 12-19 10:42 landing by ly:DOBBY: peer-machines-live-trial: landed as c854015eb968
+- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-e65dc38c, because the run moved on from where its agent asked for the operator's step
+- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-862009c9, because the run moved on from where its agent asked for the operator's step
+- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-77bf6d4b, because the run moved on from where its agent asked for the operator's step
+- 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke runs after all, because The operator had run the revoke and pasted the wrong output first.
+- 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke dropped, because The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
+- 12-19 10:17 settle by ly:RELAY: batched the held-turn notice #9856 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T10:16:42Z and it has posted nothing since
+- 12-19 10:16 settle by ly:RELAY: relayed ly:orch's answer to question #9852 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
+- 12-19 10:16 settle by ly:RELAY: handed question #9852 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: revoking the peer on Septim. The run's board entry says "The operator runs the steps on Septim from a host shell", and its step 4 is "Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward." The asker (darn) reports step 3 done and waits for mail when the revoke is done, then makes the one refused --host farm call from Neve.
+- 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
+- 12-19 10:15 settle by ly:RELAY: handed question #9844 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: an approval on Septim, run from a shell outside any lym session. The entry says "The operator runs the steps on Septim from a host shell" (## Cap), and step 2 (## Steps) has the peers approved on both sides. The asker reports that Septim's approval of neve named no hub, so its tier 1 call of step 3 was refused before any run.
+- 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 10:15 settle by ly:RELAY: filed the user note step-peer-machines-live-77bf6d4b for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
+- 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
+- 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
+- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
+- 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
+- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
+- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
+- 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
+- 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
+
 ## dobby-pass-panic-containment
 
 - 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
@@ -56,39 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
 - 12-19 09:19 board-write by ly:orch: created T11 run-scripts-in-repo-language (task), because The operator found T12 writing and running a Python analysis script in a Go repository; the rule must hold for every lym repository, so it goes in shipped lym and its guard, not in this hub.
-
-## peer-machines-live-trial
-
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-e65dc38c, because the run moved on from where its agent asked for the operator's step
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-862009c9, because the run moved on from where its agent asked for the operator's step
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-77bf6d4b, because the run moved on from where its agent asked for the operator's step
-- 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke runs after all, because The operator had run the revoke and pasted the wrong output first.
-- 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke dropped, because The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
-- 12-19 10:17 settle by ly:RELAY: batched the held-turn notice #9856 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T10:16:42Z and it has posted nothing since
-- 12-19 10:16 settle by ly:RELAY: relayed ly:orch's answer to question #9852 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 10:16 settle by ly:RELAY: handed question #9852 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: revoking the peer on Septim. The run's board entry says "The operator runs the steps on Septim from a host shell", and its step 4 is "Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward." The asker (darn) reports step 3 done and waits for mail when the revoke is done, then makes the one refused --host farm call from Neve.
-- 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 10:15 settle by ly:RELAY: handed question #9844 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: an approval on Septim, run from a shell outside any lym session. The entry says "The operator runs the steps on Septim from a host shell" (## Cap), and step 2 (## Steps) has the peers approved on both sides. The asker reports that Septim's approval of neve named no hub, so its tier 1 call of step 3 was refused before any run.
-- 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:15 settle by ly:RELAY: filed the user note step-peer-machines-live-77bf6d4b for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
-- 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
-- 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
-- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
-- 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
-- 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
 
 ## tent-session-bytes-overrun
 
