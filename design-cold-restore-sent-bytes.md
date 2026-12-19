@@ -1,6 +1,6 @@
 # Measure a cold restore's sent bytes in each sandbox hub
 
-`cold-restore-sent-bytes` · Task · research, shuttle · halted · Darn-Write
+`cold-restore-sent-bytes` · Task · research, shuttle · draft
 
 ## Why
 
