@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:36:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:41:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
@@ -1071,10 +1071,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:06 landing by ly:DOBBY: pattern-md-at-headroom: landed as ccf7d1f5084a
 - 12-18 18:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: released, status draft → none, because Release of E4 task after its deps are set
-- 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: depends_on, because E4 waits on the three tasks the triage line names, each of which adds a PATTERN entry
-- 12-18 13:39 board-write by ly:triage: changed T6 pattern-md-at-headroom: handle E4 → T6, kind note → task, profile none → light, recipe none → darn, status none → draft, because E4 alone: enhancement note made a darn light task by the entry-types rule
-- 12-18 13:39 board-write by ly:orch: created E4 pattern-md-at-headroom (note)
 
 ## round-check-unpadded-card-names
 
@@ -1515,10 +1511,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:44 settle by ly:RELAY: handed question #9323 on to ly:orch, because the answerer escalated: The run's records state no limit on measurement calls. The board entry and decision-record.md have no ten-call allowance, and the run has no plan directory. The ten calls and the earlier ruling (c) on the PATTERN.md size came from a ruling outside these records. Granting 12 calls would grant what the records do not state, so the orch decides it. The records state only the bars the extra records call measures against: D6 and its acceptance criterion say records cost at most 700 and history at most 500 git calls, stated in E's change description, and D7's criterion says await at most 1,000 and pusher at most 723. D10 says a family that measures over its bar after its cut drops further steps of its own family rather than raise the bar. The timed host rule (lym gate timed-host-rule) says a repeat counts among the calls the run is allowed and one that would pass that limit is reported to the parent, which is the same hand-on.
 - 12-18 13:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 13:43 settle by ly:RELAY: started an answerer for question #9323 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #9318 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
-- 12-18 13:38 settle by ly:RELAY: handed question #9318 on to ly:orch, because the answerer escalated: The decision record and the board entry do not mention the pattern headroom lint, a Pattern-Departure trailer, or any edit to other PATTERN.md entries. D11 and the PATTERN changes section only add the PATTERN-loom-core line and its background file. Choosing between (a), (b) and (c) is a design choice the record leaves open. Options (a) and (c) would also widen the run's scope, because they edit other entries' wording in PATTERN.md. The orch decides.
-- 12-18 13:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 13:38 settle by ly:RELAY: started an answerer for question #9318 from ly:loomcli-core-records-await:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
@@ -1723,6 +1715,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:26 settle by ly:triage: the triage agent settled its line: tasks made: `planparser-exten-followup-8869ec` (`planparser-exten-followup-8869ec`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `planparser-exten-followup-8869ec`, because E4 alone became the darn task planparser-exten-followup-8869ec with profile light, since it is an enhancement note in one package. Its waits were chained after weave-batch-skew-misclassed, which already waits on the others, and it was released.
 - 12-18 14:18 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T6 pattern-md-at-headroom: depends_on; removed T48 loomcli-core-records-await
 - 12-18 14:07 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 13:40 settle by ly:triage: the triage agent settled its line: tasks made: `pattern-md-at-headroom` (`pattern-md-at-headroom`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `pattern-md-at-headroom`, because E4 was a lone enhancement note, so I made it the darn task pattern-md-at-headroom (profile light). I set its depends_on to the three tasks the line named and released it.
-- 12-18 13:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
