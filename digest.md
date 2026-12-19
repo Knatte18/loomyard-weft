@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:14:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:15:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-reexec-hol-followup-ef7bb3
+
+- 12-19 12:15 landing by ly:DOBBY: dobby-reexec-hol-followup-ef7bb3: landed as 8f4581ce0d7e
+- 12-19 11:39 settle by ly:RELAY: relayed ly:orch's answer to question #9931 to ly:dobby-reexec-hol-followup-ef7bb3:darn, because the orch answered the forward of the question
+- 12-19 11:39 settle by ly:orch: decision add: Measure from the dobby log as it stands, because The operator forbids parking or waiting for a time span, and the log already holds more than the one morning the bound rests on: the earlier days' re-exec lines bound each hold just as the new lines do.
+- 12-19 11:38 settle by ly:RELAY: handed question #9931 on to ly:orch, because the answerer escalated: The records state the precondition but not what to do when it is unmet. The entry says "Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value", and the decision record repeats that in its Goal with empty Scope, Decisions and Acceptance criteria. The lines landed in 0809ebc34 at 12:21 on 2026-12-19 and the asker asked at about 12:37, so no day of landings can exist yet. Parking or requeueing the run touches the start queue, and dropping it or measuring a shorter span changes what the entry asks, so none of options (a), (b) or (c) follows from the records. Naming a dobby log the asker may read is not covered by the records either. The orch decides whether to park until a day of landings has passed, drop the task, or accept a shorter span.
+- 12-19 11:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:38 settle by ly:RELAY: batched the held-turn notice #9932 of ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer works on its question #9931
+- 12-19 11:37 settle by ly:RELAY: started an answerer for question #9931 from ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:34 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:26 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: released, status draft → none, because Operator 2026-12-19: release E4.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on, because It measures the hold lines that task adds, and both touch internal/dobbyengine.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: recipe none → darn, touches, because Operator 2026-12-19: release E4; it reads the hold lines dobby-reexec-hold-bound adds.
+- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: handle E4 → T19, kind note → task, status none → draft
+- 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
+- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
+- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## anchor-root-fallback
 
@@ -46,24 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:41 settle by ly:RELAY: started an answerer for question #9940 from ly:loomcli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:25 board-write by ly:orch: changed T4 loomcli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
 - 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
-
-## dobby-reexec-hol-followup-ef7bb3
-
-- 12-19 11:39 settle by ly:RELAY: relayed ly:orch's answer to question #9931 to ly:dobby-reexec-hol-followup-ef7bb3:darn, because the orch answered the forward of the question
-- 12-19 11:39 settle by ly:orch: decision add: Measure from the dobby log as it stands, because The operator forbids parking or waiting for a time span, and the log already holds more than the one morning the bound rests on: the earlier days' re-exec lines bound each hold just as the new lines do.
-- 12-19 11:38 settle by ly:RELAY: handed question #9931 on to ly:orch, because the answerer escalated: The records state the precondition but not what to do when it is unmet. The entry says "Once it has landed, measure the holds over a day of landings from those lines, and retune reexecHoldBound if the figures call for a different value", and the decision record repeats that in its Goal with empty Scope, Decisions and Acceptance criteria. The lines landed in 0809ebc34 at 12:21 on 2026-12-19 and the asker asked at about 12:37, so no day of landings can exist yet. Parking or requeueing the run touches the start queue, and dropping it or measuring a shorter span changes what the entry asks, so none of options (a), (b) or (c) follows from the records. Naming a dobby log the asker may read is not covered by the records either. The orch decides whether to park until a day of landings has passed, drop the task, or accept a shorter span.
-- 12-19 11:38 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:38 settle by ly:RELAY: batched the held-turn notice #9932 of ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer works on its question #9931
-- 12-19 11:37 settle by ly:RELAY: started an answerer for question #9931 from ly:dobby-reexec-hol-followup-ef7bb3:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 11:34 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:26 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: released, status draft → none, because Operator 2026-12-19: release E4.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on, because It measures the hold lines that task adds, and both touch internal/dobbyengine.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: recipe none → darn, touches, because Operator 2026-12-19: release E4; it reads the hold lines dobby-reexec-hold-bound adds.
-- 12-19 11:25 board-write by ly:orch: changed T19 dobby-reexec-hol-followup-ef7bb3: handle E4 → T19, kind note → task, status none → draft
-- 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
-- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
-- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## tent-session-bytes-overrun
 
