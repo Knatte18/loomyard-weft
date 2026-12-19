@@ -1,6 +1,6 @@
 # Fold ideengine narrow tests into a few broad flows that build hubs once
 
-`test-fold-ideengine` · Task · enhancement, testkit · running · Drift-Await
+`test-fold-ideengine` · Task · enhancement, testkit · running · Drift-Expect
 
 ## Why
 
