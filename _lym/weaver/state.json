@@ -1,17 +1,17 @@
 {
   "runGuid": "9591ba371de754d2024d5b42b43eea76",
   "planRecordsCommit": "dfe0428d207786590ad89bb17d63bf0fb7b13b4f",
-  "planFingerprint": "43e5a5fd583007564544848141965d7dd28a091eff317ac21cfb1295deecaaa8",
+  "planFingerprint": "aaf453a797ad6bb2fd043e0894d6f7824c628cff1a7904e8024dad1228e4af2f",
   "planFileHashes": {
     "00-overview.md": "9411153ca7782eb89da27400144ce746d0f7dcd5c709c107bb755efeff98fb05",
     "01-gatecli-rig.md": "2e01fa73420ef8e56716bad1a043881e5c2c3c2c195b3fff92d676835d74f83d",
     "02-tier-share-rules.md": "5edee89c4a98b3857f3c71b424ef24552e689a9d2ec0dcb5fb94e82a4f2365be",
     "03-scope-flow-steps.md": "458bc5f852317adfe6fb9a85c32fa7b484825deff15d38e81ca4f86daa43fdfb",
     "04-cli-target-tables.md": "19f1ac2190156ca3a6e2fd515af0fcc5a4514d7f0747d0168427a8153b72dcc7",
-    "05-reader-tables.md": "e37844ecae909b01223a57d892ff1cd07c111f0652fe73abb0c20a243461b6be",
+    "05-reader-tables.md": "8c32301b381e9105f3a979b6e37d99844cdfb9b550a32a21c666f1417a32bbc1",
     "06-budget-green-flows.md": "d47d6ff018ef93ebf8dbc31a19d107b9de1b11765498e680bba8d69bedde44b8",
     "07-red-first-flow.md": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
-    "08-narrow-tier1-steps.md": "a68ba07ca0fe13547864be4a4a054583d64eb08b201a3684a8c01267767e7f74",
+    "08-narrow-tier1-steps.md": "20d457d303a468d99b0c08a6b9fb1cb3b6a086f454cdc61dde7f507025ff35d6",
     "09-farm-tier0-tables.md": "f767690cd9868db3f48485d3f81476f2fe4cc7f70ea9274964ef56fdeaea82e9",
     "10-farm-tier1-flows.md": "5b398b5156874c86e5f43a1fcf66587a5ee3169c18c994923850170d76b18631",
     "11-gatecli-deletions.md": "651ade4a943f282ac7031cb63fe1ba99582f6bba34b1aa2ee520b14e4fe2b787",
@@ -421,6 +421,34 @@
       "cardShas": [
         "8b777aecf57fa92242ebed2cccc1c234f8939e59"
       ]
+    },
+    "5": {
+      "slug": "reader-tables",
+      "cards": [
+        "05-reader-tables",
+        "07-red-first-flow",
+        "08-narrow-tier1-steps"
+      ],
+      "cardHashes": {
+        "05-reader-tables": "8c32301b381e9105f3a979b6e37d99844cdfb9b550a32a21c666f1417a32bbc1",
+        "07-red-first-flow": "46fa93f0212ee396d77157e8907a9a0696304c2f18b6ac164c2aacfd2b00c711",
+        "08-narrow-tier1-steps": "20d457d303a468d99b0c08a6b9fb1cb3b6a086f454cdc61dde7f507025ff35d6"
+      },
+      "startSha": "8b777aecf57fa92242ebed2cccc1c234f8939e59",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:32:20Z",
+      "begunAt": "2026-12-19T19:32:20Z",
+      "endedAt": "2026-12-19T20:09:54Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-reader-tables",
+        "status": "done",
+        "head_sha": "176a96bab1c7b596087e1ad48c26d5f9c0993640"
+      },
+      "cardShas": [
+        "176a96bab1c7b596087e1ad48c26d5f9c0993640"
+      ]
     }
   },
   "attempts": [
@@ -454,11 +482,22 @@
       "strandName": "ly:test-cut-gate-report:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:03:49Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/weaver/reports/05-reader-tables-a1.yaml",
+      "strandGuid": "32fa7de3a54449a43d0784c5856230c1",
+      "strandName": "ly:test-cut-gate-report:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:32:20Z"
     }
   ],
   "batchEnds": {
     "1": "5c26fdebb663c32d62f5db1d015c907cf76cd7bc",
-    "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59"
+    "2": "8b777aecf57fa92242ebed2cccc1c234f8939e59",
+    "5": "176a96bab1c7b596087e1ad48c26d5f9c0993640"
   },
-  "lastEnd": "8b777aecf57fa92242ebed2cccc1c234f8939e59"
+  "lastEnd": "176a96bab1c7b596087e1ad48c26d5f9c0993640"
 }

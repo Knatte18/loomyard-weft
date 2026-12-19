@@ -1,7 +1,7 @@
 # Card 5 — reader-tables
 
 **Create:**
-- `plan:internal/gatecli#TestReadResultFiles` -> `func TestReadResultFiles(t *testing.T)`
+- `internal/gatecli#TestReadResultFiles`
 
 **Edit:**
 - `internal/gatecli#TestCounters`

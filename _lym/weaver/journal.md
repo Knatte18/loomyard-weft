@@ -26,3 +26,19 @@ Reads:
 - `internal/gatecli/budget_test.go` lines 54-499: TestBudgetJudgment rows of the budget and cost judgment
 - `internal/gatecli/budget_integration_test.go` lines 203-319: TestGateTest_PackageBudget after the cut
 - `internal/gatecore/scope_test.go`: tier0 tables of the scope decisions, TestDecideFilteredShare included
+
+## Batch 05-reader-tables, attempt 1
+
+Cards 5, 7 and 8 are committed, and the batch gate passed.
+internal/gatecli's test lines fell by 184 net over these cards, and stand 297 below the merge base ee8554667.
+Card 8 says ten flow steps; its own list and the code hold nine (eight in TestGateTest_LiveFlowsOverOneHub, one in the front life cycle).
+The card gate runs a comment lint with a cold fixer that rewrites long comment lines in the uncommitted diff; rerun the gate after it.
+A cold fixer reply printed under a passing gate run can describe an earlier failed run; judge by the run's own lines.
+The farm on septim briefly refused the hub (lym build mismatch) during card 8; a later rerun of the same command passed.
+TestNextestJUnitContract skips for lack of cargo on both machines.
+The farm and .NET tests the gate names as not run were not run, since no card of this batch changes their rig.
+
+Reads:
+- `internal/gatecli/trx_test.go`: TestReadResultFiles, the one table of the TRX and JUnit readers, and TestResultsArgsRefusal
+- `internal/gatecli/test_integration_test.go` lines 610-700: the head of TestGateTest_LiveFlowsOverOneHub; its last steps are the moved narrow tier1 tests
+- `internal/gatecli/carddependents_integration_test.go`: TestCardPackageReach, the one table of the go list reads

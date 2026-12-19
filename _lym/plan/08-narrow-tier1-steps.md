@@ -1,7 +1,7 @@
 # Card 8 — narrow-tier1-steps
 
 **Create:**
-- `plan:internal/gatecli#TestCardPackageReach` -> `func TestCardPackageReach(t *testing.T)`
+- `internal/gatecli#TestCardPackageReach`
 
 **Edit:**
 - `internal/gatecli#TestGateTest_LiveFlowsOverOneHub`
