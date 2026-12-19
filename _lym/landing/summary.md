@@ -1,54 +1,42 @@
-# Wait on file and log events in internal/farmlive's tests
+# farmlive tests: wait on file and log events instead of fixed sleeps
 
-The tests of `internal/farmlive` spent most of their measured sleep time in fixed polls and one fixed sleep.
-Each wait now blocks on the event it stands for, and every test still runs against a real listener, farm server or peer service.
+`internal/farmlive` is among the costliest test packages.
+Its tests' fixed waits and the state waits of the `farmkit` helpers they use now wake on file and log events.
+One fixed sleep stays on their path: `farmkit.RestartListener` retries a bind every 50 milliseconds,
+because no event reports that the kernel has released an address.
 
-## What changes
+- `farmlive`'s `waitUntil` takes the directory the awaited change lands in and checks its condition on each file event there.
+- `farmkit`'s `WaitState` and its wait for a listener's first bind read the state record each time it is replaced.
+  While the record's directory is missing, they watch that directory's parent.
+- The peer service tests wait for logged link rounds in place of a fixed six-second sleep.
+  `lymnet/peerservice` gains one debug log line for this, written each time it weighs pushing its release over a link.
+  It is the only change outside test code and test helpers.
 
-- **Listener state waits** (`lymnet/testkit/farmkit`).
-  `WaitState`, and the bind wait behind `StartListener`, `RestartListener` and `StartOnAddressFrom`,
-  used to read the state record every 5 ms.
-  They now watch the record's file through `lymnet/internal/watch` and read it each time the listener replaces it.
-  A one-second backstop still reads the record if the platform drops an event.
-  If the directory can't be watched, the old 5 ms poll still runs.
-  The lymnet tests that use these helpers get the same waits.
-- **`waitUntil` in farmlive** now takes the directory where the awaited change lands, such as the directory of an installed lym, a pin directory or a kept release.
-  It checks its condition on each `internal/fswatch` event there.
-  If the directory doesn't exist yet, it watches the parent until the directory appears.
-  It has the same one-second backstop, and it falls back to `pollkit` polling when neither directory can be watched.
-  The release-probe test's own 10 ms loop now goes through `waitUntil` too.
-- **Peer service link rounds.**
-  The peer service tests used to sleep three rechecks (6 s) to let any further release push arrive.
-  They now wait until the side that could push has weighed a push three more times.
-  To make those rounds visible, `lymnet/peerservice` now logs a debug line each time it weighs pushing its release:
-  once as a link opens, and again at each recheck.
-  The tests run the services at debug level and count that line in standard error.
-  Each write to the buffer wakes the wait.
-  Each test still asserts the same push counts.
-
-## Design decisions
-
-- **Why a backstop.** Both watch packages drop errors reported after the watch opens, such as a kernel queue overflow, and tell callers to cover that loss.
-  The one-second backstop is that cover.
-  The wait itself is still driven by file events.
-- **Where the fallback stays.** A wait whose directory can't be watched still polls with `time.Sleep`, so its cost stays visible in the test-cost sampling.
-- **No new tests.** The change adds no test function, and no assertion changes.
+The event waits also check once a second, so a dropped file event does not hang a test.
+Where no directory can be watched, both helpers still poll every five milliseconds.
+`farmkit` is a shared test helper, so the change to its waits reaches tests outside `farmlive` too.
 
 ## Figures
 
-Test cost of `github.com/Knatte18/loomyard/internal/farmlive`, from the per-package cost rows:
+From `lym gate report` for `internal/farmlive`:
 
-| Tier | Run | Host | sleep_seconds | CPU (user + system) |
-| --- | --- | --- | --- | --- |
-| tier 1 | before | neve | 55 | 121.1 s |
-| tier 1 | after | septim (farm) | 0 | 83.3 s |
-| tier 2 | before | septim (farm) | 60 | 91.0 s |
-| tier 2 | after | septim (farm) | 0 | 88.6 s |
+| | `sleep_seconds` before | `sleep_seconds` after | CPU seconds before | CPU seconds after |
+|---|---|---|---|---|
+| Tier 1 | not recorded | 0 | not recorded | 83.1 |
+| Tier 2 | 37 | 0 | 98.5 | 88.6 |
 
-Tier 2's before and after rows ran on the same host, so they compare: sleep fell from 60 s to 0 and CPU fell slightly.
-Tier 1's before row ran on neve and its after row on septim, so those two rows do not compare.
-Both after runs passed.
-In each, the process-cap row was skipped on the farm and ran on the local machine.
+The before figures are the recorded tier 2 baseline, and the after figures are the latest measurements.
+The two CPU figures for tier 2 come from different machines, so their difference shows no CPU saving.
+The tier 2 "after" figures were measured before the last two changes to the waits:
+the parent-directory watch in `farmkit` and the extra link round the peer service tests wait for.
+The tier 1 figures were measured after both.
+
+## To check by hand
+
+- `lymnet/testkit/farmkit/farmkit.go`, `awaitState` and `stateWatch`:
+  confirm that a listener's first bind wait does not poll while the farm directory is missing but its parent exists.
+  It should watch the parent directory, then the farm directory once it appears.
+  With the parent missing too, it still reads the record every five milliseconds.
 
 ## Merge danger
 
