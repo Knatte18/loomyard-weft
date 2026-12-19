@@ -11,5 +11,6 @@
       "title": "Land the in-scope cuts; production git goes to separate tasks",
       "digest": "8fe29faca71afb15d7a3b9c9d28102567f848252f1917adf008215b8a6edb26f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
