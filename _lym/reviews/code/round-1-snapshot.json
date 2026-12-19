@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3e64c21f74be5dfbf1b70eb2448806b1c34ae2c7",
+  "added_decisions": [
+    {
+      "title": "Measure with the git census; leave internal/gitrepo to git-reads-in-process",
+      "digest": "48d4bf563f0900af9529a0d090e245eaa7ab861e9e1d865207fe9ad7198f1b04"
+    },
+    {
+      "title": "Land the in-scope cuts; production git goes to separate tasks",
+      "digest": "8fe29faca71afb15d7a3b9c9d28102567f848252f1917adf008215b8a6edb26f"
+    }
+  ]
+}
