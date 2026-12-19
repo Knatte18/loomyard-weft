@@ -1,0 +1,16 @@
+{
+  "slug": "farm-probe-wsl-o-followup-c9700c",
+  "handle": "T11",
+  "title": "Record Septim's kernel release from the real machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "afbe0439bf92950e502d017c6cab7d2dd346b3bf",
+  "landing_time": "2026-12-19T10:57:24Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
