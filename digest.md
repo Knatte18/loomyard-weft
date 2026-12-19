@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:47:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:47:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 testtiming-redundancy-capped
+
+- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
+- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## test-cut-loom-plan
 
@@ -23,10 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## T7 testtiming-redundancy-capped
-
-- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## test-cut-shed
 
