@@ -26,3 +26,6 @@ Cause, from the code:
 3. Allow at most one redundancy measurement at a time on a machine; a second waits for the first.
 
 Measure the peak RSS of a loomcli redundancy run before and after, and state both in the change description.
+4. The bounds hold on whichever machine runs the measurement, a farm host such as Septim included:
+   a farm lease that runs it applies the same per-run cap and the same one-at-a-time rule there,
+   so a farm with many slots cannot spawn as many of them side by side.
