@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:51:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:51:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 farm-gate-drops-update-files
+
+- 12-19 18:51 board-write by ly:orch: changed T21 farm-gate-drops-update-files: body, issues; merged B2 farm-update-copy-back into farm-gate-drops-update-files, because Triage option 1: #513 duplicates #512; widen to every write in the tree, copied back from the farm
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## T6 stale-branch-baseline-halt
 
@@ -607,13 +615,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## T21 farm-gate-drops-update-files
-
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## P1 peer-machines
 
