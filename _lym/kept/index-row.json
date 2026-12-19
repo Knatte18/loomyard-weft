@@ -1,0 +1,17 @@
+{
+  "slug": "run-scripts-in-repo-language",
+  "handle": "T11",
+  "title": "Refuse a run a helper script in another language than its repository's",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "98be4f72af6a1ffa31498599ba195830f6317cbe",
+  "landing_time": "2026-12-19T10:30:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
