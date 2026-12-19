@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Review escalation, cause budget, round 1, below the hard cap, live gate green, every input read.
+  Two BLOCKING ledger entries are open: goal-waiting-process-fixes-unbuilt (review finding F1, scope class)
+  and goal-profiles-and-before-after-figures-missing (review finding F2, decision class).
+  The fixer report defers only F1, so not every open BLOCKING entry is a deferred finding and the accept is closed;
+  the continue is open, so by the arbiter's budget rule in lym loom call-rules the segment continues for one more round.
+  No rulings are listed: the cause is budget, not decision, and the extra round is closed.
+  F2 is not ruled in scope: the decision record's Goal asks for heap profiles and before/after figures, but the
+  finding itself says the before figures need a merge-base build the fixer cannot make, so ruling it in scope would
+  ask for a measurement no run agent can take.
+  The task's scope is closed, so no decision was recorded.
+  If the next round defers F1 again or F2 stays open, the remaining call is the parent's: narrow the Goal with a
+  ruling to what is built (go-git object cache bound and idle release, GOGC 50 for waiting commands) and file the
+  folding of waiting processes and the measurements as a board note, or send the run back to plan them.
+verbs:
+  - |-
+    lym loom circling continue lym-idle-process-memory --why "Budget escalation, round 1, below the hard cap. Open BLOCKING ledger entries goal-waiting-process-fixes-unbuilt (F1) and goal-profiles-and-before-after-figures-missing (F2); only F1 is deferred, so the accept is closed and the continue is open; per the arbiter's budget rule the segment continues for one more round. No rulings: the cause is budget, not decision."

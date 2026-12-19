@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 12,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T19:50:26.817588412+01:00",
+  "deadline": "2026-12-19T20:20:26.817588412+01:00",
+  "strand_guid": "e874ec5529fbe3f47a8bb52296ff0194",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/lym-idle-process-memory/_lym/shed/lym-idle-process-memory/drive-reports/drive-envelope-20261219-195026-79db.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/lym-idle-process-memory/_lym/shed/lym-idle-process-memory/drive-reports/drive-report-20261219-195026-deae.md",
+  "snapshot": {
+    "head": "9f1dd58e723437b89e04f090a3a27367d1371807",
+    "branch": "lym-idle-process-memory",
+    "dirty": {}
+  }
+}
