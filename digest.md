@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:35:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:36:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
 
+- 12-19 16:36 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-19 16:35 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 - 12-19 16:23 settle by ly:RELAY: relayed ly:orch's answer to question #10157 to ly:cold-restore-sent-bytes:darn, because the orch answered the forward of the question
 - 12-19 16:23 settle by ly:orch: decision add: No live measurement from this run, because The operator steps (lym tenter approve on the host) and the tented sessions in other hubs are outside this run, and the operator is away until Wednesday.
