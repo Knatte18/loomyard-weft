@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:02:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:06:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-refuses-during-deploy-gap
+
+- 12-19 21:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:00 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: depends_on, because Operator: T1 goes first; the deploy gap stalls runs at every landing
+- 12-19 20:56 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: released, because The deploy gap stalls a run at every landing, Finalize included
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## T37 test-fold-configcli
 
@@ -119,15 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
-
-## T1 farm-refuses-during-deploy-gap
-
-- 12-19 21:00 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: depends_on, because Operator: T1 goes first; the deploy gap stalls runs at every landing
-- 12-19 20:56 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: released, because The deploy gap stalls a run at every landing, Finalize included
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
-- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-fold-ideengine
 
