@@ -16,5 +16,5 @@ When test-cut-shuttle has landed, read its result and decide whether a second ba
 ## Target for a second wave (operator, 2026-12-19)
 
 The first wave cut test count but not gate time: codexengine went from 63 to 48 top-level tests with 26 tier1 processes before and after.
-A second wave targets time only: rank packages and tests by `testtiming` time and processes spawned, and cut or fold the costly ones.
+A second wave keeps the aim of few broad tests over many narrow ones, and picks where to start by time: rank packages and tests by `testtiming` time and processes spawned, and cut or fold the costly ones.
 One task per costly package, ordered by gate time saved, with few cards each.
