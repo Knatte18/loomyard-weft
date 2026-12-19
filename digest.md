@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:46:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:46:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-wsl-memory-48gb
+
+- 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
 
 ## T38 farm-ram-root-from-memory
 
