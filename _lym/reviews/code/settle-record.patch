@@ -1,0 +1,298 @@
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index c0d3ee0e9..2db17ba10 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -311,7 +311,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 			gate: "card", first: costed(pkgA, 40, 4), seeds: seedsA, testsTouched: true, wantTestsChanged: []string{pkgA},
+ 			rerun: rerunCosted(costed(pkgA, 40, 4)), wantRerunTargets: []string{"./a"},
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 4)}},
+-			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}}}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}}, Repeated: true}},
+ 			wantExit:         1, wantBudgetOnly: true,
+ 			wantBaselineA: &gateslot.TierBaseline{Counts: testcost.Counts{Processes: 40, GitCalls: 30}, CPUSeconds: map[string]float64{"neve": 4, "septim": 6}},
+ 		},
+@@ -321,15 +321,21 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantCostNotices:  []gateslot.CostOverrun{{Package: pkgB, Host: "neve", Rises: []gateslot.CostRise{{Measure: "git calls", Baseline: 30, Measured: 40, Allowed: 36}}}},
+ 		},
+ 		{
+-			name: "a touched package's CPU time past its factor over this machine's baseline fails", first: costed(pkgA, 30, 7), seeds: seedsA,
+-			rerun: rerunCosted(costed(pkgA, 30, 7)), wantRerunTargets: []string{"./a"},
+-			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
+-			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 7, Allowed: 6}}}},
++			name: "a touched package's CPU time past its factor and slack over this machine's baseline fails", first: costed(pkgA, 30, 8), seeds: seedsA,
++			rerun: rerunCosted(costed(pkgA, 30, 8)), wantRerunTargets: []string{"./a"},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 8, Allowed: 7}}, Repeated: true}},
+ 			wantExit:         1, wantBudgetOnly: true,
+ 		},
+ 		{
+-			name: "the same CPU time on a machine whose own baseline allows it passes", first: costed(pkgA, 30, 7), firstHost: "septim", seeds: seedsA,
+-			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
++			name: "the same CPU time on a machine whose own baseline allows it passes", first: costed(pkgA, 30, 8), firstHost: "septim", seeds: seedsA,
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
++		},
++		{
++			// The factor alone allows 6 CPU seconds over the baseline of 4; the second of slack takes 6.1 in.
++			name:  "a touched package's CPU time a fraction of a second past its factor passes within the slack, with no re-run",
++			first: costed(pkgA, 30, 6.1), seeds: seedsA,
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 6.1)}},
+ 		},
+ 		{
+ 			name: "a package with no baseline is judged by its time budget alone", first: costed(pkgA, 400, 70),
+@@ -353,30 +359,30 @@ func TestBudgetJudgment(t *testing.T) {
+ 			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(40, 4)}},
+ 		},
+ 		{
+-			name: "a CPU rise stands when the re-run lands on a machine with no baseline of the package", first: costed(pkgA, 30, 7), seeds: seedsA,
++			name: "a CPU rise stands unrepeated when the re-run lands on a machine with no baseline of the package", first: costed(pkgA, 30, 8), seeds: seedsA,
+ 			rerun: func(t *testing.T) (tierResult, string) {
+ 				return tierResult{record: gateslot.RunRecord{Host: "kiln"}, packageTimes: measuredTimes(t, costed(pkgA, 30, 1)...)}, ""
+ 			},
+ 			wantRerunTargets: []string{"./a"},
+-			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
+-			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 7, Allowed: 6}}}},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
++			wantCostFindings: []gateslot.CostOverrun{{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 8, Allowed: 7}}}},
+ 			wantExit:         1, wantBudgetOnly: true,
+ 		},
+ 		{
+-			name: "a CPU rise passes when the re-run lands on another machine whose own baseline it comes in within", first: costed(pkgA, 30, 7), seeds: seedsA,
++			name: "a CPU rise passes when the re-run lands on another machine whose own baseline it comes in within", first: costed(pkgA, 30, 8), seeds: seedsA,
+ 			rerun: func(t *testing.T) (tierResult, string) {
+ 				return tierResult{record: gateslot.RunRecord{Host: "septim"}, packageTimes: measuredTimes(t, costed(pkgA, 30, 5)...)}, ""
+ 			},
+ 			wantRerunTargets: []string{"./a"},
+-			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
+ 		},
+ 		{
+ 			name:  "a touched package's CPU rise that its re-run repeats while other work kept this host busy passes unconfirmed",
+-			first: costed(pkgA, 30, 7), seeds: seedsA, rerun: rerunCosted(costed(pkgA, 30, 6.5)), hostBusy: []float64{0.2, 0.8},
++			first: costed(pkgA, 30, 8), seeds: seedsA, rerun: rerunCosted(costed(pkgA, 30, 7.5)), hostBusy: []float64{0.2, 0.8},
+ 			wantRerunTargets: []string{"./a"},
+-			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 7)}},
++			wantPackageCosts: []gateslot.PackageCost{{Package: pkgA, Cost: costOf(30, 8)}},
+ 			wantCostUnconfirmed: []gateslot.CostOverrun{
+-				{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 6.5, Allowed: 6}}},
++				{Package: pkgA, Host: "neve", Rises: []gateslot.CostRise{{Measure: "CPU seconds", Baseline: 4, Measured: 7.5, Allowed: 7}}},
+ 			},
+ 			wantUnconfirmed: true,
+ 		},
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index aa22f376f..854b28552 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -59,17 +59,20 @@
+ // A count is past it when it exceeds the baseline by more than `gate.package_count_margin`'s share of it.
+ // The rise must also pass the count's own floor, which for the sampled sleep time is `gateslot.SleepSlack`.
+ // The CPU time is judged only against the baseline of the machine the run ran on.
+-// It is past it when it exceeds both the baseline times `gate.package_cpu_factor` and the baseline plus a second.
++// It is past it when it exceeds the baseline times `gate.package_cpu_factor` plus a second.
++// That second is slack for the noise of CPU time sampled on a shared host.
+ // A package with no baseline, or one a stated rise keeps open, is judged by its time budget alone.
+ // A touched package past its baseline, with the touched set the time budget reads, runs once more.
+ // That run also holds the packages over their time budget.
+-// It is a cost finding for the measures past their allowance in both runs; a re-run that judged no cost leaves them all.
++// It is a cost finding for the measures past their allowance in its run.
++// A measure the re-run could measure again stays only when it is past its allowance there too.
+ // A re-run on another machine leaves the CPU time standing when that machine holds no CPU baseline of the package;
+ // when it holds one, the re-run is judged against it.
+ // A CPU time still past its allowance in a re-run on the same machine is unconfirmed, as a time over budget is.
+ // That holds when other work kept half that machine's CPU time busy around the re-run.
+ // It passes with a notice line, the record keeps it apart, and the run's pass is not carried.
+ // Its line, `gateslot.CostFindingLine`, names each rise and joins the run's causes.
++// It says whether the re-run measured each rise again, so a stopped run's note tells a repeated rise from one sample.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
+ // An untouched package past its baseline passes with a notice line on stderr.
+ // The record holds every costed package's cost, the findings and the notices.
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index 0c85ae21c..4eb04bd4d 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -40,13 +40,6 @@ var costCounts = []costCount{
+ 	{name: "sleep seconds", floor: gateslot.SleepSlack, of: func(c testcost.Counts) float64 { return c.SleepSeconds }},
+ }
+ 
+-const (
+-	// cpuMeasure names a package's CPU time in a finding.
+-	cpuMeasure = "CPU seconds"
+-	// cpuFloorSeconds is the least rise of CPU time over its baseline that counts, whatever the factor allows.
+-	cpuFloorSeconds = 1.0
+-)
+-
+ // ratchetPolicy is a call's cost ratchet.
+ // Its zero value judges nothing.
+ type ratchetPolicy struct {
+@@ -113,7 +106,7 @@ func (p ratchetPolicy) baselineOf(baselines gateslot.PackageBaselines, pkg strin
+ // Nor is one with no baseline in tier or in a tier that covers it.
+ // A count is past its baseline when it exceeds the baseline by more than both the margin's share and its floor.
+ // The CPU time is judged only against the baseline of the same host, and only while cpuFactor is set;
+-// it is past it when it exceeds both the baseline times the factor and the baseline plus cpuFloorSeconds.
++// it is past it when it exceeds the baseline times the factor plus gateslot.CPUSlackSeconds.
+ // The list comes sorted by package.
+ func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, host string, times map[string]packageTime) []gateslot.CostOverrun {
+ 	var overruns []gateslot.CostOverrun
+@@ -135,8 +128,8 @@ func (p ratchetPolicy) overruns(baselines gateslot.PackageBaselines, tier int, h
+ 		}
+ 		if base, found := baseline.CPUSeconds[host]; found && p.cpuFactor > 0 {
+ 			got := measured.cost.CPUSeconds()
+-			if allowed := max(base*p.cpuFactor, base+cpuFloorSeconds); got > allowed {
+-				rises = append(rises, gateslot.CostRise{Measure: cpuMeasure, Baseline: base, Measured: got, Allowed: allowed})
++			if allowed := base*p.cpuFactor + gateslot.CPUSlackSeconds; got > allowed {
++				rises = append(rises, gateslot.CostRise{Measure: gateslot.CPUMeasure, Baseline: base, Measured: got, Allowed: allowed})
+ 			}
+ 		}
+ 		if len(rises) > 0 {
+@@ -174,6 +167,7 @@ func (e *execution) judgeCosts(run tierRun, result tierResult) costJudgment {
+ // A CPU time past its allowance in a re-run on the same machine is unconfirmed on a loaded machine.
+ // The machine is loaded when other work kept at least half its CPU time busy around the re-run.
+ // Such a CPU time is cut from overrun and returned apart as loaded.
++// The returned overrun is marked repeated when the re-run measured each of its rises again.
+ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *measurement) (gateslot.CostOverrun, []gateslot.CostRise) {
+ 	if rerun == nil || rerun.void != "" {
+ 		return overrun, nil
+@@ -191,9 +185,11 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ 	baseline, _ := e.ratchet.baselineOf(e.costBaselines(), overrun.Package, run.number)
+ 	_, onRerunHost := baseline.CPUSeconds[rerun.host]
+ 	var rises, loaded []gateslot.CostRise
++	repeated := true
+ 	for _, rise := range overrun.Rises {
+-		if rise.Measure == cpuMeasure && rerun.host != overrun.Host && !onRerunHost {
++		if rise.Measure == gateslot.CPUMeasure && rerun.host != overrun.Host && !onRerunHost {
+ 			rises = append(rises, rise)
++			repeated = false
+ 			continue
+ 		}
+ 		index := slices.IndexFunc(secondRises, func(other gateslot.CostRise) bool { return other.Measure == rise.Measure })
+@@ -201,20 +197,22 @@ func (e *execution) confirmed(run tierRun, overrun gateslot.CostOverrun, rerun *
+ 			continue
+ 		}
+ 		rise.Measured = min(rise.Measured, secondRises[index].Measured)
+-		if rise.Measure == cpuMeasure && rerun.hostBusy >= loadedHostBusyShare {
++		if rise.Measure == gateslot.CPUMeasure && rerun.hostBusy >= loadedHostBusyShare {
+ 			loaded = append(loaded, rise)
+ 			continue
+ 		}
+ 		rises = append(rises, rise)
+ 	}
+ 	overrun.Rises = rises
++	overrun.Repeated = repeated
+ 	return overrun, loaded
+ }
+ 
+ // checkCosts reports judged, what judgeCosts read of result, the run of run.
+ // It writes each costed package's cost into the result's record, with the findings and notices.
+-// A package the change under test touches that is past its baseline both in the run and in rerun is a cost finding:
+-// its line joins the run's causes, and it fails the run as a budget-only failure when nothing else failed it.
++// A package the change under test touches is a cost finding for its measures past their allowance in the run.
++// A measure that rerun could measure again stays only when it is past its allowance there too.
++// The finding's line joins the run's causes, and it fails the run as a budget-only failure when nothing else failed it.
+ // An untouched one past its baseline passes with a notice line on stderr.
+ // So does a CPU time that rerun repeats on a loaded host, which the record keeps apart as unconfirmed.
+ // A finalize call's run that then passes adds its packages' costs to the call's measurements.
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index a71c26d27..e8cc60c6e 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -92,8 +92,20 @@ type CostOverrun struct {
+ 	Host string `json:"host"`
+ 	// Rises are the measures past their allowance.
+ 	Rises []CostRise `json:"rises"`
++	// Repeated says the package's re-run measured each of Rises past its allowance again.
++	// It is unset when the run alone measured one of them, such as when the re-run judged no cost of the package.
++	Repeated bool `json:"repeated,omitempty"`
+ }
+ 
++const (
++	// CPUMeasure is the Measure of a CostRise in CPU time.
++	CPUMeasure = "CPU seconds"
++	// CPUSlackSeconds is the CPU time a package may spend past what the factor allows over its baseline.
++	// CPU time sampled on a shared host varies by a fraction of a second between runs of the same tests,
++	// so a rise within it is noise and never a finding.
++	CPUSlackSeconds = 1.0
++)
++
+ // CostRise is one measure of a package past what its baseline allows.
+ type CostRise struct {
+ 	// Measure names the measure, such as `git calls` or `CPU seconds`.
+@@ -186,9 +198,19 @@ func BudgetFindingLine(run string, finding BudgetFinding) string {
+ // CostFindingLine renders the line of overrun, a cost finding in the tier run labelled run.
+ // It opens as a time budget finding's line does, so every reader that drops or finds those lines treats it alike.
+ // It names the package, the machine and each rise with its baseline and allowance.
++// It says whether the re-run measured each rise again, so a reader tells a repeated rise from a single sample.
++// For a CPU rise it says that the allowance holds CPUSlackSeconds of slack, so a reader knows noise is allowed for.
+ func CostFindingLine(run string, overrun CostOverrun) string {
+-	return fmt.Sprintf("%s%s %s rose past its cost baseline on %s: %s; way forward: %s",
+-		budgetFindingPrefix, run, overrun.Package, overrun.Host, RisesText(overrun.Rises), costWayForward)
++	samples := "in its run, and its re-run could not measure every rise again"
++	if overrun.Repeated {
++		samples = "in its run, and its re-run measured every rise past its allowance again"
++	}
++	rises := RisesText(overrun.Rises)
++	if slices.ContainsFunc(overrun.Rises, func(rise CostRise) bool { return rise.Measure == CPUMeasure }) {
++		rises += fmt.Sprintf(", the CPU allowance holding %gs of slack for noise", CPUSlackSeconds)
++	}
++	return fmt.Sprintf("%s%s %s rose past its cost baseline on %s %s: %s; way forward: %s",
++		budgetFindingPrefix, run, overrun.Package, overrun.Host, samples, rises, costWayForward)
+ }
+ 
+ // RisesText renders rises as one clause per rise, joined by commas.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 0945d9165..c4890b3d5 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -57,6 +57,7 @@ type Config struct {
+ 	// PackageCountMargin is the share by which a Go test package's counts in one tier run may rise over their baseline.
+ 	PackageCountMargin float64 `yaml:"package_count_margin"`
+ 	// PackageCPUFactor is the factor by which a package's CPU time in one tier run may rise over its baseline.
++	// A second of slack is allowed on top.
+ 	// The baseline is the one of the machine the run ran on, and 0 turns the CPU check off.
+ 	PackageCPUFactor float64 `yaml:"package_cpu_factor"`
+ 	// Format is whether a run formats and commits the source files its branch changed.
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 2a1141023..0c46159ac 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -225,8 +225,8 @@
+ // LoadConfig refuses a negative budget and a package listed twice.
+ // It drops an entry whose budget is not above the default, with a warning that it can go.
+ // `gate.package_count_margin` is the share by which a package's counts may rise over their cost baseline.
+-// `gate.package_cpu_factor` is the factor by which its CPU time may rise over its baseline on one machine;
+-// 0 turns that check off.
++// `gate.package_cpu_factor` is the factor by which its CPU time may rise over its baseline on one machine.
++// A second of slack is allowed on top, and a factor of 0 turns that check off.
+ // Both are guard keys too; LoadConfig refuses a negative margin and a factor between 0 and 1.
+ // `gate.risk` ranks a task's change by the paths it touches, with patterns that match as the inert ones do.
+ // Config.RiskOf ranks a change high when one path matches `gate.risk.high_paths`.
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index b6dc13a18..69bea7c77 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -5,7 +5,7 @@ fixer_timeout_min: 30  # minutes a cold gate fixer may run before the call that
+ plan_tier0_budget_sec: 60  # seconds a plan's new and changed tier0 tests may add to one tier0 run; the planner states each card's estimate in its test Intent and the plan review flags a plan past it; 0 sets no budget
+ package_budget_sec: 60  # seconds one Go test package may run in one tier run of lym gate test, its test binaries' run times summed over the run's go test commands, builds and cached results left out; a package the change touches that runs over its budget runs once more alone with the test cache off, and fails the call when that run is over too; one the change does not touch gets a notice; 0 turns the check off; it is the upper bound on every machine, beside the cost baselines below
+ package_count_margin: 0.2  # the share by which a Go test package's counts in one tier run, its processes, git calls, tmux servers and sleep seconds, may rise over its baseline before lym gate test fails a call that touches it, a small floor of its own allowed besides; the baseline is the least a passing finalize call measured for a task that then landed, and only lym gate baseline raise lifts it; one the change does not touch gets a notice
+-package_cpu_factor: 1.5  # the factor by which a Go test package's CPU time in one tier run, its test binary's and the children it waited for, may rise over its baseline on the same machine before lym gate test fails a call that touches it, unless its re-run on the same machine repeats the rise while other work keeps half that machine's CPU time busy, which passes with a notice; 0 turns the CPU check off
++package_cpu_factor: 1.5  # the factor by which a Go test package's CPU time in one tier run, its test binary's and the children it waited for, may rise over its baseline on the same machine, with one CPU second of slack on top for the noise of a shared host, before lym gate test fails a call that touches it, unless its re-run on the same machine repeats the rise while other work keeps half that machine's CPU time busy, which passes with a notice; 0 turns the CPU check off
+ format: true  # once the gates of a run's row that writes code have passed and no agent of the row edits again, format the source files the task branch changed with each file's language formatter and commit the rewrite; false turns that step off and makes no formatting commit
+ 
+ # The removal of unused imports, made just before the formatting, for a language whose row names an import remover, which is C# alone: dotnet format style for IDE0005, over the files the task branch changed.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 1e4f173b9..3d01a0e7b 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -362,9 +362,12 @@ and the CPU time of the binary and the children it waited for, which depends on
+ - A tier with no baseline of a package is judged against that of the lowest tier covering it.
+   That tier runs at least the same tests, so its figures are an upper bound.
+ - A package the change touches that rises past its baseline runs once more,
+-  and fails the call with a cost finding for the measures past their allowance in both runs:
++  and fails the call with a cost finding for the measures past their allowance in its run,
++  cut to those the re-run measured past it again where the re-run could measure them:
+   a count past `gate.package_count_margin`'s share and its own floor,
+-  or CPU time past `gate.package_cpu_factor` times its baseline on the same machine.
++  or CPU time past `gate.package_cpu_factor` times its baseline on the same machine,
++  plus a second of slack for the noise of a shared host.
++  A finding says whether the re-run measured each rise again.
+   The sleep time is sampled, so its floor grows with the square root of the baseline.
+   An untouched one passes with a notice, and a package with no baseline is judged by its time budget alone.
+   Both keys are guard keys.
