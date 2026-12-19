@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:04:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:08:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-19 19:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
+- 12-19 18:30 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
+- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
+- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
+- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
+- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## lym-idle-process-memory
 
@@ -329,27 +351,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
-
-## T16 test-cut-landing-fabric
-
-- 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
-- 12-19 18:30 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
-- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
-- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
-- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## test-cut-shuttle
 
@@ -1623,10 +1624,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:31 landing by ly:DOBBY: peer-watch-relea-followup-e1f1b8: landed as 3b57302d689c
 
-## pattern-md-at-headroom
-
-- 12-18 19:06 landing by ly:DOBBY: pattern-md-at-headroom: landed as ccf7d1f5084a
-
 ## Events with no entry
 
 - 12-19 19:04 board-write by operator: changed T2 land-notice-missing-on-landing: depends_on; changed T6 stale-branch-baseline-halt: depends_on; changed T7 lym-wait-process-fold: depends_on; removed T8 lym-idle-process-memory
@@ -1816,5 +1813,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:30 board-write by operator: changed P3 unattended-nights: order; changed T21 farm-release-swa-followup-73d2f5: depends_on; removed T7 peer-watch-relea-followup-e1f1b8; removed T19 skills-only-load-sources
 - 12-18 19:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 19:06 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T6 pattern-md-at-headroom
 
