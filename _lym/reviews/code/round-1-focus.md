@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/gatecli/scope.go computeScope and internal/gatecli/watchpaths.go: trace every route a --gate call takes to a tier's share (marked, explicit targets, --all, computed, --base, --card, card-verify, the CardAsDiff scoper, --tier and --upto, a farm-hosted run). Settle whether a key of scope card, diff or own can run or skip a watched tier against the documented rule, including any early return or later step that bypasses or overwrites withWatchPathTiers."
+  - "internal/gatecli/watchpaths.go override of the derived scope: check how the share it writes into sc.tiers combines with the rest of the scope (sc.whole, per-module bases, guard step, changed-test reporting, main packages, unrun-test lines, carry over a green run). Settle whether a whole share really runs the tier's tests, whether an empty share really runs none and reports truthfully, and what a whole tier5 builds and runs."
+  - "tools/deploy/main.go release gate and internal/gatecli allScope: follow a --wait --gate release call of scope all from the prime after a landing. Settle whether any shortcut (inert-only or empty diff, carry from an earlier green record, diff_only, low_paths narrowing) can pass it with tier5 never having run on the code being signed, and whether the lym, root, environment and tier set the deploy uses are the ones it claims."
+  - "The window the record's added decision opens (code lands, the hub config follows): settle what a task gate, a finalize and a production deploy each do on a hub with no release key, no tier5 and no watch_paths once the diff lands, and whether the deploy's refusal message and way forward are right for that case."
+  - "Scope against the Goal's Change bullets: check that every farmlive test of tier 1 and tier 2 moved and that nothing still expects the old tier or a tier range ending at tier4 (tiergate, lint tiers step, tier guards in cmd/lym, docs, PATTERN files, template text). Settle whether the tier2 test's needs (tmux, dotnet, memory or slots) still hold under tier5 and whether a silent skip could let the release pass without it."
+  - "Removal of the lym:only upkeep marker on the crash-report test and the matching PATTERN-test-speed.md exception: settle where that test now runs, compared with before, and whether the reason given in the commit message and the pattern text is true and any guard agrees with it."
+  - "Tests added or changed (internal/gatecore/watchpaths_test.go, internal/gateslot/config_test.go): settle whether the wiring in internal/gatecli (which scopes narrow, explicit targets, unreadable change) and the deploy refusal are covered where the repository's rules expect, and whether the reordered inert_paths rows still check what their names say."
+---
+
+Seed pass: no round has been judged, so these entries only say where to look.
+The record settles that this run lands code alone and that the hub orch applies the gate.yaml changes afterwards, so the absence of that config from the diff is not itself a question.
+The record's before and after tier times are measured after that and outside this run.
