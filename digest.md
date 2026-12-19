@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:14:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:23:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 gate-report-slowest-tests
+
+- 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
+- 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
+- 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
+- 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
 
 ## tent-session-bytes-overrun
 
@@ -132,12 +139,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 bench-tier-time-b4678b-decisions
 
 - 12-19 10:50 board-write by ly:orch: removed F2 bench-tier-time-b4678b-decisions, because Operator: F2 can be taken. Finding 1 folded into T3 gate-report-slowest-tests; 2 dropped, since no run waits for a quiet machine; 3 is covered by T9 gatecli-test-cost-cut, T10 farmlive-release-only and the landed farmlive-test-sleep, and the gate baseline check catches cmd/lym; 4 dropped as not needed for gate speed
-
-## T3 gate-report-slowest-tests
-
-- 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
-- 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
-- 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
 
 ## farm-probe-wsl-only-on-wsl
 
@@ -1463,10 +1464,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## timed-calls-on-farm
 
 - 12-18 11:51 landing by ly:DOBBY: timed-calls-on-farm: landed as 74bfbf2e2736
-- 12-18 11:20 run-start by ly:DOBBY: started the run's first pass
-- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released
-- 12-18 11:19 board-write by ly:orch: changed T12 timed-calls-on-farm: released, status draft → none
-- 12-18 11:18 board-write by ly:orch: created T12 timed-calls-on-farm (task)
 
 ## hubforge-onerepo-fabric-teardown
 
@@ -1477,9 +1474,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:35 landing by ly:DOBBY: finalize-gate-reruns-same-head: landed as 31bc25c34be8
 - 12-18 11:24 settle by ly:AUTONOMY: relayed the answerer's answer to question #9237 to ly:finalize-gate-reruns-same-head:describe, because the answerer answered within the run's records
 - 12-18 11:23 settle by ly:AUTONOMY: started an answerer for question #9237 from ly:finalize-gate-reruns-same-head:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-18 11:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 11:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## farm-slots-from-approval
 
@@ -1505,22 +1499,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 11:29 settle by ly:AUTONOMY: started an answerer for question #9241 from ly:tenting-approved-followup-6eea60:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 11:27 run-start by ly:DOBBY: started the run's first pass
-
-## step-loop-idle-s-followup-bb9e53
-
-- 12-18 11:21 landing by ly:DOBBY: step-loop-idle-s-followup-bb9e53: landed as c2bd8d6d922d
-
-## stencil-fragment-includes
-
-- 12-18 11:16 landing by ly:DOBBY: stencil-fragment-includes: landed as ac17b2038243
-
-## raddle-filed-line-false-park
-
-- 12-18 11:16 landing by ly:DOBBY: raddle-filed-line-false-park: landed as 7e45fe1423d0
-
-## stencil-shared-review-rules
-
-- 12-18 11:14 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
@@ -1734,7 +1712,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:34 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T16 peer-start-root-steps: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T21 farm-release-swa-followup-73d2f5: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; removed T15 farm-slots-from-approval; removed T14 drift-defer-parent-only; removed T9 finalize-gate-reruns-same-head
 - 12-18 11:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-bump-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because B1 bumps tenter to a release tag the operator has not yet set, and ten:orch mails the version once tagged, so its work waits on something outside this machine's agents; I set a triage_skip and made no task.
 - 12-18 11:24 settle by ly:triage: the triage agent settled its line: tasks made: `run-watch-stale-escalation` (`run-watch-stale-escalation`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `run-watch-stale-escalation`, because B1 is a bounded run-watch bug, so it became a draft darn task of profile light, kept as its own note. Its depends_on was set to the 13 listed waits and the task was released.
-- 12-18 11:20 board-write by operator: changed P3 unattended-nights: order; changed T22 tenting-approved-followup-6eea60: depends_on; removed T31 step-loop-idle-s-followup-bb9e53
-- 12-18 11:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:16 board-write by operator: changed T27 raddle-approval-twice-to-orch: depends_on; changed T11 planparser-extensionless-targets: depends_on; changed T42 stencil-shared-review-rules: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; removed T12 raddle-filed-line-false-park; removed T41 stencil-fragment-includes
 
