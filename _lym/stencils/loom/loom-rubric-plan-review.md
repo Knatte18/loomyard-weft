@@ -4,7 +4,7 @@
      It is a marker VALUE, never a template: its only markers are the ones ReadRubric fills.
      ReadRubric fills gate_tiers from the hub's gate.yaml tiers and gate lists, or with none.
      internal/stencil's StripLeadingComment removes this leading comment before either consumer sees it.
-lym-stencil: sha256=1e832313cff2a4a4c6dd1ec10e74bee21b14eced082649327af7871a92e17867 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+lym-stencil: sha256=35507607fdbfb64ecac732bafe4bab2e8ec3c6df24f54e9c1369e485f06147b0 build=ee855466727454189d0bdca911ba1ac9c4546f6d time=2026-12-19T15:38:25Z -->
 
 # Plan-Review rubric
 
@@ -87,6 +87,7 @@ Do not flag any of the following as a finding:
   The test-economy rule is `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging a card's tests.
   A card that plans a test the rule does not admit is a finding, raised and grounded as that rule's review list says;
   a per-symbol test's finding names the public-surface test that covers the symbol.
+  A finding that asks a card for a test names the table-driven test or flow it extends.
   An acceptance criterion about wording in such text, whether or not its bullet opens with `Review:`, is met by the code review reading the text:
   a card plans no test for it, a card that does is a finding whose fix cuts the test, and a criterion of that kind with no planned test is never a finding.
   Before a finding relies on a claim, the plan's or the reviewer's own, that an existing scan or test already covers a wording, the reviewer reads that scan or test in the code and confirms it checks that wording;

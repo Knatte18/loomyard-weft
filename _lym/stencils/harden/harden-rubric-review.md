@@ -4,7 +4,7 @@
      and the Harden-Burler-Review row interpolates it the same way into internal/burlerengine's review prompt.
      Both prompts take it as a marker value.
      shedadapters.ReadRubric first removes this comment and fills the one marker the text carries, stencils_dir.
-lym-stencil: sha256=f78ff0969240120e7e7a478ef9d45eba65b42b2d90a26f672df30bbb9eb62086 build=a53d6ba5f9f2976448212f7beb50373bc1811461 time=2026-12-17T09:49:17Z -->
+lym-stencil: sha256=d25c5377df0ef02fb5846e07c95488cf11fc1cbfd5923b4595f8822032d9f0b7 build=ee855466727454189d0bdca911ba1ac9c4546f6d time=2026-12-19T15:38:25Z -->
 
 # Hardener rubric
 
@@ -116,6 +116,7 @@ and the paths of the round's focus file, the charter, and of the decision record
   A case the drive found no fault in needs no test of its own, so a missing test is never a finding by itself.
   Where that test goes, which other tests a fix adds or merges and what a finding about tests names is the test-economy rule,
   `{{.stencils_dir}}/loom/loom-fragment-test-economy.md`: read it before judging tests.
+  A finding that asks for a regression test names the table-driven test or flow it extends.
 
 ## The judge
 
