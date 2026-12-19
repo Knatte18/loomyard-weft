@@ -1,15 +1,15 @@
 # Card 3 — dobby-start-rules
 
 **Create:**
-- `plan:internal/dobbyengine#firstPassFacts` -> `type firstPassFacts struct`
-- `plan:internal/dobbyengine#passOutcome` -> `type passOutcome int`
-- `plan:internal/dobbyengine#firstPassOutcome` -> `func firstPassOutcome(facts firstPassFacts) passOutcome`
-- `plan:internal/dobbyengine#admission` -> `type admission struct`
-- `plan:internal/dobbyengine#admissionOf` -> `func admissionOf(answer StartAdmission, failed bool, attempt StartState) admission`
-- `plan:internal/dobbyengine#holdTransition` -> `func holdTransition(held, wasHeld bool) (opens, ends bool)`
-- `plan:internal/dobbyengine#backoffWaits` -> `func backoffWaits(attempt StartState, fingerprint string, now time.Time) (reset, wait bool)`
-- `plan:internal/dobbyengine#fastLaneOrder` -> `func fastLaneOrder(tasks []TaskView, lanes []string, worktree string) ([]TaskView, int)`
-- `plan:internal/dobbyengine#TestStartRules` -> `func TestStartRules(t *testing.T)`
+- `internal/dobbyengine#firstPassFacts`
+- `internal/dobbyengine#passOutcome`
+- `internal/dobbyengine#firstPassOutcome`
+- `internal/dobbyengine#admission`
+- `internal/dobbyengine#admissionOf`
+- `internal/dobbyengine#holdTransition`
+- `internal/dobbyengine#backoffWaits`
+- `internal/dobbyengine#fastLaneOrder`
+- `internal/dobbyengine#TestStartRules`
 
 **Edit:**
 - `internal/dobbyengine#daemon.firstPassExited`

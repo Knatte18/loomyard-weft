@@ -1,0 +1,20 @@
+status: OK
+head_sha: 250af2875626fbc0ef1cfadce4089646f986674f
+journal: |
+  The start rules and TestStartRules (rows looped inside one subtest per function) are in startrules.go and startrules_test.go.
+  The narrow TestStartReady_* tests they cover are still in place for the package's cut card.
+  admissionOf returns a zero admission for an unchanged refusal; a wait to record is a non-nil admission.wait.
+  `lym gate test --gate card` for this package took minutes mostly in slot waits and tier0 vet, not in the tests.
+reads:
+  - path: internal/dobbyengine/starts.go
+    lines: 150-320
+    holds: "daemon.startReady, readyReviews, fastLanes and fastLaneFirst"
+  - path: internal/dobbyengine/starts.go
+    lines: 540-800
+    holds: "taskLimitHolds, hubCapHolds, admitStart, the account-wait clearing and firstPassExited"
+  - path: internal/dobbyengine/starts_test.go
+    lines: 194-500
+    holds: "TestStartReady_RefusalsAndBackoff subtests"
+  - path: internal/dobbyengine/starts_test.go
+    lines: 1131-1202
+    holds: "laneProject, memberTask and the fast-lane table"

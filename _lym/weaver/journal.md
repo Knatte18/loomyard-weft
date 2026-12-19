@@ -13,3 +13,16 @@ Reads:
 - `internal/dobbyengine/knockoff.go` lines 276-660: knockOffs, knockOffRun, coverStall, readRunStall and chaseStall
 - `internal/dobbyengine/knockoff_test.go` lines 664-1320: the arbiter, unsettled-halt and chase precedence tables and the start of the chase wait test
 - `internal/dobbyengine/runstall_test.go` lines 478-640: the row-overrun bounds, sleep, pause, restart and declared-wait subtests
+
+## Batch 03-dobby-start-rules, attempt 1
+
+The start rules and TestStartRules (rows looped inside one subtest per function) are in startrules.go and startrules_test.go.
+The narrow TestStartReady_* tests they cover are still in place for the package's cut card.
+admissionOf returns a zero admission for an unchanged refusal; a wait to record is a non-nil admission.wait.
+`lym gate test --gate card` for this package took minutes mostly in slot waits and tier0 vet, not in the tests.
+
+Reads:
+- `internal/dobbyengine/starts.go` lines 150-320: daemon.startReady, readyReviews, fastLanes and fastLaneFirst
+- `internal/dobbyengine/starts.go` lines 540-800: taskLimitHolds, hubCapHolds, admitStart, the account-wait clearing and firstPassExited
+- `internal/dobbyengine/starts_test.go` lines 194-500: TestStartReady_RefusalsAndBackoff subtests
+- `internal/dobbyengine/starts_test.go` lines 1131-1202: laneProject, memberTask and the fast-lane table
