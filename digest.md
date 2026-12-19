@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:38:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:38:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 lym-long-lived-heap-cut
 
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
 - 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
 - 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
