@@ -247,6 +247,12 @@ Decision: This entry amends the added entry 'Deletion goes by the redundancy rep
 
 Rationale: Answers review finding F11 (parent-entry-redundancy-report-tags-proof-and-cards) from the record itself: the tag fact is the code's, the evidence rule is D5's and PATTERN-test-speed's, and the card order is the Notes'. It keeps the core of the added entry, which is report-driven deletion with one card per package. D5's evidence line stays true as written. The support log's rejected alternative concerns the stale lists of docs/benchmarks/test-redundancy.md used without a hand check, which this entry does not do.
 
+### Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file
+
+Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>[,./<package>...] -out .scratch/test-redundancy-<task slug>.md, with tier2 added to the tags when a measured package holds tier2 tests. It replaces the integration,tmux spelling in this record's earlier entries. The file is not committed; the plan names the stderr line 'redundancy: <pkg> (<n> tests)' and the report's candidate list as the evidence.
+
+Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ffbdc9460`, 2026-12-19, for scale; D6's measurements are the figures the change states:
