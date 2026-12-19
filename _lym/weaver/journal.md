@@ -58,3 +58,15 @@ Reads:
 - `internal/webstercore/verifygate.go`: the arrival, run, earlier pre-fix head and pass-record facts, their step functions, RouteFailure and FixedHeadOnPass
 - `internal/webstercore/verifygate_test.go`: TestVerifyGateRules, the tier0 rule table of the verify gate family
 - `internal/websterengine/verifygate.go` lines 314-420: setPreFixHead, earlierPreFixHead, recordGatePass and mutateGateState, the state helpers that build facts for the core
+
+## Batch 06-record-outcome-rules, attempt 1
+
+The record outcome rules are in internal/webstercore/recordbatch.go; websterengine's answerPostBatch builds the post-batch facts for both record-batch and recover-batch.
+The raise of webstercore's count baseline now states TestRecordOutcomeRules, so a later card adding a top-level test there raises it again.
+recoverbatch.go's ratchet entry in cmd/lym/filelength_test.go is now 1036.
+The card gate skips that ratchet guard; `lym gate test --tier 0 ./cmd/lym -- -run '^(TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet)$'` passed.
+
+Reads:
+- `internal/webstercore/recordbatch.go`: JudgeSecretPaths, SecretCheckDue, PostBatchFacts and AnswerPostBatch
+- `internal/webstercore/recordbatch_test.go`: TestRecordOutcomeRules, the rule table of the batch record family
+- `internal/websterengine/recordbatch.go` lines 327-730: RecordBatch and failOnSecretPaths, with the core calls

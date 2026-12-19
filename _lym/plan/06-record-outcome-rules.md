@@ -3,14 +3,14 @@
 **Create:**
 - `internal/webstercore/recordbatch.go`
 - `internal/webstercore/recordbatch_test.go`
-- `plan:internal/webstercore#SecretPathFacts` -> `type SecretPathFacts struct`
-- `plan:internal/webstercore#SecretPathFailure` -> `type SecretPathFailure struct`
-- `plan:internal/webstercore#JudgeSecretPaths` -> `func JudgeSecretPaths(f SecretPathFacts) *SecretPathFailure`
-- `plan:internal/webstercore#SecretCheckDue` -> `func SecretCheckDue(correctness bool, headResolved bool) bool`
-- `plan:internal/webstercore#PostBatchFacts` -> `type PostBatchFacts struct`
-- `plan:internal/webstercore#PostBatchAnswer` -> `type PostBatchAnswer int`
-- `plan:internal/webstercore#AnswerPostBatch` -> `func AnswerPostBatch(f PostBatchFacts) PostBatchAnswer`
-- `plan:internal/webstercore#TestRecordOutcomeRules` -> `func TestRecordOutcomeRules(t *testing.T)`
+- `internal/webstercore#SecretPathFacts`
+- `internal/webstercore#SecretPathFailure`
+- `internal/webstercore#JudgeSecretPaths`
+- `internal/webstercore#SecretCheckDue`
+- `internal/webstercore#PostBatchFacts`
+- `internal/webstercore#PostBatchAnswer`
+- `internal/webstercore#AnswerPostBatch`
+- `internal/webstercore_test#TestRecordOutcomeRules`
 
 **Edit:**
 - `internal/websterengine#RecordBatch`
