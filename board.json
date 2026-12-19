@@ -601,7 +601,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nOn 2026-12-19 `lym tender revive creel-machine-mail-link-gate` refused the strand `ly:creel-machine-mail-link-gate:code-burler-review` with\n`the input box holds a draft: \"Send a message to try again\"`.\nThe tender left the run stopped and named clearing the pane's input box by hand as the way out.\n\n## Cause\n\n`apiErrorRetryPrompt` in `internal/shuttleengine/claudeengine/session.go` matches only `Resend your message to try again`.\nClaude Code now leaves `Send a message to try again` in its input box after an API error,\nso `holdsOnlyAPIErrorPrompt` no longer knows it and the readiness check reads it as a draft someone typed.\n\n## Fix\n\nRecognise both wordings as Claude Code's own retry prompt, with a test of each,\nso a revive clears and resends after an API error with no one at the pane.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-19T08:49:50Z",
       "revised": "2026-12-19T08:49:50Z",
       "released": "2026-12-18T19:41:18Z",
