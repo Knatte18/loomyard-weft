@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:46:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:46:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T38 farm-ram-root-from-memory
 
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
 - 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
 - 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
 - 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
