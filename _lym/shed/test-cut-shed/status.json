@@ -1,12 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Arras",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Bouncer → awaiting",
+    "now": "Arras",
+    "last": "Discussion-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -159,6 +158,15 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/reviews/discussion/round-2-bouncer-ledger.md",
       "at": "2026-12-19T15:02:19Z",
       "started_at": "2026-12-19T15:01:23Z",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-19T15:03:05Z",
+      "started_at": "2026-12-19T15:03:04Z",
+      "by": "shed",
       "block": "Motif"
     }
   ],
