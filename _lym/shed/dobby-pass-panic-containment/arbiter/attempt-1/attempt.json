@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-19T12:32:02.141329382+01:00",
+  "deadline": "2026-12-19T13:02:02.141329382+01:00",
+  "strand_guid": "abc189bec36f28d84b37b08cc063a216",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-panic-containment/_lym/shed/dobby-pass-panic-containment/drive-reports/drive-envelope-20261219-123201-6f00.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-panic-containment/_lym/shed/dobby-pass-panic-containment/drive-reports/drive-report-20261219-123201-c7ae.md",
+  "snapshot": {
+    "head": "a90d964d2f0b0f989d7de2e204da3b61a39efea6",
+    "branch": "dobby-pass-panic-containment",
+    "dirty": {}
+  }
+}

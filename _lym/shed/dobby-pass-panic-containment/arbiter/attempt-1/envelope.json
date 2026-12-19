@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a decision escalation at Code-Review round 1, which is below the hard cap, with no refusal named and no BLOCKING finding. Its one decision finding is F4: no test drives a goroutine panic in an in-process pass through RunPassInProcess. The board entry carries the bug label, and the bug-entry rule asks every code fix for a test that reaches the bug, so the entry already asks for this test. A seam is one focused change. RunPassInProcess builds its battenCLI with newBattenCLI() and runs c.command() inside gopanic.Go (internal/battencli/inprocess.go:105-115), so an unexported variant that takes the command builder, exported to the test through export_test.go, reaches it. That makes a \"No test seam\" entry false, so I ruled F4 in scope as its option (a) and the next round's fixer takes it. I continued rather than accepted because the judge's verdict is CONTINUE over the gating MEDIUM design findings F1 and F2, and the fixer's round-1 changes for F1, F2, F3 and F5-F11 still need a fresh review round. I made no commit and recorded no ruling, since the in-scope rule settles F4.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-pass-panic-containment --in-scope F4 --why \"F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-panic-containment/_lym/shed/dobby-pass-panic-containment/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-panic-containment/_lym/shed/dobby-pass-panic-containment/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-pass-panic-containment --until-stop --arbiter-attempt 1"
+}
