@@ -49,6 +49,12 @@ Decision: Step 4 (revoke on Septim, then a refused --host farm call from Neve) i
 
 Rationale: The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
 
+### Added after Discussion (parent, 2026-12-19): Step 4 revoke runs after all
+
+Decision: Supersedes 'Step 4 revoke dropped': the operator revoked neve on Septim, so step 4's one refused --host farm call runs and the report records it.
+
+Rationale: The operator had run the revoke and pasted the wrong output first.
+
 ## Constraints
 
 ## Auto-mode assumptions
