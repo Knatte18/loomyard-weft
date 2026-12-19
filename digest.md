@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:19:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:20:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 driftcli-repeats-engine-cases
+
+- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## T10 test-cut-gate-report
 
