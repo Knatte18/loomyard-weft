@@ -27,6 +27,12 @@ The change is wide: hand each package to its own subagent, then join their resul
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): Measure with the git census; leave internal/gitrepo to git-reads-in-process
+
+Decision: The six census calls are allowed as asked, one package each at tier1, before on the base and after on the final commit, with --host local because the census writes a local file. This run cuts git at the callers in loomcli, pairteardown and beamcli and in their fixtures, and does not edit internal/gitrepo; a read that only gitrepo can serve goes into a board note for after git-reads-in-process lands.
+
+Rationale: git-reads-in-process owns internal/gitrepo; two runs editing the same methods would conflict at landing.
+
 ## Constraints
 
 ## Auto-mode assumptions
