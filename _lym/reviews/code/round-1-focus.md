@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "Scope: walk each numbered Work item and both carried test changes in the decision record against the diff, in particular item 2 (boardengine's own git calls), item 3 (the git calls in internal/landingshed and internal/runpusher under the three loomcli landing flows), item 4 (battencli pair builds) and the edits to originreconcile_integration_test.go and ownerset_integration_test.go. For each, is it done by this diff, already true at the base, or missing?"
+  - "Measurement: does the change show the git-call effect through lym gate report's package_costs row for the packages the record names, and do the claims of a cut in the commit messages and docs/research (git-call-census, test-git-call-sources, README) match what was built and measured, including which census ranks are stated as built?"
+  - "internal/hubforge/template.go, foldRelocatedBinding and publishAmendedHead: does the in-process write leave the copy's records bare, tracking ref and reflog equivalent to what the force push left? Check the assumptions it rests on (amend objects loose, loose branch ref, loose upstream ref over packed-refs, reflog identity and old value, object modes) for two-origin and one-repository hubs and for Registration.Build callbacks."
+  - "internal/gitrepo/gitrepo.go StageAndCommit: compare commit-first with the old diff-first behaviour for every caller, including nothing staged, pre-commit and other hooks, an in-progress merge, a path that matches nothing, submodule changes, and how a failing follow-up diff is reported."
+  - "internal/gitrepo/pull.go fetchesInOneRun and Fetch: is one `git fetch --prune origin` the same as the previous two runs in refs fetched, refs pruned, error classification and failed-command text, under each config that changes fetch or prune behaviour?"
+  - "internal/gitrepo in-process answers (IsAncestor, CommitsNotIn, FirstParentsNotIn, HasUnpushed, HasUnpulled, MergeHeadPresent, ConfigEntries) and internal/gitexec RepositoryConfig: does each match git's answer and error behaviour for wrapped handles, linked worktrees, key case and valueless settings, missing or non-commit objects and detached or unconfigured HEAD? Are the tests able to tell the new path from git's?"
+  - "internal/fabricengine/housekeeping.go localConfigValues: does skipping a write stay correct when a key is set more than once, comes from an include, or is spelled with other values that mean the same, and is a test still checking that the settings are applied?"
+  - "Repository rules and consistency: check the changed doc comments, package docs and pattern/PATTERN-gitrepo-client-boundary.md against the code, the removal of MergeHeadPresent from the pinned list in cmd/lym/gitrepoboundary_test.go, and the unrelated-looking pusher cleanup in cmd/lym/main_integration_test.go."
+---
+
+Seed focus for round 1, drawn from the decision record and the committed diff.
+The record names four work areas plus two carried test edits, while the diff's changed files sit mostly in `internal/gitrepo` and `internal/hubforge`, so scope is listed first.
