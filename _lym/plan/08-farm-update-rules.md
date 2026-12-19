@@ -2,13 +2,13 @@
 
 **Create:**
 - `lymnet/farmserve/updaterules.go`
-- `plan:lymnet/farmserve#updateBeginFacts` -> `type updateBeginFacts struct`
-- `plan:lymnet/farmserve#updateBeginRefusal` -> `func updateBeginRefusal(f updateBeginFacts) (refusal string, blocked bool)`
-- `plan:lymnet/farmserve#judgeFacts` -> `type judgeFacts struct`
-- `plan:lymnet/farmserve#judgeAction` -> `type judgeAction int`
-- `plan:lymnet/farmserve#judgeReport` -> `func judgeReport(f judgeFacts) judgeAction`
-- `plan:lymnet/farmserve#keptOffFacts` -> `type keptOffFacts struct`
-- `plan:lymnet/farmserve#keptOffEnded` -> `func keptOffEnded(f keptOffFacts) bool`
+- `lymnet/farmserve#updateBeginFacts`
+- `lymnet/farmserve#updateBeginRefusal`
+- `lymnet/farmserve#judgeFacts`
+- `lymnet/farmserve#judgeAction`
+- `lymnet/farmserve#judgeReport`
+- `lymnet/farmserve#keptOffFacts`
+- `lymnet/farmserve#keptOffEnded`
 
 **Edit:**
 - `lymnet/farmserve#updater.begin`

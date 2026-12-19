@@ -59,3 +59,15 @@ leasedSession, tarOf, strayingSleep, ownPID, exists and the check functions stay
 Reads:
 - `lymnet/farmserve/rig_test.go`: connect helpers (pipeDial, caller, options, storeOnly, waitRecorder), connection helpers (callerPair, connectionOn, policies, receiveEach) and update helpers (awaited, updaterIn)
 - `lymnet/farmserve/rig_linux_test.go`: sessionDeadline, commandRequest, scriptRunner, waitUntil, lease and run helpers, heldSleep
+
+## Batch 08-farm-update-rules, attempt 1
+
+Cards 8 and 9 added subtest tables, which raised farmserve's declared test count past the merge base (248 against 243 after card 8).
+`lym gate baseline raise github.com/Knatte18/lymnet/farmserve` was run with its reason; card 15's cut should bring the count down.
+The pure rules are in lymnet/farmserve/updaterules.go and provisionrule.go; their tables are subtests named
+AReportJudgedAnew (TestACallerOfAnotherBuildIsGrantedNoRun), WhenAKeptOffRefusalEnds and TheRefusalOfAProvisionStart
+(TestBeginProvisionRefusesWhatItCannotMeet), and the loop at the end of TestBeginRefusesWhileTheFarmDrains.
+
+Reads:
+- `lymnet/farmserve/connection_test.go` lines 312-500: TestBeginProvisionRefusesWhatItCannotMeet: connection rows, the two rule tables, the kept-off end and second-Provision cases
+- `lymnet/farmserve/update_test.go` lines 56-250: TestACallerOfAnotherBuildIsGrantedNoRun with the judgeReport rows and its live-connection cases

@@ -1,0 +1,15 @@
+status: OK
+head_sha: 0461aa3c91c723704f2b1585b447bd84bd1dfa10
+journal: |
+  Cards 8 and 9 added subtest tables, which raised farmserve's declared test count past the merge base (248 against 243 after card 8).
+  `lym gate baseline raise github.com/Knatte18/lymnet/farmserve` was run with its reason; card 15's cut should bring the count down.
+  The pure rules are in lymnet/farmserve/updaterules.go and provisionrule.go; their tables are subtests named
+  AReportJudgedAnew (TestACallerOfAnotherBuildIsGrantedNoRun), WhenAKeptOffRefusalEnds and TheRefusalOfAProvisionStart
+  (TestBeginProvisionRefusesWhatItCannotMeet), and the loop at the end of TestBeginRefusesWhileTheFarmDrains.
+reads:
+  - path: lymnet/farmserve/connection_test.go
+    lines: 312-500
+    holds: "TestBeginProvisionRefusesWhatItCannotMeet: connection rows, the two rule tables, the kept-off end and second-Provision cases"
+  - path: lymnet/farmserve/update_test.go
+    lines: 56-250
+    holds: "TestACallerOfAnotherBuildIsGrantedNoRun with the judgeReport rows and its live-connection cases"

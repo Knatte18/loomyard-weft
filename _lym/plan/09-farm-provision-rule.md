@@ -2,8 +2,8 @@
 
 **Create:**
 - `lymnet/farmserve/provisionrule.go`
-- `plan:lymnet/farmserve#provisionStartFacts` -> `type provisionStartFacts struct`
-- `plan:lymnet/farmserve#provisionStartRefusal` -> `func provisionStartRefusal(f provisionStartFacts) (refusal string, keptOff bool)`
+- `lymnet/farmserve#provisionStartFacts`
+- `lymnet/farmserve#provisionStartRefusal`
 
 **Edit:**
 - `lymnet/farmserve#connection.beginProvision`

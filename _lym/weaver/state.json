@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "832a343a5227f5e0371901c48a58a01183eda4d842f6a1143cb80cbe58c4f799",
+  "planFingerprint": "26b3b99d4ddc4cf92b237aa693a1314956fba16e74b35369b4dc0f3b15e9057e",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -11,8 +11,8 @@
     "05-drift-capture-compare-flows.md": "198f8ba4109be680c7c20ab846ede0dcecd1036ec49a5f1c354e390ce77a4e52",
     "06-drift-cut.md": "6f4d6d214aa88956a55b9a57d2e6e7f4d2c1d32d3e68cff55a6145d3ed37f475",
     "07-farm-rig.md": "a27e1e691f91d67b248cce9adf3230e57444d43c4f8a2882afc6a6aa8d4430e1",
-    "08-farm-update-rules.md": "e954f9a647da7124a58192063a7ea32eaa9d2950bb8296b60049180062e07498",
-    "09-farm-provision-rule.md": "083f103175fd279002993fb63494f8c1ee3fd9b748595ed0d2ae7367aef7f732",
+    "08-farm-update-rules.md": "efa669fcca8d415cdbedc8b05559525b421fd7424a490ead07f6532399467efb",
+    "09-farm-provision-rule.md": "7c84b6f6a0b7d6cddd401eba56d6f1ee16036ff78b15a292a4da9d524c883b4c",
     "10-farm-root-rules.md": "92664a19d3c6c523c096793f0d60417790493b94e9a29ba0480e4e9538721c3c",
     "11-farm-exit-codes.md": "74dbcca3298f6df84acaf042db316c1f342ad745a278dabc9cd2be7694763683",
     "12-farm-serve-flow.md": "4402a5c43403b381b9a58d3e7ee232bc92823f0545e38dc105f38d810647bccf",
@@ -972,6 +972,32 @@
       "cardShas": [
         "a6ea45368c3a588533992b5e787b68b811dd2dd7"
       ]
+    },
+    "8": {
+      "slug": "farm-update-rules",
+      "cards": [
+        "08-farm-update-rules",
+        "09-farm-provision-rule"
+      ],
+      "cardHashes": {
+        "08-farm-update-rules": "efa669fcca8d415cdbedc8b05559525b421fd7424a490ead07f6532399467efb",
+        "09-farm-provision-rule": "7c84b6f6a0b7d6cddd401eba56d6f1ee16036ff78b15a292a4da9d524c883b4c"
+      },
+      "startSha": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:25:28Z",
+      "begunAt": "2026-12-19T17:25:28Z",
+      "endedAt": "2026-12-19T17:33:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-farm-update-rules",
+        "status": "done",
+        "head_sha": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
+      },
+      "cardShas": [
+        "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
+      ]
     }
   },
   "attempts": [
@@ -1014,13 +1040,24 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:20:52Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/08-farm-update-rules-a1.yaml",
+      "strandGuid": "0b6caa0536c94166a6b7fb1e0185e8f6",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:25:28Z"
     }
   ],
   "batchEnds": {
     "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
-    "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7"
+    "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
+    "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "a6ea45368c3a588533992b5e787b68b811dd2dd7"
+  "lastEnd": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
 }
