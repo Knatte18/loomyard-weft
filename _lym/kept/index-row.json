@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-pass-wave-followup-0ae4d0",
+  "handle": "T1",
+  "title": "Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "88e7148e827da2865cbe7f6128a80e00454554a8",
+  "landing_time": "2026-12-19T13:05:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
