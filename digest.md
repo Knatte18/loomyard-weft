@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:17:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:17:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 answerer-verdict-seq-field
+
+- 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
 
 ## reedcli-ctrlc-smoke-flaky
 
