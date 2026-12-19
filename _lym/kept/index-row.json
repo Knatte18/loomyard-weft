@@ -1,0 +1,16 @@
+{
+  "slug": "peer-machines-live-trial",
+  "handle": "T12",
+  "title": "Live trial of peer machines: Neve sends a gate run to Septim under WSL2",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c854015eb9680cfb56339f65ab241c6ce18880a9",
+  "landing_time": "2026-12-19T10:37:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
