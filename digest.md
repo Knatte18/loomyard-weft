@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:34:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:34:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-approve-hubs-slots
+
+- 12-19 11:34 landing by ly:DOBBY: peer-approve-hubs-slots: landed as d9be30dfa759
+- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9885 to ly:peer-approve-hubs-slots:darn, because the orch answered the forward of the question
+- 12-19 11:01 settle by ly:orch: decision add: Approve's default slots: shown and confirmed, never silent, because Every source of a default can still be 1 or 2 and silently cut a farm that ran 8 gates, which the finding forbids; showing the figure for confirmation and refusing a silent non-interactive default closes that, and the retired setting is the figure the farm actually ran on. One Command() subtree per module is the repository's CLI pattern. Not re-admitting a declined hub keeps the operator's earlier answer.
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:01 settle by ly:RELAY: handed question #9885 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about the choice made. The entry says an approve with no `--slots` "takes the machine's own slot capacity, the figure the farm sized its pool from before the peer link," and "record the chosen figure as a decision". It names no replacement source, and the decision record's Decisions section is empty. Before 1c88a7589 that figure was `gate.farm.slots`, else two per 16 hardware threads. The committed choice (57cbf65b5), the largest `gate.slots` of the live hubs, is a different setting: the hub's own gate concurrency, whose template default is 2 (internal/gateslot/template.yaml). It may therefore still give the cut the Finding warns of ("a default of 1 or 2 slots would silently cut a farm that ran 8 gates to 1 or 2"). docs/research/peer-machines-live-trial.md says the 8 slots match the farm link Septim served before the peer link. At least one other source exists: a machine file may still hold the retired `gate.farm.slots`, which loads with a warning (internal/gateslot/config.go). Whether to read it, use `gate.slots`, or take another figure (for example require `--slots`) is for the orch. The two smaller calls (the `internal/versioncli` module, and the empty `--hubs` answer leaving out hubs declined before) were given for the record only. The entry asks for `lym version` to be proved by rows in the `internal/peercli` tables, so the first departs from that line and the orch should see it.
+- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
+- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## dobby-reexec-hol-followup-ef7bb3
 
@@ -134,18 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 tenter-start-label-attribution
 
 - 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
-
-## peer-approve-hubs-slots
-
-- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9885 to ly:peer-approve-hubs-slots:darn, because the orch answered the forward of the question
-- 12-19 11:01 settle by ly:orch: decision add: Approve's default slots: shown and confirmed, never silent, because Every source of a default can still be 1 or 2 and silently cut a farm that ran 8 gates, which the finding forbids; showing the figure for confirmation and refusing a silent non-interactive default closes that, and the retired setting is the figure the farm actually ran on. One Command() subtree per module is the repository's CLI pattern. Not re-admitting a declined hub keeps the operator's earlier answer.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: handed question #9885 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about the choice made. The entry says an approve with no `--slots` "takes the machine's own slot capacity, the figure the farm sized its pool from before the peer link," and "record the chosen figure as a decision". It names no replacement source, and the decision record's Decisions section is empty. Before 1c88a7589 that figure was `gate.farm.slots`, else two per 16 hardware threads. The committed choice (57cbf65b5), the largest `gate.slots` of the live hubs, is a different setting: the hub's own gate concurrency, whose template default is 2 (internal/gateslot/template.yaml). It may therefore still give the cut the Finding warns of ("a default of 1 or 2 slots would silently cut a farm that ran 8 gates to 1 or 2"). docs/research/peer-machines-live-trial.md says the 8 slots match the farm link Septim served before the peer link. At least one other source exists: a machine file may still hold the retired `gate.farm.slots`, which loads with a warning (internal/gateslot/config.go). Whether to read it, use `gate.slots`, or take another figure (for example require `--slots`) is for the orch. The two smaller calls (the `internal/versioncli` module, and the empty `--hubs` answer leaving out hubs declined before) were given for the record only. The entry asks for `lym version` to be proved by rows in the `internal/peercli` tables, so the first departs from that line and the orch should see it.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
-- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## tenter-bytes-notice-names-no-run
 
