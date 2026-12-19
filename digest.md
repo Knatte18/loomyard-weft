@@ -1,7 +1,38 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:42:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:43:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-policy-agent-cache
+
+- 12-19 15:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 14:50 settle by ly:RELAY: dropped the run-watch item of tent-policy-agent-cache, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:50 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 14:50 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
+- 12-19 14:50 settle by arbiter: circling continue: Plan-Bouncer round 3, its segment's extra round past the hard cap granted, because F10 (hand-written-tenter-refusal-in-test) is one mechanical fixer round from closing: the decision record's entry 'Card 3's missing-layer rows inject an opaque error, not tenter's text' settles it and the round 3 review states the full card 3 edit; no fixer ran in round 3 because F10 is decision-class, so it is ruled in scope here. The card 4 configengine.Set edit is recorded as an arbiter decision for the same round.
+- 12-19 14:50 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
+- 12-19 14:50 settle by arbiter: decision add: Card 4's tests write the gate config through configengine.Set, because PATTERN-test-stand-ins says a test never hand-writes another module's config, and a config file of another module is written by configengine.Set over that module's template; configengine.Set needs the base directory <bolt>/_lym to exist. The round 3 plan review reported card 4's hand-written gate config as a violation it could not raise under its incremental rule.
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:44 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:44 settle by arbiter: circling continue: Plan-Bouncer round 2
+- 12-19 14:43 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
+- 12-19 14:43 settle by ly:orch: decision add: Card 3's missing-layer rows inject an opaque error, not tenter's text, because The rows test lym's reaction to a failed check, not tenter's wording, so a neutral error covers them without imitating tenter; the operator bars pre-recorded behaviour that mimics a real tool, which rules out option (b).
+- 12-19 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:07 settle by ly:RELAY: relayed the answerer's answer to question #10048 to ly:tent-policy-agent-cache:plan, because the answerer answered within the run's records
+- 12-19 14:07 settle by ly:RELAY: recorded the answerer's decision "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included" on question #10048 from ly:tent-policy-agent-cache:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
+- 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
+- 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
+- 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
+- 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
+- 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
+- 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
+- 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
+- 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
+- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
+- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## finalize-read-sharing
 
@@ -260,36 +291,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
-
-## tent-policy-agent-cache
-
-- 12-19 14:50 settle by ly:RELAY: dropped the run-watch item of tent-policy-agent-cache, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:50 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 14:50 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
-- 12-19 14:50 settle by arbiter: circling continue: Plan-Bouncer round 3, its segment's extra round past the hard cap granted, because F10 (hand-written-tenter-refusal-in-test) is one mechanical fixer round from closing: the decision record's entry 'Card 3's missing-layer rows inject an opaque error, not tenter's text' settles it and the round 3 review states the full card 3 edit; no fixer ran in round 3 because F10 is decision-class, so it is ruled in scope here. The card 4 configengine.Set edit is recorded as an arbiter decision for the same round.
-- 12-19 14:50 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
-- 12-19 14:50 settle by arbiter: decision add: Card 4's tests write the gate config through configengine.Set, because PATTERN-test-stand-ins says a test never hand-writes another module's config, and a config file of another module is written by configengine.Set over that module's template; configengine.Set needs the base directory <bolt>/_lym to exist. The round 3 plan review reported card 4's hand-written gate config as a violation it could not raise under its incremental rule.
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:44 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:44 settle by arbiter: circling continue: Plan-Bouncer round 2
-- 12-19 14:43 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
-- 12-19 14:43 settle by ly:orch: decision add: Card 3's missing-layer rows inject an opaque error, not tenter's text, because The rows test lym's reaction to a failed check, not tenter's wording, so a neutral error covers them without imitating tenter; the operator bars pre-recorded behaviour that mimics a real tool, which rules out option (b).
-- 12-19 14:43 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:07 settle by ly:RELAY: relayed the answerer's answer to question #10048 to ly:tent-policy-agent-cache:plan, because the answerer answered within the run's records
-- 12-19 14:07 settle by ly:RELAY: recorded the answerer's decision "The plan bumps to tenter v0.16.0 and copies its lym-agent fixture whole, session_bytes included" on question #10048 from ly:tent-policy-agent-cache:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry, "Added by the orch (2026-12-19)": "The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture."; Same section: "Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes."; Decision record, D1: "This design's change bumps lym's `go.mod` to that release and takes the fixture into lym's copy in the same change."
-- 12-19 14:07 board-write by operator: changed T6 tent-policy-agent-cache: record_body_sha256; replaced the decision record of T6 tent-policy-agent-cache
-- 12-19 14:05 settle by ly:RELAY: started an answerer for question #10048 from ly:tent-policy-agent-cache:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
-- 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
-- 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
-- 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
-- 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
-- 12-18 20:27 board-write by ly:orch: changed T6 tent-policy-agent-cache: touches, because Draft offer: T6 recorded no touches; read from its body package list
-- 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
-- 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
-- 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
 
 ## T21 farm-gate-drops-update-files
 
@@ -1872,5 +1873,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:45 settle by ly:triage: the triage agent settled its line: tasks made: `bouncer-gate-misses-guards` (`bouncer-gate-misses-guards`), `burler-fix-no-accepted-review` (`burler-fix-no-accepted-review`), `burler-fix-gate-no-comment-lint` (`burler-fix-gate-no-comment-lint`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `bouncer-gate-misses-guards`, `burler-fix-no-accepted-review`, `burler-fix-gate-no-comment-lint`, because Each note touches different packages (gate scoping, shedadapters/burlercli round state, loomshed/shedrecipe gate wiring), so each became its own draft darn task of profile light, then got its waits set and was released. B2 waits on the task made from B1, and B3 on the tasks made from B1 and B2, so the three run in a chain.
 - 12-18 15:43 settle by ly:AUTONOMY: started the triage agent ly:triage over bouncer-gate-misses-guards, burler-fix-no-accepted-review, burler-fix-gate-no-comment-lint, because the note-to-task row gives the module the line's notes
 - 12-18 15:43 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
-- 12-18 15:42 settle by ly:AUTONOMY: started the intake agent ly:intake over #498, #497, #496, because the intake row gives the module the timed intake
 

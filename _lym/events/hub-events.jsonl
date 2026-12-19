@@ -10521,3 +10521,4 @@
 {"time":"2026-12-19T15:42:16.819016064Z","id":"65b65931ddca00e1","machine":"neve","actor":"ly:orch","slug":"finalize-read-sharing","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-19T15:42:20.455080454Z","id":"ad36978864859478","machine":"neve","actor":"ly:RELAY","slug":"finalize-read-sharing","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T15:42:20.714450751Z","id":"4da0cf8050669003","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"dropped ly:orch's reply #10130","why":"its forward has no entry in the relay record","class":"lym-settle"}
+{"time":"2026-12-19T15:43:16.801270893Z","id":"d05b480211f3425f","machine":"neve","actor":"ly:RELAY","slug":"tent-policy-agent-cache","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
