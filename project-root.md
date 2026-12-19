@@ -45,6 +45,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Features (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decisions from the Go test package cost ranking**<br>• Pilot internal/ideengine; decide on hubforge and the non-git heavy packages | [`test-cut-rank-by-cost-decisions`](design-test-cut-rank-by-cost-decisions.md) |  | 0m<br>0m |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decisions from the Go test package cost ranking**<br>• Pilot internal/ideengine; decide on hubforge and the non-git heavy packages | [`test-cut-rank-by-cost-decisions`](design-test-cut-rank-by-cost-decisions.md) | T13 |  | 0m<br>0m |  |
