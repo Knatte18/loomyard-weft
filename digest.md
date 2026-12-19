@@ -1,7 +1,29 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:42:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:46:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cold-restore-sent-bytes
+
+- 12-19 16:46 settle by ly:RELAY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 16:36 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
+- 12-19 16:35 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
+- 12-19 16:23 settle by ly:RELAY: relayed ly:orch's answer to question #10157 to ly:cold-restore-sent-bytes:darn, because the orch answered the forward of the question
+- 12-19 16:23 settle by ly:orch: decision add: No live measurement from this run, because The operator steps (lym tenter approve on the host) and the tented sessions in other hubs are outside this run, and the operator is away until Wednesday.
+- 12-19 16:23 settle by ly:RELAY: handed question #10157 on to ly:orch, because the answerer escalated: The question needs a step only the operator can take, and a view across hubs. The entry's Work section (also the decision record's Goal) says: 'The orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.' The records show neither step as done, and give no events file paths. They also name no one to start the tented session in each sandbox hub (lyt, cs, sbone) from outside this run. The orch needs to: write the mode: log policy into each hub's _tenter/; have the operator approve it; arrange one tented session with an empty agent cache per hub to run the restore; and send the run each hub's events file path and the session_bytes in force. The tent-policy-agent-cache entry's 'Added by the orch (2026-12-19)' section gives session_bytes 1048576 in the lym-agent fixture of tenter v0.16.0; whether that is the value in force in each hub is not confirmed by these records. The asker makes no measurement call until answered.
+- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
+- 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
+- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
+- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## farm-keep-runs-on-septim
 
@@ -36,27 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 16:39 board-write by ly:orch: removed U3 cold-restore-measure-setup
 - 12-19 16:37 board-write by ly:triage: changed U3 cold-restore-measure-setup: triage_skip, because cold-restore-measure-setup: lym board entry-types says a user note never becomes a task, and it needs operator input
 - 12-19 16:36 board-write by ly:orch: created U3 cold-restore-measure-setup (note)
-
-## cold-restore-sent-bytes
-
-- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 16:36 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
-- 12-19 16:35 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
-- 12-19 16:23 settle by ly:RELAY: relayed ly:orch's answer to question #10157 to ly:cold-restore-sent-bytes:darn, because the orch answered the forward of the question
-- 12-19 16:23 settle by ly:orch: decision add: No live measurement from this run, because The operator steps (lym tenter approve on the host) and the tented sessions in other hubs are outside this run, and the operator is away until Wednesday.
-- 12-19 16:23 settle by ly:RELAY: handed question #10157 on to ly:orch, because the answerer escalated: The question needs a step only the operator can take, and a view across hubs. The entry's Work section (also the decision record's Goal) says: 'The orch writes the measuring policy into each sandbox hub's `_tenter/`, and the operator approves it with `lym tenter approve` from a host shell on the machine before the run.' The records show neither step as done, and give no events file paths. They also name no one to start the tented session in each sandbox hub (lyt, cs, sbone) from outside this run. The orch needs to: write the mode: log policy into each hub's _tenter/; have the operator approve it; arrange one tented session with an empty agent cache per hub to run the restore; and send the run each hub's events file path and the session_bytes in force. The tent-policy-agent-cache entry's 'Added by the orch (2026-12-19)' section gives session_bytes 1048576 in the lym-agent fixture of tenter v0.16.0; whether that is the value in force in each hub is not confirmed by these records. The asker makes no measurement call until answered.
-- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 16:23 settle by ly:RELAY: filed the user note step-cold-restore-sent-32a623a0 for cold-restore-sent-bytes, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
-- 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
-- 12-18 19:41 board-write by ly:orch: created R3 cold-restore-sent-bytes (note), because Open risk of the tent-grants-by-c0d30c-decisions record, filed by the orch as the raddle run asked
 
 ## tent-policy-agent-cache
 
@@ -1182,7 +1183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 20:51 settle by ly:RELAY: started an answerer for question #9644 from ly:creel-broker-smoke-load-flake:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 20:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T24 creel-broker-smoke-load-flake: touches
 
 ## U1 septim-unattended-setup
 
@@ -1201,7 +1201,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 20:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 accepted as a gap (the run lock held inside a step is the only process-free sign of a live llm driver; the between-steps liveness reading goes to a board note). F4 accepted the delay; the fixer narrows the change description's design bullet that begins 'A halted child whose driver strand is live has an unspent revive' to hold only for a strand present when the pass first saw the halt, and the HaltQuiet strand-aware reading goes to a board note.
 - 12-18 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T52 dobby-pass-wave-followup-5af1cb: touches
 
 ## tent-probe-private-home
 
@@ -1340,9 +1339,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
 - 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
-- 12-18 16:46 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: released, status draft → none, because triage agent: B2 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: depends_on, because triage agent: waits the B2 listing names
-- 12-18 16:45 board-write by ly:triage: changed T28 burler-fix-no-review-on-resume: handle B2 → T28, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: B2 alone, bug note becomes darn light task per entry-types
 
 ## dobby-runs-in-process
 
@@ -1366,7 +1362,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:41 settle by ly:RELAY: started an answerer for question #9518 from ly:dobby-runs-in-process:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 18:22 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:44 board-write by ly:orch: changed T8 dobby-runs-in-process: touches
 
 ## farm-own-user-test-leftover
 
@@ -1480,9 +1475,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:43 landing by ly:DOBBY: finalize-parent-lock-rehalt-loop: landed as dc29f47b4087
 - 12-18 17:45 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:48 board-write by ly:orch: changed T27 finalize-parent-lock-rehalt-loop: depends_on
-- 12-18 16:46 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: released, status draft → none, because triage agent: B1 task, no feature label or hold
-- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: depends_on, because triage agent: waits the B1 listing names
-- 12-18 16:45 board-write by ly:triage: changed T27 finalize-parent-lock-rehalt-loop: handle B1 → T27, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B1 alone, bug note becomes darn solid task per entry-types
 
 ## battencli-code-share-restructure
 
@@ -1497,8 +1489,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, status draft → none
-- 12-18 16:44 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on
 
 ## beam-stop-strands-runs
 
@@ -1531,7 +1521,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
-- 12-18 16:44 board-write by ly:orch: changed T25 typing-lag-no-status-job: touches
 
 ## farm-skipped-tests-hide-failures
 
@@ -1618,10 +1607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:48 board-write by ly:orch: changed T13 circling-continue-ignores-grant: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T13 circling-continue-ignores-grant: touches
-
-## intake-untrusted-flood
-
-- 12-18 16:44 landing by ly:DOBBY: intake-untrusted-flood: landed as be48b9a1441d
 
 ## Events with no entry
 
@@ -1818,7 +1803,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:26 board-write by operator: changed T20 gate-place-ignores-host-load: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T12 battencli-code-share-restructure: depends_on; changed T28 burler-fix-no-review-on-resume: depends_on; removed T46 gates-skip-guards-and-new-tests; removed T2 batten-fabric-test-restructure; removed T31 run-watch-stale-escalation
 - 12-18 17:13 board-write by operator: changed T9 farm-skipped-tests-hide-failures: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T27 finalize-parent-lock-rehalt-loop: depends_on; changed B3 budget-findings-halt-landing: depends_on; removed T53 landing-cpu-baseline-noise-stops
 - 12-18 17:08 board-write by operator: changed T4 beam-stop-strands-runs: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T55 triage-line-undelivered
-- 12-18 16:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 16:45 settle by ly:AUTONOMY: started the triage agent ly:triage over finalize-parent-lock-rehalt-loop, burler-fix-no-review-on-resume, budget-findings-halt-landing, because the note-to-task row gives the module the line's notes
-- 12-18 16:43 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; removed T33 intake-untrusted-flood
 
