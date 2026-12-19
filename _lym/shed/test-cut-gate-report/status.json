@@ -1,15 +1,22 @@
 {
-  "current_producer": "Motif",
+  "current_producer": "Discussion-Write",
   "state": "running",
   "error": "",
-  "entered_row": "Motif",
   "pause_requested": false,
   "activity": {
-    "now": "Motif",
-    "last": "",
+    "now": "Discussion-Write",
+    "last": "Motif → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Motif",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-19T15:42:05Z",
+      "started_at": "2026-12-19T15:42:05Z"
+    }
+  ],
   "product": {
     "slug": "test-cut-gate-report",
     "parent": "main",
