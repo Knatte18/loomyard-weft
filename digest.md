@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:08:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:08:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 beam-orch-strand-unlisted-name
+
+- 12-19 21:08 board-write by ly:orch: created B1 beam-orch-strand-unlisted-name (note), because Weaver of test-cut-cli-misc found a naming mismatch between orchStrandFullName and OrchStrandOf; code checked
 
 ## test-cut-cli-misc
 
