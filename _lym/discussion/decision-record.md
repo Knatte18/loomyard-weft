@@ -59,7 +59,13 @@ The families the exploration found:
   the moved tool-skip through `runSkippedHere`; and the kept-off re-run through `rerunOnPeer`.
 - Peer stay-here reasons: the `stayWithNoFarm` subtests of `TestPeerLinkDecidesWhichRunsReachAFarm` that assert `farmcore`'s peer choice
   (not approved, no approval, an SSH destination matching none or two peers) go under D5 only where a row of `TestChoosePeer` in `lymnet/farmcore/peers_test.go` holds their case;
-  `TestFarmBar` in `internal/gatecli/farmroute_test.go` keeps, at `tier0`, `gatecli`'s rendering of the peer bar into its stay cause.
+  a `stayWithNoFarm` subtest goes only once `TestFarmBar` in `internal/gatecli/farmroute_test.go` holds a `tier0` row for its peer bar that asserts each value Go fills into the stay cause that the subtest asserts.
+  For the not-approved case this is a new row whose peer is `farmcore.PeerChoice{Bar: farmcore.PeerUnlisted, Unapproved: []string{"<two names>"}}`
+  and whose want, as a `holds:` prefix, names both unapproved peers and `gate.farm.peers`;
+  the row uses `TestFarmBar`'s existing peer field and `holds:` matching, and the card shows it fails once `peerCause` drops `choice.Unapproved` from the cause.
+  For the SSH-destination cases the existing `PeerSSHUnmatched` row's `holds:` want widens to run on through `, and gate.farm.peers is unset`, so it asserts the key name both subtests assert beside the count.
+  The no-approval subtest asserts only static text, a wording pin under D5, so it goes with no new row.
+  On a hub whose farm switch is on, any peer bar other than `PeerChosen` reaches `peerCause` through `farmcore.RunBar`'s `BarNoPeer`.
   The case of the farm switch turned off stays a step of the peer flow.
   `choosePeerFarm` reads the machine's peer record, so it is no `tier0` row's subject.
 - Scope forms: each step of `TestGateTest_ScopeFlows` that proves a `gatecore` scope, marked-scope, carry or refusal decision is covered by, or becomes, a row of that `gatecore` function's test.
@@ -160,9 +166,13 @@ the one `tiergate.Require(t, 2)` in `internal/gatecli/scope_test.go` sits in a f
 The file is not committed, and `docs/benchmarks/test-redundancy.md` is not touched.
 A test D5 deletes that the report lists outside the removable set, in the "no coverage" list, or not as a candidate at all is judged by hand against D5,
 including whether it makes git run module code.
-A card that adds a top-level test to `internal/gatecli` or `internal/reportengine` deletes in the same card the tests it folds,
-so neither package's count rises past the merge base at any card gate;
-the per-package deletion card takes the narrow tests no fold card removed.
+The test-count gate counts a package's top-level test functions plus its subtest calls, a table's loop once (`internal/testreach`).
+A card whose folds, merges or step moves would raise that count in `internal/gatecli` or `internal/reportengine` past the merge base
+deletes in the same card enough of the tests they cover to keep it at or below.
+The merge of `TestPeerLinkDecidesWhichRunsReachAFarm` and `TestAnOwnUserRunnerTakesRunsOverThePeerLink` adds one,
+so its card deletes at least one test or subtest it covers, such as a `stayWithNoFarm` subtest that D2 lets go,
+and adds in the same card the `TestFarmBar` row or widened want D2 asks for before that subtest goes, unless an earlier card added it.
+The per-package deletion card takes the narrow tests no fold card removed.
 Rationale: the entry's deletion paragraphs (operator, 2026-12-19).
 
 ### D7 — The change description states each package's figures before and after
@@ -223,6 +233,12 @@ Rationale: The other run is in Code-Burler-Fix and will almost surely land first
   D4 folds `internal/gatecli/farmchoice_test.go` and D3 moves the farm helpers, so whichever run lands second meets conflicts there,
   and its row or test may need folding into the other's shape.
   For the parent: order the two, or let the later landing resolve the conflicts.
+
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - missing-farmcore-case-untested-while-note-waits (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
 
 ## Acceptance criteria
 
