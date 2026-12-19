@@ -1,6 +1,6 @@
 # Run internal/farmlive at release, not in every gate
 
-`farmlive-release-only` · Task · enhancement, gate, farm, deploy · draft
+`farmlive-release-only` · Task · enhancement, gate, farm, deploy
 
 Depends on: [`farmlive-test-sleep`](design-farmlive-test-sleep.md), [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md), [`gatecli-test-cost-cut`](design-gatecli-test-cost-cut.md), [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
