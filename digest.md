@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## wait-process-live-after-figures
@@ -1579,6 +1579,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 20:16 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-refuses-during-deploy-gap, because the note-to-task row gives the module the line's notes
 - 12-19 20:14 board-write by operator: changed T8 wait-process-live-after-figures: depends_on; removed T7 lym-wait-process-fold
 - 12-19 20:05 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-test-cut-gate-repo-f9c01ed5`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note has type user, which the board entry-types rules never make a task, and its step waits on the operator and the machine septim, so I set a triage_skip on it and made no task.
 - 12-19 20:05 settle by ly:AUTONOMY: started the triage agent ly:triage over step-test-cut-gate-repo-f9c01ed5, because the note-to-task row gives the module the line's notes
