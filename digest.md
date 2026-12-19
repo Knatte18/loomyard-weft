@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:17:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:17:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 16:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 16:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
 - 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
 - 12-19 16:05 settle by ly:orch: resume
