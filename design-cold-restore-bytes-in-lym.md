@@ -1,6 +1,6 @@
-# Measure a cold restore's sent bytes in each sandbox hub
+# Measure a cold restore sent bytes per language from lym, with no operator step
 
-`cold-restore-measure` · Note · research, shuttle
+`cold-restore-bytes-in-lym` · Task · enhancement, shuttle, gate · draft
 
 Measure how many bytes a sandbox hub's first restore with an empty agent cache sends, against tenter's `session_bytes` of 1048576.
 Run `cold-restore-sent-bytes` showed a run cannot take this measurement itself, and was cancelled.
@@ -23,3 +23,15 @@ Run `cold-restore-sent-bytes` showed a run cannot take this measurement itself, 
 | `sbone` | `lym-sandbox-onerepo` | Go | `go mod download` | `GOMODCACHE={agent_cache}/go-mod` |
 
 The result is a table of hub, language, sent bytes and budget, and a proposed `session_bytes` for each language.
+
+## Plan (operator, 2026-12-19)
+
+A run cannot take the measurement above, since it needs `lym tenter approve` from the operator's terminal twice per hub.
+Build the measurement into lym instead, so a run takes it with no operator step:
+
+1. A lym verb or a tier test that runs one language's cold restore inside a tent of its own, with an empty agent cache under a temporary directory
+   and an events file of its own, and reads the sent bytes per host from tenter's events.
+2. It must not loosen any tent an agent runs in: no edit of a hub's own `_tenter/`, no grant that widens agent reach, no approval step.
+   If tenter allows no such tent without an approval, stop and say so in the change description, naming what tenter would need.
+3. Run it once per language of the table, on the hub's gate host, and commit the results as a report under `docs/benchmarks/`:
+   hub, language, sent bytes, budget and a proposed `session_bytes` per language.
