@@ -115,3 +115,16 @@ Reads:
 - `internal/creelcli/cli_test.go` lines 340-470: newHubRig, rig.peerHub, rig.asStrand, rig.startDaemon and the opening of TestCreelCLI
 - `internal/slackengine/relay.go` lines 270-460: takeRelayLock, relayLockWait, firstReadOutcome, firstRead, relayStart, forwardedToEnsure and ensureForwardedChannels
 - `internal/slackengine/relayrules_test.go`: TestRelayRules sub-tables LockWait, FirstRead and ForwardedToEnsure
+
+## Batch 23-slackengine-rig, attempt 1
+
+Cards 23 and 24 committed; the batch gate passed, and `lym gate test --tier 1 --host local ./internal/slackengine` passed.
+Card 23 changed no per-loop builder body: they already built on the rig's stand-ins. holderRig keeps its own struct over two hubs, with no embedded harness.
+Card 24 removed one top-level test (folded into TestOutboundRead as KnockOffPostMentionsTheOperator). Loop subtests were judged against the rule tables by name and by the spans
+tied to them; the other subtests were not read for cuts.
+The redundancy report's three remaining removable tests (TestLoopWait, TestOperatorMentionsDue, TestRetryRules) are rule tables and stay.
+The rule-map lines are in .scratch/test-cut-figures.md. Card 24's commit carries two Loosened-Check trailers.
+
+Reads:
+- `internal/slackengine/rig_test.go`: the Slack, mailbox, hub, clock, socket and dialer stand-ins, newGeometry and the harness
+- `.scratch/test-cut-figures.md`: before figures and the whole rule map

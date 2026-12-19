@@ -1,0 +1,14 @@
+status: OK
+head_sha: 9708ffbcd7206007c6b18b041d9768c640f80bc0
+journal: |
+  Cards 23 and 24 committed; the batch gate passed, and `lym gate test --tier 1 --host local ./internal/slackengine` passed.
+  Card 23 changed no per-loop builder body: they already built on the rig's stand-ins. holderRig keeps its own struct over two hubs, with no embedded harness.
+  Card 24 removed one top-level test (folded into TestOutboundRead as KnockOffPostMentionsTheOperator). Loop subtests were judged against the rule tables by name and by the spans
+  tied to them; the other subtests were not read for cuts.
+  The redundancy report's three remaining removable tests (TestLoopWait, TestOperatorMentionsDue, TestRetryRules) are rule tables and stay.
+  The rule-map lines are in .scratch/test-cut-figures.md. Card 24's commit carries two Loosened-Check trailers.
+reads:
+  - path: internal/slackengine/rig_test.go
+    holds: "the Slack, mailbox, hub, clock, socket and dialer stand-ins, newGeometry and the harness"
+  - path: .scratch/test-cut-figures.md
+    holds: "before figures and the whole rule map"
