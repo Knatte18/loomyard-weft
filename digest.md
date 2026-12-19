@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:16:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:16:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
 
+- 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
 - 12-19 10:15 settle by ly:RELAY: handed question #9844 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: an approval on Septim, run from a shell outside any lym session. The entry says "The operator runs the steps on Septim from a host shell" (## Cap), and step 2 (## Steps) has the peers approved on both sides. The asker reports that Septim's approval of neve named no hub, so its tier 1 call of step 3 was refused before any run.
