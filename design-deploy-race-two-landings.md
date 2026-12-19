@@ -2,6 +2,8 @@
 
 `deploy-race-two-landings` · Task · bug, deploy, landing · draft
 
+Depends on: [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
+
 Two landings close together on `main` make the first one's deploy fail.
 
 Run `farm-keep-runs-on-septim` landed as 2ac5ac4ff, and its Land row's deploy built and installed lym at that commit.
