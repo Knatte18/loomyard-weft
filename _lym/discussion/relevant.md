@@ -1,0 +1,44 @@
+# Relevant files
+
+- `internal/boardengine/sync.go` — sync's clean-tree, push-owed and skip decisions, a D3 family
+- `internal/boardengine/replay.go` — by-entry merge of board snapshots mixed with I/O, a D3 family
+- `internal/boardengine/ownerset.go` — owner writer whose retry-after-race rule the tier1 flow covers
+- `internal/boardengine/holdwrite.go` — hold writer sharing the same retry rule
+- `internal/boardengine/registrysetter.go` — machine-registry writer sharing the same retry rule
+- `internal/boardengine/store.go` — store verbs the tier0 verb-family tests drive
+- `internal/boardengine/sync_integration_test.go` `TestSync_Scenario` — tier1 sync test merged into the sync flow
+- `internal/boardengine/boardtest/sync_test.go` `TestSync` — duplicate of the engine's sync test
+- `internal/boardengine/boardtest/concurrency_test.go` `TestConcurrentUpsertsDoNotLoseWrites` — lost-write guard that stays
+- `internal/boardengine/board_test.go` `newTestBoard` — facade tests repeating store tests, and one of the per-file builders
+- `internal/boardcli/cli_test.go` `TestCLI` — ordered verb flow whose engine-repeating steps go
+- `internal/boardcli/runsettings.go` `refuseRunSettingsCaller` — run-settings refusals mixed with board reads, a D3 family
+- `internal/boardcli/intake.go` — intake filtering and close decisions beside GitHub calls
+- `internal/boardcli/triagestart_integration_test.go` `TestTriageStart` — tier1 refusals cut to one refusal and the start
+- `internal/boardcli/help_test.go` `TestHelpSchema_LeafCommands` — help pin the redundancy report lists removable
+- `internal/creelengine/tenting.go` `Store.checkLocalSend` — tented send judgement inside the store lock, a D3 family
+- `internal/creelengine/deliver.go` `Store.snapshot` — delivery snapshot, the facts the per-strand action rule takes
+- `internal/creelengine/verbs.go` — mail verb validation inside lock-holding bodies
+- `internal/creelengine/identity.go` `resolveSender` — existing pure rule with a table, the in-package model
+- `internal/creelengine/verbs_test.go` `TestStore_Mail`, `newEnv` — large case table and the store rig
+- `internal/creelengine/server_test.go` `newRig` — daemon rig over a real socket
+- `internal/creelengine/deliver_test.go` `TestScheduler_HookWake` — loop-driven delivery cases
+- `internal/creelcli/cli_test.go` `TestCreelCLI`, `newRig` — hub per subtest, the bulk of the package's git calls
+- `internal/creelcli/smoke_broker_test.go` `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` — tier2 broker flow kept at one call per step
+- `internal/creelcli/hubdirectory.go` — trust and lookup rules already tier0
+- `internal/slackengine/backoff.go` — backoff and wait rules tested only through the relay
+- `internal/slackengine/knockoffmention.go` — mention-due rule tested through the outbound harness
+- `internal/slackengine/relay.go` — relay start and give-up rule
+- `internal/slackengine/bridgein.go` — drop-at-cap and retention decisions that re-check creel's rules
+- `internal/slackengine/inbound_test.go` `newHarness` — one of the per-loop harnesses the rig replaces
+- `internal/fabricengine/builderbudget_test.go` `TestEngineTests_StayWithinTheBuilderCallCap` — the cap test D7 copies
+- `internal/testkit/scankit/buildercalls.go` `RequireFixtureBuilderCap` — the shared cap check
+- `internal/fabricengine/broadrig_test.go` — model shared rig
+- `docs/research/no-fake-other-modules/mail-board.md` — standing fakes of these packages and their verdicts
+- `internal/boardengine/skipenv.go` — skip-git and skip-push bypass, already pure, whose cases fold into its test
+- `internal/creelcli/hostmerge.go` — host-or-in-process choice, a D3 family
+- `internal/creelcli/hostrecords.go` — host-or-in-process choice for records, a D3 family
+- `internal/creelcli/brokerdial.go` — broker-or-direct choice, a D3 family
+- `pattern/PATTERN-agent-addressing.md` — names creelengine tenting tests as holders, which D9 keeps live
+- `pattern/PATTERN-tent-exits.md` — names tenting and intake tests as holders
+- `pattern/PATTERN-strand-broker.md` — names the daemon lifecycle and broker smoke tests as holders and lists what the broker test holds
+- `pattern/PATTERN-tent-git-writes.md` — names the broker smoke test's step functions as holders
