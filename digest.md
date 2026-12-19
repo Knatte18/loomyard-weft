@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-loomcli
+
+- 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
+- 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
+- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## trial-step3-rer-c9a015-decisions
 
@@ -11,13 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
 - 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
-
-## T3 hub-templates-loomcli
-
-- 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## bench-tier-times-neve-septim
 
