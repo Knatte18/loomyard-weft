@@ -250,6 +250,12 @@ Decision: Review F2 (round 2): take its way (a). D5 drops the run-level flow bul
 
 Rationale: The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
 
+### Added after Discussion (arbiter, 2026-12-19): recover-batch's agent path stays out of D6's bracket flow
+
+Decision: Round-2 verification of review F3: D6's bracket-verbs flow takes recover-batch only on its re-check path, which returns before websterengine.RecoverSpawnOrAttach starts a recovery agent (internal/webstercli/recoverbatch.go). Its spawn-or-attach path, which reaches the agent only through the CLI's starter and a scripted shuttlefake.Reed (internal/webstercli/verbs_test.go), is in no flow: its existing tests stay as standing fakes until a webstercore row or a flow without an agent holds their rule, per D7's last-but-one sentence, as D6 already says for fix-plan and fix-verify. recover-batch's done, failed or running choice is the D2 webstercore row.
+
+Rationale: D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
