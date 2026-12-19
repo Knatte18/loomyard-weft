@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision. It is below the hard cap, no refusal is named, and the task's scope is closed.\nThe one BLOCKING finding, F1, is verified closed (round-1-verification.md, commits adce9f011 and 610a70921), and the brief reads live_red false.\nThe two decision findings, F6 and F7, are ruled below. Neither ruling leaves fixer work, so the round is accepted rather than continued.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-keep-runs-on-septim --why \"Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-keep-runs-on-septim/_lym/shed/farm-keep-runs-on-septim/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-keep-runs-on-septim/_lym/shed/farm-keep-runs-on-septim/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-keep-runs-on-septim --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F6",
+      "call": "Keep option (a). A farm-first run waits for a gate call's recent SSH start of the chosen peer's server. The goal's Why counts 'no farm connected' and 'no listener running' runs as churn to remove. The wait is bounded by farmcore.StartRetry, inside the per-run farm-first bound farmcore.FarmFirstWait, and the run then stays local with a stated cause. internal/gatecli/farmdoc.go already says a farm-first call expects a dial from such a start, and the GateHostFarmFirst comment says it waits a bounded time for a farm expected to take runs again. Nothing is left to change."
+    },
+    {
+      "finding": "F7",
+      "call": "Accept the gap and keep the description's statement that the no-verdict rerun is unchanged. A farm server takes a release, whether deployed over SSH or pushed, only once its active runs end: lymnet/farmserve takeInstalled and the updater's await hold new grants and restart only once no run holds slots. A redeploy or a listener drain therefore ends no farm run without a verdict, and the goal's redeploy bullet is met by the wait before placement."
+    }
+  ]
+}
