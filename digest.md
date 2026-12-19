@@ -1,7 +1,42 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:58:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:58:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-webster
+
+- 12-19 15:58 settle by arbiter: circling continue: Plan-Bouncer round 1, because Budget escalation at plan round 1, below the hard cap. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated (review F9, relabelled BLOCKING by the judge), is not deferred by the fixer, so the accept is closed and the continue is open. The fixer reports F9 fixed and the verifier confirms card 21 now targets the study and its index; the next round confirms it and drives the carried focus entries.
+- 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
+- 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
+- 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
+- 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:09 board-write by operator: changed T9 test-cut-webster: discussed, record_body_sha256
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5, because No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
+- 12-19 14:59 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
+- 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
+- 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
+- 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
+- 12-19 14:57 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 14:44 settle by ly:orch: resume
+- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
+- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
+- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
+- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
+- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## test-cut-reed
 
@@ -47,40 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
 - 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
 - 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
-
-## T9 test-cut-webster
-
-- 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
-- 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
-- 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
-- 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:09 board-write by operator: changed T9 test-cut-webster: discussed, record_body_sha256
-- 12-19 14:59 settle by ly:orch: decision add: Round-2 calls: no run-level flow, and the review's fixes for F1, F3, F4 and F5, because No LLM stand-in exists and the operator bars imitations, so outcomes that need an agent go to core rows; the other four fixes are the review's own and need no design.
-- 12-19 14:59 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 14:59 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 14:58 settle by arbiter: circling continue: Discussion-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter: the open BLOCKING findings are one fixer round short of closing. d5-run-level-flow-unbuildable (F2) is settled by the added entry 'D5 drops the run-level flow', which the fixer carries into D5 and its criterion; d3-cli-stand-ins-open-to-new-use's remaining gaps are settled by the added entries on recover-batch's agent path and on configengine.Set for gate and fabric config.
-- 12-19 14:58 settle by arbiter: decision add: New flows write gate and fabric config through configengine.Set, because PATTERN-test-stand-ins already names the writer: 'a config file by configengine.Set over that module's template. The test edits no byte of either.' The fixer's premise that gateslot offers no writer that sets a tier misses configengine.Set, so neither of its options, an exemption or a blanket standing fake, is needed.
-- 12-19 14:58 settle by arbiter: decision add: recover-batch's agent path stays out of D6's bracket flow, because D3 and the fifth acceptance criterion bar new use of shuttlefake.Reed and the CLI's master starters, so a flow over the spawn path cannot be built; D6 already settles the same case for fix-plan and fix-verify the same way.
-- 12-19 14:58 settle by arbiter: decision add: D5 drops the run-level flow, because The only runner a test has runs over shuttlefake.Reed and shuttlefake.Engine, which D3 bars from new tests, and a batch begins only when a Master agent calls the webster verbs, so the flow cannot be built inside this task; building the LLM stand-in lies outside Scope. The added entry's last sentence already gives the core row as the home of such outcomes, so the board entry's 'No rule is left untested' holds.
-- 12-19 14:57 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:RELAY: dropped the run-post item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:RELAY: dropped the run-watch item of test-cut-webster, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 14:44 settle by ly:orch: resume
-- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
-- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
-- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
-- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## fixture-pair-add-cheap
 
