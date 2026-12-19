@@ -1,6 +1,6 @@
 # Copy loomcli's test hubs from shared hubforge templates
 
-`hub-templates-loomcli` · Task · enhancement, gate, testkit · running · Code-Bouncer
+`hub-templates-loomcli` · Task · enhancement, gate, testkit · running · Code-Burler-Review
 
 ## Goal
 
