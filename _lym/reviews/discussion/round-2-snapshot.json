@@ -1,0 +1,22 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "a7de86dac617a6d95ab5e66092afdec4f8ce987670e34fd22506e125e3ad3da4",
+  "added_decisions": [
+    {
+      "title": "No PATTERN entry of its own for the webster cut",
+      "digest": "3ec0580053810d91e5d10f8f5e1d1d0165b2268007a369e0637299bb08c3714a"
+    },
+    {
+      "title": "D11 runs testtiming with the report's tags",
+      "digest": "9189153bfdd0b7cf60036a7523255fa38775a2815f2a36e3414eac8cfaf8384b"
+    },
+    {
+      "title": "D3 exempts no stand-in of another module",
+      "digest": "8d45fbda77eba3c38e1bc655a3efef293f89c0a2c1fbdc51a308bb33519f95a8"
+    }
+  ]
+}
