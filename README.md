@@ -111,18 +111,18 @@ Owner `neve`
 | T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | Darn-Write | neve | `A [1]` | 46m<br>45m | deploy, landing |
 | T6 | **Bound testtiming -redundancy memory and run it capped, one at a time**<br>• testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine | [`testtiming-redundancy-memory`](design-testtiming-redundancy-memory.md) | darn · speed | Darn-Write | neve | `A [1]` | 6m<br>4m | tools, gate |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T8 | **Cut the memory idle lym processes hold per run**<br>• Each run keeps about three lym loom step processes, each holding about 55 MB of Go heap while it waits | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · light |  | 1 |  | 0m<br>0m | loom, shed, dobby |
+
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Run testtiming -redundancy in a memory-capped scope on any machine**<br>• The full fix after the quick fix: the testtiming parent runs under a memory cap, on Neve and on a farm host alike | [`testtiming-redundancy-capped`](design-testtiming-redundancy-capped.md) | darn · solid | T6 |  |  | 3m<br>2m | tools, gate |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 3h<br>2h | gate, farm |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | `draft` **Cut the memory idle lym processes hold per run**<br>• Each run keeps about three lym loom step processes, each holding about 55 MB of Go heap while it waits | [`lym-idle-process-memory`](design-lym-idle-process-memory.md) | darn · light |  |  |  | 0m<br>0m | loom, shed, dobby |
 
 ### Research (1)
 

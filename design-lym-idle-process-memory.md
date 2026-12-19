@@ -1,6 +1,6 @@
 # Cut the memory idle lym processes hold per run
 
-`lym-idle-process-memory` · Task · bug, loom, shed, dobby · draft
+`lym-idle-process-memory` · Task · bug, loom, shed, dobby
 
 ## Problem
 
