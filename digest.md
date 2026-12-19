@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:50:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:50:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-policy-agent-cache
 
+- 12-19 14:50 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-2
 - 12-19 14:50 settle by arbiter: circling continue: Plan-Bouncer round 3, its segment's extra round past the hard cap granted, because F10 (hand-written-tenter-refusal-in-test) is one mechanical fixer round from closing: the decision record's entry 'Card 3's missing-layer rows inject an opaque error, not tenter's text' settles it and the round 3 review states the full card 3 edit; no fixer ran in round 3 because F10 is decision-class, so it is ruled in scope here. The card 4 configengine.Set edit is recorded as an arbiter decision for the same round.
 - 12-19 14:50 board-write by operator: replaced the decision record of T6 tent-policy-agent-cache
 - 12-19 14:50 settle by arbiter: decision add: Card 4's tests write the gate config through configengine.Set, because PATTERN-test-stand-ins says a test never hand-writes another module's config, and a config file of another module is written by configengine.Set over that module's template; configengine.Set needs the base directory <bolt>/_lym to exist. The round 3 plan review reported card 4's hand-written gate config as a violation it could not raise under its incremental rule.
@@ -1601,7 +1602,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:03 landing by ly:DOBBY: scoper-none-silent-nested-module: landed as f61f47d219b0
 - 12-18 15:35 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 15:35 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
 
 ## trial-writer-task-profile
 
