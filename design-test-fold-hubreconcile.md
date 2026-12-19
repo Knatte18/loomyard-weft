@@ -1,6 +1,6 @@
 # Fold hubreconcile tests into a few broad flows that build fixtures once
 
-`test-fold-hubreconcile` · Task · enhancement, testkit · running · Drift-Await
+`test-fold-hubreconcile` · Task · enhancement, testkit · running · Drift-Expect
 
 ## Why
 
