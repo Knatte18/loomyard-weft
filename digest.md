@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:50:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:50:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-memory
 
+- 12-19 17:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:50 settle by ly:orch: decision add: Keep the module-wide column with compact block indices, because The column is a documented safety signal for prunes; compact indices cost a few hundred KB per test against about 25 MB now, which removes the runaway that hung Neve.
 - 12-19 17:50 settle by ly:RELAY: handed question #10252 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. Scope point 1 (decision-record.md line 16, same as the board entry) says to keep per test run only the covered positions of the measured package's blocks, "so memory grows with the package's own blocks, not the module's". Neither the entry nor the record mentions the "Contained module-wide" column, its removal or an exception for it, and the record holds no decision and no "Added after Discussion" entry. The column is documented in pattern/PATTERN-test-speed.md (lines 456-457), filled by judgePackage in cmd/testtiming/redundancy.go through moduleContained, and pinned in cmd/testtiming/redundancy_test.go. Option (a) drops that documented report column, which the entry does not ask for. Option (b) keeps it, but memory then grows with each test's module-wide covered blocks, which departs from the wording of point 1. The asker recommends (b); its size figures (a few hundred KB against ~25 MB per test) were not verified here.
 - 12-19 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
