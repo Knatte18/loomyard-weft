@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:51:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shuttle
@@ -937,10 +937,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 11:32 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.
 - 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
-- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## gate-report-slowest-tests
 
@@ -1045,8 +1041,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
 - 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
-- 12-18 19:53 board-write by ly:triage: changed E2 dobby-reexec-hold-bound: triage_skip, because Skip of note E2: its work waits on a measurement outside this machine agents, per the triage rules.
-- 12-18 19:52 board-write by ly:orch: created E2 dobby-reexec-hold-bound (note), because Finding F6 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## tent-policy-lag-claude-notice
 
@@ -1102,10 +1096,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches is accepted as a gap; the board task dobby-pass-gate-remaining-calls already carries the remaining calls, and a follow-up note takes the other unheld calls the change description lists. The ruling leaves no fixer work. Continue because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6) whose round-1 fixes are still unreviewed, which round 2's focus targets.
 - 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: released, status draft → none, because Triage release of a bug task made from its note.
-- 12-18 19:53 board-write by ly:triage: changed T13 dobby-pass-pause-gate: depends_on, because Triage release: waits the line lists for dobby-pass-pause-gate.
-- 12-18 19:52 board-write by ly:triage: changed T13 dobby-pass-pause-gate: handle B1 → T13, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-pause-gate: group of one note, bug type becomes darn task; solid since the change spans several packages.
-- 12-18 19:52 board-write by ly:orch: created B1 dobby-pass-pause-gate (note), because Finding F1 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## peer-machines-live-trial
 
@@ -1502,11 +1492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:50 landing by ly:DOBBY: flaky-startcapture-wait-record: landed as 46428239e77d
 - 12-18 20:49 settle by piecer: the piecer settled the run-notice quiet|running|1797624159000000000 with none, because The dobby stop said run flaky-startcapture-wait-record was at Finalize with no agent activity for 46m47s. Re-checked at 20:49 UTC: the run is now state done, Finalize finished (shed: step done, outcome=done), and its pusher was spawned at 21:49 local. The run moved on past the stop, so no verb was needed.
-- 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9589 to ly:flaky-startcapture-wait-record:darn, because the orch answered the forward of the question
-- 12-18 19:53 settle by ly:orch: decision add: No test seam: the flake is a race in the test, fixed in the test alone, because The flake was the test's own goroutine running late past maxQueueReadFailures; a test-only fix has no production bug for a red-first test to show.
-- 12-18 19:53 settle by ly:RELAY: handed question #9589 on to ly:orch, because the answerer escalated: The request is to record a decision (title opening 'No test seam') that the changed test passes on the merge base and the red-first check cannot judge it. The answerer may not record a decision or grant what the records do not state. The board entry's body only asks to make the test deterministic, and its Scope, Decisions, Constraints and Acceptance criteria sections are empty, so nothing exempts the run from the red-first check. The run has no plan. Whether the red-first check is waived for a test-only fix is a design choice the record leaves open.
-- 12-18 19:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:53 settle by ly:RELAY: started an answerer for question #9589 from ly:flaky-startcapture-wait-record:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## gate-place-ignores-host-load
 
@@ -1541,14 +1526,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 19:59 settle by ly:RELAY: closed the user note step-trial-step3-rerun-99d8c0f5, because the run moved on from where its agent asked for the operator's step
 - 12-18 19:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:56 settle by ly:RELAY: batched the held-turn notice #9603 of ly:trial-step3-rerun-cs-sbone:darn, because its last question was answered at 2026-12-18T19:54:47Z and it has posted nothing since
-- 12-18 19:54 settle by ly:RELAY: relayed ly:orch's answer to question #9595 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
-- 12-18 19:54 settle by ly:RELAY: handed question #9595 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: `lym tenter approve` from a host shell outside lym, for the cs, sbone and lyt hubs. It also asks whether the restart verbs may run through env -C, which is a decision across hubs and runs, and how to count the halts, which is a design choice the record leaves open. The answerer does not answer an operator-step question, so the orch gets it.
-- 12-18 19:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:54 settle by ly:RELAY: filed the user note step-trial-step3-rerun-99d8c0f5 for trial-step3-rerun-cs-sbone, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-18 19:54 settle by ly:RELAY: started an answerer for question #9595 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## burler-fix-no-review-on-resume
 
@@ -1570,17 +1547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-runs-in-process
 
 - 12-18 20:21 landing by ly:DOBBY: dobby-runs-in-process: landed as 0dbcebed4928
-- 12-18 19:53 settle by ly:orch: resume
-- 12-18 19:53 settle by ly:RELAY: dropped the run-watch item of dobby-runs-in-process, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 3 ended
-- 12-18 19:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:52 settle by ly:orch: resume
-- 12-18 19:52 settle by ly:orch: circling accept: Code-Bouncer round 2
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:51 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 
 ## farm-own-user-test-leftover
 
@@ -1590,19 +1556,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:05 landing by ly:DOBBY: burler-fix-no-accepted-review: landed as d2661462a03f
 
-## U2 approve-sandbox-agent-policy
-
-- 12-18 19:55 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator ran the three TENTER_CONFIG_DIR approvals (2026-12-18)
-- 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: body, because Correct the commands: lym tenter approve reads TENTER_CONFIG_DIR, not the working directory
-- 12-18 19:54 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status done → none, because Reopened: the commands lacked TENTER_CONFIG_DIR, so the approvals did not reach the hubs' _tenter
-- 12-18 19:51 board-write by ly:orch: changed U2 approve-sandbox-agent-policy: status none → done, because Operator said the approvals are done (2026-12-18)
-
-## U3 step-trial-step3-rerun-99d8c0f5
-
-- 12-18 19:54 board-write by ly:triage: changed U3 step-trial-step3-rerun-99d8c0f5: triage_skip, because U3 is a user note; entry-types makes no task of it, and it needs the operator.
-
 ## Events with no entry
 
+- 12-19 19:56 board-write by operator: changed F1 test-cut-rank-by-cost-decisions: depends_on; removed T13 test-cut-rank-by-cost
 - 12-19 19:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:48 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
@@ -1779,10 +1735,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:09 settle by ly:triage: the triage agent settled its line: tasks made: `tent-probe-private-home` (`tent-probe-private-home`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because B1 became the draft darn task tent-probe-private-home (profile solid, touches internal/tenting), since the fix spans every guarded directory and the refusal text. It stays in project closed-area, so it is left a draft with no release for the draft offer.
 - 12-18 20:07 settle by ly:AUTONOMY: started the triage agent ly:triage over tent-probe-private-home, because the note-to-task row gives the module the line's notes
 - 12-18 20:04 board-write by operator: changed T28 burler-fix-no-review-on-resume: depends_on; removed T18 burler-fix-no-accepted-review; removed U2 approve-sandbox-agent-policy; removed U3 step-trial-step3-rerun-99d8c0f5
-- 12-18 19:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-trial-step3-rerun-99d8c0f5`; notes waiting: none; notes gone: none; tasks released: none, because U3 is a user-type note, an operator step that the rule set never makes a task, so I set a triage_skip on it.
-- 12-18 19:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rerun-99d8c0f5, because the note-to-task row gives the module the line's notes
-- 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hold-bound`; notes waiting: none; notes gone: none; tasks released: none, because E2 opens with measuring the re-exec hold over a day of landings in a deployed dobby, which no agent run supplies, so I set a `triage_skip` on it, as was done for the sibling measure note E3.
-- 12-18 19:53 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hold-bound, because the note-to-task row gives the module the line's notes
-- 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-gate` (`dobby-pass-pause-gate`), `dobby-pass-panic-containment` (`dobby-pass-panic-containment`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-gate`, `dobby-pass-panic-containment`, because Each note touches different packages, so each became its own darn task with profile solid, then both were released. The panic-containment task also waits on the pause-gate task because both change internal/fabricengine.
-- 12-18 19:52 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-gate, dobby-pass-panic-containment, because the note-to-task row gives the module the line's notes
 
