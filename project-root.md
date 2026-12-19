@@ -51,6 +51,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Features (1)
 
-| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the dobby CPU and pusher starts after in-process passes** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | T18 |  | 4m<br>4m |  |
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Decide on the dobby CPU and pusher starts after in-process passes** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) |  | 4m<br>4m |  |
