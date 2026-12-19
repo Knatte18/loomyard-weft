@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:49:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:49:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-machine-mail-link-gate
+
+- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## cost-baseline-gate-noise-floor
 
@@ -100,11 +106,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
 - 12-18 20:14 board-write by operator: created E4 creel-machine-ma-followup-2b2ddd (note)
-
-## creel-machine-mail-link-gate
-
-- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## dobby-catchup-board-ahead
 
