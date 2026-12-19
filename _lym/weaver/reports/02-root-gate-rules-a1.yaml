@@ -1,0 +1,20 @@
+status: OK
+head_sha: d6c51dae2ded81db51e87673b70daefc46bc910c
+journal: |
+  The gate decisions now live in internal/shuttleengine/gaterules.go and the waiting turn-end choice in turnendrule.go, each with its table test.
+  wait.go is 2127 lines, and its ratchet entry in cmd/lym/filelength_test.go matches.
+  Card 2's gate cold fixer raised the shuttleengine test-count baseline (565 against 558 at the merge base); card 9 still has to meet its own line and test bar.
+  A card gate does not run the ratchet test: run it by name with lym gate test --tier 0 ./cmd/lym after editing an entry.
+reads:
+  - path: internal/shuttleengine/gaterules_test.go
+    holds: "TestGateRules: boundary step, held re-prompt bound, entry declaration, states, result problems and recheck spacing"
+  - path: internal/shuttleengine/turnendrule_test.go
+    holds: "TestChooseTurnEnd: every gated, files, recorded and past-bound combination"
+  - path: internal/shuttleengine/gate_list_test.go
+    lines: 138-402
+    holds: "TestGateList_FinalArrivalAtFailingPassOnCapEntry, TestGateList_FinalReports and offBeforeLive"
+  - path: internal/shuttleengine/gate_terminal_test.go
+    holds: "the MayHold and Terminal gate tests and gateFindingsPath"
+  - path: internal/shuttleengine/waiting_test.go
+    lines: 104-236
+    holds: "the gated waiting turn-end test and the outstanding-background-work table"

@@ -3,16 +3,16 @@
 **Create:**
 - `internal/shuttleengine/gaterules.go`
 - `internal/shuttleengine/gaterules_test.go`
-- `plan:internal/shuttleengine#gateBoundaryStep` -> `type gateBoundaryStep int`
-- `plan:internal/shuttleengine#gateBoundaryFacts` -> `type gateBoundaryFacts struct`
-- `plan:internal/shuttleengine#decideGateBoundary` -> `func decideGateBoundary(f gateBoundaryFacts) gateBoundaryStep`
-- `plan:internal/shuttleengine#heldRepromptCount` -> `func heldRepromptCount(count int, noInputBox bool) (int, bool)`
-- `plan:internal/shuttleengine#gateEntryFacts` -> `type gateEntryFacts struct`
-- `plan:internal/shuttleengine#gateEntrySpecProblem` -> `func gateEntrySpecProblem(f gateEntryFacts) string`
-- `plan:internal/shuttleengine#gateEntryStateBefore` -> `func gateEntryStateBefore(f gateEntryFacts) (GateEntryState, bool)`
-- `plan:internal/shuttleengine#gateResultState` -> `func gateResultState(f gateEntryFacts, result GateResult) (GateEntryState, string)`
-- `plan:internal/shuttleengine#gateRecheckDueAt` -> `func gateRecheckDueAt(last, now time.Time) bool`
-- `plan:internal/shuttleengine#TestGateRules` -> `func TestGateRules(t *testing.T)`
+- `internal/shuttleengine#gateBoundaryStep`
+- `internal/shuttleengine#gateBoundaryFacts`
+- `internal/shuttleengine#decideGateBoundary`
+- `internal/shuttleengine#heldRepromptCount`
+- `internal/shuttleengine#gateEntryFacts`
+- `internal/shuttleengine#gateEntrySpecProblem`
+- `internal/shuttleengine#gateEntryStateBefore`
+- `internal/shuttleengine#gateResultState`
+- `internal/shuttleengine#gateRecheckDueAt`
+- `internal/shuttleengine#TestGateRules`
 
 **Edit:**
 - `internal/shuttleengine#Run.handleGatedBoundary`

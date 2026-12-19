@@ -3,10 +3,10 @@
 **Create:**
 - `internal/shuttleengine/turnendrule.go`
 - `internal/shuttleengine/turnendrule_test.go`
-- `plan:internal/shuttleengine#turnEndChoice` -> `type turnEndChoice int`
-- `plan:internal/shuttleengine#turnEndFacts` -> `type turnEndFacts struct`
-- `plan:internal/shuttleengine#chooseTurnEnd` -> `func chooseTurnEnd(f turnEndFacts) turnEndChoice`
-- `plan:internal/shuttleengine#TestChooseTurnEnd` -> `func TestChooseTurnEnd(t *testing.T)`
+- `internal/shuttleengine#turnEndChoice`
+- `internal/shuttleengine#turnEndFacts`
+- `internal/shuttleengine#chooseTurnEnd`
+- `internal/shuttleengine#TestChooseTurnEnd`
 
 **Edit:**
 - `internal/shuttleengine#Run.expiredTurnEnd`

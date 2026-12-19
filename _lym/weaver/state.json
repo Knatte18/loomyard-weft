@@ -1,12 +1,12 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "89e9ee29fcd281a22ce65605a55f9a48e011cf77261775dfedeca82a6195e0c5",
+  "planFingerprint": "0bb6551409214dd6155b8895d97869ace2aaa722cc00afb920eaf5f929c82df4",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
-    "02-root-gate-rules.md": "011a74eb091090c13b3be7073bcd6dc395a38e439a1196c33bdffe0af4f47226",
-    "03-root-turn-end-rule.md": "b6cc9ac119f128104ec1a863bc2633f4df53b396bc01792a9ee55fa965b83f74",
+    "02-root-gate-rules.md": "dacd548b8e0d64580714b1fc1ebe7ccf38ea65a5917a3a91b02e9c06babd5cbf",
+    "03-root-turn-end-rule.md": "4f95579aea87e4bcac701949133cc935ad41adcae98d461184f766b5b712b424",
     "04-root-limit-rule.md": "ea1220402243c97a6395c09734c5c7abff577bb4a7d25ae5ee9dca318eaac377",
     "05-root-session-flow.md": "ab9fb08ef5da8692f27e23d0e9f7d5d8ca1c1a8f330b7e373c810748ac737842",
     "06-root-gated-flow.md": "d5b539140648d988f13e3a1b219659539844eb97cc97e849c4d858a1d77e953d",
@@ -502,6 +502,32 @@
       "cardShas": [
         "76a39304619aed5cecfab34816577828fb70f7ef"
       ]
+    },
+    "2": {
+      "slug": "root-gate-rules",
+      "cards": [
+        "02-root-gate-rules",
+        "03-root-turn-end-rule"
+      ],
+      "cardHashes": {
+        "02-root-gate-rules": "dacd548b8e0d64580714b1fc1ebe7ccf38ea65a5917a3a91b02e9c06babd5cbf",
+        "03-root-turn-end-rule": "4f95579aea87e4bcac701949133cc935ad41adcae98d461184f766b5b712b424"
+      },
+      "startSha": "76a39304619aed5cecfab34816577828fb70f7ef",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:55:29Z",
+      "begunAt": "2026-12-19T15:55:29Z",
+      "endedAt": "2026-12-19T16:03:13Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-root-gate-rules",
+        "status": "done",
+        "head_sha": "d6c51dae2ded81db51e87673b70daefc46bc910c"
+      },
+      "cardShas": [
+        "d6c51dae2ded81db51e87673b70daefc46bc910c"
+      ]
     }
   },
   "attempts": [
@@ -514,10 +540,21 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:45:53Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/02-root-gate-rules-a1.yaml",
+      "strandGuid": "f7bad891003630a979502bae4c0546cc",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:55:29Z"
     }
   ],
   "batchEnds": {
-    "1": "76a39304619aed5cecfab34816577828fb70f7ef"
+    "1": "76a39304619aed5cecfab34816577828fb70f7ef",
+    "2": "d6c51dae2ded81db51e87673b70daefc46bc910c"
   },
-  "lastEnd": "76a39304619aed5cecfab34816577828fb70f7ef"
+  "lastEnd": "d6c51dae2ded81db51e87673b70daefc46bc910c"
 }
