@@ -1,0 +1,1 @@
+Review segment of task `lym-idle-process-memory` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/lym-idle-process-memory/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept lym-idle-process-memory" or "lym loom circling continue lym-idle-process-memory".
