@@ -1,7 +1,7 @@
 # Card 8 — root-startup-flow
 
 **Create:**
-- `plan:internal/shuttleengine#TestStartupFlow_TrustPromptReadyAndDeath` -> `func TestStartupFlow_TrustPromptReadyAndDeath(t *testing.T)`
+- `internal/shuttleengine#TestStartupFlow_TrustPromptReadyAndDeath`
 
 **Uses:**
 - `internal/shuttleengine#newFixture`

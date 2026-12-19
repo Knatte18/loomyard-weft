@@ -1,7 +1,7 @@
 # Card 7 — root-usage-limit-flow
 
 **Create:**
-- `plan:internal/shuttleengine#TestUsageLimitFlow_HoldSwitchOrDeclineThenSend` -> `func TestUsageLimitFlow_HoldSwitchOrDeclineThenSend(t *testing.T)`
+- `internal/shuttleengine#TestUsageLimitFlow_HoldSwitchOrDeclineThenSend`
 
 **Uses:**
 - `internal/shuttleengine#newFixture`

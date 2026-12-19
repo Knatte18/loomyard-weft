@@ -1,7 +1,7 @@
 # Card 6 — root-gated-flow
 
 **Create:**
-- `plan:internal/shuttleengine#TestGatedRunFlow_RepromptPassAndAttach` -> `func TestGatedRunFlow_RepromptPassAndAttach(t *testing.T)`
+- `internal/shuttleengine#TestGatedRunFlow_RepromptPassAndAttach`
 
 **Uses:**
 - `internal/shuttleengine#newFixture`

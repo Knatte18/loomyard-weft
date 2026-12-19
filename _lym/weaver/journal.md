@@ -24,3 +24,19 @@ Reads:
 - `internal/shuttleengine/gate_list_test.go` lines 138-402: TestGateList_FinalArrivalAtFailingPassOnCapEntry, TestGateList_FinalReports and offBeforeLive
 - `internal/shuttleengine/gate_terminal_test.go`: the MayHold and Terminal gate tests and gateFindingsPath
 - `internal/shuttleengine/waiting_test.go` lines 104-236: the gated waiting turn-end test and the outstanding-background-work table
+
+## Batch 04-root-limit-rule, attempt 1
+
+Root package after card 9: 32618 test lines and 267 top-level tests (wc -l of *_test.go; grep '^func Test', TestMain out).
+internal/shuttleengine/flow_test.go holds the four flows; the fork-audit and trust-prompt cases are rows and assertions there.
+A spec with ForkSubagents starts only on an engine that declares the forks requirement, so the no-audit row uses
+auditlessForkEngine (fakes_test.go), a bareEngine that declares it, where card 5 names bareEngine alone.
+fakeReed now takes OnAddStrand, OnStatus, OnRemoveStrand, OnSendKey, StatusErrQueue and AddStrandResults,
+in place of the flaky-status, Enter-hook, pausing, status-hook and record-seen reed wrappers.
+A run dir seeded under a root must not be named run-ended: that is the run-end stamp file.
+testtiming's -out file is overwritten per run; give a before report its own path.
+
+Reads:
+- `internal/shuttleengine/flow_test.go`: session, gated, usage-limit and startup flows over the rig
+- `internal/shuttleengine/limitrule.go`: limitFacts, limitAsksSwitch and limitActionOf
+- `internal/shuttleengine/fakes_test.go` lines 28-60: fakeReed scripted fields and hooks

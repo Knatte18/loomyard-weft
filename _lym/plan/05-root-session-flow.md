@@ -2,7 +2,7 @@
 
 **Create:**
 - `internal/shuttleengine/flow_test.go`
-- `plan:internal/shuttleengine#TestSessionFlow_StartSendWaitReadStop` -> `func TestSessionFlow_StartSendWaitReadStop(t *testing.T)`
+- `internal/shuttleengine#TestSessionFlow_StartSendWaitReadStop`
 
 **Uses:**
 - `internal/shuttleengine#newFixture`

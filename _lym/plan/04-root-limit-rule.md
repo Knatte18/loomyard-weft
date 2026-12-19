@@ -3,10 +3,10 @@
 **Create:**
 - `internal/shuttleengine/limitrule.go`
 - `internal/shuttleengine/limitrule_test.go`
-- `plan:internal/shuttleengine#limitFacts` -> `type limitFacts struct`
-- `plan:internal/shuttleengine#limitAsksSwitch` -> `func limitAsksSwitch(f limitFacts) bool`
-- `plan:internal/shuttleengine#limitActionOf` -> `func limitActionOf(f limitFacts) limitAction`
-- `plan:internal/shuttleengine#TestLimitRules` -> `func TestLimitRules(t *testing.T)`
+- `internal/shuttleengine#limitFacts`
+- `internal/shuttleengine#limitAsksSwitch`
+- `internal/shuttleengine#limitActionOf`
+- `internal/shuttleengine#TestLimitRules`
 
 **Edit:**
 - `internal/shuttleengine#Run.switchAtLoadLimit`

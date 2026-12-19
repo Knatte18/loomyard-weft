@@ -1,0 +1,19 @@
+status: OK
+head_sha: 0eb4d2ee52677730cd7210e87ff48259ce6e3428
+journal: |
+  Root package after card 9: 32618 test lines and 267 top-level tests (wc -l of *_test.go; grep '^func Test', TestMain out).
+  internal/shuttleengine/flow_test.go holds the four flows; the fork-audit and trust-prompt cases are rows and assertions there.
+  A spec with ForkSubagents starts only on an engine that declares the forks requirement, so the no-audit row uses
+  auditlessForkEngine (fakes_test.go), a bareEngine that declares it, where card 5 names bareEngine alone.
+  fakeReed now takes OnAddStrand, OnStatus, OnRemoveStrand, OnSendKey, StatusErrQueue and AddStrandResults,
+  in place of the flaky-status, Enter-hook, pausing, status-hook and record-seen reed wrappers.
+  A run dir seeded under a root must not be named run-ended: that is the run-end stamp file.
+  testtiming's -out file is overwritten per run; give a before report its own path.
+reads:
+  - path: internal/shuttleengine/flow_test.go
+    holds: session, gated, usage-limit and startup flows over the rig
+  - path: internal/shuttleengine/limitrule.go
+    holds: limitFacts, limitAsksSwitch and limitActionOf
+  - path: internal/shuttleengine/fakes_test.go
+    lines: 28-60
+    holds: fakeReed scripted fields and hooks

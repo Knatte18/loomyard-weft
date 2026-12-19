@@ -1,17 +1,17 @@
 {
   "runGuid": "f5447e2bb79447574d75e09b1c3a2c20",
   "planRecordsCommit": "af8f5a2e6ee79dd1bacfc14e8ffacf185885615a",
-  "planFingerprint": "0bb6551409214dd6155b8895d97869ace2aaa722cc00afb920eaf5f929c82df4",
+  "planFingerprint": "f95f4397c7843e1543a8ee684fadec1e56850bc267b70a4fd167008b444fbbdd",
   "planFileHashes": {
     "00-overview.md": "567e937dd50ce28324ed7cc4318ae932ec844c31e83bcad0c5bdf6ea7b4e0ca7",
     "01-root-rig.md": "b251b11c40c663ecde26a7509dace6a878d4a35d3f47d074c80190fde916a11f",
     "02-root-gate-rules.md": "dacd548b8e0d64580714b1fc1ebe7ccf38ea65a5917a3a91b02e9c06babd5cbf",
     "03-root-turn-end-rule.md": "4f95579aea87e4bcac701949133cc935ad41adcae98d461184f766b5b712b424",
-    "04-root-limit-rule.md": "ea1220402243c97a6395c09734c5c7abff577bb4a7d25ae5ee9dca318eaac377",
-    "05-root-session-flow.md": "ab9fb08ef5da8692f27e23d0e9f7d5d8ca1c1a8f330b7e373c810748ac737842",
-    "06-root-gated-flow.md": "d5b539140648d988f13e3a1b219659539844eb97cc97e849c4d858a1d77e953d",
-    "07-root-usage-limit-flow.md": "26050e5e7503e01c921b2b6b071734c16696a45c6c8dd9330766cd583b062490",
-    "08-root-startup-flow.md": "3c655d71666339715a6ac2b59fa9e2cd8750742378bfc483123f012a76ade3bd",
+    "04-root-limit-rule.md": "a403cb8a8d7712e5db282328f6e3f71d5803967b6991e3c33ffd521cd9dafb59",
+    "05-root-session-flow.md": "733f8486837db516fb10e14dfc2cbe906703970890e7aa8cfc6dd852dfda2e46",
+    "06-root-gated-flow.md": "ff3b426264947ddc251fee582c10d44d4e5d23b487402f8fb868dd8585f5e997",
+    "07-root-usage-limit-flow.md": "8ddcc0a18844cd803431de5ed2f6eb67685adfe57bff6c0cc29208f1567e96c7",
+    "08-root-startup-flow.md": "a047aa2a97d850b89624071de2527ef1666136c085250fee764adeaaa175f318",
     "09-root-cut.md": "7d89c12d9a7043dd10fe56e7465679eead9e4a4afdf104ac5ec60f3b49dc0948",
     "10-claude-rig.md": "c313929d850e1e108a9ec2ff91bda545456560c51b6588315fb5f0afc1df8a93",
     "11-claude-slice-rule.md": "e36e42901a23f311d0a91459c8444c26de4c76653caf5dc6416fbbe332f24762",
@@ -528,6 +528,40 @@
       "cardShas": [
         "d6c51dae2ded81db51e87673b70daefc46bc910c"
       ]
+    },
+    "4": {
+      "slug": "root-limit-rule",
+      "cards": [
+        "04-root-limit-rule",
+        "05-root-session-flow",
+        "06-root-gated-flow",
+        "07-root-usage-limit-flow",
+        "08-root-startup-flow",
+        "09-root-cut"
+      ],
+      "cardHashes": {
+        "04-root-limit-rule": "a403cb8a8d7712e5db282328f6e3f71d5803967b6991e3c33ffd521cd9dafb59",
+        "05-root-session-flow": "733f8486837db516fb10e14dfc2cbe906703970890e7aa8cfc6dd852dfda2e46",
+        "06-root-gated-flow": "ff3b426264947ddc251fee582c10d44d4e5d23b487402f8fb868dd8585f5e997",
+        "07-root-usage-limit-flow": "8ddcc0a18844cd803431de5ed2f6eb67685adfe57bff6c0cc29208f1567e96c7",
+        "08-root-startup-flow": "a047aa2a97d850b89624071de2527ef1666136c085250fee764adeaaa175f318",
+        "09-root-cut": "7d89c12d9a7043dd10fe56e7465679eead9e4a4afdf104ac5ec60f3b49dc0948"
+      },
+      "startSha": "d6c51dae2ded81db51e87673b70daefc46bc910c",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:03:17Z",
+      "begunAt": "2026-12-19T16:03:17Z",
+      "endedAt": "2026-12-19T16:55:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-root-limit-rule",
+        "status": "done",
+        "head_sha": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
+      },
+      "cardShas": [
+        "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
+      ]
     }
   },
   "attempts": [
@@ -550,11 +584,22 @@
       "strandName": "ly:test-cut-shuttle:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:55:29Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/04-root-limit-rule-a1.yaml",
+      "strandGuid": "9414a551535581e78e8472824ce8f14e",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:03:17Z"
     }
   ],
   "batchEnds": {
     "1": "76a39304619aed5cecfab34816577828fb70f7ef",
-    "2": "d6c51dae2ded81db51e87673b70daefc46bc910c"
+    "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
+    "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "d6c51dae2ded81db51e87673b70daefc46bc910c"
+  "lastEnd": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
 }
