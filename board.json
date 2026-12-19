@@ -462,21 +462,28 @@
     },
     {
       "id": 3122,
-      "handle": "B1",
+      "handle": "T4",
       "slug": "reedcli-ctrlc-smoke-flaky",
       "title": "Fix the flaky reedcli Ctrl-C smoke subtest",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
-        "testkit"
+        "testkit",
+        "reed"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/reedcli"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "`internal/reedcli` `TestSmokeSelvage/SurvivesCtrlCAtIdlePromptAndKillsOnlyAForegroundJob` failed and passed on a second run in two landings on 2026-12-19: gate-report-slowest-tests (c01609a3d) and dobby-pass-panic-containment (d14247705), as both commit messages record.\n\nFind why it fails on a first run and fix the test or the code, so no landing pays a rerun.\n",
+      "body": "`internal/reedcli` `TestSmokeSelvage/SurvivesCtrlCAtIdlePromptAndKillsOnlyAForegroundJob` (`internal/reedcli/smoke_selvage_keepalive_test.go`) failed and passed on a second run in two landings on 2026-12-19: gate-report-slowest-tests (c01609a3d) and dobby-pass-panic-containment (d14247705), as both commit messages record.\n\nFind why it fails on a first run and fix the test or the code, so no landing pays a rerun.\n",
+      "status": "draft",
       "created": "2026-12-19T12:46:11Z",
-      "revised": "2026-12-19T12:46:11Z",
+      "revised": "2026-12-19T12:46:42Z",
+      "profile": "light",
       "project": "gate-speed"
     }
   ],
