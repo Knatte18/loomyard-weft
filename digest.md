@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:31:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:32:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T16 farmlive-test-sleep
 
+- 12-19 09:32 board-write by ly:orch: changed T16 farmlive-test-sleep: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T16 farmlive-test-sleep (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T15 hub-templates-fabriccli
@@ -1361,7 +1362,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 10:54 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 10:44 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 09:32 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 
 ## unattended-nights
 
