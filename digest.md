@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:45:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:45:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 test-cut-rank-by-cost
@@ -1546,8 +1546,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:50 settle by ly:RELAY: started an answerer for question #9568 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 19:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
-- 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
 
 ## burler-fix-no-review-on-resume
 
