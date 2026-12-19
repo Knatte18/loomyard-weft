@@ -162,7 +162,11 @@
           "end": "2026-12-19T13:41:23.783005025Z"
         }
       ],
-      "budget_exempt": true
+      "budget_exempt": true,
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Burler-Fix/20261219T134127.696982516Z-1"
     }
   ],
   "product": {
