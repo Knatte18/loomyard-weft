@@ -115,5 +115,9 @@
       "reason": "child awaiting → running at Plan-Bouncer",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-19T18:44:30+01:00"
+  }
 }
