@@ -1,0 +1,16 @@
+{
+  "slug": "release-gate-farm-deadlock",
+  "handle": "T3",
+  "title": "Release gate deadlocks under gate_host farm after every landing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "efe698cce4698812d382b0ec5c7c6445f657d893",
+  "landing_time": "2026-12-19T19:40:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
