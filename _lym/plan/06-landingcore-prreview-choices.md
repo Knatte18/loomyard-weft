@@ -3,30 +3,30 @@
 **Create:**
 - `internal/landingcore/prreview.go`
 - `internal/landingcore/prreview_test.go`
-- `plan:internal/landingcore#PRFacts` -> `type PRFacts struct`
-- `plan:internal/landingcore#PRAnswer` -> `type PRAnswer struct`
-- `plan:internal/landingcore#JudgePR` -> `func JudgePR(f PRFacts) PRAnswer`
-- `plan:internal/landingcore#PRWakeFacts` -> `type PRWakeFacts struct`
-- `plan:internal/landingcore#PRWakeAnswer` -> `type PRWakeAnswer struct`
-- `plan:internal/landingcore#PRWake` -> `func PRWake(f PRWakeFacts) PRWakeAnswer`
-- `plan:internal/landingcore#PROpenFacts` -> `type PROpenFacts struct`
-- `plan:internal/landingcore#PROpenStep` -> `type PROpenStep int`
-- `plan:internal/landingcore#NextPROpenStep` -> `func NextPROpenStep(f PROpenFacts) PROpenStep`
-- `plan:internal/landingcore#PRSessionFacts` -> `type PRSessionFacts struct`
-- `plan:internal/landingcore#PRSessionStep` -> `type PRSessionStep int`
-- `plan:internal/landingcore#NextPRSessionStep` -> `func NextPRSessionStep(f PRSessionFacts) PRSessionStep`
-- `plan:internal/landingcore#PRLandingFacts` -> `type PRLandingFacts struct`
-- `plan:internal/landingcore#PRLandingAnswer` -> `type PRLandingAnswer struct`
-- `plan:internal/landingcore#PRLanding` -> `func PRLanding(f PRLandingFacts) PRLandingAnswer`
-- `plan:internal/landingcore#MergeRetryFacts` -> `type MergeRetryFacts struct`
-- `plan:internal/landingcore#MergeRetryAnswer` -> `type MergeRetryAnswer struct`
-- `plan:internal/landingcore#MergeRetry` -> `func MergeRetry(f MergeRetryFacts) MergeRetryAnswer`
-- `plan:internal/landingcore_test#TestJudgePR` -> `func TestJudgePR(t *testing.T)`
-- `plan:internal/landingcore_test#TestPRWake` -> `func TestPRWake(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextPROpenStep` -> `func TestNextPROpenStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestNextPRSessionStep` -> `func TestNextPRSessionStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestPRLanding` -> `func TestPRLanding(t *testing.T)`
-- `plan:internal/landingcore_test#TestMergeRetry` -> `func TestMergeRetry(t *testing.T)`
+- `internal/landingcore#PRFacts`
+- `internal/landingcore#PRAnswer`
+- `internal/landingcore#JudgePR`
+- `internal/landingcore#PRWakeFacts`
+- `internal/landingcore#PRWakeAnswer`
+- `internal/landingcore#PRWake`
+- `internal/landingcore#PROpenFacts`
+- `internal/landingcore#PROpenStep`
+- `internal/landingcore#NextPROpenStep`
+- `internal/landingcore#PRSessionFacts`
+- `internal/landingcore#PRSessionStep`
+- `internal/landingcore#NextPRSessionStep`
+- `internal/landingcore#PRLandingFacts`
+- `internal/landingcore#PRLandingAnswer`
+- `internal/landingcore#PRLanding`
+- `internal/landingcore#MergeRetryFacts`
+- `internal/landingcore#MergeRetryAnswer`
+- `internal/landingcore#MergeRetry`
+- `internal/landingcore_test#TestJudgePR`
+- `internal/landingcore_test#TestPRWake`
+- `internal/landingcore_test#TestNextPROpenStep`
+- `internal/landingcore_test#TestNextPRSessionStep`
+- `internal/landingcore_test#TestPRLanding`
+- `internal/landingcore_test#TestMergeRetry`
 
 **Edit:**
 - `internal/landingshed#PRReview.decide`

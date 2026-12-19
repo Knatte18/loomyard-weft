@@ -1,7 +1,7 @@
 {
   "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
   "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
-  "planFingerprint": "514e53199ede659e5e9b37cdd7c0aac714e66fb4bcdc5ba467f329f90ddf1a99",
+  "planFingerprint": "801b4e4b0e02ac78e805af1463856ebc80f896c6350d30219eb2e21216688ece",
   "planFileHashes": {
     "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
     "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
@@ -9,7 +9,7 @@
     "03-landingcore-queue-choices.md": "1b59f9b05b5d90b2c73b92f0a326c7d6d7ca9951421bee76c2a533122991ef3b",
     "04-landingcore-gate-fixer-choices.md": "3ae80cc7025a0b9a66d679d12b606936248bda9a1155b3e321dd725bdd5559ae",
     "05-landingcore-owner-preverify.md": "5d863d27e74a1a54929c66d0717186f4f93ce06061d551fedf0a4be55934ea45",
-    "06-landingcore-prreview-choices.md": "e7e8ca38515abc42d8e504709138cc7ad4cd8bd07669e7aad78068f386b4f6e6",
+    "06-landingcore-prreview-choices.md": "af170d2329ed7c35074218d2b5d94e325b5e96e8b3c83b03df3361a76a022655",
     "07-landingcore-guard-premerge-align.md": "3d6434eb9020de9dc18e1dc0eb63591a50a185b247d4434e3b0651145c12d942",
     "08-landingshed-rig-flow.md": "2ea77cab0825cded4ceb70a9c3fad98b971a7aecabb536085b2d5d55534593d0",
     "09-fabriccore-fold.md": "c269cb26757bb7b20f14ef0eb3f4f2aa1b248186747f8765e9fd6f1cbbc6ce74",
@@ -247,7 +247,7 @@
         "06-landingcore-prreview-choices"
       ],
       "profile": "dag",
-      "estimate": 278396,
+      "estimate": 278432,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -263,13 +263,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 12416,
+        "read_union": 12452,
         "cards": [
           {
             "card": 6,
             "card_text": 1080,
             "reads": {
-              "file:internal/landingcore/doc.go": 204,
+              "file:internal/landingcore/doc.go": 240,
               "file:internal/landingshed/doc.go": 3132,
               "package:internal/landingcore": 2000,
               "package:internal/landingshed": 2000,
@@ -287,7 +287,7 @@
         "07-landingcore-guard-premerge-align"
       ],
       "profile": "dag",
-      "estimate": 173348,
+      "estimate": 173384,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,13 +303,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 12056,
+        "read_union": 12092,
         "cards": [
           {
             "card": 7,
             "card_text": 720,
             "reads": {
-              "file:internal/landingcore/doc.go": 204,
+              "file:internal/landingcore/doc.go": 240,
               "file:internal/landingshed/doc.go": 3132,
               "package:internal/landingcore": 2000,
               "package:internal/landingshed": 2000,
@@ -1033,6 +1033,35 @@
       "cardShas": [
         "924e7566664ed05fe624c196561086a7a0c51e86"
       ]
+    },
+    "6": {
+      "slug": "landingcore-prreview-choices",
+      "cards": [
+        "06-landingcore-prreview-choices"
+      ],
+      "cardHashes": {
+        "06-landingcore-prreview-choices": "af170d2329ed7c35074218d2b5d94e325b5e96e8b3c83b03df3361a76a022655"
+      },
+      "startSha": "924e7566664ed05fe624c196561086a7a0c51e86",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:57:43Z",
+      "begunAt": "2026-12-19T20:57:43Z",
+      "endedAt": "2026-12-19T21:15:41Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-landingcore-prreview-choices",
+        "status": "done",
+        "head_sha": "8f4eb6a2d2ccf61929693dfe6582dd5bcf59ccfb",
+        "deviations": [
+          "internal/landingcore/prmerge.go",
+          "internal/landingshed/finalize_pr.go",
+          "internal/landingshed/prreview.go"
+        ]
+      },
+      "cardShas": [
+        "8f4eb6a2d2ccf61929693dfe6582dd5bcf59ccfb"
+      ]
     }
   },
   "attempts": [
@@ -1085,6 +1114,16 @@
       "strandName": "ly:test-cut-landing-fabric:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T20:28:25Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/06-landingcore-prreview-choices-a1.yaml",
+      "strandGuid": "4d5085ade4286a6a0c0a2c254304718f",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:57:43Z"
     }
   ],
   "batchEnds": {
@@ -1092,7 +1131,8 @@
     "2": "aacacf1710821fe63dee19915f317c6547ce59b5",
     "3": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c",
     "4": "7701b706a73871b9e4da9f4b4c239e33d66e35d6",
-    "5": "924e7566664ed05fe624c196561086a7a0c51e86"
+    "5": "924e7566664ed05fe624c196561086a7a0c51e86",
+    "6": "8f4eb6a2d2ccf61929693dfe6582dd5bcf59ccfb"
   },
-  "lastEnd": "924e7566664ed05fe624c196561086a7a0c51e86"
+  "lastEnd": "8f4eb6a2d2ccf61929693dfe6582dd5bcf59ccfb"
 }

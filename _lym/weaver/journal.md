@@ -68,3 +68,16 @@ Reads:
 - `internal/landingshed/finalize_owner.go`: ownerChecks, ownerFacts, handOver and handedOverStop asking the core
 - `internal/landingshed/finalize_preverify.go`: the pre-verify's reads asking the core
 - `internal/landingshed/finalize_handoff.go`: decideHandOff and pushParent
+
+## Batch 06-landingcore-prreview-choices, attempt 1
+
+PR review's and the pull-request landing's choices are in internal/landingcore/prreview.go; the merge-retry and parent-push choices are in prmerge.go, split off for the 1000-line cap.
+Their tables are all in prreview_test.go. Beyond the planned names, core exports GateRefusalReason and the enums and constants the facts need.
+prreview.go of landingshed is at 952 lines of the 1000 cap, and finalize.go was not touched.
+The card gate does not run the file-length test: check `wc -l` on new files, or run `lym gate test ./cmd/lym -- -run TestFileLength`.
+The farm refused every gate call (septim runs another lym build); `--host local` works.
+
+Reads:
+- `internal/landingcore/prreview.go`: PRStatus, JudgePR, PRWake, NextPROpenStep, NextPRSessionStep and PRLanding with their facts
+- `internal/landingcore/prmerge.go`: MergeRetry: squash, refused-merge retry, refusal reason and parent-push stop
+- `internal/landingshed/finalize_pr.go` lines 185-520: parentPushBlocks, needsGitHubOnDisk, settledLanding and the landing decision asking the core
