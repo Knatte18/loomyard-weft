@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:32:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:32:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## boardengine-broad-flow-tests
+
+- 12-19 12:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-19 12:17 settle by ly:RELAY: dropped the run-watch item of boardengine-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 12:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 12:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 12:17 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the board entry's second Done-when item, carried verbatim in the decision record's Goal, requires internal/boardengine's tier1 git calls per lym gate report to fall by at least half (5,382 to 2,691 or fewer); option (a) would drop a Done-when item, which only the operator may do. The next round's fixer rewrites the remaining git-running tests as broad flows over shared or registered hubs and re-measures. F2 is resolved; F3-F5 were fixed in round 1.
+- 12-19 11:25 board-write by ly:orch: changed T16 boardengine-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T16 boardengine-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## battencli-broad-flow-tests
 
@@ -57,15 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
 - 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 - 12-19 09:47 board-write by ly:orch: created T3 gate-report-slowest-tests (task), because The fabricengine cut came from finding the few tests that repeat a seconds-long step; no verb names those tests today, so each cut starts with a hand search.
-
-## boardengine-broad-flow-tests
-
-- 12-19 12:17 settle by ly:RELAY: dropped the run-watch item of boardengine-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 12:17 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 12:17 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 12:17 settle by arbiter: circling continue: Code-Bouncer round 1, because F1 ruled in scope: the board entry's second Done-when item, carried verbatim in the decision record's Goal, requires internal/boardengine's tier1 git calls per lym gate report to fall by at least half (5,382 to 2,691 or fewer); option (a) would drop a Done-when item, which only the operator may do. The next round's fixer rewrites the remaining git-running tests as broad flows over shared or registered hubs and re-measures. F2 is resolved; F3-F5 were fixed in round 1.
-- 12-19 11:25 board-write by ly:orch: changed T16 boardengine-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T16 boardengine-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## dobby-reexec-hol-followup-ef7bb3
 
