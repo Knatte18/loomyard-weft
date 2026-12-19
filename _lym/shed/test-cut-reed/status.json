@@ -93,5 +93,9 @@
       "reason": "child awaiting → running at Dependency-Await",
       "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-19T18:45:56+01:00"
+  }
 }
