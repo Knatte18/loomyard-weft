@@ -1,0 +1,845 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 9bd7ace8d..2470bd3a1 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -595,7 +595,7 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [test-git-call-sources](test-git-call-sources.md) — how many of seven git-heavy test packages' git processes come from fixtures and how many from the code under test, the builders, code paths and tests behind each, and where to restructure.
+-  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; `battencli-code-share-restructure` folded the repeated create runs of `internal/battencli`'s three heaviest flows, a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`, from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group, with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree; the rest of `internal/battencli`'s code-under-test share and all of `internal/fabriccli`'s stay open.
++  Outcome: open; the production git layer's lookups were cut by `git-lookups-in-process`, which reads repository config and remote URLs in process; the template recommendation was acted on in all seven packages, by `hubforge-onerepo-fabric-teardown` for `internal/fabricengine`, `internal/pairteardown` and `internal/landingshed`, over templates that can now be one-repository hubs, and by `hubforge-batten-beam-board-fab` for `internal/battencli`, `internal/beamcli`, `internal/boardengine` and `internal/fabriccli`, with second clones still built per test; `batten-fabric-test-restructure` made `internal/fabriccli`'s tests share hubs and dropped verb runs that only restored a shared hub, a tier2 fall from 5,041 git processes to 4,720, and moved two `internal/battencli` catch-up tests onto one shared one-repository template, a fall from 9,345 to 9,300, both after figures from a run on tree 9c7c8085e, not on the tree that lands; later commits restored the `remove` run in the hub-mutation scenario's push-and-unwire step, which the before run also counted, and moved the dobby readings test of a parked run's slot onto one copy of the one-pair template, and no run measured either, so `internal/fabriccli`'s fall on the tree that lands is somewhat below 321; `battencli-code-share-restructure` folded the repeated create runs of `internal/battencli`'s three heaviest flows, a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`, from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group, with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree; `boardengine-broad-flow-tests` made `internal/boardengine`'s hub-scope reconcile cases share one hub of eight pairs in place of two hubs of thirteen, merged the failed-push case into the Bolt replay case's hub, replaced the one-repository Bolt replay case's second wired hub with a plain clone, built the owner write's fixture once per binary for each test to copy, put the run-scope reconcile case on a registered two-pair hub, and had `gitkit.CommitOnBare` write its commit with one `git fast-import`, a tier1 fall from 5,382 git processes to 4,090, a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test; the rest of `internal/battencli`'s code-under-test share and all of `internal/fabriccli`'s stay open.
+ - [git-call-census](git-call-census.md) — which git commands six git-heavy test packages run at tier1, by subcommand, argv shape and calling function, split into fixture and code, and the changes that let fewer git processes answer, ranked by calls saved.
+   Outcome: open; nothing has yet acted on the study.
+ - [kernel-count-spread-2026-12-18](speed/kernel-count-spread-2026-12-18.md) — how far each kernel count of the cost line moves over ten tier2 runs of `internal/reedengine` on one machine, beside CPU time.
+diff --git a/docs/research/test-git-call-sources.md b/docs/research/test-git-call-sources.md
+index 963bde519..ab664ac6d 100644
+--- a/docs/research/test-git-call-sources.md
++++ b/docs/research/test-git-call-sources.md
+@@ -24,6 +24,14 @@ outcome: >-
+   a fall in code git processes from 587 to 381 in `TestWorktreeCreate_ForksFromTheBeam`,
+   from 553 to 242 in the rows' `SeedChild` group and from 480 to 245 in their `FourRowRun` group,
+   with the package at 8,476 git processes against 9,300 on tree 9c7c8085e, a fall that also holds other changes since that tree;
++  `boardengine-broad-flow-tests` made `internal/boardengine`'s hub-scope reconcile cases share one hub of eight pairs
++  in place of two hubs of thirteen, merged the failed-push case into the Bolt replay case's hub,
++  replaced the one-repository Bolt replay case's second wired hub with a plain clone,
++  built the owner write's fixture once per binary for each test to copy,
++  put the run-scope reconcile case on a registered two-pair hub,
++  and had `gitkit.CommitOnBare` write its commit with one `git fast-import`,
++  a tier1 fall from 5,382 git processes to 4,090,
++  a fall that also holds a sync test folded into the sync scenario and a dropped success row of the status push test;
+   the rest of `internal/battencli`'s code-under-test share and all of `internal/fabriccli`'s stay open.
+ ```
+ 
+diff --git a/internal/boardengine/boltreplay_integration_test.go b/internal/boardengine/boltreplay_integration_test.go
+index e5458bc52..6b7bf21f4 100644
+--- a/internal/boardengine/boltreplay_integration_test.go
++++ b/internal/boardengine/boltreplay_integration_test.go
+@@ -2,7 +2,7 @@
+ // The pull replays the local commits by entry through the board's replayer.
+ // A commit that also changes heddle.json goes through heddle's replayer too.
+ // It also drives a Bolt push over an event record both machines appended to, which the record's replayer merges.
+-// Its hubs are hubforge hubs, and the other machine writes on the hub's records origin.
++// Its hubs are hubforge hubs, and the other machine writes on the hub's records origin or through a plain clone of it.
+ // Scenarios that can start from the board an earlier one left share a hub and run one after another.
+ 
+ package boardengine_test
+@@ -90,9 +90,9 @@ type replayedHub struct {
+ 
+ func newReplayedHub(t *testing.T) *replayedHub {
+ 	t.Helper()
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	boardkit.InstallReplay(t)
+ 	registerHeddleReplay()
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	return &replayedHub{t: t, hub: h, board: h.BoardDir(), branch: gitkit.CurrentBranch(t, h.BoardDir())}
+ }
+ 
+@@ -533,28 +533,30 @@ func TestBoltReplayByEntry(t *testing.T) {
+ 	t.Run("ARejectedBoardPushReplaysOntoOriginInAOneRepositoryHub", func(t *testing.T) {
+ 		t.Parallel()
+ 		boardkit.InstallReplay(t)
+-		first := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
+-		second := hubforge.CloneSecond(t, first)
+-		for slug, hub := range map[string]*hubforge.Hub{"first-entry": first, "second-entry": second} {
+-			board := filepath.Join(hub.BoardDir(), boardengine.BoardFileRel())
+-			if err := os.WriteFile(board, []byte(pulledBoard(t, pulledEntry(slug))), 0o644); err != nil {
+-				t.Fatalf("write the board of %s: %v", slug, err)
+-			}
+-			if _, _, err := fabricengine.NewBolt(hub.BoardDir()).Commit("board entry "+slug, fabricengine.SyncOptions{}); err != nil {
+-				t.Fatalf("commit the board of %s: %v", slug, err)
+-			}
++		hub := hubforge.NewOneRepoHub(t, hubforge.OneRepoOptions{})
++		ref := fabriclayout.RecordsNamespaceRoot + fabriclayout.RecordsNamespaceHeads + fabriclayout.OneRepositoryBoardBranch
++		// The other machine is a plain clone of the one origin that writes the board's ref,
++		// so the hub's next push meets a tip it has not fetched.
++		other := filepath.Join(t.TempDir(), "other")
++		gitkit.Git(t, filepath.Dir(other), "clone", "--no-checkout", hub.CodeBare, other)
++		gitkit.Git(t, other, "fetch", "origin", ref+":refs/heads/board")
++		gitkit.Git(t, other, "checkout", "board")
++		gitkit.CommitFile(t, other, boardengine.BoardFileRel(), pulledBoard(t, pulledEntry("first-entry")), "board entry first-entry")
++		gitkit.Git(t, other, "push", "origin", "board:"+ref)
++		board := filepath.Join(hub.BoardDir(), boardengine.BoardFileRel())
++		if err := os.WriteFile(board, []byte(pulledBoard(t, pulledEntry("second-entry"))), 0o644); err != nil {
++			t.Fatalf("write the board: %v", err)
+ 		}
+-
+-		if _, err := fabricengine.NewBolt(first.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
+-			t.Fatalf("first board push: %v", err)
++		if _, _, err := fabricengine.NewBolt(hub.BoardDir()).Commit("board entry second-entry", fabricengine.SyncOptions{}); err != nil {
++			t.Fatalf("commit the board: %v", err)
+ 		}
+-		if _, err := fabricengine.NewBolt(second.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
+-			t.Fatalf("second board push, which origin rejects and the replay lands: %v", err)
++
++		if _, err := fabricengine.NewBolt(hub.BoardDir()).Push(fabricengine.SyncOptions{}); err != nil {
++			t.Fatalf("board push, which origin rejects and the replay lands: %v", err)
+ 		}
+ 
+-		ref := fabriclayout.RecordsNamespaceRoot + fabriclayout.RecordsNamespaceHeads + fabriclayout.OneRepositoryBoardBranch
+ 		var slugs []string
+-		for _, entry := range decodePulled(t, []byte(gitkit.Git(t, first.CodeBare, "show", ref+":"+boardengine.BoardFileRel()))) {
++		for _, entry := range decodePulled(t, []byte(gitkit.Git(t, hub.CodeBare, "show", ref+":"+boardengine.BoardFileRel()))) {
+ 			slugs = append(slugs, entry.Slug)
+ 		}
+ 		slices.Sort(slugs)
+diff --git a/internal/boardengine/endedset_integration_test.go b/internal/boardengine/endedset_integration_test.go
+index deb010053..c08825f5f 100644
+--- a/internal/boardengine/endedset_integration_test.go
++++ b/internal/boardengine/endedset_integration_test.go
+@@ -37,8 +37,8 @@ func TestEndedSetOnOrigin(t *testing.T) {
+ 		{"AnEntryDoneAndThenPrunedOnOriginIsEnded", "c", stamp + `,"status":"done"`},
+ 	}
+ 
+-	boardkit.InstallReplay(t)
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	boardkit.InstallReplay(t)
+ 	board := h.BoardDir()
+ 	branch := gitkit.CurrentBranch(t, board)
+ 	onOrigin := func(t *testing.T, message string, entries ...string) {
+diff --git a/internal/boardengine/originreconcile_integration_test.go b/internal/boardengine/originreconcile_integration_test.go
+index eb172ee7f..d474ba086 100644
+--- a/internal/boardengine/originreconcile_integration_test.go
++++ b/internal/boardengine/originreconcile_integration_test.go
+@@ -1,7 +1,9 @@
+ // originreconcile_integration_test.go covers the origin reconcile's flows that rest on the board:
+ // which runs origin's board has ended, and which entries it gives to another machine.
+ // Its hubs are hubforge hubs, and the other machine is a second clone of a hub's bare repositories.
+-// Cases that read independent entries share one hub and one reconcile, since a hub is the cost of a test.
++// Cases that read independent entries share one hub and one reconcile, since a pair added per test is its main cost.
++// The rules that judge a run ended are tier0 rows of the fabric core;
++// a case here gets a pair only to show the engine reads the facts those rules take, or for a family of teardown effects.
+ 
+ package boardengine_test
+ 
+@@ -171,11 +173,11 @@ func (r *teardownRecorder) callFor(t *testing.T, slug string) fabriclayout.Ended
+ 
+ // TestReconcileOrigin_EndedRuns covers which runs the origin reconcile reads as ended on origin's board.
+ // It also covers which of their pairs the reconcile tears down, in a hub scope and in a run scope.
++// It covers what the reconcile sets aside on the Bolt and which failed-push records it drops.
+ // One hub holds a pair for each hub-scope case and one reconcile reads them all.
+ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-	boardkit.InstallReplay(t)
+ 
+ 	const done = `,"status":"done"`
+ 	originBoard := func(t *testing.T, h *hubforge.Hub, entries ...string) string {
+@@ -219,70 +221,28 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 		}
+ 	}
+ 
+-	t.Run("A hub reconcile reads each pair's own run record and the entries origin's board removed", func(t *testing.T) {
++	t.Run("A hub reconcile reads each pair's own run record and tears down the pairs of entries origin's board ended", func(t *testing.T) {
+ 		t.Parallel()
+-		pairs := []string{"land", "raddlefile", "raddleback", "pruned", "removed", "removedraddle", "mine"}
+-		h := newReconcileHub(t, pairs...)
+-		for _, slug := range pairs {
++		h := newReconcileHub(t, "land", "mine", "landed", "removed", "dirty", "finalize", "stopped", "plain")
++		boardkit.InstallReplay(t)
++		// ghost has a run record and no pair; plain has a pair and neither a run record nor a board entry.
++		for _, slug := range []string{"land", "mine", "landed", "removed", "dirty", "ghost", "finalize"} {
+ 			writeRunStatus(t, h.Location, slug, "Implementer")
+ 		}
++		writeRunStatus(t, h.Location, "stopped", "Land")
+ 		pairStatus(t, h, "land", "Land", "Finalize")
+-		pairStatus(t, h, "raddlefile", "Raddle-File", "Raddle-Write")
+-		pairStatus(t, h, "raddleback", "Raddle-Write", "Raddle-File")
+-		pairStatus(t, h, "pruned", "Raddle-File", "Raddle-Write")
+-		pairStatus(t, h, "removedraddle", "Raddle-File", "Raddle-Write")
+ 		pairStatus(t, h, "mine", "Implementer")
+-		// removed and removedraddle are published live and absent from origin's boards;
+-		// pruned is marked done on origin and then dropped; mine is in a local Bolt commit alone.
+-		var published []string
+-		for _, slug := range []string{"land", "raddlefile", "raddleback", "pruned", "removed", "removedraddle"} {
+-			published = append(published, entryJSON(slug, ""))
+-		}
+-		publishBoard(t, h, boardkit.BoardFile(published...))
+-		gitkit.CommitFile(t, h.BoardDir(), boardengine.BoardFileRel(), boardkit.BoardFile(append(published, entryJSON("mine", ""))...), "mine, local only")
+-		originEntries := func(withPruned bool) []string {
+-			var entries []string
+-			for _, slug := range []string{"land", "raddlefile", "raddleback", "pruned"} {
+-				if withPruned || slug != "pruned" {
+-					entries = append(entries, entryJSON(slug, done))
+-				}
+-			}
+-			return entries
+-		}
+-		originBoard(t, h, originEntries(true)...)
+-		originBoard(t, h, originEntries(false)...)
+-		recorder := &teardownRecorder{}
+-
+-		report := reconcileHub(t, h, fabriclayout.ReconcileScope{}, recorder.seams(t, h), fabricengine.ReconcileOptions{})
+-
+-		requireEnded(t, report, recorder, []endedRow{
+-			{"land", fabriclayout.EntryActive, false, 0, ""},
+-			{"raddlefile", fabriclayout.EntryActive, false, 0, ""},
+-			{"raddleback", fabriclayout.EntryEnded, true, 1, "done"},
+-			{"pruned", fabriclayout.EntryActive, false, 0, ""},
+-			{"removed", fabriclayout.EntryEnded, true, 1, "removed"},
+-			{"removedraddle", fabriclayout.EntryEnded, true, 1, "removed"},
+-			{"mine", fabriclayout.EntryActive, false, 0, ""},
+-		})
+-	})
+-
+-	t.Run("A hub reconcile tears down the pairs of entries origin's board marks done", func(t *testing.T) {
+-		t.Parallel()
+-		h := newReconcileHub(t, "landed", "dirty", "finalize", "snapshot", "stopped", "plain")
+-		// ghost has a run record and no pair.
+-		doneOnOrigin := []string{"landed", "dirty", "ghost", "finalize", "snapshot"}
+-		for _, slug := range doneOnOrigin {
+-			writeRunStatus(t, h.Location, slug, "Implementer")
+-		}
+-		writeRunStatus(t, h.Location, "stopped", "Land")
+ 		pairStatus(t, h, "finalize", "Finalize")
+-		published, onOrigin := []string{entryJSON("stopped", "")}, []string{entryJSON("stopped", "")}
+-		for _, slug := range doneOnOrigin {
++		// removed is published live and absent from origin's board, so only its history names it;
++		// mine is in a local Bolt commit alone; stopped stays live on origin, and the other entries are marked done there.
++		published, onOrigin := []string{entryJSON("removed", ""), entryJSON("stopped", "")}, []string{entryJSON("stopped", "")}
++		for _, slug := range []string{"land", "landed", "dirty", "ghost", "finalize"} {
+ 			published = append(published, entryJSON(slug, ""))
+ 			onOrigin = append(onOrigin, entryJSON(slug, done))
+ 		}
+ 		publishBoard(t, h, boardkit.BoardFile(published...))
+-		originHead := originBoard(t, h, onOrigin...)
++		gitkit.CommitFile(t, h.BoardDir(), boardengine.BoardFileRel(), boardkit.BoardFile(append(published, entryJSON("mine", ""))...), "mine, local only")
++		originBoard(t, h, onOrigin...)
+ 
+ 		landedCode, landedRecords := h.PairCodeWorktree("landed"), h.PairRecordsSibling("landed")
+ 		landedCodeBranch, landedRecordsBranch := gitkit.CurrentBranch(t, landedCode), gitkit.CurrentBranch(t, landedRecords)
+@@ -293,7 +253,7 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 		gitkit.CommitFile(t, h.PairCodeWorktree("finalize"), "feature.txt", "finalize work\n", "finalize work")
+ 		primeBranch := gitkit.CurrentBranch(t, h.PrimeWorktree())
+ 		gitkit.CommitOnBare(t, h.CodeBare, primeBranch, "moved.txt", "moved", "origin moved")
+-		gitkit.Git(t, h.PrimeRecords(), "tag", "-a", "-m", "snapshot", "set-aside/snapshot/abc123")
++		gitkit.Git(t, h.PrimeRecords(), "tag", "-a", "-m", "snapshot", "set-aside/removed/abc123")
+ 		gitkit.Git(t, h.CodeBare, "branch", "-D", gitkit.CurrentBranch(t, h.PairCodeWorktree("stopped")))
+ 		recorder := &teardownRecorder{}
+ 		// The two ls-remote calls run in goroutines of their own, so the counter is atomic.
+@@ -306,11 +266,13 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 		}})
+ 
+ 		requireEnded(t, report, recorder, []endedRow{
++			{"land", fabriclayout.EntryActive, false, 0, ""},
++			{"mine", fabriclayout.EntryActive, false, 0, ""},
+ 			{"landed", fabriclayout.EntryEnded, true, 1, "done"},
++			{"removed", fabriclayout.EntryEnded, true, 1, "removed"},
+ 			{"dirty", fabriclayout.EntryEnded, false, 1, "done"},
+ 			{"ghost", fabriclayout.EntryEnded, false, 0, "done"},
+ 			{"finalize", fabriclayout.EntryEnded, true, 1, "done"},
+-			{"snapshot", fabriclayout.EntryEnded, true, 1, "done"},
+ 		})
+ 
+ 		t.Run("A done entry with a local pair is reported ended as landed and its pair removed", func(t *testing.T) {
+@@ -352,10 +314,6 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 			if !slices.Equal(got, want) {
+ 				t.Errorf("Mutations of the landed pair = %+v; want %+v", got, want)
+ 			}
+-			advanced := fabriclayout.Mutation{Kind: fabriclayout.KindRepoAdvanced, Target: filepath.Base(h.BoardDir()), Detail: originHead}
+-			if !slices.Contains(report.Mutations.Entries(), advanced) {
+-				t.Errorf("Mutations = %+v; want %+v", report.Mutations.Entries(), advanced)
+-			}
+ 		})
+ 
+ 		t.Run("A teardown that refuses the pair's uncommitted work reports its error on the entry", func(t *testing.T) {
+@@ -390,9 +348,9 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 			}
+ 		})
+ 
+-		t.Run("An earlier snapshot tag sets EarlierSnapshot on the request", func(t *testing.T) {
++		t.Run("An earlier snapshot tag sets EarlierSnapshot on the request of an entry origin's board removed", func(t *testing.T) {
+ 			t.Parallel()
+-			if call := recorder.callFor(t, "snapshot"); !call.EarlierSnapshot {
++			if call := recorder.callFor(t, "removed"); !call.EarlierSnapshot {
+ 				t.Errorf("teardown request = %+v; want EarlierSnapshot set", call)
+ 			}
+ 		})
+@@ -420,9 +378,12 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 
+ 	t.Run("The run scope ends its own run like any other and calls no teardown", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newReconcileHub(t, "merged", "unmerged")
++		h := hubforge.CopyRegistered(t, &reconcileTaskFinishedHub)
++		boardkit.InstallReplay(t)
++		// merged names the run whose parent holds its work, and unmerged the run whose parent lacks it.
++		const merged, unmerged = "finished", "task"
+ 		var published, onOrigin []string
+-		for _, slug := range []string{"merged", "unmerged"} {
++		for _, slug := range []string{merged, unmerged} {
+ 			writeRunStatus(t, h.Location, slug, "Implementer")
+ 			pairStatus(t, h, slug, "Finalize")
+ 			gitkit.CommitFile(t, h.PairCodeWorktree(slug), "feature.txt", slug+" work\n", slug+" work")
+@@ -433,12 +394,12 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 		originBoard(t, h, onOrigin...)
+ 		// The parent holding the run's Finalize merge is the re-entry after its done mark;
+ 		// a parent lacking the work is the landing another machine made.
+-		gitkit.Git(t, h.PrimeWorktree(), "merge", "--no-edit", gitkit.CurrentBranch(t, h.PairCodeWorktree("merged")))
++		gitkit.Git(t, h.PrimeWorktree(), "merge", "--no-edit", gitkit.CurrentBranch(t, h.PairCodeWorktree(merged)))
+ 
+ 		for _, tt := range []struct {
+ 			slug      string
+ 			wantEnded bool
+-		}{{"unmerged", true}, {"merged", false}} {
++		}{{unmerged, true}, {merged, false}} {
+ 			recorder := &teardownRecorder{}
+ 
+ 			report := reconcileHub(t, h, fabriclayout.ReconcileScope{Run: tt.slug}, recorder.seams(t, h), fabricengine.ReconcileOptions{})
+@@ -452,10 +413,12 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("A failed-push record of a branch no longer local is removed by a moving reconcile only", func(t *testing.T) {
++	// The judge-only reconcile and the moving one after it each read the Bolt and the failed-push records.
++	t.Run("A Bolt replay sets aside the local status of an entry origin ended, and only a moving reconcile drops a failed push of a branch gone", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newReconcileHub(t)
+-		hubPath := h.Location.HubPath
++		boardkit.InstallReplay(t)
++		board, hubPath := h.BoardDir(), h.Location.HubPath
+ 		primeBranch := gitkit.CurrentBranch(t, h.PrimeWorktree())
+ 		seen := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+ 		for _, branch := range []string{"vanished", primeBranch} {
+@@ -464,14 +427,9 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 				t.Fatalf("RecordPushFailure(%s): %v", branch, err)
+ 			}
+ 		}
+-		both := []string{primeBranch, "vanished"}
+-		slices.Sort(both)
+-		for _, tt := range []struct {
+-			judgeOnly bool
+-			want      []string
+-		}{{true, both}, {false, []string{primeBranch}}} {
+-			reconcileHub(t, h, fabriclayout.ReconcileScope{JudgeOnly: tt.judgeOnly}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{})
+-
++		// requireFailedPushes checks the branches the hub's failed-push records name after the reconcile called after.
++		requireFailedPushes := func(t *testing.T, after string, want ...string) {
++			t.Helper()
+ 			failures, err := fabricengine.ListFailedPushes(hubPath)
+ 			if err != nil {
+ 				t.Fatalf("ListFailedPushes: %v", err)
+@@ -481,10 +439,60 @@ func TestReconcileOrigin_EndedRuns(t *testing.T) {
+ 				got = append(got, failure.Branch)
+ 			}
+ 			slices.Sort(got)
+-			if !slices.Equal(got, tt.want) {
+-				t.Errorf("judge-only %v: failed-push branches = %v; want %v", tt.judgeOnly, got, tt.want)
++			slices.Sort(want)
++			if !slices.Equal(got, want) {
++				t.Errorf("failed-push branches after the %s reconcile = %v; want %v", after, got, want)
++			}
++		}
++		branch := publishBoard(t, h, boardkit.BoardFile(entryJSON("neve", "")))
++		running := boardkit.BoardFile(entryJSON("neve", fmt.Sprintf(`,"status":%q`, boardengine.RunStatus("running", "Implementer"))))
++		local := gitkit.CommitFile(t, board, boardengine.BoardFileRel(), running, "neve runs")
++		originHead := gitkit.CommitOnBare(t, h.RecordsBare, branch, boardengine.BoardFileRel(), boardkit.BoardFile(entryJSON("neve", `,"status":"done"`)), "neve done")
++
++		judged := reconcileHub(t, h, fabriclayout.ReconcileScope{JudgeOnly: true}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{})
++
++		if got := branchOf(t, judged, "bolt", branch); got.State != fabriclayout.BranchNeedsReplay {
++			t.Errorf("judge-only bolt outcome = %+v; want needs_replay", got)
++		}
++		if judged.Summary() != "" {
++			t.Errorf("judge-only Summary() = %q; want a branch that needs a replay left out", judged.Summary())
++		}
++		requireFailedPushes(t, "judge-only", primeBranch, "vanished")
++
++		// The two ls-remote calls run in goroutines of their own, so the counter is atomic.
++		var lsRemotes atomic.Int32
++		report, err := fabricengine.ReconcileOrigin(h.Location, fabriclayout.ReconcileScope{}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{CallHook: func(args []string) {
++			if args[0] == "ls-remote" {
++				lsRemotes.Add(1)
++			}
++		}})
++
++		if err != nil {
++			t.Fatalf("ReconcileOrigin() error = %v; want nil", err)
++		}
++		if got := branchOf(t, report, "bolt", branch); got.State != fabriclayout.BranchLevel || !got.Moved || gitkit.RevParse(t, board, "HEAD") != originHead {
++			t.Errorf("bolt outcome = %+v, HEAD = %q; want the local commit set aside and Bolt at origin's head %q", got, gitkit.RevParse(t, board, "HEAD"), originHead)
++		}
++		if got := gitkit.Git(t, board, "tag", "--list", "set-aside/neve/*"); got != "set-aside/neve/"+local[:12] {
++			t.Errorf("set-aside tags = %q; want one for %s", got, local)
++		}
++		tagged := 0
++		for _, mutation := range report.Mutations.Entries() {
++			if mutation.Kind == fabriclayout.KindTagCreated {
++				tagged++
+ 			}
+ 		}
++		if tagged != 1 {
++			t.Errorf("tag_created entries = %d; want one per set-aside tag", tagged)
++		}
++		advanced := fabriclayout.Mutation{Kind: fabriclayout.KindRepoAdvanced, Target: filepath.Base(board), Detail: originHead}
++		if !slices.Contains(report.Mutations.Entries(), advanced) {
++			t.Errorf("Mutations = %+v; want %+v", report.Mutations.Entries(), advanced)
++		}
++		if got := lsRemotes.Load(); got != 2 {
++			t.Errorf("ls-remote calls = %d; want 2", got)
++		}
++		requireFailedPushes(t, "moving", primeBranch)
+ 	})
+ }
+ 
+@@ -717,53 +725,4 @@ func TestReconcileOrigin_OwnedElsewhere(t *testing.T) {
+ 		})
+ 	})
+ 
+-	t.Run("A Bolt replay sets aside the local status of an entry origin ended, with two ls-remote calls", func(t *testing.T) {
+-		t.Parallel()
+-		h := newReconcileHub(t)
+-		boardkit.InstallReplay(t)
+-		board := h.BoardDir()
+-		branch := publishBoard(t, h, boardkit.BoardFile(entryJSON("neve", "")))
+-		running := boardkit.BoardFile(entryJSON("neve", fmt.Sprintf(`,"status":%q`, boardengine.RunStatus("running", "Implementer"))))
+-		local := gitkit.CommitFile(t, board, boardengine.BoardFileRel(), running, "neve runs")
+-		originHead := gitkit.CommitOnBare(t, h.RecordsBare, branch, boardengine.BoardFileRel(), boardkit.BoardFile(entryJSON("neve", `,"status":"done"`)), "neve done")
+-
+-		judged := reconcile(t, h, fabriclayout.ReconcileScope{JudgeOnly: true}, fabricengine.OriginSeams{})
+-
+-		if got := branchOf(t, judged, "bolt", branch); got.State != fabriclayout.BranchNeedsReplay {
+-			t.Errorf("judge-only bolt outcome = %+v; want needs_replay", got)
+-		}
+-		if judged.Summary() != "" {
+-			t.Errorf("judge-only Summary() = %q; want a branch that needs a replay left out", judged.Summary())
+-		}
+-
+-		// The two ls-remote calls run in goroutines of their own, so the counter is atomic.
+-		var lsRemotes atomic.Int32
+-		report, err := fabricengine.ReconcileOrigin(h.Location, fabriclayout.ReconcileScope{}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{CallHook: func(args []string) {
+-			if args[0] == "ls-remote" {
+-				lsRemotes.Add(1)
+-			}
+-		}})
+-
+-		if err != nil {
+-			t.Fatalf("ReconcileOrigin() error = %v; want nil", err)
+-		}
+-		if got := branchOf(t, report, "bolt", branch); got.State != fabriclayout.BranchLevel || !got.Moved || gitkit.RevParse(t, board, "HEAD") != originHead {
+-			t.Errorf("bolt outcome = %+v, HEAD = %q; want the local commit set aside and Bolt at origin's head %q", got, gitkit.RevParse(t, board, "HEAD"), originHead)
+-		}
+-		if got := gitkit.Git(t, board, "tag", "--list", "set-aside/neve/*"); got != "set-aside/neve/"+local[:12] {
+-			t.Errorf("set-aside tags = %q; want one for %s", got, local)
+-		}
+-		tagged := 0
+-		for _, mutation := range report.Mutations.Entries() {
+-			if mutation.Kind == fabriclayout.KindTagCreated {
+-				tagged++
+-			}
+-		}
+-		if tagged != 1 {
+-			t.Errorf("tag_created entries = %d; want one per set-aside tag", tagged)
+-		}
+-		if got := lsRemotes.Load(); got != 2 {
+-			t.Errorf("ls-remote calls = %d; want 2", got)
+-		}
+-	})
+ }
+diff --git a/internal/boardengine/ownerset_integration_test.go b/internal/boardengine/ownerset_integration_test.go
+index 6d2f5178e..25680b85e 100644
+--- a/internal/boardengine/ownerset_integration_test.go
++++ b/internal/boardengine/ownerset_integration_test.go
+@@ -6,6 +6,7 @@ package boardengine
+ 
+ import (
+ 	"errors"
++	"io/fs"
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
+@@ -21,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -47,15 +49,94 @@ type ownerFixture struct {
+ 	seedHead string
+ }
+ 
+-// newOwnerFixture builds the fixture, with primeOwner as the prime owner the seed records, empty for none.
++// ownerTemplate is one built owner fixture that later fixtures of the same prime owner are copied from.
++type ownerTemplate struct {
++	once    sync.Once
++	root    string
++	fixture *ownerFixture
++}
++
++// ownerTemplates holds an *ownerTemplate per prime owner, built once per test binary.
++var ownerTemplates sync.Map
++
++// newOwnerFixture returns a fixture of its own, with primeOwner as the prime owner the seed records, empty for none.
++// It copies a template and repoints the copy's absolute git paths, so a copy starts no git process.
+ func newOwnerFixture(t *testing.T, primeOwner string) *ownerFixture {
+ 	t.Helper()
+-	hub := t.TempDir()
+-	side := t.TempDir()
++	cached, _ := ownerTemplates.LoadOrStore(primeOwner, &ownerTemplate{})
++	template := cached.(*ownerTemplate)
++	template.once.Do(func() {
++		dir, err := lymtemp.MkdirTemp("boardengine-owner-*")
++		if err != nil {
++			t.Fatalf("make the owner template's directory: %v", err)
++		}
++		// git records resolved paths, which the copies replace.
++		root, err := filepath.EvalSymlinks(dir)
++		if err != nil {
++			t.Fatalf("resolve the owner template's directory: %v", err)
++		}
++		template.fixture = buildOwnerFixture(t, root, primeOwner)
++		template.root = root
++	})
++	if template.root == "" {
++		t.Fatalf("the owner template of prime owner %q failed to build", primeOwner)
++	}
++
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatalf("resolve the temp directory: %v", err)
++	}
++	if err := os.CopyFS(root, os.DirFS(template.root)); err != nil {
++		t.Fatalf("copy the owner template: %v", err)
++	}
++	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
++		// A repository's config, a worktree's .git file and its gitdir back-pointer hold absolute paths.
++		if err != nil || entry.IsDir() || !slices.Contains([]string{"config", ".git", "gitdir"}, entry.Name()) {
++			return err
++		}
++		content, err := os.ReadFile(path)
++		if err != nil {
++			return err
++		}
++		repointed := strings.ReplaceAll(string(content), filepath.ToSlash(template.root), filepath.ToSlash(root))
++		return os.WriteFile(path, []byte(repointed), 0o644)
++	})
++	if err != nil {
++		t.Fatalf("repoint the copied owner fixture: %v", err)
++	}
++
++	// inCopy returns the copy's path for a path of the template.
++	inCopy := func(path string) string {
++		relative, err := filepath.Rel(template.root, path)
++		if err != nil {
++			t.Fatalf("locate %s in the owner template: %v", path, err)
++		}
++		return filepath.Join(root, relative)
++	}
++	return &ownerFixture{
++		bare:     inCopy(template.fixture.bare),
++		boardDir: inCopy(template.fixture.boardDir),
++		otherDir: inCopy(template.fixture.otherDir),
++		seedHead: template.fixture.seedHead,
++	}
++}
++
++// buildOwnerFixture builds the owner fixture's repositories under root and returns the fixture over them.
++func buildOwnerFixture(t *testing.T, root, primeOwner string) *ownerFixture {
++	t.Helper()
++	hub := filepath.Join(root, "hub")
++	side := filepath.Join(root, "side")
++	for _, dir := range []string{hub, side} {
++		if err := os.Mkdir(dir, 0o755); err != nil {
++			t.Fatalf("mkdir %s: %v", dir, err)
++		}
++	}
+ 	bare := newBareRemote(t, side)
++	// git escapes a backslash in a config value, so only a forward-slash URL is one a copy can repoint.
++	originURL := filepath.ToSlash(bare)
+ 	// The hub's records repository sits beside the Bolt checkout under a name that pairs with a warp branch;
+ 	// fabric alone composes that name.
+-	weftDir := newBoardRepo(t, hub, fabriclayout.RecordsBranchName("hub"), bare)
++	weftDir := newBoardRepo(t, hub, fabriclayout.RecordsBranchName("hub"), originURL)
+ 
+ 	store := NewStore(weftDir)
+ 	for _, fields := range []map[string]any{
+@@ -110,9 +191,10 @@ func newOwnerFixture(t *testing.T, primeOwner string) *ownerFixture {
+ 	boardDir := fabriclayout.BoltDir(hub)
+ 	gitkit.Git(t, weftDir, "checkout", "-b", "home")
+ 	gitkit.Git(t, weftDir, "worktree", "add", boardDir, "main")
+-	gitkit.MustRun(t, side, "git", "clone", bare, "other")
++	otherDir := filepath.Join(side, "other")
++	gitkit.MustRun(t, side, "git", "clone", originURL, otherDir)
+ 
+-	return &ownerFixture{bare: bare, boardDir: boardDir, otherDir: filepath.Join(side, "other"), seedHead: gitkit.RevParse(t, boardDir, "HEAD")}
++	return &ownerFixture{bare: bare, boardDir: boardDir, otherDir: otherDir, seedHead: gitkit.RevParse(t, boardDir, "HEAD")}
+ }
+ 
+ // originOwners returns the owners the bare origin's board.json records.
+diff --git a/internal/boardengine/statuspushed_integration_test.go b/internal/boardengine/statuspushed_integration_test.go
+index c1f1d7de6..6344e41d1 100644
+--- a/internal/boardengine/statuspushed_integration_test.go
++++ b/internal/boardengine/statuspushed_integration_test.go
+@@ -57,65 +57,34 @@ func localStatus(t *testing.T, board *Board) string {
+ 	return statusText(task.Status)
+ }
+ 
+-// TestBoard_SetStatusPushed asserts the status is on origin once the call returns.
+-// The detached sync, a no-op in a test binary, never makes that true.
+-// An unreachable push keeps the commit local and returns ErrOwnerOriginUnreachable.
++// TestBoard_SetStatusPushed asserts an unreachable push keeps the status commit local.
++// The write returns ErrOwnerOriginUnreachable.
+ func TestBoard_SetStatusPushed(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+-
++	f := newOwnerFixture(t, "neve")
++	gitkit.AllowHTTPTransport(t, f.boardDir)
++	gitkit.Git(t, f.boardDir, "remote", "set-url", "--push", "origin", unreachableOrigin)
++	var delays []time.Duration
++	board := openStatusBoard(t, f, func(delay time.Duration) { delays = append(delays, delay) })
+ 	done := StatusDone
+-	rows := []struct {
+-		name string
+-		// setup runs after the fixture is built and before the write.
+-		setup   func(t *testing.T, f *ownerFixture)
+-		wantErr error
+-		// wantOriginStatus is the status origin holds afterwards.
+-		wantOriginStatus string
+-		// wantBackoff is the delays the push waits out between its attempts.
+-		wantBackoff []time.Duration
+-	}{
+-		{
+-			name:             "PushesBeforeItReturns",
+-			setup:            func(*testing.T, *ownerFixture) {},
+-			wantOriginStatus: StatusDone,
+-		},
+-		{
+-			name: "UnreachablePushKeepsTheCommitLocal",
+-			setup: func(t *testing.T, f *ownerFixture) {
+-				gitkit.AllowHTTPTransport(t, f.boardDir)
+-				gitkit.Git(t, f.boardDir, "remote", "set-url", "--push", "origin", unreachableOrigin)
+-			},
+-			wantErr:     ErrOwnerOriginUnreachable,
+-			wantBackoff: []time.Duration{time.Second, 2 * time.Second, 4 * time.Second},
+-		},
+-	}
+-	for _, tt := range rows {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			f := newOwnerFixture(t, "neve")
+-			tt.setup(t, f)
+-			var delays []time.Duration
+-			board := openStatusBoard(t, f, func(delay time.Duration) { delays = append(delays, delay) })
+ 
+-			err := board.SetStatusPushed(statusSlug, &done)
++	err := board.SetStatusPushed(statusSlug, &done)
+ 
+-			if !slices.Equal(delays, tt.wantBackoff) {
+-				t.Errorf("SetStatusPushed() backoff delays = %v; want %v", delays, tt.wantBackoff)
+-			}
+-			if !errors.Is(err, tt.wantErr) {
+-				t.Fatalf("SetStatusPushed() error = %v; want %v", err, tt.wantErr)
+-			}
+-			if got := originStatus(t, f); got != tt.wantOriginStatus {
+-				t.Errorf("origin status of %s = %q; want %q", statusSlug, got, tt.wantOriginStatus)
+-			}
+-			if got := localStatus(t, board); got != StatusDone {
+-				t.Errorf("local status of %s = %q; want %q", statusSlug, got, StatusDone)
+-			}
+-			if head := gitkit.RevParse(t, f.boardDir, "HEAD"); head == f.seedHead {
+-				t.Errorf("local head = %s; want the status commit on top of the seed", head)
+-			}
+-		})
++	if want := []time.Duration{time.Second, 2 * time.Second, 4 * time.Second}; !slices.Equal(delays, want) {
++		t.Errorf("SetStatusPushed() backoff delays = %v; want %v", delays, want)
++	}
++	if !errors.Is(err, ErrOwnerOriginUnreachable) {
++		t.Fatalf("SetStatusPushed() error = %v; want %v", err, ErrOwnerOriginUnreachable)
++	}
++	if got := originStatus(t, f); got != "" {
++		t.Errorf("origin status of %s = %q; want none", statusSlug, got)
++	}
++	if got := localStatus(t, board); got != StatusDone {
++		t.Errorf("local status of %s = %q; want %q", statusSlug, got, StatusDone)
++	}
++	if head := gitkit.RevParse(t, f.boardDir, "HEAD"); head == f.seedHead {
++		t.Errorf("local head = %s; want the status commit on top of the seed", head)
+ 	}
+ }
+ 
+@@ -128,6 +97,8 @@ func uncommittedBoardFiles(t *testing.T, dir string) []string {
+ }
+ 
+ // TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin asserts a done mark reaches origin after origin moved.
++// It is on origin before the call returns, and the push waits no backoff.
++// The detached sync, a no-op in a test binary, never makes that true.
+ // It does so whatever board files the writes before it left, and the board is left with none of its files uncommitted.
+ // A run status write commits the files it saved and rendered.
+ // A board.json left uncommitted, as by a write that ended before its commit, is committed by the done mark's pull.
+@@ -176,7 +147,8 @@ func TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			f := newOwnerFixture(t, "neve")
+-			board := openStatusBoard(t, f, nil)
++			var delays []time.Duration
++			board := openStatusBoard(t, f, func(delay time.Duration) { delays = append(delays, delay) })
+ 			tt.before(t, f, board)
+ 			f.pushFromOther(t, func(store *Store) {
+ 				if _, err := store.UpsertTask(map[string]any{"slug": "grouping", "title": "Grouping retitled"}); err != nil {
+@@ -189,9 +161,15 @@ func TestBoard_DoneMarkLandsAfterEarlierWritesOnAMovedOrigin(t *testing.T) {
+ 				t.Fatalf("SetStatusPushed() error = %v; want nil", err)
+ 			}
+ 
++			if len(delays) != 0 {
++				t.Errorf("SetStatusPushed() backoff delays = %v; want none", delays)
++			}
+ 			if got := originStatus(t, f); got != StatusDone {
+ 				t.Errorf("origin status of %s = %q; want %q", statusSlug, got, StatusDone)
+ 			}
++			if got := localStatus(t, board); got != StatusDone {
++				t.Errorf("local status of %s = %q; want %q", statusSlug, got, StatusDone)
++			}
+ 			if left := uncommittedBoardFiles(t, f.boardDir); len(left) > 0 {
+ 				t.Errorf("board files left uncommitted = %v; want none", left)
+ 			}
+diff --git a/internal/boardengine/sync_integration_test.go b/internal/boardengine/sync_integration_test.go
+index e76777438..7bd7ca12d 100644
+--- a/internal/boardengine/sync_integration_test.go
++++ b/internal/boardengine/sync_integration_test.go
+@@ -106,7 +106,7 @@ func TestSync_Scenario(t *testing.T) {
+ 		{"ConcurrentCallSerializesOnBoardPushLock", stepSyncConcurrentCallSerializesOnBoardPushLock},
+ 		{"PusherSyncLeavesThePushOwedWhileThePushLockStaysHeld", stepPusherSyncLeavesThePushOwedWhileThePushLockStaysHeld},
+ 		{"PusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld", stepPusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld},
+-		{"BoardWrite_CommitsBoardJSONWithNoLockFile", stepSyncBoardWriteCommitsBoardJSONWithNoLockFile},
++		{"BoardWrite_CommitsEveryFileItMadeWithNoLockFile", stepSyncBoardWriteCommitsEveryFileItMadeWithNoLockFile},
+ 	}
+ 	for _, step := range steps {
+ 		if !t.Run(step.name, func(t *testing.T) { step.run(t, fixture) }) {
+@@ -115,30 +115,6 @@ func TestSync_Scenario(t *testing.T) {
+ 	}
+ }
+ 
+-// TestSync_CommitsEveryFileTheRenderOfABoardWriteMade asserts what the sync commit after a board write holds.
+-// It holds the files the render made: the README, board-data.js and board.html.
+-func TestSync_CommitsEveryFileTheRenderOfABoardWriteMade(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	container := t.TempDir()
+-	boardPath := newBoardRepo(t, container, "board", newBareRemote(t, container))
+-	board := New(Config{Path: boardPath, Readme: "README.md", DesignPrefix: "design-", Types: []Label{{Name: "bug"}}, SkipGit: true})
+-	if _, err := board.UpsertTask(map[string]any{"slug": "alpha", "title": "Alpha", "kind": "task", "labels": []any{"bug"}}); err != nil {
+-		t.Fatalf("UpsertTask: %v", err)
+-	}
+-
+-	if err := Sync(boardPath, false, true); err != nil {
+-		t.Fatalf("Sync: %v", err)
+-	}
+-
+-	committed := strings.Fields(gitkit.Git(t, boardPath, "show", "--name-only", "--format=", "HEAD"))
+-	for _, name := range []string{"README.md", BoardDataFile, BoardPageFile} {
+-		if !slices.Contains(committed, name) {
+-			t.Errorf("sync commit holds %v; want it to hold %s", committed, name)
+-		}
+-	}
+-}
+-
+ // stepSyncSkipPushCommitsLocallyButDoesNotPush asserts skipPush commits locally but doesn't push.
+ func stepSyncSkipPushCommitsLocallyButDoesNotPush(t *testing.T, f *syncFixture) {
+ 	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":[]}`)
+@@ -290,9 +266,10 @@ func stepPusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld(t *testing.T, f *
+ 	}
+ }
+ 
+-// stepSyncBoardWriteCommitsBoardJSONWithNoLockFile asserts Sync commits the board.json a board write made.
++// stepSyncBoardWriteCommitsEveryFileItMadeWithNoLockFile asserts what the sync commit after a board write holds.
++// It holds every file the write made: board.json and the render's readme, board-data.js and board.html.
+ // It then checks the tree is clean, with no lock file beside the board's files.
+-func stepSyncBoardWriteCommitsBoardJSONWithNoLockFile(t *testing.T, f *syncFixture) {
++func stepSyncBoardWriteCommitsEveryFileItMadeWithNoLockFile(t *testing.T, f *syncFixture) {
+ 	b := New(Config{Path: f.boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: []Label{{Name: "bug"}}, SkipGit: true})
+ 	if _, err := b.UpsertTask(map[string]any{"slug": "alpha", "title": "Alpha", "kind": "task", "labels": []any{"bug"}}); err != nil {
+ 		t.Fatalf("UpsertTask() error = %v", err)
+@@ -301,12 +278,11 @@ func stepSyncBoardWriteCommitsBoardJSONWithNoLockFile(t *testing.T, f *syncFixtu
+ 		t.Fatalf("Sync() after the write error = %v", err)
+ 	}
+ 
+-	tracked, _, _, err := gitexec.RunGit([]string{"ls-files"}, f.boardPath)
+-	if err != nil {
+-		t.Fatalf("git ls-files error = %v", err)
+-	}
+-	if !strings.Contains(tracked, boardFile) {
+-		t.Errorf("tracked files = %q; want %s committed", tracked, boardFile)
++	committed := strings.Fields(gitkit.Git(t, f.boardPath, "show", "--name-only", "--format=", "HEAD"))
++	for _, name := range []string{boardFile, "Home.md", BoardDataFile, BoardPageFile} {
++		if !slices.Contains(committed, name) {
++			t.Errorf("sync commit holds %v; want it to hold %s", committed, name)
++		}
+ 	}
+ 	status, _, _, err := gitexec.RunGit([]string{"status", "--porcelain"}, f.boardPath)
+ 	if err != nil {
+diff --git a/internal/gitkit/doc.go b/internal/gitkit/doc.go
+index a860e57fe..9f69d15bf 100644
+--- a/internal/gitkit/doc.go
++++ b/internal/gitkit/doc.go
+@@ -1,7 +1,7 @@
+ // Package gitkit is the below-fabric leaf holding test git plumbing.
+ // It provides the spawn, query and commit helpers, config seeding, and the hermetic git environment.
+-// Among the commit helpers, CommitOnBare pushes a commit to a bare repository from a second clone.
+-// The commit arrives as one another machine makes.
++// Among the commit helpers, CommitOnBare writes a commit straight into a bare repository.
++// It stands for a push from another machine.
+ // It also provides the primitive repo fixture CopyRepo.
+ // It never imports fabric.
+ // Many packages call HermeticGitEnv from TestMain, and some sit inside internal/fabriccli's dependency set,
+diff --git a/internal/gitkit/gitkit.go b/internal/gitkit/gitkit.go
+index 848e31f4d..b62936270 100644
+--- a/internal/gitkit/gitkit.go
++++ b/internal/gitkit/gitkit.go
+@@ -125,17 +125,29 @@ func GitWithEnv(tb testing.TB, dir string, env []string, args ...string) (stdout
+ 	return string(out), 0
+ }
+ 
+-// CommitOnBare commits content at rel on branch of the bare repository bare from a second clone and pushes it.
+-// It stands for another machine working on the same remote.
++// CommitOnBare commits content at rel on the existing branch of the bare repository bare.
++// It stands for another machine that pushed to the same remote.
++// The commit is written straight into bare, so no hook of bare runs.
+ // It returns the branch's new tip and calls tb.Fatalf on failure.
+ func CommitOnBare(tb testing.TB, bare, branch, rel, content, message string) string {
+ 	tb.Helper()
+ 
+-	other := filepath.Join(tb.TempDir(), "other")
+-	Git(tb, filepath.Dir(other), "clone", "--branch", branch, bare, other)
+-	sha := CommitFile(tb, other, rel, content, message)
+-	Git(tb, other, "push", "origin", branch)
+-	return sha
++	message += "\n"
++	stream := fmt.Sprintf("commit refs/heads/%s\nmark :1\ncommitter Test <test@test.com> now\ndata %d\n%s"+
++		"from refs/heads/%s^0\nM 100644 inline %s\ndata %d\n%s\nget-mark :1\n",
++		branch, len(message), message, branch, filepath.ToSlash(rel), len(content), content)
++	// An unpack limit of zero keeps the new objects packed, so fast-import starts no second git process.
++	cmd := exec.Command("git", "-c", "fastimport.unpackLimit=0", "fast-import", "--quiet", "--date-format=now")
++	cmd.Dir = bare
++	cmd.Env = fixtureGitEnviron()
++	cmd.Stdin = strings.NewReader(stream)
++	var stderr strings.Builder
++	cmd.Stderr = &stderr
++	out, err := cmd.Output()
++	if err != nil {
++		tb.Fatalf("git fast-import on %s of %s: %v; output: %s", branch, bare, err, stderr.String())
++	}
++	return strings.TrimSpace(string(out))
+ }
+ 
+ // SeedConfig seeds real configuration into a git repository.

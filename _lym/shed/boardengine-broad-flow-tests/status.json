@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -330,6 +329,14 @@
       "settle": "operator",
       "halts_at_row": 3,
       "halt": "Code-Bouncer/20261219T124853.134680388Z-5"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/boardengine-broad-flow-tests/_lym/reviews/code/round-3-bouncer-ledger.md",
+      "at": "2026-12-19T12:49:26Z",
+      "started_at": "2026-12-19T12:49:26Z",
+      "by": "shed"
     }
   ],
   "product": {
