@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:12:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:12:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 dobby-reexec-hol-followup-ef7bb3
+
+- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## dobby-reexec-hold-bound
 
