@@ -1,6 +1,6 @@
 # Name the slowest tests in lym gate report
 
-`gate-report-slowest-tests` · Task · enhancement, gate · running · PR-Review
+`gate-report-slowest-tests` · Task · enhancement, gate · landing · Finalize
 
 ## Goal
 
