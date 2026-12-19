@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:56:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:56:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 bench-tier-times-neve-septim
 
+- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
 - 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
 - 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
