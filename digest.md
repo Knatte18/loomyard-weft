@@ -1670,6 +1670,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:42 settle by ly:RELAY: dropped ly:orch's reply #10130, because its forward has no entry in the relay record
 - 12-19 15:41 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T4 farm-keep-runs-on-septim: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T20 test-growth-guard
 - 12-19 15:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:32 settle by ly:RELAY: dropped ly:orch's reply #10112, because its forward has no entry in the relay record
