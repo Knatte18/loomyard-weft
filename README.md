@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 16:49 UTC; every age below is as of then.
+Rendered 2026-12-19 16:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,7 +43,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn | T8 |  |  | 0m<br>0m | git |
+| T2 | `draft` **Make a first push's tracking-ref and upstream-config writes in process** | [`fixture-pair-add-followup-603b7a`](design-fixture-pair-add-followup-603b7a.md) | darn · solid | T8 |  |  | 0m<br>0m | git |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (3)
 
@@ -131,7 +131,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 26m<br>26m |  |
+| U2 |  | **Operator step for cold-restore-sent-bytes, asked in question #10157** | [`step-cold-restore-sent-32a623a0`](design-step-cold-restore-sent-32a623a0.md) |  | 27m<br>27m |  |
 
 ### Enhancements (1)
 
