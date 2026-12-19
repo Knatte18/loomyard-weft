@@ -7,5 +7,6 @@
       "title": "No test seam: the Ctrl-C smoke flake is a scheduling race",
       "digest": "42f0d844692da2569a689bebf6791d28aacadee5cfd4332b4aa7f223673662cd"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
