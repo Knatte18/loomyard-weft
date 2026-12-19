@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## fixture-pair-add-followup-603b7a
 
+- 12-19 17:56 settle by ly:RELAY: dropped the run-watch item of fixture-pair-add-followup-603b7a, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 17:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 17:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 17:56 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap with no open BLOCKING finding (F1 closed by the verifier, commit 71985e2c0) and a live gate not red. Arbiter ruling F2: the 31-process count of the pushing pair add, against the reused 37 of the same add, meets the measurement order; the summary also gives the 19 of the non-pushing first Add and says the before figure was reused. No fixer work left.
