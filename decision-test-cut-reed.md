@@ -293,6 +293,12 @@ Decision: Choice one: reedengine's rig is realtmux_helper_test.go with realtmux_
 
 Rationale: Build constraints force the pty harness into its own files; calling the split by its name is honest, while choice two keeps the words and splits the rig anyway.
 
+### Added after Discussion (arbiter, 2026-12-19): Reedengine's tier0 tests of no admitted kind are folded, not admitted
+
+Decision: The acceptance criterion's list of reedengine tier0 test functions stands as written and admits no further kind. Card 11 (reedengine-redundancy-cut) step 4 deletes or folds every tier0 test that step 3 does not keep, whether or not it drives a fake, config_test.go and state_test.go tests included: each is deleted when a kept table row or flow subtest holds its rule, or moved as a subtest that keeps its assertions into the card 1 (reedengine-verb-family-call-tests) family test of its verbs, family 4 when no single family's verbs call it. A moved test carrying //testtiming:keep still asserts what its marker names.
+
+Rationale: Plan review round 2 finding F1 offered two fixes; the round 2 fixer took the second, which keeps the criterion true without widening it, so the review segment ends at its hard cap with that fix in place.
+
 ## Constraints
 
 - `PATTERN-test-speed` holds for every kept and new test.
