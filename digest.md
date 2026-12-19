@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:59:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:02:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-reads-in-process
+
+- 12-19 15:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: accept 5,404 tier1 git calls for internal/fabricengine as the outcome, per the parent's recorded ruling parent-4c461b; no fixer work, follow-up note for the test-rig git. Round 2 is at the hard cap with no BLOCKING finding and no red gate.
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:orch: resume
+- 12-19 14:48 settle by ly:orch: circling continue: Code-Bouncer round 1
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 14:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
+- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
+- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## test-cut-webster
 
@@ -149,22 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
-
-## git-reads-in-process
-
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:orch: resume
-- 12-19 14:48 settle by ly:orch: circling continue: Code-Bouncer round 1
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 14:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
-- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
-- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## P1 peer-machines
 
@@ -1032,7 +1033,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:07 board-write by ly:orch: changed U1 septim-unattended-setup: status none → done, because Operator 2026-12-18: the steps worth taking on Septim are done
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: brief, because Brief still named 48 GB after the operator set 32 GB.
 - 12-18 18:42 board-write by ly:orch: changed U1 septim-unattended-setup: body, because The operator set WSL memory on Septim to 32 GB (2026-12-18), overriding 48 GB.
-- 12-18 15:01 board-write by ly:orch: changed U1 septim-unattended-setup: body
 
 ## dobby-pass-wave-followup-5af1cb
 
@@ -1615,8 +1615,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## trial-writer-task-profile
 
 - 12-18 16:02 landing by ly:DOBBY: trial-writer-task-profile: landed as a53fa1c3a004
-- 12-18 15:00 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:59 run-start by ly:DOBBY: started the run's first pass
 
 ## F2 tenting-dotnet-e100cd-decisions
 
@@ -1840,6 +1838,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 15:11 settle by ly:triage: the triage agent settled its line: tasks made: `circling-continue-ignores-grant` (`circling-continue-ignores-grant`), `round-check-unpadded-card-names` (`round-check-unpadded-card-names`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `circling-continue-ignores-grant`, `round-check-unpadded-card-names`, because B1 and B2 touch different packages (loomcli and shedadapters versus burlerengine), so each became its own darn task of profile light; both were released, chained B2 after B1 and B1 after the last of its listed waits.
 - 12-18 15:10 settle by ly:AUTONOMY: started the triage agent ly:triage over circling-continue-ignores-grant, round-check-unpadded-card-names, because the note-to-task row gives the module the line's notes
-- 12-18 15:01 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 14:59 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
