@@ -34,3 +34,10 @@ The arbiter of run dobby-pass-wave-followup-5af1cb left this outside the run whe
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a0c69b -->
+- Ruled by arbiter on 2026-12-19, on finding F1, at round 1 at Code-Bouncer of run dobby-pass-wave-followup-0ae4d0: Option (a): the --until-stop waiter's beat stands as the board entry's record of a live llm driver. It skips passes for a running child while a waiter runs and for DriverBeatStale after it, and lets HaltQuiet revive a late strand once that strand has run a waiter. Two gaps are accepted: a driver handling a yield or error stop with state running, and a strand that dies before its first waiter.
+  Follow-up work outside the run, filed as the board note dobby-pass-wave-followup-a0c69b (Driver liveness record for the whole life of an llm driver session).
+<!-- /lym:ruling arbiter-r1-a0c69b -->
