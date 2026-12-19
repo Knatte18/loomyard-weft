@@ -31,7 +31,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Record Septim's kernel release from the real machine** | [`farm-probe-wsl-o-followup-c9700c`](design-farm-probe-wsl-o-followup-c9700c.md) | darn | Record-Write | neve |  | 12m<br>1m | farm |
+| T11 | **Record Septim's kernel release from the real machine** | [`farm-probe-wsl-o-followup-c9700c`](design-farm-probe-wsl-o-followup-c9700c.md) | darn | Drift-Baseline | neve |  | 12m<br>1m | farm |
 
 ### Draft (1)
 
