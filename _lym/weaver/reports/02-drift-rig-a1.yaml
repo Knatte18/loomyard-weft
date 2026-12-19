@@ -1,0 +1,25 @@
+status: OK
+head_sha: 6910fc867fdaa4916bfebb1a820e1568d3ec3bd5
+journal: |
+  driftengine's before-cut redundancy report was taken before any test of the package changed;
+  it is the internal/driftengine section of .scratch/test-redundancy-test-cut-cli-misc.md (stderr: "redundancy: internal/driftengine (48 tests)").
+  The rig is commitstore_test.go (tier0: store, per-verb fixtures, tree writers, readers, config seeders) and capturerig_test.go (!windows, spawning tests).
+  Card 2 did not list gateLoopSeats, fakeChair and newAskingJudge, so they stay in verify_test.go and the rig calls gateLoopSeats from there;
+  the constants and vars the fixtures use (keyValuePattern, verifyBaseline, darnRows, testRunDirRel and the like) also stay in their test files.
+  A cut that empties one of those test files has to move what the rig still uses.
+  `lym loom lint-comments` refuses a header line of 120 characters or more.
+reads:
+  - path: internal/driftengine/commitstore_test.go
+    lines: 139-545
+    holds: "requireOneRecordsCommit and the baseline, recapture, check and expect fixtures with their methods"
+  - path: internal/driftengine/commitstore_test.go
+    lines: 542-900
+    holds: "verifyFixture, newVerifyFixture and its methods"
+  - path: internal/driftengine/commitstore_test.go
+    lines: 900-1240
+    holds: "judgeFixture, spawnFixture, tree writers and readers, config seeders"
+  - path: internal/driftengine/capturerig_test.go
+    holds: "captureFixture, newCompareFixture, eventually, readFile, slotFree, holdLock"
+  - path: internal/driftengine/verify_test.go
+    lines: 20-135
+    holds: "fakeChair, gateLoopSeats and the vars and constants the verify fixture uses"

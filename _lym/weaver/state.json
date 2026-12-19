@@ -885,6 +885,34 @@
       "cardShas": [
         "2deb2e15d46ece474dd6cca7c4cf03844398030d"
       ]
+    },
+    "2": {
+      "slug": "drift-rig",
+      "cards": [
+        "02-drift-rig"
+      ],
+      "cardHashes": {
+        "02-drift-rig": "962972773e11b40d6dcacc308bd3429c945a06a72873ee3da99660e3d53fd4de"
+      },
+      "startSha": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:41:22Z",
+      "begunAt": "2026-12-19T16:41:22Z",
+      "endedAt": "2026-12-19T16:58:16Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-drift-rig",
+        "status": "done",
+        "head_sha": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
+        "deviations": [
+          "internal/driftengine/capturerig_test.go",
+          "internal/driftengine/commitstore_test.go"
+        ]
+      },
+      "cardShas": [
+        "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5"
+      ]
     }
   },
   "attempts": [
@@ -897,10 +925,21 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:32:25Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/02-drift-rig-a1.yaml",
+      "strandGuid": "1813fd6b4f8e47a71e42ddcabb97ea39",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:41:22Z"
     }
   ],
   "batchEnds": {
-    "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d"
+    "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
+    "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5"
   },
-  "lastEnd": "2deb2e15d46ece474dd6cca7c4cf03844398030d"
+  "lastEnd": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5"
 }
