@@ -1,6 +1,6 @@
 # Rewrite internal/loomcli tests as broad flow tests
 
-`loomcli-broad-flow-tests` · Task · enhancement, testkit · running · Drift-Expect
+`loomcli-broad-flow-tests` · Task · enhancement, testkit · running · Darn-Write
 
 ## Aim
 
