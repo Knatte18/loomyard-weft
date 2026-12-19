@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:37:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:40:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 test-fold-cleanupcli
+
+- 12-19 21:40 board-write by operator: removed T22 test-fold-cleanupcli
+- 12-19 21:24 settle by ly:RELAY: relayed the answerer's answer to question #10406 to ly:test-fold-cleanupcli:darn, because the answerer answered within the run's records
+- 12-19 21:24 settle by ly:RELAY: batched the held-turn notice #10407 of ly:test-fold-cleanupcli:darn, because an answerer works on its question #10406
+- 12-19 21:23 settle by ly:RELAY: started an answerer for question #10406 from ly:test-fold-cleanupcli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-adoptcli
 
@@ -27,15 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## test-fold-cleanupcli
-
-- 12-19 21:24 settle by ly:RELAY: relayed the answerer's answer to question #10406 to ly:test-fold-cleanupcli:darn, because the answerer answered within the run's records
-- 12-19 21:24 settle by ly:RELAY: batched the held-turn notice #10407 of ly:test-fold-cleanupcli:darn, because an answerer works on its question #10406
-- 12-19 21:23 settle by ly:RELAY: started an answerer for question #10406 from ly:test-fold-cleanupcli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-webster
 
@@ -1262,9 +1263,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
-- 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
-- 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
 
 ## tent-session-bytes-overrun
 
@@ -1566,9 +1564,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:49 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
 - 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: depends_on, because Wait of note B1 on tent-policy-agent-cache.
-- 12-18 21:39 board-write by ly:triage: changed T2 cost-baseline-gate-noise-floor: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B1 alone: bug note becomes a darn light task per entry-types.
 
 ## creel-machine-mail-link-gate
 
@@ -1609,8 +1604,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
 - 12-18 21:42 settle by ly:RELAY: started an answerer for question #9696 from ly:review-fix-login-file-rule:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 21:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:40 board-write by ly:triage: changed T10 review-fix-login-file-rule: released, status draft → none, because Release of triage task made from its note.
-- 12-18 21:39 board-write by ly:triage: changed T10 review-fix-login-file-rule: handle B3 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of B3 alone: bug note becomes a darn light task per entry-types.
 
 ## tent-local-tcp-blocks-vstest
 
@@ -1629,10 +1622,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 08:54 landing by ly:DOBBY: raddle-cross-hub-depends: landed as 0ff86b5f2720
 - 12-19 08:54 board-write by operator: removed T7 raddle-cross-hub-depends
-
-## budget-findings-halt-landing
-
-- 12-18 21:38 landing by ly:DOBBY: budget-findings-halt-landing: landed as d07e905352b1
 
 ## Events with no entry
 
@@ -1794,8 +1783,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:05 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 08:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:40 settle by ly:triage: the triage agent settled its line: tasks made: `cost-baseline-gate-noise-floor` (`cost-baseline-gate-noise-floor`), `tenter-bytes-notice-names-no-run` (`tenter-bytes-notice-names-no-run`), `review-fix-login-file-rule` (`review-fix-login-file-rule`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `cost-baseline-gate-noise-floor`, `tenter-bytes-notice-names-no-run`, `review-fix-login-file-rule`, because Each note touches different packages, so each became its own darn task, and all three were released with their waits set. The waits of the first two are tasks, not notes.
-- 12-18 21:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-18 21:38 settle by ly:AUTONOMY: started the triage agent ly:triage over cost-baseline-gate-noise-floor, tenter-bytes-notice-names-no-run, review-fix-login-file-rule, because the note-to-task row gives the module the line's notes
-- 12-18 21:38 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
-- 12-18 21:38 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T2 budget-findings-halt-landing
 
