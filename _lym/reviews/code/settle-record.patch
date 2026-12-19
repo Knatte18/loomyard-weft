@@ -1,0 +1,677 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index ed12b42e3..77ebad51d 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -387,6 +387,9 @@ it installs only a release the trusted key signed, and runs nothing else.
+ 
+ A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
++Under `beam.gate_host: farm` such runs fail, bar one call: the release gate a deploy runs before it signs a release.
++That call runs on the sender's machine while every listed peer lacks only the release of the sender's own `lym`,
++since that release is signed once the call passes, and the listeners the deploy restarts then carry it to the peers.
+ 
+ On a farm-user machine the link reaches the farm user's server, never the operator's own `lym`.
+ That `lym` takes releases over the links of the operator's own hubs there.
+diff --git a/docs/overview.md b/docs/overview.md
+index 2d9ce0e36..77ba30f4b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1417,6 +1417,9 @@ User-facing modules each get one `lym <module>` namespace:
+   `lym gate farm replace-listener` brings the listener onto the installed `lym`:
+   it ends a live listener of another binary or farm config that records no active run and starts another,
+   and leaves one with an active run to drain.
++  It also replaces a listener that records a farm lacking only a release of this machine's own `lym`,
++  so the farm connects again and is offered that release.
++  Such a listener with an active run it leaves as it is, and that farm is offered the release at its next connection.
+   A production deploy (`go run ./tools/deploy`) on a machine that holds a release key also runs the hub's `release`
+   gate key, `lym gate test --wait --gate release`, with the `lym` it installed.
+   Only when that call passes does it write a signed release and run `replace-listener` in each hub whose farm is on;
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 03c05642b..9dfda71cf 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -136,7 +136,9 @@ const (
+ 	GateHostLocal = "local"
+ 	// GateHostFarm waits for the slots of a connected listed peer alone.
+ 	// It waits for a peer expected to dial and fails when none is.
+-	// A tier run runs on this machine only when its tier cannot go to a farm.
++	// A tier run runs on this machine only in two cases.
++	// One is a tier that cannot go to a farm.
++	// The other is a release gate call while every listed peer lacks only the release of this machine's own lym.
+ 	GateHostFarm = "farm"
+ 	// GateHostFarmFirst sends a tier run to the farm whenever the farm has free slots for it.
+ 	// It waits a bounded time for a farm expected to take runs again, as through a listener's restart.
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index b78feef40..675b5ca5b 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -12,7 +12,7 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected listed peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm) or farm-first (the farm whenever it has a free slot for a tier run, tier0 included, waiting a bounded time for a peer expected to take runs again, such as through a listener's restart, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
++gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the slots of a connected listed peer alone, waiting for one expected to dial and failing when none is, and this machine only when the tier cannot go to a farm, or for a call of the release gate key while every listed peer lacks only the release of this machine's own lym) or farm-first (the farm whenever it has a free slot for a tier run, tier0 included, waiting a bounded time for a peer expected to take runs again, such as through a listener's restart, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
+ account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and chases the orch about it in place of the notice once the chase is sent; 0 sends neither
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index edcab24da..d8654559e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -479,6 +479,9 @@
+ // `lym gate farm replace-listener` brings the hub's farm listener onto the installed `lym` and the farm's config.
+ // It replaces a live listener of another binary, listen address, token or SSH destination that records no active run.
+ // One with an active run it leaves to drain, so no run in flight is cut.
++// It also replaces a listener that records a farm lacking only a release of this machine's own `lym`,
++// so the farm connects again and is offered that release.
++// Such a listener with an active run it leaves as it is, and that farm is offered the release at its next connection.
+ //
+ // # Hub resolution
+ //
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index 81b12ab80..368176827 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -77,6 +77,8 @@ func farmReplaceListenerCmd() *cobra.Command {
+ It does nothing while the farm is off or unpaired, and starts a listener when none is live.
+ A live listener of another lym binary, listen address, token or SSH destination is ended and another started,
+ unless it records an active run: it is then left to drain, and the next gate call starts the new one.
++A live listener that records a farm lacking only a release of this machine's own lym is replaced the same way,
++so the farm connects again and is offered that release; with an active run it is left as it is.
+ It never waits on an active run.
+ It leaves the listener too when another start still holds the start lock after the time a start may take.
+ It prints under listener what it did: nothing, start, end-and-start or leave.`,
+@@ -128,7 +130,7 @@ func replaceFarmListener(location *lymcwd.Location, bound time.Duration) (farmco
+ 	}
+ 	cfg, peer := choosePeerFarm(cfg)
+ 	// Decided first without the start lock, which a start that waits on an active run holds as long as that run lasts.
+-	decision, err := decideListenerReplace(location, cfg, peer)
++	decision, err := decideListenerReplace(location, cfg, peer, selfexec.LymBinary)
+ 	if err != nil || decision == farmcore.ReplaceNothing || decision == farmcore.ReplaceLeave {
+ 		return decision, err
+ 	}
+@@ -146,7 +148,7 @@ func replaceFarmListener(location *lymcwd.Location, bound time.Duration) (farmco
+ 	}
+ 	defer starting.Release()
+ 	// Decided again under the lock, so no listener another start wrote meanwhile is ended on the earlier reading.
+-	decision, err = decideListenerReplace(location, cfg, peer)
++	decision, err = decideListenerReplace(location, cfg, peer, selfexec.LymBinary)
+ 	if err != nil {
+ 		return decision, err
+ 	}
+@@ -166,11 +168,14 @@ func replaceFarmListener(location *lymcwd.Location, bound time.Duration) (farmco
+ 
+ // decideListenerReplace returns the step the farm listener of the hub of location needs, as it records itself now.
+ // The step brings it onto the installed lym, the gate config cfg and the links of the hub's live peers in peer.
++// It also has a farm that awaits a release of the installed lym connect again.
+ // A hub with no live peer leaves the listener's links as they are.
+-func decideListenerReplace(location *lymcwd.Location, cfg gateslot.Config, peer farmcore.PeerChoice) (farmcore.Replace, error) {
++// lymBinary names the installed lym.
++func decideListenerReplace(location *lymcwd.Location, cfg gateslot.Config, peer farmcore.PeerChoice,
++	lymBinary func() (string, error)) (farmcore.Replace, error) {
+ 	facts := farmcore.ReplaceFacts{FarmOn: cfg.Farm.Enabled && cfg.Farm.Listen != ""}
+ 	if facts.FarmOn {
+-		lym, err := selfexec.LymBinary()
++		lym, err := lymBinary()
+ 		if err != nil {
+ 			return farmcore.ReplaceNothing, err
+ 		}
+@@ -190,6 +195,7 @@ func decideListenerReplace(location *lymcwd.Location, cfg gateslot.Config, peer
+ 			facts.Live, facts.RecordedBinary, facts.ActiveRuns = true, record.BinarySHA256, record.ActiveRuns
+ 			facts.ServesConfig = record.Address == cfg.Farm.Listen && record.TokenSHA256 == farmlisten.TokenDigest(token) &&
+ 				servesLinks(record, cfg, peer)
++			facts.AwaitsOwnRelease = slices.ContainsFunc(record.HeldFarms(), func(farm farmlisten.Farm) bool { return farm.AwaitsOwnRelease })
+ 		}
+ 	}
+ 	return farmcore.ReplaceListener(facts), nil
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 287c3aa38..344e73af0 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -5,6 +5,7 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"context"
++	"encoding/hex"
+ 	"errors"
+ 	"fmt"
+ 	"net"
+@@ -33,6 +34,7 @@ import (
+ 	"github.com/Knatte18/lymnet/farmcore"
+ 	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmwire"
++	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ 	"github.com/Knatte18/lymnet/testkit/farmkit"
+ )
+@@ -732,6 +734,50 @@ func TestListenerLeaserFarm_AConnectedFarmThatTakesNoRunIsRefused(t *testing.T)
+ 				down.age, down.updating, got.Route, err)
+ 		}
+ 	}
++
++	// A farm-host call of the release gate runs here while its peer lacks only the release of this machine's lym.
++	// A farm-host call of any other key still fails.
++	record.Farms[0] = farmlisten.Farm{Machine: "farm-one", Peer: "farm-b", Slots: 2, Since: time.Now().Add(-time.Hour),
++		BuildDown: "the farm runs another build", AwaitsOwnRelease: true}
++	if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
++		t.Fatal(err)
++	}
++	_, err = listenerLeaser{location: location, peer: "farm-b", now: time.Now}.Farm()
++	for gate, want := range map[string]farmcore.Route{gateslot.ReleaseGateKey: farmcore.RouteHere, "verify": farmcore.RouteFail} {
++		e := &execution{placeOn: beamsetting.GateHostFarm, request: testRequest{gate: gate}}
++		if got := e.decideRoute([]peerFarm{{peer: "farm-b", err: err}}, map[string]string{}, "", 0); got.Route != want {
++			t.Errorf("decideRoute() of a farm-host call of the %q key = route %d over %v; want %d", gate, got.Route, err, want)
++		}
++	}
++
++	// A replacing start ends a listener of the installed build while a further peer's farm awaits that build's release.
++	token := make([]byte, farmTokenBytes)
++	if err := os.WriteFile(farmTokenPath(location), []byte(hex.EncodeToString(token)), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	lym := filepath.Join(dir, "lym")
++	if err := os.WriteFile(lym, []byte("the installed lym"), 0o700); err != nil {
++		t.Fatal(err)
++	}
++	record.TokenSHA256 = farmlisten.TokenDigest(token)
++	if record.BinarySHA256, err = lymrelease.FileSHA256(lym); err != nil {
++		t.Fatal(err)
++	}
++	cfg := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: record.Address}}
++	for _, further := range []struct {
++		awaits bool
++		want   farmcore.Replace
++	}{{true, farmcore.ReplaceEndAndStart}, {false, farmcore.ReplaceStart}} {
++		record.Farms[0].AwaitsOwnRelease = false
++		record.Others = []farmlisten.Link{{Peer: "farm-c", Farms: []farmlisten.Farm{{Machine: "farm-two", AwaitsOwnRelease: further.awaits}}}}
++		if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
++			t.Fatal(err)
++		}
++		got, err := decideListenerReplace(location, cfg, farmcore.PeerChoice{}, func() (string, error) { return lym, nil })
++		if err != nil || got != further.want {
++			t.Errorf("decideListenerReplace() with a further farm awaiting the release %v = %d, %v; want %d", further.awaits, got, err, further.want)
++		}
++	}
+ }
+ 
+ func TestLocalPickLineOfAFarmWithNoSlotNamesNoWait(t *testing.T) {
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 198decc7a..6c6fbf7b6 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -1,6 +1,7 @@
+ // farmchoice.go waits for a tier run's slots on the machine expected to finish it first.
+ // The candidates are this machine and every connected peer of the hub.
+ // A call whose host is farm, or a hub whose language row this machine keeps off, has the peers alone.
++// The one exception is a farm-host release gate call while every listed peer lacks only the release it precedes.
+ // It weighs them before it waits and once a second while it waits, and moves the wait when another gets ahead.
+ 
+ package gatecli
+@@ -70,6 +71,8 @@ type farmRefusal struct {
+ 	cause string
+ 	// updating says the cause is an update or a deploy under way.
+ 	updating bool
++	// awaitsRelease says the cause's one lack is a release of this machine's own lym, which this machine has yet to sign.
++	awaitsRelease bool
+ }
+ 
+ // Error implements error with the refusal's cause.
+@@ -146,7 +149,13 @@ func (e *execution) placeTier(run tierRun, failed map[string]string, spent *time
+ 	case decision.Route == farmcore.RouteFail:
+ 		return e.failPlacement(run, farms, failed, decision)
+ 	case decision.Route == farmcore.RouteHere:
+-		return placement{cause: farmsCause(farms)}
++		cause := farmsCause(farms)
++		// A call whose host is farm runs here only as a release gate whose every peer lacks just the release it precedes.
++		if e.farmPinned() {
++			cause = fmt.Sprintf("the call runs the gate of %s, and every listed peer lacks only the release its pass lets this machine sign: %s",
++				gateslot.ReleaseGateKeyName(), cause)
++		}
++		return placement{cause: cause}
+ 	}
+ 	dependencies, cause := e.farmDependencies(run)
+ 	if cause != "" {
+@@ -302,8 +311,9 @@ func pendingFarm(farm peerFarm) bool {
+ 	return errors.Is(farm.err, errFarmExpected) || errors.Is(farm.err, errListenerPending) || errors.As(farm.err, &refusal)
+ }
+ 
+-// noLocalCandidate reports whether this machine is no candidate for the call's tier runs:
++// noLocalCandidate reports whether the call's tier runs wait for a peer rather than weigh this machine:
+ // the hub's row is kept off it, or the call's host is farm.
++// A farm-host release gate call still runs here while every listed peer lacks only the release of this machine's own lym.
+ func (e *execution) noLocalCandidate() bool {
+ 	return len(e.keptOff) > 0 || e.farmPinned()
+ }
+@@ -405,16 +415,18 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ 			if refusal.updating {
+ 				grace = farmcore.FarmFirstWait
+ 			}
+-			standing.Refused, standing.RefusedPastGrace = true, now.Sub(refusal.since) > grace
++			standing.Refused, standing.RefusedPastGrace, standing.AwaitsRelease = true, now.Sub(refusal.since) > grace, refusal.awaitsRelease
+ 		}
+ 		standings = append(standings, standing)
+ 	}
+ 	return farmcore.DecideRoute(farmcore.RouteFacts{
+-		KeptOff: len(e.keptOff) > 0, FarmAsked: e.farmPinned(), FarmFirst: e.farmFirst(), Waited: waited, Peers: standings,
++		KeptOff: len(e.keptOff) > 0, FarmAsked: e.farmPinned(), FarmFirst: e.farmFirst(),
++		ReleaseGate: e.request.gate == gateslot.ReleaseGateKey, Waited: waited, Peers: standings,
+ 	})
+ }
+ 
+-// farmPinned reports whether the call's host is farm, so its runs wait for a peer and never run here.
++// farmPinned reports whether the call's host is farm, so its runs wait for a peer.
++// The exception is a release gate call while every listed peer lacks only the release of this machine's own lym.
+ // An upkeep call with no --host is not: its runs go to a peer while one is up, and run here otherwise.
+ func (e *execution) farmPinned() bool {
+ 	return e.placeOn == beamsetting.GateHostFarm && !upkeepOnFarm(e.request)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index ae8dde148..fb2704872 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -232,6 +232,9 @@
+ // auto weighs every candidate, and local never asks the farm nor starts its listener.
+ // farm waits on the connected peers alone.
+ // With none connected or expected, it fails, naming each peer's cause and the way forward.
++// A call of the `gateslot.ReleaseGateKey` key runs here instead while every listed peer lacks only one release.
++// That is the release of this machine's own lym, which a deploy signs once the call passes.
++// The listeners the deploy restarts then carry the release to the peers.
+ // farm-first sends a tier run, tier0 included, to the first peer with free slots for it, with no weighing.
+ // Its queue report then shows those slots free, no hold and no request queued ahead of the run.
+ // Otherwise farm-first weighs the candidates as auto does.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 791755f38..883f0636e 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -121,7 +121,8 @@ func (l listenerLeaser) Farm() (farmView, error) {
+ 			machine, record.Farms[0].Peer, l.peer, l.peer, machine)
+ 	case record.Farms[0].ReleaseDown == "" && (record.Farms[0].BuildDown != "" || record.Farms[0].Down != ""):
+ 		since := cmp.Or(record.Farms[0].DownSince, record.Farms[0].Since)
+-		return farmView{}, &farmRefusal{since: since, cause: record.DownReason(live), updating: record.Farms[0].Updating}
++		return farmView{}, &farmRefusal{since: since, cause: record.DownReason(live), updating: record.Farms[0].Updating,
++			awaitsRelease: record.Farms[0].AwaitsOwnRelease && record.Farms[0].Down == ""}
+ 	case record.Queue != nil && record.Queue.Refusal != "":
+ 		return farmView{}, &farmRefusal{since: record.RefusedSince, cause: record.DownReason(live)}
+ 	}
+diff --git a/lymnet/farmcore/doc.go b/lymnet/farmcore/doc.go
+index 076e6fcf9..cd2a9a446 100644
+--- a/lymnet/farmcore/doc.go
++++ b/lymnet/farmcore/doc.go
+@@ -4,7 +4,7 @@
+ // That machine is the hub's chosen peer, or the one the calling machine is paired with.
+ // It also decides whether `lym gate farm listen` serves and whether a running listener drains.
+ // It decides as well what the end of a farm attempt makes of its tier run.
+-// It decides what a replacing start of the listener does: start it, end and start it, or leave it to drain.
++// It decides what a replacing start of the listener does: start it, end and start it, or leave it as it is.
+ // It decides which approved peers are live for a hub, the first of them being the one its farm paths go to.
+ // A peer that serves as its own user can be live.
+ // It decides whether a server admits a peer's lease, a lease of a language row the machine keeps off itself refused.
+diff --git a/lymnet/farmcore/listener.go b/lymnet/farmcore/listener.go
+index 35999aa0d..8b68577df 100644
+--- a/lymnet/farmcore/listener.go
++++ b/lymnet/farmcore/listener.go
+@@ -97,6 +97,8 @@ type ReplaceFacts struct {
+ 	InstalledBinary string
+ 	// ActiveRuns is how many runs the live listener relays.
+ 	ActiveRuns int
++	// AwaitsOwnRelease says the live listener records a farm that lacks only a release of this machine's own lym.
++	AwaitsOwnRelease bool
+ }
+ 
+ // Replace is what a replacing start of the farm listener does.
+@@ -110,18 +112,20 @@ const (
+ 	ReplaceStart
+ 	// ReplaceEndAndStart ends the live listener and starts another.
+ 	ReplaceEndAndStart
+-	// ReplaceLeave leaves the live listener to drain and starts none.
++	// ReplaceLeave leaves the live listener as it is and starts none.
+ 	ReplaceLeave
+ )
+ 
+ // ReplaceListener returns what a replacing start of a hub's farm listener does.
+ // A live listener is replaced when it runs another binary than the installed one or serves another config.
+-// One with an active run is left instead, since it holds the hub's address and forward until it drains.
++// So is one that records a farm awaiting a release of this machine's own lym.
++// A listener offers a farm the held release only when the farm connects.
++// One with an active run is left instead, so no run in flight is cut.
+ func ReplaceListener(facts ReplaceFacts) Replace {
+ 	switch {
+ 	case !facts.FarmOn:
+ 		return ReplaceNothing
+-	case !facts.Live, facts.ServesConfig && facts.RecordedBinary == facts.InstalledBinary:
++	case !facts.Live, facts.ServesConfig && facts.RecordedBinary == facts.InstalledBinary && !facts.AwaitsOwnRelease:
+ 		return ReplaceStart
+ 	case facts.ActiveRuns > 0:
+ 		return ReplaceLeave
+diff --git a/lymnet/farmcore/listener_test.go b/lymnet/farmcore/listener_test.go
+index a180be3c4..3150893ba 100644
+--- a/lymnet/farmcore/listener_test.go
++++ b/lymnet/farmcore/listener_test.go
+@@ -154,6 +154,8 @@ func TestReplaceListener(t *testing.T) {
+ 		{"AnotherConfigWithNoActiveRun", func(f *farmcore.ReplaceFacts) { f.ServesConfig = false }, farmcore.ReplaceEndAndStart},
+ 		{"TheOldBinaryWithAnActiveRun", func(f *farmcore.ReplaceFacts) { f.RecordedBinary, f.ActiveRuns = "old", 1 }, farmcore.ReplaceLeave},
+ 		{"AnotherAddressWithAnActiveRun", func(f *farmcore.ReplaceFacts) { f.ServesConfig, f.ActiveRuns = false, 1 }, farmcore.ReplaceLeave},
++		{"AFarmAwaitingTheReleaseWithNoActiveRun", func(f *farmcore.ReplaceFacts) { f.AwaitsOwnRelease = true }, farmcore.ReplaceEndAndStart},
++		{"AFarmAwaitingTheReleaseWithAnActiveRun", func(f *farmcore.ReplaceFacts) { f.AwaitsOwnRelease, f.ActiveRuns = true, 1 }, farmcore.ReplaceLeave},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/lymnet/farmcore/route.go b/lymnet/farmcore/route.go
+index f070347a3..60bf737b0 100644
+--- a/lymnet/farmcore/route.go
++++ b/lymnet/farmcore/route.go
+@@ -33,6 +33,9 @@ type PeerStanding struct {
+ 	Refused bool
+ 	// RefusedPastGrace says that refusal has stood longer than a run waits out a cause of its kind.
+ 	RefusedPastGrace bool
++	// AwaitsRelease says that refusal's one cause is the farm's lack of a release of this machine's own lym.
++	// This machine signs that release only once its release gate passes.
++	AwaitsRelease bool
+ 	// Failed says a lease request of the run on the peer already failed, so the run tries another candidate.
+ 	Failed bool
+ }
+@@ -42,9 +45,12 @@ type RouteFacts struct {
+ 	// KeptOff says this machine keeps the hub's language row off itself.
+ 	KeptOff bool
+ 	// FarmAsked says the call's host is farm, so the run waits for a peer whatever the finishes.
++	// A release gate run is the exception while every listed peer lacks only the release of this machine's own lym.
+ 	FarmAsked bool
+ 	// FarmFirst says the call's host is farm-first, so the run waits for a peer within FarmFirstWait.
+ 	FarmFirst bool
++	// ReleaseGate says the call is the release gate a deploy runs before it signs the release of this machine's lym.
++	ReleaseGate bool
+ 	// Waited is how long the run has already waited for a peer.
+ 	Waited time.Duration
+ 	// Peers are the hub's live peers in gate.farm.peers order.
+@@ -86,6 +92,8 @@ type RouteDecision struct {
+ // DecideRoute returns the way a tier run goes among this machine and the hub's listed peers.
+ // The candidates are the peers that are up and have not failed the run.
+ // This machine is a candidate unless the hub's row is kept off it or the call's host is farm.
++// A farm-host release gate run has it as a candidate while every listed peer refuses only for lack of the release:
++// that release is signed once the run passes, so no peer could take the run before it.
+ // Nor is it while a peer that failed the run leaves another candidate, so the next peer is tried before this machine.
+ // A run with no local candidate and no peer to weigh waits while a peer is expected to dial.
+ // It also waits while a peer's refusal is not past its grace,
+@@ -103,7 +111,8 @@ func DecideRoute(facts RouteFacts) RouteDecision {
+ 			decision.Candidates = append(decision.Candidates, peer.Name)
+ 		}
+ 	}
+-	decision.LocalCandidate = !facts.KeptOff && !facts.FarmAsked && (!failedAny || len(decision.Candidates) == 0)
++	pinned := facts.FarmAsked && !awaitsOnlyTheRelease(facts)
++	decision.LocalCandidate = !facts.KeptOff && !pinned && (!failedAny || len(decision.Candidates) == 0)
+ 	if len(decision.Candidates) > 0 {
+ 		decision.Route = RouteWeigh
+ 		return decision
+@@ -130,6 +139,14 @@ func DecideRoute(facts RouteFacts) RouteDecision {
+ 	return decision
+ }
+ 
++// awaitsOnlyTheRelease reports whether facts are of a release gate run that every listed peer refuses.
++// Each must refuse only for lack of the release the run precedes.
++func awaitsOnlyTheRelease(facts RouteFacts) bool {
++	return facts.ReleaseGate && len(facts.Peers) > 0 && !slices.ContainsFunc(facts.Peers, func(peer PeerStanding) bool {
++		return !peer.Refused || !peer.AwaitsRelease
++	})
++}
++
+ // MoveMargin is the share of the current candidate's finish that another's must undercut to take the run from it.
+ // It keeps a waiter from flapping between two queues of near-equal finish.
+ // It also keeps a later peer in gate.farm.peers from taking a run from an earlier one of near-equal finish.
+diff --git a/lymnet/farmcore/route_test.go b/lymnet/farmcore/route_test.go
+index b53dd061c..882f160e5 100644
+--- a/lymnet/farmcore/route_test.go
++++ b/lymnet/farmcore/route_test.go
+@@ -21,11 +21,23 @@ func TestDecideRoute(t *testing.T) {
+ 	refused := func(name string, pastGrace bool) farmcore.PeerStanding {
+ 		return farmcore.PeerStanding{Name: name, Refused: true, RefusedPastGrace: pastGrace}
+ 	}
++	awaitsRelease := func(name string) farmcore.PeerStanding {
++		return farmcore.PeerStanding{Name: name, Refused: true, RefusedPastGrace: true, AwaitsRelease: true}
++	}
+ 	tests := []struct {
+ 		name  string
+ 		facts farmcore.RouteFacts
+ 		want  farmcore.RouteDecision
+ 	}{
++		{"AFarmHostReleaseGateRunsHereWhileEveryPeerLacksOnlyTheReleaseItPrecedes",
++			farmcore.RouteFacts{FarmAsked: true, ReleaseGate: true, Peers: []farmcore.PeerStanding{awaitsRelease("septim"), awaitsRelease("osl46")}},
++			farmcore.RouteDecision{Route: farmcore.RouteHere, LocalCandidate: true}},
++		{"AFarmHostReleaseGateFailsWhenAnotherPeerIsDownForAnotherCause",
++			farmcore.RouteFacts{FarmAsked: true, ReleaseGate: true, Peers: []farmcore.PeerStanding{awaitsRelease("septim"), refused("osl46", true)}},
++			farmcore.RouteDecision{Route: farmcore.RouteFail, Unable: []string{"septim", "osl46"}}},
++		{"AFarmHostCallOfAnotherGateKeyFailsThoughEveryPeerLacksOnlyTheRelease",
++			farmcore.RouteFacts{FarmAsked: true, Peers: []farmcore.PeerStanding{awaitsRelease("septim")}},
++			farmcore.RouteDecision{Route: farmcore.RouteFail, Unable: []string{"septim"}}},
+ 		{"ConnectedPeersAreWeighedBesideThisMachine",
+ 			farmcore.RouteFacts{Peers: []farmcore.PeerStanding{up("septim"), {Name: "osl46"}, up("tarn")}},
+ 			farmcore.RouteDecision{Route: farmcore.RouteWeigh, Candidates: []string{"septim", "tarn"}, LocalCandidate: true}},
+diff --git a/lymnet/farmlisten/doc.go b/lymnet/farmlisten/doc.go
+index 99f901bf7..f42757d39 100644
+--- a/lymnet/farmlisten/doc.go
++++ b/lymnet/farmlisten/doc.go
+@@ -87,6 +87,8 @@
+ // A farm that already runs the release's lym is sent the release without it.
+ // A release the farm refused, and a farm that pins another key, keep the farm from taking runs, with the way forward.
+ // A farm of another build that is pushed nothing has a build down cause naming which side lacks a verified release.
++// The record marks that farm as awaiting this machine's own release while its production lym is no release it holds.
++// That holds on a machine that signs releases, whose next deploy signs the release the farm lacks.
+ // A mark in the farm directory asks for a repin of the first peer's farm:
+ // the listener sends it to that farm until a Hello names the key as pinned.
+ // An asked repin of a farm whose Hello named that key or no key is sent once, and removes the mark.
+diff --git a/lymnet/farmlisten/run.go b/lymnet/farmlisten/run.go
+index c8d0ef184..6f09f826d 100644
+--- a/lymnet/farmlisten/run.go
++++ b/lymnet/farmlisten/run.go
+@@ -22,7 +22,7 @@ import (
+ // ErrRunning says another listener holds the hub's listener lock.
+ var ErrRunning = errors.New("farmlisten: the hub's farm listener is already running")
+ 
+-// ReplaceListenerVerb names the verb under `lym gate farm` that replaces a listener of another lym binary.
++// ReplaceListenerVerb names the verb under `lym gate farm` that brings a hub's listener onto the installed lym.
+ const ReplaceListenerVerb = "replace-listener"
+ 
+ // Options is what one listener works with.
+diff --git a/lymnet/farmlisten/state.go b/lymnet/farmlisten/state.go
+index f9a5e726a..92f30ba57 100644
+--- a/lymnet/farmlisten/state.go
++++ b/lymnet/farmlisten/state.go
+@@ -247,6 +247,10 @@ type Farm struct {
+ 	// BuildDown says why a farm of another build than the hub's lym takes no run, with the way forward.
+ 	// It is apart from Down, which every provision state of the farm rewrites.
+ 	BuildDown string `json:"build_down,omitempty"`
++	// AwaitsOwnRelease says BuildDown's one lack is a release of this hub's own lym:
++	// that lym is a production build this machine signs releases of and holds no release of yet.
++	// The release its deploy signs next is then the one the farm takes.
++	AwaitsOwnRelease bool `json:"awaits_own_release,omitempty"`
+ 	// DownSince is when Down or BuildDown was set while both were empty, and zero while both are empty.
+ 	DownSince time.Time `json:"down_since,omitzero"`
+ 	// Updating says Down is for an update or a deploy under way, which ends with the farm's next connection.
+diff --git a/lymnet/farmlisten/update.go b/lymnet/farmlisten/update.go
+index ac31088b3..232ebdc99 100644
+--- a/lymnet/farmlisten/update.go
++++ b/lymnet/farmlisten/update.go
+@@ -53,7 +53,7 @@ func (h *hub) update(held *heldFarm, hello farmwire.Hello) bool {
+ 		return false
+ 	}
+ 	if h.opts.Release != nil && !h.opts.Release.Production {
+-		h.markBuildDown(held, buildCause(hello.BuildID, own, lymrelease.DevBuildCause))
++		h.markBuildDown(held, buildCause(hello.BuildID, own, lymrelease.DevBuildCause), false)
+ 		return true
+ 	}
+ 	var manifest lymrelease.Manifest
+@@ -64,7 +64,7 @@ func (h *hub) update(held *heldFarm, hello farmwire.Hello) bool {
+ 		}
+ 	}
+ 	if !holds || manifest.LymSHA256 == hello.BuildID {
+-		h.markBuildDown(held, buildCause(hello.BuildID, own, noHeldRelease))
++		h.markBuildDown(held, buildCause(hello.BuildID, own, noHeldRelease), awaitsOwnRelease(h.opts.Release, holds, manifest, own))
+ 		return true
+ 	}
+ 	h.markUpdating(held, fmt.Sprintf("the farm runs lym build %s and this hub's is build %s; "+
+@@ -230,10 +230,27 @@ func (h *hub) report(held *heldFarm, hello farmwire.Hello, own string) bool {
+ 	case hello.ReleaseRunning == 0:
+ 		lacking = "the farm runs no verified release"
+ 	}
+-	h.markBuildDown(held, buildCause(hello.BuildID, own, lacking))
++	// A farm with a pin or refusal cause lacks more than the release.
++	h.markBuildDown(held, buildCause(hello.BuildID, own, lacking), !otherPin && !refused && awaitsOwnRelease(machine, holds, manifest, own))
+ 	return true
+ }
+ 
++// awaitsOwnRelease reports whether a farm of another build than own lacks only a release of own.
++// That holds on a production machine that signs releases and holds none whose lym is own:
++// own is then a build its deploy has yet to sign, and the release it signs is the one the farm takes next.
++// holds and manifest are the verified release machine holds; machine is nil on a listener that takes no releases.
++func awaitsOwnRelease(machine *lymrelease.Machine, holds bool, manifest lymrelease.Manifest, own string) bool {
++	if machine == nil || !machine.Production || holds && manifest.LymSHA256 == own {
++		return false
++	}
++	trust, linked, err := lymrelease.Trusted(machine.Dirs)
++	if err != nil {
++		netlog.Warn("farmlisten: the release trust is not read", "err", err)
++		return false
++	}
++	return linked && trust.Own
++}
++
+ // repin sends held's farm the repin asked, when a start of the hub's farm left the mark that asks for one.
+ // pinned is the key the farm names as pinned; once it is the asked one, the mark is removed instead.
+ // The mark asks for the first peer's farm alone, so a farm of another peer gets nothing and leaves the mark.
+@@ -313,10 +330,11 @@ func (h *hub) markUpdating(held *heldFarm, cause string) {
+ }
+ 
+ // markBuildDown records cause as why held's farm, of another build, takes no run of this hub.
+-func (h *hub) markBuildDown(held *heldFarm, cause string) {
++// awaitsOwn says the cause's one lack is a release of this hub's own lym, which this machine has yet to sign.
++func (h *hub) markBuildDown(held *heldFarm, cause string, awaitsOwn bool) {
+ 	h.mu.Lock()
+ 	defer h.mu.Unlock()
+-	held.farm.BuildDown, held.farm.Updating = cause, false
++	held.farm.BuildDown, held.farm.AwaitsOwnRelease, held.farm.Updating = cause, awaitsOwn, false
+ 	h.recordHeld(held)
+ }
+ 
+diff --git a/lymnet/farmlisten/update_test.go b/lymnet/farmlisten/update_test.go
+index 238d0aa6c..eb2730b71 100644
+--- a/lymnet/farmlisten/update_test.go
++++ b/lymnet/farmlisten/update_test.go
+@@ -191,15 +191,25 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 		}
+ 	})
+ 
++	// signing returns a production machine that signs releases with signer and holds no release.
++	signing := func(t *testing.T) lymrelease.Machine {
++		t.Helper()
++		machine := netkit.Machine(t, path)
++		netkit.OwnKey(t, machine, signer)
++		return machine
++	}
+ 	sentNothing := []struct {
+ 		name    string
+ 		machine func(t *testing.T) lymrelease.Machine
+ 		lacking string
++		// awaitsOwn says the farm is to be marked as lacking only a release of this hub's own lym.
++		awaitsOwn bool
+ 	}{
+ 		{
+ 			"AFarmThatTakesNoReleasesIsSentNothingWithoutOne",
+ 			func(t *testing.T) lymrelease.Machine { return netkit.Machine(t, path) },
+ 			"this machine holds no verified release",
++			false,
+ 		},
+ 		{
+ 			"AFarmThatTakesNoReleasesIsSentNothingByADevBuild",
+@@ -209,6 +219,13 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 				return machine
+ 			},
+ 			"dev build",
++			false,
++		},
++		{
++			"AFarmThatTakesNoReleasesAwaitsTheReleaseOfASigningMachinesOwnBuild",
++			signing,
++			"this machine holds no verified release",
++			true,
+ 		},
+ 	}
+ 	for _, tt := range sentNothing {
+@@ -219,7 +236,10 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 
+ 			conn := greetAs(t, opts.Addr, helloOf(otherBuild))
+ 
+-			waitState(t, opts.Paths, buildDownNaming("build "+otherBuild[:12], "build "+build[:12], tt.lacking))
++			record := waitState(t, opts.Paths, buildDownNaming("build "+otherBuild[:12], "build "+build[:12], tt.lacking))
++			if got := record.Farms[0].AwaitsOwnRelease; got != tt.awaitsOwn {
++				t.Errorf("AwaitsOwnRelease = %v; want %v", got, tt.awaitsOwn)
++			}
+ 			stop()
+ 			if frame, err := farmkit.Receive(t, conn); err == nil {
+ 				t.Errorf("frame after the candidates = type %d; want none", frame.Type)
+@@ -373,17 +393,47 @@ func TestAListenerReportsItsReleaseAndPushesOnlyAVerifiedNewerOne(t *testing.T)
+ 		})
+ 	}
+ 
+-	t.Run("ADevBuildPushesNothingAndIsNamed", func(t *testing.T) {
+-		t.Parallel()
+-		machine, _ := receiving(t)
+-		machine.Production = false
+-		opts, stop := start(t, path, &machine)
++	pushedNothing := []struct {
++		name    string
++		machine func(t *testing.T) lymrelease.Machine
++		// running is the serial of the release the farm runs.
++		running uint64
++		lacking string
++		// serial is the release the listener reports holding.
++		serial uint64
++		// awaitsOwn says the farm is to be marked as lacking only a release of this hub's own lym.
++		awaitsOwn bool
++	}{
++		{"ADevBuildPushesNothingAndIsNamed",
++			func(t *testing.T) lymrelease.Machine {
++				machine, _ := receiving(t)
++				machine.Production = false
++				return machine
++			}, 0, "dev build", 5, false},
++		{"ASigningMachineWhoseLymIsNoReleaseYetAwaitsTheReleaseOfIt", signing, 3, "this machine holds no verified release", 0, true},
++		{"ASigningMachineOnItsReleaseAwaitsNoReleaseOfAFarmThatRunsANewerOne",
++			func(t *testing.T) lymrelease.Machine {
++				machine := signing(t)
++				ref, tar := netkit.Plugin(t, "the plugin of the release")
++				netkit.Hold(t, machine, netkit.Release(t, signer, 5, "c0ffee", path, ref, tar), tar)
++				return machine
++			}, 7, "this machine's release is not newer than the farm's", 5, false},
++	}
++	for _, tt := range pushedNothing {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			machine := tt.machine(t)
++			opts, stop := start(t, path, &machine)
+ 
+-		conn := greetAs(t, opts.Addr, releasesHello(otherBuild, 0))
++			conn := greetAs(t, opts.Addr, releasesHello(otherBuild, tt.running))
+ 
+-		waitState(t, opts.Paths, buildDownNaming("dev build"))
+-		requireNothingPushed(t, conn, stop, 5)
+-	})
++			record := waitState(t, opts.Paths, buildDownNaming(tt.lacking))
++			if got := record.Farms[0].AwaitsOwnRelease; got != tt.awaitsOwn {
++				t.Errorf("AwaitsOwnRelease = %v; want %v", got, tt.awaitsOwn)
++			}
++			requireNothingPushed(t, conn, stop, tt.serial)
++		})
++	}
+ 
+ 	t.Run("AFarmOfThisBuildIsSentTheProvision", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index 6da09aba3..a9b8f1392 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -13,6 +13,7 @@
+ // No pointer on origin records the deployed commit, since machines take a new build at different times.
+ //
+ // On a machine holding a release key, a production deploy runs the hub's release gate key with the lym it installed.
++// Under a farm gate host that call runs on this machine while every listed peer lacks only the release it precedes.
+ // When that call passes, it signs a release:
+ // a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+ // The deploy reads that commit and those files before it builds lym,
