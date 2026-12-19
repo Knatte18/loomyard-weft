@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:15:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:19:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 test-cut-gate-report
@@ -1561,7 +1561,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-skipped-tests-hide-failures
 
 - 12-18 18:13 landing by ly:DOBBY: farm-skipped-tests-hide-failures: landed as b4513d4a4682
-- 12-18 17:16 run-start by ly:DOBBY: started the run's first pass
 
 ## burler-fix-rerun-no-review
 
