@@ -3,17 +3,17 @@
 **Create:**
 - `internal/webstercore/runlevel.go`
 - `internal/webstercore/runlevel_test.go`
-- `plan:internal/webstercore#MasterEndFacts` -> `type MasterEndFacts struct`
-- `plan:internal/webstercore#MasterEnd` -> `type MasterEnd int`
-- `plan:internal/webstercore#ClassifyMasterEnd` -> `func ClassifyMasterEnd(f MasterEndFacts) MasterEnd`
-- `plan:internal/webstercore#StartFailureWayForward` -> `func StartFailureWayForward(requirementsUnmet bool) string`
-- `plan:internal/webstercore#DoneFacts` -> `type DoneFacts struct`
-- `plan:internal/webstercore#DoneOutcome` -> `type DoneOutcome struct`
-- `plan:internal/webstercore#SettleDone` -> `func SettleDone(f DoneFacts) DoneOutcome`
-- `plan:internal/webstercore#BatchDoneFacts` -> `type BatchDoneFacts struct`
-- `plan:internal/webstercore#BatchDoneOffenders` -> `func BatchDoneOffenders(batches []BatchDoneFacts) []string`
-- `plan:internal/webstercore#ForkAuditShortfall` -> `func ForkAuditShortfall(audited, begun int) bool`
-- `plan:internal/webstercore#TestRunLevelRules` -> `func TestRunLevelRules(t *testing.T)`
+- `internal/webstercore#MasterEndFacts`
+- `internal/webstercore#MasterEnd`
+- `internal/webstercore#ClassifyMasterEnd`
+- `internal/webstercore#StartFailureWayForward`
+- `internal/webstercore#DoneFacts`
+- `internal/webstercore#DoneOutcome`
+- `internal/webstercore#SettleDone`
+- `internal/webstercore#BatchDoneFacts`
+- `internal/webstercore#BatchDoneOffenders`
+- `internal/webstercore#ForkAuditShortfall`
+- `internal/webstercore_test#TestRunLevelRules`
 
 **Edit:**
 - `internal/websterengine#Run`

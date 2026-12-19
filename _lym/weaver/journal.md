@@ -70,3 +70,14 @@ Reads:
 - `internal/webstercore/recordbatch.go`: JudgeSecretPaths, SecretCheckDue, PostBatchFacts and AnswerPostBatch
 - `internal/webstercore/recordbatch_test.go`: TestRecordOutcomeRules, the rule table of the batch record family
 - `internal/websterengine/recordbatch.go` lines 327-730: RecordBatch and failOnSecretPaths, with the core calls
+
+## Batch 07-run-level-rules, attempt 1
+
+The run level's rules are in internal/webstercore/runlevel.go; SettleDone is pure and finishMasterDone calls it again as the gate reason and the shell warnings become readable.
+webstercore's doc.go gained the run level paragraph; this card's gate reported no count-budget finding.
+runlevel.go's ratchet entry in cmd/lym/filelength_test.go is now 1458; the card gate skips that guard, and it passed when run by name in tier0.
+
+Reads:
+- `internal/webstercore/runlevel.go`: MasterEndFacts, DoneFacts, SettleDone, BatchDoneOffenders and ForkAuditShortfall
+- `internal/webstercore/runlevel_test.go`: TestRunLevelRules, the tier0 rule table of the run level family
+- `internal/websterengine/runlevel.go` lines 800-1025: Run's end-of-Master switch, finishMasterDone, mapMasterDone and verifyEveryBatchDone with their core calls

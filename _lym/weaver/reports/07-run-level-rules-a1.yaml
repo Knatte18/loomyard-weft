@@ -1,0 +1,14 @@
+status: OK
+head_sha: 5a841458c23e546da1a146841e883e58a890454c
+journal: |
+  The run level's rules are in internal/webstercore/runlevel.go; SettleDone is pure and finishMasterDone calls it again as the gate reason and the shell warnings become readable.
+  webstercore's doc.go gained the run level paragraph; this card's gate reported no count-budget finding.
+  runlevel.go's ratchet entry in cmd/lym/filelength_test.go is now 1458; the card gate skips that guard, and it passed when run by name in tier0.
+reads:
+  - path: internal/webstercore/runlevel.go
+    holds: "MasterEndFacts, DoneFacts, SettleDone, BatchDoneOffenders and ForkAuditShortfall"
+  - path: internal/webstercore/runlevel_test.go
+    holds: "TestRunLevelRules, the tier0 rule table of the run level family"
+  - path: internal/websterengine/runlevel.go
+    lines: 800-1025
+    holds: "Run's end-of-Master switch, finishMasterDone, mapMasterDone and verifyEveryBatchDone with their core calls"
