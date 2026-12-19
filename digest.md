@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:57:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:58:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-0ae4d0
+
+- 12-19 12:58 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-19 12:56 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
+- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
+- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
+- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## T4 reedcli-ctrlc-smoke-flaky
 
@@ -19,15 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T9 gatecli-test-cost-cut: depends_on, because Gate speed first: drop the wait on tent-policy-agent-cache; it shares internal/gatecli with gate-report-slowest-tests.
 - 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 - 12-19 09:47 board-write by ly:orch: created T9 gatecli-test-cost-cut (task), because gatecli is the costliest package in tier 2 (107 s CPU) and over its 60 s budget, so it sets the tier's wall time.
-
-## dobby-pass-wave-followup-0ae4d0
-
-- 12-19 12:56 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-19 12:29 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: released, status draft → none, because Draft offer gate-speed: release with T1; no operator hold, farm wait or disabled tool
-- 12-18 21:00 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: depends_on, because Draft offer gate-speed: chain on the three tasks whose paths meet internal/battencli or internal/dobbyengine; no operator hold in the body
-- 12-18 20:49 board-write by ly:orch: changed T1 dobby-pass-wave-followup-0ae4d0: body, handle E4 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged E5 dobby-pass-wave-followup-ea1338 into dobby-pass-wave-followup-0ae4d0, because Triage of E4 and E5: both need a driver-strand record battenshed reads without a process, in the same packages, so the bundling rule makes one solid darn task; its Discussion settles the record design, and the draft offer sets its waits on T52
-- 12-18 20:48 board-write by operator: created E4 dobby-pass-wave-followup-0ae4d0 (note)
 
 ## boardengine-broad-flow-tests
 
@@ -1492,7 +1493,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:20 landing by ly:DOBBY: stencil-shared-code-rules: landed as 47abf96d2283
 - 12-18 12:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 12:57 settle by arbiter: circling accept: Code-Bouncer round 1, because Decision escalation, round 1: arbiter rulings F4 keep Weaver's stricter OK rule as the diff states it (study decision 2 stays open for the operator), F6 keep the two twill writer-fork stencils sharing their resume rules through a fragment; F1 closed by 89468ff9f, no open BLOCKING finding, live gate not red.
 
 ## loomcli-core-landing-wiring
 
