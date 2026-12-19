@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-growth-guard
 
+- 12-19 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: option (a). The board entry names one way out, lym gate baseline raise <package> --reason <why>, the same verb as the cost rise and with no extra flag, so the coupling the change description states is kept as the narrower reading; option (b), a separate count-only raise kind, is not taken. The fixer states in the test count section of pattern/PATTERN-test-speed.md that the rise also drops the package's cost baselines until the landing sets them again; the raise Long help already says so. Round 1's re-review of the F1-F3 fixes also needs the round.
 - 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
