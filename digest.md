@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:13:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:13:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 deploy-race-two-landings
+
+- 12-19 18:13 board-write by operator: removed T3 deploy-race-two-landings
+- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: released, status draft → none, because triage of note deploy-race-two-landings: the made task carries no feature label and no operator hold
+- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
+- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
+- 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
 
 ## testtiming-redundancy-capped
 
@@ -366,13 +374,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
 - 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
 - 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
-
-## T3 deploy-race-two-landings
-
-- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: released, status draft → none, because triage of note deploy-race-two-landings: the made task carries no feature label and no operator hold
-- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: depends_on, because the triage line names this wait for note deploy-race-two-landings
-- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
-- 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
 
 ## T13 cold-restore-sent-bytes
 
