@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:30:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:32:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-panic-containment
+
+- 12-19 11:32 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.
+- 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
+- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
+- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## battencli-broad-flow-tests
 
@@ -244,14 +253,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
 - 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
-
-## dobby-pass-panic-containment
-
-- 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: released, status draft → none, because Triage release of a bug task made from its note.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
-- 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
-- 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
 
 ## run-scripts-in-repo-language
 
@@ -1466,9 +1467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:48 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 - 12-18 11:34 board-write by ly:orch: changed B1 tenter-bump-probe-fix: project none → closed-area; merged T22 tenting-approved-followup-6eea60 into tenter-bump-probe-fix
-- 12-18 11:31 board-write by ly:triage: changed B1 tenter-bump-probe-fix: triage_skip, because B1 waits on a release tag only the operator sets, so triage leaves it out until the skip is cleared.
-- 12-18 11:30 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
-- 12-18 11:30 board-write by ly:orch: created B1 tenter-bump-probe-fix (note)
 
 ## U2 tenter-release-probe-fix
 
@@ -1517,13 +1515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 11:34 settle by ly:orch: cancel --remove
 - 12-18 11:33 board-write by operator: changed T22 tenting-approved-followup-6eea60: status halted · Darn-Write → draft
-- 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 11:32 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
-- 12-18 11:32 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 11:31 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
-- 12-18 11:30 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9241 to ly:tenting-approved-followup-6eea60:darn, because the orch answered the forward of the question
 
 ## Events with no entry
 
@@ -1737,5 +1728,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 11:34 board-write by operator: changed T1 creel-machine-mail-peer-links: depends_on; changed T16 peer-start-root-steps: depends_on; changed T30 guards-refused-scoper-none: depends_on; changed P3 unattended-nights: order; changed T6 gate-package-rat-followup-6a6f0c: depends_on; changed T3 farm-own-user-test-leftover: depends_on; changed T23 scoper-none-silent-nested-module: depends_on; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T45 weave-batch-skew-misclassed: depends_on; changed T20 gate-place-ignores-host-load: depends_on; changed T32 farm-vcs-stamp-cost-split: depends_on; changed T21 farm-release-swa-followup-73d2f5: depends_on; changed T53 landing-cpu-baseline-noise-stops: depends_on; removed T15 farm-slots-from-approval; removed T14 drift-defer-parent-only; removed T9 finalize-gate-reruns-same-head
-- 12-18 11:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-bump-probe-fix`; notes waiting: none; notes gone: none; tasks released: none, because B1 bumps tenter to a release tag the operator has not yet set, and ten:orch mails the version once tagged, so its work waits on something outside this machine's agents; I set a triage_skip and made no task.
 
