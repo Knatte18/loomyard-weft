@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:15:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:15:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## wait-process-live-after-figures
+
+- 12-19 20:15 settle by ly:RELAY: started an answerer for question #10353 from ly:wait-process-live-after-figures:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:12 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
+- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
+- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
 
 ## test-cut-gate-report
 
@@ -62,14 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released
 - 12-19 19:58 board-write by ly:orch: changed T13 test-fold-ideengine: released, status draft → none, because Release the pilot now
 - 12-19 19:58 board-write by ly:orch: created T13 test-fold-ideengine (task), because Pilot named by test-cut-rank-by-cost (bd32b873c); its landing decides the rest of the wave
-
-## wait-process-live-after-figures
-
-- 12-19 20:12 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: released, status draft → none, because Release; its depends_on holds lym-wait-process-fold
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: profile none → research, recipe none → darn, because Triage option 1: darn research task after lym-wait-process-fold; deploy follows its landing
-- 12-19 19:24 board-write by ly:orch: changed T8 wait-process-live-after-figures: handle R2 → T8, kind note → task, status none → draft
-- 12-19 19:24 board-write by ly:orch: changed R2 wait-process-live-after-figures: handle E4 → R2, labels, because Triage option 1: a measurement with a committed report is research
 
 ## lym-wait-process-fold
 
@@ -1457,7 +1458,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: released, status draft → none, because Draft offer: release peer-machines with T17; no operator hold in T17 or the project body
 - 12-18 20:28 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: depends_on, because Draft offer: T17 designs the gate over the peer-link mail T1 is landing, so it waits on T1
 - 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: motif_reason, recipe none → motif, touches, because Triage of E4: a new gate design is a motif task (entry-types rule)
-- 12-18 20:15 board-write by ly:orch: changed T17 creel-machine-ma-followup-2b2ddd: handle E4 → T17, kind note → task, status none → draft, because E4 needs its own design of the cross-machine post gate, per its body; triage option 1
 
 ## dobby-catchup-board-ahead
 
@@ -1748,5 +1748,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 20:15 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
