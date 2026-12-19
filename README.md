@@ -47,7 +47,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 5m<br>5m | testkit |
 | T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Darn-Write | neve | `A [1]` | 5m<br>5m | testkit |
 | T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 5m<br>5m | testkit |
-| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Drift-Expect | neve |  | 4m<br>4m | testkit |
+| T17 | **Rewrite internal/fabriccli tests as broad flow tests** | [`fabriccli-broad-flow-tests`](design-fabriccli-broad-flow-tests.md) | darn | Darn-Write | neve |  | 4m<br>4m | testkit |
 
 ### Layer A (2)
 
@@ -96,7 +96,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 25m<br>25m |  |
+| E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 26m<br>26m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
