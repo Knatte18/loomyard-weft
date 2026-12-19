@@ -1,6 +1,6 @@
 # Cut the sleeps in internal/farmlive's tests
 
-`farmlive-test-sleep` · Task · enhancement, gate, testkit · starting · Seed-Child
+`farmlive-test-sleep` · Task · enhancement, gate, testkit · starting · Open-Window
 
 ## Goal
 
