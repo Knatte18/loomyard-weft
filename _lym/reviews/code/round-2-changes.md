@@ -1,0 +1,12 @@
+docs/benchmarks/running-tests.md
+docs/gate-farm.md
+docs/overview.md
+internal/gatecli/doc.go
+internal/gatecli/scope.go
+internal/gatecli/watchpaths.go
+internal/gatecore/watchpaths.go
+internal/gatecore/watchpaths_test.go
+internal/gateslot/template.yaml
+internal/gateslot/tiers.go
+pattern/PATTERN-test-speed.md
+tools/deploy/main.go
