@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:28:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:29:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## testtiming-redundancy-capped
 
+- 12-19 18:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 18:28 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the per-process data-segment limit on a Linux host that cannot cap a scope is Goal item 2's cap there, since item 1 asks for the parent to be capped as the child test already is, through the same internal/proc cap, which on such a host is that limit; a tree-wide cap without a scope is a new means outside the entry's touches and unverified on a farm host. The ruling leaves no fixer work, as round 1's F3 fix already states the weaker bound. Continue, not accept, because the judge's verdict was CONTINUE over F4 (MEDIUM design) and the fixer's F1 and F4 changes (RunMemoryCappedVia, signal forwarding, Pdeathsig with a locked thread) are unreviewed; round 2's focus covers them.
 - 12-19 18:13 settle by ly:RELAY: relayed ly:orch's answer to question #10266 to ly:testtiming-redundancy-capped:darn, because the orch answered the forward of the question
 - 12-19 18:13 settle by ly:orch: decision add: Peak RSS left unmeasured, because A loomcli redundancy run is what hung Neve; the agent shell refuses go run ./cmd/testtiming, and a before checkout outside the worktree needs a cross-run view the run lacks.
