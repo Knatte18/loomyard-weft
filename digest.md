@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:41:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:43:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fabriccli-broad-flow-tests
+
+- 12-19 12:43 landing by ly:DOBBY: fabriccli-broad-flow-tests: landed as a7439bf97a70
+- 12-19 11:47 settle by ly:RELAY: relayed ly:orch's answer to question #9943 to ly:fabriccli-broad-flow-tests:darn, because the orch answered the forward of the question
+- 12-19 11:47 settle by ly:orch: decision add: Option 1: broad flows, drop CLI re-tests of rules held lower down, because Duplicate coverage of rules owned by lower layers is the narrow-test pile the operator rejects, and the cost is the verb runs, not the fixtures; the bar was an estimate set before the package was measured. df347ad19 already moved repository config and remote URL reads in process, so option 3's premise needs checking first.
+- 12-19 11:46 settle by ly:RELAY: handed question #9943 on to ly:orch, because the answerer escalated: The records do not settle the scope call: it is a design choice they leave open, and option 1 may miss a stated bar. "Done when" in the board entry, repeated under Goal in the decision record, asks two things: "Every behaviour the old tests asserted is asserted by a flow test, or the change description names why it is dropped" and "The package's git calls per tier run, as `lym gate report` gives them, fall by at least half." The first line allows a drop that the change description explains. Neither line says which drops are acceptable, or that a fall under half passes. The asker estimates 35-50% for option 1 (recommended) and 10-20% for option 2, so choosing means deciding how much coverage to trade for the bar, or relaxing the bar. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and no plan exists. Option 3 changes production git calls, outside the entry's Aim ("Rewrite the tests of `internal/fabriccli`") and its `touches: internal/fabriccli`. Lines 9-10 of docs/research/test-git-call-sources.md say `git-lookups-in-process` already acted on the lookup cut, so the orch may want to check that option's premise (the 20% remote get-url and config --list share) before filing a task. The per-test call figures are the asker's own measurements, which I did not verify.
+- 12-19 11:46 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 11:46 settle by ly:RELAY: started an answerer for question #9943 from ly:fabriccli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 11:25 board-write by ly:orch: changed T17 fabriccli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
+- 12-19 11:24 board-write by ly:orch: created T17 fabriccli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## loomcli-broad-flow-tests
 
@@ -148,16 +159,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:40 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: released, status draft → none, because Release of triage task made from its note.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: depends_on, because Waits of note B2.
 - 12-18 21:39 board-write by ly:triage: changed T8 tenter-bytes-notice-names-no-run: handle B2 → T8, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of B2 alone: bug note becomes a darn solid task (spans the relay notice and forward sender) per entry-types.
-
-## fabriccli-broad-flow-tests
-
-- 12-19 11:47 settle by ly:RELAY: relayed ly:orch's answer to question #9943 to ly:fabriccli-broad-flow-tests:darn, because the orch answered the forward of the question
-- 12-19 11:47 settle by ly:orch: decision add: Option 1: broad flows, drop CLI re-tests of rules held lower down, because Duplicate coverage of rules owned by lower layers is the narrow-test pile the operator rejects, and the cost is the verb runs, not the fixtures; the bar was an estimate set before the package was measured. df347ad19 already moved repository config and remote URL reads in process, so option 3's premise needs checking first.
-- 12-19 11:46 settle by ly:RELAY: handed question #9943 on to ly:orch, because the answerer escalated: The records do not settle the scope call: it is a design choice they leave open, and option 1 may miss a stated bar. "Done when" in the board entry, repeated under Goal in the decision record, asks two things: "Every behaviour the old tests asserted is asserted by a flow test, or the change description names why it is dropped" and "The package's git calls per tier run, as `lym gate report` gives them, fall by at least half." The first line allows a drop that the change description explains. Neither line says which drops are acceptable, or that a fall under half passes. The asker estimates 35-50% for option 1 (recommended) and 10-20% for option 2, so choosing means deciding how much coverage to trade for the bar, or relaxing the bar. The record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and no plan exists. Option 3 changes production git calls, outside the entry's Aim ("Rewrite the tests of `internal/fabriccli`") and its `touches: internal/fabriccli`. Lines 9-10 of docs/research/test-git-call-sources.md say `git-lookups-in-process` already acted on the lookup cut, so the orch may want to check that option's premise (the 20% remote get-url and config --list share) before filing a task. The per-test call figures are the asker's own measurements, which I did not verify.
-- 12-19 11:46 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:46 settle by ly:RELAY: started an answerer for question #9943 from ly:fabriccli-broad-flow-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 11:25 board-write by ly:orch: changed T17 fabriccli-broad-flow-tests: released, status draft → none, because Operator 2026-12-19: gate speed by whole-package test restructures; full auto release.
-- 12-19 11:24 board-write by ly:orch: created T17 fabriccli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## tent-session-bytes-overrun
 
@@ -1353,7 +1354,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 tenting-dotnet-e100cd-decisions
 
 - 12-18 15:54 board-write by ly:orch: removed F2 tenting-dotnet-e100cd-decisions
-- 12-18 12:43 board-write by ly:orch: changed F2 tenting-dotnet-e100cd-decisions: depends_on
 
 ## F1 neve-gate-paral-150fed-decisions
 
@@ -1495,10 +1495,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 12:56 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep the removal of the replaced-binary restart. Commit 1886d6e76 added StartThroughReplacement as a stopgap until tenter's probe was fixed. Under v0.11.0 it is dead code whose doc comments are now false, and it would hide the replaced-binary half of the proof subtest. F2-F4 are fixed, no BLOCKING finding is open and the live gate is not red, so the ruling leaves no fixer work.
-- 12-18 12:41 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9288 to ly:tenter-bump-probe-fix:darn, because the orch answered the forward of the question
-- 12-18 12:41 settle by ly:orch: decision add: No test seam: the fix is the tenter v0.11.0 bump, because The probe fix lives in tenter (ten:namespaces-probe-replaced-binary, released as v0.11.0); loomyard holds no defect of its own, so no loomyard test can fail on base.
-- 12-18 12:41 settle by ly:AUTONOMY: handed question #9288 on to ly:orch, because the answerer escalated: The question asks to record a decision with `lym loom decision add` under a title opening 'No test seam'. An answerer never records a decision, and a `lym` verb that changes a run is refused to it. The board entry body and the decision record (Goal only; Scope, Decisions, Constraints and Acceptance criteria are empty) say only that loomyard bumps the tenter module. Neither says whether the red-first gate may pass on base or waives a test seam for a dependency-only fix. That is a design choice the record leaves open, so the orch decides it. The run has no plan under `_lym/plan`.
-- 12-18 12:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
