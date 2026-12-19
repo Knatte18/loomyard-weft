@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:03:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:04:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B1 deploy-race-two-landings
+## T3 deploy-race-two-landings
 
+- 12-19 17:04 board-write by ly:triage: changed T3 deploy-race-two-landings: handle B1 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note deploy-race-two-landings: a bug note becomes a darn task; solid since it changes release signing
 - 12-19 17:03 board-write by ly:orch: created B1 deploy-race-two-landings (note)
 
 ## fixture-pair-add-followup-603b7a
