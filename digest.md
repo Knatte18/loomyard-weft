@@ -3,25 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T17:40:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-dobby-batten
-
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:39 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
-- 12-19 15:39 settle by ly:orch: decision add: A wired tier0 test that alone holds a rule moves into the flow or a row, because Extending an existing table or flow before keeping or adding a test func is the cut's method and the rule test-growth-guard writes down.
-- 12-19 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:18 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 14:58 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
-- 12-19 14:57 board-write by operator: changed T12 test-cut-dobby-batten: discussed, record_body_sha256
-- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
-- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
-
 ## test-cut-cli-misc
 
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10138 to ly:test-cut-cli-misc:plan, because the answerer answered within the run's records
 - 12-19 15:51 settle by ly:RELAY: recorded the answerer's decision "D2 moves no function for the configured-dir, parent-orch and root-hold families" on question #10138 from ly:test-cut-cli-misc:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: D2's heading and first paragraph (a decision moves into a pure function, and a row never builds another module's output), D2's bound that a rule already pure does not move and only its tests fold, D5 'Deleted' (an assertion that re-checks a lower package's own answer goes; the package's decision over that answer stays tested), the Goal, and carry-over d2-lists-families-its-criterion-excludes.
@@ -41,6 +25,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
 - 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
+
+## test-cut-dobby-batten
+
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:39 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
+- 12-19 15:39 settle by ly:orch: decision add: A wired tier0 test that alone holds a rule moves into the flow or a row, because Extending an existing table or flow before keeping or adding a test func is the cut's method and the rule test-growth-guard writes down.
+- 12-19 15:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:18 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 14:58 board-write by operator: replaced the decision record of T12 test-cut-dobby-batten
+- 12-19 14:57 board-write by operator: changed T12 test-cut-dobby-batten: discussed, record_body_sha256
+- 12-19 14:22 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:22 board-write by ly:orch: changed T12 test-cut-dobby-batten: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T12 test-cut-dobby-batten: depends_on
+- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## test-cut-board-creel-slack
 
