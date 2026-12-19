@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:17:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:17:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 farm-refuses-during-deploy-gap
 
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
 - 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
 - 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
 - 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
@@ -1761,6 +1762,5 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:28 board-write by operator: changed F2 trial-step3-rer-1b9c97-decisions: depends_on; removed T4 trial-step3-rerun-cs-sbone; removed T28 burler-fix-no-review-on-resume
 - 12-18 20:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:17 board-write by operator: changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; changed T2 budget-findings-halt-landing: depends_on; changed T5 gitrepo-empty-ref-race: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed E2 dobby-reexec-hold-bound: depends_on; removed T3 farm-own-user-test-leftover; removed T8 dobby-runs-in-process
-- 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:17 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
