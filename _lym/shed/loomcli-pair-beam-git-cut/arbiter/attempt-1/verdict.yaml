@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated with cause decision, and the task's scope is closed.
+  The verifier has closed both BLOCKING findings: F1 by f31df403d and F2 by 83fb7ffd6 and cf6206b07.
+  The ledger leaves no BLOCKING entry open, the escalation reads live_red false, and the fixer reports tier1 green over all three packages.
+  The only decision finding is F3, which the board entry and the decision record do not settle.
+  I ruled it as a gap I accept.
+  The listing is the board entry's means of picking the cuts, and its Done-when line asks only for the fall and for every rule staying tested.
+  The census calls that the record's first added entry allowed made the listing.
+  Its result drove the record's second added entry and is the change description's breakdown of the remaining git cost by caller.
+  The ruling leaves the fixer no work, so I accepted the round.
+verbs:
+  - |-
+    lym loom circling accept loomcli-pair-beam-git-cut --why "Arbiter ruling F3: the per-package git listing was the measurement step that chose the cuts, done through the census calls the record's first added entry allowed and acted on in its second added entry and the change description's caller breakdown; not a separate deliverable, so no fixer work. F1 and F2 are closed by the verifier, no BLOCKING finding is open and the live gate is not red."
+rulings:
+  - finding: F3
+    call: Dropped as a deliverable. The per-package listing was the measurement step that chose the cuts, made by the allowed census calls and acted on in the record's second added entry, so the fixer changes nothing.
