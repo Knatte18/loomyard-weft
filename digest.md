@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:11:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:11:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-reads-in-process
+
+- 12-19 15:11 landing by ly:DOBBY: git-reads-in-process: landed as 01ccb3803fec
+- 12-19 15:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 15:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-19 15:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: accept 5,404 tier1 git calls for internal/fabricengine as the outcome, per the parent's recorded ruling parent-4c461b; no fixer work, follow-up note for the test-rig git. Round 2 is at the hard cap with no BLOCKING finding and no red gate.
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:orch: resume
+- 12-19 14:48 settle by ly:orch: circling continue: Code-Bouncer round 1
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 14:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
+- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
+- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## T9 test-cut-webster
 
@@ -75,25 +95,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
 - 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
-
-## git-reads-in-process
-
-- 12-19 15:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 15:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-19 15:02 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: accept 5,404 tier1 git calls for internal/fabricengine as the outcome, per the parent's recorded ruling parent-4c461b; no fixer work, follow-up note for the test-rig git. Round 2 is at the hard cap with no BLOCKING finding and no red gate.
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:orch: resume
-- 12-19 14:48 settle by ly:orch: circling continue: Code-Bouncer round 1
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:48 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 14:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
-- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
-- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## T1 test-cut-shuttle
 
@@ -1533,7 +1534,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:48 board-write by ly:orch: changed T13 circling-continue-ignores-grant: depends_on
 - 12-18 16:47 board-write by ly:orch: changed T13 circling-continue-ignores-grant: touches
 - 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: released, status draft → none, because Release of the task made from note B1 by the triage release write.
-- 12-18 15:11 board-write by ly:triage: changed T13 circling-continue-ignores-grant: depends_on, because Chain after the last of its note waits; the others come before these two.
 
 ## intake-untrusted-flood
 
