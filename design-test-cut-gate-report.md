@@ -1,6 +1,6 @@
 # Replace gatecli's and the report engine's narrow tests with broad flows
 
-`test-cut-gate-report` · Task · enhancement, testkit · running · Parts-Write
+`test-cut-gate-report` · Task · enhancement, testkit · running · Parts-Plan-Write
 
 Decision record: [Sketch](decision-test-cut-gate-report.md)
 
