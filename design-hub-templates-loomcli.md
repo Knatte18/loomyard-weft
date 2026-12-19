@@ -1,6 +1,6 @@
 # Copy loomcli's test hubs from shared hubforge templates
 
-`hub-templates-loomcli` · Task · enhancement, gate, testkit · running · Preflight
+`hub-templates-loomcli` · Task · enhancement, gate, testkit · running · Record-Write
 
 ## Goal
 
