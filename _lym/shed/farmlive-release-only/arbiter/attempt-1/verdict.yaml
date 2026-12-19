@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with no refusal, no BLOCKING finding and the scope closed.
+  The one decision finding, F1, asks whether the crash-report .NET test stays out of task gates by marker (b) or runs in them on a watched change (a).
+  The board entry settles it for (a): farmlive's tier1 and tier2 tests move to the new tier, and a diff touching internal/farmlive or the farm, release and peer code still runs them in that run's gate.
+  Option (b) also needs a marker naming release, which PATTERN-test-speed says refuses every gate until the hub declares gates.release, and the decision record leaves that config until after landing.
+  The ruling leaves the fixer work: the false stated reason in the landing summary, and the PATTERN carve-out, which should say plainly why the test is accepted there.
+  So I ruled F1 in scope and continued. The judge's own verdict was CONTINUE anyway, because of F3.
+verbs:
+  - |-
+    lym loom circling continue farmlive-release-only --in-scope F1 --why "Arbiter ruling F1: option (a). ..."
+rulings:
+  - finding: F1
+    call: |-
+      Option (a). Keep TestRunnerCopiesTheCrashReportOfACrashedDotnetRuntime in tier5 with no //lym:only marker. Reword the upkeep carve-out in pattern/PATTERN-test-speed.md to say that this tier5 .NET test runs at a task key whose change touches a gate.tiers.tier5.watch_paths path, and that this is accepted because a farm change must be proved before it lands. Replace "tier5 already keeps the test out of every task gate" in _lym/landing/summary.md with that same account.
