@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T08:50:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T08:53:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-machine-mail-link-gate
+
+- 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
+- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
+- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## T11 api-retry-prompt-new-wording
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
 - 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
-
-## creel-machine-mail-link-gate
-
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## cost-baseline-gate-noise-floor
 
@@ -1322,7 +1323,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tmuxkit-closure-cut
 
 - 12-18 10:46 landing by ly:DOBBY: tmuxkit-closure-cut: landed as d135580de93d
-- 12-18 08:51 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 
 ## dobby-pass-wave-cpu
 
