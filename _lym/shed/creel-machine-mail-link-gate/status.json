@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -122,6 +122,54 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-machine-mail-link-gate/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-19T09:17:13Z",
+      "started_at": "2026-12-19T08:51:45Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T09:08:45.153134066Z",
+          "end": "2026-12-19T09:08:45.181306448Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T09:16:16.947797288Z",
+          "end": "2026-12-19T09:16:16.97691992Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T09:08:45.29668735Z",
+          "end": "2026-12-19T09:11:11.235145179Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-19T09:11:11.821292532Z",
+          "end": "2026-12-19T09:16:16.861739181Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T09:16:17.103365199Z",
+          "end": "2026-12-19T09:17:12.065627946Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-19T09:17:12.250221818Z",
+          "end": "2026-12-19T09:17:12.257678506Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer"
     }
   ],
   "product": {
