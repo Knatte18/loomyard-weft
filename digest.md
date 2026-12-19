@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:02:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:05:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-gate-remaining-calls
+
+- 12-19 13:05 run-start by ly:DOBBY: started the run's first pass
+- 12-19 09:40 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: released, status draft → none, because triage release of the bug task made from note dobby-pass-gate-remaining-calls, waits set
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
+- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## reedcli-ctrlc-smoke-flaky
 
@@ -543,13 +551,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T2 dobby-pass-gate-remaining-calls
-
-- 12-19 09:40 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: released, status draft → none, because triage release of the bug task made from note dobby-pass-gate-remaining-calls, waits set
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## cost-baseline-gate-noise-floor
 
@@ -1508,11 +1509,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## gate-package-rat-followup-6a6f0c
 
 - 12-18 13:15 landing by ly:DOBBY: gate-package-rat-followup-6a6f0c: landed as 8e23250ff96c
-
-## tenter-bump-probe-fix
-
-- 12-18 13:05 landing by ly:DOBBY: tenter-bump-probe-fix: landed as 7da13a60355a
-- 12-18 13:05 board-write by operator: removed T12 tenter-bump-probe-fix
 
 ## Events with no entry
 
