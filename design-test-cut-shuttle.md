@@ -1,6 +1,6 @@
 # Replace the shuttle engine's narrow tests with broad flows
 
-`test-cut-shuttle` · Task · enhancement, testkit · running · Drift-Baseline
+`test-cut-shuttle` · Task · enhancement, testkit · running · Parts-Write
 
 Decision record: [Sketch](decision-test-cut-shuttle.md)
 
