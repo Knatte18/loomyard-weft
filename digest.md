@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-shed
 
+- 12-19 15:03 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 15:03 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:02 settle by arbiter: circling accept: Discussion-Bouncer round 2
 - 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
