@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:43:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:43:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 stale-five-hour-window-shown
@@ -1601,6 +1601,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 19:43 settle by ly:triage: the triage agent settled its line: tasks made: `stale-five-hour-window-shown` (`stale-five-hour-window-shown`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stale-five-hour-window-shown`, because Made the bug note B1 a darn task of profile light (now T3), with touches internal/shuttleengine/claudeengine, and released it with no depends_on, as it names no wait and no open task overlaps it.
 - 12-19 19:43 board-write by operator: changed T6 stale-branch-baseline-halt: depends_on; removed T3 release-gate-farm-deadlock
 - 12-19 19:43 settle by ly:AUTONOMY: started the triage agent ly:triage over stale-five-hour-window-shown, because the note-to-task row gives the module the line's notes
 - 12-19 19:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
