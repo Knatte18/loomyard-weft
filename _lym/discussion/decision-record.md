@@ -71,9 +71,14 @@ A fold makes no production edit: its table gains the rows the deleted cases need
     and the by-entry merge `FabricReplay.Apply` (`internal/boardengine/replay.go`), under the tier0 `TestFabricReplay`.
   - The cases of `TestBoardWrites_UnderTheSkipVariables` (`internal/boardengine/statuspushed_integration_test.go`),
     an owner written with no commit under `BOARD_SKIP_GIT` and a status committed with no push under `BOARD_SKIP_PUSH`,
-    become rows of D5's concurrent-writer flow or its push and replay flow;
-    those rows run serially, since they set the process environment with `t.Setenv`, which a parallel test cannot.
-    The branch they pin is the writers' own, as in `SetOwners`'s `cfg.SkipGit || cfg.SkipPush` test (`internal/boardengine/ownerset.go:190`) and `commitBoardWriteAndPush`'s (`internal/boardengine/registrysetter.go:177`).
+    become rows of D5's writer flows.
+    The `BOARD_SKIP_GIT` row pins `SetOwners`'s `cfg.SkipGit || cfg.SkipPush` branch (`internal/boardengine/ownerset.go:190`),
+    stays a `SetOwners` call and is a row of the concurrent-writer flow.
+    The `BOARD_SKIP_PUSH` row pins `Board.writePushed`'s `b.skipGit || b.skipPush` branch (`internal/boardengine/board.go:488`), which `Board.SetStatusPushed` takes (`board.go:435-436`);
+    it stays a `SetStatusPushed` call and is a row of the push and replay flow.
+    Neither row reaches `commitBoardWriteAndPush`, which only the hold and registry writers call (`holdwrite.go:89`, `registrysetter.go:160`).
+    The top-level test of each flow that holds a skip row never calls `t.Parallel`, since `t.Setenv` panics under a parallel ancestor (`statuspushed_integration_test.go:184`);
+    its other rows may still run as parallel subtests, and the skip rows run as serial subtests.
     `TestApplySkipEnv` stays as the test of the environment fold, since `ApplySkipEnv` reads `os.Getenv` and is not pure.
 - `internal/boardcli`, move: the run-settings refusals decided in `prepareEntrySettings` and the `refuse` functions of `internal/boardcli/runsettings.go`, over a `*boardengine.Board`;
   and the intake filtering and close decisions inside `strandListing`, `intakeImport` and `intakeClose` in `internal/boardcli/intake.go`.
@@ -109,8 +114,13 @@ A package's broad flows are tests of its external test package, entering through
 and their support moves into one rig file in that test package; `internal/creelengine`'s store and daemon builders share it.
 `internal/creelcli` has no external test package, since every test file there is `package creelcli`,
 so its flows and rig stay in its internal test files, and the rig replaces the per-file builders there.
-The helpers of `internal/creelcli/smoke_helpers_test.go` that the tier3 `internal/creelcli/smoke_llm_test.go` uses stay unchanged.
-The per-file builders it replaces go, such as `internal/boardengine`'s per-concept `newXBoard` helpers, the two `internal/creelcli` rigs and `internal/slackengine`'s per-loop harnesses.
+The per-file builders it replaces go, such as `internal/boardengine`'s per-concept `newXBoard` helpers,
+`internal/creelcli/cli_test.go`'s `newRig`, `newHookRig` and `addHub` and `TestCreelCLI`'s `orchRig` closure over `newRig`, whose hub copies move into each flow as the hub rule below says,
+and `internal/slackengine`'s per-loop harnesses.
+Every helper of `internal/creelcli/smoke_helpers_test.go`, which both smoke tiers share, stays unchanged, and so do these builders:
+`newSmokeHub` (`internal/creelcli/smoke_helpers_test.go:49`), which the tier3 `smoke_llm_test.go` and the tier2 `smoke_tmux_test.go` build on;
+`newBrokerHub` (`internal/creelcli/smoke_broker_test.go:121`), which builds on `newSmokeHub` (`smoke_broker_test.go:158`) and serves `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker`, which D5 keeps;
+and `newStubbedDelivery` (`internal/creelcli/delivery_test.go:187`), which builds no hub and wires stubs into the delivery of a hub its caller passes.
 D1's tables over unexported functions need no rig.
 The rig holds no helper that builds a hub or a repository: each flow calls `internal/hubforge` or `gitkit` itself and takes `*hubforge.Hub` directly, never wrapped in a fixture type of its own.
 `internal/slackengine`'s rig carries the existing Slack stand-ins over unchanged and writes no new answer content into them.
@@ -135,19 +145,46 @@ and a builder call left in each flow keeps D7's cap counting each hub step.
   the store tables keep at least one case per rule family D3 does not move, plus the cases D6 keeps.
 - `internal/creelcli`, in its internal test files as D4 says: `TestCreelCLI` copies only the hubs its steps need.
   `hubgeom.CreelGeometry` derives the socket, journal, lock, daemon log and flag directory from the hub path alone, so the steps on one hub share its daemon, socket and journal.
-  The steps that touch only pair-scoped mail share one hub and its daemon, run in order, each on pair slugs of its own.
-  The cross-hub post and read step copies its second hub itself through `internal/hubforge`, as `addHub` does today.
-  Each `hubs` step keeps a fresh registry and copies the hubs it records, since it asserts on every hub its registry lists.
-  A step that plants or breaks hub-level state never runs on a shared hub:
-  the malformed journal line and the removed shortname record keep a hub of their own, and the daemon log truncation keeps its own temp directory.
-  The plan reads each subtest's setup to find any other step that changes hub-level state.
+  Pair slugs separate none of the rest a daemon carries:
+  what `startDaemon` hands `creelengine.Run` at start, the rig's fake delivery, daemon clock, bridge and `parentLive` (`internal/creelcli/cli_test.go:411-441`),
+  and the journal's one id counter (`internal/creelengine/fold.go:318`).
+  The client clock and the client seam are one per rig as well (`cli_test.go:361-385`), and each fake clock keeps every wait it was handed.
+  A step runs on the shared hub and daemon, in order and on pair slugs of its own, only when it asserts no literal message id and no empty or unfiltered log,
+  sets no daemon start option, adds no pair, holds no hub lock, sets no delivery-wide fault, awaits or advances no wait of either clock,
+  uses no program's mailbox and no hub-level strand, and reads only fake delivery state of its own strands.
+  Each subtest of `TestCreelCLI` is placed as follows, by its line in `cli_test.go`:
+  - The shared hub and daemon: the daemon beside a live daemon (`:689`), read into an output that cannot be written (`:1595`), a refusal into an output that cannot be written (`:1826`) and a program client in a non-orch strand's pane (`:2176`);
+    and, needing a hub but no daemon, the hub subdirectory refusal (`:663`), the daemon's hub-path refusals (`:679`) and the group help (`:1079`).
+  - A hub of its own with no daemon on its socket: a verb with no daemon (`:744`), hook-wait with no daemon (`:1481`), the malformed journal line (`:704`)
+    and every Go client call against a daemon that never answers (`:2340`), which listens on the socket itself.
+  - A hub and daemon of its own for a literal id or an empty or unfiltered log:
+    post refuses a wrong form (`:755`, an empty log at `:773`), post `--expect-reply` (`:982`, ids 1 and 2), read as text and envelope (`:1247`, ids 1 and 2),
+    the stalled log event (`:1202`, one stalled event in the whole log), the hook-read steps (`:1321`, `:1343`, `:1365`, `:1387`, `:1408`)
+    and the hook-wait steps (`:1444`, `:1493`, `:1529`), each asserting `hookLine` ids or `log --id 1`.
+  - A hub and daemon of its own for a pair, a lock or a start option:
+    post `--parent` (`:778`, pair `b` at `:780`, no posted event at `:796`), the tented post `--parent` (`:821`, pair `b` at `:823`, `parentLive` set before start at `:833`),
+    the run-relay post `--parent` (`:849`, pair `t` at `:851`, the dobby lock at `:864-873`)
+    and the cross-machine gate (`:2254`, its bridge set before start at `:2268`).
+  - A hub and daemon of its own for journal records planted before the daemon starts: the carried entry (`:1225-1236`) and the inbound mail (`:1284-1298`).
+  - A hub and daemon of its own for a clock wait: receiver_live (`:950`), post `--wait-reply` unanswered (`:1022`), the EXTERNAL outcomes (`:1091`),
+    the two stall steps (`:1146`, `:1177`), the reminded event (`:1559`), a waiting verb's envelope (`:1630`) and read of a returned message (`:1854`).
+  - A hub and daemon of its own for delivery-wide state: post `--interrupt` (`:931`), which asserts every interrupt the delivery recorded,
+    and a verb whose answer cannot be written (`:1736`), which sets the delivery-wide interrupt error at `:1777`.
+  - A hub and daemon of its own for the hub's orch or a program's mailbox: the steps `orchRig` builds today (`:1986`, `:2016`, `:2041`, `:2089`, `:2128`, `:2197`, `:2217`, `:2310`)
+    and the reply probe from a non-orch pane (`:2065`), which posts to the hub's orch.
+  - The cross-hub post and read step (`:620`) copies its second hub itself through `internal/hubforge`, as `addHub` does today.
+  - Each `hubs` step (`:491`) keeps a fresh registry and copies the hubs it records, since it asserts on every hub its registry lists;
+    the removed shortname record is one of them.
+  - No hub: the standalone repository refusal (`:476`), the pid line writer (`:730`), the daemon log truncation (`:1889`), which keeps its own temp directory,
+    the daemon reap (`:1934`) and the Go client outside a hub (`:2407`).
   It keeps the CLI-owned flows: `hubs`, cross-hub post and read, `post --parent`, tented `--parent`, and the post, wait and read cycle.
   `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` keeps every behaviour `pattern/PATTERN-strand-broker.md` and `pattern/PATTERN-tent-git-writes.md` say it holds, refusals included, and the step functions those files name;
   only calls that repeat a held behaviour go.
 - `internal/slackengine`: one flow per loop (inbound, outbound, bridge in, bridge out, holder, keeper, relay) over the shared rig,
   with the D3 rules as tables.
 
-Rationale: the shared hub cuts the copy per subtest that makes most of `internal/creelcli`'s git calls;
+Rationale: the shared hub takes the hub copy off each step it holds, and every other step keeps its own copy, since it reads daemon-wide state;
+the rest of the cut of `internal/creelcli`'s hub copies comes from D6's deletions;
 the broker test is the holder two PATTERN backgrounds name for the tent's security bounds.
 
 ### D6 — What is deleted
@@ -240,13 +277,20 @@ Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a
 
 None.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - creelcli-no-external-test-package (class design, severity MEDIUM, open in rounds 1, 2)
+  - skip-bypass-fold-drops-writer-branches (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - D1: each moved rule is an unexported function of its own package, with a tier0 table test in an internal test file of that package whose expected values are literals.
 - D2: each moved refusal's table rows assert its words and way forward from literals; `internal/slackcli` and every other importer build and pass with no edit.
-- D3: each family D3 names has tier0 table rows, or rows of the D5 flow D3 names for it, or D8's map records it as folded, with the reason.
-- D4: Review: each package's flows share one rig file in its external test package, or for `internal/creelcli` in its internal test files, the per-file builders D4 names are gone, and the rig holds no hub or repository builder.
-- D5: new tests' intents and tiers: the four `internal/boardengine` tier1 flows and its tier0 verb-family tests; `internal/boardcli`'s intake table flow (tier0); `internal/creelcli`'s `TestCreelCLI` with one shared hub and daemon for its pair-scoped steps, a second hub its cross-hub step copies, a fresh registry and the hubs it records for each `hubs` step, and a hub of its own for each step that breaks hub-level state (tier1); one `internal/slackengine` flow per loop (tier0).
+- D3: each family D3 names has tier0 table rows, or rows of the D5 flow D3 names for it, the `BOARD_SKIP_GIT` row in the concurrent-writer flow and the `BOARD_SKIP_PUSH` row in the push and replay flow, or D8's map records it as folded, with the reason.
+- D4: Review: each package's flows share one rig file in its external test package, or for `internal/creelcli` in its internal test files, the per-file builders D4 names as replaced are gone, the builders it names as staying remain, and the rig holds no hub or repository builder.
+- D5: new tests' intents and tiers: the four `internal/boardengine` tier1 flows and its tier0 verb-family tests; `internal/boardcli`'s intake table flow (tier0); `internal/creelcli`'s `TestCreelCLI` with one shared hub and daemon for the steps D5 places on it, a hub of its own for each step D5 places apart, a second hub its cross-hub step copies, and a fresh registry and the hubs it records for each `hubs` step (tier1); one `internal/slackengine` flow per loop (tier0).
 - D5: Review: `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` still asserts every behaviour `pattern/PATTERN-strand-broker.md` and `pattern/PATTERN-tent-git-writes.md` list for it.
 - D6: Review: every deleted top-level test, subtest and table case appears in D8's map under the family whose row or kept flow now holds its rule.
 - D7: the three cap tests are tier0 and fail when the directory's builder call sites exceed the cap, and each cap equals the count the change leaves.
