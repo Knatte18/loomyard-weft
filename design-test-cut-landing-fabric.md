@@ -38,3 +38,6 @@ Read these commits before Discussion and follow their method:
 ## How to run it
 
 The change is wide: hand each package to its own subagent in the plan's batches.
+## Deleting tests
+
+The plan gives the deletion of narrow tests one card per package, working from the list that `go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package>` prints, never one card per test; cards are written only for the new broad flows and core rows (operator, 2026-12-19).
