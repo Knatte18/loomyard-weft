@@ -60,5 +60,10 @@
       "reason": "child running → blocked at Darn-Write",
       "machine": "neve"
     }
-  ]
+  ],
+  "cancel": {
+    "started_at": "2026-12-19T17:56:49+01:00",
+    "machine": "neve",
+    "remove": true
+  }
 }
