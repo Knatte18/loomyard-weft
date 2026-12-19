@@ -664,7 +664,7 @@
       "id": 3154,
       "handle": "T2",
       "slug": "land-notice-missing-on-landing",
-      "title": "No landing notice reached the orch when a task landed",
+      "title": "A landing notice waits for the batched dobby report instead of reaching the orch at once",
       "kind": "task",
       "labels": [
         "bug",
@@ -682,10 +682,10 @@
         "internal/beamcli/dobbydeps.go"
       ],
       "isolated": false,
-      "brief": "testtiming-redundancy-memory landed as dea5cc256 at 19:06 on 2026-12-19 with land_notice on, and the orch got no notice",
-      "body": "## What happened\n\nOn 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56.\nThe prime beam config reads `land_notice: on`, and the task sets no `run_settings` override.\nNo landing notice reached `ly:orch`: no creel mail, no relay or autonomy forward.\nThe orch was waiting for it to lift nine holds, so they stood until the operator asked.\nThe board tidy line that came after reported 5 earlier landings and did not include this one.\n\n## Find out\n\n- Whether the dobby sent the notice and where it went, from its trace logs around 19:07.\n- Whether the deploy that followed the landing (8f03d9513, a mid-deploy commit) dropped it.\n- Fix the cause, so a landing with land_notice on always reaches the orch.",
+      "brief": "testtiming-redundancy-memory landed at 19:06 on 2026-12-19; its notice reached the orch only in a batched dobby report about 40 minutes later",
+      "body": "## What happened\n\nOn 2026-12-19, `testtiming-redundancy-memory` landed as dea5cc256 at 19:06:56, with `land_notice: on`.\nThe orch got no mail of its own for it.\nThe line `testtiming-redundancy-memory: landed as dea5cc2561e9` came only as one of seven events in a `[dobby report]` batch, about 40 minutes later.\nThe orch was waiting for that landing to lift nine holds, so the runs stood still until the operator asked.\n\n## Scope\n\nA landing notice of a task with `land_notice` on reaches the orch as its own creel mail when the task lands, never only inside the batched report.",
       "created": "2026-12-19T18:32:28Z",
-      "revised": "2026-12-19T18:32:55Z",
+      "revised": "2026-12-19T18:48:00Z",
       "released": "2026-12-19T18:32:59Z",
       "profile": "light"
     },
