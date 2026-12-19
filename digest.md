@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:59:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:59:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 test-fold-ideengine
+## test-fold-ideengine
 
+- 12-19 20:59 landing by ly:DOBBY: test-fold-ideengine: landed as a4c89e3b1578
 - 12-19 20:58 board-write by operator: removed T13 test-fold-ideengine
 - 12-19 20:48 settle by ly:RELAY: relayed the answerer's answer to question #10383 to ly:test-fold-ideengine:describe, because the answerer answered within the run's records
 - 12-19 20:48 settle by ly:RELAY: started an answerer for question #10383 from ly:test-fold-ideengine:describe, because an answerer reads the run's records before its question reaches the orch
