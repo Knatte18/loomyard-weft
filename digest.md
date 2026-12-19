@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:40:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:40:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-growth-guard
+
+- 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
+- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## T4 farm-keep-runs-on-septim
 
 - 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: released, status draft → none, because Operator: everything that can should run on Septim.
 - 12-19 14:35 board-write by ly:orch: changed T4 farm-keep-runs-on-septim: depends_on
 - 12-19 14:35 board-write by ly:orch: created T4 farm-keep-runs-on-septim (task)
-
-## T20 test-growth-guard
-
-- 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
-- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## baseline-stale-branch
 
