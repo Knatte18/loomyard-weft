@@ -3,15 +3,15 @@
 **Create:**
 - `internal/webstercore/clireset.go`
 - `internal/webstercore/clireset_test.go`
-- `plan:internal/webstercore#ResetModeFacts` -> `type ResetModeFacts struct`
-- `plan:internal/webstercore#ResetMode` -> `type ResetMode int`
-- `plan:internal/webstercore#ChooseResetMode` -> `func ChooseResetMode(f ResetModeFacts) ResetMode`
-- `plan:internal/webstercore#TentedResetRefusal` -> `func TentedResetRefusal(target, reportHead string, brokered bool) string`
-- `plan:internal/webstercore#PushesRecords` -> `func PushesRecords(hasPusher, skipGit, skipPush bool) bool`
-- `plan:internal/webstercore#ResetSyncFacts` -> `type ResetSyncFacts struct`
-- `plan:internal/webstercore#ResetSyncAnswer` -> `type ResetSyncAnswer int`
-- `plan:internal/webstercore#AnswerResetSync` -> `func AnswerResetSync(f ResetSyncFacts) ResetSyncAnswer`
-- `plan:internal/webstercore#TestCLIResetRules` -> `func TestCLIResetRules(t *testing.T)`
+- `internal/webstercore#ResetModeFacts`
+- `internal/webstercore#ResetMode`
+- `internal/webstercore#ChooseResetMode`
+- `internal/webstercore#TentedResetRefusal`
+- `internal/webstercore#PushesRecords`
+- `internal/webstercore#ResetSyncFacts`
+- `internal/webstercore#ResetSyncAnswer`
+- `internal/webstercore#AnswerResetSync`
+- `internal/webstercore_test#TestCLIResetRules`
 
 **Edit:**
 - `internal/webstercli#websterCLI.reset`

@@ -3,13 +3,13 @@
 **Create:**
 - `internal/webstercore/classify.go`
 - `internal/webstercore/classify_test.go`
-- `plan:internal/webstercore#ViolationFacts` -> `type ViolationFacts struct`
-- `plan:internal/webstercore#ViolationStep` -> `type ViolationStep int`
-- `plan:internal/webstercore#StepClassifyViolation` -> `func StepClassifyViolation(f ViolationFacts) ViolationStep`
-- `plan:internal/webstercore#BegunCardFacts` -> `type BegunCardFacts struct`
-- `plan:internal/webstercore#BegunCardVerdict` -> `type BegunCardVerdict int`
-- `plan:internal/webstercore#JudgeBegunCard` -> `func JudgeBegunCard(f BegunCardFacts) BegunCardVerdict`
-- `plan:internal/webstercore#TestClassifyRebaselineRules` -> `func TestClassifyRebaselineRules(t *testing.T)`
+- `internal/webstercore#ViolationFacts`
+- `internal/webstercore#ViolationStep`
+- `internal/webstercore#StepClassifyViolation`
+- `internal/webstercore#BegunCardFacts`
+- `internal/webstercore#BegunCardVerdict`
+- `internal/webstercore#JudgeBegunCard`
+- `internal/webstercore_test#TestClassifyRebaselineRules`
 
 **Edit:**
 - `internal/websterengine#ClassifyViolation`

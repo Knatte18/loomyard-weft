@@ -81,3 +81,20 @@ Reads:
 - `internal/webstercore/runlevel.go`: MasterEndFacts, DoneFacts, SettleDone, BatchDoneOffenders and ForkAuditShortfall
 - `internal/webstercore/runlevel_test.go`: TestRunLevelRules, the tier0 rule table of the run level family
 - `internal/websterengine/runlevel.go` lines 800-1025: Run's end-of-Master switch, finishMasterDone, mapMasterDone and verifyEveryBatchDone with their core calls
+
+## Batch 08-classify-rebaseline-rules, attempt 1
+
+Classification and begun-card rules are in internal/webstercore/classify.go; the CLI's reset choices are in internal/webstercore/clireset.go.
+clireset.go adds ResetPushOutcome, the type of ResetSyncFacts.Push, which the plan did not name.
+classify.go holds unexported copies of the finding class strings that websterengine/audit.go declares.
+The card gates reported no count-budget finding for the two new tests.
+A gate's cold fixer may edit a new comment for `lym loom lint-comments`, so re-read the file before editing it again.
+`lym gate test --tier 1 ./internal/websterengine ./internal/webstercli` passed on the final tree (1660 passed, 6 skipped), beyond the card gates.
+
+Reads:
+- `internal/webstercore/classify.go`: StepClassifyViolation and JudgeBegunCard with their facts types
+- `internal/webstercore/classify_test.go`: TestClassifyRebaselineRules, the tier0 table of both
+- `internal/webstercore/clireset.go`: ChooseResetMode, TentedResetRefusal, PushesRecords and AnswerResetSync
+- `internal/webstercore/clireset_test.go`: TestCLIResetRules, the tier0 table of the reset verb family
+- `internal/webstercli/reset.go` lines 101-460: websterCLI.reset, resetTented and pushResetRecords with their core calls
+- `internal/webstercli/reset_test.go` lines 268-330: TestResetCmd_SyncFailureAndTheRecordsPush, whose rules TestCLIResetRules holds
