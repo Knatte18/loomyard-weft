@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at plan-review round 1, below the hard cap (the extra round is closed and not needed). Every input read and the live gate is green. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated, tracks review finding F9, which the judge relabelled from LOW to BLOCKING under PATTERN-research-preamble. The fixer reports F9 fixed, not deferred, so the budget rule's accept branch (every open BLOCKING entry deferred) does not apply and the accept is closed. The continue is open, so by the arbiter's budget rule I continued. Card 21 now lists docs/research/no-fake-other-modules.md and docs/research/README.md under Edit, and its step 7 extends the preamble outcome and the index entry. The round-1 verification also reads this entry as closed, so the next round should confirm it, and it drives the focus entries the judge carried into round 2. The task's scope is still open, but the stop asks for no design call, so I recorded no decision. I made no code change and no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue test-cut-webster --why \"Budget escalation at plan round 1, below the hard cap. The one open BLOCKING ledger entry, card21-study-preamble-and-index-not-updated (review F9, relabelled BLOCKING by the judge), is not deferred by the fixer, so the accept is closed and the continue is open. The fixer reports F9 fixed and the verifier confirms card 21 now targets the study and its index; the next round confirms it and drives the carried focus entries.\""
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/shed/test-cut-webster/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/shed/test-cut-webster/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step test-cut-webster --until-stop --arbiter-attempt 3"
+}
