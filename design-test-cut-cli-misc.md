@@ -1,6 +1,6 @@
 # Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows
 
-`test-cut-cli-misc` · Task · enhancement, testkit · draft
+`test-cut-cli-misc` · Task · enhancement, testkit
 
 Depends on: [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md)
 
