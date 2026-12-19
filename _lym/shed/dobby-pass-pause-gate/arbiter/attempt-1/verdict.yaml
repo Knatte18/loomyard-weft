@@ -1,0 +1,32 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with no BLOCKING finding and no refusal.
+  The one decision finding, F1, asks whether the pass's gate may cover only the catch-up and verdict fetches.
+  The task's scope is closed, so I ruled it: the narrowing is accepted as a gap.
+  The board entry's Idea names the mechanism (a gate carried on the call's context, read by pauserecord) and the gitexec, githubclient, gitrepo and fabricengine callers, and the diff builds that.
+  The calls left unheld go through boardengine, pairteardown and battencli paths that the entry's touches do not name.
+  The board task dobby-pass-gate-remaining-calls, which depends on this task, already carries the driver's board sync, the records push, the owner pre-flight's pull, the machine registration and the pre-wiring claim.
+  A follow-up note takes the other unheld calls that the change description's Not covered section lists and that this task does not name.
+  The ruling leaves no fixer work.
+  I closed the segment with a bare continue, not an accept, because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6).
+  The fixer has already fixed them but no review has checked those fixes, and round 2's focus targets exactly them.
+  An accept would end the segment with those fixes unreviewed.
+verbs:
+  - |-
+    lym loom circling continue dobby-pass-pause-gate --why "Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches is accepted as a gap; the board task dobby-pass-gate-remaining-calls already carries the remaining calls, and a follow-up note takes the other unheld calls the change description lists. The ruling leaves no fixer work. Continue because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6) whose round-1 fixes are still unreviewed, which round 2's focus targets."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the narrowing as a gap and keep the code as it is. The board task dobby-pass-gate-remaining-calls already carries the pass's board sync, records push, owner pre-flight pull, machine registration and pre-wiring claim, so this run does no further work on F1.
+    follow_up:
+      title: Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile
+      body: |-
+        The change description's Not covered section lists some network calls of an in-process pass that a pause still neither holds nor marks, and that dobby-pass-gate-remaining-calls does not name.
+        They are the Land row's pull through Fabric.Pull, which takes the process's admission in lockWeftForReplay; the default-branch fetch of a review's pair; the bench pairs' archive pushes at teardown; and the origin reconcile of a run whose pair is gone.
+        The dobby-pass-pause-gate run accepted these as a gap, because its board entry names only the carried-gate mechanism and its gitexec, githubclient, gitrepo and fabricengine callers.
+        Carry the pass's networkContext() into each path. For Fabric.Pull, that means an admission through the options' context with pauserecord.AdmitContext, and handles built with gitrepo.NewContext.
+        Before starting, check each call's path again, because only the Land pull was checked against the code.
+      labels:
+        - dobby
+        - batten
+        - landing
