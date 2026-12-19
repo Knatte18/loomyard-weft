@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:50:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:51:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-shuttle
@@ -1550,8 +1550,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:51 settle by ly:RELAY: relayed ly:orch's answer to question #9568 to ly:trial-step3-rerun-cs-sbone:darn, because the orch answered the forward of the question
 - 12-18 19:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 19:51 settle by ly:RELAY: handed question #9568 on to ly:orch, because the answerer escalated: The entry and the decision record leave all three questions open, and two of them reach beyond this run. 1) Who runs the trial and from where: the entry's Idea says only "Turn `shuttle.tenting` on in `cs` and `sbone` again and rerun step 3 of the trial on both, one run each and at most one repeat." It names no runner, no way into the other hubs, and no task shapes. Running `lym config shuttle --layer default` and filing tasks inside two other hubs is a view and action across runs, and the proposed C# and Go changes are a design choice the record leaves open. The record has no plan and its Scope, Decisions and Constraints sections are empty. 2) Approval of the new agent policy: the entry's Built section says "each machine needs the new agent policy installed and approved before the rerun", but no record states that this machine has done it. Approval needs the operator's terminal, so this is the operator-only case. The question gives no approval command with arguments, so none is named here. 3) The halted run sb-closed-reach in sbone is another run's state, outside this entry and record. The orch decides whether it is cancelled.
-- 12-18 19:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 19:50 settle by ly:RELAY: started an answerer for question #9568 from ly:trial-step3-rerun-cs-sbone:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## burler-fix-no-review-on-resume
 
@@ -1788,5 +1786,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hold-bound, because the note-to-task row gives the module the line's notes
 - 12-18 19:53 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-gate` (`dobby-pass-pause-gate`), `dobby-pass-panic-containment` (`dobby-pass-panic-containment`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-gate`, `dobby-pass-panic-containment`, because Each note touches different packages, so each became its own darn task with profile solid, then both were released. The panic-containment task also waits on the pause-gate task because both change internal/fabricengine.
 - 12-18 19:52 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-gate, dobby-pass-panic-containment, because the note-to-task row gives the module the line's notes
-- 12-18 19:51 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-sandbox-agent-policy`; notes waiting: none; notes gone: none; tasks released: none, because U2 is a user-type note, which `lym board entry-types` never makes a task, and it needs the operator to run `lym tenter approve` from a host shell, so I set a `triage_skip` on it.
 
