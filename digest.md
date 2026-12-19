@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:37:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-adoptcli
+
+- 12-19 21:37 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-hubreconcile
 
@@ -285,12 +292,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T23 test-fold-adoptcli
-
-- 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T21 farm-gate-drops-update-files
 
@@ -1440,8 +1441,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
 - 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## farmlive-test-sleep
 
