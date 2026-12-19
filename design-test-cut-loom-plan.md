@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · halted · Discussion-Bouncer
+`test-cut-loom-plan` · Task · enhancement, testkit · running · Discussion-Bouncer
 
 ## Goal
 
