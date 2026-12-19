@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:51:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:56:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-followup-603b7a
+
+- 12-19 17:56 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap with no open BLOCKING finding (F1 closed by the verifier, commit 71985e2c0) and a live gate not red. Arbiter ruling F2: the 31-process count of the pushing pair add, against the reused 37 of the same add, meets the measurement order; the summary also gives the 19 of the non-pushing first Add and says the before figure was reused. No fixer work left.
+- 12-19 17:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 17:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 17:47 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10188 to ly:fixture-pair-add-followup-603b7a:darn, because the answerer answered within the run's records
+- 12-19 17:14 settle by ly:RELAY: recorded the answerer's decision "Git-dir ref and upstream-config writes may run in process under git's lock files" on question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
+- 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## T8 lym-idle-process-memory
 
@@ -24,22 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
 - 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
-
-## fixture-pair-add-followup-603b7a
-
-- 12-19 17:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 17:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 17:47 settle by arbiter: circling continue: Code-Bouncer round 1
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10188 to ly:fixture-pair-add-followup-603b7a:darn, because the answerer answered within the run's records
-- 12-19 17:14 settle by ly:RELAY: recorded the answerer's decision "Git-dir ref and upstream-config writes may run in process under git's lock files" on question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
-- 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## test-cut-cli-misc
 
@@ -1604,7 +1605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:04 settle by ly:RELAY: handed question #9502 on to ly:orch, because the answerer escalated: The entry's Idea line asks to count again with the `-costkit.git-census` flags, so one after-count call is within the entry. The decision record is empty under Scope, Decisions and Constraints; it states no `--host` value and names no local times. `lym gate timed-host-rule` gives a rule, not a value: `--host farm` when a farm peer serves Go, `--host local` otherwise. `lym config --resolved` shows no farm, but the records and the reads allowed here do not settle whether a farm peer serves Go, and the census path is a file on this machine, which a farm run may not write; this is a doubt. The before run on ae6031ec5 needs a checkout of another commit, which is a view across runs, and the entry does not ask for it: it names the census of the earlier run (587, 553, 480; 9,300) as the before figures. The orch should confirm the `--host` value for the after call and whether the before run is wanted.
 - 12-18 18:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
 
 ## beam-stop-strands-runs
 
@@ -1620,14 +1620,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 18:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-18 18:03 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, refusal none, live gate not red. F1 (BLOCKING) is closed: 3c7116dea sets keysPerCase to 60 as the parent ruled, and the verifier confirmed the tier 2 run of the package at 38.7 s. Arbiter ruling on F2 (MEDIUM, decision): accept the 2 s per-key echo bound with its one-tenth miss allowance as it stands, applying the parent's recorded ruling parent-8cd38b; no fixer work remains.
-- 12-18 17:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:55 settle by ly:orch: resume
-- 12-18 17:54 settle by ly:orch: circling continue: Code-Bouncer round 1, because F1 ruled option (b) with keysPerCase 60: the fixer cuts the test's runtime under budget.
-- 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## farm-skipped-tests-hide-failures
 
