@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · running · Record-Seed
+`test-cut-webster` · Task · enhancement, testkit · running · Ahead-Check
 
 Decision record: [Sketch](decision-test-cut-webster.md)
 
