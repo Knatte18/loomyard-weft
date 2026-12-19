@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:29:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:29:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 landing-batch-keeps-place
 
+- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, status draft → none, because Operator: fix it now
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: the note waits, plus the chain the board notice asks for with merge-in-landing-old-commit on internal/landingshed
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
