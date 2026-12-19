@@ -301,6 +301,12 @@ Decision: (2) The acceptance criterion on docs/benchmarks/test-redundancy.md is 
 
 Rationale: The parent's entry makes the redundancy report an uncommitted scratch file, so a criterion that needs committed sections in docs/benchmarks/test-redundancy.md cannot hold. No test seam is absent for the tented route: tenting.InCodeStore (internal/tenting/hostgit.go) reads only two environment variables and the checkout's common dir, so D6 can be met. It rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
 
+### Added after Discussion (parent, 2026-12-19): Plan review's undriven focus entries are accepted
+
+Decision: F13: accept the gap; the next plan round does not drive focus entries 1, 3, 4 and 8 in full.
+
+Rationale: The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
