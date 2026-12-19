@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:47:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:48:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 farm-probe-wsl-o-followup-c9700c
+## farm-probe-wsl-o-followup-c9700c
 
+- 12-19 10:48 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on, because The file and its sources.yaml entry land with T17
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
@@ -1359,7 +1360,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 10:48 settle by ly:AUTONOMY: relayed the answerer's answer to question #9183 to ly:loomcli-core-landing-wiring:darn, because the answerer answered within the run's records
 - 12-18 10:48 settle by ly:AUTONOMY: batched the held-turn notice #9184 of ly:loomcli-core-landing-wiring:darn, because an answerer works on its question #9183
-- 12-18 10:47 settle by ly:AUTONOMY: started an answerer for question #9183 from ly:loomcli-core-landing-wiring:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## gate-package-rat-followup-6a6f0c
 
