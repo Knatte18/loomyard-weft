@@ -1,46 +1,46 @@
-# List tier run figures and the slowest tests in lym gate report
+# List tier run figures and the slowest tests in `lym gate report`
 
-`lym gate report` now answers two questions that until now needed the run records read by hand.
+`lym gate report` now lists where test time goes, so work to cut it can start from the report
+and a whole-tree timing can be read per tier and host without reading run records.
 
-- **`tier_runs`** lists each tier run that a row counts in `tier_runs` or `partly_carried`, in record order.
-  Each row gives the run's slug, gate key, `call_id`, tier, scope form, host, start, `wall_seconds` and `cpu_seconds`.
-  One tier's wall and CPU time can now be read per host from the verb alone,
-  which is what finding 1 of `docs/research/bench-tier-times-neve-septim.md` asked for.
-- **`slowest_tests`** lists the slowest top-level tests per tier, slowest first, capped at 20 per tier.
-  Each test comes from the newest whole-tree run that measured its package, with that run's host and start.
-  An effort to cut test time can start from this list.
+- `tier_runs` gives each tier run's tier, scope form, host, start, `wall_seconds` and `cpu_seconds`.
+- `slowest_tests` lists per tier the slowest top-level tests, each with its package, elapsed seconds, host and start.
 
-The run record had per-test times only for packages over their time budget,
-so a `go-json` tier run's record now keeps `slowest_tests`:
-the slowest top-level tests of each package the run ran whole and passed, up to the same five per package a budget finding names.
-The counter already measured these times, so this adds no new measurement.
+No new measuring run is added.
+A `go-json` tier run's record gains a `slowest_tests` field, filled from the output the run already reads.
+Records written before this change have none,
+so the report's list fills as new whole-tree runs are recorded.
+
+The command's long help is shortened to fit its size limit; the package doc holds the fuller description.
+The research study on tier times is marked as acted on for its first finding.
 
 ## Design decisions
 
-- **CPU seconds come from what the record already holds.**
-  `cpu_seconds` sums the user and system time in the record's `package_costs`.
-  The research report computed its CPU figures the same way.
-  This figure exists for local runs and farm runs alike, because farm output streams back through the same counter.
-  It leaves out builds, `go vet` and packages that print no cost line.
-  A record with no package cost, such as one from a call whose words after `--` filter the tests, has no `cpu_seconds`.
-  The shell's rusage was not used: a farm run's record could not carry it without a change to the farm protocol.
-- **Whole-tree run** means a record of scope form `all` that is not a guard step and reuses no earlier pass.
-  Explicit targets, the diff scope and any narrowed tier record another scope form, so they never feed `slowest_tests`.
-- **The record keeps test times only for whole packages.**
-  A run whose words after `--` filter the tests (`-run`, `-skip`, …) or change their cost (`-race`, `-short`, `-count` other than 1, …) keeps none.
-  This is the same rule the cost ratchet uses to decide which runs measure a whole package.
-  Because each package keeps at most five tests, a tier's top 20 can leave out a test from a package that has more than five tests in it.
-- **`docs/research/bench-tier-times-neve-septim.md`** stays `open`.
-  Its preamble and index entry now say finding 1 is acted on and findings 2 to 4 are still open.
+- `slowest_tests` takes each package and tier from the newest whole-tree run that measured it,
+  whichever host that ran on.
+  A whole-tree run has scope form `all`, is no guard step and reuses no earlier pass.
+  The list is capped per tier.
+- A record keeps at most five tests of each package.
+  A package's sixth-slowest test so never appears, even when it is slower than tests the report lists for that tier.
+- A record keeps a package's slowest tests only when the package passed outside the test cache and ran whole.
+  A guard step, a run that skips watched tests, and a run whose words after `--` filter the tests or change their cost
+  keep none.
+  Skipping held `//lym:only` tests does not stop the record.
+- A package with a test skipped for a missing program or host capability is left out of the record,
+  so a partial list does not replace an older complete one.
+- `cpu_seconds` sums the record's `package_costs`, so it leaves out builds, `go vet` and packages that print no cost line.
+  A row has no `cpu_seconds` when its record holds no package cost:
+  a call outside a hub, a copies or checkout call, a call whose words after `--` filter the tests or change their cost,
+  a guard step, a tier whose counter is not `go-json`,
+  or a run in which no package that passed outside the test cache printed a cost line.
 
 ## To check by hand
 
-- Run `lym gate report` on a hub after a `finalize` call has run on this build.
-  `slowest_tests` fills only from records this build writes, so older records add nothing to it.
-- The package tests and the budget integration test that now asserts `slowest_tests` were left to the verify run.
-  This session ran none of them.
+- A package with a tool-skipped test must not have its slowest tests recorded as if it ran whole
+  (`finishTierRun` in `internal/gatecli/tierrun.go`).
+  The code drops such packages, but no test covers that.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gatecli
+**Blast radius:** `gatecli`
