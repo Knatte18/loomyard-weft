@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:50:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:50:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-branch-baseline-halt
@@ -1662,10 +1662,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 20:54 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as 855eb8078f8c
 - 12-18 20:54 board-write by operator: removed T10 halt-note-flattens-stop-report
-
-## flaky-startcapture-wait-record
-
-- 12-18 20:50 landing by ly:DOBBY: flaky-startcapture-wait-record: landed as 46428239e77d
 
 ## Events with no entry
 
