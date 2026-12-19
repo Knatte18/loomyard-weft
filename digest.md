@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:53:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:56:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 farm-refuses-during-deploy-gap
+
+- 12-19 20:56 board-write by ly:orch: changed T1 farm-refuses-during-deploy-gap: released, because The deploy gap stalls a run at every landing, Finalize included
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
+- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
+- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## test-cut-reed
 
@@ -286,13 +294,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 20:17 board-write by ly:orch: changed U1 step-test-cut-gate-repo-f9c01ed5: status none → done, because Not needed: the release reached septim by deploy at 21:05 and the run moved on
 - 12-19 20:05 board-write by ly:triage: changed U1 step-test-cut-gate-repo-f9c01ed5: triage_skip, because U1 is type user, which board entry-types never makes a task, and its step waits on the operator and the machine septim
-
-## T1 farm-refuses-during-deploy-gap
-
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: released, status draft → none, because Release of the darn task triage made from note B1: no feature label and no operator hold.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: depends_on, because The waits the triage line names for note B1: tasks overlapping it on the gate code or label.
-- 12-19 20:17 board-write by ly:triage: changed T1 farm-refuses-during-deploy-gap: handle B1 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Lone bug note B1 made a darn task by the board entry-types rule; profile solid because it changes how every farm-hosted gate call is placed.
-- 12-19 20:16 board-write by ly:orch: created B1 farm-refuses-during-deploy-gap (note), because Runs stall at every landing; the weaver holds on a refused gate until the orch answers
 
 ## wait-process-live-after-figures
 
@@ -1656,27 +1657,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-wave-followup-5af1cb
 
 - 12-18 21:01 landing by ly:DOBBY: dobby-pass-wave-followup-5af1cb: landed as a39616c1cecb
-- 12-18 20:54 settle by ly:RELAY: dropped the run-watch item of dobby-pass-wave-followup-5af1cb, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-18 20:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 20:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 20:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling: F1 (carries round-1 F2) accepted as the narrowing the arbiter ruled at round 1 (ruling arbiter-r1-0ae4d0); the between-steps liveness reading is already on the board as note dobby-pass-wave-followup-0ae4d0. Round 2 holds no BLOCKING finding, and its consistency finding F2 is answered by the round-2 fixer's narrowed design bullet in the change description. Round is at the hard cap, so accept.
 
 ## tent-probe-private-home
 
 - 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
-
-## creel-machine-mail-peer-links
-
-- 12-18 20:55 landing by ly:DOBBY: creel-machine-mail-peer-links: landed as 3d6c0fa12c96
-
-## gitrepo-empty-ref-race
-
-- 12-18 20:54 landing by ly:DOBBY: gitrepo-empty-ref-race: landed as d5814f473a79
-
-## halt-note-flattens-stop-report
-
-- 12-18 20:54 landing by ly:DOBBY: halt-note-flattens-stop-report: landed as 855eb8078f8c
-- 12-18 20:54 board-write by operator: removed T10 halt-note-flattens-stop-report
 
 ## Events with no entry
 
@@ -1851,5 +1835,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 21:00 board-write by operator: changed T15 dobby-catchup-board-ahead: depends_on; changed T9 beam-stop-strand-followup-637556: depends_on; changed T6 tent-policy-agent-cache: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed R1 trial-step3-rer-1b9c97-decisions: depends_on; removed T52 dobby-pass-wave-followup-5af1cb; removed T16 tent-probe-private-home
 - 12-18 20:56 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 20:55 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
