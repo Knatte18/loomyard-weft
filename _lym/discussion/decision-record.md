@@ -296,6 +296,12 @@ None.
   - skip-bypass-fold-drops-writer-branches (class design, severity MEDIUM, open in rounds 1, 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - promote-unknown-dependency-unheld (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: each moved rule is an unexported function of its own package, with a tier0 table test in an internal test file of that package whose expected values are literals.
