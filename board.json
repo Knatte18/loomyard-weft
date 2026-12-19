@@ -560,28 +560,6 @@
       "profile": "light"
     },
     {
-      "id": 3145,
-      "handle": "U1",
-      "slug": "test-cut-second-wave",
-      "title": "Decide on a second test-cut batch from test-cut-shuttle's result",
-      "kind": "note",
-      "labels": [
-        "user",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [
-        "test-cut-shuttle"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Decide\n\nWhen test-cut-shuttle has landed, read its result and decide whether a second batch of test-cut tasks is filed.\n\n- Read its change description: test lines removed, and tier1 git calls and test time before and after.\n- If the gain is worth it, the orch files tapestry light tasks in project test-cut, the same way as the first batch, for the heavy packages that have no test-cut task yet:\n  `internal/hubforge`, `internal/hubreconcile`, `internal/ideengine`, `internal/machinecli`, `internal/cleanupcli`, and the long tail of packages with large test files.\n- If not, adjust the method before more quota goes to it.\n\n## Target for a second wave (operator, 2026-12-19)\n\nThe first wave cut test count but not gate time: codexengine went from 63 to 48 top-level tests with 26 tier1 processes before and after.\nA second wave keeps the aim of few broad tests over many narrow ones, and picks where to start by time: rank packages and tests by `testtiming` time and processes spawned, and cut or fold the costly ones.\nOne task per costly package, ordered by gate time saved, with few cards each.\n",
-      "created": "2026-12-19T15:53:41Z",
-      "revised": "2026-12-19T19:37:41Z",
-      "project": "test-cut",
-      "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a decision to take after test-cut-shuttle lands"
-    },
-    {
       "id": 3148,
       "handle": "R1",
       "slug": "cold-restore-measure",
@@ -766,11 +744,45 @@
       "isolated": false,
       "brief": "lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now",
       "body": "## What happened\n\nOn 2026-12-19, `lym claude account show` listed for account B: `five_hour: 0% used, resets 2026-12-10T22:20:00Z, read 8d23h ago, stale, forecast 1.3%`.\nB plan no longer has a five-hour window, as A plan has none; A shows `five_hour: absent, the account plan has no such window`.\nThe usage reading stopped carrying the window, and the stored reading stood.\n\n## Scope\n\nWhen a fresh usage reading carries no five-hour window, drop the stored one and treat the window as absent, as for A, so the pick and the fallback cap never weigh a stale five-hour figure.\n\n## Where to look\n\n`mergeUsage` in `internal/shuttleengine/claudeengine/accountstore.go` keeps a window only one side holds.\n`parseUsageAnswer` in `selfreading.go` also drops a window the answer holds as null, such as one not yet started, so a missing window has more than one cause.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-19T19:43:03Z",
       "revised": "2026-12-19T19:43:31Z",
       "released": "2026-12-19T19:43:43Z",
       "profile": "light"
+    },
+    {
+      "id": 3160,
+      "handle": "T13",
+      "slug": "test-cut-rank-by-cost",
+      "title": "Rank Go test packages by gate cost for a second test-cut wave",
+      "kind": "task",
+      "labels": [
+        "research",
+        "testkit",
+        "gate"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-shuttle",
+        "test-cut-webster",
+        "test-cut-gate-report",
+        "test-cut-reed",
+        "test-cut-dobby-batten",
+        "test-cut-board-creel-slack",
+        "test-cut-shed",
+        "test-cut-landing-fabric",
+        "test-cut-loom-plan",
+        "test-cut-cli-misc"
+      ],
+      "isolated": false,
+      "brief": "Rank packages by processes spawned, git setups and gate cost, after wave one lands, and name the pilot package",
+      "body": "## Why\n\nThe first test-cut wave cut test count but barely moved gate cost:\ncodexengine went from 63 to 48 top-level tests with 26 tier1 processes before and after.\nThe aim stays few broad tests over many narrow ones; a second wave picks where to start by cost.\n\n## Scope\n\n1. Read `lym gate baseline` and the cost records it rests on, after every wave-one task has landed.\n2. Rank the Go test packages by processes spawned, git setups and gate cost, heaviest first, with the counts per package.\n3. Name the pilot: the package whose tests would shed the most processes and git setups if folded into a few broad flows, with the tests to fold.\n4. Commit the ranking as a report under `docs/benchmarks/`, and state the top ten and the pilot in the change description.\n\nRun no `cmd/testtiming` and no redundancy measurement.\n\n## After it lands (the orch's steps, operator 2026-12-19)\n\n- The orch files one tapestry task for the pilot package in project test-cut, aimed at fewer processes and git setups through broad flows.\n- When the pilot lands, the orch compares its process and git-setup counts before and after.\n  If they fell clearly, the orch files tasks for the next packages of the ranking, at most three running at once.\n  If not, the orch files nothing more and puts the result to the operator as a user note.\n- A pilot or research run that stops on something the orch cannot settle is a knock-off, never a new round.\n",
+      "status": "draft",
+      "created": "2026-12-19T15:53:41Z",
+      "revised": "2026-12-19T19:44:37Z",
+      "profile": "research",
+      "project": "test-cut"
     }
   ],
   "prime_owner": "neve",
