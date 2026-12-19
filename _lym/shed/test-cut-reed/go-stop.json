@@ -1,18 +1,15 @@
 {
   "stop": {
-    "id": "20261219T174012.966292445Z-3",
+    "id": "20261219T205219.200941182Z-4",
     "stop_key": {
-      "current_producer": "Weave",
-      "history_length": 30,
-      "state": "failed"
+      "current_producer": "Code-Bouncer",
+      "history_length": 36,
+      "state": "awaiting"
     },
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halt": "Weave/20261219T174012.966292445Z-3"
-    }
+    "history_index": 35,
+    "class": "budget-escalation",
+    "facts": {}
   },
-  "open": false,
-  "opened": 3
+  "open": true,
+  "opened": 4
 }

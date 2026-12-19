@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 1 stopped with cause budget. The budget facts say every input was read and the live gate is green. One BLOCKING ledger entry is open: goos-runtime-skips-replace-build-constraints (review F1, design-wrong). It is not deferred: the round's fixer report marks F1 fixed-differently. Under PATTERN-test-speed, an OS-bound subtest is simply not generated through boundTo and runBound, and the runtime.GOOS skips are gone. The fix took a different path from the one proposed, so it needs a fresh review round to confirm it. The accept is closed and the continue is open, so the budget rule says to continue. The round is below the hard cap. The task's scope is closed, and no finding needs a ruling or an in-scope rule, so I list no rulings. I recorded no decision and made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue test-cut-reed"
+  ],
+  "cause": "",
+  "attempt": 3,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/shed/test-cut-reed/arbiter/attempt-3",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-reed/_lym/shed/test-cut-reed/arbiter/attempt-3/verdict.yaml",
+  "relaunch": "lym shed step test-cut-reed --until-stop --arbiter-attempt 3"
+}
