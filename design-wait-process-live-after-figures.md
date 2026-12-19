@@ -1,6 +1,6 @@
 # Measure the grown heap of waiting loom step, dobby and pusher once installed
 
-`wait-process-live-after-figures` · Task · research, loom, shed, gate · running · Drift-Await
+`wait-process-live-after-figures` · Task · research, loom, shed, gate · running · Drift-Expect
 
 Depends on: [`lym-wait-process-fold`](design-lym-wait-process-fold.md)
 
