@@ -10496,3 +10496,4 @@
 {"time":"2026-12-19T15:32:12.309362033Z","id":"c3e545a5fdc6f246","machine":"neve","actor":"ly:RELAY","slug":"test-growth-guard","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T15:32:12.485025091Z","id":"a99eb1c64a3cb0e4","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"dropped ly:test-cut-shed:plan's reply #10110","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-19T15:32:18.221810342Z","id":"fd09534a38eb5456","machine":"neve","actor":"ly:orch","slug":"test-growth-guard","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-19T15:32:24.855544318Z","id":"e1710fb50a0a2206","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"dropped ly:orch's reply #10112","why":"its forward has no entry in the relay record","class":"lym-settle"}
