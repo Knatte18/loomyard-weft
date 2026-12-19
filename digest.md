@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:05:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:05:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 fixture-pair-add-cheap
+
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## T2 finalize-read-sharing
 
@@ -24,10 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:45 board-write by ly:orch: changed T4 loomcli-pair-beam-git-cut: released, status draft → none, because Gate speed first; operator wants the most done today.
 - 12-19 13:45 board-write by ly:orch: created T4 loomcli-pair-beam-git-cut (task)
-
-## T8 fixture-pair-add-cheap
-
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## dobby-pass-gate-remaining-calls
 
@@ -1563,7 +1564,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-18 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 - the landed PATTERN-loom-core wording stands in place of the declared text, since the declared text does not fit under the overview headroom line; the fixer adds a Pattern-Departure trailer and states the departure in the change description. F3 - keep the rewrites of PATTERN-tent-git-writes, PATTERN-shuttle-provider-seam and PATTERN-strand-broker; restore 'and dobby' in PATTERN-hub-events in PATTERN.md and its background's opening line, making the room by shortening the new PATTERN-loom-core line only.
 
 ## Events with no entry
 
