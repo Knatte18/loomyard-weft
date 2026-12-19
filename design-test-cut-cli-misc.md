@@ -1,6 +1,6 @@
 # Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows
 
-`test-cut-cli-misc` · Task · enhancement, testkit · starting · Open-IDE
+`test-cut-cli-misc` · Task · enhancement, testkit · running · Motif
 
 ## Goal
 
