@@ -1,6 +1,6 @@
 # Fold lym wait-only processes and heap-profile each long-lived kind
 
-`lym-wait-process-fold` · Task · enhancement, loom, shed, gate · starting · Seed-Child
+`lym-wait-process-fold` · Task · enhancement, loom, shed, gate · starting · Open-Window
 
 Depends on: [`lym-idle-process-memory`](design-lym-idle-process-memory.md)
 
