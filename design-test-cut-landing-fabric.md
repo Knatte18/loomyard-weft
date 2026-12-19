@@ -2,8 +2,6 @@
 
 `test-cut-landing-fabric` · Task · enhancement, testkit · running · Discussion-Write
 
-Depends on: [`dobby-pass-pause-followup-ed4690`](design-dobby-pass-pause-followup-ed4690.md)
-
 ## Goal
 
 Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.

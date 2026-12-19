@@ -150,36 +150,6 @@
       "triage_skip": "triage agent 2026-12-18: measuring needs a deployed build under real load on a hub driving about ten runs, which no agent run supplies."
     },
     {
-      "id": 3111,
-      "handle": "T18",
-      "slug": "dobby-pass-pause-followup-ed4690",
-      "title": "Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "batten",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/battencli",
-        "internal/fabricengine",
-        "internal/pairteardown"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "The change description's Not covered section lists some network calls of an in-process pass that a pause still neither holds nor marks, and that dobby-pass-gate-remaining-calls does not name.\nThey are the Land row's pull through Fabric.Pull, which takes the process's admission in lockWeftForReplay; the default-branch fetch of a review's pair; the bench pairs' archive pushes at teardown; and the origin reconcile of a run whose pair is gone.\nThe dobby-pass-pause-gate run accepted these as a gap, because its board entry names only the carried-gate mechanism and its gitexec, githubclient, gitrepo and fabricengine callers.\nCarry the pass's networkContext() into each path. For Fabric.Pull, that means an admission through the options' context with pauserecord.AdmitContext, and handles built with gitrepo.NewContext.\nBefore starting, check each call's path again, because only the Land pull was checked against the code.\n\nThe arbiter of run dobby-pass-pause-gate left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the narrowing as a gap and keep the code as it is. The board task dobby-pass-gate-remaining-calls already carries the pass's board sync, records push, owner pre-flight pull, machine registration and pre-wiring claim, so this run does no further work on F1.\n",
-      "status": "done",
-      "created": "2026-12-19T10:11:54Z",
-      "revised": "2026-12-19T14:46:25Z",
-      "released": "2026-12-19T10:12:48Z",
-      "profile": "solid",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3115,
       "handle": "E2",
       "slug": "tenter-start-label-attribution",
@@ -213,7 +183,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-pass-pause-followup-ed4690",
         "test-cut-dobby-batten",
         "test-cut-shed"
       ],
@@ -472,9 +441,7 @@
       ],
       "issues": [],
       "recipe": "tapestry",
-      "depends_on": [
-        "dobby-pass-pause-followup-ed4690"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/landingshed",
         "internal/fabriccore",
@@ -670,9 +637,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-pause-followup-ed4690"
-      ],
+      "depends_on": [],
       "touches": [
         "tools/deploy"
       ],
