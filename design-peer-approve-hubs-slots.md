@@ -1,6 +1,6 @@
 # lym peer approve always asks for hubs and slots, and shows the pairing code
 
-`peer-approve-hubs-slots` · Task · bug, farm · running · Code-Burler-Review
+`peer-approve-hubs-slots` · Task · bug, farm · running · Code-Burler-Fix
 
 ## Finding
 
