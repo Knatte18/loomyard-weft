@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:17:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:17:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-cli-misc
+## T19 test-cut-cli-misc
 
+- 12-19 15:17 board-write by operator: changed T19 test-cut-cli-misc: discussed, record_body_sha256
 - 12-19 15:17 settle by ly:RELAY: dropped the run-watch item of test-cut-cli-misc, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 15:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-19 15:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
