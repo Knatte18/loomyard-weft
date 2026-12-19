@@ -1,0 +1,15 @@
+status: OK
+head_sha: e71ca684e3b1c2ee5b7668b21ff3e28b64f7f6b7
+journal: |
+  Card 24 is committed and the card gate passed on the farm.
+  loomengine's config load rows are TestLoadConfig_Loads (field loader picks LoadConfig, loadMotif or loadTapestry), and its refusals are TestLoadConfig_Refuses,
+  whose last table holds the motif and arras cases.
+  Resolver and parent-wait cases are rows of TestResolveModelsAndTimeouts over one literal model registry; a new resolver case is a row there.
+  The ledger's loomengine section holds card 24's lines.
+reads:
+  - path: internal/loomengine/config_test.go
+    holds: "seed helpers, templateWith, loadTemplateTapestry and the load and refusal tables"
+  - path: internal/loomengine/review_test.go
+    holds: "TestResolveModelsAndTimeouts and TestLoomReviewsDir"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

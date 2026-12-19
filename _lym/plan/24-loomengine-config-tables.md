@@ -1,7 +1,7 @@
 # Card 24 — loomengine-config-tables
 
 **Create:**
-- `plan:internal/loomengine#TestResolveModelsAndTimeouts` -> `func TestResolveModelsAndTimeouts(t *testing.T)`
+- `internal/loomengine#TestResolveModelsAndTimeouts`
 
 **Delete:**
 - `internal/loomengine/arras_test.go`

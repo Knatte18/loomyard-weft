@@ -139,3 +139,16 @@ Reads:
 - `internal/loomrecipe/sequence_test.go`: TestSequenceFlow, wantSequenceOrder, runToPRReview, assertHistory and planSplitSetting
 - `internal/loomrecipe/escalation_test.go`: TestEscalationAndReviewBudgetFlow, its row functions, wireSegmentBounces and haltingProducer
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 24-loomengine-config-tables, attempt 1
+
+Card 24 is committed and the card gate passed on the farm.
+loomengine's config load rows are TestLoadConfig_Loads (field loader picks LoadConfig, loadMotif or loadTapestry), and its refusals are TestLoadConfig_Refuses,
+whose last table holds the motif and arras cases.
+Resolver and parent-wait cases are rows of TestResolveModelsAndTimeouts over one literal model registry; a new resolver case is a row there.
+The ledger's loomengine section holds card 24's lines.
+
+Reads:
+- `internal/loomengine/config_test.go`: seed helpers, templateWith, loadTemplateTapestry and the load and refusal tables
+- `internal/loomengine/review_test.go`: TestResolveModelsAndTimeouts and TestLoomReviewsDir
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
