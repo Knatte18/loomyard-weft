@@ -1,6 +1,6 @@
 # Run internal/farmlive at release, not in every gate
 
-`farmlive-release-only` · Task · enhancement, gate, farm, deploy · starting · Open-Window
+`farmlive-release-only` · Task · enhancement, gate, farm, deploy · starting · Seed-IDE
 
 ## Goal
 
