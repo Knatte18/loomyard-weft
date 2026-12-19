@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 14:57 UTC; every age below is as of then.
+Rendered 2026-12-19 14:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -90,11 +90,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md)<br>[Sketch](decision-test-cut-shuttle.md) | tapestry · light | Arras | neve | `B [2]` | 46m<br>38m | testkit |
-| T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | halted · Discussion-Bouncer | neve | `B [2]` | 37m<br>37m | testkit |
+| T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | halted · Discussion-Bouncer | neve | `B [2]` | 38m<br>38m | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 37m<br>37m | testkit |
 | T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Plan-Write | neve | `B [2]` | 37m<br>35m | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 37m<br>37m | testkit |
-| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light | Discussion-Burler-Review | neve | `A [1]` | 37m<br>35m | testkit |
+| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light | Discussion-Burler-Fix | neve | `A [1]` | 37m<br>35m | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 36m<br>36m | testkit |
 | T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light | Discussion-Burler-Review | neve | `B [2]` | 36m<br>36m | testkit |
 | T20 | **Keep test suites from regrowing: fix rows over new tests, and a test count baseline** | [`test-growth-guard`](design-test-growth-guard.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 32m<br>32m | gate, testkit, pattern, heddle, docs |
@@ -109,7 +109,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light | T8<br>T18 |  |  | 37m<br>36m | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md) | tapestry · light | T8<br>T18 |  |  | 37m<br>37m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (2)
 
@@ -149,7 +149,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T3<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 8m<br>7m | gate, farm |
+| T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T6<br>T3<br>T2<br>T8<br>T20<br>T4<br>T7<br>T10 |  |  | 9m<br>7m | gate, farm |
 
 ### Enhancements (1)
 
