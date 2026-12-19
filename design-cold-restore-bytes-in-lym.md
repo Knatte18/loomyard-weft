@@ -1,6 +1,6 @@
 # Measure a cold restore sent bytes per language from lym, with no operator step
 
-`cold-restore-bytes-in-lym` · Task · enhancement, shuttle, gate · starting · Open-Window
+`cold-restore-bytes-in-lym` · Task · enhancement, shuttle, gate · starting · Seed-IDE
 
 Measure how many bytes a sandbox hub's first restore with an empty agent cache sends, against tenter's `session_bytes` of 1048576.
 Run `cold-restore-sent-bytes` showed a run cannot take this measurement itself, and was cancelled.
