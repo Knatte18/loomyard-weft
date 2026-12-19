@@ -22,7 +22,7 @@
 - `internal/battencli#TestTaskPair_ServesEverySeamAndRowThenTearsDownOnAResumedRun`
 - `internal/battencli#TestBattenReadoptFlowWalksOnePairThroughEveryReadoption`
 - `internal/battencli#TestBeamAndCatchUpRules`
-- `plan:internal/battencli#TestDobbyReadRules`
+- `internal/battencli#TestDobbyReadRules`
 
 **After:**
 - `11-batten-beam-catchup-rules`

@@ -1,0 +1,27 @@
+status: OK
+head_sha: f03582fb21b94de58470dc56b403441c98b8dd59
+journal: |
+  New flows: passflow_test.go (card 8) and loopflow_test.go (card 9, with loopLockHold and releaseLoopLockAfterHold).
+  The stall chain's table is followed by the card 2 method steps; a dobby records a machine sleep only across two of its own ticks,
+  so tick once after clock.suspend and before restartDobby.
+  A done run in a rig flow must be listed as landed and past Land, or the landing-notice memory keeps the done-run clear off it.
+  Card 12 says an LLM step bars a child from driving; the code and dobbyFlowParkedSlotRounds read an LLM step (held run lock)
+  as driving, so behaviour is unchanged and TestDobbyReadRules follows the code.
+  driveFacts holds the lock-record and watched-marker answers as one field, watchesNothing, as passWatchesNothing reads them.
+  The narrow tests the new flows and tables cover, bar the loop subtests card 9 names, are left for the package cut cards.
+reads:
+  - path: internal/dobbyengine/passflow_test.go
+    holds: "pass flow and intake/triage flow over the rig"
+  - path: internal/dobbyengine/loopflow_test.go
+    holds: "loop flow, daily-jobs flow, awaitDailyJobs"
+  - path: internal/dobbyengine/stallchain_test.go
+    lines: 110-215
+    holds: "row-overrun, medians, gate and verify stall steps"
+  - path: internal/battencli/dobbyreadrules.go
+    holds: "childDrives, countsInHubSlots, statusSteady, listingCurrent, runViewFlags"
+  - path: internal/battencli/dobbyreads.go
+    lines: 117-190
+    holds: "HubSlots and its lazy facts"
+  - path: internal/battencli/dobbyflow_integration_test.go
+    lines: 529-637
+    holds: "parked-slot and child-driving rounds over real locks"

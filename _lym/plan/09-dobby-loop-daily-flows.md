@@ -1,10 +1,10 @@
 # Card 9 — dobby-loop-daily-flows
 
 **Create:**
-- `plan:internal/dobbyengine#TestLoopFlow_LocksWakesReexecsCatchesUpAndExits` -> `func TestLoopFlow_LocksWakesReexecsCatchesUpAndExits(t *testing.T)`
-- `plan:internal/dobbyengine#TestDailyJobsFlow_ExpiresSquashesTrimsTearsDownAndClears` -> `func TestDailyJobsFlow_ExpiresSquashesTrimsTearsDownAndClears(t *testing.T)`
-- `plan:internal/dobbyengine#loopLockHold` -> `const loopLockHold = 100 * time.Millisecond`
-- `plan:internal/dobbyengine#releaseLoopLockAfterHold` -> `func releaseLoopLockAfterHold(t *testing.T, h *loopHarness) (wait func())`
+- `internal/dobbyengine#TestLoopFlow_LocksWakesReexecsCatchesUpAndExits`
+- `internal/dobbyengine#TestDailyJobsFlow_ExpiresSquashesTrimsTearsDownAndClears`
+- `internal/dobbyengine#loopLockHold`
+- `internal/dobbyengine#releaseLoopLockAfterHold`
 
 **Edit:**
 - `internal/dobbyengine#TestRun_LockOwnerAndWakeups`

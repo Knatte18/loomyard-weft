@@ -66,3 +66,22 @@ withDailyJobs: set teardown.results before a tick that tears down, or the fake p
 
 Reads:
 - `internal/dobbyengine/rig_test.go` lines 27-190: the rig type, newRig and the withX options
+
+## Batch 08-dobby-pass-flows, attempt 1
+
+New flows: passflow_test.go (card 8) and loopflow_test.go (card 9, with loopLockHold and releaseLoopLockAfterHold).
+The stall chain's table is followed by the card 2 method steps; a dobby records a machine sleep only across two of its own ticks,
+so tick once after clock.suspend and before restartDobby.
+A done run in a rig flow must be listed as landed and past Land, or the landing-notice memory keeps the done-run clear off it.
+Card 12 says an LLM step bars a child from driving; the code and dobbyFlowParkedSlotRounds read an LLM step (held run lock)
+as driving, so behaviour is unchanged and TestDobbyReadRules follows the code.
+driveFacts holds the lock-record and watched-marker answers as one field, watchesNothing, as passWatchesNothing reads them.
+The narrow tests the new flows and tables cover, bar the loop subtests card 9 names, are left for the package cut cards.
+
+Reads:
+- `internal/dobbyengine/passflow_test.go`: pass flow and intake/triage flow over the rig
+- `internal/dobbyengine/loopflow_test.go`: loop flow, daily-jobs flow, awaitDailyJobs
+- `internal/dobbyengine/stallchain_test.go` lines 110-215: row-overrun, medians, gate and verify stall steps
+- `internal/battencli/dobbyreadrules.go`: childDrives, countsInHubSlots, statusSteady, listingCurrent, runViewFlags
+- `internal/battencli/dobbyreads.go` lines 117-190: HubSlots and its lazy facts
+- `internal/battencli/dobbyflow_integration_test.go` lines 529-637: parked-slot and child-driving rounds over real locks

@@ -1,14 +1,14 @@
 # Card 12 — batten-dobby-read-rules
 
 **Create:**
-- `plan:internal/battencli#driveFacts` -> `type driveFacts struct`
-- `plan:internal/battencli#childDrives` -> `func childDrives(f driveFacts) bool`
-- `plan:internal/battencli#hubSlotFacts` -> `type hubSlotFacts struct`
-- `plan:internal/battencli#countsInHubSlots` -> `func countsInHubSlots(f hubSlotFacts) bool`
-- `plan:internal/battencli#statusSteady` -> `func statusSteady(before, after time.Time) bool`
-- `plan:internal/battencli#listingCurrent` -> `func listingCurrent(alive, ignore, found bool, listingPID, recordPID int, listingTicks, recordTicks string) bool`
-- `plan:internal/battencli#runViewFlags` -> `func runViewFlags(parked, dependencyPending, paused, reachedParent bool) (noSlot, reached bool)`
-- `plan:internal/battencli#TestDobbyReadRules` -> `func TestDobbyReadRules(t *testing.T)`
+- `internal/battencli#driveFacts`
+- `internal/battencli#childDrives`
+- `internal/battencli#hubSlotFacts`
+- `internal/battencli#countsInHubSlots`
+- `internal/battencli#statusSteady`
+- `internal/battencli#listingCurrent`
+- `internal/battencli#runViewFlags`
+- `internal/battencli#TestDobbyReadRules`
 
 **Edit:**
 - `internal/battencli#childDriving`

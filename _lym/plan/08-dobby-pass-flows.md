@@ -1,8 +1,8 @@
 # Card 8 — dobby-pass-flows
 
 **Create:**
-- `plan:internal/dobbyengine#TestPassFlow_PlansStartsNoticesAndReminds` -> `func TestPassFlow_PlansStartsNoticesAndReminds(t *testing.T)`
-- `plan:internal/dobbyengine#TestIntakeTriageFlow_ConcludesAndListsAtEachLevel` -> `func TestIntakeTriageFlow_ConcludesAndListsAtEachLevel(t *testing.T)`
+- `internal/dobbyengine#TestPassFlow_PlansStartsNoticesAndReminds`
+- `internal/dobbyengine#TestIntakeTriageFlow_ConcludesAndListsAtEachLevel`
 
 **Edit:**
 - `internal/dobbyengine#TestStallChain_AStallGoesFromItsNudgeAndPiecerToAKnockOff`
