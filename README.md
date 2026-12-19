@@ -37,7 +37,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>11m | gate |
+| T3 | **Name the slowest tests in lym gate report** | [`gate-report-slowest-tests`](design-gate-report-slowest-tests.md) | darn | Darn-Write | neve | `A [1]` | 1h<br>12m | gate |
 | T4 | **Rewrite internal/loomcli tests as broad flow tests** | [`loomcli-broad-flow-tests`](design-loomcli-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 10m<br>10m | testkit |
 | T11 | **Rewrite internal/battencli tests as broad flow tests** | [`battencli-broad-flow-tests`](design-battencli-broad-flow-tests.md) | darn | Darn-Write | neve | `A [1]` | 10m<br>10m | testkit |
 | T16 | **Rewrite internal/boardengine tests as broad flow tests** | [`boardengine-broad-flow-tests`](design-boardengine-broad-flow-tests.md) | darn | Darn-Write | neve | `B [2]` | 10m<br>10m | testkit |
@@ -115,7 +115,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>44m | shuttle |
+| T13 | **Measure a cold restore's sent bytes in each sandbox hub**<br>• Measure a cold restore's sent bytes against session_bytes in each sandbox hub under mode: log | [`cold-restore-sent-bytes`](design-cold-restore-sent-bytes.md) | darn | T6 |  |  | 15h<br>45m | shuttle |
 
 ### Enhancements (1)
 
