@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "57665d08db188456c62b9b947fa4eafbf4fad604",
+  "added_decisions": [
+    {
+      "title": "Budget change rides on a tenter v0.13.2 fixture",
+      "digest": "d88feb5449582f9b12807ccfdd37762ec8a1b0782f08b66061523710e37924ab"
+    },
+    {
+      "title": "Bump to the next tenter release, not v0.13.2",
+      "digest": "e8eb87e1adc04cd94ed84c0d004e208646d28849f26c4748855652be57e6e1e1"
+    },
+    {
+      "title": "Budget folds into tent-policy-agent-cache; this run lands docs only",
+      "digest": "eb396182217ab075fec0f39e84bbed367fc7e487fcf3a5f528c19fa48b19d9d8"
+    }
+  ]
+}
