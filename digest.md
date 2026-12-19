@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:39:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:42:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-shuttle
+
+- 12-19 16:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 15:17 board-write by operator: replaced the decision record of T1 test-cut-shuttle
+- 12-19 15:17 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
+- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
+- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
+- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
+- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
+- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
+- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
 
 ## U3 cold-restore-measure-setup
 
@@ -319,22 +336,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
 
-## T1 test-cut-shuttle
-
-- 12-19 15:17 board-write by operator: replaced the decision record of T1 test-cut-shuttle
-- 12-19 15:17 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 14:59 board-write by operator: replaced the decision record of T1 test-cut-shuttle
-- 12-19 14:59 settle by ly:orch: decision add: Round-2 findings F1 and F2 are taken as the review wrote them, because The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
-- 12-19 14:57 board-write by operator: changed T1 test-cut-shuttle: discussed, record_body_sha256
-- 12-19 14:57 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 14:57 settle by arbiter: circling accept: Discussion-Bouncer round 2
-- 12-19 14:21 board-write by ly:orch: changed T1 test-cut-shuttle: profile none → light
-- 12-19 14:19 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
-- 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
 ## T22 git-reads-in-pro-followup-da5076
 
 - 12-19 15:14 board-write by ly:orch: removed T22 git-reads-in-pro-followup-da5076
@@ -346,7 +347,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:14 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-19 13:13 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:00 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 16:41 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## git-reads-in-process
 
