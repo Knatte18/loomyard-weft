@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · halted · Weave · Weaver
+`test-cut-webster` · Task · enhancement, testkit · running · Weave · Weaver
 
 Decision record: [Sketch](decision-test-cut-webster.md)
 
