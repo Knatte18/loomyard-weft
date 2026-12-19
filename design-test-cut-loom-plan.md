@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · starting · Worktree-Create
+`test-cut-loom-plan` · Task · enhancement, testkit · starting · Seed-Child
 
 ## Goal
 
