@@ -643,12 +643,14 @@
         "feature"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "bench-tier-times-neve-septim"
+      ],
       "isolated": false,
       "brief": "lym gate report cannot list per-run tier times, so tier 2 and the before comparison are unanswered",
       "body": "Report: `docs/research/bench-tier-times-neve-septim.md`.\n\nFindings that ask for a decision:\n\n1. **`lym gate report` cannot answer the question.**\n   It gives no tier, wall or CPU seconds per run, so there is no tier 2 figure, no Neve CPU time\n   and one earlier record to compare with.\n   Decide whether it should list per-run figures, or whether a measurement may read the run records.\n2. **Tier 1 on Neve took 217.9 s against 167.2 s on 2026-12-08**, on one run each, with 8 % more tests.\n   Decide whether to repeat it on a quiet machine.\n3. **The tier 1 call on Neve reported packages over their limits:**\n   `internal/farmlive` 78.8 s and `internal/gatecli` 77.0 s against a 60 s budget,\n   and `cmd/lym` 67.4 CPU seconds against a baseline of 17.2.\n4. **Septim's load average cannot be read through `lym`.**\n   Decide whether the farm should report it.\n",
       "created": "2026-12-19T09:21:31Z",
-      "revised": "2026-12-19T09:21:31Z",
+      "revised": "2026-12-19T09:21:34Z",
       "filed_by": "bench-tier-times-neve-septim"
     }
   ],
