@@ -2,8 +2,6 @@
 
 `dobby-pass-pause-followup-ed4690` · Task · enhancement, dobby, batten, landing · running · Darn-Write
 
-Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md)
-
 The change description's Not covered section lists some network calls of an in-process pass that a pause still neither holds nor marks, and that dobby-pass-gate-remaining-calls does not name.
 They are the Land row's pull through Fabric.Pull, which takes the process's admission in lockWeftForReplay; the default-branch fetch of a review's pair; the bench pairs' archive pushes at teardown; and the origin reconcile of a run whose pair is gone.
 The dobby-pass-pause-gate run accepted these as a gap, because its board entry names only the carried-gate mechanism and its gitexec, githubclient, gitrepo and fabricengine callers.

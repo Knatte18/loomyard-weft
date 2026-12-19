@@ -163,9 +163,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fixture-pair-add-cheap"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/battencli",
         "internal/fabricengine",
@@ -233,35 +231,6 @@
       "released": "2026-12-19T13:13:45Z",
       "profile": "solid",
       "project": "unattended-nights"
-    },
-    {
-      "id": 3129,
-      "handle": "T8",
-      "slug": "fixture-pair-add-cheap",
-      "title": "Cut the git processes of a pair add in the fabric engine and the hub builder",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "git",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/fabricengine",
-        "internal/hubforge",
-        "internal/testkit"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nThe run loomcli-pair-beam-git-cut measured on 2026-12-19 that each `hubforge.AddPair` costs about 46 git processes in `fabricengine.Add`:\ntwo pushes with their transport children, worktree add and repair, ls-remote, and the origin.json commit.\nHub templates hold 1,435 of loomcli's git processes, and every package that builds pairs pays the same.\nSeparately, `fabricengine`'s `UnsettledLandings` runs `log --first-parent` about 80 times in pairteardown's tests, and the push path fetches again.\n\n## Change\n\n- Fold the pair add's two pushes into one, and drop the ls-remote and worktree repair where the add just made the branch.\n- Read `UnsettledLandings`' first-parent history once per call through the in-process reader, not one log per landing.\n- Production behavior stays the same; the hub builder's fixtures follow.\n\n## Done when\n\nA pair add costs at most half its git processes today, measured with the git census as `docs/research/git-call-census.md` describes.\n\n## How to run it\n\nSplit the work by area and hand each to its own subagent.\n\n## Also\n\n`internal/fabricengine`'s own test rig spends about 1,725 git processes on fixture setup and about 2,163 on transport children (census of run git-reads-in-process, 2026-12-19); the same cheaper add and push path covers them, so measure `internal/fabricengine` tier1 git calls in `lym gate report` before and after as well.\n",
-      "status": "done",
-      "created": "2026-12-19T14:05:07Z",
-      "revised": "2026-12-19T15:14:41Z",
-      "released": "2026-12-19T14:05:26Z",
-      "project": "gate-speed"
     },
     {
       "id": 3130,
@@ -504,7 +473,6 @@
       "issues": [],
       "recipe": "tapestry",
       "depends_on": [
-        "fixture-pair-add-cheap",
         "dobby-pass-pause-followup-ed4690"
       ],
       "touches": [
@@ -591,37 +559,6 @@
       "record_body_sha256": "2383c911a4e12d92c08b2759a2e688a4b0c4fc93c5c9f0560dbc70d9e7a2dbcd"
     },
     {
-      "id": 3142,
-      "handle": "T4",
-      "slug": "farm-keep-runs-on-septim",
-      "title": "Send gate runs to the farm through listener restarts and redeploys, and tier0 farm-first",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli/farmroute.go",
-        "internal/gatecli/farmchoice.go",
-        "internal/gateslot",
-        "internal/farmcore",
-        "lymnet/farmserve"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nThe operator wants every gate run that can go to the farm machine to go there: neve runs the agents and is overloaded.\nOn 2026-12-19, 260 of 1,151 gate runs that were not carried ran on neve, per `placement` in `_bolt/.lym/gate/runs/20261219*.json`.\nAbout 100 of those came from churn, not from a choice:\n\n- 41: the listener was draining because the lym binary was replaced;\n- 34: no farm connected; 10: no listener running; 5: the listener had just started or lost its connection;\n- 19+: the build ids differed; 8: a deploy was under way;\n- 15: the run had no verdict on the farm, so it reran locally.\n\nA further 95 were picked by the chooser, with no cause given: tier0 (74) is weighed as under `auto` and goes to the farm only when it finishes 10% earlier (`farmcore/route.go` `MoveMargin`, `farmchoice.go` sets farm-first only for `run.number \u003e 0`).\n\n## Change\n\n- A listener restart after a binary replace, and a farm redeploy, hand a run over or wait for the new listener and build, within a bounded window, rather than run it locally.\n  A build id mismatch during a deploy resolves the same way, once both sides run the new build.\n- Under `beam.gate_host: farm-first`, tier0 goes to the farm whenever the farm has a free slot, as tier1 and above do.\n- A run stays local only on a stated cause; the chooser's empty-cause local pick is gone under farm-first.\n\n## Done when\n\n- A tier1 test through the farm kit pins that a run started during a listener restart runs on the farm.\n- A tier0 table row pins tier0 farm-first with a free slot.\n- Every gate passes.\n",
-      "status": "done",
-      "created": "2026-12-19T14:35:34Z",
-      "revised": "2026-12-19T14:46:16Z",
-      "released": "2026-12-19T14:35:40Z",
-      "profile": "light",
-      "project": "unattended-nights"
-    },
-    {
       "id": 3144,
       "handle": "T21",
       "slug": "farm-gate-drops-update-files",
@@ -637,8 +574,6 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "fixture-pair-add-cheap",
-        "farm-keep-runs-on-septim",
         "test-cut-gate-report"
       ],
       "touches": [
@@ -676,25 +611,6 @@
       "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a decision to take after test-cut-shuttle lands"
     },
     {
-      "id": 3146,
-      "handle": "U2",
-      "slug": "step-cold-restore-sent-32a623a0",
-      "title": "Operator step for cold-restore-sent-bytes, asked in question #10157",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:cold-restore-sent-bytes:darn` of run `cold-restore-sent-bytes` asked, in its question #10157, for a step only the operator can take.\n\nThe step: `lym tenter approve`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-cold-restore-sent-32a623a0\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-19T16:23:00Z",
-      "revised": "2026-12-19T16:23:00Z",
-      "triage_skip": "triage agent 2026-12-19: a user note is never a task; only the operator can take its step, lym tenter approve"
-    },
-    {
       "id": 3147,
       "handle": "T2",
       "slug": "fixture-pair-add-followup-603b7a",
@@ -706,9 +622,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "fixture-pair-add-cheap"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/gitrepo",
         "internal/fabricengine",
