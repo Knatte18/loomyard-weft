@@ -258,6 +258,16 @@ Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier
   - d7-cost-source-cannot-measure-run (class design, severity MEDIUM, open in rounds 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F4 (class decision, severity MEDIUM, open in rounds 1)
+  - after-figures-stale-tree (class scope, severity MEDIUM, open in rounds 1)
+  - claude-hook-table-windows-coverage (class decision, severity MEDIUM, open in rounds 1)
+  - codex-creel-stub-text-file-busy (class design, severity MEDIUM, open in rounds 1)
+  - default-reprompt-line-unasserted (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: none of the four packages has more test lines or top-level tests than at the merge base, `internal/shuttleengine`, `internal/shuttleengine/claudeengine` and `internal/shuttleengine/codexengine` each have fewer, and every gate passes.
