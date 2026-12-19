@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:28:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:28:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T34 test-fold-verifytree
+
+- 12-19 20:28 board-write by ly:orch: changed T34 test-fold-verifytree: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
+- 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T33 test-fold-tenting
 
@@ -73,11 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T34 test-fold-verifytree
-
-- 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
-- 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T37 test-fold-configcli
 
@@ -780,7 +781,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
 - 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
 - 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
-- 12-18 20:28 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer: T16 overlaps T6 on internal/tenting; the small probe fix goes first since it unblocks every tented start
 
 ## U2 step-cold-restore-sent-32a623a0
 
