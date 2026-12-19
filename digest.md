@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:44:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:44:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
@@ -1515,8 +1515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 14:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 - the landed PATTERN-loom-core wording stands in place of the declared text, since the declared text does not fit under the overview headroom line; the fixer adds a Pattern-Departure trailer and states the departure in the change description. F3 - keep the rewrites of PATTERN-tent-git-writes, PATTERN-shuttle-provider-seam and PATTERN-strand-broker; restore 'and dobby' in PATTERN-hub-events in PATTERN.md and its background's opening line, making the room by shortening the new PATTERN-loom-core line only.
 - 12-18 13:44 settle by ly:RELAY: relayed ly:orch's answer to question #9323 to ly:loomcli-core-records-await:darn, because the orch answered the forward of the question
-- 12-18 13:44 settle by ly:RELAY: handed question #9323 on to ly:orch, because the answerer escalated: The run's records state no limit on measurement calls. The board entry and decision-record.md have no ten-call allowance, and the run has no plan directory. The ten calls and the earlier ruling (c) on the PATTERN.md size came from a ruling outside these records. Granting 12 calls would grant what the records do not state, so the orch decides it. The records state only the bars the extra records call measures against: D6 and its acceptance criterion say records cost at most 700 and history at most 500 git calls, stated in E's change description, and D7's criterion says await at most 1,000 and pusher at most 723. D10 says a family that measures over its bar after its cut drops further steps of its own family rather than raise the bar. The timed host rule (lym gate timed-host-rule) says a repeat counts among the calls the run is allowed and one that would pass that limit is reported to the parent, which is the same hand-on.
-- 12-18 13:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
