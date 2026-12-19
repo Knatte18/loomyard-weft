@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## stale-five-hour-window-shown
 
+- 12-19 20:25 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 20:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 20:25 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: keep mergeUsage's drop of a lacked window once its reset is at or before the reading's latest ReadAt. The Scope aims that the pick and fallback cap never weigh a stale five-hour figure; a window whose reset is still ahead is at most five hours old and not stale, and the board entry's Where to look names that a missing window has more than one cause (a not-yet-started window, an unreadable one), so dropping a running figure on one lacking reading would lose a real figure. F2-F6 fixed by the round's fixer; no BLOCKING finding, live gate not red.
 - 12-19 19:44 run-start by ly:DOBBY: started the run's first pass
