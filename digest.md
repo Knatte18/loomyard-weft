@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:24:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:25:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farmlive-release-only
 
+- 12-19 13:25 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: option (a). Keep the crash-report .NET test in tier5 with no upkeep marker, since the board entry asks that a diff touching internal/farmlive runs its tests in that run's gate, and a marker naming release refuses every gate until gates.release is declared. The fixer rewords pattern/PATTERN-test-speed.md's upkeep carve-out to say plainly that this tier5 .NET test runs at a task key whose change touches a gate.tiers.tier5.watch_paths path and why that is accepted, and replaces the false reason in _lym/landing/summary.md (tier5 already keeps the test out of every task gate) with that account.
 - 12-19 13:06 settle by ly:RELAY: relayed ly:orch's answer to question #9998 to ly:farmlive-release-only:darn, because the orch answered the forward of the question
 - 12-19 13:06 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
