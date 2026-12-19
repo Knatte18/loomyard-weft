@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1f67f236bef760c635b86b968d840c79a706b654",
+  "added_decisions": [
+    {
+      "title": "Loopback through tenter's lym-agent fixture at v0.15.0",
+      "digest": "3f559d89ee2dd87c74fd34a9505f954407885c5407a9251f0f51c12cb8c316f7"
+    },
+    {
+      "title": "Bump to tenter v0.13.1 carrying only the local_tcp fixture change",
+      "digest": "6f73c6f45e04d4931a9d11c9aeea730668a8a543b4d5a38a396022ceba6ce730"
+    },
+    {
+      "title": "No test seam: the fault is in policy data the red-first overlay never swaps",
+      "digest": "8798af07e7ac2042b38639b5515b89aa77b9713cd97142884298252c2c2a6b1d"
+    }
+  ]
+}
