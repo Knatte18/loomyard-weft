@@ -1,6 +1,6 @@
 # Name the slowest tests in lym gate report
 
-`gate-report-slowest-tests` · Task · enhancement, gate · draft
+`gate-report-slowest-tests` · Task · enhancement, gate
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
