@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:47:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:47:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-followup-603b7a
+
+- 12-19 17:47 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10188 to ly:fixture-pair-add-followup-603b7a:darn, because the answerer answered within the run's records
+- 12-19 17:14 settle by ly:RELAY: recorded the answerer's decision "Git-dir ref and upstream-config writes may run in process under git's lock files" on question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
+- 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
+- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
+- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## test-cut-cli-misc
 
@@ -286,19 +300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
-
-## fixture-pair-add-followup-603b7a
-
-- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10188 to ly:fixture-pair-add-followup-603b7a:darn, because the answerer answered within the run's records
-- 12-19 17:14 settle by ly:RELAY: recorded the answerer's decision "Git-dir ref and upstream-config writes may run in process under git's lock files" on question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Scope: "The run widens PATTERN-gitrepo-client-boundary to allow the first push's tracking-ref and upstream-config writes in process, under git's ref lock protocol, and records that pattern change in its decision record." and "It measures a pair add's git processes before and after, and lands only if the writes keep git's own lock and reflog behaviour." Goal: "A pair add still costs 37 git processes against a bar of 24."
-- 12-19 17:13 settle by ly:RELAY: started an answerer for question #10188 from ly:fixture-pair-add-followup-603b7a:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 17:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: released, status draft → none
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: body
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: profile none → solid, recipe none → darn, touches
-- 12-19 16:50 board-write by ly:orch: changed T2 fixture-pair-add-followup-603b7a: depends_on, handle E4 → T2, kind note → task, status none → draft
-- 12-19 16:49 board-write by operator: created E4 fixture-pair-add-followup-603b7a (note)
 
 ## T4 driftcli-repeats-engine-cases
 
@@ -1589,7 +1590,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:04 settle by ly:RELAY: started an answerer for question #9502 from ly:battencli-code-share-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:56 run-start by ly:DOBBY: started the run's first pass
 - 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: released, because Fast-lane P2 has no run going.
-- 12-18 17:47 board-write by ly:orch: changed T12 battencli-code-share-restructure: depends_on, because P2 is fast lane with no run going; T12 restructures battencli tests while T8 changes the dobby run path, so it needs nothing T8 makes.
 
 ## beam-stop-strands-runs
 
