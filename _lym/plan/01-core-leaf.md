@@ -6,9 +6,9 @@
 - `internal/webstercore/wayforward_test.go`
 - `internal/webstercore/leaf_enforcement_test.go`
 - `internal/webstercore/testmain_test.go`
-- `plan:internal/webstercore#WayForwardSteps` -> `func WayForwardSteps(steps ...string) string`
-- `plan:internal/webstercore#TestWayForwardSteps` -> `func TestWayForwardSteps(t *testing.T)`
-- `plan:internal/webstercore#TestLeafInvariant_StandardLibraryOnly` -> `func TestLeafInvariant_StandardLibraryOnly(t *testing.T)`
+- `internal/webstercore#WayForwardSteps`
+- `internal/webstercore_test#TestWayForwardSteps`
+- `internal/webstercore_test#TestLeafInvariant_StandardLibraryOnly`
 
 **Edit:**
 - `internal/websterengine#wayForwardSteps`
