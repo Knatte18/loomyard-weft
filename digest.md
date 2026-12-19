@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:03:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:04:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-approve-hubs-slots
@@ -1505,6 +1505,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 11:04 settle by ly:AUTONOMY: started the triage agent ly:triage over tenter-start-label-attribution, because the note-to-task row gives the module the line's notes
 - 12-19 10:48 board-write by operator: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on; changed T7 peer-approve-hubs-slots: depends_on; removed T17 farm-probe-wsl-only-on-wsl
 - 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
