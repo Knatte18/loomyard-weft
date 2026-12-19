@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:23:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:24:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 loomcli-broad-flow-tests
+
+- 12-19 11:24 board-write by ly:orch: created T4 loomcli-broad-flow-tests (task), because Operator 2026-12-19: gate speed needs whole-package restructures like fabricengine's; this package ranks high on git calls in lym gate report.
 
 ## T6 tent-policy-agent-cache
 
@@ -1112,9 +1116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 - 12-18 14:08 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 - 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: released, status draft → none, because B1 task made by triage; deps set, no operator hold, no feature label.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: depends_on, because B1 waits per the prompt listing; no wait closes a cycle.
-- 12-18 11:24 board-write by ly:triage: changed T31 run-watch-stale-escalation: handle B1 → T31, kind note → task, profile none → light, recipe none → darn, status none → draft, because B1 alone: bug note becomes a draft darn task, profile light, by the entry-types rule for bug notes.
-- 12-18 11:24 board-write by ly:orch: created B1 run-watch-stale-escalation (note)
 
 ## landing-cpu-baseline-noise-stops
 
@@ -1476,8 +1477,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## finalize-gate-reruns-same-head
 
 - 12-18 11:35 landing by ly:DOBBY: finalize-gate-reruns-same-head: landed as 31bc25c34be8
-- 12-18 11:24 settle by ly:AUTONOMY: relayed the answerer's answer to question #9237 to ly:finalize-gate-reruns-same-head:describe, because the answerer answered within the run's records
-- 12-18 11:23 settle by ly:AUTONOMY: started an answerer for question #9237 from ly:finalize-gate-reruns-same-head:describe, because an answerer reads the run's records before its question reaches the orch
 
 ## farm-slots-from-approval
 
