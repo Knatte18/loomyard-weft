@@ -1,0 +1,16 @@
+{
+  "slug": "tent-local-tcp-blocks-vstest",
+  "handle": "T4",
+  "title": "A tent denies local TCP, so no .NET test runs in it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e9d520791b653b22730aff1f114efaf60b9d6a65",
+  "landing_time": "2026-12-19T09:31:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
