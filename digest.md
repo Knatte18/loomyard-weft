@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:33:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:33:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-cli-misc
@@ -1628,6 +1628,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 18:33 settle by ly:triage: the triage agent settled its line: tasks made: `land-notice-missing-on-landing` (`land-notice-missing-on-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `land-notice-missing-on-landing`, because Made the lone bug note a darn task with profile light and released it, waiting on dobby-pass-wave-followup-a0c69b and lym-idle-process-memory.
 - 12-19 18:32 settle by ly:AUTONOMY: started the triage agent ly:triage over land-notice-missing-on-landing, because the note-to-task row gives the module the line's notes
 - 12-19 18:08 board-write by operator: changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory
 - 12-19 18:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
