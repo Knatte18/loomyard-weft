@@ -80,3 +80,14 @@ Reads:
 - `internal/planparser/validate_test.go` lines 180-290: findingRow, planFile and the plan-variant builders
 - `internal/planparser/parse_test.go` lines 793-825: goodPlanDir and goodPlanVariant
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 16-planparser-rewrites-table, attempt 1
+
+Cards 16 and 17 are committed and the batch gate passed; planparser's work in this plan is done and the ledger's planparser section is filled.
+Every planparser write path (insert, remove, restore, rewrite, approve, amend) is a row of TestPlanRewrites in renumber_test.go.
+The redundancy report listed candidates whose assertions differ from their covering tests; those were kept.
+A card gate was once refused because the gate farm was restarting after a release deploy; the same command passed minutes later.
+
+Reads:
+- `internal/planparser/renumber_test.go` lines 140-230: fileChange, applyChanges and the rewriteRow shape of TestPlanRewrites
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

@@ -1,7 +1,7 @@
 # Card 16 — planparser-rewrites-table
 
 **Create:**
-- `plan:internal/planparser_test#TestPlanRewrites` -> `func TestPlanRewrites(t *testing.T)`
+- `internal/planparser_test#TestPlanRewrites`
 
 **Delete:**
 - `internal/planparser/amendment_test.go`
