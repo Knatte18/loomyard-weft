@@ -1,6 +1,6 @@
 # Copy battencli's test hubs from shared hubforge templates
 
-`hub-templates-battencli` · Task · enhancement, gate, testkit · running · Darn-Write
+`hub-templates-battencli` · Task · enhancement, gate, testkit · draft
 
 ## Goal
 
