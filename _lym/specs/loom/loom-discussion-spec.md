@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=4cbc8c6862422e4f96a430786a4060a509c01dd5a3d450622656ef2da09f7a50 build=775fbf87df4ff594e0f5ccd53bf9062611b7a259 time=2026-12-19T09:19:55Z -->
+<!-- lym-stencil: sha256=ab7dd5d0d9f64f06c66bea8f8dfa85217204552284078093ae45fa5079b04f3e build=ede59689a073d017f9dc023787b1a945a3a904ae time=2026-12-19T09:49:03Z -->
 
 # Discussion spec — the decision record, the support log and the relevant list
 
@@ -151,7 +151,7 @@ The Discussion-Write lead's record for a `bug` entry states up front what the re
   The test reaches the bug through code the merge base already has.
 
 A record's statement that no test seam exists does not lift the red-first gate;
-only the parent's `### Added after Discussion` entry whose title opens `No test seam` does.
+only an `### Added after Discussion` entry whose title opens `No test seam`, by the parent or the run relay's answerer, does.
 A `bug` entry that fixes no bug, such as one that only adds tests pinning existing behaviour,
 is lifted the same way by the parent's added entry whose title opens `No bug fixed`.
 A fix whose diff from the merge base changes only prose, every changed path a `.md` file, passes the gate with no added entry:
