@@ -1,7 +1,7 @@
 {
   "runGuid": "49befe0e3762583fc91dafc5b42b293b",
   "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
-  "planFingerprint": "f1550d7278f4d0f3906bb8dbd2df95abe419f402845e5c71e0fba28ce59facc4",
+  "planFingerprint": "f3f7cc0e405a03d9eac8accaf8dd09bbe662a19b677e19a4d039d7538e9be5fb",
   "planFileHashes": {
     "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
     "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
@@ -10,9 +10,9 @@
     "04-dobby-cadence-rules.md": "a145d2573aaaed30938c934667caaed19a4f0691e6aac2ac559eca837fa2f72f",
     "05-dobby-intake-triage-rules.md": "31315c4ab5865eadac11fca4b8906d52cc5b4478cfe3e13035f95057cf066854",
     "06-dobby-lock-wait.md": "02aaa3516fcf6850edf808955fef323880a2842a53c832d45963daee62b92bc0",
-    "07-dobby-rig.md": "3b7943c87055b6b465f5d09e638f7bb02b38b5761fe73a940cbe23c899fb7386",
-    "08-dobby-pass-flows.md": "79d842f4943c00cf7e8297e968dd6823ee6284e7a7b6fb051fb50bbf4360b3a1",
-    "09-dobby-loop-daily-flows.md": "b4607e96beb2f0b55125598f12b5e1d8d869358768dd6ec40d16ee460f46751b",
+    "07-dobby-rig.md": "a925346913ee1fbbb7dc279856e69b118f6cf53c871145768c15e61f3ab0ea75",
+    "08-dobby-pass-flows.md": "8e2c41d57e4a54c51fcddece75b1c08f9208ba8fd7305fb3ae7ed29f8d9dfc09",
+    "09-dobby-loop-daily-flows.md": "2d5ac16e646feb8e295c13921ed77552a9b999e1af178dc140bcf7573cf482c0",
     "10-dobby-cut.md": "beccf2cbdb84c0f2a211fddcf9ae358ed6bd83a9a3dd12278dbcdec71ae2ba56",
     "11-batten-beam-catchup-rules.md": "737aff0b81888b98eca552dfa9090e2766fad052eaca3a796ac80c1f7e0f763b",
     "12-batten-dobby-read-rules.md": "f3d975918c26323b9ad8285336e289aa33ef91441c1e457c32a5ca16b0660818",
@@ -968,6 +968,33 @@
       "cardShas": [
         "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4"
       ]
+    },
+    "7": {
+      "slug": "dobby-rig",
+      "cards": [
+        "07-dobby-rig"
+      ],
+      "cardHashes": {
+        "07-dobby-rig": "a925346913ee1fbbb7dc279856e69b118f6cf53c871145768c15e61f3ab0ea75"
+      },
+      "startSha": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:42:53Z",
+      "begunAt": "2026-12-19T16:42:53Z",
+      "endedAt": "2026-12-19T17:06:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-dobby-rig",
+        "status": "done",
+        "head_sha": "f37820737e777f450e9f3859328254fd2a1fd018",
+        "deviations": [
+          "internal/dobbyengine/rig_test.go"
+        ]
+      },
+      "cardShas": [
+        "f37820737e777f450e9f3859328254fd2a1fd018"
+      ]
     }
   },
   "attempts": [
@@ -1010,13 +1037,24 @@
       "strandName": "ly:test-cut-dobby-batten:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:36:20Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/07-dobby-rig-a1.yaml",
+      "strandGuid": "0c6d488b36f0a043da1dd1f19866fc41",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:42:53Z"
     }
   ],
   "batchEnds": {
     "1": "14dd47c381e2e6b4bd538495f6337b2295b35777",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
-    "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4"
+    "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
+    "7": "f37820737e777f450e9f3859328254fd2a1fd018"
   },
-  "lastEnd": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4"
+  "lastEnd": "f37820737e777f450e9f3859328254fd2a1fd018"
 }

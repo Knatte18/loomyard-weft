@@ -22,8 +22,8 @@
 - `internal/dobbyengine#fakeCatchUpDeps`
 - `internal/dobbyengine#handOverRun`
 - `internal/dobbyengine#newGoneRig`
-- `plan:internal/dobbyengine#newRig`
-- `plan:internal/dobbyengine#withDailyJobs`
+- `internal/dobbyengine#newRig`
+- `internal/dobbyengine#withDailyJobs`
 - `internal/dobbyengine#Deps`
 
 **After:**

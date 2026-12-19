@@ -9,11 +9,11 @@
 - `internal/dobbyengine_test#TestOperatorStepHalt_HoldsTheRunAndNotesTheStepOnce`
 
 **Uses:**
-- `plan:internal/dobbyengine#newRig`
-- `plan:internal/dobbyengine#withNotices`
-- `plan:internal/dobbyengine#withReminders`
-- `plan:internal/dobbyengine#withKnockOffs`
-- `plan:internal/dobbyengine#withIntake`
+- `internal/dobbyengine#newRig`
+- `internal/dobbyengine#withNotices`
+- `internal/dobbyengine#withReminders`
+- `internal/dobbyengine#withKnockOffs`
+- `internal/dobbyengine#withIntake`
 - `internal/dobbyengine#newStallHarness`
 - `internal/dobbyengine#NewOperatorHalt`
 - `internal/dobbyengine_test#quietCreel`

@@ -52,3 +52,17 @@ Reads:
 - `internal/battencli/beamland.go` lines 95-170: beamLandRefusal, beamMembers and beamChildPairs
 - `internal/battencli/catchup.go` lines 180-200: catchUpFailure
 - `internal/battencli/catchup.go` lines 355-390: fetchRunForCatchUp
+
+## Batch 07-dobby-rig, attempt 1
+
+internal/dobbyengine/rig_test.go holds the shared harnesses and fakes, plus newRig and its options.
+Each constructor's seam wiring is now a wireX helper (wireNotices, wireKnockOffs, wireStalls, wireReminders) that the options reuse.
+The knock-off LoadConfig now wraps the earlier one instead of replacing it, so options compose.
+withKnockOffs wires the piecer too, so a chase or run notice goes to a piecer before the orch.
+withIntake runs no first triage: move the clock, tick once, then add notes. A note filed across a clock jump longer than the triage gap bound is held and never listed.
+withIntake keeps the pass harness's Tasks (set fake.tasks, not triage.entries).
+After restartDobby, set r.intake.d = r.d before calling an intake helper.
+withDailyJobs: set teardown.results before a tick that tears down, or the fake panics.
+
+Reads:
+- `internal/dobbyengine/rig_test.go` lines 27-190: the rig type, newRig and the withX options

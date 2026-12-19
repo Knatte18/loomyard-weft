@@ -2,14 +2,14 @@
 
 **Create:**
 - `internal/dobbyengine/rig_test.go`
-- `plan:internal/dobbyengine#rig` -> `type rig struct`
-- `plan:internal/dobbyengine#rigOption` -> `type rigOption func(*rig)`
-- `plan:internal/dobbyengine#newRig` -> `func newRig(t *testing.T, runs []RunView, opts ...rigOption) *rig`
-- `plan:internal/dobbyengine#withKnockOffs` -> `func withKnockOffs() rigOption`
-- `plan:internal/dobbyengine#withNotices` -> `func withNotices() rigOption`
-- `plan:internal/dobbyengine#withReminders` -> `func withReminders() rigOption`
-- `plan:internal/dobbyengine#withDailyJobs` -> `func withDailyJobs() rigOption`
-- `plan:internal/dobbyengine#withIntake` -> `func withIntake(level AutonomyLevel) rigOption`
+- `internal/dobbyengine#rig`
+- `internal/dobbyengine#rigOption`
+- `internal/dobbyengine#newRig`
+- `internal/dobbyengine#withKnockOffs`
+- `internal/dobbyengine#withNotices`
+- `internal/dobbyengine#withReminders`
+- `internal/dobbyengine#withDailyJobs`
+- `internal/dobbyengine#withIntake`
 
 **Move:**
 - `internal/dobbyengine#passHarness`
