@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T18:45:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/release-gate-farm-deadlock/_lym/landing/summary.md",
+      "at": "2026-12-19T18:59:17Z",
+      "started_at": "2026-12-19T18:45:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T18:51:39.774465133Z",
+          "end": "2026-12-19T18:51:39.79214429Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T18:51:39.874099846Z",
+          "end": "2026-12-19T18:59:13.084449113Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T18:59:13.148715775Z",
+          "end": "2026-12-19T18:59:15.772496603Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T18:59:15.833333791Z",
+          "end": "2026-12-19T18:59:16.018953215Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T18:59:16.070807281Z",
+          "end": "2026-12-19T18:59:16.07097786Z"
+        }
+      ]
     }
   ],
   "product": {
