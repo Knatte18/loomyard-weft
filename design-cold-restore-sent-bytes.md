@@ -1,6 +1,6 @@
 # Measure a cold restore's sent bytes in each sandbox hub
 
-`cold-restore-sent-bytes` · Note · research, shuttle
+`cold-restore-sent-bytes` · Task · research, shuttle · draft
 
 Depends on: [`tent-policy-agent-cache`](design-tent-policy-agent-cache.md)
 
