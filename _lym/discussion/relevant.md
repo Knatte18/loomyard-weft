@@ -1,0 +1,28 @@
+# Relevant files
+
+- `internal/gatecli/farmroute_integration_linux_test.go` `TestFallbacksOverAScriptedFarm` — rows of the farm fallback outcome D2 moves to a table
+- `internal/gatecli/farmpeerlink_integration_linux_test.go` `TestPeerLinkDecidesWhichRunsReachAFarm` — stay-here subtests that become rows over the peer choice
+- `internal/gatecli/farmrun_integration_linux_test.go` `TestFarmLeaseFlowsOnOneLiveFarm` — holds the live farm rig and the kept farm flows
+- `internal/gatecli/farm_integration_linux_test.go` `TestFarmListenAuthenticatesTheFarm` — farm helpers that move into the farm rig; kept test
+- `internal/gatecli/pair_integration_linux_test.go` `TestFarmPair` — kept farm pairing flow
+- `internal/gatecli/farmroute.go` `farmRerunCause` — pure rerun-cause rule already tabled
+- `internal/gatecli/farmpeer.go` `choosePeerFarm` — reads the peer record, then defers to farmcore's peer choice
+- `internal/gatecli/farmroute_test.go` — tier0 tables of gatecli's farm helpers the fallback rows join
+- `internal/gatecli/scope_test.go` — its only tier2 call sits in a fixture string, so the redundancy run needs no tier2 tag
+- `internal/gatecli/cardfixer.go` `newStrandRig` — production code the strandrig test pins, judged under D5
+- `pattern/PATTERN-leaf-packages.md` — gatecore's section bars farm decisions and non-stdlib imports
+- `internal/gatecli/farmchoice_test.go` — narrow placement tests that fold into one table; edited by `farm-keep-runs-on-septim` too
+- `internal/gatecli/farm_test.go` — narrow listener tests that fold into one table
+- `internal/gatecli/scopes_integration_test.go` `TestGateTest_ScopeFlows`, `TestGateTest_FailureAndObserverFlows` — kept flows whose steps re-prove gatecore rules
+- `internal/gatecli/test_integration_test.go` `TestGateTest_LiveFlowsOverOneHub` — kept live flow over one hub
+- `internal/gatecli/redfirst_test.go` — red-first judging tables the integration subtests fold into
+- `internal/gatecli/budget_test.go` `TestBudgetJudgment` — budget table the integration corners fold into
+- `internal/gatecli/cli_test.go` — narrow refusal tests that fold into one table
+- `internal/gatecli/strandrig_test.go` — one-test file D3 removes
+- `internal/gatecore/scope.go` — existing pure scope rules gatecli tests re-check
+- `internal/reportengine/fake_test.go` — the package's rig over its own Reader seam
+- `internal/reportengine/timing_test.go` `TestComputeTiming`, `TestRenderTimingMarkdown` — large timing table and the wording-heavy render test
+- `internal/reportengine/weeks_test.go` `TestRenderMarkdown` — render test with static strings D5 drops
+- `internal/reportengine/seam_enforcement_test.go` — enforcement test D5 keeps
+- `pattern/PATTERN-test-speed.md` — tier, count, cost and redundancy rules the cut follows
+- `pattern/PATTERN-gate-farm.md` — names gatecli's tests as holding the SSH-user refusal
