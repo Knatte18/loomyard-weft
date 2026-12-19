@@ -1,12 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Plan-Burler-Review",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Plan-Burler-Review",
+    "last": "Weave → rerouted to Plan-Burler-Review",
     "wait": ""
   },
   "history": [
@@ -424,6 +423,16 @@
       "output": "",
       "at": "2026-12-19T17:29:34Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "reroute",
+      "output": "",
+      "at": "2026-12-19T18:30:45Z",
+      "started_at": "2026-12-19T18:30:43Z",
+      "routed_to": "Plan-Burler-Review",
+      "by": "shed",
       "block": "Arras"
     }
   ],
