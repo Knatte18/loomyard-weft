@@ -3,17 +3,17 @@
 **Create:**
 - `internal/webstercore/audit.go`
 - `internal/webstercore/audit_test.go`
-- `plan:internal/webstercore#AuditEvidence` -> `type AuditEvidence struct`
-- `plan:internal/webstercore#AuditVerdict` -> `type AuditVerdict struct`
-- `plan:internal/webstercore#JudgeAuditAcceptance` -> `func JudgeAuditAcceptance(e AuditEvidence) AuditVerdict`
-- `plan:internal/webstercore#RecordsSideClass` -> `type RecordsSideClass int`
-- `plan:internal/webstercore#ClassifyRecordsSide` -> `func ClassifyRecordsSide(onRecords, clean, keptFriction bool) RecordsSideClass`
-- `plan:internal/webstercore#AcceptHeadFacts` -> `type AcceptHeadFacts struct`
-- `plan:internal/webstercore#AcceptHeadStep` -> `type AcceptHeadStep int`
-- `plan:internal/webstercore#StepAcceptHead` -> `func StepAcceptHead(f AcceptHeadFacts) AcceptHeadStep`
-- `plan:internal/webstercore#RestoreStep` -> `func RestoreStep(head string, paths []string) string`
-- `plan:internal/webstercore#RecordsRestoreStep` -> `func RecordsRestoreStep(base string, paths []string) string`
-- `plan:internal/webstercore#TestAuditRules` -> `func TestAuditRules(t *testing.T)`
+- `internal/webstercore#AuditEvidence`
+- `internal/webstercore#AuditVerdict`
+- `internal/webstercore#JudgeAuditAcceptance`
+- `internal/webstercore#RecordsSideClass`
+- `internal/webstercore#ClassifyRecordsSide`
+- `internal/webstercore#AcceptHeadFacts`
+- `internal/webstercore#AcceptHeadStep`
+- `internal/webstercore#StepAcceptHead`
+- `internal/webstercore#RestoreStep`
+- `internal/webstercore#RecordsRestoreStep`
+- `internal/webstercore_test#TestAuditRules`
 
 **Edit:**
 - `internal/websterengine#AcceptPendingAudit`

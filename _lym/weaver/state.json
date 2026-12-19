@@ -1,13 +1,13 @@
 {
   "runGuid": "141314baddc953c387b0b3ecb4202027",
   "planRecordsCommit": "861ebe2d382fc05b8cea533112679c201181881b",
-  "planFingerprint": "532b5a45babc53101a88c4faa1065d2398b1d83776da0b1b4cb639db9e6ff1a8",
+  "planFingerprint": "90a9d91c9b2298cafab60cbb1e69394c3cb7226248100479340714eb15da70bd",
   "planFileHashes": {
     "00-overview.md": "4335068850a2c6bce2bd661f2fa0df9ed4b182d86cefdf260cf30ace88e923aa",
     "01-core-leaf.md": "e9374ed9d4b6ae651f8f75e25a898a0cb0a1295c19c0dd34fe19714ca9e6a4cc",
     "02-reset-rules.md": "84137c032c6e0a9618a23c797c3f9961264df4bb9ad1c05bec25af5294ada636",
     "03-merge-rules.md": "476c02b49501f275e566be53e849f9861b3c3587e6159f1bd86cd5a0ce805ae1",
-    "04-audit-rules.md": "59869c9138cfcc3fa9fe25bb46eb9300420bb837ff7e2bcb9f750a5ed79378e5",
+    "04-audit-rules.md": "a36872dcd248535bd92286d03d452cd4abda4d1bf7185057ed103d0425d480dd",
     "05-verify-gate-rules.md": "fa8a3e7c72cc449fb17ec309342741daac92d7afa6c59857c2918af5a7be0da5",
     "06-record-outcome-rules.md": "4af7e503b57921349bd839af848444e2f7d14cad4b59a339ceff554103d6f3d4",
     "07-run-level-rules.md": "9e00f05bbe0923ddbfd87b2db9feadf0c33a7e3106f8e37d4549e7d8b6b7e524",
@@ -161,7 +161,7 @@
         "04-audit-rules"
       ],
       "profile": "dag",
-      "estimate": 163550,
+      "estimate": 163598,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -177,13 +177,13 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 13340,
+        "read_union": 13388,
         "cards": [
           {
             "card": 4,
             "card_text": 816,
             "reads": {
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "file:internal/websterengine/doc.go": 4368,
               "package:internal/webstercore": 2000,
               "package:internal/websterengine": 2000,
@@ -201,7 +201,7 @@
         "05-verify-gate-rules"
       ],
       "profile": "dag",
-      "estimate": 171098,
+      "estimate": 171146,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -217,13 +217,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 13388,
+        "read_union": 13436,
         "cards": [
           {
             "card": 5,
             "card_text": 864,
             "reads": {
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "file:internal/websterengine/doc.go": 4368,
               "package:internal/webstercore": 2000,
               "package:internal/websterengine": 2000,
@@ -241,7 +241,7 @@
         "06-record-outcome-rules"
       ],
       "profile": "dag",
-      "estimate": 152550,
+      "estimate": 152598,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -257,13 +257,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 17292,
+        "read_union": 17340,
         "cards": [
           {
             "card": 6,
             "card_text": 768,
             "reads": {
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "file:internal/websterengine/doc.go": 4368,
               "package:cmd/lym": 2000,
               "package:internal/webstercore": 2000,
@@ -283,7 +283,7 @@
         "07-run-level-rules"
       ],
       "profile": "dag",
-      "estimate": 171276,
+      "estimate": 171324,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -299,13 +299,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 17340,
+        "read_union": 17388,
         "cards": [
           {
             "card": 7,
             "card_text": 816,
             "reads": {
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "file:internal/websterengine/doc.go": 4368,
               "package:cmd/lym": 2000,
               "package:internal/webstercore": 2000,
@@ -326,7 +326,7 @@
         "09-cli-reset-rules"
       ],
       "profile": "dag",
-      "estimate": 199326,
+      "estimate": 199374,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -342,13 +342,13 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 18864,
+        "read_union": 18912,
         "cards": [
           {
             "card": 8,
             "card_text": 636,
             "reads": {
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "file:internal/websterengine/doc.go": 4368,
               "package:internal/webstercore": 2000,
               "package:internal/websterengine": 2000,
@@ -363,7 +363,7 @@
             "card_text": 624,
             "reads": {
               "file:internal/webstercli/doc.go": 1080,
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "package:internal/webstercli": 2000,
               "package:internal/webstercore": 2000,
               "tests:internal/webstercli": 2000,
@@ -380,7 +380,7 @@
         "10-cli-outcome-rules"
       ],
       "profile": "dag",
-      "estimate": 156560,
+      "estimate": 156608,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -396,14 +396,14 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 10064,
+        "read_union": 10112,
         "cards": [
           {
             "card": 10,
             "card_text": 828,
             "reads": {
               "file:internal/webstercli/doc.go": 1080,
-              "file:internal/webstercore/doc.go": 156,
+              "file:internal/webstercore/doc.go": 204,
               "package:internal/webstercli": 2000,
               "package:internal/webstercore": 2000,
               "tests:internal/webstercli": 2000,
@@ -730,6 +730,33 @@
       "cardShas": [
         "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e"
       ]
+    },
+    "4": {
+      "slug": "audit-rules",
+      "cards": [
+        "04-audit-rules"
+      ],
+      "cardHashes": {
+        "04-audit-rules": "a36872dcd248535bd92286d03d452cd4abda4d1bf7185057ed103d0425d480dd"
+      },
+      "startSha": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:28:41Z",
+      "begunAt": "2026-12-19T16:28:41Z",
+      "endedAt": "2026-12-19T16:33:44Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-audit-rules",
+        "status": "done",
+        "head_sha": "36b6c205d4f828dae3577abc75ad7772ced4b8b0",
+        "deviations": [
+          "internal/websterengine/findingtext.go"
+        ]
+      },
+      "cardShas": [
+        "36b6c205d4f828dae3577abc75ad7772ced4b8b0"
+      ]
     }
   },
   "attempts": [
@@ -762,12 +789,23 @@
       "strandName": "ly:test-cut-webster:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:20:26Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/weaver/reports/04-audit-rules-a1.yaml",
+      "strandGuid": "8cd1de1b502dd195d2a6f77afc439001",
+      "strandName": "ly:test-cut-webster:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:28:41Z"
     }
   ],
   "batchEnds": {
     "1": "a9de11c4d911c977e1ee4a79077aa63d3c8ffd2d",
     "2": "746e4a94163b64dd347d9a54d445a8501eb79040",
-    "3": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e"
+    "3": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e",
+    "4": "36b6c205d4f828dae3577abc75ad7772ced4b8b0"
   },
-  "lastEnd": "ddbd8eb56dec5563b13b74ae0c96def6f0dc9a3e"
+  "lastEnd": "36b6c205d4f828dae3577abc75ad7772ced4b8b0"
 }

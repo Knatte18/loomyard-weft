@@ -33,3 +33,16 @@ Reads:
 - `internal/webstercore/merge.go`: the merge facts types, JudgeParentMerge, StepParentWalk, the head refusal texts and FixCommitVerdict
 - `internal/webstercore/merge_test.go`: TestMergeRules, the tier0 rule table of the merge family
 - `internal/websterengine/gitwrap.go` lines 40-365: the engine's merge helpers that build facts for the core's merge rules
+
+## Batch 04-audit-rules, attempt 1
+
+Audit rules are in internal/webstercore/audit.go. The reason, note and step words it renders are exported there,
+and the constants in websterengine/findingtext.go alias them, so edit the words in the core.
+The card gate passed with TestAuditRules added and reported no count-budget finding;
+`lym gate test --tier 1 ./internal/websterengine` also passed on the card 4 tree (1377 passed).
+`lym loom lint-comments` rejects a doc comment sentence broken mid-clause across two lines.
+
+Reads:
+- `internal/webstercore/audit.go`: the audit evidence and verdict types, JudgeAuditAcceptance, ClassifyRecordsSide, StepAcceptHead, the restore steps and the shared reason, note and step constants
+- `internal/webstercore/audit_test.go`: TestAuditRules, the tier0 rule table of the audit family
+- `internal/websterengine/auditledger.go` lines 88-235: AcceptPendingAudit and reconcileAcceptHead, which gather facts for the core's audit rules
