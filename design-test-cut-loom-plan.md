@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · draft
+`test-cut-loom-plan` · Task · enhancement, testkit
 
 Depends on: [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md)
 
