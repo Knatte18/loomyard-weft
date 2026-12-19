@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:58:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:58:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-cli-misc
+
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:22 board-write by ly:orch: changed T19 test-cut-cli-misc: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
+- 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
 
 ## test-cut-loom-plan
 
@@ -165,14 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:45 board-write by ly:orch: changed T7 peer-slots-verb: released, status draft → none
 - 12-19 14:44 board-write by ly:orch: changed T7 peer-slots-verb: touches
 - 12-19 14:44 board-write by ly:orch: created T7 peer-slots-verb (task)
-
-## test-cut-cli-misc
-
-- 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:22 board-write by ly:orch: changed T19 test-cut-cli-misc: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:21 board-write by ly:orch: changed T19 test-cut-cli-misc: depends_on
-- 12-19 14:21 board-write by ly:orch: created T19 test-cut-cli-misc (task)
 
 ## test-growth-guard
 
