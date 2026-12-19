@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:05:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:05:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 16:05 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:05 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
 - 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
 - 12-19 15:18 board-write by ly:orch: changed T10 test-cut-gate-report: body
