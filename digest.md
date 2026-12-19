@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:47:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-idle-process-memory
@@ -1608,12 +1608,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:06 landing by ly:DOBBY: pattern-md-at-headroom: landed as ccf7d1f5084a
 
-## round-check-unpadded-card-names
-
-- 12-18 18:47 landing by ly:DOBBY: round-check-unpadded-card-names: landed as 670fd1b75213
-
 ## Events with no entry
 
+- 12-19 18:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 18:33 settle by ly:triage: the triage agent settled its line: tasks made: `land-notice-missing-on-landing` (`land-notice-missing-on-landing`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `land-notice-missing-on-landing`, because Made the lone bug note a darn task with profile light and released it, waiting on dobby-pass-wave-followup-a0c69b and lym-idle-process-memory.
 - 12-19 18:32 settle by ly:AUTONOMY: started the triage agent ly:triage over land-notice-missing-on-landing, because the note-to-task row gives the module the line's notes
 - 12-19 18:08 board-write by operator: changed T7 testtiming-redundancy-capped: depends_on; removed T6 testtiming-redundancy-memory
@@ -1796,5 +1793,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 19:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 19:06 board-write by operator: changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T6 pattern-md-at-headroom
-- 12-18 18:46 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T18 burler-fix-no-accepted-review: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; removed T16 round-check-unpadded-card-names
 
