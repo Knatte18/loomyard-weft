@@ -25,3 +25,10 @@ The part changes these packages:
 - docs (about 40 changed lines)
 - docs/research (about 12 changed lines)
 - . (about 4 changed lines)
+
+
+## Added by the orch (2026-12-19)
+
+The release to take is tenter v0.16.0, tag on c256f7e: it carries D1 and D11 fixture changes and session_bytes 1048576 in the lym-agent fixture.
+Copy that fixture whole, budget included; this replaces D9's budgets unchanged for session_bytes.
+`tent-session-bytes-overrun` lands docs only and leaves the budget to this task.
