@@ -131,3 +131,24 @@ The card gate's cold fixer rewrapped over-long doc comments carried in by the mo
 
 Reads:
 - `internal/shedverbs/testsupport_test.go`: the package's one rig: fake shed and status seeds, step-record and trace helpers, loop fixture, fake children and clock, waiter world
+
+## Batch 18-shedverbs-step-rules, attempt 1
+
+Cards 18-22 are committed and the batch gate passed, every gate on this machine with `--host local`:
+the farm on septim refused this hub's lym build, and a gate call without the flag failed before running any test.
+internal/shedverbs test files total 8361 lines after card 22 (the plan's merge-base figure is 8034, the cut card's budget 7000).
+The card 18 gate failed on the test-count budget (207 against 203 at the merge base);
+the gate's fixer stated it with `lym gate baseline raise` for internal/shedverbs, so the cut card still has to hold the package to its before figures.
+New rules: steprules.go (stepRefusal, decideChildStop), waitrules.go (decideExitEvidence).
+New tables and flows for the cut card to keep: TestStepRefusal, TestDecideChildStop, TestVerbsFlow (all in step_test.go),
+TestDecideExitEvidence, TestJudgeSnapshot, TestWaiterFlow (loopwait_test.go), TestLoop_RunsUntilStopAndPrintsOneEnvelope (loop_test.go)
+and TestLoopIntegration_ProcessTree.
+A producer's hard error leaves the status file failed, not running.
+internal/shedverbs/loop.go is at 992 lines of its 1000.
+
+Reads:
+- `internal/shedverbs/testsupport_test.go`: the package's one rig: fake shed and status seeds, step-record and trace helpers, loop fixture, fake children and clock, waiter world
+- `internal/shedverbs/step_test.go`: the step verb's narrow tests, the closed key set, and the verb flow and step rule tables
+- `internal/shedverbs/loopwait_test.go` lines 1-420: the second-waiter subtests, the waiter flow, the exit-evidence and snapshot tables and the envelope currency table
+- `internal/shedverbs/loop_test.go` lines 35-180: the loop flow table over scripted children
+- `internal/shedverbs/loop_unix_integration_test.go`: the process-tree table and the helpers its rows call

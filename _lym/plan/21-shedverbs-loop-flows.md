@@ -1,7 +1,7 @@
 # Card 21 — shedverbs-loop-flows
 
 **Create:**
-- `plan:internal/shedverbs#TestWaiterFlow` -> `func TestWaiterFlow(t *testing.T)`
+- `internal/shedverbs#TestWaiterFlow`
 
 **Edit:**
 - `internal/shedverbs#TestUntilStop_SecondWaiterAdoptsTheLiveLoop`

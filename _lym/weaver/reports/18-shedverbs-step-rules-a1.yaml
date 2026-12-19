@@ -1,0 +1,27 @@
+status: OK
+head_sha: a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c
+journal: |
+  Cards 18-22 are committed and the batch gate passed, every gate on this machine with `--host local`:
+  the farm on septim refused this hub's lym build, and a gate call without the flag failed before running any test.
+  internal/shedverbs test files total 8361 lines after card 22 (the plan's merge-base figure is 8034, the cut card's budget 7000).
+  The card 18 gate failed on the test-count budget (207 against 203 at the merge base);
+  the gate's fixer stated it with `lym gate baseline raise` for internal/shedverbs, so the cut card still has to hold the package to its before figures.
+  New rules: steprules.go (stepRefusal, decideChildStop), waitrules.go (decideExitEvidence).
+  New tables and flows for the cut card to keep: TestStepRefusal, TestDecideChildStop, TestVerbsFlow (all in step_test.go),
+  TestDecideExitEvidence, TestJudgeSnapshot, TestWaiterFlow (loopwait_test.go), TestLoop_RunsUntilStopAndPrintsOneEnvelope (loop_test.go)
+  and TestLoopIntegration_ProcessTree.
+  A producer's hard error leaves the status file failed, not running.
+  internal/shedverbs/loop.go is at 992 lines of its 1000.
+reads:
+  - path: internal/shedverbs/testsupport_test.go
+    holds: "the package's one rig: fake shed and status seeds, step-record and trace helpers, loop fixture, fake children and clock, waiter world"
+  - path: internal/shedverbs/step_test.go
+    holds: "the step verb's narrow tests, the closed key set, and the verb flow and step rule tables"
+  - path: internal/shedverbs/loopwait_test.go
+    lines: 1-420
+    holds: "the second-waiter subtests, the waiter flow, the exit-evidence and snapshot tables and the envelope currency table"
+  - path: internal/shedverbs/loop_test.go
+    lines: 35-180
+    holds: "the loop flow table over scripted children"
+  - path: internal/shedverbs/loop_unix_integration_test.go
+    holds: "the process-tree table and the helpers its rows call"

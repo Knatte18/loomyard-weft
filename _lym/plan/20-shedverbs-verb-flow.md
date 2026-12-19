@@ -1,7 +1,7 @@
 # Card 20 — shedverbs-verb-flow
 
 **Create:**
-- `plan:internal/shedverbs#TestVerbsFlow` -> `func TestVerbsFlow(t *testing.T)`
+- `internal/shedverbs#TestVerbsFlow`
 
 **Uses:**
 - `internal/shedverbs#newTestPaths`

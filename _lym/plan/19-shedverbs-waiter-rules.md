@@ -2,11 +2,11 @@
 
 **Create:**
 - `internal/shedverbs/waitrules.go`
-- `plan:internal/shedverbs#exitFacts` -> `type exitFacts struct`
-- `plan:internal/shedverbs#exitEvidenceKind` -> `type exitEvidenceKind int`
-- `plan:internal/shedverbs#decideExitEvidence` -> `func decideExitEvidence(facts exitFacts) (exitEvidenceKind, []string)`
-- `plan:internal/shedverbs#TestDecideExitEvidence` -> `func TestDecideExitEvidence(t *testing.T)`
-- `plan:internal/shedverbs#TestJudgeSnapshot` -> `func TestJudgeSnapshot(t *testing.T)`
+- `internal/shedverbs#exitFacts`
+- `internal/shedverbs#exitEvidenceKind`
+- `internal/shedverbs#decideExitEvidence`
+- `internal/shedverbs#TestDecideExitEvidence`
+- `internal/shedverbs#TestJudgeSnapshot`
 
 **Edit:**
 - `internal/shedverbs#loopExitEvidence`

@@ -2,12 +2,12 @@
 
 **Create:**
 - `internal/shedverbs/steprules.go`
-- `plan:internal/shedverbs#stepRefusal` -> `func stepRefusal(err error, busyKind, busyMessage string) (kind, msg string)`
-- `plan:internal/shedverbs#childFacts` -> `type childFacts struct`
-- `plan:internal/shedverbs#childStop` -> `type childStop int`
-- `plan:internal/shedverbs#decideChildStop` -> `func decideChildStop(facts childFacts) childStop`
-- `plan:internal/shedverbs#TestStepRefusal` -> `func TestStepRefusal(t *testing.T)`
-- `plan:internal/shedverbs#TestDecideChildStop` -> `func TestDecideChildStop(t *testing.T)`
+- `internal/shedverbs#stepRefusal`
+- `internal/shedverbs#childFacts`
+- `internal/shedverbs#childStop`
+- `internal/shedverbs#decideChildStop`
+- `internal/shedverbs#TestStepRefusal`
+- `internal/shedverbs#TestDecideChildStop`
 
 **Edit:**
 - `internal/shedverbs#stepCmd`

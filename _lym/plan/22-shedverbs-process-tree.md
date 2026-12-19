@@ -1,7 +1,7 @@
 # Card 22 — shedverbs-process-tree
 
 **Create:**
-- `plan:internal/shedverbs#TestLoopIntegration_ProcessTree` -> `func TestLoopIntegration_ProcessTree(t *testing.T)`
+- `internal/shedverbs#TestLoopIntegration_ProcessTree`
 
 **Edit:**
 - `internal/shedverbs#runHelperRole`

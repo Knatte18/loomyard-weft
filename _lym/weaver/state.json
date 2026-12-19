@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "1b39bf0952094586f42a3cc298ce4bff47803feb999457129507baa7020922cd",
+  "planFingerprint": "03c1e8377200deae05a483188aa96a3a8e52a886bc2a99b42145187978412a36",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -21,11 +21,11 @@
     "15-shedengine-hub-flows.md": "333e8a9b0f5a09f74b779ca08195d867f2acf306a292d6a946d138bef6ba732b",
     "16-shedengine-cut.md": "0121262bdc96e8c2b75d8c98ac16ddcb31437b3c2aa089428cdc292a65b9829b",
     "17-shedverbs-rig.md": "72789633a318d147ea9adb2dcee53f056ccc6781bbe52537632f242c2fcfb0ec",
-    "18-shedverbs-step-rules.md": "3a78ed8ca77b11ed32cdb5f11666391921d744966ffc0d5df26fe068768f9a77",
-    "19-shedverbs-waiter-rules.md": "aa04e671b22a6311ba6edb92c6cc820cbe8e3bc0d7e2c5908d1ab78646cf33a0",
-    "20-shedverbs-verb-flow.md": "1b38f712d7a191159a074ecbbd00ced5a9f9d5aaa6202c43219f7ab8c960942c",
-    "21-shedverbs-loop-flows.md": "ae9b0b84713ad3258c2942f876a748cc96f133ff543f8eb80147ffc9ad8ea973",
-    "22-shedverbs-process-tree.md": "8740583fdf1537e62b567ebdc1c2bb1a6dc74c45d1751cc948b23093b9b49ceb",
+    "18-shedverbs-step-rules.md": "d28028920a93e090ef110ede2bb59e73bea26f0b089f722d6ffe2b687eed4fc7",
+    "19-shedverbs-waiter-rules.md": "ce8c5f36de90df643d21ddd22fb464b37e1cccb1cdcf01a12286a35007e30167",
+    "20-shedverbs-verb-flow.md": "8d4145eb4e17f564af91f253c9656692794120fd2f5333a6d8dde953e552779b",
+    "21-shedverbs-loop-flows.md": "978e09c4a116ac47648668e73f8815239f1e76608f4bb2f10ac7d1b5a3304423",
+    "22-shedverbs-process-tree.md": "ee7ae7796901267357ea25bddd7c469773d59daf7fdf254a9c8644229ab65ece",
     "23-shedverbs-cut.md": "1005f16db66c86226f4d2eec78e76cffd516c86921ba1d1c1a076366ed18083a",
     "24-loomshed-rig.md": "5afc4da22754522a84fabd61915a150a6a8e1c7427d92a112a9cd90ac1f48925",
     "25-loomshed-await-rule.md": "29aab99cd785b10c3a6ba881e26178a544bdea674af6197ecf41b561383c413e",
@@ -638,7 +638,7 @@
         "23-shedverbs-cut"
       ],
       "profile": "dag",
-      "estimate": 239240,
+      "estimate": 239312,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -654,7 +654,7 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 100328,
+        "read_union": 100400,
         "cards": [
           {
             "card": 23,
@@ -663,19 +663,19 @@
               "file:_lym/landing/test-cut-figures.md": 3252,
               "file:internal/shedverbs/buildidentity_test.go": 408,
               "file:internal/shedverbs/export_integration_test.go": 360,
-              "file:internal/shedverbs/goto_test.go": 3372,
+              "file:internal/shedverbs/goto_test.go": 2892,
               "file:internal/shedverbs/human_test.go": 3528,
               "file:internal/shedverbs/loop_helper_test.go": 552,
               "file:internal/shedverbs/loop_integration_test.go": 1800,
-              "file:internal/shedverbs/loop_test.go": 22392,
-              "file:internal/shedverbs/loopwait_test.go": 16572,
+              "file:internal/shedverbs/loop_test.go": 18636,
+              "file:internal/shedverbs/loopwait_test.go": 13800,
               "file:internal/shedverbs/pause_test.go": 3408,
               "file:internal/shedverbs/run_test.go": 3300,
               "file:internal/shedverbs/status.go": 3432,
               "file:internal/shedverbs/status_test.go": 10788,
-              "file:internal/shedverbs/step_test.go": 12108,
-              "file:internal/shedverbs/steprecord_test.go": 4836,
-              "file:internal/shedverbs/testsupport_test.go": 1524,
+              "file:internal/shedverbs/step_test.go": 11928,
+              "file:internal/shedverbs/steprecord_test.go": 4536,
+              "file:internal/shedverbs/testsupport_test.go": 9084,
               "package:_lym/landing": 2000,
               "package:internal/shedverbs": 2000,
               "tests:_lym/landing": 2000,
@@ -1548,6 +1548,41 @@
         "56a97a23417c2eda6892721d4c56cd9c5ec95cf6"
       ]
     },
+    "18": {
+      "slug": "shedverbs-step-rules",
+      "cards": [
+        "18-shedverbs-step-rules",
+        "19-shedverbs-waiter-rules",
+        "20-shedverbs-verb-flow",
+        "21-shedverbs-loop-flows",
+        "22-shedverbs-process-tree"
+      ],
+      "cardHashes": {
+        "18-shedverbs-step-rules": "d28028920a93e090ef110ede2bb59e73bea26f0b089f722d6ffe2b687eed4fc7",
+        "19-shedverbs-waiter-rules": "ce8c5f36de90df643d21ddd22fb464b37e1cccb1cdcf01a12286a35007e30167",
+        "20-shedverbs-verb-flow": "8d4145eb4e17f564af91f253c9656692794120fd2f5333a6d8dde953e552779b",
+        "21-shedverbs-loop-flows": "978e09c4a116ac47648668e73f8815239f1e76608f4bb2f10ac7d1b5a3304423",
+        "22-shedverbs-process-tree": "ee7ae7796901267357ea25bddd7c469773d59daf7fdf254a9c8644229ab65ece"
+      },
+      "startSha": "56a97a23417c2eda6892721d4c56cd9c5ec95cf6",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T19:52:12Z",
+      "begunAt": "2026-12-19T19:52:12Z",
+      "endedAt": "2026-12-19T20:21:31Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "18-shedverbs-step-rules",
+        "status": "done",
+        "head_sha": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c",
+        "deviations": [
+          "internal/shedverbs/loop_unix_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1776,6 +1811,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:44:06Z"
+    },
+    {
+      "batch": 18,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/18-shedverbs-step-rules-a1.yaml",
+      "strandGuid": "b54bb8df5ab44bbd7965bfbd42cf6762",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T19:52:12Z"
     }
   ],
   "batchEnds": {
@@ -1784,10 +1829,11 @@
     "11": "5faffd7d9edd17a2fdb050183ec2f24c72b2cfe8",
     "16": "1d20882de29b582a56269b4a711dc2fddeb97a6c",
     "17": "56a97a23417c2eda6892721d4c56cd9c5ec95cf6",
+    "18": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "56a97a23417c2eda6892721d4c56cd9c5ec95cf6"
+  "lastEnd": "a5b7c2ee1fe6c7123368f053d57a97d65ac1b22c"
 }
