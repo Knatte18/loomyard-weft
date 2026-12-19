@@ -24,8 +24,11 @@ Move the read-slice rule of `sliceBreach` (`batchingnudge.go`) into `sliceReason
 - `sliceReason` checks in today's order: `""` for an unreadable count, then `sliceShortReason` for a file under the settings' slice lines, whether or not its stat failed, then `""` for an unstatted file, then `sliceReadReason` when an earlier read is not older than the modification, and `""` for every other case.
 
 `internal/shuttleengine/claudeengine/slicerule_test.go` holds `TestSliceReason`, a `tier0` table test whose rows build `sliceFacts`: a short file, a short file whose stat failed, a file at exactly the slice lines, an unread long file, an earlier read of an unchanged file, a file changed since, an earlier read of unknown time, an unreadable and an unstatted file.
-`TestBatchingNudge` keeps one sliced-read row that fires through `Claude.BatchingNudge`, proving the wiring, and the rows whose branch lies outside `sliceBreach`: `SlicedReadByLimitAloneFires` and `SlicedReadByOffsetPastTheFirstLineAloneFires`, which reach `input.sliced()`, and `ReadSliceSwitchedOffIsSilent` and `LookupChainOutranksReadSlice`, which reach `judgeBatching`'s switch and breach order.
+`TestBatchingNudge` keeps one sliced-read row that fires through `Claude.BatchingNudge`, proving the wiring, and the rows whose branch lies outside `sliceBreach`:
+`SlicedReadByLimitAloneFires`, `SlicedReadByOffsetPastTheFirstLineAloneFires`, `ReadFromTheFirstLineAloneIsSilent` and `WholeReadOfAShortFileIsSilent`, which reach both answers of `input.sliced()`,
+and `ReadSliceSwitchedOffIsSilent` and `LookupChainOutranksReadSlice`, which reach `judgeBatching`'s switch and breach order.
 Its rows that `sliceBreach` alone decides, the count and modification-time rows, become rows of `TestSliceReason`.
+`LastLineWithoutANewlineCounts` is dropped: it re-checks `shuttleengine.CountLinesUpTo`'s own answer, which `TestCountLinesUpTo` in `internal/shuttleengine/filetail_test.go` pins.
 It runs in under 0.1 seconds of one `tier0` run.
 
 **ImpactSummary:** One unexported function delegates its rule to a new pure function; its one caller `judgeBatching` is untouched, and `TestBatchingNudge` loses its slice rows to the new table.

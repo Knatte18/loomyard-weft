@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -37,10 +37,18 @@ Each package gets its rig first, then the rules that move into pure functions wi
 
 - **Deletion by report.**
   As the parent recorded, the narrow tests go through one cut card per package, cards 9, 14 and 20, working from the redundancy report of `cmd/testtiming`, never one card per test.
-  The cards run it as `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>`.
-  The recorded spelling `-tags integration,tmux` names no tier, and `cmd/testtiming`'s `tierSelection` then selects `tier0` alone, so every `tier1` test would land in the report's "no coverage" list and the proof could not judge the `tier1` cut.
+  The cards run it as `go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package> -out .scratch/test-redundancy-test-cut-shuttle.md`, as the parent's latest recorded command gives.
+  Each run's evidence is its stderr line `redundancy: <pkg> (<n> tests)` and the report's candidate table,
+  both recorded in the change description before the next run of that package overwrites its section.
+  The earlier recorded spelling `-tags integration,tmux` names no tier, and `cmd/testtiming`'s `tierSelection` then selects `tier0` alone,
+  so every `tier1` test would land in the report's "no coverage" list and the report could not judge the `tier1` cut.
   The four packages hold no `tier2` test, so `tier0,tier1` covers every test they hold and starts no tmux server.
-  Each report is written under `.scratch` with `-out`, since `docs/benchmarks/test-redundancy.md` stays as it is (D8), and the report run after the cut is the proof that no deleted test held a rule alone.
+  The report goes under `.scratch`, since `docs/benchmarks/test-redundancy.md` stays as it is (D8), and it is not committed.
+  A listed candidate deleted for a rule a kept row or flow holds goes only when every test its `Covering tests` column names
+  stays after the cut,
+  and any other deletion names the staying test or row that reaches the same branch, or why it guards nothing.
+  The report run after the cut prints no covered blocks and cannot show lost coverage;
+  it is recorded evidence only.
 - **Completion-signal sites stay (D3).**
   No new production file is one of the six files `completionsignal_enforcement_test.go` scans, and no function in a new file returns a negative verdict, a verdict sentinel, an error or an `Errorf`.
   Every counted return and `allOutputFilesExist` call stays at its site; the enforcement test stays unedited.
@@ -61,7 +69,16 @@ Each package gets its rig first, then the rules that move into pure functions wi
 - **Aggregate goal (D1).**
   Each of the three cut packages ends below its before lines and top-level tests.
   The cards that add tests add few: cards 2 to 8 add seven root tests, cards 11 to 13 add two `claudeengine` tests and delete eleven, cards 16 to 19 add three `codexengine` tests and delete six.
-  Cards 9, 14 and 20 carry the cut: each leaves its package under the before figures, counting those additions.
+  Cards 9, 14 and 20 carry the cut, each to this bar against the table above, counting those additions:
+  - Card 9: `shuttleengine` ends below 32701 test lines and below 277 top-level tests,
+    so it deletes at least eight tests to offset the seven added, plus the lines cards 1 to 8 add.
+    Its planned candidates are the tests card 3 names and the gate tests of `gate_terminal_test.go` and `gate_list_test.go` that card 2 names, each judged by the report.
+  - Card 14: `claudeengine` ends below 18657 test lines and 213 top-level tests.
+    Cards 11 to 13 already leave it nine tests fewer,
+    and card 13 deletes three files of 309 lines and the eight tests of `hookcmd_integration_test.go`.
+  - Card 20: `codexengine` ends below 4808 test lines and 63 top-level tests.
+    Cards 16 to 19 already leave it three tests fewer, and card 19 deletes two files of 384 lines.
+
   The tests the cards keep by name are those D6 lists, named on each cut card.
 - **tier0 budget.**
   New and widened `tier0` tests add about five seconds to one `tier0` run: about one second for each of the four root flows, 0.2 for each of the two widened Prepare flows, and under 0.1 for each rule table.
