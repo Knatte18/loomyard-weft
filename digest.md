@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:40:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:40:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-board-creel-slack
 
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:56 settle by ly:RELAY: dropped the run-watch item of test-cut-board-creel-slack, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 15:56 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
