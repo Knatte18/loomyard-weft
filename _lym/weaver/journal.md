@@ -60,3 +60,14 @@ Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under 
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver and shedrecipe
+
+## Batch 10-shedengine-rig, attempt 1
+
+Card 10 is committed (6e1ef38e6). Its card gate fails on one finding only: tier1 cost baseline on internal/shedengine,
+2226 processes and git calls against an allowance of 2192.4. All tests passed. The card changes no tier1 file.
+The gate says the branch lacks the landing on main that set the baseline. If the finding stays after the merge,
+the shedengine cut card has to bring the cost down or the rise has to be stated.
+The rig is internal/shedengine/testsupport_test.go; its doc comments were re-wrapped by the gate's fixer.
+
+Reads:
+- `internal/shedengine/testsupport_test.go`: the package's one rig for its tier0 tests: producer fakes, status seeds, shed and history builders, step drivers
