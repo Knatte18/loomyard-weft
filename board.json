@@ -482,6 +482,25 @@
       "revised": "2026-12-19T11:24:56Z",
       "released": "2026-12-19T11:25:30Z",
       "project": "gate-speed"
+    },
+    {
+      "id": 3121,
+      "handle": "E4",
+      "slug": "boardengine-git-calls-rest",
+      "title": "Cut the hub builder and boardengine production git calls",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "internal/boardengine still runs 4,090 tier1 git calls after boardengine-broad-flow-tests (from 5,382).\nThe run's census: 2,046 by the code under test, 543 by hub template builds, 539 by the fixtures of the shared eight-pair reconcile hub.\n\nWork:\n\n1. Cut the git calls of the shared hub builder (template builds, the reconcile hub fixtures), which every test package that builds hubs pays.\n2. Batch or move in process the git calls boardengine itself runs, as df347ad19 did for config and remote reads.\n\nMeasure with `lym gate report`'s package_costs row.\n",
+      "created": "2026-12-19T12:32:23Z",
+      "revised": "2026-12-19T12:32:23Z",
+      "project": "gate-speed"
     }
   ],
   "prime_owner": "neve",
