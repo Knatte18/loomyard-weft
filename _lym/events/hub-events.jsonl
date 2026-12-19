@@ -10679,3 +10679,4 @@
 {"time":"2026-12-19T17:32:07.119295954Z","id":"317b2a9d1c2f1bd8","machine":"neve","actor":"ly:orch","slug":"test-cut-shed","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-19T17:32:12.047859341Z","id":"8d62b0abcc6ef946","machine":"neve","actor":"ly:RELAY","slug":"test-cut-shed","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T17:39:51.802888364Z","id":"dd5b62be9a53a0d1","machine":"neve","actor":"go-rule","slug":"fixture-pair-add-followup-603b7a","kind":"settle","what":"driver restep at failed of Code-Burler-Fix: an interrupted step under the reinvoke policy: re-step","why":""}
+{"time":"2026-12-19T17:39:54.25879855Z","id":"e1fa3a78336f1678","machine":"neve","actor":"go-rule","slug":"test-cut-board-creel-slack","kind":"settle","what":"driver hand-over at failed of Weave: handed over to a fresh driver","why":""}
