@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 12:57 UTC; every age below is as of then.
+Rendered 2026-12-19 12:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -39,7 +39,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive** | [`dobby-pass-wave-followup-0ae4d0`](design-dobby-pass-wave-followup-0ae4d0.md) | darn · solid | halted · Code-Burler-Fix | neve | `A [1]` | 16h<br>15h | dobby, batten |
 | T3 | **Cut the git calls of the hub builder, the board engine and the landing code** | [`boardengine-git-calls-rest`](design-boardengine-git-calls-rest.md) | darn · solid | Darn-Write | neve | `A [1]` | 25m<br>9m | testkit, board |
-| T4 | **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light | Drift-Await | neve |  | 11m<br>11m | testkit, reed |
+| T4 | **Fix the flaky reedcli Ctrl-C smoke subtest** | [`reedcli-ctrlc-smoke-flaky`](design-reedcli-ctrlc-smoke-flaky.md) | darn · light | Drift-Expect | neve |  | 11m<br>11m | testkit, reed |
 | T10 | **Run internal/farmlive at release, not in every gate** | [`farmlive-release-only`](design-farmlive-release-only.md) | darn | Darn-Write | neve | `A [1]` | 3h<br>1h | gate, farm, deploy |
 
 ### Enhancements (1)
