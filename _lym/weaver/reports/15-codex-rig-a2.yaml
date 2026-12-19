@@ -1,0 +1,8 @@
+status: OK
+head_sha: 631795f75627fd8ca3febe6056fcc4090b45f153
+journal: |
+  Every shared codexengine test helper, helper type and helper var now lives in fixture_test.go; look there, not in the per-area test files.
+  New() stays in new_test.go, and the pane captures and payload constants stay beside the one test file that reads each.
+reads:
+  - path: internal/shuttleengine/codexengine/fixture_test.go
+    holds: "the package's one rig: repo and Codex home fixtures, hook runners, guard and manifest lookups, skill and rollout line builders"

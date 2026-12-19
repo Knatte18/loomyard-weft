@@ -72,3 +72,11 @@ Reads:
 - `internal/shuttleengine/claudeengine/hookcmd_integration_test.go`: the one hook-command table and its row groups
 - `internal/shuttleengine/claudeengine/lines_test.go` lines 195-300: the parent, fork and plain transcript writers and the signal and Stop line builders
 - `internal/shuttleengine/claudeengine/background_test.go`: the Stop payload outstanding-work table
+
+## Batch 15-codex-rig, attempt 2
+
+Every shared codexengine test helper, helper type and helper var now lives in fixture_test.go; look there, not in the per-area test files.
+New() stays in new_test.go, and the pane captures and payload constants stay beside the one test file that reads each.
+
+Reads:
+- `internal/shuttleengine/codexengine/fixture_test.go`: the package's one rig: repo and Codex home fixtures, hook runners, guard and manifest lookups, skill and rollout line builders

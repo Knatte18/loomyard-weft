@@ -426,7 +426,7 @@
         "20-codex-cut"
       ],
       "profile": "dag",
-      "estimate": 119120,
+      "estimate": 118760,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -442,14 +442,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 17060,
+        "read_union": 16700,
         "cards": [
           {
             "card": 19,
             "card_text": 480,
             "reads": {
               "file:internal/shuttleengine/codexengine/guards_run_test.go": 2244,
-              "file:internal/shuttleengine/codexengine/hookrun_test.go": 2364,
+              "file:internal/shuttleengine/codexengine/hookrun_test.go": 2004,
               "package:internal/shuttleengine/codexengine": 2000,
               "tests:internal/shuttleengine/codexengine": 2000
             },
@@ -572,8 +572,20 @@
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:30:49Z",
       "begunAt": "2026-12-19T17:30:49Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T17:44:13Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-codex-rig",
+        "status": "done",
+        "head_sha": "631795f75627fd8ca3febe6056fcc4090b45f153",
+        "deviations": [
+          "internal/shuttleengine/codexengine/fixture_test.go"
+        ]
+      },
+      "cardShas": [
+        "631795f75627fd8ca3febe6056fcc4090b45f153"
+      ]
     },
     "2": {
       "slug": "root-gate-rules",
@@ -694,19 +706,28 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/15-codex-rig-a1.yaml",
       "strandGuid": "3910ef66abeefb84da97340e27441edc",
       "strandName": "ly:test-cut-shuttle:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:30:49Z"
+    },
+    {
+      "batch": 15,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/weaver/reports/15-codex-rig-a2.yaml",
+      "strandGuid": "65b91cd521f1c4afbc3376b7fc75500d",
+      "strandName": "ly:test-cut-shuttle:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:40:24Z"
     }
   ],
   "batchEnds": {
     "1": "76a39304619aed5cecfab34816577828fb70f7ef",
     "10": "85f2cea04dcc37a8afc4fb93e614b418299c8b71",
     "13": "c55d7c1d515139812236f30726b607cd49ecb4b1",
-    "15": "c55d7c1d515139812236f30726b607cd49ecb4b1",
+    "15": "631795f75627fd8ca3febe6056fcc4090b45f153",
     "2": "d6c51dae2ded81db51e87673b70daefc46bc910c",
     "4": "0eb4d2ee52677730cd7210e87ff48259ce6e3428"
   },
-  "lastEnd": "c55d7c1d515139812236f30726b607cd49ecb4b1"
+  "lastEnd": "631795f75627fd8ca3febe6056fcc4090b45f153"
 }
