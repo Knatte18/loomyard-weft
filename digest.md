@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T13:17:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T13:17:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 answerer-verdict-seq-field
 
+- 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: released, status draft → none, because triage agent releases the darn task made from note answerer-verdict-seq-field, its waits set
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: depends_on, because the waits the triage line names for answerer-verdict-seq-field
 - 12-19 13:17 board-write by ly:triage: changed T1 answerer-verdict-seq-field: handle B1 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because B1 answerer-verdict-seq-field: lone bug note, a darn task of profile light by lym board entry-types
 - 12-19 13:17 board-write by ly:orch: created B1 answerer-verdict-seq-field (note)
