@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Hard-cap escalation at Discussion review round 2, with two MEDIUM design-wrong findings open and no BLOCKING finding.\nThe round-2 fixer's changes, now in the decision record, already answer both. I checked each against the code.\nd4-options-cannot-remove-capability (F1): D4 now says the plain fakeEngine holds ForkAuditor, SetupScreenGuide and InterruptGuard.\nThat matches internal/shuttleengine/fakes_test.go:450, :460, :462, :504 and :511.\nD4 now admits hider types that embed the Engine interface plus the capability interfaces they keep, over a rig engine.\nThat is the pattern parserlessPasteEngine and clearlessPasteEngine already use (session_test.go:603-619), and auditHidden struct{ Engine } (wait_test.go:1326) also fits it.\nSo the absent-capability branches stay reachable.\nd7-cost-source-cannot-measure-run (F2): D7 now names `lym gate test --tier 1 --no-carry --host local`, and `lym gate test --help` lists --host local.\nIt counts only a passing call, which matches ratchet.go:225, where a failed package records no cost.\nIt takes the call's tier_runs entries as the evidence that the tier ran (report.go:419-441: call_id, tier, host, start).\nIt pairs each package's latest entry with a run by matching measured to start to the second.\nBoth come from the same record.Start (report.go:331 and :439), so the pairing is exact.\nWith --host local, the unverified point about farm reruns no longer applies.\nNeither finding leaves a fix to make, so accepting the round ends the segment with nothing left undone.\nThe scope is still open, but the record needs no new decision, since it already holds both fixes.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept test-cut-shuttle"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/shed/test-cut-shuttle/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shuttle/_lym/shed/test-cut-shuttle/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step test-cut-shuttle --until-stop --arbiter-attempt 1"
+}
