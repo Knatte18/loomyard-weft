@@ -896,8 +896,22 @@
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:22:06Z",
       "begunAt": "2026-12-19T17:22:06Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T18:33:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-dobby-cut",
+        "status": "done",
+        "head_sha": "06dc55499ae03be2ca2dbde9d2496f53190699ec",
+        "deviations": [
+          "internal/dobbyengine/cadencerules_test.go",
+          "internal/dobbyengine/loopflow_test.go",
+          "internal/dobbyengine/startrules_test.go"
+        ]
+      },
+      "cardShas": [
+        "06dc55499ae03be2ca2dbde9d2496f53190699ec"
+      ]
     },
     "3": {
       "slug": "dobby-start-rules",
@@ -1112,20 +1126,29 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/10-dobby-cut-a1.yaml",
       "strandGuid": "6decdb68d1897926b930916927b3876a",
       "strandName": "ly:test-cut-dobby-batten:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
       "beganAt": "2026-12-19T17:22:06Z"
+    },
+    {
+      "batch": 10,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/10-dobby-cut-a2.yaml",
+      "strandGuid": "d01a121f18d0f14866ca15c013946fb7",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:40:05Z"
     }
   ],
   "batchEnds": {
     "1": "14dd47c381e2e6b4bd538495f6337b2295b35777",
-    "10": "f03582fb21b94de58470dc56b403441c98b8dd59",
+    "10": "06dc55499ae03be2ca2dbde9d2496f53190699ec",
     "3": "250af2875626fbc0ef1cfadce4089646f986674f",
     "4": "86ae5b9633e2f2f2227ca27d3ffa65be05d68678",
     "6": "9eaf7717d9f287e22c7c37fcb6dc2e890692d2b4",
     "7": "f37820737e777f450e9f3859328254fd2a1fd018",
     "8": "f03582fb21b94de58470dc56b403441c98b8dd59"
   },
-  "lastEnd": "f03582fb21b94de58470dc56b403441c98b8dd59"
+  "lastEnd": "06dc55499ae03be2ca2dbde9d2496f53190699ec"
 }

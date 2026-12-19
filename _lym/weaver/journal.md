@@ -85,3 +85,15 @@ Reads:
 - `internal/battencli/dobbyreadrules.go`: childDrives, countsInHubSlots, statusSteady, listingCurrent, runViewFlags
 - `internal/battencli/dobbyreads.go` lines 117-190: HubSlots and its lazy facts
 - `internal/battencli/dobbyflow_integration_test.go` lines 529-637: parked-slot and child-driving rounds over real locks
+
+## Batch 10-dobby-cut, attempt 2
+
+internal/dobbyengine holds 137 top-level tests after the cut. Attempt 1 left the cut uncommitted and unreported;
+attempt 2 checked and committed it. A comment-wrap commit (06dc55499) follows the card commit.
+The redundancy report still lists the rule tables, the flows and TestOperatorStepHalt_HoldsTheRunAndNotesTheStepOnce
+as removable; the last is in knockoff_relay_test.go, which card 10 does not list, so it stays.
+The pattern/ citations of dobbyengine tests all name surviving tests, so no background file changed.
+docs/research data files still name deleted tests; they are captured measurements and stay.
+
+Reads:
+- `internal/dobbyengine/rig_test.go`: the package's harnesses and fakes

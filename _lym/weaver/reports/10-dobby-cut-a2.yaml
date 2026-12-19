@@ -1,0 +1,12 @@
+status: OK
+head_sha: 06dc55499ae03be2ca2dbde9d2496f53190699ec
+journal: |
+  internal/dobbyengine holds 137 top-level tests after the cut. Attempt 1 left the cut uncommitted and unreported;
+  attempt 2 checked and committed it. A comment-wrap commit (06dc55499) follows the card commit.
+  The redundancy report still lists the rule tables, the flows and TestOperatorStepHalt_HoldsTheRunAndNotesTheStepOnce
+  as removable; the last is in knockoff_relay_test.go, which card 10 does not list, so it stays.
+  The pattern/ citations of dobbyengine tests all name surviving tests, so no background file changed.
+  docs/research data files still name deleted tests; they are captured measurements and stay.
+reads:
+  - path: internal/dobbyengine/rig_test.go
+    holds: "the package's harnesses and fakes"
