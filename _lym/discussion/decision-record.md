@@ -204,6 +204,12 @@ Decision: No depends_on. Whichever run lands second resolves the conflicts in in
 
 Rationale: The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
 
+### Added after Discussion (parent, 2026-12-19): F5: one Compute table test
+
+Decision: Take (b): card 13 folds the TestCompute_* tests of Compute into one table whose rows each name their world and check.
+
+Rationale: D4 asks for one Compute test per report; a table keeps every world as a row while cutting the test count, which is this task's aim.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ee8554667`, 2026-12-19, for scale; D7's measurements are the figures the change states:
