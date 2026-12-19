@@ -1,6 +1,6 @@
 # Share git reads across one landing Finalize in landingshed and the fabric engine
 
-`finalize-read-sharing` · Task · enhancement, git, gate, landing · running · Preflight
+`finalize-read-sharing` · Task · enhancement, git, gate, landing · running · Record-Write
 
 Depends on: [`git-reads-in-process`](design-git-reads-in-process.md)
 
