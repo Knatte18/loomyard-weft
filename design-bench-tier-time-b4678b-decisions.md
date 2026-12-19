@@ -2,8 +2,6 @@
 
 `bench-tier-time-b4678b-decisions` · Note · feature
 
-Depends on: [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md)
-
 Report: `docs/research/bench-tier-times-neve-septim.md`.
 
 Findings that ask for a decision:
