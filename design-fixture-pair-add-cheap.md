@@ -1,6 +1,6 @@
 # Cut the git processes of a pair add in the fabric engine and the hub builder
 
-`fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit · running · Drift-Recheck
+`fixture-pair-add-cheap` · Task · enhancement, git, gate, testkit · running · Describe
 
 ## Why
 
