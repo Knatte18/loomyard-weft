@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:40:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:40:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 trial-step3-rer-c9a015-decisions
+
+- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
+- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## T2 dobby-pass-gate-remaining-calls
 
@@ -224,11 +230,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
 - 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
-
-## R1 trial-step3-rer-c9a015-decisions
-
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: depends_on, because The cs rerun needs the loopback fix
-- 12-18 21:30 board-write by ly:orch: changed R1 trial-step3-rer-c9a015-decisions: body, handle F2 → R1, labels, project none → closed-area, title, because Orch decision on F2 at full auto: sbone and lyt stay tented since they ran green; the two policy findings are already tasks; what remains is the cs rerun after the loopback fix
 
 ## creel-machine-ma-followup-2b2ddd
 
