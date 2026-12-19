@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:47:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:48:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fixture-pair-add-cheap
+
+- 12-19 16:48 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings: F2 accept 37 git processes per pair add as a gap against the bar of 24 (the rest needs in-process ref and config writes, filed as a follow-up note); F3 drop the push fold, since the code and records stores are two local repositories and one push sends from one object store; F4 keep the origin probes, since they run exactly when the add makes the branch, to find a branch a removed pair left on origin. F1 closed by the verifier; no BLOCKING finding left open; gates green.
+- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
+- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
+- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
+- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
+- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## cold-restore-sent-bytes
 
@@ -199,17 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
 - 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
 - 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
-
-## fixture-pair-add-cheap
-
-- 12-19 15:51 settle by ly:RELAY: relayed the answerer's answer to question #10139 to ly:fixture-pair-add-cheap:darn, because the answerer answered within the run's records
-- 12-19 15:51 settle by ly:RELAY: batched the held-turn notice #10142 of ly:fixture-pair-add-cheap:darn, because an answerer works on its question #10139
-- 12-19 15:51 settle by ly:RELAY: started an answerer for question #10139 from ly:fixture-pair-add-cheap:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 15:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:14 board-write by ly:orch: changed T8 fixture-pair-add-cheap: body, touches
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: released, status draft → none, because Production git cost found by loomcli-pair-beam-git-cut; gate speed first.
-- 12-19 14:05 board-write by ly:orch: changed T8 fixture-pair-add-cheap: depends_on
-- 12-19 14:05 board-write by ly:orch: created T8 fixture-pair-add-cheap (task)
 
 ## test-cut-cli-misc
 
@@ -1337,7 +1338,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:03 run-start by ly:DOBBY: started the run's first pass
 - 12-18 19:17 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because Path audit for full auto: chain only on shared paths; drop links whose tasks share no path and need nothing the other makes.
 - 12-18 18:40 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on, because deps audit: it shares no path with round-check-unpadded-card-names and needs nothing it makes.
-- 12-18 16:48 board-write by ly:orch: changed T28 burler-fix-no-review-on-resume: depends_on
 
 ## dobby-runs-in-process
 
@@ -1473,7 +1473,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 18:43 landing by ly:DOBBY: finalize-parent-lock-rehalt-loop: landed as dc29f47b4087
 - 12-18 17:45 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:48 board-write by ly:orch: changed T27 finalize-parent-lock-rehalt-loop: depends_on
 
 ## battencli-code-share-restructure
 
@@ -1519,7 +1518,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:30 settle by ly:RELAY: started an answerer for question #9468 from ly:typing-lag-no-status-job:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-18 17:25 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:48 board-write by ly:orch: changed T25 typing-lag-no-status-job: depends_on
 
 ## farm-skipped-tests-hide-failures
 
@@ -1545,13 +1543,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:23 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
 - 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
 
 ## planparser-exten-followup-8869ec
 
 - 12-18 17:45 landing by ly:DOBBY: planparser-exten-followup-8869ec: landed as 10a80ec9a514
 - 12-18 17:01 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: depends_on
 
 ## gates-skip-guards-and-new-tests
 
@@ -1599,10 +1595,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:54 landing by ly:DOBBY: answerer-swallows-operator-step: landed as 020debf4ae01
 - 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
-
-## T13 circling-continue-ignores-grant
-
-- 12-18 16:48 board-write by ly:orch: changed T13 circling-continue-ignores-grant: depends_on
 
 ## Events with no entry
 
