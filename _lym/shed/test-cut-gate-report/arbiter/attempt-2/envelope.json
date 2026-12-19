@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The escalation's cause is hard-cap at round 2, and round 2 holds no BLOCKING finding. The extra round is closed. Two design findings are open in the ledger. F11 (MEDIUM, design-wrong) said TestFarmBar holds no PeerUnlisted row, so deleting a stayWithNoFarm subtest would leave peerCause's PeerUnlisted rendering untested. F12 (LOW, mechanical) said D6's count bound covers only top-level tests, while the gate also counts subtest calls. The review was written at 17:12. The round-2 fixer then edited decision-record.md at 17:15 and applied both fixes as proposed.\nD2 now says a stayWithNoFarm subtest goes only once TestFarmBar holds a tier0 row asserting each value Go fills into its stay cause. It names the new PeerChoice{Bar: PeerUnlisted, Unapproved: two names} row with a holds: want naming both peers and gate.farm.peers, and the widened PeerSSHUnmatched want. I checked this against peerCause in internal/gatecli/farmpeer.go: an empty Unapproved takes the \"names no machine but this one\" branch, so the row goes red when Unapproved is dropped.\nD6 now says the count gate counts top-level tests plus subtest calls, which matches internal/testreach/testcounts.go. It also says the D4 merge card deletes a covered test or subtest and adds D2's row first.\nThe fix in place answers both open findings, so by the arbiter's hard-cap rule I accepted the round. The scope is still open (Discussion), so no rulings apply.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept test-cut-gate-report --why \"Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/shed/test-cut-gate-report/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-gate-report/_lym/shed/test-cut-gate-report/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step test-cut-gate-report --until-stop --arbiter-attempt 2"
+}
