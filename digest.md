@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:30:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:31:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-growth-guard
+
+- 12-19 15:31 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-19 15:21 settle by ly:RELAY: dropped the run-watch item of test-growth-guard, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-19 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: option (a). The board entry names one way out, lym gate baseline raise <package> --reason <why>, the same verb as the cost rise and with no extra flag, so the coupling the change description states is kept as the narrower reading; option (b), a separate count-only raise kind, is not taken. The fixer states in the test count section of pattern/PATTERN-test-speed.md that the rise also drops the package's cost baselines until the landing sets them again; the raise Long help already says so. Round 1's re-review of the F1-F3 fixes also needs the round.
+- 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
+- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
+- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## test-cut-shed
 
@@ -32,18 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:45 board-write by ly:orch: changed T7 peer-slots-verb: released, status draft → none
 - 12-19 14:44 board-write by ly:orch: changed T7 peer-slots-verb: touches
 - 12-19 14:44 board-write by ly:orch: created T7 peer-slots-verb (task)
-
-## test-growth-guard
-
-- 12-19 15:21 settle by ly:RELAY: dropped the run-watch item of test-growth-guard, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 15:21 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 15:21 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:21 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: option (a). The board entry names one way out, lym gate baseline raise <package> --reason <why>, the same verb as the cost rise and with no extra flag, so the coupling the change description states is kept as the narrower reading; option (b), a separate count-only raise kind, is not taken. The fixer states in the test count section of pattern/PATTERN-test-speed.md that the rise also drops the package's cost baselines until the landing sets them again; the raise Long help already says so. Round 1's re-review of the F1-F3 fixes also needs the round.
-- 12-19 14:40 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:35 board-write by ly:orch: changed T20 test-growth-guard: released
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: released, status draft → none, because Operator chose option 1, 2026-12-19.
-- 12-19 14:25 board-write by ly:orch: changed T20 test-growth-guard: depends_on
-- 12-19 14:25 board-write by ly:orch: created T20 test-growth-guard (task)
 
 ## finalize-read-sharing
 
