@@ -1,6 +1,6 @@
 # Accept or prevent a list in the relay answerer verdict string field
 
-`answerer-verdict-seq-field` · Task · bug, creel, dobby · running · Record-Write
+`answerer-verdict-seq-field` · Task · bug, creel, dobby · running · Drift-Baseline
 
 The run relay's answerer for question #10009 (reedcli-ctrlc-smoke-flaky, a "No test seam" request, 2026-12-19) wrote a verdict that `internal/relayengine/answerer.go` could not parse:
 
