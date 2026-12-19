@@ -1,0 +1,935 @@
+diff --git a/internal/fabricengine/warpforward.go b/internal/fabricengine/warpforward.go
+index 58673a055..487fcf1b2 100644
+--- a/internal/fabricengine/warpforward.go
++++ b/internal/fabricengine/warpforward.go
+@@ -112,6 +112,18 @@ func IsAncestorAt(worktreePath, ancestor, descendant string) (bool, error) {
+ 	return newSnapshotReader("", nil).repo(worktreePath).IsAncestor(ancestor, descendant)
+ }
+ 
++// BranchContainsAt reports whether branch, in the repository at worktreePath, holds the commit sha.
++// A sha whose commit the repository does not hold reports false with no error.
++// A branch that does not resolve is an error.
++func BranchContainsAt(worktreePath, branch, sha string) (bool, error) {
++	repo := newSnapshotReader("", nil).repo(worktreePath)
++	tip, err := repo.ResolveSHA(branch)
++	if err != nil {
++		return false, err
++	}
++	return repo.CommitContains(tip, sha)
++}
++
+ // PathRevisions lists the revisions that touch relPath in the repository at repoDir, newest first.
+ // A revision that deletes the path is listed too.
+ func PathRevisions(repoDir, relPath string) ([]string, error) {
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 30c7ed226..6b2f474f9 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -587,6 +587,8 @@ type budgetRuns struct {
+ 	packages []string
+ 	// testsChanged names those of packages whose test files the change under test touches, in plan order.
+ 	testsChanged []string
++	// baselinesBehind names those of packages judged against a baseline whose landing the tree lacks, in plan order.
++	baselinesBehind []string
+ 	// othersStand is set once a failure other than a budget finding happened.
+ 	othersStand bool
+ }
+@@ -597,6 +599,7 @@ func (b *budgetRuns) add(end runEnd) {
+ 	case len(end.budget) > 0:
+ 		b.packages = append(b.packages, end.budget...)
+ 		b.testsChanged = append(b.testsChanged, end.testsChanged...)
++		b.baselinesBehind = append(b.baselinesBehind, end.baselinesBehind...)
+ 		b.othersStand = b.othersStand || !end.budgetOnly
+ 	case end.blocked || end.code != 0:
+ 		b.othersStand = true
+@@ -608,5 +611,20 @@ func (b budgetRuns) printLine(stderr io.Writer) {
+ 	if len(b.packages) == 0 {
+ 		return
+ 	}
+-	printLine(stderr, gateslot.BudgetLine(b.packages, b.testsChanged, b.othersStand))
++	printLine(stderr, gateslot.BudgetLine(b.packages, b.testsChanged, b.baselinesBehind, b.othersStand))
++}
++
++// findingPackages returns the packages record's time and cost findings name, in that order,
++// and those of its cost findings judged against a baseline whose landing the tree under test lacks.
++func findingPackages(record gateslot.RunRecord) (budget, behind []string) {
++	for _, finding := range record.BudgetFindings {
++		budget = append(budget, finding.Package)
++	}
++	for _, overrun := range record.CostFindings {
++		budget = append(budget, overrun.Package)
++		if overrun.LackedCommit != "" {
++			behind = append(behind, overrun.Package)
++		}
++	}
++	return budget, behind
+ }
+diff --git a/internal/gatecli/budget_integration_test.go b/internal/gatecli/budget_integration_test.go
+index d49f95395..ceb303138 100644
+--- a/internal/gatecli/budget_integration_test.go
++++ b/internal/gatecli/budget_integration_test.go
+@@ -1,22 +1,138 @@
+ // budget_integration_test.go drives `lym gate test` with a real go test tier over a hubforge hub with a task pair.
+ // It covers the package time budget:
+ // the re-run of a touched package over its budget, its finding and the notice of an untouched one.
++// It also covers which cost findings name a landing the branch lacks, over a hub's real branches.
+ // It spawns git, `go list` and `go test`.
+ 
+ package gatecli
+ 
+ import (
++	"context"
++	"fmt"
++	"io"
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
++	"time"
++
++	"github.com/google/go-cmp/cmp"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testcost"
+ 	"github.com/Knatte18/loomyard/internal/testkit/plankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestCostFinding_NamesALandingTheParentHoldsAndTheBranchLacks(t *testing.T) {
++	tiergate.Require(t, 1)
++	// The rows share the one hub, whose pair the last step merges.
++	t.Parallel()
++
++	const pkg = "example.com/m/a"
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: ".", Pairs: []string{hubforge.TemplatePairSlug}})
++	prime, pair := h.PrimeWorktree(), h.PairCodeWorktree(hubforge.TemplatePairSlug)
++	location, err := lymcwd.ResolveWorktree(pair)
++	if err != nil {
++		t.Fatal(err)
++	}
++	parent := gitkit.CurrentBranch(t, prime)
++	held := gitkit.RevParse(t, pair, "HEAD")
++	landed := gitkit.CommitFile(t, prime, "landed.txt", "landed\n", "a landing on the parent branch")
++	gitkit.Git(t, prime, "checkout", "-q", "-b", "beam", held)
++	elsewhere := gitkit.CommitFile(t, prime, "elsewhere.txt", "elsewhere\n", "a landing on another branch")
++	gitkit.Git(t, prime, "checkout", "-q", parent)
++	unknown := strings.Repeat("c0ffee12", 5)
++
++	root := t.TempDir()
++	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.com/m\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	cfg := gateslot.Config{PackageBudgetSec: 1, PackageCountMargin: 0.2, PackageCPUFactor: 1.5, Tiers: map[string]gateslot.Tier{"tier0": {}}}
++	run := tierRun{
++		number: 0, tier: gateslot.Tier{Command: "go test -json {targets} {args}", Counter: counterGoJSON, TestCache: true},
++		invocations: []invocation{{dir: root, targets: []string{"./..."}}},
++	}
++	costOf := func(gitCalls int, cpu float64) testcost.Cost {
++		return testcost.Cost{Counts: testcost.Counts{GitCalls: gitCalls}, UserSeconds: cpu}
++	}
++
++	// judge runs the ratchet over a run of gitCalls and cpu against a baseline of 30 git calls and 4 CPU seconds.
++	// The landing countsBy lowered that baseline's counts, and the landing cpuBy lowered its CPU time.
++	judge := func(t *testing.T, countsBy, cpuBy string, gitCalls int, cpu float64) (lacked string, behind []string) {
++		t.Helper()
++		gateDir, now := t.TempDir(), time.Now()
++		path := gateslot.BaselinesPath(gateDir)
++		for _, landing := range []struct {
++			commit   string
++			gitCalls int
++			cpu      float64
++		}{{"", 31, 5}, {countsBy, 30, 5}, {cpuBy, 30, 4}} {
++			measured := []gateslot.Measurement{{Tier: 0, Host: "neve", Costs: map[string]testcost.Cost{pkg: costOf(landing.gitCalls, landing.cpu)}}}
++			if err := gateslot.KeepMeasurement(path, "seed", measured, now); err != nil {
++				t.Fatal(err)
++			}
++			if err := gateslot.SettleMeasurement(path, "seed", landing.commit, nil, now); err != nil {
++				t.Fatal(err)
++			}
++		}
++		line := fmt.Sprintf(`lym test cost: {"processes":0,"git_calls":%d,"tmux_servers":0,"sleep_seconds":0,"user_seconds":%g,"system_seconds":0}`+"\n", gitCalls, cpu)
++		times := measuredTimes(t, goPackageEvent(pkg, "start", "", 0, 0), goPackageEvent(pkg, "output", line, 0, 0), goPackageEvent(pkg, "pass", "", 0, 0.5))
++		request := testRequest{root: root, stderr: io.Discard, hostLoad: func(context.Context) float64 { return 0 }}
++		e := &execution{
++			ctx: t.Context(), request: request, budget: newBudgetPolicy(cfg, request), ratchet: newRatchetPolicy(cfg, request, gateDir, now),
++			touched: map[string]bool{filepath.Join(root, "a"): true}, host: "neve", runLogDir: t.TempDir(), location: location,
++		}
++		got := e.checkBudget(run, tierResult{packageTimes: times}, func(tierRun) (tierResult, string) {
++			return tierResult{packageTimes: times}, ""
++		})
++		if len(got.record.CostFindings) != 1 {
++			t.Fatalf("CostFindings = %+v; want one", got.record.CostFindings)
++		}
++		return got.record.CostFindings[0].LackedCommit, e.report(run, got, slotWait{}).baselinesBehind
++	}
++
++	tests := []struct {
++		name            string
++		countsBy, cpuBy string
++		gitCalls        int
++		cpu             float64
++		want            string
++	}{
++		{"CountsLandingOnTheParent", landed, held, 40, 4, landed},
++		{"LandingTheBranchHolds", held, held, 40, 4, ""},
++		{"LandingOnAnotherBranch", elsewhere, held, 40, 4, ""},
++		{"CommitTheRepositoryLacks", unknown, held, 40, 4, ""},
++		{"CPULandingDoesNotNameACountsRise", held, landed, 40, 4, ""},
++		{"CountsLandingDoesNotNameACPURise", landed, held, 30, 20, ""},
++		{"CPULandingOnTheParent", held, landed, 30, 20, landed},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			lacked, behind := judge(t, tt.countsBy, tt.cpuBy, tt.gitCalls, tt.cpu)
++			if lacked != tt.want {
++				t.Errorf("LackedCommit = %q; want %q", lacked, tt.want)
++			}
++			var wantBehind []string
++			if tt.want != "" {
++				wantBehind = []string{pkg}
++			}
++			if diff := cmp.Diff(wantBehind, behind); diff != "" {
++				t.Errorf("baselinesBehind mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++
++	gitkit.Git(t, pair, "merge", "-q", "--no-edit", parent)
++	if lacked, _ := judge(t, landed, held, 40, 4); lacked != "" {
++		t.Errorf("LackedCommit after the merge of the parent branch = %q; want none", lacked)
++	}
++}
++
+ func TestGateTest_PackageBudget(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index 2db17ba10..09a2f1af8 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -413,7 +413,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 				if err := gateslot.KeepMeasurement(path, "seed", []gateslot.Measurement{{Tier: seed.tier, Host: seed.host, Costs: costs}}, now); err != nil {
+ 					t.Fatal(err)
+ 				}
+-				if err := gateslot.SettleMeasurement(path, "seed", nil, now); err != nil {
++				if err := gateslot.SettleMeasurement(path, "seed", "", nil, now); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
+@@ -440,7 +440,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 			got := e.checkBudget(run, first, rerunner)
+ 			// What the passing call keeps becomes the baseline once its work lands.
+ 			e.keepMeasurements(got.record.ExitCode)
+-			if err := gateslot.SettleMeasurement(gateslot.BaselinesPath(gateDir), "", nil, now); err != nil {
++			if err := gateslot.SettleMeasurement(gateslot.BaselinesPath(gateDir), "", "", nil, now); err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			if diff := cmp.Diff(tt.wantRerunTargets, rerunTargets); diff != "" {
+diff --git a/internal/gatecli/budgetdoc.go b/internal/gatecli/budgetdoc.go
+index 854b28552..f964313cd 100644
+--- a/internal/gatecli/budgetdoc.go
++++ b/internal/gatecli/budgetdoc.go
+@@ -74,6 +74,11 @@
+ // Its line, `gateslot.CostFindingLine`, names each rise and joins the run's causes.
+ // It says whether the re-run measured each rise again, so a stopped run's note tells a repeated rise from one sample.
+ // It fails the run as a budget finding does, and the closing budget line names its package too.
++// A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
++// A branch whose HEAD lacks the commit of a figure it rose past may still run the costlier tests that landing replaced.
++// When the parent branch holds that commit, the finding's line names it.
++// Its way forward is then to merge the parent branch and run again, ahead of cutting tests or stating a rise.
++// The budget line names such packages in a `baselines behind` clause, which a verify site's hand-back reads.
+ // An untouched package past its baseline passes with a notice line on stderr.
+ // The record holds every costed package's cost, the findings and the notices.
+ // A `finalize` call that passes keeps what its runs measured as its task's pending measurement,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 040fd3495..3ed2a7f23 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -916,6 +916,9 @@
+ // and its newest cost a kept record measured, with that run's host and start.
+ // A baseline and a cost measured on Linux hold the kernel counts too, which no call is judged against.
+ // A baseline set under a rise names it in `raised_by`.
++// A tier's baseline names in `counts_lowered_by` the landing commit that last lowered its counts.
++// It names in `cpu_lowered_by`, per machine, the commit that last lowered that CPU time.
++// Each key is absent when no commit is known.
+ // Inside a hub, `fixers` tallies the gate fixers of each reported slug from the hub's records repository.
+ // It reads each archive tag and records branch of the slug, and counts a fixer kept at several of them once.
+ // A fixer row holds the episodes, the replies, the ends without a reply with their timeouts and interruptions,
+diff --git a/internal/gatecli/ratchet.go b/internal/gatecli/ratchet.go
+index 4eb04bd4d..f1bd704ca 100644
+--- a/internal/gatecli/ratchet.go
++++ b/internal/gatecli/ratchet.go
+@@ -12,6 +12,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/testcost"
+@@ -260,6 +261,7 @@ func (e *execution) checkCosts(run tierRun, result tierResult, judged costJudgme
+ 		if len(finding.Rises) == 0 {
+ 			continue
+ 		}
++		finding.LackedCommit = e.lackedBaselineCommit(finding, run.number)
+ 		result.record.CostFindings = append(result.record.CostFindings, finding)
+ 		line := gateslot.CostFindingLine(label, finding)
+ 		result.log = append(result.log, line+"\n"...)
+@@ -316,6 +318,62 @@ func (e *execution) costBaselines() gateslot.PackageBaselines {
+ 	return *e.ratchet.baselines
+ }
+ 
++// lackedBaselineCommit returns a landing commit that lowered a baseline figure finding, of a run of tier, rose past.
++// It returns "" when no such landing is one the branch lacks and its parent branch holds, or the baseline names none.
++// A branch that lacks that landing may still run the costlier tests it replaced,
++// so its finding is judged against a baseline its own tests never ran under.
++func (e *execution) lackedBaselineCommit(finding gateslot.CostOverrun, tier int) string {
++	baseline, found := e.ratchet.baselineOf(e.costBaselines(), finding.Package, tier)
++	if !found {
++		return ""
++	}
++	for _, rise := range finding.Rises {
++		commit := baseline.CountsLoweredBy
++		if rise.Measure == gateslot.CPUMeasure {
++			commit = baseline.CPULoweredBy[finding.Host]
++		}
++		if commit != "" && e.lacksCommit(commit) {
++			return commit
++		}
++	}
++	return ""
++}
++
++// lacksCommit reports whether the parent branch holds commit and HEAD of the worktree under test lacks it.
++// A merge that is not yet committed leaves HEAD lacking the commit.
++// A worktree with no parent branch lacks nothing.
++// A failed read is logged and counts as held, so the finding keeps its own way forward.
++// Each commit is read once per call.
++func (e *execution) lacksCommit(commit string) bool {
++	if lacked, read := e.commitsLacked[commit]; read {
++		return lacked
++	}
++	lacked, err := e.readLackedCommit(commit)
++	if err != nil {
++		logger.Warn("gate test: could not read whether the branch lacks the landing that set a cost baseline, so it counts as held",
++			"commit", commit, "cause", err)
++	}
++	if e.commitsLacked == nil {
++		e.commitsLacked = map[string]bool{}
++	}
++	e.commitsLacked[commit] = lacked
++	return lacked
++}
++
++// readLackedCommit reads what lacksCommit reports of commit, false beside any error.
++func (e *execution) readLackedCommit(commit string) (bool, error) {
++	worktree := e.location.WorktreePath()
++	held, err := fabricengine.HeadContains(worktree, commit)
++	if err != nil || held {
++		return false, err
++	}
++	origin, found, err := fabricengine.ReadOrigin(e.location)
++	if err != nil || !found || origin.ParentBranch == "" {
++		return false, err
++	}
++	return fabricengine.BranchContainsAt(worktree, origin.ParentBranch, commit)
++}
++
+ // risesWithout returns the rises of all whose measure none of the rises in kept names, in their order.
+ func risesWithout(all []gateslot.CostRise, kept ...[]gateslot.CostRise) []gateslot.CostRise {
+ 	return slices.DeleteFunc(slices.Clone(all), func(rise gateslot.CostRise) bool {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index daa1968d5..8e29375ce 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -371,6 +371,8 @@ type runEnd struct {
+ 	budget []string
+ 	// testsChanged names those of budget whose test or fixture files the change under test touches.
+ 	testsChanged []string
++	// baselinesBehind names those of budget whose cost finding was judged against a baseline whose landing the tree lacks.
++	baselinesBehind []string
+ 	// budgetOnly is set when the run's only failure is a budget finding.
+ 	budgetOnly bool
+ 	// toolSkipped is set when a test of the run skipped for what its host lacks, so its pass is not carried.
+@@ -613,6 +615,9 @@ type execution struct {
+ 	touched map[string]bool
+ 	// touchedTests holds those of touched that hold a test or fixture file the change touches, read with touched.
+ 	touchedTests map[string]bool
++	// commitsLacked maps each landing commit a cost finding's baseline names to whether the branch lacks it.
++	// A commit the parent branch does not hold maps to false.
++	commitsLacked map[string]bool
+ 	// host is this machine's name, once a budget check read it.
+ 	host string
+ 	// placement is how the tier run under way was placed, which its records keep; nil outside a placed run.
+@@ -871,18 +876,12 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	if endLog == recordNotWritten {
+ 		endLog = ""
+ 	}
+-	var budget []string
+-	for _, finding := range record.BudgetFindings {
+-		budget = append(budget, finding.Package)
+-	}
+-	for _, overrun := range record.CostFindings {
+-		budget = append(budget, overrun.Package)
+-	}
++	budget, behind := findingPackages(record)
+ 	return runEnd{
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
+ 		prebuiltLost: result.prebuiltLost && record.ExitCode != 0,
+ 		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+-		budget: budget, testsChanged: e.testsChangedOf(run, budget), budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0, farmSkips: result.farmSkipTally(),
++		budget: budget, testsChanged: e.testsChangedOf(run, budget), baselinesBehind: behind, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0, farmSkips: result.farmSkipTally(),
+ 		budgetUnconfirmed: len(record.CostUnconfirmed) > 0 || slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
+ 			return notice.Kind == gateslot.BudgetNoticeRerunVoid || notice.Kind == gateslot.BudgetNoticeRerunLoaded
+ 		}),
+diff --git a/internal/gateslot/baseline.go b/internal/gateslot/baseline.go
+index 4a3fbf916..74361b19b 100644
+--- a/internal/gateslot/baseline.go
++++ b/internal/gateslot/baseline.go
+@@ -55,6 +55,12 @@ type TierBaseline struct {
+ 	Updated time.Time `json:"updated"`
+ 	// RaisedBy is the stated rise the baseline was set under, nil for one no rise set.
+ 	RaisedBy *BaselineRaise `json:"raised_by,omitempty"`
++	// CountsLoweredBy is the landing commit whose measurement last lowered a judged count.
++	// It is empty while no landing has lowered one, or when the one that last did named no commit.
++	// A branch that lacks it may still run the costlier tests that landing replaced.
++	CountsLoweredBy string `json:"counts_lowered_by,omitempty"`
++	// CPULoweredBy maps a machine name to the landing commit that last lowered its CPU time, as CountsLoweredBy does.
++	CPULoweredBy map[string]string `json:"cpu_lowered_by,omitempty"`
+ }
+ 
+ // BaselineRaise is a stated rise of one package's cost.
+@@ -135,14 +141,17 @@ func KeepMeasurement(path, slug string, measured []Measurement, now time.Time) e
+ 
+ // SettleMeasurement folds the pending measurement of the task slug into the baselines of the record at path.
+ // It is for a landing of the work of slug and of every task of landed, which slug's gate covered.
++// commit is that landing's commit on the parent branch, empty when it is unknown.
+ // A package with no baseline in a tier takes the measured cost as its baseline there.
+ // One with a baseline keeps the lower of the two values of each count and the lower CPU time on the host,
+ // so a baseline follows its package down and never rises by itself.
++// Judged counts the fold lowers name commit in CountsLoweredBy, and each CPU time it lowers in CPULoweredBy.
++// A figure set where there was none names no commit, since it replaced no costlier one and may follow a rise.
+ // A rise of slug or of a task of landed ends, and the measured costs become the package's baselines afresh.
+ // A raised package the measurement lacks is left with no baseline, for a later landing to set.
+ // A package another task's rise still holds stays open, and is left as it is unless a settled task raised it too.
+ // The pending measurements of slug and landed are dropped.
+-func SettleMeasurement(path, slug string, landed []string, now time.Time) error {
++func SettleMeasurement(path, slug, commit string, landed []string, now time.Time) error {
+ 	return updateBaselines(path, func(b PackageBaselines) PackageBaselines {
+ 		dropStalePending(b, now)
+ 		pending := b.Pending[slug]
+@@ -162,14 +171,14 @@ func SettleMeasurement(path, slug string, landed []string, now time.Time) error
+ 			}
+ 		}
+ 		for _, pkg := range slices.Sorted(maps.Keys(packages)) {
+-			foldPackage(&b, pkg, pending.Measurements, slug, landed, now)
++			foldPackage(&b, pkg, pending.Measurements, slug, commit, landed, now)
+ 		}
+ 		return b
+ 	})
+ }
+ 
+ // foldPackage folds what measurements hold of pkg into its baselines in b, as SettleMeasurement states.
+-func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, slug string, landed []string, now time.Time) {
++func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, slug, commit string, landed []string, now time.Time) {
+ 	entry := b.Packages[pkg]
+ 	var ended *BaselineRaise
+ 	var live []BaselineRaise
+@@ -199,7 +208,11 @@ func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, sl
+ 		}
+ 		current, found := entry.Tiers[measurement.Tier]
+ 		if found {
+-			current.Counts = lowerCounts(current.Counts, cost.Counts)
++			counts := lowerCounts(current.Counts, cost.Counts)
++			if judgedCounts(counts) != judgedCounts(current.Counts) {
++				current.CountsLoweredBy = commit
++			}
++			current.Counts = counts
+ 		} else {
+ 			current = TierBaseline{Counts: cost.Counts, RaisedBy: ended}
+ 		}
+@@ -208,6 +221,13 @@ func foldPackage(b *PackageBaselines, pkg string, measurements []Measurement, sl
+ 				current.CPUSeconds = map[string]float64{}
+ 			}
+ 			current.CPUSeconds[measurement.Host] = cost.CPUSeconds()
++			delete(current.CPULoweredBy, measurement.Host)
++			if ok && commit != "" {
++				if current.CPULoweredBy == nil {
++					current.CPULoweredBy = map[string]string{}
++				}
++				current.CPULoweredBy[measurement.Host] = commit
++			}
+ 		}
+ 		current.Updated = now
+ 		if entry.Tiers == nil {
+@@ -266,6 +286,12 @@ func updateBaselines(path string, change func(PackageBaselines) PackageBaselines
+ 	return err
+ }
+ 
++// judgedCounts returns counts without the kernel counts, which no call is judged against.
++func judgedCounts(counts testcost.Counts) testcost.Counts {
++	counts.Kernel = nil
++	return counts
++}
++
+ // lowerCounts returns baseline with each count lowered to measured's where that is lower.
+ // The sleep time is lowered only when measured's is lower by more than SleepSlack.
+ // A baseline with no kernel counts takes measured's.
+diff --git a/internal/gateslot/baseline_test.go b/internal/gateslot/baseline_test.go
+index a6420d0ac..96ef4cf4e 100644
+--- a/internal/gateslot/baseline_test.go
++++ b/internal/gateslot/baseline_test.go
+@@ -108,7 +108,7 @@ func TestPackageBaselines(t *testing.T) {
+ 			}
+ 		}
+ 		if step.settle {
+-			if err := gateslot.SettleMeasurement(path, step.slug, nil, step.now); err != nil {
++			if err := gateslot.SettleMeasurement(path, step.slug, "", nil, step.now); err != nil {
+ 				t.Fatalf("%s: SettleMeasurement() = %v; want nil", step.name, err)
+ 			}
+ 		}
+@@ -133,7 +133,7 @@ func TestPackageBaselines(t *testing.T) {
+ 			if err := gateslot.KeepMeasurement(sleeping, "s1", []gateslot.Measurement{{Tier: 0, Host: "neve", Costs: costs}}, at); err != nil {
+ 				t.Fatalf("KeepMeasurement() = %v; want nil", err)
+ 			}
+-			if err := gateslot.SettleMeasurement(sleeping, "s1", nil, at); err != nil {
++			if err := gateslot.SettleMeasurement(sleeping, "s1", "", nil, at); err != nil {
+ 				t.Fatalf("SettleMeasurement() = %v; want nil", err)
+ 			}
+ 			baselines, err := gateslot.ReadBaselines(sleeping)
+@@ -159,7 +159,7 @@ func TestPackageBaselines(t *testing.T) {
+ 			if err := gateslot.KeepMeasurement(kernel, "s1", []gateslot.Measurement{{Tier: 0, Host: "neve", Costs: costs}}, at); err != nil {
+ 				t.Fatalf("KeepMeasurement() = %v; want nil", err)
+ 			}
+-			if err := gateslot.SettleMeasurement(kernel, "s1", nil, at); err != nil {
++			if err := gateslot.SettleMeasurement(kernel, "s1", "", nil, at); err != nil {
+ 				t.Fatalf("SettleMeasurement() = %v; want nil", err)
+ 			}
+ 			baselines, err := gateslot.ReadBaselines(kernel)
+@@ -183,7 +183,7 @@ func TestPackageBaselines(t *testing.T) {
+ 		if err := gateslot.KeepMeasurement(malformed, "s1", measured, at); err != nil {
+ 			t.Fatalf("KeepMeasurement() = %v; want nil", err)
+ 		}
+-		if err := gateslot.SettleMeasurement(malformed, "s1", nil, at); err != nil {
++		if err := gateslot.SettleMeasurement(malformed, "s1", "", nil, at); err != nil {
+ 			t.Fatalf("SettleMeasurement() = %v; want nil", err)
+ 		}
+ 		baselines, err := gateslot.ReadBaselines(malformed)
+@@ -191,4 +191,48 @@ func TestPackageBaselines(t *testing.T) {
+ 			t.Errorf("ReadBaselines() = %+v, %v; want the measured package's baseline", baselines, err)
+ 		}
+ 	})
++
++	t.Run("a landing names its commit on each figure it lowers, and none on a figure it sets first", func(t *testing.T) {
++		t.Parallel()
++		landings := gateslot.BaselinesPath(t.TempDir())
++		for _, tt := range []struct {
++			commit     string
++			host       string
++			raise      bool
++			cost       testcost.Cost
++			wantCounts string
++			wantCPU    map[string]string
++		}{
++			{commit: "c1", host: "neve", cost: cost(30, 40, 9)},
++			{commit: "c2", host: "neve", cost: cost(50, 60, 12)},
++			{commit: "c3", host: "septim", cost: cost(50, 60, 12)},
++			{commit: "c4", host: "neve", cost: cost(20, 60, 12), wantCounts: "c4"},
++			{commit: "c5", host: "neve", cost: cost(20, 60, 5), wantCounts: "c4", wantCPU: map[string]string{"neve": "c5"}},
++			{commit: "c6", host: "neve", raise: true, cost: cost(90, 90, 20)},
++		} {
++			if tt.raise {
++				if err := gateslot.RaiseBaselines(landings, []string{pkg}, "s1", "a new broad test", at); err != nil {
++					t.Fatalf("RaiseBaselines() = %v; want nil", err)
++				}
++			}
++			measured := []gateslot.Measurement{{Tier: 0, Host: tt.host, Costs: map[string]testcost.Cost{pkg: tt.cost}}}
++			if err := gateslot.KeepMeasurement(landings, "s1", measured, at); err != nil {
++				t.Fatalf("KeepMeasurement() = %v; want nil", err)
++			}
++			if err := gateslot.SettleMeasurement(landings, "s1", tt.commit, nil, at); err != nil {
++				t.Fatalf("SettleMeasurement() = %v; want nil", err)
++			}
++			baselines, err := gateslot.ReadBaselines(landings)
++			if err != nil {
++				t.Fatalf("ReadBaselines() = %v; want nil", err)
++			}
++			got, _ := baselines.Of(pkg, 0, at)
++			if got.CountsLoweredBy != tt.wantCounts {
++				t.Errorf("CountsLoweredBy after landing %s = %q; want %q", tt.commit, got.CountsLoweredBy, tt.wantCounts)
++			}
++			if diff := cmp.Diff(tt.wantCPU, got.CPULoweredBy); diff != "" {
++				t.Errorf("CPULoweredBy after landing %s mismatch (-want +got):\n%s", tt.commit, diff)
++			}
++		}
++	})
+ }
+diff --git a/internal/gateslot/budgetrecord.go b/internal/gateslot/budgetrecord.go
+index 5c3356b3c..618b6ac70 100644
+--- a/internal/gateslot/budgetrecord.go
++++ b/internal/gateslot/budgetrecord.go
+@@ -102,6 +102,10 @@ type CostOverrun struct {
+ 	// Repeated says the package's re-run measured each of Rises past its allowance again.
+ 	// It is unset when the run alone measured one of them, such as when the re-run judged no cost of the package.
+ 	Repeated bool `json:"repeated,omitempty"`
++	// LackedCommit is a landing commit that lowered a baseline figure of Rises.
++	// It is set when the parent branch holds that commit and the tree under test lacks it.
++	// Such a rise may be only the costlier tests that landing replaced, so merging the parent branch comes first.
++	LackedCommit string `json:"lacked_commit,omitempty"`
+ }
+ 
+ const (
+@@ -136,6 +140,9 @@ const (
+ 	budgetTestsClause = " tests changed: "
+ 	// budgetTestsNone is the third clause's word when the change edits no test or fixture file of the named packages.
+ 	budgetTestsNone = "none"
++	// budgetBehindClause opens the budget line's optional fourth clause.
++	// It names the packages whose cost finding was judged against a baseline a landing set that the tree under test lacks.
++	budgetBehindClause = " baselines behind: "
+ 	// budgetFindingPrefix opens the line of one package's budget finding, of its time or of its cost.
+ 	budgetFindingPrefix = "gate test: budget finding: "
+ 	// budgetWayForward is the way forward of a time budget finding.
+@@ -144,16 +151,24 @@ const (
+ 	// costWayForward is the way forward of a cost finding.
+ 	costWayForward = "cut its tests to fewer, broader ones, as PATTERN-test-speed asks, until it costs no more than its baseline allows; " +
+ 		"when the change must make it costlier, state why with lym gate baseline raise <package> --reason <why>, then re-run the same command"
++	// costMergeWayForward is the way forward of a cost finding whose baseline a landing set that the tree lacks.
++	costMergeWayForward = "merge the parent branch, which holds that landing, into this branch and commit the merge, " +
++		"then re-run the same command; " +
++		"cut its tests or state a rise only when the finding still stands after the merge"
+ 	// budgetLineWayForward is the way forward of the budget line, which may name packages of both kinds of finding.
+-	budgetLineWayForward = "act on each named package's budget finding line: cut its tests to fewer, broader ones, as PATTERN-test-speed asks, " +
++	budgetLineWayForward = "act on each named package's budget finding line: " +
++		"merge the parent branch first where the line says this branch lacks the landing that set its baseline, " +
++		"else cut its tests to fewer, broader ones, as PATTERN-test-speed asks, " +
+ 		"or, for a cost the change must raise, state why with lym gate baseline raise <package> --reason <why>"
+ )
+ 
+ // BudgetLine renders the budget line a gate call prints for a result holding a budget finding, of time or of cost.
+ // packages are the import paths of the packages the findings name, which the line names sorted and once each.
+ // testsChanged are those of packages whose test or fixture files the change edits, which the line names likewise.
++// behind are those of packages whose cost finding was judged against a baseline whose landing the tree lacks.
++// The line names them likewise in a clause of their own, which it leaves out when there are none.
+ // othersStand says another failure stands beside the findings, such as a failed test, build or lint step.
+-func BudgetLine(packages, testsChanged []string, othersStand bool) string {
++func BudgetLine(packages, testsChanged, behind []string, othersStand bool) string {
+ 	others := budgetOthersNone
+ 	if othersStand {
+ 		others = budgetOthersStand
+@@ -163,8 +178,12 @@ func BudgetLine(packages, testsChanged []string, othersStand bool) string {
+ 	if len(testsChanged) > 0 {
+ 		tests = strings.Join(slices.Compact(slices.Sorted(slices.Values(testsChanged))), ", ")
+ 	}
+-	return fmt.Sprintf("%s%s;%s%s;%s%s; way forward: %s",
+-		budgetFindingsPrefix, strings.Join(named, ", "), budgetOthersClause, others, budgetTestsClause, tests, budgetLineWayForward)
++	behindClause := ""
++	if len(behind) > 0 {
++		behindClause = ";" + budgetBehindClause + strings.Join(slices.Compact(slices.Sorted(slices.Values(behind))), ", ")
++	}
++	return fmt.Sprintf("%s%s;%s%s;%s%s%s; way forward: %s",
++		budgetFindingsPrefix, strings.Join(named, ", "), budgetOthersClause, others, budgetTestsClause, tests, behindClause, budgetLineWayForward)
+ }
+ 
+ // BudgetLineFacts is what a budget line states.
+@@ -178,6 +197,9 @@ type BudgetLineFacts struct {
+ 	TestsChanged string
+ 	// TestsStated says the line states which named packages' test or fixture files the change edits.
+ 	TestsStated bool
++	// BaselinesBehind names, joined by ", ", the packages judged against a baseline whose landing the tree lacks.
++	// It is empty when the line names none.
++	BaselinesBehind string
+ }
+ 
+ // BudgetFindingLine renders the line of finding in the tier or guard run labelled run.
+@@ -216,8 +238,13 @@ func CostFindingLine(run string, overrun CostOverrun) string {
+ 	if slices.ContainsFunc(overrun.Rises, func(rise CostRise) bool { return rise.Measure == CPUMeasure }) {
+ 		rises += fmt.Sprintf(", the CPU allowance holding %gs of slack for noise", CPUSlackSeconds)
+ 	}
++	wayForward := costWayForward
++	if overrun.LackedCommit != "" {
++		rises += fmt.Sprintf("; this branch lacks %s, the landing that set that baseline", overrun.LackedCommit)
++		wayForward = costMergeWayForward
++	}
+ 	return fmt.Sprintf("%s%s %s rose past its cost baseline on %s %s: %s; way forward: %s",
+-		budgetFindingPrefix, run, overrun.Package, overrun.Host, samples, rises, costWayForward)
++		budgetFindingPrefix, run, overrun.Package, overrun.Host, samples, rises, wayForward)
+ }
+ 
+ // RisesText renders rises as one clause per rise, joined by commas.
+@@ -284,6 +311,7 @@ func budgetSource(exempt bool) string {
+ // The line opens with budgetFindingsPrefix and names the packages' import paths joined by ", ".
+ // It goes on with `; other failures: none` or `; other failures: stand`.
+ // Then comes `; tests changed: ` with `none` or the packages whose test or fixture files the change edits.
++// Then may come `; baselines behind: ` with the packages judged against a baseline whose landing the tree lacks.
+ // Last comes `; way forward: ` with the way forward.
+ // The package lists hold no semicolon.
+ // A second clause naming neither word reads as another failure standing, so a malformed line never hides a failure.
+@@ -299,12 +327,15 @@ func FindBudgetFindings(log string) (facts BudgetLineFacts, ok bool) {
+ 		others, rest, _ := strings.Cut(strings.TrimPrefix(rest, budgetOthersClause), ";")
+ 		facts = BudgetLineFacts{Packages: packages, OthersStand: others != budgetOthersNone}
+ 		if tests, stated := strings.CutPrefix(rest, budgetTestsClause); stated {
+-			tests, _, _ = strings.Cut(tests, ";")
++			tests, rest, _ = strings.Cut(tests, ";")
+ 			facts.TestsStated = true
+ 			if tests != budgetTestsNone {
+ 				facts.TestsChanged = tests
+ 			}
+ 		}
++		if behind, stated := strings.CutPrefix(rest, budgetBehindClause); stated {
++			facts.BaselinesBehind, _, _ = strings.Cut(behind, ";")
++		}
+ 		return facts, true
+ 	}
+ 	return BudgetLineFacts{}, false
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 737761847..14e6c00f6 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -264,7 +264,8 @@
+ // BudgetLine renders the budget line, which names the test packages over their time budget or their cost baseline.
+ // FindBudgetFindings finds it.
+ // The line says whether another failure stands beside them, so a site tells a result whose only failures they are.
+-// It also names those of them whose test or fixture files the change under test edits.
++// It also names those of them whose test or fixture files the change under test edits,
++// and those whose cost was judged against a baseline set by a landing the tree under test lacks.
+ // BudgetFindingLine renders the line of one package's time finding and CostFindingLine of its cost finding;
+ // both open alike, and WithoutBudgetLines drops them and the budget line.
+ //
+@@ -275,6 +276,10 @@
+ // KeepMeasurement keeps what a task's passing gate measured, which changes no baseline.
+ // SettleMeasurement folds it in once the task's work has landed.
+ // A baseline so follows its package down and never rises by itself.
++// Counts the fold lowers name the landing commit in `counts_lowered_by`,
++// and each CPU time it lowers names it per machine in `cpu_lowered_by`,
++// so a judge can tell a branch that lacks that landing, and may still run the tests it replaced.
++// A figure set where there was none, such as after a rise, names no commit.
+ // The sleep time is sampled, so it follows down only past SleepSlack.
+ // RaiseBaselines is the one way up: a stated rise drops a package's baselines and keeps them open for its task.
+ // Each task's rise of a package stands beside the others.
+diff --git a/internal/gateslot/watchdogline_test.go b/internal/gateslot/watchdogline_test.go
+index 6726bd8e0..f09abfe89 100644
+--- a/internal/gateslot/watchdogline_test.go
++++ b/internal/gateslot/watchdogline_test.go
+@@ -117,13 +117,18 @@ func TestWatchdogLine(t *testing.T) {
+ 		{"a log with no budget line", crashLine + "\n", BudgetLineFacts{}, false},
+ 		{
+ 			"the rendered line names each package once, sorted, and states that the change edits no test file of them",
+-			BudgetLine([]string{pkgB, pkgA, pkgB}, nil, false) + "\n", BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", TestsStated: true}, true,
++			BudgetLine([]string{pkgB, pkgA, pkgB}, nil, nil, false) + "\n", BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", TestsStated: true}, true,
+ 		},
+ 		{
+ 			"the rendered line beside another failure names each package whose tests the change edits once, sorted",
+-			"--- FAIL: TestA (0.00s)\n" + BudgetLine([]string{pkgA, pkgB}, []string{pkgB, pkgA, pkgB}, true),
++			"--- FAIL: TestA (0.00s)\n" + BudgetLine([]string{pkgA, pkgB}, []string{pkgB, pkgA, pkgB}, nil, true),
+ 			BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", OthersStand: true, TestsChanged: "example.com/m/a, example.com/m/b", TestsStated: true}, true,
+ 		},
++		{
++			"the rendered line names each package judged against a baseline whose landing the branch lacks once, sorted",
++			BudgetLine([]string{pkgA, pkgB}, []string{pkgA}, []string{pkgB, pkgA, pkgB}, false) + "\n",
++			BudgetLineFacts{Packages: "example.com/m/a, example.com/m/b", TestsChanged: pkgA, TestsStated: true, BaselinesBehind: "example.com/m/a, example.com/m/b"}, true,
++		},
+ 	}
+ 	for _, tt := range budgetTests {
+ 		t.Run("Budget_"+tt.name, func(t *testing.T) {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 2c64d1f29..1f4a0bbcc 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -325,11 +325,11 @@ type Deps struct {
+ 	// It only logs a failure, of the head read or of the record; nil records nothing.
+ 	RecordLanding func(commit string, emptyDiff bool) error
+ 	// SettleBaselines sets the cost baselines of the hub's test packages from what the run's gate measured.
+-	// It is for work that has landed.
++	// It is for work that has landed in commit, the landing commit on the parent, empty when its read failed.
+ 	// landed are the other tasks whose work landed with it, which the same gate covered.
+ 	// The finalize step calls it at every landing it records.
+ 	// It only logs a failure; nil settles nothing.
+-	SettleBaselines func(landed []string) error
++	SettleBaselines func(commit string, landed []string) error
+ 	// RecordLandedSize records the size of the diff the run landed.
+ 	// The diff runs from the parent head merged into the task worktree to the landing commit.
+ 	// The finalize step calls it after recording the landing and before it hands the push on.
+diff --git a/internal/landingshed/finalize_record.go b/internal/landingshed/finalize_record.go
+index ce1e4c91b..4a35170ef 100644
+--- a/internal/landingshed/finalize_record.go
++++ b/internal/landingshed/finalize_record.go
+@@ -10,10 +10,15 @@ import "github.com/Knatte18/loomyard/internal/logger"
+ // It then hands the landed diff's size to `Deps.RecordLandedSize`.
+ // A non-nil headErr is the failed read of that commit.
+ // It is logged and records nothing; a failed record is logged too, and neither changes the verdict.
+-// Before any of that it hands members, the other tasks that landed with the run, to `Deps.SettleBaselines`.
++// Before any of that it hands commit and members, the other tasks that landed with the run, to `Deps.SettleBaselines`.
++// It hands "" for the commit when its read failed.
+ func (fz *Finalize) recordLanding(commit, base string, headErr error, members ...string) {
+ 	if fz.deps.SettleBaselines != nil {
+-		if err := fz.deps.SettleBaselines(members); err != nil {
++		settled := commit
++		if headErr != nil {
++			settled = ""
++		}
++		if err := fz.deps.SettleBaselines(settled, members); err != nil {
+ 			logger.Warn("landingshed: settle the test packages' cost baselines failed", "producer", finalizeName, "cause", err)
+ 		}
+ 	}
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index 910d29202..4eda2f3a9 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -549,7 +549,9 @@ func (g verifyGate) checkHead(ctx context.Context, producer string) (reason stri
+ // None of them names a failing test.
+ // An unjudged run is a halt reason opening with `LandingStopPrefix`:
+ // no change to the code mends it, and there is no commit to make.
+-// A budget-only run is one too, naming the packages and the way forward: cut their tests or state a cost rise.
++// A budget-only run is one too, naming the packages and the way forward.
++// That is a merge of the parent branch for a package whose baseline's landing the branch lacks.
++// Otherwise it is cutting their tests or stating a cost rise.
+ func (g verifyGate) headFailureReason(result verifytree.Result) string {
+ 	switch {
+ 	case result.TimedOut:
+@@ -603,7 +605,9 @@ func watchdogClause(logPath string) string {
+ // An unjudged run is a halt reason opening with `LandingStopPrefix`.
+ // The reason names its runs and the way forward of resuming, which runs the gate again.
+ // A budget-only run is a halt reason opening with `LandingStopPrefix` too.
+-// It names the over-budget packages and the way forward of cutting their tests or stating a cost rise.
++// It names the over-budget packages and the way forward.
++// That is a merge of the parent branch for a package whose baseline's landing the branch lacks.
++// Otherwise it is cutting their tests or stating a cost rise.
+ // That way forward closes with the goto to producer's row and the resume, which run the row's gate again.
+ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBranch string) (string, error) {
+ 	switch result.Status {
+diff --git a/internal/loomcli/landingrecords.go b/internal/loomcli/landingrecords.go
+index 30030d9ee..3bcfa08de 100644
+--- a/internal/loomcli/landingrecords.go
++++ b/internal/loomcli/landingrecords.go
+@@ -13,9 +13,10 @@ import (
+ )
+ 
+ // settleBaselines returns the seam that folds what l's gate measured into the hub's cost baselines.
+-func settleBaselines(l *lymcwd.Location) func(landed []string) error {
+-	return func(landed []string) error {
+-		return gateslot.SettleMeasurement(gateslot.BaselinesPath(hubgeom.GateDir(l)), l.WorktreeName, landed, time.Now())
++// Each baseline it sets or lowers names the landing commit.
++func settleBaselines(l *lymcwd.Location) func(commit string, landed []string) error {
++	return func(commit string, landed []string) error {
++		return gateslot.SettleMeasurement(gateslot.BaselinesPath(hubgeom.GateDir(l)), l.WorktreeName, commit, landed, time.Now())
+ 	}
+ }
+ 
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index e6e49645a..3ff9e3a7f 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -19,6 +19,8 @@
+ // A site stops on an unjudged result rather than hand it to a fixer.
+ // A failed command whose log holds the budget line carries the over-budget packages in Result.BudgetFindings.
+ // It carries those whose test or fixture files the change under test edits in Result.BudgetTestsChanged.
++// It carries those judged against a cost baseline set by a landing the tree lacks in Result.BudgetBaselinesBehind.
++// Their way forward is a merge of the parent branch.
+ // Result.BudgetOnly reports a result whose only failures they are.
+ // A site halts on such a result with no rerun, bisection or fixer, since cutting tests to a time is the writer's call.
+ // A site reruns a failed result whose budget findings stand beside other failures.
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index a7d729d08..1367d51bb 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -130,6 +130,9 @@ type Result struct {
+ 	BudgetTestsChanged string
+ 	// BudgetTestsStated is set when the budget line states which of its packages' test or fixture files the change edits.
+ 	BudgetTestsStated bool
++	// BudgetBaselinesBehind names, joined by ", ", the packages judged against a cost baseline a landing the tree lacks set.
++	// It is empty when the budget line names none.
++	BudgetBaselinesBehind string
+ 	// Detail names a shell start failure, the tier and timeout of a timed-out run, or the runs of an unjudged result.
+ 	Detail string
+ 	// Log is this run's own verify log, empty for a dirty or skipped result.
+@@ -178,15 +181,20 @@ const BudgetStopLead = "only failures are test packages over their time budget o
+ // BudgetStop says what stopped a budget-only result, as words that follow a possessive such as "the verify command's".
+ // When the budget line states it, the words also say which of the packages' test or fixture files the change edits.
+ // A reader can then weigh a rise in a package whose tests the change left alone against the host's load.
++// It also names the packages judged against a cost baseline set by a landing the branch lacks.
+ func (r Result) BudgetStop() string {
+ 	stop := BudgetStopLead + r.BudgetFindings
+ 	switch {
+ 	case !r.BudgetTestsStated:
+-		return stop
+ 	case r.BudgetTestsChanged == "":
+-		return stop + "; the change under test edits no test or fixture file of them"
++		stop += "; the change under test edits no test or fixture file of them"
++	default:
++		stop += "; the change under test edits the test or fixture files of " + r.BudgetTestsChanged
+ 	}
+-	return stop + "; the change under test edits the test or fixture files of " + r.BudgetTestsChanged
++	if r.BudgetBaselinesBehind != "" {
++		stop += "; the branch lacks the landings that set the cost baselines of " + r.BudgetBaselinesBehind
++	}
++	return stop
+ }
+ 
+ // BudgetAdvice is the way forward of a budget-only result, which goes back to its writer.
+@@ -196,7 +204,13 @@ func (r Result) BudgetAdvice() string {
+ 
+ // BudgetAdviceReturning is the way forward of a budget-only result, closed by returnStep.
+ // returnStep, such as "resume it", returns the run to the stopped row once the tests are cut or the cost rise is stated.
++// When the branch lacks the landing that set a named package's cost baseline, the way forward is a merge of the parent:
++// the branch may still run the costlier tests that landing replaced.
+ func (r Result) BudgetAdviceReturning(returnStep string) string {
++	if r.BudgetBaselinesBehind != "" {
++		return "send the run back to merge its parent branch, which holds the landings that set the cost baselines of " + r.BudgetBaselinesBehind + ", then " + returnStep +
++			"; cut a package's tests or state its rise only for a finding that still stands after the merge; each package's budget finding line in the output names what rose"
++	}
+ 	return "send the run back to cut each named package's tests to a few broad ones under PATTERN-test-speed, or, for a cost the change must raise, to state it with \"lym gate baseline raise <package> --reason <why>\", then " + returnStep + "; each package's budget finding line in the output names what rose"
+ }
+ 
+@@ -572,6 +586,7 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 		budget := budgetLine(logPath)
+ 		failed.BudgetFindings, failed.OtherFailuresStand = budget.Packages, budget.OthersStand
+ 		failed.BudgetTestsChanged, failed.BudgetTestsStated = budget.TestsChanged, budget.TestsStated
++		failed.BudgetBaselinesBehind = budget.BaselinesBehind
+ 		return failed, false, nil
+ 	}
+ 
+diff --git a/internal/webstercli/verify.go b/internal/webstercli/verify.go
+index 02fe015a4..e1ee1a8c0 100644
+--- a/internal/webstercli/verify.go
++++ b/internal/webstercli/verify.go
+@@ -8,8 +8,9 @@
+ // That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+ // The envelope names those runs and says to run the verb again rather than fix the code.
+ // A command whose only failures are test packages over their time budget or their cost baseline is an error envelope too;
+-// it names those packages under `findings.budget_findings`,
+-// and the way forward is to cut their tests or state a cost rise.
++// it names those packages under `findings.budget_findings`.
++// Where the branch lacks the landing that set a baseline, the way forward is to merge the parent branch.
++// Otherwise it is to cut their tests or state a cost rise.
+ 
+ package webstercli
+ 
+@@ -51,7 +52,9 @@ the verb again.
+ 
+ A command whose only failures are test packages over their time budget or
+ cost baseline is refused naming them under "findings.budget_findings"; the way
+-forward is to cut their tests or to run "lym gate baseline raise".
++forward is to cut their tests or to run "lym gate baseline raise", or, when
++the branch lacks the landing that set a cost baseline, to merge the parent
++branch first.
+ 
+ A pause covering the worktree holds the run until the resume: the verify waits
+ before its command, and stops a running command at the pause's grace end.
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 320fac40f..dad1627a7 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -391,6 +391,9 @@ and the CPU time of the binary and the children it waited for, which depends on
+   The sleep time is sampled, so its floor grows with the square root of the baseline.
+   An untouched one passes with a notice, and a package with no baseline is judged by its time budget alone.
+   Both keys are guard keys.
++- A baseline names the landing commit that last lowered its counts, and each machine's CPU time.
++  A touched package's cost finding on a branch that lacks such a landing, which its parent branch holds, names the commit.
++  Its way forward is to merge the parent branch, ahead of cutting tests or stating a rise.
+ - A CPU time still past its allowance in a re-run on the gate's own machine confirms nothing
+   when other work kept half that machine's CPU time busy around the re-run.
+   It passes with a notice, the run record keeps it apart, and the run's pass is not carried.
