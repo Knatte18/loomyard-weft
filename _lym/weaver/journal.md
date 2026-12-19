@@ -195,3 +195,14 @@ The package's test files total 12406 lines after card 29 (the plan's merge-base 
 Reads:
 - `internal/loomshed/fixture_test.go`: the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo
 - `internal/loomshed/redfirstgate_test.go` lines 18-300: the tier1 red-first verdict table, whose no-git cases now also stand as rows in redfirstrules_test.go
+
+## Batch 30-loomshed-gate-flows, attempt 1
+
+Card 30 is committed and the batch gate passed.
+loomshed tier1 git calls and processes are now 713 (before: 892).
+loomshed test files total 12070 lines after card 30 (the plan's merge-base figure is 12046, the cut card's budget 10500).
+Flows for the cut card to keep: TestVerifyGate_Flow, TestCleanGate and TestRedFirstGate_GitCases.
+
+Reads:
+- `internal/loomshed/fixture_test.go`: the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo
+- `_lym/landing/test-cut-figures.md` lines 12: the before figures of internal/loomshed

@@ -1,0 +1,13 @@
+status: OK
+head_sha: 5c58a642b1781076e904a76112110ef36e2987c0
+journal: |
+  Card 30 is committed and the batch gate passed.
+  loomshed tier1 git calls and processes are now 713 (before: 892).
+  loomshed test files total 12070 lines after card 30 (the plan's merge-base figure is 12046, the cut card's budget 10500).
+  Flows for the cut card to keep: TestVerifyGate_Flow, TestCleanGate and TestRedFirstGate_GitCases.
+reads:
+  - path: internal/loomshed/fixture_test.go
+    holds: "the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo"
+  - path: _lym/landing/test-cut-figures.md
+    lines: "12"
+    holds: "the before figures of internal/loomshed"

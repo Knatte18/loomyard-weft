@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "3d6df30747a2fcc6e0d5e19c2c1fa6934feaa825e75d92879f2754cd96236a13",
+  "planFingerprint": "13c1900c62652e4d307750c668a97beb0ec575adb19e961fa832ba5f49fce2a5",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -33,7 +33,7 @@
     "27-loomshed-implementer-rule.md": "bc91d201cf4d84322464291bc92608a0d12f3e8fd8ee14840d2a91e13ee05959",
     "28-loomshed-redfirst-rules.md": "6dd55f9be3cefd6c84a0bb3a1abf7db7ca580e7476d0e1c4a3105eb894e7d747",
     "29-loomshed-write-flows.md": "80d02948a034a98f4ede60076c3cf7c5150145c96139b860a08e296af90ee82a",
-    "30-loomshed-gate-flows.md": "29878a739e36189d9d6b7f10ded0a307c998c2904133db31f523bbbfe6bd9c95",
+    "30-loomshed-gate-flows.md": "3d6c63658c57ae5e0902270fee89dbaeb6128350e0715de2ddccc89ab698d5e2",
     "31-loomshed-cut.md": "de1200142600a904ecc62ebb6c989de1457e8bc2176b046e0fd372fc1d01e4c6",
     "32-shedadapters-rig.md": "a8a24baf770ea61047f270d8e475875e3808eca6f676d1e6497cde183f303e89",
     "33-shedadapters-cap-rules.md": "3984db96ac01108eefa8069a20c9829a7fcff02a716cdec056deea295296d394",
@@ -849,7 +849,7 @@
         "31-loomshed-cut"
       ],
       "profile": "dag",
-      "estimate": 392264,
+      "estimate": 394628,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -865,7 +865,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 156176,
+        "read_union": 158540,
         "cards": [
           {
             "card": 31,
@@ -880,8 +880,8 @@
               "file:internal/loomshed/cleangate_integration_test.go": 1176,
               "file:internal/loomshed/ctx_test.go": 720,
               "file:internal/loomshed/darnwrite_test.go": 7812,
-              "file:internal/loomshed/dependencyawait_test.go": 11088,
-              "file:internal/loomshed/discussionwrite_test.go": 2640,
+              "file:internal/loomshed/dependencyawait_test.go": 11580,
+              "file:internal/loomshed/discussionwrite_test.go": 3972,
               "file:internal/loomshed/fixture_test.go": 4332,
               "file:internal/loomshed/formatstep_test.go": 996,
               "file:internal/loomshed/gatefindings_test.go": 1920,
@@ -896,7 +896,7 @@
               "file:internal/loomshed/prrework_test.go": 1584,
               "file:internal/loomshed/publishfailure_test.go": 960,
               "file:internal/loomshed/raddlecheck_test.go": 3096,
-              "file:internal/loomshed/raddlefile_test.go": 8532,
+              "file:internal/loomshed/raddlefile_test.go": 9072,
               "file:internal/loomshed/raddlestate_test.go": 1356,
               "file:internal/loomshed/raddlewrite_test.go": 3468,
               "file:internal/loomshed/recordseed_test.go": 2724,
@@ -1670,6 +1670,34 @@
         "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722"
       ]
     },
+    "30": {
+      "slug": "loomshed-gate-flows",
+      "cards": [
+        "30-loomshed-gate-flows"
+      ],
+      "cardHashes": {
+        "30-loomshed-gate-flows": "3d6c63658c57ae5e0902270fee89dbaeb6128350e0715de2ddccc89ab698d5e2"
+      },
+      "startSha": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:21:06Z",
+      "begunAt": "2026-12-19T21:21:06Z",
+      "endedAt": "2026-12-19T21:28:35Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "30-loomshed-gate-flows",
+        "status": "done",
+        "head_sha": "5c58a642b1781076e904a76112110ef36e2987c0",
+        "deviations": [
+          "internal/loomshed/redfirstgate_test.go",
+          "internal/loomshed/verifygate_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "5c58a642b1781076e904a76112110ef36e2987c0"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1938,6 +1966,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:06:32Z"
+    },
+    {
+      "batch": 30,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/30-loomshed-gate-flows-a1.yaml",
+      "strandGuid": "43e3b626478f8fd2405c81fa36301bce",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:21:06Z"
     }
   ],
   "batchEnds": {
@@ -1950,10 +1988,11 @@
     "23": "d8360b92a27a179d8cfec157ca69782cfe13d2fd",
     "24": "491604bc4b95eaec01139f52a1c3a036cbf28dae",
     "26": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
+    "30": "5c58a642b1781076e904a76112110ef36e2987c0",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722"
+  "lastEnd": "5c58a642b1781076e904a76112110ef36e2987c0"
 }

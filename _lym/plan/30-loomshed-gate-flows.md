@@ -1,8 +1,8 @@
 # Card 30 — loomshed-gate-flows
 
 **Create:**
-- `plan:internal/loomshed#TestVerifyGate_Flow` -> `func TestVerifyGate_Flow(t *testing.T)`
-- `plan:internal/loomshed#TestRedFirstGate_GitCases` -> `func TestRedFirstGate_GitCases(t *testing.T)`
+- `internal/loomshed#TestVerifyGate_Flow`
+- `internal/loomshed#TestRedFirstGate_GitCases`
 
 **Edit:**
 - `internal/loomshed#TestCleanGate`
