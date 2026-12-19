@@ -10896,3 +10896,4 @@
 {"time":"2026-12-19T18:56:20.257464232Z","id":"e36d8189c4e04c5d","machine":"neve","actor":"ly:RELAY","slug":"lym-idle-process-memory","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-19T18:56:23.610754484Z","id":"a4909b464ff93b5b","machine":"neve","actor":"ly:orch","slug":"lym-idle-process-memory","kind":"settle","what":"circling accept: Code-Bouncer round 2","why":""}
 {"time":"2026-12-19T18:56:26.781656726Z","id":"bcf49b55c112e509","machine":"neve","actor":"ly:orch","slug":"lym-idle-process-memory","kind":"settle","what":"resume","why":"Round 2 accepted at the hard cap; F1 and F2 ruled outside and moved to lym-wait-process-fold"}
+{"time":"2026-12-19T19:02:03.704721733Z","id":"c27360550807370d","machine":"neve","actor":"ly:DOBBY","slug":"lym-wait-process-fold","kind":"run-start","what":"started the run's first pass","why":""}
