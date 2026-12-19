@@ -1,9 +1,9 @@
 # Card 3 — operator-refusals
 
 **Create:**
-- `plan:internal/tenting#RequiredLayerMissing` -> `func RequiredLayerMissing(output string) string`
-- `plan:internal/tenting#requiredLayerLine` -> `var requiredLayerLine = regexp.MustCompile("tenter: the grants file sets required: true, and a layer is missing: (.*); way forward: restore the layer, or drop required: true and approve again")`
-- `plan:internal/shuttleengine#markOperatorStep` -> `func markOperatorStep(err error) error`
+- `internal/tenting#RequiredLayerMissing`
+- `internal/tenting#requiredLayerLine`
+- `internal/shuttleengine#markOperatorStep`
 
 **Edit:**
 - `internal/shuttleengine#refusedStart`

@@ -1,0 +1,15 @@
+status: OK
+head_sha: 8e1717a43472522a6922b8597a9d9155afe482cd
+journal: |
+  A start tenter refuses now gets its way forward from the refusal's text (`refusedStart`), and `tenting.ErrNeedsOperator` resolution errors carry `RefusalOperatorApproval`.
+  In `docs/overview.md`, the sentence "An approved policy whose approval had a layer the machine lacks now ..." is about the host git policy, whose way forward names no `shuttle.tenting`.
+  It is unchanged; the two agent-policy layer refusals got a sentence of their own just above it.
+reads:
+  - path: internal/shuttleengine/tenter.go
+    lines: 255-300
+    holds: "refusedStart and markOperatorStep"
+  - path: internal/tenting/missinglayer.go
+    holds: "MissingLayer and RequiredLayerMissing, the readers of tenter's layer refusal lines"
+  - path: internal/shuttleengine/tenter_test.go
+    lines: 60-265
+    holds: "TestRunner_StartsSessionsInTenter fixtures and rows"

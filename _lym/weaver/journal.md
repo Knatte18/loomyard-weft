@@ -22,3 +22,14 @@ Reads:
 - `internal/tenting/tenting.go` lines 345-485: ForAgent and forAgent: the order of refusals and placeholder filling
 - `internal/shuttleengine/tenter.go` lines 85-185: AgentConfinement and codeRunConfinement
 - `internal/shuttleengine/tenter.go` lines 640-685: createGoCachesAhead
+
+## Batch 03-operator-refusals, attempt 1
+
+A start tenter refuses now gets its way forward from the refusal's text (`refusedStart`), and `tenting.ErrNeedsOperator` resolution errors carry `RefusalOperatorApproval`.
+In `docs/overview.md`, the sentence "An approved policy whose approval had a layer the machine lacks now ..." is about the host git policy, whose way forward names no `shuttle.tenting`.
+It is unchanged; the two agent-policy layer refusals got a sentence of their own just above it.
+
+Reads:
+- `internal/shuttleengine/tenter.go` lines 255-300: refusedStart and markOperatorStep
+- `internal/tenting/missinglayer.go`: MissingLayer and RequiredLayerMissing, the readers of tenter's layer refusal lines
+- `internal/shuttleengine/tenter_test.go` lines 60-265: TestRunner_StartsSessionsInTenter fixtures and rows

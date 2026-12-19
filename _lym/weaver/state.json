@@ -1,12 +1,12 @@
 {
   "runGuid": "5d61d52fcc4b9bd3cf95ed8a053b3951",
   "planRecordsCommit": "06d3885aabf3d26c1cb01b3d35fe4b8bd647a454",
-  "planFingerprint": "8c1bbd52f1544244e8a3c61e71156fbf82dc74b3ce3a2b0ca5e8a7baa0ad34af",
+  "planFingerprint": "41912b20443cfaf8c5c771b4e23c1f2eaa5253fb87e2cc467c7de26b84a8c13d",
   "planFileHashes": {
     "00-overview.md": "361ecb8baf396dec306027dab049ae6552153b3ab26b9630558d9bd21c951912",
     "01-langtable-tent-block.md": "23918e7475d14246cb8e6a3958bb101f5992388577500ab89d9fc2b91d8c8e47",
     "02-agent-cache-policy.md": "07a33f2568f0e8fd84c9401ebbfcf10c4ccf486d6a4786cd6f818cc2973dfc91",
-    "03-operator-refusals.md": "67dc772e3dd6eb1599252ee70cfbf11128fd774fc4296aba1ab8861c2626ec98",
+    "03-operator-refusals.md": "a943ffe54a64de1e72708d8c8388e56af54d9b2ad0346548da07009556cc3513",
     "04-tent-settings.md": "77bace13e0b38a72567941f725bf420f757fe0639ec01339481bcf33e98ad59e",
     "05-resolved-path.md": "be0868471622b762fdb05c938aa5095252f9afd5300dd455ee10820f35a6157c",
     "06-npmrc-probe.md": "3059973d45c8447db90ef06eae9eecf017c9bd035b58a7c498d5de89afc0a478",
@@ -121,7 +121,7 @@
         "03-operator-refusals"
       ],
       "profile": "dag",
-      "estimate": 172584,
+      "estimate": 172644,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -137,14 +137,14 @@
         },
         "position": 3,
         "startup": 78600,
-        "read_union": 55908,
+        "read_union": 55968,
         "cards": [
           {
             "card": 3,
             "card_text": 816,
             "reads": {
-              "file:docs/overview.md": 36792,
-              "file:internal/shuttleengine/doc.go": 6300,
+              "file:docs/overview.md": 36804,
+              "file:internal/shuttleengine/doc.go": 6348,
               "package:docs": 2000,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -163,7 +163,7 @@
         "04-tent-settings"
       ],
       "profile": "dag",
-      "estimate": 188382,
+      "estimate": 188442,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -179,15 +179,15 @@
         },
         "position": 4,
         "startup": 78600,
-        "read_union": 60084,
+        "read_union": 60144,
         "cards": [
           {
             "card": 4,
             "card_text": 1260,
             "reads": {
-              "file:docs/overview.md": 36792,
+              "file:docs/overview.md": 36804,
               "file:docs/typescript-hub.md": 3732,
-              "file:internal/shuttleengine/doc.go": 6300,
+              "file:internal/shuttleengine/doc.go": 6348,
               "package:docs": 2000,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -206,7 +206,7 @@
         "05-resolved-path"
       ],
       "profile": "dag",
-      "estimate": 210156,
+      "estimate": 210216,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -222,14 +222,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 56064,
+        "read_union": 56124,
         "cards": [
           {
             "card": 5,
             "card_text": 972,
             "reads": {
-              "file:docs/overview.md": 36792,
-              "file:internal/shuttleengine/doc.go": 6300,
+              "file:docs/overview.md": 36804,
+              "file:internal/shuttleengine/doc.go": 6348,
               "package:docs": 2000,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -248,7 +248,7 @@
         "06-npmrc-probe"
       ],
       "profile": "dag",
-      "estimate": 125178,
+      "estimate": 125226,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -264,13 +264,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 19848,
+        "read_union": 19896,
         "cards": [
           {
             "card": 6,
             "card_text": 648,
             "reads": {
-              "file:internal/shuttleengine/doc.go": 6300,
+              "file:internal/shuttleengine/doc.go": 6348,
               "file:pattern/PATTERN-tent-exits.md": 900,
               "package:internal/shuttleengine": 2000,
               "package:internal/tenting": 2000,
@@ -291,7 +291,7 @@
         "08-docs-and-study"
       ],
       "profile": "dag",
-      "estimate": 188622,
+      "estimate": 188634,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -307,13 +307,13 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 68052,
+        "read_union": 68064,
         "cards": [
           {
             "card": 7,
             "card_text": 612,
             "reads": {
-              "file:docs/overview.md": 36792,
+              "file:docs/overview.md": 36804,
               "file:internal/shuttleengine/codexengine/doc.go": 1104,
               "file:internal/shuttleengine/codexengine/template.yaml": 228,
               "package:docs": 2000,
@@ -399,6 +399,33 @@
       "cardShas": [
         "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
       ]
+    },
+    "3": {
+      "slug": "operator-refusals",
+      "cards": [
+        "03-operator-refusals"
+      ],
+      "cardHashes": {
+        "03-operator-refusals": "a943ffe54a64de1e72708d8c8388e56af54d9b2ad0346548da07009556cc3513"
+      },
+      "startSha": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:16:39Z",
+      "begunAt": "2026-12-19T15:16:39Z",
+      "endedAt": "2026-12-19T15:22:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-operator-refusals",
+        "status": "done",
+        "head_sha": "8e1717a43472522a6922b8597a9d9155afe482cd",
+        "deviations": [
+          "internal/shuttleengine/tenter.go"
+        ]
+      },
+      "cardShas": [
+        "8e1717a43472522a6922b8597a9d9155afe482cd"
+      ]
     }
   },
   "attempts": [
@@ -421,11 +448,22 @@
       "strandName": "ly:tent-policy-agent-cache:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:01:09Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/03-operator-refusals-a1.yaml",
+      "strandGuid": "f3fd968ecfd932f8db32aa11a90b3455",
+      "strandName": "ly:tent-policy-agent-cache:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T15:16:39Z"
     }
   ],
   "batchEnds": {
     "1": "b6aedf4f700ef2b527066a20b40cff2ff25ae837",
-    "2": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
+    "2": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd",
+    "3": "8e1717a43472522a6922b8597a9d9155afe482cd"
   },
-  "lastEnd": "8825d49aec44f87b53d7e0c52dd48b853f0eacfd"
+  "lastEnd": "8e1717a43472522a6922b8597a9d9155afe482cd"
 }
