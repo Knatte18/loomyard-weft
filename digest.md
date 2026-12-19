@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:52:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:52:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-webster
+## T9 test-cut-webster
 
+- 12-19 15:52 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:52 settle by ly:orch: decision add: Plan review's undriven focus entries are accepted, because The redundancy report after the cut and the code review check each deleted test against the kept rows, which catches a dropped rule at lower cost than a full branch-by-branch plan read.
 - 12-19 15:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 15:37 settle by ly:RELAY: relayed the answerer's answer to question #10115 to ly:test-cut-webster:plan, because the answerer answered within the run's records
