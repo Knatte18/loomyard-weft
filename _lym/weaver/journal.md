@@ -66,3 +66,12 @@ A readable one refuses with `nodeConfigRefusal`, marked RefusalOperatorApproval.
 Reads:
 - `internal/shuttleengine/tenter.go` lines 180-275: checkStart and nodeConfigRefusal
 - `internal/tenting/readprobe.go`: NodeConfigFiles and the read probe's targets
+
+## Batch 07-codex-agent-cache-root, attempt 2
+
+A confined Codex launch in a hub adds the hub's agent cache to its writable roots, once the directory exists.
+The guard `TestEnforcement_BoltDirNameDeclaredOnce` refuses a literal `_bolt` in a test; use `lymdirs.BoltDirName`.
+The batch's gate calls ran no `cmd/lym` test by name, so `TestResearchPreamble_*` is for the plan-level verify to confirm.
+
+Reads:
+- `internal/shuttleengine/codexengine/codexengine.go` lines 340-445: OpenLaunch and readyHome: how a Codex launch's writable roots are assembled

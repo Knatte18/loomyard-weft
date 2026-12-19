@@ -1,0 +1,10 @@
+status: OK
+head_sha: d3b5c72f5260e511d6874d1ae893aa1737293bc3
+journal: |
+  A confined Codex launch in a hub adds the hub's agent cache to its writable roots, once the directory exists.
+  The guard `TestEnforcement_BoltDirNameDeclaredOnce` refuses a literal `_bolt` in a test; use `lymdirs.BoltDirName`.
+  The batch's gate calls ran no `cmd/lym` test by name, so `TestResearchPreamble_*` is for the plan-level verify to confirm.
+reads:
+  - path: internal/shuttleengine/codexengine/codexengine.go
+    lines: 340-445
+    holds: "OpenLaunch and readyHome: how a Codex launch's writable roots are assembled"
