@@ -73,7 +73,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md)<br>[Sketch](decision-test-cut-shuttle.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 3h<br>3h | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md)<br>[Sketch](decision-test-cut-webster.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 3h<br>3h | testkit |
-| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md)<br>[Sketch](decision-test-cut-gate-report.md) | tapestry · light | Dependency-Await | neve | `B [2]` | 3h<br>2h | testkit |
+| T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md)<br>[Sketch](decision-test-cut-gate-report.md) | tapestry · light | Drift-Await | neve | `B [2]` | 3h<br>2h | testkit |
 | T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md)<br>[Sketch](decision-test-cut-reed.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 3h<br>3h | testkit |
 | T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md)<br>[Sketch](decision-test-cut-dobby-batten.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 3h<br>3h | testkit |
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 3h<br>3h | testkit |
@@ -119,7 +119,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | T18 |  |  | 25m<br>25m | deploy, landing |
+| T3 | **A landing during another landing's deploy fails that deploy**<br>• Release step compares the installed revision with a HEAD a concurrent landing moved | [`deploy-race-two-landings`](design-deploy-race-two-landings.md) | darn · solid | T18 |  |  | 26m<br>25m | deploy, landing |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | T10 |  |  | 2h<br>2h | gate, farm |
 
 ### Research (1)
