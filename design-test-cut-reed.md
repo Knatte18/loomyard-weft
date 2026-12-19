@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Discussion-Bouncer
+`test-cut-reed` · Task · enhancement, testkit · halted · Discussion-Bouncer
 
 ## Goal
 
