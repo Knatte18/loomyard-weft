@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:23:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:23:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 gate-report-slowest-tests
+## gate-report-slowest-tests
 
+- 12-19 11:23 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
 - 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
 - 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
