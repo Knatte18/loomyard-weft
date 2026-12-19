@@ -407,7 +407,7 @@
       "isolated": false,
       "brief": "",
       "body": "`internal/reedcli` `TestSmokeSelvage/SurvivesCtrlCAtIdlePromptAndKillsOnlyAForegroundJob` (`internal/reedcli/smoke_selvage_keepalive_test.go`) failed and passed on a second run in two landings on 2026-12-19: gate-report-slowest-tests (c01609a3d) and dobby-pass-panic-containment (d14247705), as both commit messages record.\n\nFind why it fails on a first run and fix the test or the code, so no landing pays a rerun.\n",
-      "status": "running · Drift-Await",
+      "status": "running · Drift-Expect",
       "created": "2026-12-19T12:46:11Z",
       "revised": "2026-12-19T12:46:42Z",
       "released": "2026-12-19T12:56:57Z",
