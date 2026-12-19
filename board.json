@@ -1375,10 +1375,10 @@
     },
     {
       "id": 3191,
-      "handle": "B2",
+      "handle": "T40",
       "slug": "preflight-untracked-dot-lym",
       "title": "Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "preflight",
@@ -1387,12 +1387,20 @@
       "issues": [
         515
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/preflight",
+        "internal/preflightshed",
+        "internal/fabricengine/warpclean.go"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #515](https://github.com/Knatte18/loomyard/issues/515).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/`.\n\nA run halted at Preflight, its first row, before any work, because the worktree-clean check counted lym's own `.lym/` directory as an uncommitted code change.\n\nHalt note, quoted:\n\n```\nloom halted blocked at Preflight\npreconditions not met: worktree-clean: uncommitted code changes: ?? .lym/; way forward: commit or stash the code changes with git, and commit the _lym changes with `lym fabric commit`, then re-step; a session lym refuses the verb from reports status: FAILED and the orch runs it\nanomaly: escalation-to-human\nhistory: Preflight / stuck\n```\n\nWhy abnormal: `.lym/` holds lym's records, logs and traces, which lym itself writes into the worktree.\nNo agent or task change made it.\nA freshly stepped run should not need a human to commit or ignore lym's own state before Preflight passes.\nThe way forward offered (commit code changes with git) does not fit either, since `.lym/` is not code.\n\nWhat to do: have the worktree-clean check ignore `.lym/` (and the other lym-owned directories), or make lym ensure they are ignored in the worktree before the check runs.\nIf the directory can legitimately be untracked in some setup, make the refusal name that cause and its fix instead of the generic code-changes advice.\n\nProvenance: frosk-c1-replica-fix/loom-halt.md",
+      "status": "draft",
       "created": "2026-12-19T20:51:05Z",
-      "revised": "2026-12-19T20:51:05Z"
+      "revised": "2026-12-19T20:51:56Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
