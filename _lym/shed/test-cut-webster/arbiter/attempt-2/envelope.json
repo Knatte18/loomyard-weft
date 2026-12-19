@@ -1,0 +1,17 @@
+{
+  "verdict": "resume",
+  "reason": "Budget escalation at round 2, the perch's hard cap, with two open BLOCKING ledger entries, neither deferred, so the accept is closed. The task's scope is still open, since this is the Discussion review. The segment's extra round is open, and both entries look one fixer round short of closing:\n- d5-run-level-flow-unbuildable (review F2, decision class): I checked it against the code. realMasterStarter's only runner sits on shuttlefake.Reed and shuttlefake.Engine, and docs/research/no-fake-other-modules.md says the LLM stand-in does not exist yet. The parent's added entry 'D3 exempts no stand-in of another module' already sends an outcome that cannot be reached without an LLM to a core row. So I recorded way (a) as the decision 'D5 drops the run-level flow' and ruled F2 in scope for the fixer, who carries it into D5 and its criterion.\n- d3-cli-stand-ins-open-to-new-use (review F3): the round-2 verifier left two gaps. (1) D6's bracket flow still holds recover-batch, which starts a recovery agent through RecoverSpawnOrAttach. I recorded 'recover-batch's agent path stays out of D6's bracket flow': only its re-check path, which starts no agent, is in the flow, and the spawn path's tests stay as standing fakes under D7, the way D6 already treats fix-plan and fix-verify. (2) The fixer deferred a conflict between D3's ban on hand-written config text and the verify and wiring flows. PATTERN-test-stand-ins already names the writer: configengine.Set over the module's template. I recorded that as 'New flows write gate and fabric config through configengine.Set', with a standing-fake fallback for any value Set cannot write.\nWith those calls in the record, each remaining edit is a mechanical change to the record for the next fixer round. So I granted the extra round. I made no code change and no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add test-cut-webster --by arbiter --title \"D5 drops the run-level flow\" --decision … --rationale …",
+    "lym loom decision add test-cut-webster --by arbiter --title \"recover-batch's agent path stays out of D6's bracket flow\" --decision … --rationale …",
+    "lym loom decision add test-cut-webster --by arbiter --title \"New flows write gate and fabric config through configengine.Set\" --decision … --rationale …",
+    "lym loom circling continue test-cut-webster --extra-round --in-scope F2 --why …"
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/shed/test-cut-webster/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/shed/test-cut-webster/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step test-cut-webster --until-stop --arbiter-attempt 2"
+}
