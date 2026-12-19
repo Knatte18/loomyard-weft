@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:46:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:47:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
@@ -1121,7 +1121,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: released, status draft → none, because triage agent: release of the task made from B3 by the release write.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: depends_on, because triage agent: waits the B3 listing names; B3 became this task.
 - 12-18 17:44 board-write by ly:triage: changed T2 budget-findings-halt-landing: handle B3 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: B3 is a lone bug note, made a darn task by the bug rule; solid since it changes landing and bounce routing.
-- 12-18 16:47 board-write by ly:orch: changed B3 budget-findings-halt-landing: depends_on
 
 ## creel-machine-ma-followup-2b2ddd
 
@@ -1547,14 +1546,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:23 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: parked, because Operator said explicitly that no work goes to webster now.
 - 12-18 16:51 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T45 weave-batch-skew-misclassed: touches
 
 ## planparser-exten-followup-8869ec
 
 - 12-18 17:45 landing by ly:DOBBY: planparser-exten-followup-8869ec: landed as 10a80ec9a514
 - 12-18 17:01 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T14 planparser-exten-followup-8869ec: touches
 
 ## gates-skip-guards-and-new-tests
 
@@ -1606,10 +1603,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T13 circling-continue-ignores-grant
 
 - 12-18 16:48 board-write by ly:orch: changed T13 circling-continue-ignores-grant: depends_on
-- 12-18 16:47 board-write by ly:orch: changed T13 circling-continue-ignores-grant: touches
 
 ## Events with no entry
 
+- 12-19 16:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `cold-restore-measure-setup`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note, because a user note is never a task and its steps need the operator to approve each measuring policy.
 - 12-19 16:36 settle by ly:AUTONOMY: started the triage agent ly:triage over cold-restore-measure-setup, because the note-to-task row gives the module the line's notes
 - 12-19 16:27 board-write by operator: changed T13 cold-restore-sent-bytes: depends_on; changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T6 tent-policy-agent-cache
