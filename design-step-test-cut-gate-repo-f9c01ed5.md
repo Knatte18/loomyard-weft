@@ -1,6 +1,6 @@
 # Operator step for test-cut-gate-report, asked in question #10332
 
-`step-test-cut-gate-repo-f9c01ed5` · Note · user
+`step-test-cut-gate-repo-f9c01ed5` · Note · user · done
 
 Agent `ly:test-cut-gate-report:weaver` of run `test-cut-gate-report` asked, in its question #10332, for a step only the operator can take.
 
