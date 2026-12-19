@@ -1,6 +1,6 @@
 # Replace the dobby's and batten's narrow tests with broad flows
 
-`test-cut-dobby-batten` · Task · enhancement, testkit
+`test-cut-dobby-batten` · Task · enhancement, testkit · starting · Worktree-Create
 
 ## Goal
 
