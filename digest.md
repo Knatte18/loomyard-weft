@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-keep-runs-on-septim
 
+- 12-19 16:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 16:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 16:42 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed: F6 kept, since the bounded wait for an SSH-started farm server serves the goal's no-farm-connected churn and farmdoc.go already documents it; F7 accepted as a gap, since a farm server takes a deployed or pushed release only once its active runs end (farmserve takeInstalled, update await), so a redeploy ends no farm run without a verdict. Neither leaves fixer work; the round's one BLOCKING finding F1 is verified closed and the live gate is green.
 - 12-19 15:38 run-start by ly:DOBBY: started the run's first pass
