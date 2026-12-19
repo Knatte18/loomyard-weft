@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Burler-Review",
+  "current_producer": "Discussion-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Burler-Review",
-    "last": "Discussion-Bouncer → bounced to Discussion-Burler-Review",
+    "now": "Discussion-Burler-Fix",
+    "last": "Discussion-Burler-Review → bounced to Discussion-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -182,6 +182,31 @@
       "budget_exempt": true,
       "routed_to": "Discussion-Burler-Review",
       "by": "shed",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/reviews/discussion/round-3-review.md",
+      "at": "2026-12-19T15:03:43Z",
+      "started_at": "2026-12-19T14:59:13Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-19T15:03:42.942709786Z",
+          "end": "2026-12-19T15:03:42.943171149Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-19T15:03:43.016860672Z",
+          "end": "2026-12-19T15:03:43.017120067Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
       "block": "Motif"
     }
   ],

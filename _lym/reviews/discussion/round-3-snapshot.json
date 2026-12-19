@@ -1,0 +1,38 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "26cf1cd06a2cc7d873baed02d0cbcb5830c7b1b2a4d539396aec26790b7e2809",
+  "added_decisions": [
+    {
+      "title": "No PATTERN entry of its own for the webster cut",
+      "digest": "3ec0580053810d91e5d10f8f5e1d1d0165b2268007a369e0637299bb08c3714a"
+    },
+    {
+      "title": "D11 runs testtiming with the report's tags",
+      "digest": "9189153bfdd0b7cf60036a7523255fa38775a2815f2a36e3414eac8cfaf8384b"
+    },
+    {
+      "title": "D3 exempts no stand-in of another module",
+      "digest": "8d45fbda77eba3c38e1bc655a3efef293f89c0a2c1fbdc51a308bb33519f95a8"
+    },
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "D5 drops the run-level flow",
+      "digest": "38d4ca362039b1b0a226f1d63be6ce753f875e5bdd13213edecacbe0e7929afb"
+    },
+    {
+      "title": "recover-batch's agent path stays out of D6's bracket flow",
+      "digest": "7a640a5b8a4ccc9f9112ea030bc1a790f545d7e6bed6393f13adf5f3ca6688c1"
+    },
+    {
+      "title": "New flows write gate and fabric config through configengine.Set",
+      "digest": "47325990e5a96b552d8eccb8137c30c61fce6fa5562a327aa39eca1faee96448"
+    }
+  ]
+}
