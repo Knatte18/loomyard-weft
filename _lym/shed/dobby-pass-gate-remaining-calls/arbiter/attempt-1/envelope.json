@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F3 (LOW, decision). The round has no BLOCKING finding and is below the hard cap. The task's scope is closed, so the call is a ruling.\nThe board entry's Idea asks to set the pass's gate before claimStart \"for an in-process pass\". The diff instead moves gateNetworkCalls ahead of the start for every pass. For a pass in a process of its own, that calls pauserecord.SetGateSlug before the start's refusals, so a refused StartFirstPass in a beam-creation or adopting process now leaves that process's gate on the refused slug.\nCall-rules say a design question the entry leaves open takes the narrower reading. That is option (b), which reverts the part of the diff that reaches past the entry. The ruling leaves the fixer work, so the segment continues with F3 in scope. Below the hard cap the closing verb for that is circling continue --in-scope F3, and it answered ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue dobby-pass-gate-remaining-calls --in-scope F3 --why \"Arbiter ruling on F3: the board entry asks for the earlier gate only for an in-process pass, so take the narrower reading (b): call gateNetworkCalls early in armAt only when c.inProcess != nil, and restore the call at the top of wire for a pass in a process of its own; the next round's fixer makes that change.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-gate-remaining-calls/_lym/shed/dobby-pass-gate-remaining-calls/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step dobby-pass-gate-remaining-calls --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Narrow the move (option b), since the board entry asks for the earlier gate only for an in-process pass. In armAt (internal/battencli/arm.go), call gateNetworkCalls ahead of the start only when c.inProcess != nil. Restore the gateNetworkCalls call at the top of wire (internal/battencli/wire.go) so a pass in a process of its own moves its process gate only once its start is past its refusals, as before the change. Keep both files at or under their file-length ratchet entries, and update the change description's line saying that a pass in a process of its own moves its gate at the earlier point."
+    }
+  ]
+}
