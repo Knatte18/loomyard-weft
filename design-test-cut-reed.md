@@ -1,6 +1,6 @@
 # Replace reed's narrow tests with broad flows
 
-`test-cut-reed` · Task · enhancement, testkit · running · Preflight
+`test-cut-reed` · Task · enhancement, testkit · running · Record-Seed
 
 Decision record: [Sketch](decision-test-cut-reed.md)
 
