@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:11:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:13:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## testtiming-redundancy-capped
+
+- 12-19 18:13 settle by ly:RELAY: started an answerer for question #10266 from ly:testtiming-redundancy-capped:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
+- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
+- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## lym-idle-process-memory
 
@@ -26,13 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, because It must land before the test-cut runs resume
 - 12-19 17:43 board-write by ly:orch: changed T6 testtiming-redundancy-memory: released, status draft → none, because Root cause of the Neve hang; every test-cut card runs this tool
 - 12-19 17:43 board-write by ly:orch: created T6 testtiming-redundancy-memory (task), because Neve hung at 18:35 on 2026-12-19: the redundancy run parent process grows without bound and runs outside every memory cap
-
-## testtiming-redundancy-capped
-
-- 12-19 18:07 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
-- 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
-- 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
 
 ## fixture-pair-add-followup-603b7a
 
@@ -1819,5 +1820,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 18:15 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-stop-strand-followup-637556, because the note-to-task row gives the module the line's notes
 - 12-18 18:14 settle by ly:triage: the triage agent settled its line: tasks made: `gitrepo-empty-ref-race` (`gitrepo-empty-ref-race`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `gitrepo-empty-ref-race`, because B1 was a lone bug note in package gitrepo; made it a darn light task with touches, set its wait on farm-own-user-test-leftover, and released it.
 - 12-18 18:14 settle by ly:AUTONOMY: started the triage agent ly:triage over gitrepo-empty-ref-race, because the note-to-task row gives the module the line's notes
-- 12-18 18:12 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T2 budget-findings-halt-landing: depends_on; removed T9 farm-skipped-tests-hide-failures
 
