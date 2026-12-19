@@ -7,34 +7,34 @@
 - `internal/landingcore/finalizesteps_test.go`
 - `internal/landingcore/leaf_enforcement_test.go`
 - `internal/landingcore/testmain_test.go`
-- `plan:internal/landingcore#StopKind` -> `type StopKind int`
-- `plan:internal/landingcore#Stop` -> `type Stop struct`
-- `plan:internal/landingcore#PassFacts` -> `type PassFacts struct`
-- `plan:internal/landingcore#PassStep` -> `type PassStep int`
-- `plan:internal/landingcore#NextPassStep` -> `func NextPassStep(f PassFacts) PassStep`
-- `plan:internal/landingcore#ParentSyncFacts` -> `type ParentSyncFacts struct`
-- `plan:internal/landingcore#ParentSync` -> `func ParentSync(f ParentSyncFacts) Stop`
-- `plan:internal/landingcore#DirtyParentFacts` -> `type DirtyParentFacts struct`
-- `plan:internal/landingcore#DirtyParentReason` -> `func DirtyParentReason(f DirtyParentFacts) string`
-- `plan:internal/landingcore#OriginEntry` -> `type OriginEntry struct`
-- `plan:internal/landingcore#ReconcileFacts` -> `type ReconcileFacts struct`
-- `plan:internal/landingcore#ReconcileStop` -> `func ReconcileStop(f ReconcileFacts) Stop`
-- `plan:internal/landingcore#ConfigNoticeFacts` -> `type ConfigNoticeFacts struct`
-- `plan:internal/landingcore#ConfigChangeNotice` -> `func ConfigChangeNotice(f ConfigNoticeFacts) string`
-- `plan:internal/landingcore#LandFacts` -> `type LandFacts struct`
-- `plan:internal/landingcore#LandHalt` -> `func LandHalt(f LandFacts) Stop`
-- `plan:internal/landingcore#ParentMergeFacts` -> `type ParentMergeFacts struct`
-- `plan:internal/landingcore#ParentMergeChoice` -> `type ParentMergeChoice struct`
-- `plan:internal/landingcore#ParentMergeOutcome` -> `func ParentMergeOutcome(f ParentMergeFacts) ParentMergeChoice`
-- `plan:internal/landingcore_test#TestNextPassStep` -> `func TestNextPassStep(t *testing.T)`
-- `plan:internal/landingcore_test#TestParentSync` -> `func TestParentSync(t *testing.T)`
-- `plan:internal/landingcore_test#TestDirtyParentReason` -> `func TestDirtyParentReason(t *testing.T)`
-- `plan:internal/landingcore_test#TestReconcileStop` -> `func TestReconcileStop(t *testing.T)`
-- `plan:internal/landingcore_test#TestConfigChangeNotice` -> `func TestConfigChangeNotice(t *testing.T)`
-- `plan:internal/landingcore_test#TestLandHalt` -> `func TestLandHalt(t *testing.T)`
-- `plan:internal/landingcore_test#TestParentMergeOutcome` -> `func TestParentMergeOutcome(t *testing.T)`
-- `plan:internal/landingcore#TestLeafInvariant_StandardLibraryOnly` -> `func TestLeafInvariant_StandardLibraryOnly(t *testing.T)`
-- `plan:internal/landingshed#stopEnding` -> `func stopEnding(ctx context.Context, producer string, s landingcore.Stop) *ending`
+- `internal/landingcore#StopKind`
+- `internal/landingcore#Stop`
+- `internal/landingcore#PassFacts`
+- `internal/landingcore#PassStep`
+- `internal/landingcore#NextPassStep`
+- `internal/landingcore#ParentSyncFacts`
+- `internal/landingcore#ParentSync`
+- `internal/landingcore#DirtyParentFacts`
+- `internal/landingcore#DirtyParentReason`
+- `internal/landingcore#OriginEntry`
+- `internal/landingcore#ReconcileFacts`
+- `internal/landingcore#ReconcileStop`
+- `internal/landingcore#ConfigNoticeFacts`
+- `internal/landingcore#ConfigChangeNotice`
+- `internal/landingcore#LandFacts`
+- `internal/landingcore#LandHalt`
+- `internal/landingcore#ParentMergeFacts`
+- `internal/landingcore#ParentMergeChoice`
+- `internal/landingcore#ParentMergeOutcome`
+- `internal/landingcore_test#TestNextPassStep`
+- `internal/landingcore_test#TestParentSync`
+- `internal/landingcore_test#TestDirtyParentReason`
+- `internal/landingcore_test#TestReconcileStop`
+- `internal/landingcore_test#TestConfigChangeNotice`
+- `internal/landingcore_test#TestLandHalt`
+- `internal/landingcore_test#TestParentMergeOutcome`
+- `internal/landingcore#TestLeafInvariant_StandardLibraryOnly`
+- `internal/landingshed#stopEnding`
 
 **Edit:**
 - `internal/landingshed#Finalize.Call`
