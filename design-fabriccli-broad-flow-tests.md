@@ -1,6 +1,6 @@
 # Rewrite internal/fabriccli tests as broad flow tests
 
-`fabriccli-broad-flow-tests` · Task · enhancement, testkit · running · PR-Review
+`fabriccli-broad-flow-tests` · Task · enhancement, testkit · landing · Finalize
 
 ## Aim
 
