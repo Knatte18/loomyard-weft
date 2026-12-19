@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:04:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:04:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## lym-wait-process-fold
-
-- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
-- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
-- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## lym-idle-process-memory
 
+- 12-19 19:04 landing by ly:DOBBY: lym-idle-process-memory: landed as 5b909d441284
 - 12-19 18:56 settle by ly:orch: resume, because Round 2 accepted at the hard cap; F1 and F2 ruled outside and moved to lym-wait-process-fold
 - 12-19 18:56 settle by ly:orch: circling accept: Code-Bouncer round 2
 - 12-19 18:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -30,6 +25,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
 - 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
 - 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
+
+## lym-wait-process-fold
+
+- 12-19 19:02 run-start by ly:DOBBY: started the run's first pass
+- 12-19 18:56 board-write by ly:orch: changed T7 lym-wait-process-fold: released, status draft → none, because Release the follow-up at full auto
+- 12-19 18:56 board-write by ly:orch: created T7 lym-wait-process-fold (task), because Follow-up of lym-idle-process-memory round 2 findings F1 and F2; the operator wants lym light on memory
 
 ## T21 farm-gate-drops-update-files
 
