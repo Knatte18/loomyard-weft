@@ -732,9 +732,9 @@
       "isolated": false,
       "brief": "testtiming -redundancy grew to 6.8 GB on loomcli, filled the swap of Neve and hung the machine",
       "body": "## Problem\n\nOn 2026-12-19 at 18:34-18:37, `testtiming -redundancy -tags tier0,tier1,tier2 -pkg ./internal/loomcli` grew from 1.3 GB to 6.8 GB on Neve.\nUp to five redundancy runs ran at once on Neve for the test-cut tasks.\nThe user slice hit its 16 GB swap cap, load rose to 134 and the desktop froze; the operator had to reboot.\n\nCause, from the code:\n\n- `cmd/testtiming/redundancy.go` passes every package of the module as `coverpkg`.\n- `internal/testcover/runner.go` `RunAlone` keeps the full parsed profile, zero-count blocks included, in `run.Profile`.\n- `measurePackage` in `redundancy.go` holds one such result per test of the package,\n  so memory grows with tests × blocks of the whole module.\n- The memory limit bounds only the child test binary, never the `testtiming` parent.\n- `withGateSlot` in `cmd/testtiming/resources.go` takes a local slot, so the run stays on this machine and any number run side by side.\n\n## Scope\n\n1. Per test run, keep only the covered positions of the measured package's blocks and drop the full profile at once,\n   so memory grows with the package's own blocks, not the module's.\n2. Run the redundancy measurement in a memory-capped scope, as the child test already is,\n   so a runaway is killed inside its own cap instead of pushing the user slice into swap.\n3. Allow at most one redundancy measurement at a time on a machine; a second waits for the first.\n\nMeasure the peak RSS of a loomcli redundancy run before and after, and state both in the change description.\n",
-      "status": "draft",
       "created": "2026-12-19T17:43:25Z",
       "revised": "2026-12-19T17:43:25Z",
+      "released": "2026-12-19T17:43:30Z",
       "profile": "solid"
     }
   ],
