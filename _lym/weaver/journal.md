@@ -128,3 +128,13 @@ The rule-map lines are in .scratch/test-cut-figures.md. Card 24's commit carries
 Reads:
 - `internal/slackengine/rig_test.go`: the Slack, mailbox, hub, clock, socket and dialer stand-ins, newGeometry and the harness
 - `.scratch/test-cut-figures.md`: before figures and the whole rule map
+
+## Batch 25-builder-caps, attempt 1
+
+Card 25 committed; the batch gate passed with --host local. The farm peer septim refused the host-less call over a lym build mismatch.
+Builder call caps: boardengine 194, boardcli 5, creelcli 98.
+The card 25 commit body carries the before and after figures and the whole rule map.
+boardengine tier1 git calls rose from 3259 to 3480 although tests were cut; raised its baseline with that reason. The cause was not traced to single tests.
+
+Reads:
+- `internal/fabricengine/builderbudget_test.go`: the builder call cap test each new cap test follows

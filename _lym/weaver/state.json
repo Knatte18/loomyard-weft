@@ -1,7 +1,7 @@
 {
   "runGuid": "ea20baa531ab3188f273e5144add01df",
   "planRecordsCommit": "a8d8869135aae00c5fe2bdb9e284c9d147aa0643",
-  "planFingerprint": "4a1b339943edc97771230814688b140d90d922805e9df134d2e5fd0ab0682276",
+  "planFingerprint": "3344a9bc7ae5da32204a61bf2253cb7797aacf80a858e40e055ae5188c46ab62",
   "planFileHashes": {
     "00-overview.md": "13f57b5017a21925aff605d52146e956d9e62d2f23e6d8fbf38633afb7dd2fb7",
     "01-boardengine-hold-judgement.md": "c36ad52339034beb3d6c340441b02d1a24e4d83c3e616eddbb8857e47ce8d5d6",
@@ -28,7 +28,7 @@
     "22-slackengine-relay-rules.md": "d283f87ca59ed4b70891df1a6b20f2f1a6101eb2ad2e3713ac66e94de5d10028",
     "23-slackengine-rig.md": "74a234618f46e9dd28372d26a88da19077bee944b6e67b4696c2de69e21396c2",
     "24-slackengine-cut.md": "e8b815e52e0e5dde04a26350f444db4d7f02386446bc8f4c3f97150bda44a593",
-    "25-builder-caps.md": "92f2795fa57aa0134f3439de203ea417e926a46bdbc7aa152f2e1a5d2914d92b"
+    "25-builder-caps.md": "4759236a339d68cfbfa0b54c5a2c712cb7fe3239b91590197975480b9804d5ce"
   },
   "planOverviewFrameHash": "e3b99c4502b202a28f524cb6e25b5829a4eb1b56506cb5587cbc075f5aac7801",
   "partition": [
@@ -568,7 +568,7 @@
         "25-builder-caps"
       ],
       "profile": "dag",
-      "estimate": 103350,
+      "estimate": 103386,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -584,13 +584,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 13152,
+        "read_union": 13188,
         "cards": [
           {
             "card": 25,
             "card_text": 420,
             "reads": {
-              "file:.scratch/test-cut-figures.md": 432,
+              "file:.scratch/test-cut-figures.md": 468,
               "file:internal/fabricengine/builderbudget_test.go": 300,
               "package:internal/boardcli": 2000,
               "package:internal/boardengine": 2000,
@@ -804,6 +804,35 @@
         "9708ffbcd7206007c6b18b041d9768c640f80bc0"
       ]
     },
+    "25": {
+      "slug": "builder-caps",
+      "cards": [
+        "25-builder-caps"
+      ],
+      "cardHashes": {
+        "25-builder-caps": "4759236a339d68cfbfa0b54c5a2c712cb7fe3239b91590197975480b9804d5ce"
+      },
+      "startSha": "9708ffbcd7206007c6b18b041d9768c640f80bc0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:03:31Z",
+      "begunAt": "2026-12-19T20:03:31Z",
+      "endedAt": "2026-12-19T20:16:30Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "25-builder-caps",
+        "status": "done",
+        "head_sha": "741963c24507b6a240267a3de446a36f2c76f1cf",
+        "deviations": [
+          "internal/boardcli/buildercap_test.go",
+          "internal/boardengine/buildercap_test.go",
+          "internal/creelcli/buildercap_test.go"
+        ]
+      },
+      "cardShas": [
+        "741963c24507b6a240267a3de446a36f2c76f1cf"
+      ]
+    },
     "4": {
       "slug": "boardengine-writer-flow",
       "cards": [
@@ -977,6 +1006,16 @@
       "strandName": "ly:test-cut-board-creel-slack:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:47:10Z"
+    },
+    {
+      "batch": 25,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/weaver/reports/25-builder-caps-a1.yaml",
+      "strandGuid": "7d7c99a9c13c894f16565cd2fdffc91b",
+      "strandName": "ly:test-cut-board-creel-slack:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:03:31Z"
     }
   ],
   "batchEnds": {
@@ -987,8 +1026,9 @@
     "16": "92d18eb1f27701c3ab9716409c43dcc2adbef473",
     "19": "c0d1aa17daa0c1b43c1ef7bc9624d00e2254a0e0",
     "23": "9708ffbcd7206007c6b18b041d9768c640f80bc0",
+    "25": "741963c24507b6a240267a3de446a36f2c76f1cf",
     "4": "c6ca3590f5d1c72b024a98b5c98f96ae48d0c159",
     "7": "d1da252e61a0b7ea95a86076bbff2789a1c720a6"
   },
-  "lastEnd": "9708ffbcd7206007c6b18b041d9768c640f80bc0"
+  "lastEnd": "741963c24507b6a240267a3de446a36f2c76f1cf"
 }

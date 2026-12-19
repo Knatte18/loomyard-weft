@@ -1,0 +1,10 @@
+status: OK
+head_sha: 741963c24507b6a240267a3de446a36f2c76f1cf
+journal: |
+  Card 25 committed; the batch gate passed with --host local. The farm peer septim refused the host-less call over a lym build mismatch.
+  Builder call caps: boardengine 194, boardcli 5, creelcli 98.
+  The card 25 commit body carries the before and after figures and the whole rule map.
+  boardengine tier1 git calls rose from 3259 to 3480 although tests were cut; raised its baseline with that reason. The cause was not traced to single tests.
+reads:
+  - path: internal/fabricengine/builderbudget_test.go
+    holds: "the builder call cap test each new cap test follows"

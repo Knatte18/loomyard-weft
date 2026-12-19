@@ -1,9 +1,9 @@
 # Card 25 — builder-caps
 
 **Create:**
-- `plan:internal/boardengine_test#TestBoardEngineTests_StayWithinTheBuilderCallCap` -> `func TestBoardEngineTests_StayWithinTheBuilderCallCap(t *testing.T)`
-- `plan:internal/boardcli_test#TestBoardCLITests_StayWithinTheBuilderCallCap` -> `func TestBoardCLITests_StayWithinTheBuilderCallCap(t *testing.T)`
-- `plan:internal/creelcli#TestCreelCLITests_StayWithinTheBuilderCallCap` -> `func TestCreelCLITests_StayWithinTheBuilderCallCap(t *testing.T)`
+- `internal/boardengine_test#TestBoardEngineTests_StayWithinTheBuilderCallCap`
+- `internal/boardcli_test#TestBoardCLITests_StayWithinTheBuilderCallCap`
+- `internal/creelcli#TestCreelCLITests_StayWithinTheBuilderCallCap`
 
 **Uses:**
 - `//internal/fabricengine/builderbudget_test.go`
