@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T08:57:41Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/red-first-prose-only-pass/_lym/landing/summary.md",
+      "at": "2026-12-19T09:04:15Z",
+      "started_at": "2026-12-19T08:57:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T09:01:08.507350038Z",
+          "end": "2026-12-19T09:01:08.538066659Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T09:01:08.69237658Z",
+          "end": "2026-12-19T09:03:31.316184506Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T09:03:31.456964239Z",
+          "end": "2026-12-19T09:04:13.340384328Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T09:04:13.449840895Z",
+          "end": "2026-12-19T09:04:13.700050577Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T09:04:13.805150335Z",
+          "end": "2026-12-19T09:04:13.805511421Z"
+        }
+      ]
     }
   ],
   "product": {
