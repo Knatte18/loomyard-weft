@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:52:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:53:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T10 farmlive-release-only
-
-- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
-- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## peer-machines-live-trial
 
+- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
 - 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
 - 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
 - 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -23,6 +19,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
 - 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
 - 12-18 19:11 board-write by ly:orch: changed R2 peer-machines-live-trial: body, because peer-service-pairing landed (5ae710397) with lym peer start and join, so the trial readies each machine with them before approve and offer.
+
+## T10 farmlive-release-only
+
+- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
+- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## U2 step-peer-machines-live-e65dc38c
 
