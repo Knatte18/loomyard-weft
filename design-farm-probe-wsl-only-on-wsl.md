@@ -1,6 +1,6 @@
 # Farm start probe asks a native Linux machine for WSL settings
 
-`farm-probe-wsl-only-on-wsl` · Task · bug, farm · running · Code-Bouncer
+`farm-probe-wsl-only-on-wsl` · Task · bug, farm · halted · Code-Bouncer
 
 ## Finding
 
