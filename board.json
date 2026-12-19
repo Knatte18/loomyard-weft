@@ -793,10 +793,10 @@
     },
     {
       "id": 3144,
-      "handle": "B1",
+      "handle": "T21",
       "slug": "farm-gate-drops-update-files",
       "title": "lym gate test -update on the farm reports a pass and drops the written files",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -805,12 +805,19 @@
       "issues": [
         512
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/gatecli/farmroute.go",
+        "internal/gatecli/farmdoc.go"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).\n\n## What happened\n\nA `lym gate test ... -update` call, meant to regenerate the golden file `settings-golden.json`, went to the farm.\nIt reported a pass and wrote nothing back to the worktree.\nThe note from the run:\n\n\u003e Regenerating `settings-golden.json` with `lym gate test ... -update` went to the farm, reported a pass and wrote nothing back to the worktree.\n\u003e Only `git status` showed it; `--host local` wrote the file.\n\n## Why it is abnormal\n\nThe gate reports success while the effect the caller asked for is lost.\nNothing in the result says that files written on the remote host are dropped, so the agent can go on with a stale golden file.\n\n## What to do\n\nA gate call that passes `-update` to a test binary should run locally, or say that the farm drops written files.\n\nProvenance: run-scripts-in-repo-language/burler-code-r2.md\n",
+      "status": "draft",
       "created": "2026-12-19T14:49:00Z",
-      "revised": "2026-12-19T14:49:00Z"
+      "revised": "2026-12-19T14:50:03Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
