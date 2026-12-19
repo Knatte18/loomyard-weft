@@ -295,7 +295,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Goal\n\nBring `internal/gatecli`'s tests under the 60 s package budget, as 617043b77 and 4bdfda73c did for `internal/fabricengine`:\nfind the tests that repeat a costly step, such as a hub build, a gate call or a tenter start,\nshare that step once per test binary or fold the repeating subtests into one broad test.\n\n## Measure\n\nStart from `lym gate report`'s slowest tests and `package_costs` for the package,\nand state the before and after figures in the change description.\n\n## Limits\n\n- Every test keeps what it proves; nothing replaced by recorded behaviour.\n- Fewer, broader tests; add no test function.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Describe",
       "created": "2026-12-19T09:47:20Z",
       "revised": "2026-12-19T11:23:38Z",
       "released": "2026-12-19T09:47:29Z",
