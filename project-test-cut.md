@@ -16,4 +16,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Cut the shuttle engine's tests by 60%** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | darn |  |  |  | 8m<br>8m | testkit |
+| T1 | `draft` **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry |  |  |  | 8m<br>0m | testkit |

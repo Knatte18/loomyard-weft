@@ -1,25 +1,38 @@
-# Cut the shuttle engine's tests by 60%
+# Replace the shuttle engine's narrow tests with broad flows
 
 `test-cut-shuttle` · Task · enhancement, testkit · draft
 
 ## Goal
 
-Delete at least 60% of the test code lines in the packages this task touches, as the operator asked on 2026-12-19 ("vi kunne slettet 66% av all testkode").
+Replace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.
+The operator asked on 2026-12-19 for a large cut of the test code, which has outgrown the production code.
+No percentage is set: cut what the method below allows.
+
+## Take the fabric engine's cut as the model
+
+Read these commits before Discussion and follow their method:
+
+- `836cd4121`: the decisions (rules) the engine made inside git-driven code moved into `internal/fabriccore` as pure functions over what was read, each with a table-driven test; the engine keeps the reads and side effects and asks the core for each decision.
+- `762fdbfba`: one shared test rig per package and the first broad flows.
+- `42172d7c2`: the narrow engine tests replaced by broad flow tests, once every rule had a table row.
+- `1031baff2` and `de651725f`: scenario tests collapsed and duplicates across layers cut.
+- `pattern/PATTERN-test-speed.md` holds the rules the gates check.
 
 ## Method
 
-- Per package, keep a few broad flow tests that walk the package's main paths, as 42172d7c2 did for the fabric engine.
-- Delete narrow tests whose code paths a kept flow already runs, tests that re-check a rule a lower package tests, and tests that pin wording, ordering or one past finding.
-- Fold a narrow test into a flow only when it covers a path no flow reaches; never add a new test file.
-- Delete test helpers and fixtures nothing uses after the cut.
-- Measure each package's statement coverage at tier1 before and after through `lym gate test` with `-cover`.
+- Map each package's rules: decisions a test now proves through a real hub or git.
+- Move each such rule into a pure function, in the package or a core package beside it, with a table test.
+- Build one shared rig per package and a few broad flows that prove the reads, decisions and actions wire together.
+- Delete the narrow tests the table rows and flows cover, tests that re-check a rule a lower package tests, and tests that pin wording or one past finding.
+- Delete helpers and fixtures nothing uses after the cut.
+- Discussion may conclude that a package needs no rule move and only a fold; plan it lightly then.
 
 ## Done when
 
-- The touched packages' `_test.go` lines fall by at least 60%.
-- No package's statement coverage falls by more than 5 points.
+- No rule is left untested: each sits in a table row or a kept flow.
+- The change description gives each package's test lines and tier1 git calls before and after.
 - Every gate passes.
 
 ## How to run it
 
-The change is wide: hand each package to its own subagent, then join their results.
+The change is wide: hand each package to its own subagent in the plan's batches.
