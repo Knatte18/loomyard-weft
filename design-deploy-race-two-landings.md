@@ -1,6 +1,6 @@
 # A landing during another landing's deploy fails that deploy
 
-`deploy-race-two-landings` · Task · bug, deploy, landing · running · Code-Burler-Review
+`deploy-race-two-landings` · Task · bug, deploy, landing · running · Code-Burler-Fix
 
 Two landings close together on `main` make the first one's deploy fail.
 
