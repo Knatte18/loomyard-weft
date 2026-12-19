@@ -1,6 +1,6 @@
 # Make a first push's tracking-ref and upstream-config writes in process
 
-`fixture-pair-add-followup-603b7a` · Task · enhancement, git · starting · Worktree-Create
+`fixture-pair-add-followup-603b7a` · Task · enhancement, git · starting · Seed-Child
 
 Depends on: [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md)
 
