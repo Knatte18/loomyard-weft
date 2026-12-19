@@ -2,6 +2,12 @@ round: 3
 fan: ""
 fix_fan: fix-plan
 fans_recorded: true
+fix_lenses:
+    - fix-consistency
+    - fix-claims
+    - fix-proposal
+    - fix-affected-set
+fix_forks: 4
 review:
     engine: claude
     model: sonnet
@@ -16,4 +22,14 @@ review:
     fork_fresh_tokens: 0
     fork_cache_read_tokens: 0
     fork_fresh_share: 0
+fix:
+    engine: claude
+    model: sonnet
+    effort: medium
+    start: 2026-12-19T18:35:51Z
+    end: 2026-12-19T19:38:25.710752343+01:00
+    wall_seconds: 154.710752343
+    tokens_known: true
+    fresh_tokens: 182262
+    cache_read_tokens: 2266231
 attempt: "3"

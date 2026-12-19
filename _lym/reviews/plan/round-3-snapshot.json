@@ -17,5 +17,6 @@
       "title": "F6: keep the gateLoadRefusal way-forward test",
       "digest": "914131ad6b2663672b8ee38bd8deded9d4e71e61e478e830cdf82d9d09d6bfff"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
