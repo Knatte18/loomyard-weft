@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:16:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:16:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## wait-process-live-after-figures
 
+- 12-19 20:16 settle by ly:RELAY: handed question #10353 on to ly:orch, because the answerer escalated: The records do not answer it. Option (1) restarts the beam dobby and waits for other runs to start on the new binary, which needs a view across runs and goes beyond the read-only measurement in the Scope line of the board entry and decision record ('Once both changes are installed, read the anonymous memory (/proc/<pid>/smaps_rollup) of a waiting loom step, the dobby and the pusher, and of all of one Go-driven run's processes'). Option (2) does not clearly meet the Problem line ('The heap a process grows while it works was not measured after the change'), since the processes on the new image are minutes old. Neither record states a minimum process age, a restart, or whether early figures are acceptable, so the choice is open. For the orch to decide: whether the dobby is restarted (or has since restarted), and whether the run waits for grown processes (the asker suggests at least an hour of work) or reports early figures with ages named. The asker's reported state: binary 2cf93d863 installed at 21:12:55, and the dobby and other runs' loom steps still on the old image.
 - 12-19 20:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 20:15 settle by ly:RELAY: started an answerer for question #10353 from ly:wait-process-live-after-figures:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:12 run-start by ly:DOBBY: started the run's first pass
