@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "1f5309602f350fc50f6c466ace303bf3f790b125",
+  "added_decisions": [
+    {
+      "title": "Scope: sender, start id and shared file; no daily cap",
+      "digest": "2f4f403b08c95121eec467477f78bcf5136db28091cc087987b0a552e699d8a9"
+    }
+  ]
+}
