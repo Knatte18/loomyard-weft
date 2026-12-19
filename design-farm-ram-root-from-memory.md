@@ -1,6 +1,6 @@
 # Size the farm RAM root from the machine memory instead of a fixed 16 GB
 
-`farm-ram-root-from-memory` · Task · enhancement, farm · draft
+`farm-ram-root-from-memory` · Task · enhancement, farm
 
 Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
 
