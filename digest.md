@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:04:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:04:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-approve-hubs-slots
@@ -1448,7 +1448,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hubforge-onerepo-fabric-teardown
 
 - 12-18 11:44 landing by ly:DOBBY: hubforge-onerepo-fabric-teardown: landed as c141625acc80
-- 12-18 11:04 settle by ly:AUTONOMY: relayed the answerer's answer to question #9231 to ly:hubforge-onerepo-fabric-teardown:darn, because the answerer answered within the run's records
 
 ## finalize-gate-reruns-same-head
 
@@ -1505,6 +1504,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 11:04 settle by ly:AUTONOMY: started the triage agent ly:triage over tenter-start-label-attribution, because the note-to-task row gives the module the line's notes
 - 12-19 10:48 board-write by operator: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on; changed T7 peer-approve-hubs-slots: depends_on; removed T17 farm-probe-wsl-only-on-wsl
 - 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
