@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:00:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:00:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 farm-gate-drops-update-files
+
+- 12-19 21:00 board-write by ly:orch: changed T21 farm-gate-drops-update-files: depends_on, because Both touch gatecli farm routing; T1 now goes first
+- 12-19 18:51 board-write by ly:orch: changed T21 farm-gate-drops-update-files: body, issues; merged B2 farm-update-copy-back into farm-gate-drops-update-files, because Triage option 1: #513 duplicates #512; widen to every write in the tree, copied back from the farm
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## T1 farm-refuses-during-deploy-gap
 
@@ -551,14 +560,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:51 board-write by ly:orch: changed T8 lym-idle-process-memory: body, brief, labels, title, touches, because Operator: lym must not use this much memory; it is a lightweight CLI without graphics
 - 12-19 17:50 board-write by ly:orch: changed T8 lym-idle-process-memory: released, status draft → none, because Operator: lym using 10 GB is absurd; full auto
 - 12-19 17:50 board-write by ly:orch: created T8 lym-idle-process-memory (task), because lym used about 10 GB on Neve on 2026-12-19 and helped push the machine into swap
-
-## T21 farm-gate-drops-update-files
-
-- 12-19 18:51 board-write by ly:orch: changed T21 farm-gate-drops-update-files: body, issues; merged B2 farm-update-copy-back into farm-gate-drops-update-files, because Triage option 1: #513 duplicates #512; widen to every write in the tree, copied back from the farm
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## testtiming-redundancy-capped
 
