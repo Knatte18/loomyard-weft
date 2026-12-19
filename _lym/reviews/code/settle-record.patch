@@ -1,0 +1,701 @@
+diff --git a/cmd/testtiming/main.go b/cmd/testtiming/main.go
+index 71558c484..ff253900c 100644
+--- a/cmd/testtiming/main.go
++++ b/cmd/testtiming/main.go
+@@ -70,8 +70,11 @@
+ // and a run whose tags differ from the report's header refuses and writes nothing.
+ // A package that fails to list or build keeps its old section,
+ // and the run exits 1 after writing the others.
++// One -redundancy run at a time measures on a machine:
++// a second waits on a machine-wide file lock before it takes a gate slot.
+ // For each package it runs every top-level test alone through internal/testcover's runner.
+ // Each such run is bounded in time and memory, and a test past either bound is listed as failed.
++// Each run keeps only the blocks it covered, so the parent's memory grows with covered blocks, not the module's blocks.
+ // The one coverage binary per package is instrumented over the whole module.
+ // It judges each test by the blocks of its package's own files:
+ // per package it writes the tests whose covered blocks other tests of the package already cover.
+diff --git a/cmd/testtiming/redundancy.go b/cmd/testtiming/redundancy.go
+index 14057552d..9f8cbc058 100644
+--- a/cmd/testtiming/redundancy.go
++++ b/cmd/testtiming/redundancy.go
+@@ -11,7 +11,10 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/testcover"
+ )
+ 
+@@ -75,10 +78,10 @@ type measuredRun struct {
+ 	spawn  testcover.SpawnVerdict
+ }
+ 
+-// judgePackage classifies the runs of the package at importPath by the blocks of the package's own files.
++// judgePackage classifies the runs of one package by the blocks of the package's own files.
+ // It marks as well which of them are contained over every block of the module the runs cover.
+ // A test named in keeps carries its keep reason, which changes the report only, never the classification.
+-func judgePackage(importPath string, runs []measuredRun, keeps map[string]string) []verdict {
++func judgePackage(runs []measuredRun, keeps map[string]string) []verdict {
+ 	packageRuns := make([]testcover.Run, len(runs))
+ 	moduleRuns := make([]testcover.Run, len(runs))
+ 	for i, m := range runs {
+@@ -86,11 +89,11 @@ func judgePackage(importPath string, runs []measuredRun, keeps map[string]string
+ 			Name:    m.result.Name,
+ 			Elapsed: m.result.Elapsed,
+ 			Action:  m.result.Action,
+-			Blocks:  testcover.CoveredPositions(m.result.Profile),
++			Blocks:  m.result.Coverage.Module,
+ 			Spawn:   m.spawn,
+ 		}
+ 		packageRuns[i] = moduleRuns[i]
+-		packageRuns[i].Blocks = testcover.CoveredPositions(testcover.PackageBlocks(m.result.Profile, importPath))
++		packageRuns[i].Blocks = m.result.Coverage.Package
+ 	}
+ 	moduleVerdicts := testcover.Judge(moduleRuns)
+ 	verdicts := make([]verdict, len(runs))
+@@ -236,6 +239,11 @@ func runRedundancy(tags, pkgFlag, outPath string) error {
+ 			return fmt.Errorf("keep directive: %w", err)
+ 		}
+ 	}
++	release, err := holdRedundancyLock()
++	if err != nil {
++		return err
++	}
++	defer release()
+ 	return withGateSlot(layout.dir, "testtiming -redundancy", func(slotEnv []string, parallel int) error {
+ 		env, cleanupLym, err := prebuildLym("go", tags, layout.dir, slotEnv, parallel)
+ 		if err != nil {
+@@ -304,6 +312,37 @@ func runRedundancy(tags, pkgFlag, outPath string) error {
+ 	})
+ }
+ 
++// holdRedundancyLock takes the machine-wide lock of the redundancy mode, waiting while another measurement holds it.
++// Each measurement runs coverage binaries and holds per-test coverage, so two at once can exhaust the machine's memory.
++// It takes the lock before the gate slot, so a waiting measurement holds no slot.
++// The returned release frees the lock.
++func holdRedundancyLock() (release func(), err error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return nil, fmt.Errorf("locate the per-user state directory: %w", err)
++	}
++	dir := filepath.Join(stateDir, lymdirs.TestTimingDirName)
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return nil, err
++	}
++	lockPath := filepath.Join(dir, lymdirs.TestTimingRedundancyLockName)
++	held, acquired, err := lock.TryAcquireWriteLock(lockPath)
++	if err != nil {
++		return nil, err
++	}
++	if !acquired {
++		fmt.Fprintf(os.Stderr, "redundancy: waiting for the redundancy measurement already running on this machine (%s)\n", lockPath)
++		if held, err = lock.AcquireWriteLock(lockPath); err != nil {
++			return nil, err
++		}
++	}
++	return func() {
++		if err := held.Release(); err != nil {
++			fmt.Fprintln(os.Stderr, "redundancy: release the machine-wide lock:", err)
++		}
++	}, nil
++}
++
+ // measurePackage builds the package's coverage binary, runs each top-level test alone and classifies the runs.
+ // Each run is bounded in time and memory, and a test past either bound counts as failed.
+ // A test the spawn scan does not find counts as unclassifiable.
+@@ -331,7 +370,7 @@ func measurePackage(layout moduleLayout, tags, importPath, coverpkg, tmp string,
+ 	runner := testcover.Toolchain{Env: env, TestTimeout: redundancyTestTimeout, MemoryLimit: redundancyTestMemory, Grace: redundancyGrace}
+ 	runs := make([]measuredRun, 0, len(names))
+ 	for _, name := range names {
+-		result, err := runner.RunAlone(bin, dir, profile, name)
++		result, err := runner.RunAlone(bin, dir, profile, importPath, name)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -341,7 +380,7 @@ func measurePackage(layout moduleLayout, tags, importPath, coverpkg, tmp string,
+ 		}
+ 		runs = append(runs, measuredRun{result: result, spawn: spawn})
+ 	}
+-	return judgePackage(importPath, runs, keeps), nil
++	return judgePackage(runs, keeps), nil
+ }
+ 
+ // coversModule reports whether targets are every package of the module.
+diff --git a/cmd/testtiming/redundancy_test.go b/cmd/testtiming/redundancy_test.go
+index 3abe8ac96..729484fdb 100644
+--- a/cmd/testtiming/redundancy_test.go
++++ b/cmd/testtiming/redundancy_test.go
+@@ -13,20 +13,19 @@ func TestJudgePackage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	covered := func(file string, line int) testcover.ProfileBlock {
+-		return testcover.ProfileBlock{File: file, StartLine: line, StartCol: 1, EndLine: line, EndCol: 2, Statements: 1, Count: 1}
++	run := func(name string, elapsed float64, module, own testcover.BlockSet) measuredRun {
++		coverage := testcover.Coverage{Module: module, Package: own}
++		return measuredRun{result: testcover.RunResult{Name: name, Elapsed: elapsed, Action: testcover.ActionPass, Coverage: coverage}}
+ 	}
+-	run := func(name string, elapsed float64, blocks ...testcover.ProfileBlock) measuredRun {
+-		return measuredRun{result: testcover.RunResult{Name: name, Elapsed: elapsed, Action: testcover.ActionPass, Profile: blocks}}
+-	}
+-	// TestNarrow's package blocks are a subset of TestWide's, and its one block in m/q is its own.
+-	// TestFixtureOnly covers blocks of m/q alone, so it covers nothing of its package.
++	// Blocks 0 and 1 lie in the package's own files, and blocks 2 to 4 in another package's.
++	// TestNarrow's package blocks are a subset of TestWide's, and its one block of the other package is its own.
++	// TestFixtureOnly covers blocks of the other package alone, so it covers nothing of its package.
+ 	runs := []measuredRun{
+-		run("TestNarrow", 2, covered("m/p/x.go", 1), covered("m/q/y.go", 1)),
+-		run("TestWide", 1, covered("m/p/x.go", 1), covered("m/p/x.go", 2), covered("m/q/y.go", 2)),
+-		run("TestFixtureOnly", 1, covered("m/q/y.go", 3)),
++		run("TestNarrow", 2, testcover.BlockSet{0, 2}, testcover.BlockSet{0}),
++		run("TestWide", 1, testcover.BlockSet{0, 1, 3}, testcover.BlockSet{0, 1}),
++		run("TestFixtureOnly", 1, testcover.BlockSet{4}, nil),
+ 	}
+-	got := judgePackage("m/p", runs, map[string]string{"TestWide": "pins the order"})
++	got := judgePackage(runs, map[string]string{"TestWide": "pins the order"})
+ 	want := []verdict{
+ 		{name: "TestNarrow", candidate: true, removable: true, covering: []string{"TestWide"}},
+ 		{name: "TestWide", keep: "pins the order"},
+@@ -44,10 +43,10 @@ func TestJudgePackage(t *testing.T) {
+ 	// TestSmall's only block is also TestBig's, so it is contained in the package and in the module.
+ 	// Its keep reason leaves the classification as it is.
+ 	containedRuns := []measuredRun{
+-		run("TestSmall", 2, covered("m/p/x.go", 1)),
+-		run("TestBig", 1, covered("m/p/x.go", 1), covered("m/p/x.go", 2), covered("m/q/y.go", 1)),
++		run("TestSmall", 2, testcover.BlockSet{0}, testcover.BlockSet{0}),
++		run("TestBig", 1, testcover.BlockSet{0, 1, 2}, testcover.BlockSet{0, 1}),
+ 	}
+-	gotContained := judgePackage("m/p", containedRuns, map[string]string{"TestSmall": "pins the error text"})
++	gotContained := judgePackage(containedRuns, map[string]string{"TestSmall": "pins the error text"})
+ 	wantContained := []verdict{
+ 		{name: "TestSmall", candidate: true, removable: true, covering: []string{"TestBig"}, moduleContained: true, keep: "pins the error text"},
+ 		{name: "TestBig"},
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d28efe6f5..eea4dca6a 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -351,6 +351,13 @@ const HostWaitDirName = "host-wait"
+ // The record holds the server's token, so the files are its owner's alone.
+ const HubViewDirName = "hub-view"
+ 
++// TestTimingDirName is the directory under the per-user lym state directory of the test timing tool's machine-wide locks.
++const TestTimingDirName = "testtiming"
++
++// TestTimingRedundancyLockName is the lock in that directory.
++// One redundancy measurement of the machine holds it at a time.
++const TestTimingRedundancyLockName = "redundancy.lock"
++
+ // PeerPortFirst is the lowest loopback port the peer record pins for a hub a peer sends work from.
+ const PeerPortFirst = netdirs.PeerPortFirst
+ 
+diff --git a/internal/testcover/doc.go b/internal/testcover/doc.go
+index cdd87482b..927ae9b53 100644
+--- a/internal/testcover/doc.go
++++ b/internal/testcover/doc.go
+@@ -17,8 +17,11 @@
+ // A test the cap ends comes back marked MemoryCapped, never as an error:
+ // a test the kernel killed, or one whose run failed with the Go runtime's out-of-memory error in its output.
+ //
+-// ParseProfile reads a coverage profile into its blocks.
+-// CoveredPositions and PackageBlocks derive from them the block sets a verdict compares.
++// ReadCoverage reads a coverage profile into the block sets a verdict compares:
++// the module-wide set and the measured package's own.
++// It keeps only the covered blocks, each as its index in the profile's block order,
++// so a caller holding one result per test of a package holds no profile of the whole module per test.
++// Indices compare between runs of one coverage binary, whose profiles list the same blocks in the same order.
+ //
+ // Judge marks a test contained when another judged test of the same run covers each of its covered blocks.
+ // It picks the removable set greedily among the contained tests, slowest first.
+diff --git a/internal/testcover/profile.go b/internal/testcover/profile.go
+index 7c0085db8..b56fee14f 100644
+--- a/internal/testcover/profile.go
++++ b/internal/testcover/profile.go
+@@ -1,4 +1,4 @@
+-// profile.go parses a Go coverage profile into its blocks and derives the block sets a verdict compares.
++// profile.go reads a Go coverage profile into the compact block sets a verdict compares.
+ 
+ package testcover
+ 
+@@ -7,32 +7,36 @@ import (
+ 	"fmt"
+ 	"io"
+ 	"path"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ )
+ 
+-// ProfileBlock is one block line of a Go coverage profile.
+-type ProfileBlock struct {
+-	// File is the block's file as the profile names it: the package import path joined with the file name.
+-	File string
+-	// StartLine and StartCol open the block, and EndLine and EndCol close it; columns count bytes from 1.
+-	StartLine, StartCol, EndLine, EndCol int
+-	Statements                           int
+-	Count                                int
+-}
++// BlockSet is a set of coverage blocks, each named by its index in its profile's block order, held ascending.
++// Indices compare only between profiles of one coverage binary, which list the same blocks in the same order.
++type BlockSet []int32
+ 
+-// Position returns the block's file with its start and end, the form a profile line names the block by.
+-func (b ProfileBlock) Position() string {
+-	return fmt.Sprintf("%s:%d.%d,%d.%d", b.File, b.StartLine, b.StartCol, b.EndLine, b.EndCol)
++// Contains reports whether the set holds block.
++func (s BlockSet) Contains(block int32) bool {
++	_, found := slices.BinarySearch(s, block)
++	return found
+ }
+ 
+-// BlockSet is a set of block identities compared by equality, such as positions or rendered keys.
+-type BlockSet map[string]struct{}
++// Coverage is what one run's profile shows covered.
++// It holds no block the run left uncovered, so a run's memory grows with what it covered, never with the profile.
++type Coverage struct {
++	// Module holds every covered block of the profile.
++	Module BlockSet
++	// Package holds the covered blocks in the files of the measured package itself, not in a package nested below it.
++	Package BlockSet
++}
+ 
+-// ParseProfile returns every block of a coverage profile, covered or not, in the profile's order.
++// ReadCoverage reads a coverage profile and keeps only its covered blocks.
++// importPath names the measured package, whose own covered blocks Coverage.Package holds.
+ // A line that is not a mode line and does not parse as a block is an error naming the line.
+-func ParseProfile(r io.Reader) ([]ProfileBlock, error) {
+-	var blocks []ProfileBlock
++func ReadCoverage(r io.Reader, importPath string) (Coverage, error) {
++	var coverage Coverage
++	var index int32
+ 	sc := bufio.NewScanner(r)
+ 	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+ 	for sc.Scan() {
+@@ -40,58 +44,43 @@ func ParseProfile(r io.Reader) ([]ProfileBlock, error) {
+ 		if line == "" || strings.HasPrefix(line, "mode:") {
+ 			continue
+ 		}
+-		block, err := parseProfileLine(line)
++		file, count, err := parseProfileLine(line)
+ 		if err != nil {
+-			return nil, fmt.Errorf("malformed profile line %q: %w", line, err)
++			return Coverage{}, fmt.Errorf("malformed profile line %q: %w", line, err)
++		}
++		if count != 0 {
++			coverage.Module = append(coverage.Module, index)
++			if path.Dir(file) == importPath {
++				coverage.Package = append(coverage.Package, index)
++			}
+ 		}
+-		blocks = append(blocks, block)
++		index++
+ 	}
+-	return blocks, sc.Err()
++	if err := sc.Err(); err != nil {
++		return Coverage{}, err
++	}
++	return coverage, nil
+ }
+ 
+-// parseProfileLine parses one `file:startLine.startCol,endLine.endCol statements count` line.
+-func parseProfileLine(line string) (ProfileBlock, error) {
++// parseProfileLine parses one `file:startLine.startCol,endLine.endCol statements count` line into its file and count.
++func parseProfileLine(line string) (file string, count int, err error) {
+ 	fields := strings.Fields(line)
+ 	if len(fields) != 3 {
+-		return ProfileBlock{}, fmt.Errorf("want a position, a statement count and a count, got %d fields", len(fields))
++		return "", 0, fmt.Errorf("want a position, a statement count and a count, got %d fields", len(fields))
+ 	}
+ 	cut := strings.LastIndexByte(fields[0], ':')
+ 	if cut < 0 {
+-		return ProfileBlock{}, fmt.Errorf("position %q names no file", fields[0])
+-	}
+-	block := ProfileBlock{File: fields[0][:cut]}
+-	if _, err := fmt.Sscanf(fields[0][cut+1:], "%d.%d,%d.%d", &block.StartLine, &block.StartCol, &block.EndLine, &block.EndCol); err != nil {
+-		return ProfileBlock{}, fmt.Errorf("position %q: %w", fields[0], err)
+-	}
+-	var err error
+-	if block.Statements, err = strconv.Atoi(fields[1]); err != nil {
+-		return ProfileBlock{}, err
++		return "", 0, fmt.Errorf("position %q names no file", fields[0])
+ 	}
+-	if block.Count, err = strconv.Atoi(fields[2]); err != nil {
+-		return ProfileBlock{}, err
++	var startLine, startCol, endLine, endCol int
++	if _, err := fmt.Sscanf(fields[0][cut+1:], "%d.%d,%d.%d", &startLine, &startCol, &endLine, &endCol); err != nil {
++		return "", 0, fmt.Errorf("position %q: %w", fields[0], err)
+ 	}
+-	return block, nil
+-}
+-
+-// PackageBlocks returns the blocks that lie in the files of the package at importPath itself.
+-// It leaves out blocks in a package nested below it.
+-func PackageBlocks(blocks []ProfileBlock, importPath string) []ProfileBlock {
+-	var own []ProfileBlock
+-	for _, b := range blocks {
+-		if path.Dir(b.File) == importPath {
+-			own = append(own, b)
+-		}
++	if _, err := strconv.Atoi(fields[1]); err != nil {
++		return "", 0, err
+ 	}
+-	return own
+-}
+-
+-// CoveredPositions returns the positions of the blocks with a non-zero count.
+-func CoveredPositions(blocks []ProfileBlock) BlockSet {
+-	covered := BlockSet{}
+-	for _, b := range blocks {
+-		if b.Count != 0 {
+-			covered[b.Position()] = struct{}{}
+-		}
++	if count, err = strconv.Atoi(fields[2]); err != nil {
++		return "", 0, err
+ 	}
+-	return covered
++	return fields[0][:cut], count, nil
+ }
+diff --git a/internal/testcover/profile_test.go b/internal/testcover/profile_test.go
+index 5d97d9f66..2700a32a4 100644
+--- a/internal/testcover/profile_test.go
++++ b/internal/testcover/profile_test.go
+@@ -9,37 +9,28 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestParseProfile(t *testing.T) {
++func TestReadCoverage(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	// Block 1 is uncovered and block 2 lies in the nested package m/a/b, so the package's own covered blocks are 0 and 3.
+ 	profile := "mode: set\n" +
+ 		"m/a/x.go:1.1,2.2 1 1\n" +
+ 		"m/a/x.go:3.1,4.2 2 0\n" +
+-		"m/a/b/y.go:5.1,6.2 1 3\n"
+-	blocks, err := testcover.ParseProfile(strings.NewReader(profile))
++		"m/a/b/y.go:5.1,6.2 1 3\n" +
++		"m/a/x.go:7.1,8.2 1 1\n"
++	got, err := testcover.ReadCoverage(strings.NewReader(profile), "m/a")
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	want := []testcover.ProfileBlock{
+-		{File: "m/a/x.go", StartLine: 1, StartCol: 1, EndLine: 2, EndCol: 2, Statements: 1, Count: 1},
+-		{File: "m/a/x.go", StartLine: 3, StartCol: 1, EndLine: 4, EndCol: 2, Statements: 2, Count: 0},
+-		{File: "m/a/b/y.go", StartLine: 5, StartCol: 1, EndLine: 6, EndCol: 2, Statements: 1, Count: 3},
+-	}
+-	if !reflect.DeepEqual(blocks, want) {
+-		t.Fatalf("ParseProfile = %+v\nwant           %+v", blocks, want)
+-	}
+-
+-	if got, want := testcover.CoveredPositions(blocks), blockSet("m/a/x.go:1.1,2.2", "m/a/b/y.go:5.1,6.2"); !reflect.DeepEqual(got, want) {
+-		t.Errorf("CoveredPositions = %v; want %v", got, want)
+-	}
+-	if got := testcover.PackageBlocks(blocks, "m/a"); !reflect.DeepEqual(got, want[:2]) {
+-		t.Errorf("PackageBlocks(m/a) = %+v; want the two blocks of m/a/x.go, not the nested package's", got)
++	want := testcover.Coverage{Module: testcover.BlockSet{0, 2, 3}, Package: testcover.BlockSet{0, 3}}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("ReadCoverage(m/a) = %+v; want %+v, holding no uncovered block", got, want)
+ 	}
+ 
+ 	for _, malformed := range []string{"no-count-here", "m/a/x.go:1.1,2.2 1 x", "m/a/x.go:1.1 1 1", "x.go 1 1"} {
+-		if _, err := testcover.ParseProfile(strings.NewReader("mode: set\n" + malformed + "\n")); err == nil {
+-			t.Errorf("ParseProfile(%q) = nil error; want a malformed line error", malformed)
++		if _, err := testcover.ReadCoverage(strings.NewReader("mode: set\n"+malformed+"\n"), "m/a"); err == nil {
++			t.Errorf("ReadCoverage(%q) = nil error; want a malformed line error", malformed)
+ 		}
+ 	}
+ }
+diff --git a/internal/testcover/runner.go b/internal/testcover/runner.go
+index 0a5e5d55a..37e3f991b 100644
+--- a/internal/testcover/runner.go
++++ b/internal/testcover/runner.go
+@@ -52,8 +52,8 @@ type RunResult struct {
+ 	Elapsed float64
+ 	// Action is ActionPass, ActionFail or ActionSkip.
+ 	Action string
+-	// Profile holds every block of the run's profile, covered or not; it is nil for a failed run.
+-	Profile []ProfileBlock
++	// Coverage holds the blocks the run covered; it is empty for a failed run.
++	Coverage Coverage
+ 	// TimedOut marks a run killed at TestTimeout; its Action is ActionFail.
+ 	TimedOut bool
+ 	// MemoryCapped marks a run ended for passing MemoryLimit; its Action is ActionFail.
+@@ -96,13 +96,14 @@ var outOfMemoryLine = regexp.MustCompile(`(?m)^fatal error: .*(out of memory|can
+ 
+ // RunAlone runs the top-level test name alone under the test binary bin in dir, writing its profile to profile.
+ // It reads the test's outcome and elapsed time from the binary's verbose output,
+-// and the profile's blocks for a test that passed, or skipped after writing one.
++// and the profile's covered blocks for a test that passed, or skipped after writing one.
++// importPath names the measured package, whose own covered blocks the coverage sets apart.
+ // A profile of "" runs the test with no coverage profile, as a binary built without coverage needs, and reads none.
+ // A failing test is returned as such, never as an error, and so is a test killed at TestTimeout, marked TimedOut.
+ // So is a test ended for passing MemoryLimit, marked MemoryCapped:
+ // the kernel killed it, or the run failed with the Go runtime's out-of-memory error in its output.
+ // The error reports a binary that did not start, or a passing test whose profile is missing or malformed.
+-func (tc Toolchain) RunAlone(bin, dir, profile, name string) (RunResult, error) {
++func (tc Toolchain) RunAlone(bin, dir, profile, importPath, name string) (RunResult, error) {
+ 	if profile != "" {
+ 		if err := os.Remove(profile); err != nil && !errors.Is(err, os.ErrNotExist) {
+ 			return RunResult{}, fmt.Errorf("remove the previous profile: %w", err)
+@@ -156,7 +157,7 @@ func (tc Toolchain) RunAlone(bin, dir, profile, name string) (RunResult, error)
+ 		return RunResult{}, fmt.Errorf("test %s wrote no coverage profile: %w", name, err)
+ 	}
+ 	defer f.Close()
+-	if run.Profile, err = ParseProfile(f); err != nil {
++	if run.Coverage, err = ReadCoverage(f, importPath); err != nil {
+ 		return RunResult{}, fmt.Errorf("test %s: %w", name, err)
+ 	}
+ 	return run, nil
+diff --git a/internal/testcover/runner_test.go b/internal/testcover/runner_test.go
+index 00d782137..4e6688527 100644
+--- a/internal/testcover/runner_test.go
++++ b/internal/testcover/runner_test.go
+@@ -102,6 +102,8 @@ func TestRunAlone(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
++	// The stand-in's one profile block is covered and lies in m/p, the package each run measures.
++	standInCoverage := testcover.Coverage{Module: testcover.BlockSet{0}, Package: testcover.BlockSet{0}}
+ 	tests := []struct {
+ 		name string
+ 		test string
+@@ -121,17 +123,13 @@ func TestRunAlone(t *testing.T) {
+ 		{
+ 			// The stand-in prints both lines in one write and reports 0.00s, so only stamping each line separates them.
+ 			name: "ElapsedRunsFromTheRunLineToTheResultLine", test: standInTimed, now: steppingClock(1500 * time.Microsecond),
+-			want: testcover.RunResult{Name: standInTimed, Elapsed: 0.0015, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInTimed, Elapsed: 0.0015, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 		{
+ 			// The stand-in splits its result line across two writes and prints an indented subtest result line before it.
+ 			// Only the RUN line and the completed top-level result line are stamped, so the clock steps twice.
+ 			name: "ElapsedStampsOnlyTheRunLineAndTheCompletedTopLevelResultLine", test: standInSplit, now: steppingClock(1500 * time.Microsecond),
+-			want: testcover.RunResult{Name: standInSplit, Elapsed: 0.0015, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInSplit, Elapsed: 0.0015, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 		{
+ 			name: "PassWithNoProfileFlag", test: standInPass, noProfile: true,
+@@ -140,25 +138,19 @@ func TestRunAlone(t *testing.T) {
+ 		{
+ 			name: "Pass",
+ 			test: standInPass,
+-			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 		{name: "Fail", test: standInFail, want: testcover.RunResult{Name: standInFail, Elapsed: 0.1, Action: testcover.ActionFail}},
+ 		{name: "SkipWithoutProfile", test: standInSkip, want: testcover.RunResult{Name: standInSkip, Action: testcover.ActionSkip}},
+ 		{
+ 			name: "SkipWithProfile",
+ 			test: standInSkipProfile,
+-			want: testcover.RunResult{Name: standInSkipProfile, Action: testcover.ActionSkip, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInSkipProfile, Action: testcover.ActionSkip, Coverage: standInCoverage},
+ 		},
+ 		{name: "PassWithoutProfile", test: standInNoProfile, wantErr: "wrote no coverage profile"},
+ 		{
+ 			name: "PassWithinTheTimeout", test: standInPass, timeout: time.Minute,
+-			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 		{
+ 			// The timeout leaves the stand-in time to start and record its arguments before the kill, even on a loaded machine.
+@@ -167,9 +159,7 @@ func TestRunAlone(t *testing.T) {
+ 		},
+ 		{
+ 			name: "PassUnderTheMemoryLimit", test: standInPass, memory: standInMemoryLimit,
+-			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInPass, Elapsed: 0.25, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 		{
+ 			// The stand-in passes by itself once it holds more than the limit, so a cap that does not hold fails the row.
+@@ -186,9 +176,7 @@ func TestRunAlone(t *testing.T) {
+ 			// The test passes and exits, but a child it left holds the output pipe past the grace.
+ 			// The child outlasts the minute the row allows, so a run that waits on it fails however loaded the machine.
+ 			name: "ReturnsWithinTheGraceWhileADescendantHoldsTheOutput", test: standInHoldsPipe, timeout: time.Minute, within: time.Minute,
+-			want: testcover.RunResult{Name: standInHoldsPipe, Elapsed: 0.25, Action: testcover.ActionPass, Profile: []testcover.ProfileBlock{
+-				{File: "m/p/x.go", StartLine: 3, StartCol: 21, EndLine: 5, EndCol: 2, Statements: 1, Count: 1},
+-			}},
++			want: testcover.RunResult{Name: standInHoldsPipe, Elapsed: 0.25, Action: testcover.ActionPass, Coverage: standInCoverage},
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -201,7 +189,7 @@ func TestRunAlone(t *testing.T) {
+ 				profile = ""
+ 			}
+ 			started := time.Now()
+-			got, err := tc.RunAlone(tc.Go, t.TempDir(), profile, tt.test)
++			got, err := tc.RunAlone(tc.Go, t.TempDir(), profile, "m/p", tt.test)
+ 			if elapsed := time.Since(started); tt.within > 0 && elapsed > tt.within {
+ 				t.Errorf("RunAlone(%s) took %s; want at most %s, the grace bounding the wait for the output", tt.test, elapsed, tt.within)
+ 			}
+diff --git a/internal/testcover/verdict.go b/internal/testcover/verdict.go
+index 957c7f417..ce20fdffe 100644
+--- a/internal/testcover/verdict.go
++++ b/internal/testcover/verdict.go
+@@ -50,16 +50,16 @@ type Verdict struct {
+ // The removable set is a greedy pass over the contained tests, slowest first, then by name.
+ // It re-checks each contained test against the tests still kept.
+ func Judge(runs []Run) []Verdict {
+-	counts := map[string]int{}
++	counts := map[int32]int{}
+ 	for _, r := range runs {
+ 		if notJudgedReason(r) == "" {
+-			for b := range r.Blocks {
++			for _, b := range r.Blocks {
+ 				counts[b]++
+ 			}
+ 		}
+ 	}
+ 	covered := func(r Run) bool {
+-		for b := range r.Blocks {
++		for _, b := range r.Blocks {
+ 			if counts[b] < 2 {
+ 				return false
+ 			}
+@@ -90,7 +90,7 @@ func Judge(runs []Run) []Verdict {
+ 			continue
+ 		}
+ 		out[i].Removable = true
+-		for b := range runs[i].Blocks {
++		for _, b := range runs[i].Blocks {
+ 			counts[b]--
+ 		}
+ 	}
+@@ -135,8 +135,8 @@ func coveringTests(self int, runs []Run, inPool func(int) bool) []string {
+ 			continue
+ 		}
+ 		n := 0
+-		for b := range runs[self].Blocks {
+-			if _, ok := r.Blocks[b]; ok {
++		for _, b := range runs[self].Blocks {
++			if r.Blocks.Contains(b) {
+ 				n++
+ 			}
+ 		}
+@@ -151,8 +151,8 @@ func coveringTests(self int, runs []Run, inPool func(int) bool) []string {
+ 		return runs[overlaps[a].idx].Name < runs[overlaps[b].idx].Name
+ 	})
+ 
+-	remaining := map[string]struct{}{}
+-	for b := range runs[self].Blocks {
++	remaining := map[int32]struct{}{}
++	for _, b := range runs[self].Blocks {
+ 		remaining[b] = struct{}{}
+ 	}
+ 	var names []string
+@@ -162,7 +162,7 @@ func coveringTests(self int, runs []Run, inPool func(int) bool) []string {
+ 		}
+ 		hit := false
+ 		for b := range remaining {
+-			if _, ok := runs[o.idx].Blocks[b]; ok {
++			if runs[o.idx].Blocks.Contains(b) {
+ 				delete(remaining, b)
+ 				hit = true
+ 			}
+diff --git a/internal/testcover/verdict_test.go b/internal/testcover/verdict_test.go
+index 8f9a303c2..d88ec70d4 100644
+--- a/internal/testcover/verdict_test.go
++++ b/internal/testcover/verdict_test.go
+@@ -8,29 +8,22 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func blockSet(names ...string) testcover.BlockSet {
+-	set := testcover.BlockSet{}
+-	for _, n := range names {
+-		set[n] = struct{}{}
+-	}
+-	return set
+-}
+-
+-func passRun(name string, elapsed float64, blocks ...string) testcover.Run {
+-	return testcover.Run{Name: name, Elapsed: elapsed, Action: testcover.ActionPass, Blocks: blockSet(blocks...)}
++// passRun returns a passing run covering blocks, which are given ascending.
++func passRun(name string, elapsed float64, blocks ...int32) testcover.Run {
++	return testcover.Run{Name: name, Elapsed: elapsed, Action: testcover.ActionPass, Blocks: testcover.BlockSet(blocks)}
+ }
+ 
+ func TestJudge(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	skipped := passRun("Skipped", 0, "b1")
++	skipped := passRun("Skipped", 0, 1)
+ 	skipped.Action = testcover.ActionSkip
+-	failed := passRun("Failed", 1, "b1")
++	failed := passRun("Failed", 1, 1)
+ 	failed.Action = testcover.ActionFail
+-	spawning := passRun("OutOfProcess", 1, "b1")
++	spawning := passRun("OutOfProcess", 1, 1)
+ 	spawning.Spawn = testcover.SpawnVerdict{OutOfProcess: true}
+-	unresolved := passRun("Unresolved", 1, "b1")
++	unresolved := passRun("Unresolved", 1, 1)
+ 	unresolved.Spawn = testcover.SpawnVerdict{Unresolved: true}
+ 
+ 	tests := []struct {
+@@ -40,7 +33,7 @@ func TestJudge(t *testing.T) {
+ 	}{
+ 		{
+ 			name: "subset of another test is removable, the superset is not contained",
+-			runs: []testcover.Run{passRun("A", 1, "b1", "b2"), passRun("B", 1, "b1", "b2", "b3")},
++			runs: []testcover.Run{passRun("A", 1, 1, 2), passRun("B", 1, 1, 2, 3)},
+ 			want: []testcover.Verdict{
+ 				{Name: "A", Contained: true, Removable: true, Covering: []string{"B"}},
+ 				{Name: "B"},
+@@ -48,7 +41,7 @@ func TestJudge(t *testing.T) {
+ 		},
+ 		{
+ 			name: "mutual pair: the slowest is removed and the other kept",
+-			runs: []testcover.Run{passRun("C", 2, "b1"), passRun("D", 1, "b1"), passRun("E", 1, "b9")},
++			runs: []testcover.Run{passRun("C", 2, 1), passRun("D", 1, 1), passRun("E", 1, 9)},
+ 			want: []testcover.Verdict{
+ 				{Name: "C", Contained: true, Removable: true, Covering: []string{"D"}},
+ 				{Name: "D", Contained: true, Covering: []string{"C"}},
+@@ -58,8 +51,8 @@ func TestJudge(t *testing.T) {
+ 		{
+ 			name: "the removable set keeps the superset, whose covering tests come by overlap and skip one that adds nothing",
+ 			runs: []testcover.Run{
+-				passRun("P", 1, "b1", "b2", "b3"), passRun("Q", 1, "b4"),
+-				passRun("R", 1, "b1"), passRun("T", 1, "b1", "b2", "b3", "b4"),
++				passRun("P", 1, 1, 2, 3), passRun("Q", 1, 4),
++				passRun("R", 1, 1), passRun("T", 1, 1, 2, 3, 4),
+ 			},
+ 			want: []testcover.Verdict{
+ 				{Name: "P", Contained: true, Removable: true, Covering: []string{"T"}},
+@@ -71,7 +64,7 @@ func TestJudge(t *testing.T) {
+ 		{
+ 			name: "no blocks, skipped, failed, out-of-process and unresolved tests are never judged and cover nothing",
+ 			runs: []testcover.Run{
+-				passRun("Empty", 1), skipped, failed, spawning, unresolved, passRun("Base", 1, "b1", "b2"),
++				passRun("Empty", 1), skipped, failed, spawning, unresolved, passRun("Base", 1, 1, 2),
+ 			},
+ 			want: []testcover.Verdict{
+ 				{Name: "Empty", Reason: testcover.ReasonNoBlocks},
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 34208d3f7..db46ecf83 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -119,6 +119,8 @@ and its start is refused when a write grant covers the directory that holds that
+   The record names the task head whose editor and direnv autorun files the operator approved for landing,
+   so a confined session must not forge it.
+   No teardown deletes it: it approves only files as the operator saw them, so a later task in the same anchor gains nothing.
++- The test timing directory `lymdirs.TestTimingDirName` holds the lock `lymdirs.TestTimingRedundancyLockName`,
++  which one redundancy measurement of the machine holds at a time, whichever hub or checkout it runs from.
+ - The host-private directory `lymdirs.LymHostDirName` holds one directory per hub, named by `standalonestate.Hash8` of the hub's path,
+   and in it one private directory per host git operation, such as the index copy of a stage.
+   A confined session does not write it.
