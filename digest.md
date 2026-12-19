@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-webster
 
+- 12-19 21:21 settle by ly:RELAY: handed question #10402 on to ly:orch, because the answerer escalated: The run's records do not say how to pass the verify gate when the farm runs another lym build. The board entry asks only that "Every gate passes." The decision record and the plan name no other way to run the verify, and lym gate timed-host-rule covers only timed calls whose times are compared, not a verify. Two of the orch cases hold. It needs a view across runs and machines (septim's lym build, this hub's, a release on neve), and installing a build there or accepting a local verify pass in place of the farm's is outside what the records grant. The asker reports that lym gate test --gate code-burler-fix --host local passed at head fe7a460b6 (1818 discovered, 0 failed, 6 skipped), as did the cmd/lym file-length test it skips; I did not verify either result. Farm runs septim lym build db05ed9faf4e, the hub's is 78a670ff7418, and neve holds no verified release, as the asker reports.
 - 12-19 21:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 21:21 settle by ly:RELAY: started an answerer for question #10402 from ly:test-cut-webster:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:04 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
