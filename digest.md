@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:29:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:30:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-0ae4d0
@@ -1479,10 +1479,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 12:31 run-start by ly:DOBBY: started the run's first pass
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: released, status draft → none
 - 12-18 12:31 board-write by ly:orch: changed T12 tenter-bump-probe-fix: depends_on, handle B1 → T12, kind note → task, status none → draft
-- 12-18 12:29 board-write by ly:orch: changed B1 tenter-bump-probe-fix: depends_on
 
 ## Events with no entry
 
+- 12-19 12:30 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:23 board-write by operator: changed T9 gatecli-test-cost-cut: depends_on; removed T3 gate-report-slowest-tests
 - 12-19 12:22 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:18 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
