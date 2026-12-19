@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:41:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:41:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-templates-boardengine
+
+- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:40 board-write by operator: changed T9 hub-templates-boardengine: status running · Darn-Write → draft
+- 12-19 09:40 settle by ly:RELAY: batched the held-turn notice #9786 of ly:hub-templates-boardengine:darn, because its last question was answered at 2026-12-19T09:39:13Z and it has posted nothing since
+- 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
+- 12-19 09:37 settle by ly:RELAY: handed question #9772 on to ly:orch, because the answerer escalated: The question asks to choose between narrowing hub-templates-boardengine to parts (a) and (c) and closing it as overtaken. That is a design choice the record leaves open: the Scope and Decisions sections of decision-record.md are empty, and neither it nor the board entry says what to do if the work has already landed. It also needs an orch call on the board (closing the entry, and the same for hub-templates-battencli and hub-templates-fabriccli, which are other runs' entries). Facts checked for the orch: commit 2fe07ecf7 (2026-12-18) predates the entry (created 2026-12-19), added internal/boardengine/hubtemplates_integration_test.go, and reports boardengine git processes falling from 5,773 to 5,197, short of its target of 1,100 fewer, with the remaining per-test hubs listed as having one user or needing a second clone. The entry's goal still reads "Cut the git processes `internal/boardengine`'s tests start by copying their start hubs from shared `internal/hubforge` templates". Part (c) would move tests from package boardengine to boardengine_test behind export_test hooks; the entry neither asks for nor rules out that move. The savings estimates in (a) and (c) and the latest package_costs row were not checked.
+- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
+- 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T7 git-call-census
 
@@ -70,17 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
 - 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
-
-## T9 hub-templates-boardengine
-
-- 12-19 09:40 board-write by operator: changed T9 hub-templates-boardengine: status running · Darn-Write → draft
-- 12-19 09:40 settle by ly:RELAY: batched the held-turn notice #9786 of ly:hub-templates-boardengine:darn, because its last question was answered at 2026-12-19T09:39:13Z and it has posted nothing since
-- 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
-- 12-19 09:37 settle by ly:RELAY: handed question #9772 on to ly:orch, because the answerer escalated: The question asks to choose between narrowing hub-templates-boardengine to parts (a) and (c) and closing it as overtaken. That is a design choice the record leaves open: the Scope and Decisions sections of decision-record.md are empty, and neither it nor the board entry says what to do if the work has already landed. It also needs an orch call on the board (closing the entry, and the same for hub-templates-battencli and hub-templates-fabriccli, which are other runs' entries). Facts checked for the orch: commit 2fe07ecf7 (2026-12-18) predates the entry (created 2026-12-19), added internal/boardengine/hubtemplates_integration_test.go, and reports boardengine git processes falling from 5,773 to 5,197, short of its target of 1,100 fewer, with the remaining per-test hubs listed as having one user or needing a second clone. The entry's goal still reads "Cut the git processes `internal/boardengine`'s tests start by copying their start hubs from shared `internal/hubforge` templates". Part (c) would move tests from package boardengine to boardengine_test behind export_test hooks; the entry neither asks for nor rules out that move. The savings estimates in (a) and (c) and the latest package_costs row were not checked.
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T2 dobby-pass-gate-remaining-calls
 
