@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T13:55:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/baseline-stale-branch/_lym/landing/summary.md",
+      "at": "2026-12-19T14:04:36Z",
+      "started_at": "2026-12-19T13:55:11Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T14:02:31.851525213Z",
+          "end": "2026-12-19T14:02:31.867769136Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T14:02:31.944883474Z",
+          "end": "2026-12-19T14:04:33.179987619Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T14:04:33.226753Z",
+          "end": "2026-12-19T14:04:35.192068386Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T14:04:35.245695873Z",
+          "end": "2026-12-19T14:04:35.410769202Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T14:04:35.459755318Z",
+          "end": "2026-12-19T14:04:35.459901661Z"
+        }
+      ]
     }
   ],
   "product": {
