@@ -790,6 +790,23 @@
       "revised": "2026-12-19T10:12:39Z",
       "released": "2026-12-19T10:12:48Z",
       "profile": "solid"
+    },
+    {
+      "id": 3112,
+      "handle": "U3",
+      "slug": "step-peer-machines-live-77bf6d4b",
+      "title": "Operator step for peer-machines-live-trial, asked in question #9844",
+      "kind": "note",
+      "labels": [
+        "user"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9844, for a step only the operator can take.\n\nThe step: `lym peer approve neve --hubs https://github.com/Knatte18/loomyard.git --slots 1`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-peer-machines-live-77bf6d4b\",\"status\":\"done\"}'`.\n",
+      "created": "2026-12-19T10:15:08Z",
+      "revised": "2026-12-19T10:15:08Z"
     }
   ],
   "prime_owner": "neve",
