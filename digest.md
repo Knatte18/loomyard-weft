@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:13:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:14:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-followup-603b7a
@@ -1594,10 +1594,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## run-watch-stale-escalation
 
 - 12-18 17:27 landing by ly:DOBBY: run-watch-stale-escalation: landed as d4a07616b484
-
-## landing-cpu-baseline-noise-stops
-
-- 12-18 17:14 landing by ly:DOBBY: landing-cpu-baseline-noise-stops: landed as 3c99af8d32ec
 
 ## Events with no entry
 
