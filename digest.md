@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:44:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:44:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
 - 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
 - 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
 - 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
