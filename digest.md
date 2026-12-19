@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:24:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:27:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cold-restore-sent-bytes
@@ -1531,8 +1531,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:57 landing by ly:DOBBY: burler-fix-rerun-no-review: landed as ae6031ec5f49
 - 12-18 17:30 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
 
 ## weave-batch-skew-misclassed
 
@@ -1582,11 +1580,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:54 settle by ly:orch: resume
 - 12-18 16:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:54 settle by ly:orch: circling continue: Code-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-18 16:26 settle by ly:RELAY: relayed ly:orch's answer to question #9442 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
-- 12-18 16:26 settle by ly:orch: decision add: After run moves to the final tree, because A commit after call 4 made its tree no longer the final change, so its figures no longer measure what lands; two calls inside the cap cost less than landing a target no one measured.
-- 12-18 16:26 settle by ly:RELAY: handed question #9442 on to ly:orch, because the answerer escalated: The record's measurement decision (Decisions, "Added after Discussion (parent, 2026-12-18)") lists the allowed calls: one before run, one census per package on the base, the after run "on the final change", and one census per package on the after tree only if fabriccli misses its target. It allows at most 2 repeats, "only for a run the timed-host rule or a flaky failure voids", and 8 calls in all. Neither requested call is among them. Call 4 was not voided by the timed-host rule or a flaky failure; the writer committed 9c7c8085e after it. So (a) is not a repeat the record allows, and the record does not say whether a later commit moves the "final change" and so reopens the after run. (b) would be a second census of fabriccli on the after tree, where the record gives one. Whether to spend calls on a tree that changed after the after run is a choice the record leaves open, and I am in doubt. The count stays within the 8-call cap (5 used, 7 with both), but the cap does not grant them. For the orch: if it allows (a), the timed-host rule is `--host farm` when a farm peer serves Go, which the record's call 1 and 4 already use, and `--host local` for the census.
-- 12-18 16:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:25 settle by ly:RELAY: started an answerer for question #9442 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## run-watch-stale-escalation
 
@@ -1619,12 +1612,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 16:44 landing by ly:DOBBY: intake-untrusted-flood: landed as be48b9a1441d
 
-## tent-grants-by-tool-query
-
-- 12-18 16:26 landing by ly:DOBBY: tent-grants-by-tool-query: landed as 4a28de31d4db
-
 ## Events with no entry
 
+- 12-19 16:27 board-write by operator: changed T13 cold-restore-sent-bytes: depends_on; changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T6 tent-policy-agent-cache
 - 12-19 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-cold-restore-sent-32a623a0`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which `lym board entry-types` makes never a task, so I set a triage_skip on it, since only the operator can take its step (`lym tenter approve`).
 - 12-19 16:24 settle by ly:RELAY: dropped ly:cold-restore-sent-bytes:darn's reply #10164, because its forward has no entry in the relay record
 - 12-19 16:23 settle by ly:AUTONOMY: started the triage agent ly:triage over step-cold-restore-sent-32a623a0, because the note-to-task row gives the module the line's notes
@@ -1821,5 +1811,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:30 settle by ly:triage: the triage agent settled its line: tasks made: `battencli-code-share-restructure` (`battencli-code-share-restructure`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because E2 alone became draft darn task T12 (profile light, touches internal/battencli) by the enhancement rule; it stays in project gate-speed, so no release write applied and the draft offer releases it with its project.
 - 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
-- 12-18 16:26 board-write by operator: changed F1 tent-grants-by-c0d30c-decisions: depends_on; removed T12 tent-grants-by-tool-query
 
