@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:20:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:20:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 test-cut-dobby-batten
+
+- 12-19 14:20 board-write by ly:orch: created T12 test-cut-dobby-batten (task)
 
 ## test-cut-reed
 

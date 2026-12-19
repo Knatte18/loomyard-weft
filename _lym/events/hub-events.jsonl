@@ -10272,3 +10272,4 @@
 {"time":"2026-12-19T14:20:14.866099298Z","id":"295484efd035f4c1","machine":"neve","actor":"ly:orch","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"created T11 test-cut-reed (task)","why":""}
 {"time":"2026-12-19T14:20:20.296593462Z","id":"f414ece53d622db6","machine":"neve","actor":"ly:orch","handle":"T11","slug":"test-cut-reed","kind":"board-write","what":"changed T11 test-cut-reed: released, status draft → none","why":"Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts."}
 {"time":"2026-12-19T14:20:20.952380283Z","id":"aa9d7840d3ea1ad0","machine":"neve","actor":"ly:DOBBY","slug":"test-cut-reed","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-19T14:20:23.065381494Z","id":"ec07f46fd73fc0c7","machine":"neve","actor":"ly:orch","handle":"T12","slug":"test-cut-dobby-batten","kind":"board-write","what":"created T12 test-cut-dobby-batten (task)","why":""}
