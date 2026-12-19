@@ -510,6 +510,23 @@
       "cardShas": [
         "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
       ]
+    },
+    "7": {
+      "slug": "codex-agent-cache-root",
+      "cards": [
+        "07-codex-agent-cache-root",
+        "08-docs-and-study"
+      ],
+      "cardHashes": {
+        "07-codex-agent-cache-root": "005510ad07793bef10a7e43965a75dc1a4cc65ecc0a3ddadceb36ad422760fa1",
+        "08-docs-and-study": "9fe738cf29743dcd9d660b6cfc78c29c5fdb96b2fd411885fa03fde784113021"
+      },
+      "startSha": "429492146ad7a1ad3dbc4ce53555cc0c103489fe",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T15:43:15Z",
+      "begunAt": "2026-12-19T15:43:15Z",
+      "terminal": false,
+      "status": ""
     }
   },
   "attempts": [
@@ -572,6 +589,16 @@
       "strandName": "ly:tent-policy-agent-cache:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T15:38:23Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tent-policy-agent-cache/_lym/weaver/reports/07-codex-agent-cache-root-a1.yaml",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-19T15:43:15Z"
     }
   ],
   "batchEnds": {
@@ -580,7 +607,8 @@
     "3": "8e1717a43472522a6922b8597a9d9155afe482cd",
     "4": "adbef70077d438cba2644f06208583cf00c36e22",
     "5": "095917250e03d904d85566147f0986680155f932",
-    "6": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
+    "6": "429492146ad7a1ad3dbc4ce53555cc0c103489fe",
+    "7": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
   },
   "lastEnd": "429492146ad7a1ad3dbc4ce53555cc0c103489fe"
 }
