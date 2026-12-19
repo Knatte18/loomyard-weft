@@ -2,6 +2,8 @@
 
 `dobby-pass-gate-remaining-calls` · Note · bug
 
+Depends on: [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md)
+
 ## Seen
 
 An in-process pass carries its own network gate on its context, and its catch-up fetches, Bolt pull, owed pushes, hand-over and verdict fetches go out under it.
