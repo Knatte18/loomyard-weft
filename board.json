@@ -1364,6 +1364,27 @@
       "body": "Imported from [issue #516](https://github.com/Knatte18/loomyard/issues/516).\n\nAn agent running single tier 3 tests to read the rows they print met two gaps in `lym gate test`.\n\nAgent note, quoted:\n\n```\nThe tier3 command prints only a passing test's summary line, not its `TestContext.Out` rows,\nso the first run (C1 on Wemod) passed with no readings, and the leave allowed it once.\nAdding `--logger \"console;verbosity=detailed\"` after `--` fixed the seven later runs.\nAlso, `lym gate test --tier 3 NORCE.Models.Tests.Slow -- --filter ...` is refused because tier3 takes no targets; the filter alone selects the test.\n```\n\nWhy abnormal: a passing test's printed output is lost by default, so a run made to read those rows wastes a full, slow run and, as the note says, a one-time allowance (\"the leave\") before the agent finds the logger flag.\nThe target refusal is correct, but the agent learned it only by trying.\n\nWhat to do:\n- Name in the `lym gate test` help, or in the tier 3 refusal text, that a passing test's output rows need a verbose console logger passed after `--`, and that tier 3 takes a filter after `--` and no targets.\n- Consider a flag that shows test output for passing tests, so the agent need not know the logger syntax.\n\nProvenance: scorecard-pins-at-speed-head/Darn-Write.md",
       "created": "2026-12-19T20:51:00Z",
       "revised": "2026-12-19T20:51:00Z"
+    },
+    {
+      "id": 3191,
+      "handle": "B2",
+      "slug": "preflight-untracked-dot-lym",
+      "title": "Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "preflight",
+        "fabric"
+      ],
+      "issues": [
+        515
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #515](https://github.com/Knatte18/loomyard/issues/515).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/`.\n\nA run halted at Preflight, its first row, before any work, because the worktree-clean check counted lym's own `.lym/` directory as an uncommitted code change.\n\nHalt note, quoted:\n\n```\nloom halted blocked at Preflight\npreconditions not met: worktree-clean: uncommitted code changes: ?? .lym/; way forward: commit or stash the code changes with git, and commit the _lym changes with `lym fabric commit`, then re-step; a session lym refuses the verb from reports status: FAILED and the orch runs it\nanomaly: escalation-to-human\nhistory: Preflight / stuck\n```\n\nWhy abnormal: `.lym/` holds lym's records, logs and traces, which lym itself writes into the worktree.\nNo agent or task change made it.\nA freshly stepped run should not need a human to commit or ignore lym's own state before Preflight passes.\nThe way forward offered (commit code changes with git) does not fit either, since `.lym/` is not code.\n\nWhat to do: have the worktree-clean check ignore `.lym/` (and the other lym-owned directories), or make lym ensure they are ignored in the worktree before the check runs.\nIf the directory can legitimately be untracked in some setup, make the refusal name that cause and its fix instead of the generic code-changes advice.\n\nProvenance: frosk-c1-replica-fix/loom-halt.md",
+      "created": "2026-12-19T20:51:05Z",
+      "revised": "2026-12-19T20:51:05Z"
     }
   ],
   "prime_owner": "neve",
