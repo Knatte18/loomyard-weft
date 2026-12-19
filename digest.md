@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:57:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:58:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-cli-misc
 
+- 12-19 19:58 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 19:57 settle by ly:RELAY: started an answerer for question #10316 from ly:test-cut-cli-misc:weaver, because an answerer reads the run's records before its question reaches the orch
 - 12-19 18:33 settle by ly:RELAY: relayed the answerer's answer to question #10277 to ly:test-cut-cli-misc:weaver, because the answerer answered within the run's records
 - 12-19 18:33 settle by ly:RELAY: recorded the answerer's decision "No test seam for a granted or waited lease through farmserve's Run in tier0" on question #10277 from ly:test-cut-cli-misc:weaver, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record, Scope: 'Production code of the six packages only where a rule moves into a pure function (D2), with no change of behaviour.' D5 'Deleted': 'the kept row or flow asserts the same outcome over a case that reaches the same branch; otherwise the case becomes a row of the kept test.' D4: the farmserve tier0 serve flow over a pipe dial covers admission, lease, refusal and update.
