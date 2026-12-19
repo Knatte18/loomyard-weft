@@ -1,50 +1,35 @@
 # Run the farm's WSL start probes only in a WSL distribution
 
-On a native Linux machine the own-user farm server failed its start probes with two demands that only apply to WSL:
-turn off Windows interop in `/etc/wsl.conf`, and turn off swap in the Windows user's `.wslconfig`.
-`farmserve.ProbeMachine` ran the interop, Windows-drive and swap probes on every machine without checking whether it was in WSL.
+The farm server's start probes demanded WSL settings from every machine.
+On a native Linux laptop, `lym peer start` in own-user mode therefore failed its farm server,
+asking for a `.wslconfig` swap setting and an `/etc/wsl.conf` interop setting.
 
-## What changes
-
-- `ProbeMachine` reads the kernel's release (`Probes.KernelRelease`, by default `/proc/sys/kernel/osrelease`).
-  It runs the interop and Windows-drive probes only when that release names a WSL kernel.
-  A machine whose release does not name WSL passes both, with or without an `/etc/wsl.conf`.
-  An unreadable release file is reported as a failure and counts as WSL, so the WSL probes still run.
-- The swap probe still runs on every machine.
-  Off WSL its way forward is `sudo swapoff -a` plus removing each swap's line from `/etc/fstab`.
-  In WSL it stays `swap=0` under `[wsl2]` in `.wslconfig`.
-- `peerservice` exports `KernelReleaseFile` and `WSLKernelRelease`, so the probe and `InWSL` share one test for a WSL kernel.
-- The serve and probe modes take `-test-kernel-release <path>` beside the other probe file flags.
-  `farmkit.ProbeFlags` points it at a WSL2 kernel release, so test servers still probe as a WSL farm machine.
+The interop and Windows drive probes now run only in a WSL distribution.
+The swap probe still runs on every machine, because a run's files live in memory and a swap would page them to disk.
+Only its way forward differs:
+in WSL it names the `.wslconfig` setting,
+and elsewhere it names `sudo swapoff -a` and the `/etc/fstab` line or systemd swap or zram unit that turns the swap on at boot.
+`docs/gate-farm.md` and the `farmserve` package doc say the same.
 
 ## Design decisions
 
-- **Swap stays refused on native Linux, with a Linux way forward.**
-  The swap probe is there because a run's files live in memory, in the RAM root, and a swap would page them to disk.
-  That risk is the same on native Linux, so the probe stays and only its way forward changes.
-  A machine like Neve still has to turn swap off before it can serve.
-- **WSL is detected from the kernel release alone, not from `peerservice.InWSL`.**
-  The farm server starts from a systemd unit in a distribution with interop off.
-  There, neither `WSL_DISTRO_NAME` nor the WSLInterop file is present, so the kernel release is the only reliable signal.
-  Because the signal is a file, tests can point it at recordings, the same way they do for the other probe files.
-- **Recordings.** `neve-osrelease` was recorded on Neve.
-  `septim-osrelease` was not recorded: it is rebuilt from the kernel release that the other Septim recordings' version lines name, and `sources.yaml` marks it that way.
-
-## Tests
-
-`TestProbeMachine`, which replaces the root-only table, adds rows for:
-
-- a native Linux machine with swap and no `/etc/wsl.conf`: refused for its swap alone, with the `swapoff` way forward and no interop or drive line;
-- a WSL distribution with the same swap and no settings file: refused for swap through `.wslconfig` and for interop.
-
-`TestProbeReaders` reads both kernel-release recordings.
+- A machine counts as WSL when the `WSLInterop` binfmt file exists or the kernel release names Microsoft.
+  A server started from a systemd unit with interop off sees only the release,
+  and a custom WSL kernel with interop on may show only the file.
+- `WSL_DISTRO_NAME`, which `peerservice.InWSL` also reads, is not consulted by the probe.
+- An unreadable kernel release counts as WSL, so the WSL probes still run, and the read error is reported as a refusal.
+- `peerservice` now exports `KernelReleaseFile`, `WSLInteropFile` and `WSLKernelRelease`, so both packages share them.
+- The serve mode gains `-test-kernel-release` and `-test-wsl-interop`, which replace the files the probe reads.
+- The `septim-osrelease` test fixture was rebuilt by hand from a kernel version recorded earlier, not captured
+  from the machine, and its `sources.yaml` entry says so.
 
 ## To check by hand
 
-On Neve, after `sudo swapoff -a`, start the own-user farm server again (`lym peer start`).
-The start probes should pass without any WSL demand.
+- Run `lym peer start` in own-user mode on a native Linux machine:
+  with swap on, the farm server should refuse for the swap alone with the Linux way forward,
+  and with swap off it should not refuse for any WSL setting.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** farmserve
+**Blast radius:** farm
