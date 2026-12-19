@@ -1,6 +1,6 @@
 # Cost-baseline gate halts a run for a 0.1 s CPU overshoot
 
-`cost-baseline-gate-noise-floor` · Task · bug, gate, shed · running · Drift-Expect
+`cost-baseline-gate-noise-floor` · Task · bug, gate, shed · running · Darn-Write
 
 Imported from [issue #508](https://github.com/Knatte18/loomyard/issues/508).
 
