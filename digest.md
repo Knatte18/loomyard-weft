@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:27:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:27:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 test-fold-adoptcli
+
+- 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T22 test-fold-cleanupcli
 
@@ -75,10 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T24 test-fold-hubgeom
 
 - 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T23 test-fold-adoptcli
-
-- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
@@ -850,7 +851,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 14:47 board-write by ly:orch: changed P1 peer-machines: status done → none
 - 12-19 14:46 board-write by ly:orch: changed P1 peer-machines: status none → done
-- 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of peer-machines in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## T5 dobby-pass-wave-followup-a0c69b
 
@@ -1583,7 +1583,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## closed-area
 
 - 12-18 21:24 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-18 20:27 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## burler-fix-gate-no-comment-lint
 
