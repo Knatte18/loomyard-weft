@@ -7,5 +7,6 @@
       "title": "No per-group measurement calls; tier1 only",
       "digest": "b240d7dcc122f8ab002e522da8a03c494dff581baaa7438ba3666e912ec2d1c8"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
