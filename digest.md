@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:27:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:27:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 test-fold-cleanupcli
+
+- 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T8 test-fold-machinecli
 
@@ -74,10 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T23 test-fold-adoptcli
 
 - 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T22 test-fold-cleanupcli
-
-- 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
@@ -1839,5 +1840,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 20:40 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-18 20:32 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 20:28 board-write by operator: changed F2 trial-step3-rer-1b9c97-decisions: depends_on; removed T4 trial-step3-rerun-cs-sbone; removed T28 burler-fix-no-review-on-resume
-- 12-18 20:27 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
