@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-pause-followup-ed4690",
+  "handle": "T18",
+  "title": "Carry an in-process pass's gate to its Land pull, review fetch, bench archive pushes and gone-pair reconcile",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "255c945f48646f30b8c6296984d00b969416bd0a",
+  "landing_time": "2026-12-19T17:43:13Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
