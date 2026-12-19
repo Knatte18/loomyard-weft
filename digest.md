@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:17:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:18:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
@@ -1573,6 +1573,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 10:18 board-write by operator: changed T10 farmlive-release-only: depends_on; removed T16 farmlive-test-sleep
 - 12-19 10:17 board-write by operator: removed T4 trial-step3-rer-c9a015-decisions; removed U1 step-trial-step3-rer-c9-531fcad3
 - 12-19 10:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-862009c9`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which the entry types rule never makes a task, so I set triage_skip on it and made no task.
 - 12-19 10:16 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-862009c9, because the note-to-task row gives the module the line's notes
