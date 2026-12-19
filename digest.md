@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:46:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:46:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 farm-probe-wsl-o-followup-c9700c
+
+- 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
+- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
+- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## tent-session-bytes-overrun
 
@@ -79,11 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: depends_on, because Triage release: waits the line lists, plus the pause-gate task sharing internal/fabricengine.
 - 12-18 19:53 board-write by ly:triage: changed T14 dobby-pass-panic-containment: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of dobby-pass-panic-containment: group of one note, bug type becomes darn task; solid since it touches lock and re-exec handling.
 - 12-18 19:52 board-write by ly:orch: created B2 dobby-pass-panic-containment (note), because Finding F4 of dobby-runs-in-process round 2, accepted at the hard cap and left as follow-up
-
-## E4 farm-probe-wsl-o-followup-c9700c
-
-- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
-- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## farm-probe-wsl-only-on-wsl
 
@@ -909,7 +910,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 14:08 board-write by ly:orch: changed T4 beam-stop-strands-runs: depends_on
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: released, status draft → none, because Release of the darn task made from note B1 by triage; its waits are set.
 - 12-18 10:47 board-write by ly:triage: changed T4 beam-stop-strands-runs: depends_on, because Waits of note B1 named in the triage line; release of its darn task.
-- 12-18 10:46 board-write by ly:triage: changed T4 beam-stop-strands-runs: handle B1 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage of note B1 alone: bug note becomes a draft darn task, profile light, by lym board entry-types.
 
 ## typing-lag-no-status-job
 
