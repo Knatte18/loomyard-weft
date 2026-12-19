@@ -1,0 +1,74 @@
+{
+  "session_id": "aff99f64-98a2-48c2-87d6-18480c00860b",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 152,
+  "cache_write_tokens": 539400,
+  "cache_read_tokens": 7819291,
+  "output_tokens": 89133,
+  "cost_usd": 4.8762187,
+  "started": "2026-12-19T12:57:16Z",
+  "ended": "2026-12-19T13:12:32Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 82,
+      "cache_write_tokens": 236529,
+      "cache_read_tokens": 5759405,
+      "output_tokens": 48074,
+      "cost_usd": 3.296334
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 70,
+      "cache_write_tokens": 302871,
+      "cache_read_tokens": 2059886,
+      "output_tokens": 41059,
+      "cost_usd": 1.5798847
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a0b08b2f073daa0ac.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 65440,
+      "cache_read_tokens": 181427,
+      "output_tokens": 7462,
+      "cost_usd": 0.27452540000000003
+    },
+    {
+      "id": "agent-a89ec3e761caefcef.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 22,
+      "cache_write_tokens": 68600,
+      "cache_read_tokens": 579058,
+      "output_tokens": 12205,
+      "cost_usd": 0.4094056
+    },
+    {
+      "id": "agent-ab9d5a5481cd64d06.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 10,
+      "cache_write_tokens": 56955,
+      "cache_read_tokens": 168066,
+      "output_tokens": 2367,
+      "cost_usd": 0.19969069999999997
+    },
+    {
+      "id": "agent-ae454d760da68e02d.jsonl",
+      "role": "darn-subagent",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 28,
+      "cache_write_tokens": 111876,
+      "cache_read_tokens": 1131335,
+      "output_tokens": 19025,
+      "cost_usd": 0.6962630000000001
+    }
+  ]
+}
