@@ -80,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 3h<br>5m | testkit |
+| U1 |  | **Decide on a second test-cut batch from test-cut-shuttle's result** | [`test-cut-second-wave`](design-test-cut-second-wave.md) | T1 |  | 3h<br>6m | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -104,6 +104,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **Fold lym wait-only processes and heap-profile each long-lived kind**<br>• Fold the processes that only wait for another into the ones they wait on, load only what each verb needs, and measure every long-lived kind before and after | [`lym-wait-process-fold`](design-lym-wait-process-fold.md) | darn | Code-Burler-Fix | neve | `A [1]` | 47m<br>47m | loom, shed, gate |
 
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light |  | 1 |  | 0m<br>0m | shuttle, claude |
+
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -117,12 +123,6 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **A landing notice waits for the batched dobby report instead of reaching the orch at once**<br>• testtiming-redundancy-memory landed at 19:06 on 2026-12-19; its notice reached the orch only in a batched dobby report about 40 minutes later | [`land-notice-missing-on-landing`](design-land-notice-missing-on-landing.md) | darn · light | T5 |  |  | 1h<br>55m | dobby, creel |
 | T6 | **Cost gate halts a run on baselines set by landings the branch lacks** | [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md) | darn · solid | T21 |  |  | 53m<br>52m | gate, loom |
-
-### Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | `draft` **An account keeps a stale five-hour reading after its plan dropped the window**<br>• lym claude account show still lists a five-hour reading for B from 2026-12-10, marked stale, though B plan has no five-hour window now | [`stale-five-hour-window-shown`](design-stale-five-hour-window-shown.md) | darn · light |  |  |  | 0m<br>0m | shuttle, claude |
 
 ### Research (1)
 

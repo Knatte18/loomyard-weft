@@ -1,6 +1,6 @@
 # An account keeps a stale five-hour reading after its plan dropped the window
 
-`stale-five-hour-window-shown` · Task · bug, shuttle, claude · draft
+`stale-five-hour-window-shown` · Task · bug, shuttle, claude
 
 ## What happened
 
