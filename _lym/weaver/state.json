@@ -259,7 +259,7 @@
         "09-shedrecipe-cut"
       ],
       "profile": "dag",
-      "estimate": 340886,
+      "estimate": 343982,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -275,7 +275,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 123524,
+        "read_union": 126620,
         "cards": [
           {
             "card": 9,
@@ -283,7 +283,7 @@
             "reads": {
               "file:_lym/landing/test-cut-figures.md": 768,
               "file:internal/shedrecipe/config_test.go": 4356,
-              "file:internal/shedrecipe/conformance_test.go": 1644,
+              "file:internal/shedrecipe/conformance_test.go": 4980,
               "file:internal/shedrecipe/entries_aheadcheck_test.go": 1764,
               "file:internal/shedrecipe/entries_batten_test.go": 3960,
               "file:internal/shedrecipe/entries_block_test.go": 1164,
@@ -298,7 +298,7 @@
               "file:internal/shedrecipe/entries_discussionwrite_test.go": 2784,
               "file:internal/shedrecipe/entries_drift_test.go": 1152,
               "file:internal/shedrecipe/entries_format_test.go": 1392,
-              "file:internal/shedrecipe/entries_gate_test.go": 5904,
+              "file:internal/shedrecipe/entries_gate_test.go": 5664,
               "file:internal/shedrecipe/entries_gatefixer_test.go": 1536,
               "file:internal/shedrecipe/entries_harden_integration_test.go": 444,
               "file:internal/shedrecipe/entries_harden_test.go": 4656,
@@ -1356,6 +1356,30 @@
       "cardShas": [
         "dc79245e124b14a0c7f71d962397b3d1a4a50017"
       ]
+    },
+    "9": {
+      "slug": "shedrecipe-cut",
+      "cards": [
+        "09-shedrecipe-cut"
+      ],
+      "cardHashes": {
+        "09-shedrecipe-cut": "8bbbdbc39f1de63b3d51e10ad272aede25961b1bfadff6b3fd22cd8035275271"
+      },
+      "startSha": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:08:20Z",
+      "begunAt": "2026-12-19T17:08:20Z",
+      "endedAt": "2026-12-19T17:20:38Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-shedrecipe-cut",
+        "status": "done",
+        "head_sha": "850726d9dc890ecdee491ca82578911ae64830ce"
+      },
+      "cardShas": [
+        "850726d9dc890ecdee491ca82578911ae64830ce"
+      ]
     }
   },
   "attempts": [
@@ -1398,13 +1422,24 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T17:01:35Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/09-shedrecipe-cut-a1.yaml",
+      "strandGuid": "00e4ad6e3941c7dcc36f1c1884c91c96",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:08:20Z"
     }
   ],
   "batchEnds": {
     "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
-    "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017"
+    "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
+    "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "dc79245e124b14a0c7f71d962397b3d1a4a50017"
+  "lastEnd": "850726d9dc890ecdee491ca82578911ae64830ce"
 }

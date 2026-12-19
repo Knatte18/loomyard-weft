@@ -1,0 +1,10 @@
+status: OK
+head_sha: 850726d9dc890ecdee491ca82578911ae64830ce
+journal: |
+  shedrecipe is done: 78 top-level tests and 8108 test lines, tier1 16 git calls and 16 processes (as before).
+  The construction table covers most narrow refusal tests; most of the line cut came from deleting them and their sibling rows.
+  Keep new doc comment lines under 120 characters and break them at sentence or clause ends, or the card gate's cold fixer adds a fix commit.
+  Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+reads:
+  - path: _lym/landing/test-cut-figures.md
+    holds: "before rows per package and the finished Deleted tests sections for sheddriver and shedrecipe"

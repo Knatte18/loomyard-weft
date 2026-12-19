@@ -50,3 +50,13 @@ Reads:
 - `internal/shedrecipe/conformance_test.go`: the construction table: each registry entry's minimal env, config and refusals
 - `internal/shedrecipe/entries_gate_test.go`: the gate vocabulary table and gateCapableEntries
 - `internal/shedrecipe/entries_simple_test.go` lines 21-214: nilFabricOpener, zeroEnvField and simpleEntryCases
+
+## Batch 09-shedrecipe-cut, attempt 1
+
+shedrecipe is done: 78 top-level tests and 8108 test lines, tier1 16 git calls and 16 processes (as before).
+The construction table covers most narrow refusal tests; most of the line cut came from deleting them and their sibling rows.
+Keep new doc comment lines under 120 characters and break them at sentence or clause ends, or the card gate's cold fixer adds a fix commit.
+Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for sheddriver and shedrecipe
