@@ -33,3 +33,9 @@ where its decision named `lym gate report`.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a9787b -->
+- Ruled by arbiter on 2026-12-19, on finding F6, at round 1 at Code-Bouncer of run run-scripts-in-repo-language: Option (b): add no foreign-script row when the hub's language row lists no source extension (the none row). Such a hub keeps every interpreter, perl, ruby and php included. Add a TestRows_PatternsDenyAndAllow row that pins this. Hubs whose row lists source extensions keep the refusal and its steer unchanged.
+<!-- /lym:ruling arbiter-r1-a9787b -->
