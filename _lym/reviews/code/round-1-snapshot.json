@@ -7,5 +7,6 @@
       "title": "Approve's default slots: shown and confirmed, never silent",
       "digest": "8d450c7c56466ca46287dbb94c95da3a764abd1db53df1d5d6327fa9ed5facf0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
