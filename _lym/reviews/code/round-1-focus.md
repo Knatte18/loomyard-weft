@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "Creation and repair paths: does any path resolve a worktree through Resolve, ResolveWorktree, ResolveWithin or ResolveInside (internal/lymcwd/lymcwd.go) before its .lym-anchor is written, or in order to write, restore, remove or clean up a worktree with no marker? Trace pair creation, clone, anchor repair, teardown and prune on a subdirectory-anchored hub, and check the way forward that the ErrAnchorNotRecorded message states."
+  - "Callers that swallow or branch on a resolver error: check how each now behaves on ErrAnchorNotRecorded, and whether any falls back to the root, skips a guard, or aborts a hub-wide loop over one unmarked worktree. Start with internal/fabriccli/roleguard.go, internal/fabriccli/fabric.go, internal/gitshimcli/cli.go, internal/hubgeom (primeofhub, nearestlive, spawnorder, autonomy) and internal/beamcli (hubstop, autonomytoggle)."
+  - "Remaining root fallback: NamedWorktree keeps it, on the stated ground that it serves worktrees not yet made. Settle for its callers (including internal/fabricengine/failedpush.go, junction.go, anchorstop.go and hubgeom) whether any names a worktree already on disk and then writes or reads lym files under the resulting location, so the failure the goal describes can still occur."
+  - "The stray write itself: trace how the pusher's pre-push check (newPusherPrePushCheck, announcedBefore, shedrun.RescueNoticeFile) and other background processes obtain their location, and confirm the change closes that path; then weigh the diff against both defects in the goal, including the record's write order and the suggested guard on writers under .lym/."
+  - "The prime-anchor condition in madeWorktreeAnchorRel: is deriving the prime's name from the hub directory sound for every layout a resolver sees (non-hub repositories, a hub mid-clone, linked worktrees outside the hub, the records sibling), and do the doc comments, ResolveWorktree's and NamedWorktree's included, and pattern/PATTERN-cwd-resolution.md state the resulting behaviour accurately?"
+  - "Test coverage in internal/lymcwd/lymcwd_test.go and elsewhere: do the cases exercise the records sibling and the fallback cases the change keeps, and do fixtures in other packages that build unmarked worktrees beside a subdirectory-anchored prime still test what they say?"
+---
+
+Seeded from the decision record (a board import with a goal only, no plan) and the two-commit diff, which changes `internal/lymcwd` and one PATTERN file.
