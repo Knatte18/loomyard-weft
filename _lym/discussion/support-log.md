@@ -78,12 +78,22 @@ Every lens fork returned a report: interactions, existing-paths, bound-breaker, 
 - F4 (a carried gate call writes no costs): fixed; D3's tier0 and D9's tier1 calls take `--no-carry`, and D3 names the start-time evidence.
 - F5 (D4 missed `auditseverity_test.go`): fixed; D4 states a rule over every other tier1 test in `package websterengine`.
 
+### Round 3
+
+- F1 (D5 still listed the dropped run-level flow): fixed; D5's bullet goes, a sentence below the list says the run level has no flow, and D2 lists the run-level outcomes after the spawn.
+- F6 (the bracket flows need the `shuttlefake` stand-ins D3 bars): fixed; D5's bracket narrows to begin-batch, the failed-batch re-check and accept-audit, D6's to begin-batch, recover-batch's re-check path and accept-audit.
+  Record-batch, the recover spawn and attach, the uncommitted-paths prompt, the secret-path guard and the parent-merge wedge stay in their existing tests as standing fakes, named in D5 and D6.
+- F7 (`TestRun_RefusesBeforeSpawn` stands on fakes D3 deletes): fixed; D3, D4, Scope and their criteria exempt what it builds on.
+- Fixer self-check: the exemption covers every test kept as a standing fake, the record, recover and parent-merge tests included;
+  `recordAudit` and `writesEngine` join D3's stand-in list; D2 gains record-batch's secret-path outcome;
+  accept-audit on a contract file is named with its kept test; D5 states that it keeps three flows against the added entry's four.
+
 ## Question ledger
 
 - Q1 Core package or in-package pure functions? Auto-pick: new leaf package `internal/webstercore` (D1). Rationale: matches `fabriccore` and `loomcore`, and its imports make "no I/O" checkable.
 - Q2 One core for both packages? Auto-pick: yes (D1). Rationale: one run-state vocabulary.
 - Q3 What happens to `fakeGit` and the `planindex` fakes? Auto-pick: deleted, their tests replaced by rows and flows (D3). Rationale: `PATTERN-test-stand-ins`.
-- Q4 Which tests stay above tier0? Auto-pick: the flows of D5 and D6, the verify-parity test, the parent-merge wedge, the tmux test and the smoke tests. Rationale: each proves wiring or a critical break no row can.
+- Q4 Which tests stay above tier0? Auto-pick: the flows of D5 and D6, the verify-parity test, the parent-merge wedge test as a standing fake, the tmux test and the smoke tests. Rationale: each proves wiring or a critical break no row can.
 - Q5 Add a PATTERN entry? Auto-pick: no; the parent's added entry rules out a PATTERN entry of this task's own (D10).
 - Q6 How are the figures measured? Auto-pick: test lines and top-level test counts by file, tier1 git calls from `lym gate report`'s `package_costs`, a rise stated with `lym gate baseline raise` (D9). Rationale: the board entry and `PATTERN-test-speed`.
 - Q8 Refresh the redundancy report's sections? Auto-pick: yes, with a `-pkg` run (D11). Rationale: the cut leaves it naming deleted tests; raised by the existing-paths lens.
