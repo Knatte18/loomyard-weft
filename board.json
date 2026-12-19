@@ -623,7 +623,7 @@
       "isolated": false,
       "brief": "Live after figures of the processes whose heap grows while they wait",
       "body": "## Problem\n\nThe fold of wait-only processes and the start heap cut (lym-wait-process-fold) were measured from a test at each waiting command's start only.\nThe heap a process grows while it works was not measured after the change, nor after the object-cache bound of lym-idle-process-memory.\nThe before table, from the installed binary with eleven runs in flight: a waiting loom step 167-227 MB anonymous, beam dobby 264 MB, the board worktree's loom pusher 299 MB.\n\n## Scope\n\nOnce both changes are installed, read the anonymous memory (/proc/\u003cpid\u003e/smaps_rollup) of a waiting loom step, the dobby and the pusher, and of all of one Go-driven run's processes, and compare with the before table.",
-      "status": "running · Describe",
+      "status": "running · PR-Review",
       "created": "2026-12-19T19:23:14Z",
       "revised": "2026-12-19T19:24:23Z",
       "released": "2026-12-19T19:24:26Z",
