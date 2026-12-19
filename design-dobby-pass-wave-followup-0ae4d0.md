@@ -1,6 +1,6 @@
 # Read llm driver strand state from a file in battenshed: skip idle probe passes and fix the late-strand revive
 
-`dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten
+`dobby-pass-wave-followup-0ae4d0` · Task · enhancement, dobby, batten · starting · Worktree-Create
 
 Depends on: [`dobby-pass-panic-containment`](design-dobby-pass-panic-containment.md)
 
