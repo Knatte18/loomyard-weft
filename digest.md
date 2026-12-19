@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:28:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:30:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-hubreconcile
+
+- 12-19 20:30 settle by ly:RELAY: started an answerer for question #10375 from ly:test-fold-hubreconcile:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T6 stale-branch-baseline-halt
 
@@ -105,12 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 20:27 board-write by ly:orch: changed T8 test-fold-machinecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T8 test-fold-machinecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-hubreconcile
-
-- 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
@@ -1666,14 +1667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-release-swa-followup-73d2f5
 
 - 12-18 20:43 landing by ly:DOBBY: farm-release-swa-followup-73d2f5: landed as aef95feacdff
-
-## trial-step3-rerun-cs-sbone
-
-- 12-18 20:29 landing by ly:DOBBY: trial-step3-rerun-cs-sbone: landed as 688148afa672
-
-## burler-fix-no-review-on-resume
-
-- 12-18 20:28 landing by ly:DOBBY: burler-fix-no-review-on-resume: landed as 688148afa672
 
 ## Events with no entry
 
