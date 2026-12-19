@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · running · Drift-Baseline
+`test-cut-webster` · Task · enhancement, testkit · running · Parts-Write
 
 Decision record: [Sketch](decision-test-cut-webster.md)
 
