@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:30:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:30:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-hubreconcile
+
+- 12-19 21:30 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:31 settle by ly:RELAY: relayed the answerer's answer to question #10375 to ly:test-fold-hubreconcile:darn, because the answerer answered within the run's records
+- 12-19 20:30 settle by ly:RELAY: started an answerer for question #10375 from ly:test-fold-hubreconcile:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T11 landing-batch-keeps-place
 
@@ -395,14 +404,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: depends_on, because the waits the triage line names for the note; lym-idle-process-memory also touches internal/beamcli
 - 12-19 18:32 board-write by ly:triage: changed T2 land-notice-missing-on-landing: handle B1 → T2, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of the lone note B1: a bug becomes a darn task, profile light for an ordinary fix
 - 12-19 18:32 board-write by ly:orch: created B1 land-notice-missing-on-landing (note), because A lym bug goes on the board; the operator relied on this notice
-
-## test-fold-hubreconcile
-
-- 12-19 20:31 settle by ly:RELAY: relayed the answerer's answer to question #10375 to ly:test-fold-hubreconcile:darn, because the answerer answered within the run's records
-- 12-19 20:30 settle by ly:RELAY: started an answerer for question #10375 from ly:test-fold-hubreconcile:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:27 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:27 board-write by ly:orch: changed T7 test-fold-hubreconcile: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T7 test-fold-hubreconcile (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-gate-report
 
@@ -1624,9 +1625,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:44 settle by ly:RELAY: handed question #9708 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option widens scope. The decision record's "Added after Discussion (parent, 2026-12-18)" entry fixes v0.15.0 as the tag to bump to and says "copies the fixture into internal/tenting/agentpolicy/grants.yaml". It does not cover a v0.13.1 tag from tenter, nor folding this task into T6. Option (a) needs ten:orch to cut a new tag from v0.13.0, which only ly:orch can ask for. Option (b) ends this task and retargets T6, a cross-run change. Recording the choice with lym loom decision add replaces the parent's entry, so the orch decides it.
 - 12-18 21:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:44 settle by ly:RELAY: started an answerer for question #9708 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:30 settle by ly:RELAY: relayed ly:orch's answer to question #9683 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-18 21:30 settle by ly:RELAY: handed question #9683 on to ly:orch, because the answerer escalated: The decision record (Added after Discussion, parent, 2026-12-18) says the writer hands off with a halt naming the wait until tenter v0.15.0 exists. It says the orch resumes the run when ten:orch reports the tag. That matches the asker's plan to stay halted. The record says nothing about the red-first gate holding that handoff, or about adding the test in the same commit as the bump. How to get a halt handoff past the gate is a choice the record leaves open, and the orch controls the resume. I am in doubt, so the orch decides.
-- 12-18 21:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## raddle-cross-hub-depends
 
@@ -1801,5 +1799,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:38 settle by ly:AUTONOMY: started the triage agent ly:triage over cost-baseline-gate-noise-floor, tenter-bytes-notice-names-no-run, review-fix-login-file-rule, because the note-to-task row gives the module the line's notes
 - 12-18 21:38 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:38 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T2 budget-findings-halt-landing
-- 12-18 21:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
