@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-19T17:02:50Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/landing/summary.md",
+      "at": "2026-12-19T17:21:13Z",
+      "started_at": "2026-12-19T17:03:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T17:16:29.122236381Z",
+          "end": "2026-12-19T17:16:29.145213417Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T17:16:29.234803003Z",
+          "end": "2026-12-19T17:21:11.595524904Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-19T17:21:11.67423986Z",
+          "end": "2026-12-19T17:21:11.680044106Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-19T17:21:11.758316033Z",
+          "end": "2026-12-19T17:21:11.936961737Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-19T17:21:12.002117933Z",
+          "end": "2026-12-19T17:21:12.002478407Z"
+        }
+      ]
     }
   ],
   "product": {

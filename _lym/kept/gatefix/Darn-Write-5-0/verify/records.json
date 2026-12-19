@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e3eaa539f32284a38d6174a20b99dfd4",
+    "sessionId": "0d97b6f4-e5e2-4ce2-b99b-18a27b3199cd",
+    "engine": "claude",
+    "spawnedAt": "2026-12-19T17:19:21Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/.lym/shuttle/d0cd3870961b4efe1d9a518d1fa14924",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/.lym/shuttle/d0cd3870961b4efe1d9a518d1fa14924/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/fixture-pair-add-followup-603b7a/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-19T17:20:41Z",
+    "verdict": "passed"
+  }
+]
