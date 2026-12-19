@@ -1,0 +1,7 @@
+---
+round: 3
+focus:
+  - "`_lym/discussion/decision-record.md` D5, the `internal/creelcli` bullet and its acceptance criterion: for each TestCreelCLI step placed on a shared hub and daemon, does it depend on state the daemon or hub carries across steps? Check what `startDaemon` hands `creelengine.Run` (`internal/creelcli/cli_test.go:411-441`: fake delivery, daemon clock, bridge, `parentLive`), the one journal id counter (`internal/creelengine/fold.go:318`), asserted literal message ids or empty logs, added pairs, held hub locks, planted journal records and steps that need no daemon. Is every step's placement recorded in D5, with nothing left for Plan to find out?"
+  - "D3, the `internal/boardengine` skip bullet and its acceptance criterion: does each skip row reach the branch D3 says it pins (`SetOwners` at `internal/boardengine/ownerset.go:190`, `Board.writePushed` at `internal/boardengine/board.go:487` reached from `SetStatusPushed` at `board.go:435-436`, `commitBoardWriteAndPush` at `registrysetter.go:177`), and can the hosting flow use `t.Setenv` given `t.Parallel` in its ancestors (`statuspushed_integration_test.go:64`, `:107`, `:183`)?"
+  - "D4 and its acceptance criterion: which `internal/creelcli` builders are deleted (`newRig`, `newHookRig`, `addHub` in `cli_test.go`; `newSmokeHub` in `smoke_helpers_test.go:49`; `newBrokerHub` in `smoke_broker_test.go:121`, which builds on `newSmokeHub` at `:158`), and does that agree with the smoke helpers D4 keeps and the tests D5 keeps?"
+---

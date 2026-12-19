@@ -2,8 +2,8 @@
   "number": 1,
   "judge_subject": {
     "kind": "document",
-    "hash": "ae53a58f83a2387a4fd1565092fd46e08edf81b7c1e41c0298232caf3f59a63e"
+    "hash": "1e83af0fa0a043b7c10f7f39b13bdbae1cdad82fced14457f8f43a3e43babff6"
   },
-  "judge_base": "155f9bc8dbcfd4d7f5f596855966a12364dbc77e",
-  "judge_at": "2026-12-19T14:48:59Z"
+  "judge_base": "acb0fb92bb08fe74311249335ebdbdbbfba393f6",
+  "judge_at": "2026-12-19T15:04:16Z"
 }

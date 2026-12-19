@@ -1,11 +1,11 @@
 {
-  "current_producer": "Discussion-Bouncer",
+  "current_producer": "Arras",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Discussion-Bouncer",
-    "last": "Discussion-Burler-Fix → bounced to Discussion-Bouncer",
+    "now": "Arras",
+    "last": "Discussion-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -150,6 +150,14 @@
       ],
       "budget_exempt": true,
       "routed_to": "Discussion-Bouncer",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-board-creel-slack/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-12-19T15:05:30Z",
+      "started_at": "2026-12-19T15:04:15Z",
       "block": "Motif"
     }
   ],
