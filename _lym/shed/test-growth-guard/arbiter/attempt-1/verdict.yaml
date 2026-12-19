@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  A decision escalation at round 1, below the hard cap, with the task's scope closed and no refusal named.
+  Its one decision finding, F5, asks whether a test count rise may keep dropping the package's cost baselines.
+  The board entry names one way out of a count finding, `lym gate baseline raise <package> --reason <why>`, which is the cost rise's verb with no extra flag.
+  The change description already states the coupling under its design decisions ("One raise verb").
+  The narrower reading is option (a): keep the coupling in the diff and state it where runs read it.
+  The raise Long help already says the verb drops the cost baselines in every tier. The test count section of pattern/PATTERN-test-speed.md does not say so, which leaves a small doc fix.
+  So F5 is ruled in scope for the next round's fixer. The round needs another round anyway, because the reviewers have to re-review the fixer's F1-F3 code changes, and the round-2 focus already covers F5.
+verbs:
+  - |-
+    lym loom circling continue test-growth-guard --in-scope F5 --why "Arbiter ruling F5: option (a). ..."
+rulings:
+  - finding: F5
+    call: |-
+      Option (a): keep the one raise verb, so a test count rise also drops the package's cost baselines until the task lands. Do not add a count-only raise kind. The fixer adds a sentence to the test count section of pattern/PATTERN-test-speed.md saying the rise also drops the package's cost baselines until the landing sets them again.
