@@ -1,6 +1,6 @@
 # A landing during another landing's deploy fails that deploy
 
-`deploy-race-two-landings` · Task · bug, deploy, landing · running · Darn-Write
+`deploy-race-two-landings` · Task · bug, deploy, landing · running · Drift-Verify
 
 Two landings close together on `main` make the first one's deploy fail.
 
