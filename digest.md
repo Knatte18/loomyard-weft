@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:37:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:37:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 test-cut-webster
+## test-cut-webster
 
+- 12-19 15:37 settle by ly:RELAY: recorded the answerer's decision "The redundancy criterion follows the per-task report; D6's tented reset step is not dropped" on question #10115 from ly:test-cut-webster:plan, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record: 'Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file' (The file is not committed; the plan names the stderr line and the candidate list as the evidence), the acceptance criterion on docs/benchmarks/test-redundancy.md and D11; D6 'reset: host and tented, the pair's own branch only, planted links refused, the records push'; Constraints, PATTERN-test-speed 'tests call t.Parallel unless they touch process-global state'.
 - 12-19 15:37 board-write by operator: replaced the decision record of T9 test-cut-webster
 - 12-19 15:37 settle by ly:RELAY: started an answerer for question #10115 from ly:test-cut-webster:plan, because an answerer reads the run's records before its question reaches the orch
 - 12-19 15:18 board-write by operator: replaced the decision record of T9 test-cut-webster
