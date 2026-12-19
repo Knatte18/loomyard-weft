@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:24:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T21:28:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 landing-batch-keeps-place
+
+- 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
 
 ## test-fold-cleanupcli
 
@@ -878,7 +882,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
 - 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
 - 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
-- 12-18 21:24 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Draft offer closed-area: T6 overlaps both small tenting fixes on internal/tenting, which go first since they unblock tented runs now
 
 ## U2 step-cold-restore-sent-32a623a0
 
@@ -1278,7 +1281,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 settle by ly:RELAY: handed question #9791 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record of tent-session-bytes-overrun has only a Goal; its Scope, Decisions and Constraints are empty, it has no "Added after Discussion" entry, and the run has no plan. The board entry says only that "a fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless"; it names no figure and no route. Four hand-on cases hold. The choice between a tenter fixture change with a release, carrying the budget change on tent-policy-agent-cache (T6), or another figure or route is a design choice the record leaves open. Option (a) widens the run's scope into the tenter hub (the entry's touches are internal/tenting/agentpolicy and docs/tenter-network.md). Option (b) changes T6's D9 "budgets unchanged", which needs a view across runs. The asker also wants the answer recorded with `lym loom decision add`, and the answerer records no decision. Asker's findings, not verified here: the overruns come from tented .NET restores on cs (about 1.9k sent on each of 16 parallel CONNECTs), and it proposes session_bytes 1048576; TestAgentPolicy_MatchesTenterLymAgentTestData pins grants.yaml to tenter's fixture at the go.mod version (v0.13.1), and every tenter tag through v0.15.0 says 16384.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
 
 ## peer-approve-hubs-slots
 
@@ -1570,7 +1572,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:28 run-start by ly:DOBBY: started the run's first pass
-- 12-18 21:28 board-write by operator: created T3 creel-machine-mail-link-gate (task)
 
 ## red-first-prose-only-pass
 
@@ -1582,7 +1583,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## beam-stop-strand-followup-637556
 
 - 12-19 09:20 landing by ly:DOBBY: beam-stop-strand-followup-637556: landed as b2b39f6fcf5b
-- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
 
 ## api-retry-prompt-new-wording
 
@@ -1624,19 +1624,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:30 settle by ly:RELAY: handed question #9683 on to ly:orch, because the answerer escalated: The decision record (Added after Discussion, parent, 2026-12-18) says the writer hands off with a halt naming the wait until tenter v0.15.0 exists. It says the orch resumes the run when ten:orch reports the tag. That matches the asker's plan to stay halted. The record says nothing about the red-first gate holding that handoff, or about adding the test in the same commit as the bump. How to get a halt handoff past the gate is a choice the record leaves open, and the orch controls the resume. I am in doubt, so the orch decides.
 - 12-18 21:30 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 21:29 settle by ly:RELAY: started an answerer for question #9683 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9666 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-18 21:28 settle by ly:orch: decision add: Loopback through tenter's lym-agent fixture at v0.15.0, because The pin test keeps our policy equal to tenter's fixture, so tenter must move first; the tent's own loopback is private to it, so a policy-wide allow opens no host port, and keeping the fix here rather than in T6 lets C# tests run without waiting on budget-findings-halt-landing.
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 settle by ly:RELAY: handed question #9666 on to ly:orch, because the answerer escalated: The records leave the choice open and the answer would widen the run's scope. The entry's Goal asks for loopback bind and connect "for the language rows that need it, at least C#, without opening other local TCP". The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and there is no plan. The asker's options (a) and (b) both go beyond the entry: a policy-wide `network.local_tcp: allow` opens loopback for every language row, which the Goal's "for the language rows that need it" does not state; a new tenter-hub task and a v0.15.0 release, retargeting T6, and folding this task into T6 are cross-run and cross-repo changes. Choosing between waiting on a tenter release and folding into T6 needs a view across runs, which the answerer does not have.
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 settle by ly:RELAY: started an answerer for question #9666 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:24 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-cross-hub-depends
 
 - 12-19 08:54 landing by ly:DOBBY: raddle-cross-hub-depends: landed as 0ff86b5f2720
 - 12-19 08:54 board-write by operator: removed T7 raddle-cross-hub-depends
-- 12-18 21:26 run-start by ly:DOBBY: started the run's first pass
 
 ## budget-findings-halt-landing
 
@@ -1646,20 +1638,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 21:29 landing by ly:DOBBY: creel-machine-ma-followup-2b2ddd: landed, commit unknown
 - 12-18 21:29 board-write by operator: removed T8 creel-machine-ma-followup-2b2ddd
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:28 board-write by operator: changed T8 creel-machine-ma-followup-2b2ddd: status running · Raddle-File → done
-- 12-18 21:28 settle by ly:RELAY: relayed ly:orch's answer to question #9667 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
-- 12-18 21:28 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:27 settle by ly:RELAY: relayed ly:orch's answer to question #9662 to ly:creel-machine-ma-followup-2b2ddd:raddle, because the orch answered the forward of the question
-- 12-18 21:27 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-
-## dobby-catchup-board-ahead
-
-- 12-18 21:28 landing by ly:DOBBY: dobby-catchup-board-ahead: landed as 945d779a1c5d
-
-## trial-step3-rer-1b9c97-decisions
-
-- 12-18 21:27 landing by ly:DOBBY: trial-step3-rer-1b9c97-decisions: landed as 529159ce1fbf
 
 ## Events with no entry
 
@@ -1824,6 +1802,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:38 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 21:38 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; removed T2 budget-findings-halt-landing
 - 12-18 21:30 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 21:27 board-write by operator: changed T9 beam-stop-strand-followup-637556: depends_on; changed T7 raddle-cross-hub-depends: depends_on; changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; changed F2 trial-step3-rer-c9a015-decisions: depends_on; removed T15 dobby-catchup-board-ahead; removed T3 trial-step3-rer-1b9c97-decisions
-- 12-18 21:24 board-write by ly:orch: changed T4 tent-local-tcp-blocks-vstest: released, status draft → none; changed T5 tent-session-bytes-overrun: released, status draft → none, because Draft offer closed-area: release T4 and T5; no operator hold, farm wait or disabled tool in their bodies
 
