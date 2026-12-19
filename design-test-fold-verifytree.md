@@ -20,5 +20,5 @@ This task does the same for this package.
 
 ## Measure
 
-State the package's processes, git calls and top-level tests before and after in the change description, from the gate's cost figures, measured on the same host.
+State the package's processes, git calls and top-level tests before and after in the change description. Before is the package's tier2 baseline in `lym gate report` package_costs on the farm; after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip. No base checkout and no call on this machine.
 The aim is a clear drop in processes and git calls, not in lines.
