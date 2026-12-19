@@ -1,0 +1,27 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "70f409b3f5e7d1986b227a7e236325ea44427683",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    },
+    {
+      "title": "Reedengine's rig may span three files for the Linux-only pty harness",
+      "digest": "a679165c7aa2f0aa48cbeb33f9d49244f9d003929bce209faa8da853afdaa87d"
+    },
+    {
+      "title": "Reedengine's tier0 tests of no admitted kind are folded, not admitted",
+      "digest": "e973ed3e9339a490df29c613f9bc82aee132e868f44b81e2ec3275a2460c7caf"
+    }
+  ]
+}
