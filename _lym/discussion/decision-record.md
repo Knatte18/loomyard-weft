@@ -40,9 +40,20 @@ A decision a test today reaches only by driving a producer call, a step, a verb 
 moves into an unexported pure function in the same package, with one `tier0` table test.
 The function takes a fact struct the package declares, which the caller fills from what it read,
 and returns a decision value of the package's own type; the caller keeps its reads and effects and acts on that value.
+A read that today runs only on some branches, or after an effect of the same call, keeps its branch and its order:
+the decision is split into ordered stages, each a pure function over the facts read before it,
+and the caller makes each read and effect between stages in the order the merge base makes them.
+Each stage counts as a moved function of its own, with its own `tier0` table test.
+A fact carries its read's error as a value, and a stage consults it only on the branch that reads it today.
+In `shedadapters` this holds for the Bouncer's settle path:
+the `LiveRed` and `Bounces` seam calls, the previous round's decision and ledger reads,
+and the escalation-record read after the continue is retired at the hard cap stay on their current branches.
+A rule whose branches cannot be staged so gets no row and keeps the test that proves it today, which D5 does not delete.
 A row builds the package's own fact struct, never another module's output, as `PATTERN-test-stand-ins` admits for a module's own state.
 A rule whose decision already sits in a pure function only gains rows.
-Bound: a moved function makes no gate, verify-tree, git or file call, so no guard that watches its source file by name loses sight of a call it scans for.
+Bound: a moved function makes no gate, verify-tree, git or file call
+and carries no duration literal or `MS`/`Ms` constant out of a file that `cmd/lym/daemonwakeups_test.go`'s wait-file list names,
+so no guard that watches its source file by name loses sight of a call, literal or constant it scans for.
 A moved rule goes into a new production file of its package,
 and a ratchet-listed file it shrinks, such as `internal/shedadapters/bouncer.go` or `internal/sheddriver/drive.go`, has its entry in `cmd/lym/filelength_test.go` lowered to its new length,
 or removed once the file is within the 1000-line cap, as that test demands.
@@ -56,7 +67,7 @@ The families the exploration found, which the plan judges rule by rule:
   goto admission; the resume mapping from a halted state.
 - `shedverbs`: the step envelope's kind, refusal, busy and transient mapping;
   the waiter's stop judgement (snapshot, loop exit evidence, unmarked exit cause).
-- `sheddriver`: each `TestGoDriver_Settle` case becomes a row of the existing pure function that decides it, in `internal/sheddriver/driverules.go`:
+- `sheddriver`: each `TestGoDriver_Settle` case whose outcome `sheddriver.decideDrive` or one of its fact functions decides becomes a row of the existing pure function that decides it, in `internal/sheddriver/driverules.go`:
   `sheddriver.decideDrive` for the settle action, and the functions that compute its facts, such as the repair count and the last re-step, for the wake-stamp and repair-count cases.
 - `shedrecipe`: none; its construction rules are already reached without a flow (D5).
 
@@ -84,7 +95,9 @@ Each package gets a few flow tests that prove its reads, decisions and effects w
   At least one kept plan gate flow builds its index through `planglyph`'s slotted index,
   so the package's entry in `cmd/lym/treesitterlink_integration_test.go`'s allowed links stays true.
   `tier1`: one verify gate flow over a scratch repo, replacing `TestVerifyGate_Scenario` and `TestVerifyGate_RoundScenario`,
-  and one table each for the clean gate and the red-first gate.
+  one table for the clean gate,
+  and one red-first table holding only the cases that need real git, the hold that runs nothing until a commit or the record lands and the final on the held tree;
+  the per-label verdict, record and exit-code cases move to D2's `tier0` rows.
 - `shedrecipe`, `tier0`: `internal/shedrecipe/conformance_test.go`'s sweep over every registry name becomes the one construction table,
   holding the construction failures, unknown keys, relative paths and nil seams the per-row tests now each assert;
   the gate vocabulary tests fold into one table.
@@ -96,7 +109,10 @@ Each package gets a few flow tests that prove its reads, decisions and effects w
   its envelope assertions in `internal/shedverbs/step_test.go`;
   one loop flow over the loop fixture; one waiter flow over its world, which holds the driver-beat case D5 keeps.
   `tier1`: the loop's process-tree tests as one table, and `TestLoopIntegration_ArmingRefusalStopsAsBootstrap` as the one flow over a built `lym` and a real hub (D5).
-- `sheddriver`, `tier0`: one loop flow over its rig through a re-step, a tackler call, an arbiter call and a hand-back.
+- `sheddriver`, `tier0`: one loop flow table over its rig through a re-step, a tackler call, an arbiter call and a hand-back,
+  asserting the settle records the loop appends and what the hand-back leaves on disk,
+  with one row per optional group or closure on `Deps` that the driver wires today, the nil `CommitRecords` included,
+  left nil and pinning the stop meeting the later rows unchanged, as `PATTERN-shed-driver` states.
 
 A flow asserts outcomes the package exports, records or writes, never an unexported field.
 Rationale: the fabric method; one flow per shape of use proves the wiring that the rows of D2 leave out.
@@ -112,6 +128,7 @@ Deleted:
 - A test that pins the static wording of a prompt, notice, refusal or stencil; an assertion on a value Go fills into the text moves to a row or flow.
 - A test that exists for one past finding, unless its case broke before and no kept test catches its break, in which case it becomes a row.
 - Every helper, wrapper, export-for-test and fixture file nothing reads after the cut.
+- A case of a moved rule past one row per branch, unless it broke before or guards a record or run state.
 
 Kept:
 
@@ -134,6 +151,7 @@ Rationale: the entry's method, and the test-economy rule that a case gets its ow
 ### D6 — No package grows costlier
 
 No package's cost baseline is raised: each package's `tier1` git calls and processes after the cut are at most its figures before,
+and a package that holds no `tier1` test after the cut states 0 `tier1` git calls and processes after, with that reason, in place of a row.
 and a CPU time the gate finds past its allowance is fixed by trimming the flows, never by a raise.
 A `tier1` test is kept or added only where its real module spawns, per `PATTERN-test-speed`;
 a rule a `tier1` test proves that a row can hold moves to `tier0`.
@@ -146,10 +164,18 @@ the test lines (`wc -l` over the package's `*_test.go`), the count of top-level 
 and the `tier1` git calls and processes from `lym gate report --slug test-cut-shed`'s `package_costs` for that package.
 The before figures are measured on the unchanged packages: the lines and counts at the merge base,
 and the costs from a whole-package `tier1` gate call over the six packages that the run makes before its first change to them.
+Right after that call the run copies each package's before row, its `tier1` git calls, processes and measured time, into the change description's figures,
+before any card that changes the six packages runs, since `package_costs` keeps only each package's newest row per tier.
 The after figures come from the run's own last whole-package `tier1` call over them.
 A cost figure counts only when its row's measured time is later than the start of the call it comes from,
-which shows the call ran the package's tests rather than a cached result;
-a package whose before call left no such row states its newest `tier1` row instead, with that row's measured time.
+which shows the call ran the package's tests rather than a cached result.
+Pinned in `internal/gatecli/report.go`, which sets a row's `measured` to its tier run record's start,
+and `internal/gatecli/counters.go`, which leaves a package the test cache answered unmeasured,
+so `internal/gatecli/ratchet.go` writes no cost for it into the record;
+a carried tier's record, built in `internal/gatecli/run.go`, holds no costs.
+A package whose before call left no row measured after that call's start
+states the newest `tier1` row of `lym gate report` without `--slug` measured before the run's first change to the six packages,
+with that row's measured time and host, and D6 judges it against that row.
 Rationale: the entry's done-when; `PATTERN-test-speed` states a cheaper-test aim in its counts, never in seconds.
 
 ### D8 — Text that names a removed test follows the cut
@@ -158,6 +184,12 @@ A comment, `doc.go` paragraph or `pattern/*.md` background that names a test, he
 is updated to name what replaced it, or drops the name.
 A background's edit changes no PATTERN entry line.
 Rationale: a name left pointing at a deleted test misleads the next reader.
+
+### Added after Discussion (parent, 2026-12-19): Deletion goes by the redundancy report, one card per package
+
+Decision: The plan gives the deletion of narrow tests one card per package, working from the list that go run ./cmd/testtiming -redundancy -tags integration,tmux -pkg ./<package> prints, and never one card per test. The planner writes cards only for the new broad flows and the core rows; the coder deletes every listed test whose rule a kept row or flow holds, and the report run after the cut is the proof that no deleted test was the only holder of a rule.
+
+Rationale: The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
 
 ## Constraints
 
@@ -193,24 +225,31 @@ Rationale: a name left pointing at a deleted test misleads the next reader.
 ## Acceptance criteria
 
 - D1: each of `shedadapters`, `loomshed`, `shedrecipe`, `shedengine`, `shedverbs` and `sheddriver` has fewer test lines than at the merge base and no more top-level tests, and every gate passes.
-- D2: each rule moved into a pure function has one `tier0` table test whose rows hold the cases the deleted flow tests asserted,
+- D2: each rule moved into a pure function has one `tier0` table test whose rows reach each branch of the rule once,
+  plus a row for each deleted case that broke before or guards a record or run state,
   each row building the package's own fact struct; the caller calls the function, and the flows of D4 pass over it.
 - Review: D2 — no change of behaviour; the diff of each moved rule's production code only extracts the decision and calls it,
+  no seam call, file read or write runs on another branch or in another order than at the merge base,
+  checked on the hard-cap retire path and on the replay of a round whose escalation record exists,
   the rule sits in a new file and makes no gate, verify-tree, git or file call,
+  no duration literal or `MS`/`Ms` constant leaves a file `cmd/lym/daemonwakeups_test.go`'s wait-file list names,
   and each shrunk ratchet-listed file's entry in `cmd/lym/filelength_test.go` is lowered to its new length, or removed once the file is within the cap.
 - Review: D3 — each package's helpers sit in one rig file set, no test file declares its own copy of a rig helper, and no new kind of stand-in appears in the diff.
 - D4: the flows listed in D4 exist at their tiers and pass, each asserting exported outcomes, records or written files;
-  the tree-sitter link guard of `cmd/lym/treesitterlink_integration_test.go` passes with `internal/loomshed` still listed.
+  the tree-sitter link guard of `cmd/lym/treesitterlink_integration_test.go` passes with `internal/loomshed` still listed;
+  the `sheddriver` flow holds a nil row per optional group or closure on `Deps` that the driver wires, `CommitRecords` included.
 - Review: D5 — for each deleted test, the change description's per-package list names the row or flow now holding its rule,
-  or names it as a wording pin, a lower package's own answer, or a past finding with no kept break.
+  or names it as a wording pin, a lower package's own answer, or a past finding with no kept break, or a case past its rule's branch rows.
 - D5: the tests and cases D5 keeps remain and pass, the two `internal/shedengine` tests under the names `pattern/PATTERN-run-fsm.md` gives,
   and the step envelope's closed key sets in the two `internal/shedverbs` files `pattern/PATTERN-shed-driver.md` names.
 - D6: no `lym gate baseline raise` is made for the six packages, and each package's `tier1` git calls and processes in D7's after figures are at most its before figures.
 - Review: D7 — the change description holds, per package, test lines, top-level tests other than `TestMain`, `tier1` git calls and `tier1` processes before and after,
-  each cost with the measured time of the row it comes from, as D7 says.
+  each cost with the measured time of the row it comes from and, for a fallback row, its host, as D7 says,
+  or a 0 after figure with its reason for a package left with no `tier1` test, as D6 says.
 - Review: D8 — no comment, `doc.go` or `pattern/*.md` background names a test, helper or fixture the diff removes.
 
 ## Notes for the plan writer
 
 - In each package the rig card precedes its rule-move, flow and fold cards; `shedadapters`, the largest, splits by its families over several cards.
-- D7's before costs need a whole-package `tier1` gate call before the first card that changes the six packages.
+- D7's before costs need a whole-package `tier1` gate call before the first card that changes the six packages,
+  and the card that makes it records the before rows as D7 says.
