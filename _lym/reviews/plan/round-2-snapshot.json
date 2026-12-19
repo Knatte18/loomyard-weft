@@ -1,0 +1,25 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "d1f3396459d2d6040f755b8d4cac6d7920f4bb22b3fb5f4ae3f918aef593ed74",
+  "added_decisions": [
+    {
+      "title": "D3's push-destination moves stand over the landed push tracking writes (F3)",
+      "digest": "299aa2098606c9129d70df07fff031106eef8cf933a9451021178d6d873e59d2"
+    },
+    {
+      "title": "D9's redundancy runs go ahead serially with no wait (F9)",
+      "digest": "fbe78165553b3d0071abee9605e558190ee45007afb892980566af5b5033d5ac"
+    },
+    {
+      "title": "F10: per-file accounting at run time",
+      "digest": "b9c53730954cd0955dc2fb6fb2291a8778d8c8c2f3a7c09d63a89fe64e97de04"
+    },
+    {
+      "title": "F11: no second redundancy run",
+      "digest": "1b3ada98f0919b65f7c5b20a4fd37fd18c6f18afa2ca6ddc03f7b78062086423"
+    }
+  ]
+}
