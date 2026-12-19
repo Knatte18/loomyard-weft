@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-hubreconcile",
+  "handle": "T7",
+  "title": "Fold hubreconcile tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "deb2c28f4360feda685d001645d55480508b8c48",
+  "landing_time": "2026-12-19T21:41:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
