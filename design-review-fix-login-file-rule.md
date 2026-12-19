@@ -1,6 +1,6 @@
 # Review fix proposed a login-file placement that tenter refuses
 
-`review-fix-login-file-rule` · Task · bug, burler, stencil · running · Code-Bouncer
+`review-fix-login-file-rule` · Task · bug, burler, stencil · running · Drift-Recheck
 
 Imported from [issue #509](https://github.com/Knatte18/loomyard/issues/509).
 
