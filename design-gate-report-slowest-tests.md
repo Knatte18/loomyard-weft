@@ -1,6 +1,6 @@
 # Name the slowest tests in lym gate report
 
-`gate-report-slowest-tests` · Task · enhancement, gate · starting · Worktree-Create
+`gate-report-slowest-tests` · Task · enhancement, gate · starting · Seed-Child
 
 ## Goal
 
