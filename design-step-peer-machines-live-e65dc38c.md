@@ -1,6 +1,6 @@
 # Operator step for peer-machines-live-trial, asked in question #9829
 
-`step-peer-machines-live-e65dc38c` · Note · user
+`step-peer-machines-live-e65dc38c` · Note · user · done
 
 Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9829, for a step only the operator can take.
 

@@ -597,6 +597,7 @@
       "isolated": false,
       "brief": "",
       "body": "Agent `ly:peer-machines-live-trial:darn` of run `peer-machines-live-trial` asked, in its question #9829, for a step only the operator can take.\n\nThe step: `lym peer start`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-peer-machines-live-e65dc38c\",\"status\":\"done\"}'`.\n",
+      "status": "done",
       "created": "2026-12-19T09:51:34Z",
       "revised": "2026-12-19T09:51:34Z",
       "triage_skip": "triage agent 2026-12-19: a user note, never a task; it is a step only the operator can take (`lym peer start`), asked in question #9829."
