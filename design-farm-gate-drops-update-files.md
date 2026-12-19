@@ -2,7 +2,7 @@
 
 `farm-gate-drops-update-files` · Task · bug, gate, farm
 
-Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md)
+Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md), [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md)
 
 Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).
 
