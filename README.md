@@ -44,7 +44,7 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Copy loomcli's test hubs from shared hubforge templates** | [`hub-templates-loomcli`](design-hub-templates-loomcli.md) | darn | Darn-Write | neve | `A [1]` | 3m<br>3m | gate, testkit |
-| T7 | **Copy battencli's test hubs from shared hubforge templates** | [`hub-templates-battencli`](design-hub-templates-battencli.md) | darn | Drift-Expect | neve |  | 3m<br>3m | gate, testkit |
+| T7 | **Copy battencli's test hubs from shared hubforge templates** | [`hub-templates-battencli`](design-hub-templates-battencli.md) | darn | Darn-Write | neve |  | 3m<br>3m | gate, testkit |
 | T9 | **Copy boardengine's test hubs from shared hubforge templates** | [`hub-templates-boardengine`](design-hub-templates-boardengine.md) | darn | Drift-Await | neve |  | 3m<br>3m | gate, testkit |
 | T15 | **Copy fabriccli's test hubs from shared hubforge templates** | [`hub-templates-fabriccli`](design-hub-templates-fabriccli.md) | darn | Drift-Baseline | neve |  | 3m<br>3m | gate, testkit |
 
@@ -118,7 +118,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Cost-baseline gate halts a run for a 0.1 s CPU overshoot** | [`cost-baseline-gate-noise-floor`](design-cost-baseline-gate-noise-floor.md) | darn · light | landing · Finalize | neve | `B [2]` | 11h<br>45m | gate, shed |
 | T11 | **Refuse a run a helper script in another language than its repository's** | [`run-scripts-in-repo-language`](design-run-scripts-in-repo-language.md) | darn | Darn-Write | neve | `B [2]` | 14m<br>14m | loom, stencil |
-| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Code-Bouncer | neve | `A [1]` | 37m<br>37m | gate, farm |
+| T12 | **Measure whole-tree tier 0, 1 and 2 wall times on Neve alone and on Septim** | [`bench-tier-times-neve-septim`](design-bench-tier-times-neve-septim.md) | darn · driver | Code-Bouncer | neve | `A [1]` | 38m<br>37m | gate, farm |
 | T13 | **Hold an in-process pass's network calls under a pause**<br>• No pause holds or marks the git and GitHub calls of a pass the dobby runs in its own process | [`dobby-pass-pause-gate`](design-dobby-pass-pause-gate.md) | darn · solid | Darn-Write | neve | `B [2]` | 13h<br>13h | dobby, tender |
 
 ### Layer A (1)
