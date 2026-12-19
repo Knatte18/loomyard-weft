@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T19:44:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T19:45:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 test-cut-rank-by-cost
+
+- 12-19 19:45 board-write by ly:orch: changed T13 test-cut-rank-by-cost: body, because Operator: many runs at once, aiming at about 95 percent quota by the next morning
 
 ## stale-five-hour-window-shown
 
@@ -1596,10 +1600,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-18 19:54 board-write by ly:triage: changed U3 step-trial-step3-rerun-99d8c0f5: triage_skip, because U3 is a user note; entry-types makes no task of it, and it needs the operator.
 
-## tenter-bump-v0-12-0
-
-- 12-18 19:45 landing by ly:DOBBY: tenter-bump-v0-12-0: landed as ef2ddaa2b1eb
-
 ## Events with no entry
 
 - 12-19 19:43 settle by ly:triage: the triage agent settled its line: tasks made: `stale-five-hour-window-shown` (`stale-five-hour-window-shown`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `stale-five-hour-window-shown`, because Made the bug note B1 a darn task of profile light (now T3), with touches internal/shuttleengine/claudeengine, and released it with no depends_on, as it names no wait and no open task overlaps it.
@@ -1785,6 +1785,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:49 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-18 19:45 settle by ly:AUTONOMY: started the triage agent ly:triage over budget-only-gate-failure-loops, halt-note-flattens-stop-report, flaky-startcapture-wait-record, because the note-to-task row gives the module the line's notes
 - 12-18 19:45 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
-- 12-18 19:45 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 19:44 board-write by operator: changed R1 trial-step3-rerun-cs-sbone: depends_on; changed T6 tent-policy-agent-cache: depends_on; removed T23 tenter-bump-v0-12-0
 
