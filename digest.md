@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:22:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:22:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 test-cut-shed
+
+- 12-19 14:22 board-write by ly:orch: changed T15 test-cut-shed: profile none → light
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
+- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## T14 test-cut-board-creel-slack
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
-
-## T15 test-cut-shed
-
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T15 test-cut-shed: depends_on
-- 12-19 14:20 board-write by ly:orch: created T15 test-cut-shed (task)
 
 ## P4 test-cut
 
