@@ -1,7 +1,7 @@
 # Card 8 — shedrecipe-gate-table
 
 **Create:**
-- `plan:internal/shedrecipe#TestResolveGateSpec` -> `func TestResolveGateSpec(t *testing.T)`
+- `internal/shedrecipe#TestResolveGateSpec`
 
 **Delete:**
 - `internal/shedrecipe#TestResolveGateSpec_AbsentKeyIsUngated`

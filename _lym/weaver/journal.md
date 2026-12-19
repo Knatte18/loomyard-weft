@@ -37,3 +37,16 @@ The package's test files total 9686 lines after this card (merge base 9696).
 
 Reads:
 - `internal/shedrecipe/fixture_test.go`: the package's test rig: newTestEnv, the per-entry env and config builders, stencil writers, seam shuttles
+
+## Batch 07-shedrecipe-construction-table, attempt 1
+
+TestEveryEntry_Construction (conformance_test.go) and TestResolveGateSpec (entries_gate_test.go) are in; the old per-entry construction tests still stand for the cut card.
+The test-count budget counts t.Run call sites as well as top-level functions, so the construction table loops its failures without a subtest.
+Webster and Weaver are not registry names: their nil-seam refusals are rows of "Implementer" in the construction table.
+The package's test files total 9944 lines after these cards (merge base 9696); the cut card's budget is 8500.
+zeroEnvField, partsMaxSetting, the minimal-config builders and lifecycle Env builders are used by the two tables, so keep them when cutting.
+
+Reads:
+- `internal/shedrecipe/conformance_test.go`: the construction table: each registry entry's minimal env, config and refusals
+- `internal/shedrecipe/entries_gate_test.go`: the gate vocabulary table and gateCapableEntries
+- `internal/shedrecipe/entries_simple_test.go` lines 21-214: nilFabricOpener, zeroEnvField and simpleEntryCases

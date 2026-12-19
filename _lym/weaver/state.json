@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "7ef4afb09c0a8fc9b9161f89eb211d08fac27294881b6e8399d5ae44827fe2e4",
+  "planFingerprint": "1b3b6b5a0f4a3fd8b38bb7bc7676bf35373617f6eba2a9f2b85c1c9c6b00911d",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -10,8 +10,8 @@
     "04-sheddriver-loop-flow.md": "4f7d8d8a92a41be3327be6ceccfd78a617b96d5d5673828e27a03a97eb303c43",
     "05-sheddriver-cut.md": "ff53460cfa7c1b1d0bfd4913a7b441e29fed683cbcbf7d15d13a35f750a148e6",
     "06-shedrecipe-rig.md": "bc5f8aa4c78cd17d9049df3bf84abc962af9fea982d826bad58e00ef19f6e165",
-    "07-shedrecipe-construction-table.md": "4598cbe4adf714ce9a4bfa14a6415870b1e1905b79e7414f5f72e87499abd6a0",
-    "08-shedrecipe-gate-table.md": "bd13998a6a90d471cd634745eff7b72f2a4b624414cd21b13a4fdb9eec1ea7a2",
+    "07-shedrecipe-construction-table.md": "1fbc64559eff43f92c3ef442107f27aabfabe7efb32d5afda73e6daa83322dc1",
+    "08-shedrecipe-gate-table.md": "e970acb7100b4e3e199aa7565381750b017c5319a0b907d0bdbc059fddfddc43",
     "09-shedrecipe-cut.md": "8bbbdbc39f1de63b3d51e10ad272aede25961b1bfadff6b3fd22cd8035275271",
     "10-shedengine-rig.md": "b85d2f24bf00f502d4687b76193c451ccba89de525a4245c4e3d79362958638a",
     "11-shedengine-outcome-rule.md": "beb9dfb32c63d4fd33d0f23ebe78c4907b3f36f03e481c8a87dd41fceb0c5b81",
@@ -259,7 +259,7 @@
         "09-shedrecipe-cut"
       ],
       "profile": "dag",
-      "estimate": 341006,
+      "estimate": 340886,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -275,7 +275,7 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 123644,
+        "read_union": 123524,
         "cards": [
           {
             "card": 9,
@@ -284,37 +284,37 @@
               "file:_lym/landing/test-cut-figures.md": 768,
               "file:internal/shedrecipe/config_test.go": 4356,
               "file:internal/shedrecipe/conformance_test.go": 1644,
-              "file:internal/shedrecipe/entries_aheadcheck_test.go": 1860,
-              "file:internal/shedrecipe/entries_batten_test.go": 4272,
+              "file:internal/shedrecipe/entries_aheadcheck_test.go": 1764,
+              "file:internal/shedrecipe/entries_batten_test.go": 3960,
               "file:internal/shedrecipe/entries_block_test.go": 1164,
-              "file:internal/shedrecipe/entries_bouncer_test.go": 19740,
-              "file:internal/shedrecipe/entries_burlerhalves_test.go": 16248,
-              "file:internal/shedrecipe/entries_command_test.go": 1488,
-              "file:internal/shedrecipe/entries_darnwrite_test.go": 2208,
-              "file:internal/shedrecipe/entries_dependencyawait_test.go": 3972,
+              "file:internal/shedrecipe/entries_bouncer_test.go": 18888,
+              "file:internal/shedrecipe/entries_burlerhalves_test.go": 15900,
+              "file:internal/shedrecipe/entries_command_test.go": 1128,
+              "file:internal/shedrecipe/entries_darnwrite_test.go": 1752,
+              "file:internal/shedrecipe/entries_dependencyawait_test.go": 3876,
               "file:internal/shedrecipe/entries_dependencyawait_unix_test.go": 696,
               "file:internal/shedrecipe/entries_describe_integration_test.go": 720,
-              "file:internal/shedrecipe/entries_describe_test.go": 1488,
+              "file:internal/shedrecipe/entries_describe_test.go": 1272,
               "file:internal/shedrecipe/entries_discussionwrite_test.go": 2784,
-              "file:internal/shedrecipe/entries_drift_test.go": 1812,
+              "file:internal/shedrecipe/entries_drift_test.go": 1152,
               "file:internal/shedrecipe/entries_format_test.go": 1392,
-              "file:internal/shedrecipe/entries_gate_test.go": 6168,
+              "file:internal/shedrecipe/entries_gate_test.go": 5904,
               "file:internal/shedrecipe/entries_gatefixer_test.go": 1536,
               "file:internal/shedrecipe/entries_harden_integration_test.go": 444,
-              "file:internal/shedrecipe/entries_harden_test.go": 4944,
-              "file:internal/shedrecipe/entries_implementer_test.go": 2760,
-              "file:internal/shedrecipe/entries_multillm_test.go": 2232,
-              "file:internal/shedrecipe/entries_parts_test.go": 3708,
+              "file:internal/shedrecipe/entries_harden_test.go": 4656,
+              "file:internal/shedrecipe/entries_implementer_test.go": 2664,
+              "file:internal/shedrecipe/entries_multillm_test.go": 2124,
+              "file:internal/shedrecipe/entries_parts_test.go": 3120,
               "file:internal/shedrecipe/entries_planwrite_test.go": 5820,
-              "file:internal/shedrecipe/entries_prreview_test.go": 696,
+              "file:internal/shedrecipe/entries_prreview_test.go": 624,
               "file:internal/shedrecipe/entries_raddle_test.go": 780,
               "file:internal/shedrecipe/entries_recordseed_test.go": 612,
               "file:internal/shedrecipe/entries_recordwrite_test.go": 540,
               "file:internal/shedrecipe/entries_samplersession_test.go": 528,
-              "file:internal/shedrecipe/entries_simple_test.go": 5592,
+              "file:internal/shedrecipe/entries_simple_test.go": 5208,
               "file:internal/shedrecipe/entries_weaver_test.go": 1428,
               "file:internal/shedrecipe/env_test.go": 600,
-              "file:internal/shedrecipe/fixture_test.go": 5220,
+              "file:internal/shedrecipe/fixture_test.go": 10296,
               "file:internal/shedrecipe/multillm_fixture_test.go": 1728,
               "file:internal/shedrecipe/paths_test.go": 900,
               "file:internal/shedrecipe/registry_test.go": 1896,
@@ -1326,6 +1326,36 @@
       "cardShas": [
         "952873ef43118879b94fdba2fee9b141a6879690"
       ]
+    },
+    "7": {
+      "slug": "shedrecipe-construction-table",
+      "cards": [
+        "07-shedrecipe-construction-table",
+        "08-shedrecipe-gate-table"
+      ],
+      "cardHashes": {
+        "07-shedrecipe-construction-table": "1fbc64559eff43f92c3ef442107f27aabfabe7efb32d5afda73e6daa83322dc1",
+        "08-shedrecipe-gate-table": "e970acb7100b4e3e199aa7565381750b017c5319a0b907d0bdbc059fddfddc43"
+      },
+      "startSha": "952873ef43118879b94fdba2fee9b141a6879690",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T17:01:35Z",
+      "begunAt": "2026-12-19T17:01:35Z",
+      "endedAt": "2026-12-19T17:08:18Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-shedrecipe-construction-table",
+        "status": "done",
+        "head_sha": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
+        "deviations": [
+          "internal/shedrecipe/conformance_test.go",
+          "internal/shedrecipe/entries_gate_test.go"
+        ]
+      },
+      "cardShas": [
+        "dc79245e124b14a0c7f71d962397b3d1a4a50017"
+      ]
     }
   },
   "attempts": [
@@ -1358,12 +1388,23 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T16:55:51Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/07-shedrecipe-construction-table-a1.yaml",
+      "strandGuid": "1fd5a2108020bbf46be01fe738444ef5",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T17:01:35Z"
     }
   ],
   "batchEnds": {
     "1": "7f0e0709ee71333be0dfec2d78224959e486a4bc",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
-    "6": "952873ef43118879b94fdba2fee9b141a6879690"
+    "6": "952873ef43118879b94fdba2fee9b141a6879690",
+    "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017"
   },
-  "lastEnd": "952873ef43118879b94fdba2fee9b141a6879690"
+  "lastEnd": "dc79245e124b14a0c7f71d962397b3d1a4a50017"
 }

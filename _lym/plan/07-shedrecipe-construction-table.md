@@ -1,8 +1,8 @@
 # Card 7 — shedrecipe-construction-table
 
 **Create:**
-- `plan:internal/shedrecipe#constructionFailure` -> `type constructionFailure struct`
-- `plan:internal/shedrecipe#TestEveryEntry_Construction` -> `func TestEveryEntry_Construction(t *testing.T)`
+- `internal/shedrecipe#constructionFailure`
+- `internal/shedrecipe#TestEveryEntry_Construction`
 
 **Edit:**
 - `internal/shedrecipe#minimalEntry`
