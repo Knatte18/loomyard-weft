@@ -38,20 +38,20 @@ Find what makes the gates heavy, cut it, and keep the test rule in one place
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader** | [`git-reads-in-process`](design-git-reads-in-process.md) | darn | Code-Burler-Fix | neve | `A [1]` | 38m<br>38m | git, gate, testkit |
-| T4 | **Cut the git processes of loomcli, pairteardown and beamcli in production code and tests** | [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 37m<br>37m | git, gate, testkit |
-| T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Burler-Fix | neve | `B [2]` | 28m<br>28m | gate |
+| T4 | **Cut the git processes of loomcli, pairteardown and beamcli in production code and tests** | [`loomcli-pair-beam-git-cut`](design-loomcli-pair-beam-git-cut.md) | darn | halted · Code-Bouncer | neve | `A [1]` | 38m<br>38m | git, gate, testkit |
+| T7 | **Judge a branch that predates a baseline cut against its own base, or merge the parent first** | [`baseline-stale-branch`](design-baseline-stale-branch.md) | darn | Code-Burler-Fix | neve | `B [2]` | 29m<br>29m | gate |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | T3 |  |  | 18m<br>17m | git, gate, landing |
+| T2 | **Share git reads across one landing Finalize in landingshed and the fabric engine** | [`finalize-read-sharing`](design-finalize-read-sharing.md) | darn | T3 |  |  | 18m<br>18m | git, gate, landing |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | T3<br>T2 |  |  | 17m<br>17m | git, gate, testkit |
+| T8 | **Cut the git processes of a pair add in the fabric engine and the hub builder** | [`fixture-pair-add-cheap`](design-fixture-pair-add-cheap.md) | darn | T3<br>T2 |  |  | 18m<br>18m | git, gate, testkit |
 
 ### Layer D (1)
 
@@ -73,31 +73,31 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (10)
 
-[`test-cut`](design-test-cut.md) · Age 11m · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 12m · Owner `neve`
 
-### Running (4)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Replace the shuttle engine's narrow tests with broad flows** | [`test-cut-shuttle`](design-test-cut-shuttle.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 11m<br>3m | testkit |
 | T9 | **Replace webster's narrow tests with broad flows** | [`test-cut-webster`](design-test-cut-webster.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 3m<br>3m | testkit |
-| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 2m<br>2m | testkit |
-| T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Write | neve |  | 2m<br>2m | testkit |
+| T11 | **Replace reed's narrow tests with broad flows** | [`test-cut-reed`](design-test-cut-reed.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 3m<br>3m | testkit |
+| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light | starting · Worktree-Create | neve |  | 2m<br>0m | testkit |
+| T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md) | tapestry · light | Discussion-Write | neve | `A [1]` | 2m<br>2m | testkit |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Replace the dobby's and batten's narrow tests with broad flows** | [`test-cut-dobby-batten`](design-test-cut-dobby-batten.md) | tapestry · light |  | 1 |  | 2m<br>0m | testkit |
-| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light |  | 2 |  | 2m<br>0m | testkit |
+| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md) | tapestry · light |  | 1 |  | 2m<br>0m | testkit |
 
 ### Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T10 | **Replace gatecli's and the report engine's narrow tests with broad flows** | [`test-cut-gate-report`](design-test-cut-gate-report.md) | tapestry · light | T7 |  |  | 3m<br>3m | testkit |
-| T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | T4 |  |  | 2m<br>1m | testkit |
-| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light | T4 |  |  | 1m<br>1m | testkit |
+| T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md) | tapestry · light | T4 |  |  | 2m<br>2m | testkit |
+| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md) | tapestry · light | T4 |  |  | 2m<br>2m | testkit |
 
 ### Layer D (1)
 
