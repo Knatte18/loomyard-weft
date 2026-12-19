@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The stop is a decision escalation at round 2. The round is at the hard cap, the task's scope is closed, no refusal is named, the live gate is not red and no BLOCKING finding is open (the judge's verdict is CONVERGED).\nThe only decision finding, F1 (LOW), carries round 1's F2, which arbiter ruling arbiter-r1-602679 already settled as option (a). That ruling is in the decision record's Rulings section. The round-2 review checked the ruling's premise against the code and found it holds: internal/proc/memorycap_linux.go runMemoryCapped falls back to runDataLimited when it finds no scope. The docs already state the weaker bound.\nI rule F1 the same way. The board entry's item 1 asks for the measurement's process to be capped \"as the child test already is\", and the child test gets this same internal/proc cap. A tree-wide cap without a scope would be a new means outside the entry's touches.\nThe ruling leaves no fixer work. At the hard cap with no open BLOCKING finding and a green gate, the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept testtiming-redundancy-capped --why \"Arbiter ruling on F1 (carrying round 1's F2): option (a) stands, as arbiter ruling arbiter-r1-602679 already recorded and the round-2 review confirms in the code; on a Linux host that cannot cap a scope the per-process data-segment limit from internal/proc is Goal item 2's cap there, the same cap the child test already gets, and no tree-wide cap is built. The ruling leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding, a converged judge verdict and no red live gate, so the round is accepted.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/testtiming-redundancy-capped/_lym/shed/testtiming-redundancy-capped/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/testtiming-redundancy-capped/_lym/shed/testtiming-redundancy-capped/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step testtiming-redundancy-capped --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (a), as arbiter-r1-602679 ruled: on a Linux host that cannot cap a scope, the per-process data-segment limit from internal/proc is Goal item 2's cap there, the same cap the child test already gets. No tree-wide cap is built, and the code and the wording in cmd/testtiming/main.go and redundancyRunMemory's comment stay as they are."
+    }
+  ]
+}
