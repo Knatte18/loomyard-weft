@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:44:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:44:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-webster
+
+- 12-19 14:44 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
+- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
+- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
+- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
+- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## tent-policy-agent-cache
 
@@ -23,17 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## test-cut-webster
-
-- 12-19 14:44 settle by ly:orch: circling continue: Discussion-Bouncer round 1, the arbiter's attempt 1 ended
-- 12-19 14:44 settle by ly:orch: decision add: D3 exempts no stand-in of another module, because PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
-- 12-19 14:44 settle by ly:orch: decision add: D11 runs testtiming with the report's tags, because It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
-- 12-19 14:44 settle by ly:orch: decision add: No PATTERN entry of its own for the webster cut, because Every instruction for one job exists once; ten near-identical per-package entries would breach PATTERN.md's headroom and say the same thing ten times.
-- 12-19 14:21 board-write by ly:orch: changed T9 test-cut-webster: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
 
 ## test-cut-cli-misc
 
