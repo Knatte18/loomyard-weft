@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T20:28:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T20:28:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T36 test-fold-preflightshed
+
+- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T35 test-fold-heddlecli
 
@@ -88,10 +93,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T37 test-fold-configcli
 
 - 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T36 test-fold-preflightshed
-
-- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## stale-five-hour-window-shown
 
@@ -1627,7 +1628,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-probe-private-home
 
 - 12-18 21:00 landing by ly:DOBBY: tent-probe-private-home: landed as 42084e2a764a
-- 12-18 20:28 board-write by ly:orch: changed T16 tent-probe-private-home: released, status draft → none, because Draft offer: release closed-area with T16 tent-probe-private-home; no operator hold, farm wait or disabled tool in the bodies
 
 ## creel-machine-mail-peer-links
 
