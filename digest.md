@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:47:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:48:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## git-reads-in-process
+
+- 12-19 14:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
+- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
+- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## P1 peer-machines
 
@@ -267,14 +276,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
 - 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
 - 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
-
-## git-reads-in-process
-
-- 12-19 13:48 settle by ly:RELAY: relayed the answerer's answer to question #10026 to ly:git-reads-in-process:darn, because the answerer answered within the run's records
-- 12-19 13:47 settle by ly:RELAY: started an answerer for question #10026 from ly:git-reads-in-process:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-19 13:45 board-write by ly:orch: changed T3 git-reads-in-process: released, status draft → none, because Gate speed first; operator wants the most done today.
-- 12-19 13:45 board-write by ly:orch: created T3 git-reads-in-process (task)
 
 ## boardengine-git-calls-rest
 
