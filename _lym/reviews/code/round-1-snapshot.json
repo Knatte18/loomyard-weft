@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "dc26c12065e1c1f68c058513cd6289f006cb1573",
+  "added_decisions": [
+    {
+      "title": "No test seam: the fix is stencil prose only",
+      "digest": "29e891dca0138b48f11e4013916510e26cf887c62477cae20137891e0bfb3cd9"
+    }
+  ]
+}
