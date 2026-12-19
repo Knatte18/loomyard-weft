@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-19 15:54 UTC; every age below is as of then.
+Rendered 2026-12-19 15:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -85,7 +85,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T14 | **Replace board, creel and Slack narrow tests with broad flows** | [`test-cut-board-creel-slack`](design-test-cut-board-creel-slack.md)<br>[Sketch](decision-test-cut-board-creel-slack.md) | tapestry · light | Plan-Bouncer | neve | `A [1]` | 1h<br>1h | testkit |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Plan-Bouncer | neve | `A [1]` | 1h<br>1h | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Plan-Burler-Fix | neve | `B [2]` | 1h<br>1h | testkit |
-| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md)<br>[Sketch](decision-test-cut-cli-misc.md) | tapestry · light | Plan-Write | neve | `B [2]` | 1h<br>1h | testkit |
+| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md)<br>[Sketch](decision-test-cut-cli-misc.md) | tapestry · light | Plan-Bouncer | neve | `B [2]` | 1h<br>1h | testkit |
 
 ### Layer B (1)
 
