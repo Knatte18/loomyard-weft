@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:49:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:49:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## boardengine-broad-flow-tests
 
+- 12-19 12:49 settle by ly:RELAY: dropped the run-watch item of boardengine-broad-flow-tests, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-19 12:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 12:49 settle by ly:orch: circling accept: Code-Bouncer round 3
 - 12-19 12:49 knock-off by ly:DOBBY: knock-off boardengine-broad-flow-tests Code-Bouncer/20261219T124853.134680388Z-5: awaiting at Code-Bouncer, class budget-escalation, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: bouncer Code-Bouncer: round 3 escalated to the parent (cause: budget); brief at _lym/reviews/code/round-3-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: decid; way forward: reply here with how to settle it
