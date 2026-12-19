@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T12:49:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T12:55:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farmlive-release-only
+
+- 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
+- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
+- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
+- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## boardengine-broad-flow-tests
 
@@ -250,12 +257,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:47 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T23 landed; both T6 and T2 change internal/gatecli, and T6 already waits on the tenter release, so it goes after T2 at no cost
 - 12-18 19:41 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because The part bumps go.mod to tenter v0.14.0, which ten:release-v0-14-0 tags; the raddle parser could not hold the cross-hub edge
 - 12-18 19:41 board-write by operator: created T6 tent-policy-agent-cache (task)
-
-## T10 farmlive-release-only
-
-- 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
-- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
-- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## tent-policy-lag-claude-notice
 
@@ -1053,18 +1054,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:04 settle by ly:orch: decision add: An offer carries the toolchain library packages too (F29, choice b), because C# is the hub's most important language and its farm needs libunwind8 and libicu-dev; with (a) every dotnet or rust farm keeps a hand-run sudo apt-get step beside lym peer start, two routes for one job, while (b) makes the one start step install everything the farm's gates need.
 - 12-18 15:04 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 14:54 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9294 to ly:peer-service-pairing:plan, because the orch answered the forward of the question
-- 12-18 12:53 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:53 settle by ly:orch: decision add: Shorten PATTERN-tent-exits, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-agent-addressing, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-owner-machine, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 board-write by operator: replaced the decision record of T17 peer-service-pairing
-- 12-18 12:52 settle by ly:orch: decision add: Shorten PATTERN-gitrepo-client-boundary, because PATTERN.md has room for PATTERN-peer-join only if other entries shrink by at least 313 bytes; these four cuts save 368 and move the dropped detail to each entry's background file unchanged in force.
-- 12-18 12:52 settle by ly:AUTONOMY: handed question #9294 on to ly:orch, because the answerer escalated: The record's "PATTERN changes" section (decision-record.md, line 266 on) states only one change: the added `PATTERN-peer-join` line. No line, and no "Added after Discussion" entry (lines 212 and 218, F14 and F15), shortens any other PATTERN entry. Choosing which entries to shorten and writing their new wording is a design choice the record leaves open. It also widens the run's scope, since it rewrites PATTERN lines the run doesn't own. The question also asks for a new decision to be recorded, which the answerer may not do. The orch decides, and records it with `lym loom decision add`.
-- 12-18 12:52 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:51 settle by ly:AUTONOMY: started an answerer for question #9294 from ly:peer-service-pairing:plan, because an answerer reads the run's records before its question reaches the orch
 
 ## finalize-parent-lock-rehalt-loop
 
@@ -1503,13 +1492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## loomcli-core-landing-wiring
 
 - 12-18 13:16 landing by ly:DOBBY: loomcli-core-landing-wiring: landed as 7aa097684969
-- 12-18 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #9296 to ly:loomcli-core-landing-wiring:describe, because the orch answered the forward of the question
-- 12-18 12:53 settle by ly:AUTONOMY: handed question #9296 on to ly:orch, because the answerer escalated: The entry and the decision record state which figures the criteria ask for (D2: A's tier1 package git calls before and after; D3: queue; D4: parent push and local landing; D5: reads and wiring, each "from the cost line" or by the family `-run` pattern), but they hold no after figure for A, C or D. The only figures in them are the Constraints' before figures and the ruling's queue figure of 2,461. They say nothing on whether the describe agent may read the archived _lym/landing/summary-20261218T125223Z.md or take its figures. Taking figures from an earlier description also leaves open whether they are current after the run's later commits. Which sources the describe agent may read, and whether to measure afresh, is the orch's choice, so I am in doubt. Hand to the orch: either allow that archive (with a check that its figures match the current tree), or order fresh `lym gate test --wait --tier 1 ./internal/loomcli -- -run '<pattern>'` measurements for the missing figures.
-- 12-18 12:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 12:53 settle by ly:AUTONOMY: started an answerer for question #9296 from ly:loomcli-core-landing-wiring:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-18 12:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-18 12:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-18 12:52 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F2: keep AFailedEntryRemovalKeepsDone and ACulpritLeaderLandsNothingAndGoesToItsFixer; D3 drops a subtest because landingshed's tests hold its rule, and these two assert wired-seam cases (a failed queue-entry removal over the real store, the culprit's hand-off to its fixer over a real bisect) no table row drives, with the queue family at 2,461 under D3's 2,600 bar. F1 and F3 are fixed by the round's fixer, the round has no BLOCKING finding and its gate is green, so no fixer work is left.
 
 ## gate-package-rat-followup-6a6f0c
 
@@ -1728,5 +1710,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 13:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 13:08 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-18 12:58 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `stencil-shared-c-followup-992085`; notes waiting: none; notes gone: none; tasks released: none, because The one note asks the operator to decide whether Weaver may report OK over unrelated gate failures, so no run can build it yet; I set a triage_skip on it.
-- 12-18 12:54 settle by ly:AUTONOMY: dropped ly:peer-service-pairing:plan's reply #9306, because its forward has no entry in the relay record
 
