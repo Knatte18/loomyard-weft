@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:15:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:15:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-machines-live-trial
 
+- 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:15 settle by ly:RELAY: filed the user note step-peer-machines-live-77bf6d4b for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
