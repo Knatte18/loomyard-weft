@@ -3,16 +3,16 @@
 **Create:**
 - `internal/orchcli/choices.go`
 - `internal/orchcli/choices_test.go`
-- `plan:internal/orchcli#holdStepFacts` -> `type holdStepFacts struct`
-- `plan:internal/orchcli#holdStep` -> `type holdStep int`
-- `plan:internal/orchcli#ownHoldStep` -> `func ownHoldStep(f holdStepFacts) holdStep`
-- `plan:internal/orchcli#remoteStrandFacts` -> `type remoteStrandFacts struct`
-- `plan:internal/orchcli#remoteControlStrand` -> `func remoteControlStrand(f remoteStrandFacts) (string, bool)`
-- `plan:internal/orchcli#noticeHubFacts` -> `type noticeHubFacts struct`
-- `plan:internal/orchcli#noticeForHub` -> `func noticeForHub(f noticeHubFacts) bool`
-- `plan:internal/orchcli#hubEntryFacts` -> `type hubEntryFacts struct`
-- `plan:internal/orchcli#drivableEntry` -> `func drivableEntry(f hubEntryFacts) bool`
-- `plan:internal/orchcli#TestOrchChoices` -> `func TestOrchChoices(t *testing.T)`
+- `internal/orchcli#holdStepFacts`
+- `internal/orchcli#holdStep`
+- `internal/orchcli#ownHoldStep`
+- `internal/orchcli#remoteStrandFacts`
+- `internal/orchcli#remoteControlStrand`
+- `internal/orchcli#noticeHubFacts`
+- `internal/orchcli#noticeForHub`
+- `internal/orchcli#hubEntryFacts`
+- `internal/orchcli#drivableEntry`
+- `internal/orchcli#TestOrchChoices`
 
 **Edit:**
 - `internal/orchcli#ownHoldCovers`

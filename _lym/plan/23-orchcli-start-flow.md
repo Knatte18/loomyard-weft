@@ -1,7 +1,7 @@
 # Card 23 — orchcli-start-flow
 
 **Create:**
-- `plan:internal/orchcli#TestStart_Flow` -> `func TestStart_Flow(t *testing.T)`
+- `internal/orchcli#TestStart_Flow`
 
 **Uses:**
 - `internal/orchcli#newStartHarness`

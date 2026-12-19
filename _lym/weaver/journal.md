@@ -140,3 +140,18 @@ A card gate can start a cold fixer that rewraps comments and leaves them uncommi
 Reads:
 - `internal/orchcli/harness_test.go`: newTestCLI, runVerb, fakeStrands, request helpers, startHarness with its fakes and envelope helpers
 - `internal/orchcli/rig_integration_test.go`: startCreelDaemon, startHubOrchDaemon, postedMails, undeliveredEntries, writeBeamAutonomy, refusalCase
+
+## Batch 22-orchcli-rules, attempt 1
+
+The farm on septim refuses this hub's lym build (farm eb04cb4e8217, hub 5853f43432d0), so the gates ran with --host local.
+The internal/orchcli test-count baseline was raised (162 at the merge base) ahead of card 23; card 25's cut should bring the count down.
+TestStart_Flow's fresh row lists no strand, so it asserts an empty remote-control name: no name can be formed in tier0 without a git hub.
+The name "neve::tst:orch" is asserted on the resume row, which lists a dead tst:orch strand.
+TestStart_Flow writes its own start and restart stencils, so it pins no shipped prompt wording, and it covers no SourceLastHandoff launch.
+Its refusal row holds the foreign-owner case only, not the other rows of TestStart_Refusals or TestStart_ArchivesBeforeRefusingAForeignOwner.
+The remote-control strand rows are the StrandChoice subtest of TestStart_LaunchPassesAndMarksRemoteControl.
+
+Reads:
+- `internal/orchcli/choices_test.go`: TestOrchChoices: the hold step, notice hub, hub entry and autonomy stamp rows
+- `internal/orchcli/start_test.go` lines 197-320: TestStart_Flow: the fresh, resume and foreign-owner rows and what each asserts
+- `internal/orchcli/harness_test.go` lines 266-414: startHarness, newStartHarness and run/runWith

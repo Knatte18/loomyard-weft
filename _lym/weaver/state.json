@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "b6a06851452509b9127172b702b1ca4c095e1a7a0e00aa7715ede1ae8f3db657",
+  "planFingerprint": "d76c26662cd77e9d8a67d7e53b22a2961628d6391c38387d79c6ac277584e0ce",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -25,8 +25,8 @@
     "19-orch-restart-flow.md": "6193623e7bcaa5f7d7bd4fa519a1ea350878b95de2bbfc9b9cf89ef8826323c9",
     "20-orch-cut.md": "3bf50a61a37b21c3c0f44c7af8f89f5e833803301935a617d838a7659b2dc27b",
     "21-orchcli-rigs.md": "20b23fa1df926783343c9edac9dd4e0dd3517a329eff968b13b830b7fa7430e6",
-    "22-orchcli-rules.md": "46dddfdbc72c7380e336237bdddb3024843ccfc1901ce9d38dfb519cd17bb298",
-    "23-orchcli-start-flow.md": "8883c6747b254f7a3b56e1dd891f3b79e21efb628101dfb40c11562953007450",
+    "22-orchcli-rules.md": "8ff8e26c6fe8bd4e6fbe5eba716c43d17e83864d79f9fcdb69448f12801c22ad",
+    "23-orchcli-start-flow.md": "0d42d2002b2cf5cb120e3d95a928ce7e0d2fcc9f9b4abc3d7c3c5e245ea74de3",
     "24-orchcli-beam-flows.md": "b1686e89adf04a90b19941104f80bb54fed6a54b1431d109305b68e4917215a1",
     "25-orchcli-cut.md": "391d503c875a0b770c4facb57c2ff2be89e0cef5d93251996c895295190aa116",
     "26-beam-rig.md": "da38a9a8f387d92c5fb315efe087afd3e1bd37bc04dac1075333f9a88274ad1b",
@@ -589,7 +589,7 @@
         "26-beam-rig"
       ],
       "profile": "dag",
-      "estimate": 198308,
+      "estimate": 197936,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -605,15 +605,15 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 13880,
+        "read_union": 13508,
         "cards": [
           {
             "card": 24,
             "card_text": 456,
             "reads": {
-              "file:internal/orchcli/notifyhalt_integration_test.go": 2004,
+              "file:internal/orchcli/notifyhalt_integration_test.go": 1848,
               "file:internal/orchcli/reconcilenotifier_integration_test.go": 756,
-              "file:internal/orchcli/refusal_integration_test.go": 1452,
+              "file:internal/orchcli/refusal_integration_test.go": 1236,
               "package:internal/orchcli": 2000,
               "tests:internal/orchcli": 2000
             },
@@ -1274,6 +1274,32 @@
         "dba83750abef62fb7930c9926ff403f6bf0128a3"
       ]
     },
+    "22": {
+      "slug": "orchcli-rules",
+      "cards": [
+        "22-orchcli-rules",
+        "23-orchcli-start-flow"
+      ],
+      "cardHashes": {
+        "22-orchcli-rules": "8ff8e26c6fe8bd4e6fbe5eba716c43d17e83864d79f9fcdb69448f12801c22ad",
+        "23-orchcli-start-flow": "0d42d2002b2cf5cb120e3d95a928ce7e0d2fcc9f9b4abc3d7c3c5e245ea74de3"
+      },
+      "startSha": "dba83750abef62fb7930c9926ff403f6bf0128a3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T20:04:25Z",
+      "begunAt": "2026-12-19T20:04:25Z",
+      "endedAt": "2026-12-19T20:21:19Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "22-orchcli-rules",
+        "status": "done",
+        "head_sha": "4be9e8be6ab5204a891bc6487fd1099460febd2f"
+      },
+      "cardShas": [
+        "4be9e8be6ab5204a891bc6487fd1099460febd2f"
+      ]
+    },
     "3": {
       "slug": "drift-step-rules",
       "cards": [
@@ -1492,6 +1518,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T19:46:27Z"
+    },
+    {
+      "batch": 22,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/22-orchcli-rules-a1.yaml",
+      "strandGuid": "2b85a678e763a782912852d0bf119b3c",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T20:04:25Z"
     }
   ],
   "batchEnds": {
@@ -1502,9 +1538,10 @@
     "17": "06e221e2dea836ae7a108475c6700f25b46a120d",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "21": "dba83750abef62fb7930c9926ff403f6bf0128a3",
+    "22": "4be9e8be6ab5204a891bc6487fd1099460febd2f",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "dba83750abef62fb7930c9926ff403f6bf0128a3"
+  "lastEnd": "4be9e8be6ab5204a891bc6487fd1099460febd2f"
 }
