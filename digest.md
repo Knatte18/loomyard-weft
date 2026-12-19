@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T10:47:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T10:47:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 farm-probe-wsl-o-followup-c9700c
 
+- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on, because The file and its sources.yaml entry land with T17
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
