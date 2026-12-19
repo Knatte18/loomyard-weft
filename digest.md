@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:05:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:17:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-19 16:17 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap at round 2 with no BLOCKING finding. The two open design findings, F11 (TestFarmBar lacked a PeerUnlisted row) and F12 (D6's count bound missed subtest calls), are both answered by the round-2 fixer's edits now in decision-record.md: D2 requires the new TestFarmBar PeerUnlisted row and the widened PeerSSHUnmatched want before any stayWithNoFarm subtest goes, and D6 states that the count gate counts subtest calls and makes the merge card delete a covered test. The fix in place answers both.
 - 12-19 16:05 settle by ly:orch: resume
 - 12-19 16:05 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-19 16:05 settle by ly:orch: decision add: Order against farm-keep-runs-on-septim, because The other run is in Code-Burler-Fix and will almost surely land first; a depends_on would hold this run in Discussion for nothing.
@@ -1288,7 +1289,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: released, status draft → none, because Release at full auto: tenter v0.13.0 is on main (ef2ddaa2b)
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: profile none → driver, recipe none → darn, touches, because A trial against the real cs and sbone hubs takes the driver profile, per entry-types
 - 12-18 19:45 board-write by ly:orch: changed T4 trial-step3-rerun-cs-sbone: handle R1 → T4, kind note → task, status none → draft, because Its wait on tenter-bump-v0-12-0 landed (ef2ddaa2b); a research note with no open wait becomes a darn task so its run does the trial
-- 12-18 16:08 board-write by ly:orch: changed R1 trial-step3-rerun-cs-sbone: depends_on
 
 ## burler-fix-no-review-on-resume
 
@@ -1378,8 +1378,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:40 settle by ly:RELAY: handed question #9479 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says to adapt every call site and remove lym-side workarounds the private /tmp and home make needless. It does not say whether gate tests run from inside a tented session may fail after the bump (A), whether the nested code run gets a per-run temp dir under ~/.cache/lym-agent (B), or whether the bump waits (C). The decision record's sections (Scope, Decisions, Constraints, Open risks) are empty, and the run has no plan. Option A drops a working capability and B widens what a session can plant for later builds, so the orch decides.
 - 12-18 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 17:40 settle by ly:RELAY: started an answerer for question #9479 from ly:tenter-bump-v0-12-0:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:08 board-write by ly:orch: changed T23 tenter-bump-v0-12-0: released, status draft → none
-- 12-18 16:08 board-write by ly:orch: created T23 tenter-bump-v0-12-0 (task)
 
 ## tent-grants-by-c0d30c-decisions
 
@@ -1519,8 +1517,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:30 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-18 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: released
-- 12-18 16:16 board-write by ly:orch: changed T10 burler-fix-rerun-no-review: depends_on
 
 ## weave-batch-skew-misclassed
 
@@ -1552,13 +1548,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 17:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 17:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:59 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep the darn-guards marker and leave the template's default gates without darn-guards (option b would turn the guard pass on for every new hub, wider than the entry's goal); the fixer takes option (a), stating in pattern/PATTERN-test-only-code.md after the marker line that every hub of this repository declares gate.gates.darn-guards, since a marker naming an undeclared key refuses the gate. Continue also re-reviews the round-1 fix of the gating F1.
-- 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9426 to ly:gates-skip-guards-and-new-tests:darn, because the orch answered the forward of the question
-- 12-18 16:15 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:15 settle by ly:orch: decision add: Guards in the implementing gates, unrun changed tests named and shown to the review, because The entry asks that every added or changed test runs once or is reported as not run 'so the review sees that'; the writer's finding 3 shows the review sees no passing call's stderr, so A and B alone leave the entry's goal unmet. C's reach into loomshed, the review prompt and the rubric is the narrow part of the goal, not a new scope.
-- 12-18 16:14 settle by ly:RELAY: handed question #9426 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; it holds only the Goal, which copies the entry body, and the run has no plan directory. The entry's "What to do" says the implementing gates run the guards tier, and that every added or changed test runs once or is reported as not run, "so the review sees that". That last clause bears on whether C (a verify-dir file plus a Code-Review prompt and rubric change) is in scope, but the records do not say whether B's stderr lines alone meet it. Choosing between A+B now with C as a note, and A+B+C, also changes how far the run reaches (loomshed, review prompt, rubric), so it may widen the run's scope. Hand it to the orch.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:14 settle by ly:RELAY: started an answerer for question #9426 from ly:gates-skip-guards-and-new-tests:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 
 ## abandon-held-run-hangs
 
@@ -1582,27 +1571,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:26 settle by ly:RELAY: handed question #9442 on to ly:orch, because the answerer escalated: The record's measurement decision (Decisions, "Added after Discussion (parent, 2026-12-18)") lists the allowed calls: one before run, one census per package on the base, the after run "on the final change", and one census per package on the after tree only if fabriccli misses its target. It allows at most 2 repeats, "only for a run the timed-host rule or a flaky failure voids", and 8 calls in all. Neither requested call is among them. Call 4 was not voided by the timed-host rule or a flaky failure; the writer committed 9c7c8085e after it. So (a) is not a repeat the record allows, and the record does not say whether a later commit moves the "final change" and so reopens the after run. (b) would be a second census of fabriccli on the after tree, where the record gives one. Whether to spend calls on a tree that changed after the after run is a choice the record leaves open, and I am in doubt. The count stays within the 8-call cap (5 used, 7 with both), but the cap does not grant them. For the orch: if it allows (a), the timed-host rule is `--host farm` when a farm peer serves Go, which the record's call 1 and 4 already use, and `--host local` for the census.
 - 12-18 16:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-18 16:25 settle by ly:RELAY: started an answerer for question #9442 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:15 settle by ly:RELAY: relayed ly:orch's answer to question #9425 to ly:batten-fabric-test-restructure:darn, because the orch answered the forward of the question
-- 12-18 16:14 settle by ly:orch: decision add: Measurement calls and targets for the battencli and fabriccli restructure, because git_calls counts do not depend on the host, so the farm-first rule holds for the before and after runs and keeps Neve unloaded; a census writes its file into the calling tree, so only the census calls run local. The target comes from the run whose D7 moved fabriccli here, and battencli's fall already met its own target in that run.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:14 settle by ly:RELAY: handed question #9425 on to ly:orch, because the answerer escalated: The record does not answer this, and the case is a grant it does not state plus a design choice it leaves open. The goal (decision-record.md lines 17-18) says fabriccli's tier2 git calls fall by "the target that run's record set". It names no number, no measurement calls and no call limit; the 500 and the 250 come from hubforge-batten-beam-board-fab's record, which is another run's state. The plan directory does not exist, so no plan states a call budget either. Allowing 6 calls plus 2 repeats would grant what the entry and record do not state. The asked `--host local` is not backed either: `lym gate timed-host-rule` says `--host farm` when the hub has a farm peer serving the language, and local only when no farm serves the package or the decision record names local times; this record names none. Whether a farm serves Go here is a view across runs and config that the answerer does not have. A numeric or pass/fail target for battencli is a design choice the record leaves open: the goal sets a target only for fabriccli. The orch should confirm the fabriccli target figure, the measurement call budget, the `--host` value, and whether battencli gets a target or only a before/after report.
-- 12-18 16:14 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:13 settle by ly:RELAY: started an answerer for question #9425 from ly:batten-fabric-test-restructure:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 
 ## run-watch-stale-escalation
 
 - 12-18 17:27 landing by ly:DOBBY: run-watch-stale-escalation: landed as d4a07616b484
 - 12-18 16:42 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: released
-- 12-18 16:16 board-write by ly:orch: changed T31 run-watch-stale-escalation: depends_on
 
 ## landing-cpu-baseline-noise-stops
 
 - 12-18 17:14 landing by ly:DOBBY: landing-cpu-baseline-noise-stops: landed as 3c99af8d32ec
-- 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: released
-- 12-18 16:16 board-write by ly:orch: changed T53 landing-cpu-baseline-noise-stops: depends_on
 
 ## triage-line-undelivered
 
@@ -1611,13 +1588,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-18 16:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-18 16:58 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the Idea's 'on a triage strand that is already live' describes the Seen case, not a guard; every start opens a fresh strand (triageagent.Start -> RunnerShuttle.StartNamed -> runner.Start), so the literal condition never holds and the narrower check would leave the Seen bug unfixed. Keep the check on every triage agent before its deadline. No fixer work; the round lists no BLOCKING finding and its live gate is not red.
-- 12-18 16:07 run-start by ly:DOBBY: started the run's first pass
 
 ## answerer-swallows-operator-step
 
 - 12-18 16:54 landing by ly:DOBBY: answerer-swallows-operator-step: landed as 020debf4ae01
 - 12-18 16:53 board-write by operator: removed T51 answerer-swallows-operator-step
-- 12-18 16:16 run-start by ly:DOBBY: started the run's first pass
 
 ## T13 circling-continue-ignores-grant
 
@@ -1631,36 +1606,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tent-grants-by-tool-query
 
 - 12-18 16:26 landing by ly:DOBBY: tent-grants-by-tool-query: landed as 4a28de31d4db
-- 12-18 16:05 run-start by ly:DOBBY: started the run's first pass
-- 12-18 16:05 board-write by ly:orch: changed T12 tent-grants-by-tool-query: released, status draft → none
-- 12-18 16:05 board-write by ly:orch: created T12 tent-grants-by-tool-query (task)
 
 ## farm-vcs-stamp-cost-split
 
 - 12-18 16:24 landing by ly:DOBBY: farm-vcs-stamp-cost-split: landed as 3d75211f530a
-- 12-18 16:09 settle by ly:orch: decision add: No test seam: VCS stamping shows only where the module root is a git checkout, because Neve's red-first run on the merge base showed no vcs stamping, since the tree there is not one go stamps from; lymbin always builds from the module root the test binary's working directory gives, so a red-first test would need a copy of the whole module in a repository per test, which costs more than the fix guards.
-
-## stencil-shared-run-calls
-
-- 12-18 16:16 landing by ly:DOBBY: stencil-shared-run-calls: landed as 35508e5f894d
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:12 settle by ly:orch: resume
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:12 settle by ly:orch: goto Finalize
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 16:12 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## account-cap-after-quota-reset
-
-- 12-18 16:09 landing by ly:DOBBY: account-cap-after-quota-reset: landed as f2383044342c
-
-## deps-by-touched-paths
-
-- 12-18 16:09 landing by ly:DOBBY: deps-by-touched-paths: landed as 39b04d1b9382
-
-## hubforge-batten-beam-board-fab
-
-- 12-18 16:08 landing by ly:DOBBY: hubforge-batten-beam-board-fab: landed as 2fe07ecf7551
 
 ## Events with no entry
 
@@ -1859,10 +1808,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 16:29 settle by ly:AUTONOMY: started the triage agent ly:triage over battencli-code-share-restructure, because the note-to-task row gives the module the line's notes
 - 12-18 16:26 board-write by operator: changed F1 tent-grants-by-c0d30c-decisions: depends_on; removed T12 tent-grants-by-tool-query
 - 12-18 16:24 board-write by operator: changed T11 bouncer-gate-misses-guards: depends_on; changed T22 burler-fix-gate-no-comment-lint: depends_on; changed T25 typing-lag-no-status-job: depends_on; removed T32 farm-vcs-stamp-cost-split
-- 12-18 16:16 board-write by operator: changed T19 skills-only-load-sources: depends_on; changed T51 answerer-swallows-operator-step: depends_on; removed T44 stencil-shared-run-calls
-- 12-18 16:11 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-18 16:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:08 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-18 16:08 board-write by operator: changed P3 unattended-nights: order; changed T46 gates-skip-guards-and-new-tests: depends_on; changed T5 abandon-held-run-hangs: depends_on; changed T2 batten-fabric-test-restructure: depends_on; changed T52 dobby-pass-wave-followup-5af1cb: depends_on; changed T55 triage-line-undelivered: depends_on; changed T15 dobby-catchup-board-ahead: depends_on; removed T27 raddle-approval-twice-to-orch; removed T29 account-cap-after-quota-reset; removed T34 hubforge-batten-beam-board-fab
 
