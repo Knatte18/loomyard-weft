@@ -19,6 +19,12 @@ Rewrite the tests of `internal/battencli` the way 42172d7c2 rewrote `internal/fa
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-19): No per-group measurement calls; tier1 only
+
+Decision: Make no filtered measurement gate calls. Rank flows by reading where tests build fixtures and run git, merge those that share a fixture, and take the after figure from the verify gate's record. Rewrite the tier1 tests; the tier0 tests, which spawn no git, stay.
+
+Rationale: Eight base-tree gate calls cost more gate time than the ranking gains, and the fixture sites are readable in the code; the git cost is in tier1 alone.
+
 ## Constraints
 
 ## Auto-mode assumptions
