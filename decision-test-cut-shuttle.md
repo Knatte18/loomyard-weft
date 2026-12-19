@@ -210,6 +210,12 @@ Decision: F1: D4 keeps one wrapper type per added capability set and one hider t
 
 Rationale: The segment is accepted at its hard cap with these two MEDIUM findings open; recording them here makes the plan carry the review's fixes instead of losing them.
 
+### Added after Discussion (parent, 2026-12-19): The redundancy report runs per task with tier tags into its own scratch file
+
+Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundancy -tags tier0,tier1 -pkg ./<package>[,./<package>...] -out .scratch/test-redundancy-<task slug>.md, with tier2 added to the tags when a measured package holds tier2 tests. It replaces the integration,tmux spelling in this record's earlier entries. The file is not committed; the plan names the stderr line 'redundancy: <pkg> (<n> tests)' and the report's candidate list as the evidence.
+
+Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+
 ## Constraints
 
 - Discussion-time snapshot at base `215fa5d7b`, 2026-12-19, for scale; D7's measurements are the figures the change states:
