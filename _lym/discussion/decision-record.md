@@ -104,8 +104,12 @@ A stand-in for something only an LLM session or GitHub can answer stays as a sta
 `landingshed`'s `fakeFixerSeats`, `shedfake.MergeShuttle`, `fakePullRequestAPI` and the conflict paths of its resolvers;
 `pairteardown`'s `closeRecordingAPI`;
 `fabriccli`'s `anchorFake` seams for reed, dobbies, hibernation, relay and gates.
-A removed stand-in that a kept standing-fake test builds on stays, for that test alone, such as the git closures and `recordingParentMerger` under the fixer, PR and conflict tests of `finalize_gate_test.go`, `fixerrun_test.go`, `finalize_pr_test.go` and `prreview_wait_test.go`, and `fakeSubstrates` under `teardown_test.go`'s pull-request close.
-A removed stand-in also stays for a test of wiring no flow reaches, such as the tests of the batch take and the narrowed gate that D6 leaves without a flow.
+A removed stand-in that a kept standing-fake test builds on stays, for that test alone:
+`recordingParentMerger` under `finalize_gate_test.go` and `finalize_pr_test.go`, the git closures under `finalize_gate_test.go` and `prreview_wait_test.go`, and `fakeVerifyTree` under `prreview_wait_test.go`.
+`fakeSubstrates` stays only for tests of wiring no flow reaches: the pull-request close's place in the call order, which `TestTeardown_CallSequence` and `TestEndForCancel` assert through it,
+since `Teardown` and `EndForCancel` call the close inline and a flow over a hub with no pull-request record never sees it run;
+the close itself stays with `TestCloseOpenPullRequest` over `closeRecordingAPI`.
+A removed stand-in also stays for a test of wiring no flow reaches, such as the tests of the batch take, the narrowed gate, the gate pass and the ledger hand-off that D6 leaves without a flow.
 No new test uses a standing fake or a stand-in kept this way.
 A choice those tests reach becomes a D2 or D3 row, so the standing fake keeps only the wiring.
 A clock, a sleeper and an id source stay, as `PATTERN-test-stand-ins` names them no stand-in.
@@ -134,7 +138,7 @@ Rationale: Each package carries several near-parallel fixtures built from the sa
 
 Decision: Each package keeps a few tier1 flows, each one family run end to end through the package's exported API or verbs over its rig, with `t.Run` steps; tier2 holds only what needs a live strand.
 
-- `landingshed`: one flow, a local landing alone (Finalize's merge, gate pass, guarded fast-forward, ledger landing).
+- `landingshed`: one flow, a local landing alone (Finalize's merge, guarded fast-forward and the records hand-off of a landing with no ledger seam).
   Its Deps come from `newLandingDeps` in `internal/landingshed/broadrig_test.go` (new), never from `newFinalizeAt` over `landingshed.NewTestDeps`,
   which sets `Deps.Shuttle` to a `shedfake.MergeShuttle` and carries the always-alive `parentlock.Store` and git closures D4 removes.
   `newLandingDeps` fills the seams `NewFinalize` and its resolver require with production values over the hub pair:
@@ -142,10 +146,16 @@ Decision: Each package keeps a few tier1 flows, each one family run end to end t
   a `parentlock.Store` whose `Alive` is nil, so liveness falls through to `parentlock.ProcessAlive`, with an owner naming the test process,
   and for `Shuttle` the `shuttleengine.Runner` of a `tmuxrec.IdleSession`, the session stand-in for seams a test builds but never drives, since the flow reaches no conflict.
   `Queue` and `MemberDeps` stay nil, so the run lands alone.
-  Each other seam the local landing calls, such as `LandLocally`, `ParentOwner` and `HandOver`, which `loomcli` fills through unexported helpers, is a closure over the exported calls that helper makes;
-  a seam whose helper makes no exported call ends the flow short of the step that calls it, and that step's existing test stays.
-  The batch take and the narrowed gate get no flow:
-  in production only `loomcli`'s unexported `memberLandingDeps` fills `Deps.MemberDeps`, and `loomcli` fills `GateNarrowingTrusted` from its unexported verify source.
+  `LandLocally`, `ParentOwner`, `HandOver`, `OwnedElsewhere` and `AdoptSubject` stay nil, with `PushSkipped` false:
+  `loomcli` fills them through unexported helpers, and its `LandLocally` starts a pusher process through `runpusher.Start`.
+  With `LandLocally` nil, `decideHandOff` in `internal/landingshed/finalize_handoff.go` sends the landing down `pushParent`'s records branch, and Finalize skips each nil owner seam,
+  so the flow ends at that branch and starts no pusher process.
+  `VerifyCommand` stays nil, so the gate call reports no command and no gate runs.
+  The ledger hand-off and the gate pass get no flow;
+  their existing tests in `finalize_handoff_test.go`, `finalize_test.go` and `verifygate_integration_test.go` stay as tests of wiring no flow reaches, on D4's and D7's terms.
+  The batch take and the narrowed gate get no flow either:
+  in production only `loomcli`'s unexported `memberLandingDeps` fills `Deps.MemberDeps`, and a narrowed gate is a gate run, which the flow leaves out,
+  though `loomcli`'s `GateNarrowingTrusted` lookup makes only exported `gateslot` calls.
   Their choices are rows instead: D2's `landingcore` rows for what Finalize decides inline, and the tier0 rows of the pure functions D2 keeps in `landingshed`.
   The existing tests that reach their wiring, in `finalize_gather_test.go`, `finalize_gate_test.go` and `verifygate_integration_test.go`, stay with the stand-ins they build on, as D4 and D7 keep a test of wiring no flow reaches.
   A failing member, bisection and the culprit are D2 rows too, since a culprit runs its fixer seat.
@@ -164,6 +174,8 @@ A flow asserts outcomes and repository state, never the text of a message.
 
 Rationale: The flows prove that reads, core choices and effects wire together; the rows prove each choice.
 A flow's Deps hold no stand-in only where an exported production reader fills each seam its path calls.
+A seam `loomcli` fills through an unexported helper is left nil, and the flow takes the path a nil seam takes:
+a closure repeating that helper's calls would be a hand-written copy of `loomcli` in a seam field, which `PATTERN-test-stand-ins` names a stand-in.
 `NewFinalize` requires `OpenFabric`, `OpenParentFabric`, `DescriptionPath`, `Lock.Store`, `Lock.Owner` and `ReadParentTips` (`internal/landingshed/finalize.go`),
 and its resolver a `Shuttle` and the worktree, scratch and stencils paths (`internal/mergeresolve/deps.go`);
 `fabricengine` exports the fabric and parent-tip reads, and `tmuxrec.IdleSession` gives a runner no test drives.
@@ -173,7 +185,7 @@ The batch needs `Deps.MemberDeps` (`internal/landingshed/finalize_gather.go`, `f
 
 Decision: A test is deleted when a row or a kept flow covers its rule, when it re-checks a rule a lower package tests, when it pins the wording of a message, refusal, help or template, or when it pins one past finding a row or flow now covers.
 A test D4 keeps as a standing fake is not deleted while no flow can reach its wiring.
-A test of wiring no flow reaches, such as those D6 names for the batch take and the narrowed gate, is not deleted though rows hold its choices.
+A test of wiring no flow reaches, such as those D6 names for the batch take, the narrowed gate, the gate pass and the ledger hand-off, is not deleted though rows hold its choices.
 A row asserts which refusal or choice a rule returns, such as its kind and the verb its way forward names, not its whole text.
 A test whose rule no row or flow holds yet is not deleted until one does.
 Deletion goes by the redundancy report, one card per package (D9).
@@ -196,8 +208,10 @@ The before calls run before the first card edits a test of the package.
 For `internal/landingcore` (new) it gives after figures alone and states tier1 git calls as none; for `internal/fabriccore`, whose tests are tier0, it states tier1 git calls as none.
 It gives no wall-second target.
 A package the gate finds past its cost baseline is raised with `lym gate baseline raise <package> --reason <why>`, named with its reason in the description.
-A package whose test count rises before its deletion card lands, as D9's order makes it, is raised by the first card that adds a top-level test of the package, a row card's table test included,
-with `lym gate baseline raise <package> --reason <why>` naming the new top-level tests.
+A package whose test count rises before its deletion card lands, as D9's order makes it, is raised by the first card that raises the package's test count, by a top-level test function or a subtest call, as `PATTERN-test-speed` counts them,
+with `lym gate baseline raise <package> --reason <why>` naming the new tests and subtest calls.
+`internal/landingcore` (new) counts 0 at the merge base, so the card that adds its first test raises it with `lym gate baseline raise github.com/Knatte18/loomyard/internal/landingcore --reason <why>`,
+naming the package by its import path, since the verb refuses a directory path; the raise holds until the landing.
 That raise drops the package's cost baselines until the landing, so no cost finding is expected in those cards,
 and D8's before and after figures come from `package_costs`' latest cost, never from a baseline.
 
@@ -263,6 +277,13 @@ No operator answered; the design's choices are the writer's picks, listed in the
 - `testtiming-redundancy-memory` (T6) is not landed: one redundancy run over `landingshed` or `gitrepo` may grow as the `loomcli` run did; the parent decides whether D9's runs wait for it.
 - `cmd/lym/filelength_test.go` is also changed by `test-cut-shuttle` and `test-cut-webster`; the ratchet entries meet at merge.
 
+<!-- lym:carry-over Discussion-Review -->
+- Discussion-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/discussion/round-2-review.md; fixer report: _lym/reviews/discussion/round-2-fixer-report.md.
+  - d11-kept-for-tests-stand-ins-marked-done (class consistency, severity MEDIUM, open in rounds 1, 2)
+  - d8-d9-test-count-rises-before-deletions (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Discussion-Review -->
+
 ## Acceptance criteria
 
 - Each rule D2 moves has tier0 table rows in `internal/landingcore` (new) whose expected values are literals, and `landingshed` calls the core for that choice.
@@ -272,7 +293,7 @@ No operator answered; the design's choices are the writer's picks, listed in the
 - Review: each refusal and way forward moved into a core keeps its words, read from the diff (D2).
 - No test file of the touched packages declares a stand-in D4 removes, bar one a kept standing-fake or wiring test builds on, and no new test uses a standing fake or such a kept stand-in (D4).
 - Each of `landingshed`, `pairteardown`, `fabriccli` and `gitrepo` has one rig file and no other hub or repository builder bar those of kept tier2 tests, standing fakes and kept wiring tests (D5).
-- The tier1 flows of D6 pass, each entering through the package's exported API or verbs, the `landingshed` flow over Deps from `newLandingDeps`;
+- The tier1 flows of D6 pass, each entering through the package's exported API or verbs, the `landingshed` flow over Deps from `newLandingDeps`, with `VerifyCommand`, `LandLocally` and the owner seams nil;
   `internal/gitrepo/parity_test.go`, `internal/gitrepo/gogit_test.go`, `internal/fabriccli/requiredseams_integration_test.go` and `pairteardown`'s tier2 test are kept and pass (D6).
 - Review: no rule is left untested: each rule a deleted test proved has a row or a kept flow step, checked per deleted test file, and each standing-fake test D4 keeps is still present (D7).
 - Each builder-call cap test of D7, `gitrepo`'s included, is tier0 and passes at the post-cut count; `fabricengine`'s cap is no higher than before (D7).
