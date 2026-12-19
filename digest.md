@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-19T09:09:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 api-retry-prompt-new-wording
+## api-retry-prompt-new-wording
 
+- 12-19 09:09 landing by ly:DOBBY: api-retry-prompt-new-wording: landed as b8a4b77543f2
 - 12-19 09:09 board-write by operator: removed T11 api-retry-prompt-new-wording
 - 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, because Every API error otherwise stalls a run by hand
 - 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
