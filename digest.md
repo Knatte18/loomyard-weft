@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T18:29:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T18:29:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
+- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
+- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
+- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
+- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## testtiming-redundancy-capped
 
@@ -18,22 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: released, status draft → none, because Operator asked for the thorough fix in parallel
 - 12-19 17:47 board-write by ly:orch: changed T7 testtiming-redundancy-capped: depends_on, because Same files; it builds on the quick fix
 - 12-19 17:47 board-write by ly:orch: created T7 testtiming-redundancy-capped (task), because Operator: quick fix first, the thorough fix in parallel
-
-## test-cut-landing-fabric
-
-- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
-- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
-- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## deploy-race-two-landings
 
