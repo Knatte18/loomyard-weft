@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T16:49:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T16:49:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fixture-pair-add-cheap
@@ -1604,6 +1604,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 16:49 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 16:49 settle by ly:AUTONOMY: started the triage agent ly:triage over fixture-pair-add-followup-603b7a, because the note-to-task row gives the module the line's notes
 - 12-19 16:47 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 16:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `cold-restore-measure-setup`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note, because a user note is never a task and its steps need the operator to approve each measuring policy.
