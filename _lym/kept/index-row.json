@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-reed",
+  "handle": "T11",
+  "title": "Replace reed's narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "6a9da9a4e11ce0c51c0f55826a017fbac8dd7dc4",
+  "landing_time": "2026-12-19T21:05:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
