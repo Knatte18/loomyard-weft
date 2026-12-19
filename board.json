@@ -602,6 +602,7 @@
       "created": "2026-12-19T11:03:53Z",
       "revised": "2026-12-19T11:03:53Z",
       "project": "closed-area",
+      "triage_skip": "Waits for a tenter release with a caller-set start label, asked of ten:orch by creel on 2026-12-19; promote when the tag exists.",
       "filed_by": "tenter-bytes-notice-names-no-run"
     }
   ],
