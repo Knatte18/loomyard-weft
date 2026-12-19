@@ -71,3 +71,19 @@ AReportJudgedAnew (TestACallerOfAnotherBuildIsGrantedNoRun), WhenAKeptOffRefusal
 Reads:
 - `lymnet/farmserve/connection_test.go` lines 312-500: TestBeginProvisionRefusesWhatItCannotMeet: connection rows, the two rule tables, the kept-off end and second-Provision cases
 - `lymnet/farmserve/update_test.go` lines 56-250: TestACallerOfAnotherBuildIsGrantedNoRun with the judgeReport rows and its live-connection cases
+
+## Batch 10-farm-root-rules, attempt 2
+
+Card 12 followed the answerer's decision "No test seam for a granted or waited lease through farmserve's Run in tier0":
+card 15 keeps the granted and waited lease tests of connection_test.go, TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads included,
+and counts no test needing a granted or waited lease as covered by TestRun.
+TestRun's new rows drive a hub over hubSession, sessionCaller and runInBackground in serve_test.go.
+The farm on septim refused this hub's lym build during card 12, so its gate and the batch gate ran with --host local.
+
+Reads:
+- `lymnet/farmserve/serve_test.go` lines 30-445: hubSession helpers and TestRun's flow rows: admission, kept-off, lease refusals, unheld run start, updates, drain
+- `lymnet/farmserve/rig_test.go`: connect helpers: pipeDial, caller, options, storeOnly, connectionOn, kitPolicy
+- `lymnet/farmserve/connection_test.go` lines 60-513: admit, waited-lease, run and provision cases that TestRun overlaps in part
+- `lymnet/farmserve/update_test.go` lines 56-412: other-build, release push, broken update, pending update and drain cases
+- `lymnet/farmserve/scheduler_test.go` lines 99-200: TestScheduler's pressureFacts, weighFacts and busyFacts tables
+- `lymnet/farmserve/exitcodes_test.go`: TestModeExitCodes over serveExitFacts and probeExitFacts

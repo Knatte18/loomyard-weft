@@ -2,13 +2,13 @@
 
 **Create:**
 - `lymnet/farmserve/rootrules.go`
-- `plan:lymnet/farmserve#pressureFacts` -> `type pressureFacts struct`
-- `plan:lymnet/farmserve#floorPressure` -> `func floorPressure(f pressureFacts) (rootPressure, bool)`
-- `plan:lymnet/farmserve#cachePressure` -> `func cachePressure(f pressureFacts) rootPressure`
-- `plan:lymnet/farmserve#weighFacts` -> `type weighFacts struct`
-- `plan:lymnet/farmserve#weighRoot` -> `func weighRoot(f weighFacts) (admission, bool, bool)`
-- `plan:lymnet/farmserve#busyFacts` -> `type busyFacts struct`
-- `plan:lymnet/farmserve#busyAfterTrim` -> `func busyAfterTrim(f busyFacts) admission`
+- `lymnet/farmserve#pressureFacts`
+- `lymnet/farmserve#floorPressure`
+- `lymnet/farmserve#cachePressure`
+- `lymnet/farmserve#weighFacts`
+- `lymnet/farmserve#weighRoot`
+- `lymnet/farmserve#busyFacts`
+- `lymnet/farmserve#busyAfterTrim`
 
 **Edit:**
 - `lymnet/farmserve#ramRoot.pressure`

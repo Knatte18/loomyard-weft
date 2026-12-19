@@ -3,11 +3,11 @@
 **Create:**
 - `lymnet/farmserve/exitcodes.go`
 - `lymnet/farmserve/exitcodes_test.go`
-- `plan:lymnet/farmserve#serveExitFacts` -> `type serveExitFacts struct`
-- `plan:lymnet/farmserve#serveExitCode` -> `func serveExitCode(f serveExitFacts) int`
-- `plan:lymnet/farmserve#probeExitFacts` -> `type probeExitFacts struct`
-- `plan:lymnet/farmserve#probeExitCode` -> `func probeExitCode(f probeExitFacts) int`
-- `plan:lymnet/farmserve#TestModeExitCodes` -> `func TestModeExitCodes(t *testing.T)`
+- `lymnet/farmserve#serveExitFacts`
+- `lymnet/farmserve#serveExitCode`
+- `lymnet/farmserve#probeExitFacts`
+- `lymnet/farmserve#probeExitCode`
+- `lymnet/farmserve#TestModeExitCodes`
 
 **Edit:**
 - `lymnet/farmserve#runServeMode`

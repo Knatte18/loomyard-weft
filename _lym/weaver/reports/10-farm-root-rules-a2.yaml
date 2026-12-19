@@ -1,0 +1,25 @@
+status: OK
+head_sha: 7edd0026c0f17527a0dac7e453af0c97f5904baf
+journal: |
+  Card 12 followed the answerer's decision "No test seam for a granted or waited lease through farmserve's Run in tier0":
+  card 15 keeps the granted and waited lease tests of connection_test.go, TestALeaseThatWaitedIsAnsweredByThePolicyAsItThenReads included,
+  and counts no test needing a granted or waited lease as covered by TestRun.
+  TestRun's new rows drive a hub over hubSession, sessionCaller and runInBackground in serve_test.go.
+  The farm on septim refused this hub's lym build during card 12, so its gate and the batch gate ran with --host local.
+reads:
+  - path: lymnet/farmserve/serve_test.go
+    lines: 30-445
+    holds: "hubSession helpers and TestRun's flow rows: admission, kept-off, lease refusals, unheld run start, updates, drain"
+  - path: lymnet/farmserve/rig_test.go
+    holds: "connect helpers: pipeDial, caller, options, storeOnly, connectionOn, kitPolicy"
+  - path: lymnet/farmserve/connection_test.go
+    lines: 60-513
+    holds: "admit, waited-lease, run and provision cases that TestRun overlaps in part"
+  - path: lymnet/farmserve/update_test.go
+    lines: 56-412
+    holds: "other-build, release push, broken update, pending update and drain cases"
+  - path: lymnet/farmserve/scheduler_test.go
+    lines: 99-200
+    holds: "TestScheduler's pressureFacts, weighFacts and busyFacts tables"
+  - path: lymnet/farmserve/exitcodes_test.go
+    holds: "TestModeExitCodes over serveExitFacts and probeExitFacts"

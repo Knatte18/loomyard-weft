@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "26b3b99d4ddc4cf92b237aa693a1314956fba16e74b35369b4dc0f3b15e9057e",
+  "planFingerprint": "aa5b0dc3f86f29ad91749b390bc75693652d576bdc8899145136b25ab11af03d",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -13,8 +13,8 @@
     "07-farm-rig.md": "a27e1e691f91d67b248cce9adf3230e57444d43c4f8a2882afc6a6aa8d4430e1",
     "08-farm-update-rules.md": "efa669fcca8d415cdbedc8b05559525b421fd7424a490ead07f6532399467efb",
     "09-farm-provision-rule.md": "7c84b6f6a0b7d6cddd401eba56d6f1ee16036ff78b15a292a4da9d524c883b4c",
-    "10-farm-root-rules.md": "92664a19d3c6c523c096793f0d60417790493b94e9a29ba0480e4e9538721c3c",
-    "11-farm-exit-codes.md": "74dbcca3298f6df84acaf042db316c1f342ad745a278dabc9cd2be7694763683",
+    "10-farm-root-rules.md": "f7f668ae2731ad1d55ef8cc2d25a05966ef82c13c1e394349e76db2101e0a029",
+    "11-farm-exit-codes.md": "be9a03505c5d7403c71e1ae778a09ddaf274db18a5ce0687ec8d4207bf1ba6b4",
     "12-farm-serve-flow.md": "4402a5c43403b381b9a58d3e7ee232bc92823f0545e38dc105f38d810647bccf",
     "13-farm-run-session-flow.md": "9808d0d4df183ec6d00c07ce2ea5b9f0453d96b529fd945fd6676221c073ab4a",
     "14-farm-cited-tests.md": "e307d3c5f1d062439c99af19c684420e8d65b51666f801a797345eef23fe47c2",
@@ -894,16 +894,28 @@
         "12-farm-serve-flow"
       ],
       "cardHashes": {
-        "10-farm-root-rules": "92664a19d3c6c523c096793f0d60417790493b94e9a29ba0480e4e9538721c3c",
-        "11-farm-exit-codes": "74dbcca3298f6df84acaf042db316c1f342ad745a278dabc9cd2be7694763683",
+        "10-farm-root-rules": "f7f668ae2731ad1d55ef8cc2d25a05966ef82c13c1e394349e76db2101e0a029",
+        "11-farm-exit-codes": "be9a03505c5d7403c71e1ae778a09ddaf274db18a5ce0687ec8d4207bf1ba6b4",
         "12-farm-serve-flow": "4402a5c43403b381b9a58d3e7ee232bc92823f0545e38dc105f38d810647bccf"
       },
       "startSha": "0461aa3c91c723704f2b1585b447bd84bd1dfa10",
       "kind": "strand",
       "spawnedAt": "2026-12-19T17:33:50Z",
       "begunAt": "2026-12-19T17:33:50Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-19T18:44:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-farm-root-rules",
+        "status": "done",
+        "head_sha": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
+        "deviations": [
+          "lymnet/farmserve/serve_test.go"
+        ]
+      },
+      "cardShas": [
+        "7edd0026c0f17527a0dac7e453af0c97f5904baf"
+      ]
     },
     "2": {
       "slug": "drift-rig",
@@ -1028,6 +1040,9 @@
       "strandGuid": "397fd4b866fdfde01f42c28566bacb87",
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T16:32:25Z"
     },
     {
@@ -1038,6 +1053,9 @@
       "strandGuid": "1813fd6b4f8e47a71e42ddcabb97ea39",
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T16:41:22Z"
     },
     {
@@ -1048,6 +1066,9 @@
       "strandGuid": "57148a5a401695eaa9eddd466737df85",
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T16:58:21Z"
     },
     {
@@ -1058,6 +1079,9 @@
       "strandGuid": "0ca0cb549b3609957e1d8d1946ae9a56",
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T17:20:52Z"
     },
     {
@@ -1068,6 +1092,9 @@
       "strandGuid": "0b6caa0536c94166a6b7fb1e0185e8f6",
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T17:25:28Z"
     },
     {
@@ -1077,19 +1104,34 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/10-farm-root-rules-a1.yaml",
       "strandGuid": "b42340e1fee1b38762b2f385315917c6",
       "strandName": "ly:test-cut-cli-misc:weaver",
-      "inFlight": true,
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
       "beganAt": "2026-12-19T17:33:50Z"
+    },
+    {
+      "batch": 10,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/10-farm-root-rules-a2.yaml",
+      "strandGuid": "5dba1f0cee41108358c59daf8a1ed4b0",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "delivered": [
+        "Added after Discussion (answerer, 2026-12-19): No test seam for a granted or waited lease through farmserve's Run in tier0"
+      ],
+      "beganAt": "2026-12-19T17:40:04Z"
     }
   ],
   "batchEnds": {
     "1": "2deb2e15d46ece474dd6cca7c4cf03844398030d",
-    "10": "0461aa3c91c723704f2b1585b447bd84bd1dfa10",
+    "10": "7edd0026c0f17527a0dac7e453af0c97f5904baf",
     "2": "6910fc867fdaa4916bfebb1a820e1568d3ec3bd5",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
+  "lastEnd": "7edd0026c0f17527a0dac7e453af0c97f5904baf"
 }
