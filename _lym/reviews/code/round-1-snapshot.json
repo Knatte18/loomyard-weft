@@ -7,5 +7,6 @@
       "title": "Whole-tree calls take --all, one extra repeat per farm fallback",
       "digest": "fc83a09276a1e557d2bc33728444d27bc4ba1e5b3fb0dabf536b8ef1b26077e8"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
