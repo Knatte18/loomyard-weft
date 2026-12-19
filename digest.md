@@ -3,6 +3,25 @@
 The important events of the 24 hours up to 2026-12-19T17:40:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## test-cut-board-creel-slack
+
+- 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:56 settle by ly:RELAY: dropped the run-watch item of test-cut-board-creel-slack, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 15:56 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 15:56 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
+- 12-19 15:55 settle by arbiter: circling continue: Plan-Bouncer round 1
+- 12-19 15:44 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
+- 12-19 15:44 settle by ly:orch: decision add: TestTriageStart keeps its six refusals as rows over its one hub, because Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
+- 12-19 15:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
+- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
+- 12-19 15:05 board-write by operator: changed T14 test-cut-board-creel-slack: discussed, record_body_sha256
+- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
+- 12-19 14:22 board-write by ly:orch: changed T14 test-cut-board-creel-slack: profile none → light
+- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:20 board-write by ly:orch: changed T14 test-cut-board-creel-slack: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: created T14 test-cut-board-creel-slack (task)
+
 ## fixture-pair-add-followup-603b7a
 
 - 12-19 17:40 settle by ly:RELAY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's kind
@@ -280,24 +299,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
-
-## test-cut-board-creel-slack
-
-- 12-19 15:56 settle by ly:RELAY: dropped the run-watch item of test-cut-board-creel-slack, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 15:56 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 15:56 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-1
-- 12-19 15:55 settle by arbiter: circling continue: Plan-Bouncer round 1
-- 12-19 15:44 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
-- 12-19 15:44 settle by ly:orch: decision add: TestTriageStart keeps its six refusals as rows over its one hub, because Each refusal is a rule only boardcli holds, and as rows of one table over a hub the test already builds they cost no new hub; the cut targets hubs and duplicate tests, not rules.
-- 12-19 15:44 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 15:18 board-write by operator: replaced the decision record of T14 test-cut-board-creel-slack
-- 12-19 15:18 settle by ly:orch: decision add: The redundancy report runs per task with tier tags into its own scratch file, because With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
-- 12-19 15:05 board-write by operator: changed T14 test-cut-board-creel-slack: discussed, record_body_sha256
-- 12-19 14:58 settle by ly:orch: decision add: Deletion goes by the redundancy report, one card per package, because The operator's call (2026-12-19): deleting tests is mechanical once a tool names the redundant ones, and per-test cards spend planner quota on work that needs no design.
-- 12-19 14:22 board-write by ly:orch: changed T14 test-cut-board-creel-slack: profile none → light
-- 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:20 board-write by ly:orch: changed T14 test-cut-board-creel-slack: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: created T14 test-cut-board-creel-slack (task)
 
 ## U1 test-cut-second-wave
 
