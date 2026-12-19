@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T17:15:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T17:15:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 test-cut-gate-report
@@ -832,7 +832,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 recurring-friction-one-entry
 
 - 12-19 10:50 board-write by ly:orch: removed F1 recurring-friction-one-entry, because Operator: the board is a list of tasks and notes, never a friction log
-- 12-18 17:15 board-write by ly:orch: created F1 recurring-friction-one-entry (note), because Operator asked for this as an F note to think over (2026-12-18).
 
 ## F2 bench-tier-time-b4678b-decisions
 
