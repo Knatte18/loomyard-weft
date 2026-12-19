@@ -1,15 +1,15 @@
 # Card 2 — dobby-stall-rules
 
 **Create:**
-- `plan:internal/dobbyengine#stopStallFacts` -> `type stopStallFacts struct`
-- `plan:internal/dobbyengine#stopStalls` -> `func stopStalls(now time.Time, slug string, facts stopStallFacts) []StallState`
-- `plan:internal/dobbyengine#runStallFacts` -> `type runStallFacts struct`
-- `plan:internal/dobbyengine#runStalls` -> `func runStalls(now time.Time, slug string, facts runStallFacts) []StallState`
-- `plan:internal/dobbyengine#overrunBoundOf` -> `func overrunBoundOf(median PhaseMedianReading, found, held bool) time.Duration`
-- `plan:internal/dobbyengine#overrunVerdict` -> `type overrunVerdict int`
-- `plan:internal/dobbyengine#judgeOverrun` -> `func judgeOverrun(stood time.Duration, unread, atWork, chased bool) overrunVerdict`
-- `plan:internal/dobbyengine#mediansFresh` -> `func mediansFresh(computedAt, triedAt, now time.Time) (fresh, retry bool)`
-- `plan:internal/dobbyengine#TestStallRules` -> `func TestStallRules(t *testing.T)`
+- `internal/dobbyengine#stopStallFacts`
+- `internal/dobbyengine#stopStalls`
+- `internal/dobbyengine#runStallFacts`
+- `internal/dobbyengine#runStalls`
+- `internal/dobbyengine#overrunBoundOf`
+- `internal/dobbyengine#overrunVerdict`
+- `internal/dobbyengine#judgeOverrun`
+- `internal/dobbyengine#mediansFresh`
+- `internal/dobbyengine#TestStallRules`
 
 **Edit:**
 - `internal/dobbyengine#daemon.readStopStall`

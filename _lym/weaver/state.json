@@ -1,0 +1,903 @@
+{
+  "runGuid": "49befe0e3762583fc91dafc5b42b293b",
+  "planRecordsCommit": "dc68bd1feef92c753c73de181881fb78b2a5ae92",
+  "planFingerprint": "2e0fe3a4fae16641f0017d630b5ec87e1d993aa0ad62b93e295de0427ad4470e",
+  "planFileHashes": {
+    "00-overview.md": "2702ceff64705bb01779f00c144069c881de46fedb760d6bb426235ae1309dee",
+    "01-dobby-chase-rules.md": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
+    "02-dobby-stall-rules.md": "adcffc7b2ee4f2b914b3996518cfcdbb78baf0936b55a3d49ebdd8a8b0b0911c",
+    "03-dobby-start-rules.md": "e5bfe711b9f56029f96adcdd18d7346e63d2f60c5a09fbd172b43a0d9bf1d7a4",
+    "04-dobby-cadence-rules.md": "ad965e3f1813f41d9f2b1f6828a4cea3b80d1cb5545ae69e6fb5bf7be8ebab2a",
+    "05-dobby-intake-triage-rules.md": "206be3d50d9ec68f547fe52a8f6b54453bf0ffd1260945d2c849022bfc1a9d1f",
+    "06-dobby-lock-wait.md": "cc2d65e1d404a16cf73201cf8e4a3fd86df60fa9c215b86c47fa344c431b2b76",
+    "07-dobby-rig.md": "3b7943c87055b6b465f5d09e638f7bb02b38b5761fe73a940cbe23c899fb7386",
+    "08-dobby-pass-flows.md": "79d842f4943c00cf7e8297e968dd6823ee6284e7a7b6fb051fb50bbf4360b3a1",
+    "09-dobby-loop-daily-flows.md": "b4607e96beb2f0b55125598f12b5e1d8d869358768dd6ec40d16ee460f46751b",
+    "10-dobby-cut.md": "beccf2cbdb84c0f2a211fddcf9ae358ed6bd83a9a3dd12278dbcdec71ae2ba56",
+    "11-batten-beam-catchup-rules.md": "9c287ce587889c735c323a0f706295109683afd75daf6c7fa5fdd9e8d58a6688",
+    "12-batten-dobby-read-rules.md": "f3d975918c26323b9ad8285336e289aa33ef91441c1e457c32a5ca16b0660818",
+    "13-batten-arm-rules.md": "97cfd83ef5825136bb06f2e3b07e584da692793fdfc800dbd8737b17955e134f",
+    "14-batten-tier0-rig-wiring.md": "c59291212dc5f4ca5bd3bf5de45e48f5d30edc40ad1525b0b506da4687b852b2",
+    "15-batten-flowrig-outliers.md": "769d7075b3d70b415ef4b2573c50058fb0a069fcdebfde78d2a086ec4b0843eb",
+    "16-batten-flow-cut.md": "2fe57942452e1479e97e93200551df4872b7ecd6db77ed5812c27496374b997b",
+    "17-batten-cut.md": "ab024673265c3add671912a4745b10942bac228e68cfca321895e85fadc2ca5c",
+    "18-shed-innerrun-rules.md": "4cfff95c8d2831131beac7653b9c1dbf75ad7d598ea724fef01bf42c83921c03",
+    "19-shed-producer-rules.md": "3500a6b980190af6896e488c3366f6aa18664e796b1cb2084162d711af06a916",
+    "20-shed-rig.md": "2971ac9ca77975caa62725169f226d5ee8526968dd799d1ce5a97910027215f6",
+    "21-shed-flows.md": "eb9af4f68e7bab7fa275ef2a35e29f5d1bc7e552cf239ddad2ebae3f113bc19a",
+    "22-shed-cut.md": "5240ce5058cf7ca243205019498035e0c02fe2b98e61864e9dd0db5fc0ebafc3",
+    "23-research-preamble.md": "63b164770ef681e249feee1eb3df9cb9713d15a9a05e811483167bfa7498b2bf"
+  },
+  "planOverviewFrameHash": "8048c7f169c8a5dd0d182d5e5ac7f6f2e2a84766555611da836771eb4ef57d69",
+  "partition": [
+    {
+      "cards": [
+        "01-dobby-chase-rules",
+        "02-dobby-stall-rules"
+      ],
+      "profile": "dag",
+      "estimate": 171736,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 17308,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 576,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 3.24,
+            "written": 22932
+          },
+          {
+            "card": 2,
+            "card_text": 732,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 7.5600000000000005,
+            "written": 52896
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-dobby-start-rules"
+      ],
+      "profile": "dag",
+      "estimate": 151834,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 16672,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 672,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56562.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-dobby-cadence-rules",
+        "05-dobby-intake-triage-rules"
+      ],
+      "profile": "dag",
+      "estimate": 182458,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 17080,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 648,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 8.64,
+            "written": 60264.00000000001
+          },
+          {
+            "card": 5,
+            "card_text": 432,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26514
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-dobby-lock-wait",
+        "11-batten-beam-catchup-rules"
+      ],
+      "profile": "dag",
+      "estimate": 164030,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 21044,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 408,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19038
+          },
+          {
+            "card": 11,
+            "card_text": 636,
+            "reads": {
+              "package:internal/battencli": 2000,
+              "tests:internal/battencli": 2000
+            },
+            "messages": 6.48,
+            "written": 45348
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-dobby-rig"
+      ],
+      "profile": "dag",
+      "estimate": 290248,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 16948,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 948,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 28.080000000000002,
+            "written": 194700
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-dobby-pass-flows",
+        "09-dobby-loop-daily-flows",
+        "12-batten-dobby-read-rules"
+      ],
+      "profile": "dag",
+      "estimate": 192392,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 22184,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 672,
+            "reads": {
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 2.16,
+            "written": 15576.000000000002
+          },
+          {
+            "card": 9,
+            "card_text": 852,
+            "reads": {
+              "file:internal/dobbyengine/doc.go": 12000,
+              "package:internal/dobbyengine": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26934
+          },
+          {
+            "card": 12,
+            "card_text": 660,
+            "reads": {
+              "package:internal/battencli": 2000,
+              "tests:internal/battencli": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49098
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-dobby-cut"
+      ],
+      "profile": "dag",
+      "estimate": 568862,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 276728,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 1152,
+            "reads": {
+              "file:internal/dobbyengine/accountrename_test.go": 516,
+              "file:internal/dobbyengine/archivetagexpiry_test.go": 2700,
+              "file:internal/dobbyengine/autonomycells_test.go": 2160,
+              "file:internal/dobbyengine/autonomyfold_test.go": 1620,
+              "file:internal/dobbyengine/boltsquash_test.go": 2280,
+              "file:internal/dobbyengine/cachetrim_test.go": 2220,
+              "file:internal/dobbyengine/catchup_test.go": 2556,
+              "file:internal/dobbyengine/config_test.go": 3096,
+              "file:internal/dobbyengine/describe_test.go": 9504,
+              "file:internal/dobbyengine/donerun_test.go": 3780,
+              "file:internal/dobbyengine/events_test.go": 1464,
+              "file:internal/dobbyengine/foreignwaits_test.go": 804,
+              "file:internal/dobbyengine/gatehold_test.go": 3444,
+              "file:internal/dobbyengine/handover_test.go": 4404,
+              "file:internal/dobbyengine/intake_test.go": 11472,
+              "file:internal/dobbyengine/knockoff_chaseid_test.go": 528,
+              "file:internal/dobbyengine/knockoff_test.go": 20760,
+              "file:internal/dobbyengine/land_test.go": 3204,
+              "file:internal/dobbyengine/landnotice_creel_test.go": 1260,
+              "file:internal/dobbyengine/landnotice_test.go": 2256,
+              "file:internal/dobbyengine/launcher_test.go": 2244,
+              "file:internal/dobbyengine/leftover_test.go": 6348,
+              "file:internal/dobbyengine/logfile_test.go": 1584,
+              "file:internal/dobbyengine/logins_test.go": 1452,
+              "file:internal/dobbyengine/loop_catchup_test.go": 5928,
+              "file:internal/dobbyengine/loop_move_test.go": 1224,
+              "file:internal/dobbyengine/loop_test.go": 13692,
+              "file:internal/dobbyengine/loop_worktreegone_test.go": 3696,
+              "file:internal/dobbyengine/owned_test.go": 1308,
+              "file:internal/dobbyengine/parked_test.go": 4344,
+              "file:internal/dobbyengine/passes_test.go": 13080,
+              "file:internal/dobbyengine/pauselift_test.go": 4212,
+              "file:internal/dobbyengine/piecer_test.go": 5880,
+              "file:internal/dobbyengine/pushsummary_test.go": 3972,
+              "file:internal/dobbyengine/recur_test.go": 456,
+              "file:internal/dobbyengine/reflect_test.go": 4836,
+              "file:internal/dobbyengine/reinterpret_test.go": 15468,
+              "file:internal/dobbyengine/reportflush_test.go": 3168,
+              "file:internal/dobbyengine/runnotice_test.go": 7320,
+              "file:internal/dobbyengine/runstall_test.go": 9960,
+              "file:internal/dobbyengine/runwatch_test.go": 9180,
+              "file:internal/dobbyengine/seam_enforcement_test.go": 960,
+              "file:internal/dobbyengine/start_test.go": 5172,
+              "file:internal/dobbyengine/starts_test.go": 16848,
+              "file:internal/dobbyengine/state_test.go": 1212,
+              "file:internal/dobbyengine/tasksetting_test.go": 10548,
+              "file:internal/dobbyengine/tenterbudget_test.go": 2712,
+              "file:internal/dobbyengine/tenterpolicy_test.go": 2076,
+              "file:internal/dobbyengine/tidy_test.go": 7176,
+              "file:internal/dobbyengine/triageagent_test.go": 10020,
+              "file:internal/dobbyengine/triagesetting_test.go": 636,
+              "file:internal/dobbyengine/view_test.go": 4572,
+              "file:internal/dobbyengine/waitreminder_test.go": 3876,
+              "file:pattern/PATTERN-bolt-squash.md": 240,
+              "file:pattern/PATTERN-owner-machine.md": 1248,
+              "file:pattern/PATTERN-tent-exits.md": 900,
+              "package:internal/dobbyengine": 2000,
+              "package:pattern": 2000,
+              "tests:internal/dobbyengine": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 30.78,
+            "written": 213534
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "13-batten-arm-rules"
+      ],
+      "profile": "dag",
+      "estimate": 170276,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 8852,
+        "cards": [
+          {
+            "card": 13,
+            "card_text": 852,
+            "reads": {
+              "package:cmd/lym": 2000,
+              "package:internal/battencli": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/battencli": 2000
+            },
+            "messages": 11.88,
+            "written": 82824
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "14-batten-tier0-rig-wiring"
+      ],
+      "profile": "dag",
+      "estimate": 159400,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 5140,
+        "cards": [
+          {
+            "card": 14,
+            "card_text": 1140,
+            "reads": {
+              "package:internal/battencli": 2000,
+              "tests:internal/battencli": 2000
+            },
+            "messages": 10.8,
+            "written": 75660
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "15-batten-flowrig-outliers",
+        "16-batten-flow-cut"
+      ],
+      "profile": "dag",
+      "estimate": 177806,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 10,
+        "startup": 78600,
+        "read_union": 12284,
+        "cards": [
+          {
+            "card": 15,
+            "card_text": 432,
+            "reads": {
+              "package:internal/battencli": 2000,
+              "tests:internal/battencli": 2000
+            },
+            "messages": 6.48,
+            "written": 45144
+          },
+          {
+            "card": 16,
+            "card_text": 792,
+            "reads": {
+              "file:pattern/PATTERN-pair-remote.md": 3060,
+              "package:internal/battencli": 2000,
+              "package:pattern": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 5.94,
+            "written": 41778
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "17-batten-cut"
+      ],
+      "profile": "dag",
+      "estimate": 598070,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 11,
+        "startup": 78600,
+        "read_union": 268460,
+        "cards": [
+          {
+            "card": 17,
+            "card_text": 1368,
+            "reads": {
+              "file:internal/battencli/arm_runverdict_test.go": 1104,
+              "file:internal/battencli/arm_seed_test.go": 3864,
+              "file:internal/battencli/awaiting_test.go": 396,
+              "file:internal/battencli/beamflow_integration_test.go": 10740,
+              "file:internal/battencli/beamfork_test.go": 3156,
+              "file:internal/battencli/beamland_test.go": 960,
+              "file:internal/battencli/bootstrapverb_test.go": 216,
+              "file:internal/battencli/cancel_test.go": 17100,
+              "file:internal/battencli/cancelcmd_test.go": 3132,
+              "file:internal/battencli/cancelflow_integration_test.go": 5976,
+              "file:internal/battencli/cancelmarker_test.go": 2436,
+              "file:internal/battencli/catchup_test.go": 984,
+              "file:internal/battencli/catchupflow_integration_test.go": 6156,
+              "file:internal/battencli/childdriverkind_test.go": 600,
+              "file:internal/battencli/childrecipe_test.go": 636,
+              "file:internal/battencli/cleanup_helper_test.go": 372,
+              "file:internal/battencli/cleanup_test.go": 9192,
+              "file:internal/battencli/cli_helper_test.go": 276,
+              "file:internal/battencli/cli_test.go": 4968,
+              "file:internal/battencli/codetipsettle_test.go": 1740,
+              "file:internal/battencli/commanddeps_test.go": 744,
+              "file:internal/battencli/commitstatus_test.go": 4776,
+              "file:internal/battencli/continue_pass_test.go": 3900,
+              "file:internal/battencli/createflow_integration_test.go": 11376,
+              "file:internal/battencli/dobbyflow_integration_test.go": 8172,
+              "file:internal/battencli/dobbynotice_test.go": 8496,
+              "file:internal/battencli/dobbyreading_test.go": 5268,
+              "file:internal/battencli/driverdeps_test.go": 4656,
+              "file:internal/battencli/flowrig_integration_test.go": 4068,
+              "file:internal/battencli/gostatement_enforcement_test.go": 204,
+              "file:internal/battencli/goto_test.go": 1116,
+              "file:internal/battencli/hubslots_test.go": 1368,
+              "file:internal/battencli/inprocess_test.go": 1536,
+              "file:internal/battencli/land_test.go": 1248,
+              "file:internal/battencli/landpull_integration_test.go": 1332,
+              "file:internal/battencli/lock_test.go": 1740,
+              "file:internal/battencli/overview_test.go": 9480,
+              "file:internal/battencli/overviewaccounts_test.go": 624,
+              "file:internal/battencli/overviewdobby_test.go": 2616,
+              "file:internal/battencli/overviewweave_test.go": 2544,
+              "file:internal/battencli/owner_helper_test.go": 1188,
+              "file:internal/battencli/owner_readopt_test.go": 5772,
+              "file:internal/battencli/owner_test.go": 5148,
+              "file:internal/battencli/pairflow_integration_test.go": 11868,
+              "file:internal/battencli/parentlock_test.go": 1284,
+              "file:internal/battencli/passgate_integration_test.go": 2340,
+              "file:internal/battencli/paths_test.go": 1332,
+              "file:internal/battencli/pausehold_test.go": 2892,
+              "file:internal/battencli/predrive_test.go": 3552,
+              "file:internal/battencli/readoptflow_integration_test.go": 4428,
+              "file:internal/battencli/refusal_test.go": 852,
+              "file:internal/battencli/reopen_window_test.go": 2316,
+              "file:internal/battencli/review_test.go": 384,
+              "file:internal/battencli/run_test.go": 10944,
+              "file:internal/battencli/runsettings_test.go": 3012,
+              "file:internal/battencli/runshedflow_integration_test.go": 3300,
+              "file:internal/battencli/runviewstatus_test.go": 888,
+              "file:internal/battencli/specfill_test.go": 1368,
+              "file:internal/battencli/startguard_test.go": 11148,
+              "file:internal/battencli/step_test.go": 2448,
+              "file:internal/battencli/teardownflow_integration_test.go": 4536,
+              "file:internal/battencli/wire_seams_test.go": 11916,
+              "file:internal/battencli/wire_test.go": 12864,
+              "file:pattern/PATTERN-pair-remote.md": 3060,
+              "file:pattern/PATTERN-run-fsm.md": 984,
+              "package:internal/battencli": 2000,
+              "package:pattern": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 36.18,
+            "written": 251010
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "18-shed-innerrun-rules",
+        "19-shed-producer-rules"
+      ],
+      "profile": "dag",
+      "estimate": 191942,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 12,
+        "startup": 78600,
+        "read_union": 11540,
+        "cards": [
+          {
+            "card": 18,
+            "card_text": 828,
+            "reads": {
+              "file:internal/battenshed/doc.go": 2340,
+              "package:cmd/lym": 2000,
+              "package:internal/battenshed": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/battenshed": 2000
+            },
+            "messages": 11.34,
+            "written": 79074
+          },
+          {
+            "card": 19,
+            "card_text": 372,
+            "reads": {
+              "file:internal/battenshed/doc.go": 2340,
+              "package:internal/battenshed": 2000,
+              "tests:internal/battenshed": 2000
+            },
+            "messages": 3.24,
+            "written": 22728
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "20-shed-rig"
+      ],
+      "profile": "dag",
+      "estimate": 221782,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 13,
+        "startup": 78600,
+        "read_union": 4660,
+        "cards": [
+          {
+            "card": 20,
+            "card_text": 660,
+            "reads": {
+              "package:internal/battenshed": 2000,
+              "tests:internal/battenshed": 2000
+            },
+            "messages": 19.98,
+            "written": 138522
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "21-shed-flows"
+      ],
+      "profile": "dag",
+      "estimate": 110050,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 14,
+        "startup": 78600,
+        "read_union": 4684,
+        "cards": [
+          {
+            "card": 21,
+            "card_text": 684,
+            "reads": {
+              "package:internal/battenshed": 2000,
+              "tests:internal/battenshed": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26766
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "22-shed-cut"
+      ],
+      "profile": "dag",
+      "estimate": 281062,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 15,
+        "startup": 78600,
+        "read_union": 108604,
+        "cards": [
+          {
+            "card": 22,
+            "card_text": 708,
+            "reads": {
+              "file:internal/battenshed/approvalacted_test.go": 408,
+              "file:internal/battenshed/classify_test.go": 2328,
+              "file:internal/battenshed/config_test.go": 1548,
+              "file:internal/battenshed/create_test.go": 5604,
+              "file:internal/battenshed/ctx_test.go": 660,
+              "file:internal/battenshed/handbacknotice_test.go": 2040,
+              "file:internal/battenshed/innerrun_awaiting_test.go": 9300,
+              "file:internal/battenshed/innerrun_failures_test.go": 4008,
+              "file:internal/battenshed/innerrun_halted_test.go": 10800,
+              "file:internal/battenshed/innerrun_memory_test.go": 2388,
+              "file:internal/battenshed/innerrun_owner_test.go": 4560,
+              "file:internal/battenshed/innerrun_parentlock_test.go": 2616,
+              "file:internal/battenshed/innerrun_respawncap_test.go": 4176,
+              "file:internal/battenshed/innerrun_test.go": 8544,
+              "file:internal/battenshed/innerrun_wait_test.go": 3900,
+              "file:internal/battenshed/land_test.go": 7116,
+              "file:internal/battenshed/landfriction_test.go": 2736,
+              "file:internal/battenshed/notice_test.go": 10464,
+              "file:internal/battenshed/rownotice_test.go": 1380,
+              "file:internal/battenshed/seam_enforcement_test.go": 684,
+              "file:internal/battenshed/seamchild_test.go": 7584,
+              "file:internal/battenshed/stophold_test.go": 3720,
+              "file:internal/battenshed/stuck_test.go": 2256,
+              "file:internal/battenshed/teardown_test.go": 5076,
+              "package:internal/battenshed": 2000,
+              "tests:internal/battenshed": 2000
+            },
+            "messages": 13.5,
+            "written": 93858
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "23-research-preamble"
+      ],
+      "profile": "dag",
+      "estimate": 101020,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 16,
+        "startup": 78600,
+        "read_union": 14728,
+        "cards": [
+          {
+            "card": 23,
+            "card_text": 240,
+            "reads": {
+              "file:docs/research/README.md": 8964,
+              "file:docs/research/no-fake-other-modules.md": 1524,
+              "package:docs/research": 2000,
+              "tests:docs/research": 2000
+            },
+            "messages": 1.08,
+            "written": 7692.000000000001
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "dobby-chase-rules",
+      "cards": [
+        "01-dobby-chase-rules",
+        "02-dobby-stall-rules"
+      ],
+      "cardHashes": {
+        "01-dobby-chase-rules": "fc00d07685360d8ceae14fc8d71fe756d9cef156ba05408855bf84cec54be63a",
+        "02-dobby-stall-rules": "adcffc7b2ee4f2b914b3996518cfcdbb78baf0936b55a3d49ebdd8a8b0b0911c"
+      },
+      "startSha": "215fa5d7bb3c40d0eec76610a05363b03fe1457d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T16:00:26Z",
+      "begunAt": "2026-12-19T16:00:26Z",
+      "endedAt": "2026-12-19T16:18:31Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-dobby-chase-rules",
+        "status": "done",
+        "head_sha": "14dd47c381e2e6b4bd538495f6337b2295b35777",
+        "deviations": [
+          "internal/dobbyengine/chaserules.go",
+          "internal/dobbyengine/stallrules.go"
+        ]
+      },
+      "cardShas": [
+        "14dd47c381e2e6b4bd538495f6337b2295b35777"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-dobby-batten/_lym/weaver/reports/01-dobby-chase-rules-a1.yaml",
+      "strandGuid": "5817e1a1eb4543048c0e6b22f54b03ac",
+      "strandName": "ly:test-cut-dobby-batten:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T16:00:26Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "14dd47c381e2e6b4bd538495f6337b2295b35777"
+  },
+  "lastEnd": "14dd47c381e2e6b4bd538495f6337b2295b35777"
+}

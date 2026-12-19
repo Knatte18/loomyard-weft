@@ -1,0 +1,23 @@
+status: OK
+head_sha: 14dd47c381e2e6b4bd538495f6337b2295b35777
+journal: |
+  A new top-level table test with t.Run trips the card gate's test count budget for internal/dobbyengine.
+  A rise is now recorded for that package (`lym gate baseline raise`), open until this task's work lands.
+  piecerTakesStall is false for halt and question stalls, so their first chase carries piecer: false.
+  Card 2 says overrunBoundOf falls back when "the row is held"; the code falls back when no phase holds the row
+  (held false), which is what was built.
+  The narrow tests the new tables cover are still in place for the package's cut card.
+reads:
+  - path: internal/dobbyengine/chaserules.go
+    holds: "nextChaseMove, stallSkipped and the chaseMove type"
+  - path: internal/dobbyengine/stallrules.go
+    holds: "stopStalls, runStalls, overrunBoundOf, judgeOverrun, mediansFresh and their fact types"
+  - path: internal/dobbyengine/knockoff.go
+    lines: 276-660
+    holds: "knockOffs, knockOffRun, coverStall, readRunStall and chaseStall"
+  - path: internal/dobbyengine/knockoff_test.go
+    lines: 664-1320
+    holds: "the arbiter, unsettled-halt and chase precedence tables and the start of the chase wait test"
+  - path: internal/dobbyengine/runstall_test.go
+    lines: 478-640
+    holds: "the row-overrun bounds, sleep, pause, restart and declared-wait subtests"

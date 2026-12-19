@@ -1,10 +1,10 @@
 # Card 1 — dobby-chase-rules
 
 **Create:**
-- `plan:internal/dobbyengine#chaseMove` -> `type chaseMove struct`
-- `plan:internal/dobbyengine#nextChaseMove` -> `func nextChaseMove(stop knockOffStop, stall StallState, now time.Time, chaseAfter time.Duration, sleeps []pauserecord.Interval) chaseMove`
-- `plan:internal/dobbyengine#stallSkipped` -> `func stallSkipped(stalls []StallState, i int, unasked bool, unreadKinds []string, waits []ChaseWait, now time.Time) bool`
-- `plan:internal/dobbyengine#TestNextChaseMove` -> `func TestNextChaseMove(t *testing.T)`
+- `internal/dobbyengine#chaseMove`
+- `internal/dobbyengine#nextChaseMove`
+- `internal/dobbyengine#stallSkipped`
+- `internal/dobbyengine#TestNextChaseMove`
 
 **Edit:**
 - `internal/dobbyengine#daemon.chaseStall`
