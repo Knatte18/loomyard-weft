@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T14:07:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T14:07:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 answerer-verdict-seq-field
+## answerer-verdict-seq-field
 
+- 12-19 14:07 landing by ly:DOBBY: answerer-verdict-seq-field: landed as 215fa5d7bb3c
 - 12-19 14:07 board-write by operator: removed T1 answerer-verdict-seq-field
 - 12-19 13:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 13:47 board-write by ly:orch: changed T1 answerer-verdict-seq-field: depends_on
@@ -1466,7 +1467,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:35 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-18 15:35 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-18 14:50 run-start by ly:DOBBY: started the run's first pass
-- 12-18 14:07 board-write by ly:orch: changed T23 scoper-none-silent-nested-module: depends_on
 
 ## trial-writer-task-profile
 
