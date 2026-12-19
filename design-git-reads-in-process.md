@@ -1,6 +1,6 @@
 # Serve the production git reads of the fabric engine and loomcli through the in-process go-git reader
 
-`git-reads-in-process` · Task · enhancement, git, gate, testkit · running · Drift-Recheck
+`git-reads-in-process` · Task · enhancement, git, gate, testkit · running · Describe
 
 ## Why
 
