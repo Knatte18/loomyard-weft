@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-pass-pause-gate",
+  "handle": "T13",
+  "title": "Hold an in-process pass's network calls under a pause",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0d862c4088d34f122bbca1c63183718fc8a3a1a6",
+  "landing_time": "2026-12-19T10:37:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
