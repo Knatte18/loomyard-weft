@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T09:20:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T09:20:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-pause-gate
@@ -1219,7 +1219,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 09:50 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: released, status draft → none, because Operator asked to fix it
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: profile none → solid, project gate-speed → none, recipe none → darn, because Landing logic needs more review; operator wants it first in the root queue, not the fast lane
 - 12-18 09:49 board-write by ly:orch: changed T9 finalize-gate-reruns-same-head: handle B1 → T9, kind note → task, status none → draft, because Operator: fix it, first in the queue
-- 12-18 09:20 board-write by ly:orch: created B1 finalize-gate-reruns-same-head (note), because seen on git-lookups-in-process while five landings queued behind its parent lock
 
 ## farm-slots-from-approval
 
@@ -1378,6 +1377,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 09:20 board-write by operator: changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; removed T9 beam-stop-strand-followup-637556
 - 12-19 09:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:05 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 08:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
