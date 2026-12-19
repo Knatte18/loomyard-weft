@@ -1,12 +1,13 @@
 # Cost gate halts a run on baselines set by landings the branch lacks
 
-`stale-branch-baseline-halt` · Note · bug, gate, loom
+`stale-branch-baseline-halt` · Task · bug, gate, loom · draft
 
 Imported from [issue #514](https://github.com/Knatte18/loomyard/issues/514).
 
 ## What happened
 
-A run halted `blocked` at `Code-Burler-Fix` (anomaly `escalation-to-human`) in round 1, and again in round 2, on a cost-baseline finding in `internal/landingshed` measured on a branch that lacked the landings which set that baseline.
+A run halted `blocked` at `Code-Burler-Fix` (anomaly `escalation-to-human`) in round 1, and again in round 2,
+on a cost-baseline finding in `internal/landingshed` measured on a branch that lacked the landings which set that baseline.
 The halt reason says:
 
 > The verify command's only failures are test packages over their time budget or their cost baseline: github.com/Knatte18/loomyard/internal/landingshed; the change under test edits the test or fixture files of github.com/Knatte18/loomyard/internal/landingshed; the branch lacks the landings that set the cost baselines of github.com/Knatte18/loomyard/internal/landingshed
@@ -23,8 +24,17 @@ The gate judges a branch against a baseline set by commits the branch does not h
 lym names the remedy itself (merge the parent branch) but stops the run for someone to carry it out.
 The notes do not show whether a merge was attempted between the two halts.
 
+## What main does today
+
+Commit `ffbdc9460` makes a budget-only finding name the merge of the parent branch as its way forward
+(`Result.BudgetBaselinesBehind`, `internal/verifytree/verify.go`).
+The run's verify sites still halt on it.
+Its design decision stands: the gate does not merge, and does not judge against the merge base's baseline.
+
 ## What to do
 
-Either compare a branch against the baseline that matches the landings it holds, or have the loop merge the parent branch and re-run the gate itself before it escalates.
+Have the run, when a verify step of its own ends budget-only with `BudgetBaselinesBehind` set,
+merge the parent branch and run the gate again itself before it halts.
+Halt as today when the finding still stands after the merge, or when the merge does not succeed.
 
 Provenance: `test-growth-guard/loom-halt.md`, `test-growth-guard/loom-halt-2.md`
