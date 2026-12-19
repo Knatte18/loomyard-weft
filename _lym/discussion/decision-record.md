@@ -223,6 +223,12 @@ Decision: F1: take the first way. D11 runs go run ./cmd/testtiming -redundancy -
 
 Rationale: It keeps the criterion that no deleted test is the only holder of a rule, with a command that runs, and stays inside the task's scope.
 
+### Added after Discussion (parent, 2026-12-19): D3 exempts no stand-in of another module
+
+Decision: F2: take the review's fix. D3 drops the exemptions for the scripted master behind MasterHandle and the scripted verify and gate-fixer closures; it keeps the clock, sleeper and id source, and gateFake's own outcome, head, recordPreFix and commitLog seams. D5's run-level flow drives Run through realMasterStarter over a real shuttleengine.Runner, and the verify-gate flow runs verifytree.Verify over the rig's repository. Existing tests on the listed stand-ins may stay until a row or flow holds their rule; no new test uses them. An outcome realMasterStarter cannot reach without an LLM goes to a core row.
+
+Rationale: PATTERN-test-stand-ins bars stand-ins for another repository module, and the operator bars tests that imitate real behaviour; a cut that adds new fakes would trade one debt for another.
+
 ## Constraints
 
 - `PATTERN-test-speed`: each test opens with `tiergate.Require` at the lowest tier its real modules run in; core rows are tier0, flows tier1; tests call `t.Parallel` unless they touch process-global state.
