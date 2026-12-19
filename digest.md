@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T11:25:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T11:25:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 dobby-reexec-hol-followup-ef7bb3
+
+- 12-19 11:25 board-write by ly:orch: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because Operator 2026-12-19: release E4.
+- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
+- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## T17 fabriccli-broad-flow-tests
 
@@ -80,11 +86,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 21:24 board-write by ly:orch: changed T5 tent-session-bytes-overrun: depends_on, because Draft offer closed-area: both change the tenting policy paths, so the C# test blocker goes first
 - 12-18 21:12 board-write by ly:triage: changed T5 tent-session-bytes-overrun: handle B2 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note B2 tent-session-bytes-overrun: a lone bug note becomes a draft darn task, profile solid since it sets a security budget shipped in the agent policy.
 - 12-18 21:11 board-write by ly:orch: created B2 tent-session-bytes-overrun (note), because cs:orch reported six overruns during cs-quantity-isnegative
-
-## E4 dobby-reexec-hol-followup-ef7bb3
-
-- 12-19 11:13 board-write by ly:triage: changed E4 dobby-reexec-hol-followup-ef7bb3: triage_skip, because E4 measures a day of hold log lines that do not exist yet; a darn run started when its waits land would find no data (triage rule: not for now).
-- 12-19 11:12 board-write by operator: created E4 dobby-reexec-hol-followup-ef7bb3 (note)
 
 ## dobby-reexec-hold-bound
 
