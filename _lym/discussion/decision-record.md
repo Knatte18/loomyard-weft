@@ -28,3 +28,9 @@ Pass the pass's `networkContext()` down each path: `pairteardown.RunPush.Context
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-ed7e9e -->
+- Ruled by arbiter on 2026-12-19, on finding F3, at round 1 at Code-Bouncer of run dobby-pass-gate-remaining-calls: Narrow the move (option b), since the board entry asks for the earlier gate only for an in-process pass. In armAt (internal/battencli/arm.go), call gateNetworkCalls ahead of the start only when c.inProcess != nil. Restore the gateNetworkCalls call at the top of wire (internal/battencli/wire.go) so a pass in a process of its own moves its process gate only once its start is past its refusals, as before the change. Keep both files at or under their file-length ratchet entries, and update the change description's line saying that a pass in a process of its own moves its gate at the earlier point.
+<!-- /lym:ruling arbiter-r1-ed7e9e -->
