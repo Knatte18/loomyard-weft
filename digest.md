@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T15:39:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-19T15:41:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 test-cut-dobby-batten
@@ -1644,8 +1644,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## hubforge-batten-beam-board-fab
 
 - 12-18 16:08 landing by ly:DOBBY: hubforge-batten-beam-board-fab: landed as 2fe07ecf7551
-- 12-18 15:39 settle by ly:orch: resume
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## scoper-none-silent-nested-module
 
@@ -1665,6 +1663,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-19 15:41 board-write by operator: changed T10 test-cut-gate-report: depends_on; changed T4 farm-keep-runs-on-septim: depends_on; changed T21 farm-gate-drops-update-files: depends_on; removed T20 test-growth-guard
 - 12-19 15:39 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 15:32 settle by ly:RELAY: dropped ly:orch's reply #10112, because its forward has no entry in the relay record
 - 12-19 15:32 settle by ly:RELAY: dropped ly:test-cut-shed:plan's reply #10110, because its forward has no entry in the relay record
@@ -1866,5 +1865,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-18 15:43 settle by ly:AUTONOMY: started the triage agent ly:triage over bouncer-gate-misses-guards, burler-fix-no-accepted-review, burler-fix-gate-no-comment-lint, because the note-to-task row gives the module the line's notes
 - 12-18 15:43 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-18 15:42 settle by ly:AUTONOMY: started the intake agent ly:intake over #498, #497, #496, because the intake row gives the module the timed intake
-- 12-18 15:39 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
