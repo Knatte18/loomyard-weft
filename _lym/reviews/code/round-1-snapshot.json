@@ -15,5 +15,6 @@
       "title": "Budget folds into tent-policy-agent-cache; this run lands docs only",
       "digest": "eb396182217ab075fec0f39e84bbed367fc7e487fcf3a5f528c19fa48b19d9d8"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
