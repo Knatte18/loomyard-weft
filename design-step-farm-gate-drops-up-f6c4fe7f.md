@@ -1,6 +1,6 @@
 # Operator step for farm-gate-drops-update-files, asked in question #10569
 
-`step-farm-gate-drops-up-f6c4fe7f` · Note · user
+`step-farm-gate-drops-up-f6c4fe7f` · Note · user · done
 
 Agent `ly:farm-gate-drops-update-files:code-burler-fix` of run `farm-gate-drops-update-files` asked, in its question #10569, for a step only the operator can take.
 
