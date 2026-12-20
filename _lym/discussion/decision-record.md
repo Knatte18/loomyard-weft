@@ -31,4 +31,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - pattern-held-by-names-deleted-test (class consistency, severity MEDIUM, open in rounds 1)
+  - summary-after-figures-not-from-measure-call (class consistency, severity MEDIUM, open in rounds 1)
+  - summary-baseline-skip-claim-host-unproven (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
