@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-20T08:07:10Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-tenting/_lym/landing/summary.md",
+      "at": "2026-12-20T08:26:11Z",
+      "started_at": "2026-12-20T08:07:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T08:14:14.220708986Z",
+          "end": "2026-12-20T08:14:14.26356325Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T08:14:14.541347632Z",
+          "end": "2026-12-20T08:26:09.314251868Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-20T08:26:09.412740835Z",
+          "end": "2026-12-20T08:26:09.417305373Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-20T08:26:09.515017076Z",
+          "end": "2026-12-20T08:26:09.755155878Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T08:26:09.845716965Z",
+          "end": "2026-12-20T08:26:09.845925285Z"
+        }
+      ]
     }
   ],
   "product": {
