@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:21:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:21:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:21 settle by ly:orch: resume, because F5 ruled and the round accepted
 - 12-20 07:21 settle by ly:orch: circling accept: Code-Bouncer round 1, because F5 only asks to keep narrow assertions; the orch rule accepts a review escalation over narrower tests
 - 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
