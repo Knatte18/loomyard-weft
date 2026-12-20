@@ -729,7 +729,9 @@
         "farm",
         "gate"
       ],
-      "issues": [],
+      "issues": [
+        524
+      ],
       "recipe": "darn",
       "depends_on": [
         "farm-ram-root-from-memory",
@@ -742,9 +744,9 @@
       ],
       "isolated": false,
       "brief": "Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary",
-      "body": "## What happened\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` from test-fold-shedcli ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only `internal/shedcli` test files, and the same vet passes on Neve.\n\n## Suspect\n\nThe farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nA trim, or a full root, that cuts a cgo build output a running build still reads would leave this empty file.\n\n## Wanted\n\nFind what left the file empty, and make the farm either keep a build's inputs whole or report the run as a farm fault that a caller reruns, rather than a failed gate.",
+      "body": "## What happened\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` from test-fold-shedcli ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only `internal/shedcli` test files, and the same vet passes on Neve.\n\n## Suspect\n\nThe farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nA trim, or a full root, that cuts a cgo build output a running build still reads would leave this empty file.\n\n## Wanted\n\nFind what left the file empty, and make the farm either keep a build's inputs whole or report the run as a farm fault that a caller reruns, rather than a failed gate.\n## Also seen in tier1 (issue #524)\n\nA guard tier1 run on the farm failed the same way, `_cgo_import.go:1:1: expected 'package', found 'EOF'` in the `tree-sitter-typescript` bindings, with no test started.\nThe same command on the same tree then passed on the same machine, and a fixer was spent on it.\n\n## Also wanted\n\nThe gate classes a vet failure of this shape in a generated file as an infrastructure fault, and retries it with that cache entry rebuilt, rather than reporting a failed gate.\n",
       "created": "2026-12-20T07:48:11Z",
-      "revised": "2026-12-20T07:48:52Z",
+      "revised": "2026-12-20T09:07:06Z",
       "released": "2026-12-20T07:49:06Z",
       "profile": "solid"
     },
@@ -842,27 +844,6 @@
       "revised": "2026-12-20T09:05:52Z",
       "released": "2026-12-20T09:06:33Z",
       "profile": "light"
-    },
-    {
-      "id": 3202,
-      "handle": "B2",
-      "slug": "farm-vet-empty-cgo-tier1",
-      "title": "Farm gate run fails in go vet on an empty generated cgo file, with no test started",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [
-        524
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #524](https://github.com/Knatte18/loomyard/issues/524).\n\n## What happened\n\nA guard tier1 gate run on a farm machine failed in `go vet`, with no test started.\nThe note (the peer's host name is replaced by `\u003cpeer\u003e`):\n\n\u003e The guard tier1 failure was a `go vet` error in the `tree-sitter-typescript` bindings (`_cgo_import.go:1:1: expected 'package', found 'EOF'`) on the farm machine `\u003cpeer\u003e`, with no test started.\n\u003e The same command on the same tree passed on the same machine, so no change in this worktree caused it; an empty generated cgo file there is the likely source.\n\n## Why it is abnormal\n\nThe gate reported a failure that the tree under test did not cause, and a fixer was spent on it.\nThe empty generated file is the note author's inference, not a confirmed cause.\n\n## What to do\n\nFind how a farm run can see an empty generated cgo file, for example a truncated build cache entry after an interrupted run or a machine stop.\nHave the gate class a vet failure of this shape in a generated file as infrastructure, and retry it with that cache entry rebuilt.\n\nProvenance: test-fold-hardencli/gate-fixer-darn-write.md\n",
-      "created": "2026-12-20T09:03:41Z",
-      "revised": "2026-12-20T09:03:41Z"
     },
     {
       "id": 3203,

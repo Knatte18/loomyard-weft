@@ -19,3 +19,11 @@ A trim, or a full root, that cuts a cgo build output a running build still reads
 ## Wanted
 
 Find what left the file empty, and make the farm either keep a build's inputs whole or report the run as a farm fault that a caller reruns, rather than a failed gate.
+## Also seen in tier1 (issue #524)
+
+A guard tier1 run on the farm failed the same way, `_cgo_import.go:1:1: expected 'package', found 'EOF'` in the `tree-sitter-typescript` bindings, with no test started.
+The same command on the same tree then passed on the same machine, and a fixer was spent on it.
+
+## Also wanted
+
+The gate classes a vet failure of this shape in a generated file as an infrastructure fault, and retries it with that cache entry rebuilt, rather than reporting a failed gate.
