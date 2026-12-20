@@ -1,6 +1,6 @@
 # A landing notice waits for the batched dobby report instead of reaching the orch at once
 
-`land-notice-missing-on-landing` · Task · bug, dobby, creel · landing · Finalize
+`land-notice-missing-on-landing` · Task · bug, dobby, creel · done
 
 ## What happened
 
