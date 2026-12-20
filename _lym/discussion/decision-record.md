@@ -25,6 +25,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-20): One more after call on the fixed tip
+
+Decision: Make one more call, lym gate test --tier tier2 --host farm ./tools/forkaudit, on tip e7f0057c3 and report its figures as the after measure. No further calls.
+
+Rationale: The earlier after call failed on a test-count budget finding, and the tip has changed since, so its figure no longer measures the branch tip the record names.
+
 ## Constraints
 
 ## Auto-mode assumptions
