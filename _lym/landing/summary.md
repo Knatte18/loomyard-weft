@@ -1,30 +1,42 @@
-# Wait for a deploy's release on farm calls instead of failing them
+# Farm calls wait for a deploy's release instead of being refused
 
-A production deploy installs the new `lym` on the hub at once, but signs its release only after the release key's call passes.
-For those minutes every farm peer runs the older build and reports that it lacks only this machine's release.
-Under a farm host, every other test call then failed after the 30-second redial grace,
-with no failing test, and the work that made the call stalled until someone ran it again.
+Each landing deploys a new `lym` on the hub at once, while the signed release reaches the farm minutes later.
+In that gap every farm-hosted `lym gate test` call was refused for the build mismatch,
+so a running run stalled on a failure with no failing test.
 
-Such a refusal now has `farmcore.ReleaseWait`, 30 minutes from when the peer's cause was set, as its grace.
-A call with no local candidate waits for the release.
-The peer then updates and takes the run.
-Past the bound the call fails as before.
-Its cause then adds that no release came within the bound, that the deploy which installed this `lym` stopped before signing,
-and that a production deploy here whose release call passes signs it.
+Such a call now waits for the release to arrive and then runs:
+
+- While a peer lacks only the release of this machine's own `lym` and a production deploy is running here,
+  the call waits up to `farmcore.ReleaseWait` from when the peer's cause was set.
+  Past that bound it fails, naming the deploy as stuck.
+- With no deploy running, the lack gets no longer wait than any other cause, and the failure says so.
+- A call with no local candidate also waits up to `farmcore.ReleaseWait` for the peer's update to the signed release,
+  where it had `farmcore.FarmFirstWait`.
+
+The release gate call that the release itself depends on keeps its earlier behaviour.
 
 ## Design decisions
 
-- The longer grace applies only where the listener marks the peer's one lack as this machine's own unsigned release.
-  That mark is set only on a production machine that signs releases and holds none of its installed build, which is the window a deploy is in.
-  A machine with no release key, or a peer down for any other cause, fails as before.
-- The release key's own call keeps the redial grace.
-  The release it would wait for is signed only once that call passes, so it must never wait on it;
-  it keeps running on this machine while every peer lacks only that release.
-- The bound is measured from the peer's down-since time, the moment the listener on the new build first saw the old farm,
-  so a deploy that failed or was abandoned surfaces within the bound, not never.
-- The rule sits in `internal/gatecli`'s route reading, beside the other grace choices; `lymnet/farmcore` holds only the bound.
+- A production deploy that signs releases holds a lock in the per-user state directory,
+  shared, from before the install until it exits.
+  A gate call probes it, so a deploy that crashed or failed stops counting without any cleanup.
+- A call that lacks the release between two deploys, after one ended unsigned and before the next takes the lock,
+  still fails after the redial grace.
+- The bound is counted per farm connection: a reconnect dates the peer's cause anew.
+- The farm leaser moves from `internal/gatecli/farmroute.go` to `internal/gatecli/farmleaser.go`;
+  its change there is reading the deploy lock.
+
+## To check by hand
+
+- How long the farm's update to a signed release takes was not measured,
+  so check that `farmcore.ReleaseWait` covers it (`decideRoute` in `internal/gatecli/farmchoice.go`).
+- Check that the release wait applies only while a deploy is in flight:
+  `waitsOutRelease` in `internal/gatecli/farmchoice.go` requires the deploy lock to be held.
+- No test drives a production deploy, so `tools/deploy/main.go` taking the lock is untested.
+- The wait was not run against a real farm: on a landing, a farm-hosted call made before the release arrives
+  should wait and then run.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gatecli
+**Blast radius:** farm
