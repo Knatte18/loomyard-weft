@@ -2,8 +2,6 @@
 
 `driftcli-repeats-engine-cases` · Task · enhancement, drift
 
-Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md)
-
 ## Goal
 
 The integration tests of `internal/driftcli` repeat the capture and compare cases of the engine.
