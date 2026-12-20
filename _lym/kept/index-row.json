@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-adoptcli",
+  "handle": "T23",
+  "title": "Fold adoptcli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0f4cbb6a851dfcec4f39f65ffee1f6909b0367c9",
+  "landing_time": "2026-12-20T07:35:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
