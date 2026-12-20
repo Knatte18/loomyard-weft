@@ -1,6 +1,6 @@
 # Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local
 
-`farm-skew-refusal-way-forward` · Note · bug, farm, gate
+`farm-skew-refusal-way-forward` · Task · bug, farm, gate · draft
 
 Imported from [issue #523](https://github.com/Knatte18/loomyard/issues/523).
 
