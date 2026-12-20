@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-loom-plan",
+  "handle": "T17",
+  "title": "Replace loom and plan narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "04c5428c0bd76a2e399bbdd5b5603b25194d5699",
+  "landing_time": "2026-12-20T09:23:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
