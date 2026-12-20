@@ -71,7 +71,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | Code-Burler-Review | neve | `B [2]` | 15m<br>15m | fabric |
-| T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | PR-Review | neve | `A [1]` | 52m<br>50m | process, webster, quarry |
+| T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | landing · Finalize | neve | `A [1]` | 52m<br>50m | process, webster, quarry |
 | T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 52m<br>50m | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `B [2]` | 13h<br>48m |  |
 | T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | Darn-Write | neve | `A [1]` | 14m<br>14m | farm |
