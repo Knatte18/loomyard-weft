@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:56:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:56:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-start-label-attribution
