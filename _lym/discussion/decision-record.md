@@ -283,3 +283,9 @@ Rationale: serveStored (lymnet/farmserve/serve.go) gives the scheduler a noRoot 
 - In each package the rig card precedes its rule-move, flow and fold cards.
 - D7's before costs need a whole-package `tier1` gate call with `--no-carry` before the first card that changes the six packages.
 - The run files a board note in the `test-cut` project for `internal/driftcli`, whose integration tests repeat the engine's cases.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-bd395c -->
+- Ruled by arbiter on 2026-12-20, on finding F1, at round 1 at Code-Bouncer of run test-cut-cli-misc: Restore the three checks; do not accept the gaps (record Goal, D5 Deleted, D4). (1) The runner init reaping an orphan goes back as one TestRunnerMode subtest through the real mode in lymnet/farmserve/runner_integration_linux_test.go. (2) The refusal when no go program is on PATH becomes a tier0 row of TestFindToolchain: empty version, PATH an empty directory, and the refusal names the missing program and that PATH. (3) The start refused while the server drains or has ended becomes a tier0 row in a kept lymnet/farmserve test: server.join on a draining or closed server returns the farm-server-is-ending error. The commit's Loosened-Check lines for TestRunnerMode and TestHandoff are corrected to name these holders. The proof is a tier1 run of the lymnet/farmserve package alone.
+<!-- /lym:ruling arbiter-r1-bd395c -->
