@@ -262,6 +262,12 @@ Rationale: serveStored (lymnet/farmserve/serve.go) gives the scheduler a noRoot 
   - redundancy-report-deletion-command-cannot-carry-its-proof (class decision, severity BLOCKING, open in rounds 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - farm-cut-drops-three-only-checks (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each but `cmd/lym` has fewer test lines, and every gate passes.
