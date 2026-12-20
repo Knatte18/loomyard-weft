@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:14:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:14:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-hubgeom
 
+- 12-20 07:14 settle by ly:RELAY: relayed the answerer's answer to question #10436 to ly:test-fold-hubgeom:darn, because the answerer answered within the run's records
 - 12-20 07:14 settle by ly:RELAY: started an answerer for question #10436 from ly:test-fold-hubgeom:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 21:41 run-start by ly:DOBBY: started the run's first pass
 - 12-19 21:01 board-write by ly:orch: changed T24 test-fold-hubgeom: body, because Name the measure calls so no run asks for them
