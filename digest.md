@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:48:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:48:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
 
+- 12-20 07:48 settle by ly:RELAY: relayed ly:orch's answer to question #10464 to ly:test-fold-shedcli:darn, because the orch answered the forward of the question
 - 12-20 07:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:47 settle by ly:orch: decision add: Repeat the after measurement once after a farm build fault, because The failure is a truncated cgo file in a third-party package the diff never touches, a farm build-cache fault rather than a measurement; the Measure rule is about one figure, not one attempt at one.
 - 12-20 07:47 settle by ly:RELAY: handed question #10464 on to ly:orch, because the answerer escalated: The records do not allow a second measurement call, and do not say whether the change may land without after figures. The entry's Measure section (decision-record.md line 20) allows that "after is one call" and bars any call on this machine, and the decision record adds no entry that changes this. The timed-host rule (`lym gate timed-host-rule`, --host farm) says a repeat counts among the allowed calls, and one that would pass the limit is reported to the parent instead. So a repeat would widen the run's scope, and landing with the after figures unmeasured would drop what line 20 requires. The choice is the parent's. The asker reports the one call ran on farm:septim and exited 1 with 0 test binaries started, on a vet failure of the cgo package github.com/tree-sitter/tree-sitter-typescript/bindings/go (log _bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log), so it produced no figures.
