@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 prime-of-hub-picks-foreign-clone
+## prime-of-hub-picks-foreign-clone
 
+- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
 
@@ -1674,7 +1675,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:41 run-start by ly:DOBBY: started the run's first pass
 
 ## farmlive-test-sleep
 
@@ -1723,7 +1723,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 board-write by ly:orch: removed T3 hub-templates-loomcli, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
-- 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
 
 ## T9 hub-templates-boardengine
 
