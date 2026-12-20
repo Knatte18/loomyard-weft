@@ -343,7 +343,7 @@
       "id": 3188,
       "handle": "U1",
       "slug": "septim-wsl-memory-48gb",
-      "title": "On Septim: let WSL use 48 GB",
+      "title": "On Septim: WSL autoMemoryReclaim at the 32 GB cap",
       "kind": "note",
       "labels": [
         "user"
@@ -351,10 +351,10 @@
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "",
-      "body": "On Septim: raise the memory WSL may use, so the farm RAM root and the test processes of its slots both fit.\n\n- In `%UserProfile%\\.wslconfig` on the Windows side, under `[wsl2]`, set `memory=48GB` (Septim has 64 GB).\n- Run `wsl --shutdown`, then start WSL again; the farm comes back with it.\n  Runs on the farm at that moment fail their gate call and rerun it.\n\nOr open the Septim link with `septim-open`, and the orch makes the change.\n",
+      "brief": "Keep memory=32GB and add autoMemoryReclaim=gradual in .wslconfig",
+      "body": "On Septim: let WSL hand memory it no longer uses back to Windows, keeping the 32 GB cap so a game beside the farm has room.\n\n- In `%UserProfile%\\.wslconfig` on the Windows side, keep `memory=32GB` under `[wsl2]`.\n- Add an `[experimental]` section holding `autoMemoryReclaim=gradual`.\n- Run `wsl --shutdown`, then start WSL again; the farm comes back with it.\n  Runs on the farm at that moment fail their gate call and rerun it.\n\nOr open the Septim link with `septim-open`, and the orch makes the change.\n",
       "created": "2026-12-19T20:46:45Z",
-      "revised": "2026-12-19T20:46:45Z",
+      "revised": "2026-12-20T10:33:03Z",
       "triage_skip": "triage agent 2026-12-19: a user step on another machine (Septim), needing the operator to edit .wslconfig or open the Septim link; a user note is never a task"
     },
     {
