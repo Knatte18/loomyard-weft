@@ -849,10 +849,10 @@
     },
     {
       "id": 3212,
-      "handle": "B4",
+      "handle": "T17",
       "slug": "remove-card-table-cell-numbers",
       "title": "remove-card leaves stale card numbers in ranges and table cells",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "loom",
@@ -861,12 +861,20 @@
       "issues": [
         531
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/planparser",
+        "internal/loomcli/renumber.go",
+        "internal/loomcli/renumber_test.go"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).\n\n**What happened.** `lym loom remove-card` rewrote only the first number of a range in plan prose, such as \"cards 18 to 20\", leaving the second number stale.\nIt also left card numbers in table cells untouched.\nFrom the note: \"Neither shows under `prose_mentions`, and `validate-plan` passes with them\".\n\n**Why it is abnormal.** The renumbered plan refers to the wrong cards, and no lym output or validation says so. The references had to be found by grep and fixed by hand.\n\n**What to do.** Rewrite both ends of a range and the card numbers in table cells, or at least list them under `prose_mentions`.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
+      "body": "Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).\n\n**What happened.** `lym loom remove-card` rewrote only the first number of a range in plan prose, such as \"cards 18 to 20\", leaving the second number stale.\nIt also left card numbers in table cells untouched.\nFrom the note: \"Neither shows under `prose_mentions`, and `validate-plan` passes with them\".\n\n**Why it is abnormal.** The renumbered plan refers to the wrong cards, and no lym output or validation says so. The references had to be found by grep and fixed by hand.\n\n**What to do.** Rewrite both ends of a range and the card numbers in table cells, or at least list them under `prose_mentions`.\n\nThe task `remove-card-ranged-references` covers ranges and mixed lists and lands first:\nread what it built, and do only what remains, table cells included.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
+      "status": "draft",
       "created": "2026-12-20T10:03:28Z",
-      "revised": "2026-12-20T10:03:28Z"
+      "revised": "2026-12-20T10:04:54Z",
+      "profile": "light"
     },
     {
       "id": 3213,
