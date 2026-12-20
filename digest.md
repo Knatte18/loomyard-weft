@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-fold-forkaudit
 
+- 12-20 08:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 08:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 08:24 settle by arbiter: circling accept: Code-Bouncer round 1
 - 12-20 08:03 settle by ly:RELAY: relayed ly:orch's answer to question #10494 to ly:test-fold-forkaudit:darn, because the orch answered the forward of the question
