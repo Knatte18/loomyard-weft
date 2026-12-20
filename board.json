@@ -784,6 +784,27 @@
       "created": "2026-12-20T09:41:29Z",
       "revised": "2026-12-20T09:41:29Z",
       "released": "2026-12-20T09:41:32Z"
+    },
+    {
+      "id": 3209,
+      "handle": "B1",
+      "slug": "card-gate-stale-fixer-reply",
+      "title": "Card gate output carries a stale fixer reply saying the gate did not run",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        535
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #535](https://github.com/Knatte18/loomyard/issues/535).\n\n**What happened.** From the note: \"A later call's fixer reply said the card gate \\\"did not run\\\" (farm build mismatch), although the same output listed passing tier runs, so the reply described an earlier state.\"\n\n**Why it is abnormal.** One card gate output contradicts itself, so the reader cannot tell from it whether the gate ran.\n\n**What to do.** Attach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
+      "created": "2026-12-20T10:03:11Z",
+      "revised": "2026-12-20T10:03:11Z"
     }
   ],
   "prime_owner": "neve",
