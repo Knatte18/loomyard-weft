@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:04:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:04:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T37 test-fold-configcli
@@ -1649,7 +1649,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:05 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:04 board-write by ly:orch: changed T10 answerer-records-decision: released, status draft → none, because Cuts the most frequent orch-held stop under full auto
-- 12-19 09:04 board-write by ly:orch: created T10 answerer-records-decision (task), because Every question asking for a recorded decision reaches the orch even when the record settles it, holding runs while the orch is busy; operator asked what P3 still lacks (2026-12-19)
 
 ## U2 approve-local-tcp-sandboxes
 
@@ -1741,6 +1740,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 09:04 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-ready-own-squash-merge, move-declaration-verb, farm-vet-empty-cgo-tier1, farm-skew-refusal-way-forward, heddle-launch-lacks-file-entries, because the note-to-task row gives the module the line's notes
 - 12-20 09:04 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-20 09:02 settle by ly:AUTONOMY: started the intake agent ly:intake over #528, #527, #526, #525, #524, #523, because the intake row gives the module the timed intake
 - 12-20 09:02 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
