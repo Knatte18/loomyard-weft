@@ -5,21 +5,21 @@
 - `internal/fabriccore/anchorguard_test.go`
 - `internal/fabriccore/removeverdict.go`
 - `internal/fabriccore/removeverdict_test.go`
-- `plan:internal/fabriccore#AnchorOwnerFacts` -> `type AnchorOwnerFacts struct`
-- `plan:internal/fabriccore#AnchorCheckStep` -> `type AnchorCheckStep int`
-- `plan:internal/fabriccore#AnchorOwnerRefusal` -> `func AnchorOwnerRefusal(f AnchorOwnerFacts) (AnchorCheckStep, string)`
-- `plan:internal/fabriccore#RemoveRequestFacts` -> `type RemoveRequestFacts struct`
-- `plan:internal/fabriccore#RemoveRequestChoice` -> `type RemoveRequestChoice struct`
-- `plan:internal/fabriccore#RemoveRequest` -> `func RemoveRequest(f RemoveRequestFacts) RemoveRequestChoice`
-- `plan:internal/fabriccore#AnchorFailFacts` -> `type AnchorFailFacts struct`
-- `plan:internal/fabriccore#AnchorFailOutcome` -> `type AnchorFailOutcome int`
-- `plan:internal/fabriccore#AnchorFailChoice` -> `func AnchorFailChoice(f AnchorFailFacts) AnchorFailOutcome`
-- `plan:internal/fabriccore#RemoveVerdictFacts` -> `type RemoveVerdictFacts struct`
-- `plan:internal/fabriccore#RemoveVerdict` -> `func RemoveVerdict(f RemoveVerdictFacts) (string, string)`
-- `plan:internal/fabriccore#RemoveOriginUnreachable` -> `func RemoveOriginUnreachable(remoteNotConfigured bool) bool`
-- `plan:internal/fabriccore_test#TestAnchorOwnerRefusal` -> `func TestAnchorOwnerRefusal(t *testing.T)`
-- `plan:internal/fabriccore_test#TestAnchorFailChoice` -> `func TestAnchorFailChoice(t *testing.T)`
-- `plan:internal/fabriccore_test#TestRemoveVerdict` -> `func TestRemoveVerdict(t *testing.T)`
+- `internal/fabriccore#AnchorOwnerFacts`
+- `internal/fabriccore#AnchorCheckStep`
+- `internal/fabriccore#AnchorOwnerRefusal`
+- `internal/fabriccore#RemoveRequestFacts`
+- `internal/fabriccore#RemoveRequestChoice`
+- `internal/fabriccore#RemoveRequest`
+- `internal/fabriccore#AnchorFailFacts`
+- `internal/fabriccore#AnchorFailOutcome`
+- `internal/fabriccore#AnchorFailChoice`
+- `internal/fabriccore#RemoveVerdictFacts`
+- `internal/fabriccore#RemoveVerdict`
+- `internal/fabriccore#RemoveOriginUnreachable`
+- `internal/fabriccore_test#TestAnchorOwnerRefusal`
+- `internal/fabriccore_test#TestAnchorFailChoice`
+- `internal/fabriccore_test#TestRemoveVerdict`
 
 **Edit:**
 - `internal/fabriccli#refuseAnchorChange`

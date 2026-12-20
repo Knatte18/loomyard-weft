@@ -147,3 +147,18 @@ Reads:
 - `internal/fabriccore/leftovers.go`: EmptiedDirs, LeftoverIgnoreFile, ChangedConfigFiles, PairIncompleteReason and CodeWorktreeSkip
 - `internal/fabriccore/rescue.go`: RescueChoice and RescuedBranch with their facts
 - `internal/fabriccore/ownerarchive.go`: ArchiveTagChoice, ArchiveTagNamespace and the owner archive rules
+
+## Batch 13-fabriccore-anchor-remove-rules, attempt 1
+
+The anchor change rules are in internal/fabriccore/anchorguard.go and the remove rules in removeverdict.go; fabriccli keeps every read and effect.
+fabriccli's stoppedRemoveRefusal, stopsRemoval, sideRecords and sideBolt are gone: their rules are in fabriccore.
+fabriccli's TestRemoveVerdict is deleted; TestRemover and TestChangeAnchor stay as they were for card 22.
+The fabriccore test-count baseline was raised again and named in the figures file.
+gofmt -l lists internal/fabriccore/rescue_test.go, which this card did not touch; the card gate passed with it.
+The card gate's cold fixer committed its own comment split as 05fb5fcb2.
+
+Reads:
+- `internal/fabriccore/anchorguard.go`: AnchorOwnerRefusal, AnchorFailChoice and their facts
+- `internal/fabriccore/removeverdict.go`: RemoveRequest, RemoveVerdict, RemoveOriginUnreachable and their facts
+- `internal/fabriccli/anchor.go` lines 205-320: refuseAnchorChange, refuseForeignOwner and refuseUnfinishedRun asking the core
+- `internal/fabriccli/remove.go` lines 55-160: remover.run, settleGonePair and removeVerdict asking the core
