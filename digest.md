@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:56:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:56:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 landing-batch-ke-followup-377eee
+
+- 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
 
 ## landing-batch-keeps-place
 
@@ -1752,8 +1756,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 08:57 settle by ly:RELAY: relayed ly:orch's answer to question #9728 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
 - 12-19 08:57 settle by ly:orch: decision add: No test seam: the fault is in policy data the red-first overlay never swaps, because The defect is network.local_tcp: deny in grants.yaml plus go.mod's tenter version; the red-first overlay swaps only a base's non-test Go files and embedded files, so the base run reads the fixed file. The assertion does fail on the base's real tree, and embedding the policy only for the gate adds production code with no other use.
-- 12-19 08:56 settle by ly:RELAY: handed question #9728 on to ly:orch, because the answerer escalated: The asker asks the parent to record a "No test seam" decision, which waives the red-first gate for this bug. The run's records do not state it, and an answerer records no decision and grants nothing the record does not state. The latest entry, "Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change", says the task "adds the red-first assertion in one commit", so it expects a red-first assertion, and dropping that is the parent's call. The cases that apply are a choice the record leaves open, and doubt. Checked in the run's worktree: the branch diff against main touches no non-test .go file (docs/tenter-network.md, go.mod, go.sum, internal/tenting/agentpolicy/grants.yaml, internal/tenting/agentpolicy_test.go), and a grep of internal/tenting shows no go:embed of grants.yaml. The asker's account of redfirst.go's baseOverlay was not checked.
-- 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
