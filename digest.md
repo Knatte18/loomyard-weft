@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:24:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:24:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## machine-start-farm-on-non-farm
 
+- 12-20 10:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:24 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap. lym peer start, the boot unit and lym peer approve lie outside the Goal, which covers only lym machine start; the work goes to a board note. Round 1 has no open BLOCKING finding and a green live gate; F1, F2 and F4 are fixed.
 - 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
