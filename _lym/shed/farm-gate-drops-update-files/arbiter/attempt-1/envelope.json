@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, no refusal, no BLOCKING finding; the task's scope is closed.\nThe one decision finding, F3 (ignored writes neither copied back nor named), is not settled by the board entry or the decision record:\nthe entry's Scope says to cover any farm run whose tests write files in the tree, but leaves open whether \"the tree\" takes in git-ignored paths.\nThe bug it fixes is a tracked golden file that only git status showed, so the narrower reading, non-ignored files, keeps the task within its goal.\nNaming every ignored write as dropped would put a dropped line on most runs, since tests leave ignored caches such as __pycache__ or bin/obj, and that noise would weaken the guard against a silent loss.\nSo I accept the bound (option a). The ruling leaves the fixer doc work, so I continued with F3 in scope.\nRound 2's reviewers also re-review the round-1 fixes, since the judge's CONTINUE gated on open design findings and the round's gate was not green.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue farm-gate-drops-update-files --in-scope F3 --why \"Arbiter ruling on F3: accept the bound (option a). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/_lym/shed/farm-gate-drops-update-files/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/_lym/shed/farm-gate-drops-update-files/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-gate-drops-update-files --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the bound: a farm run's writes to git-ignored paths are neither copied back nor named. The fixer states that bound in three places, saying that a run on this machine leaves such writes in the worktree: internal/gaterun/doc.go (Stray files section, beside the written-files bound), internal/gatecli/farmdoc.go beside the copy-back lines, and docs/gate-farm.md beside the copy-back paragraph."
+    }
+  ]
+}
