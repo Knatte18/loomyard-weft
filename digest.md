@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:12:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:12:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-batch-keeps-place
+
+- 12-20 07:12 run-start by ly:DOBBY: started the run's first pass
+- 12-20 07:10 board-write by ly:orch: changed T11 landing-batch-keeps-place: run_settings, because Operator asked for a notice when it lands
+- 12-20 07:07 board-write by ly:orch: changed T11 landing-batch-keeps-place: depends_on, because Operator said fix it now; the triage chain put it behind seven tasks, so it runs first and rebases over them
+- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, because Operator: fix it now
+- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, status draft → none, because Operator: fix it now
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: the note waits, plus the chain the board notice asks for with merge-in-landing-old-commit on internal/landingshed
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
+- 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
 
 ## stale-branch-baseline-halt
 
@@ -43,17 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: released, status draft → none, because triage of note loop-exited-names-finished-step: released by the triage agent's release write
 - 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: depends_on, because triage of note loop-exited-names-finished-step: the wait its line item names
 - 12-20 07:09 board-write by ly:triage: changed T7 loop-exited-names-finished-step: handle B1 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note loop-exited-names-finished-step: a lone bug note, darn light by board entry-types
-
-## T11 landing-batch-keeps-place
-
-- 12-20 07:10 board-write by ly:orch: changed T11 landing-batch-keeps-place: run_settings, because Operator asked for a notice when it lands
-- 12-20 07:07 board-write by ly:orch: changed T11 landing-batch-keeps-place: depends_on, because Operator said fix it now; the triage chain put it behind seven tasks, so it runs first and rebases over them
-- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, because Operator: fix it now
-- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, status draft → none, because Operator: fix it now
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: the note waits, plus the chain the board notice asks for with merge-in-landing-old-commit on internal/landingshed
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
-- 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
 
 ## T1 farm-refuses-during-deploy-gap
 
