@@ -1,27 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:38:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:38:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T4 landing-lock-held-through-outage
-
-- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
-- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
-
-## preflight-untracked-dot-lym
-
-- 12-20 09:38 settle by ly:orch: resume, because Merged main, which holds the landing that set preflightshed's cost baselines, as the gate's way forward names.
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-20 09:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## landing-batch-keeps-place
 
+- 12-20 09:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:37 settle by ly:orch: resume, because F12 and F13 ruled and the round accepted.
 - 12-20 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -41,6 +25,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
+
+## T4 landing-lock-held-through-outage
+
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
+- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
+
+## preflight-untracked-dot-lym
+
+- 12-20 09:38 settle by ly:orch: resume, because Merged main, which holds the landing that set preflightshed's cost baselines, as the gate's way forward names.
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-20 09:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## heddle-launch-lacks-file-entries
 
