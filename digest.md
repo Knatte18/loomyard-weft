@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:33:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:33:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## U1 septim-wsl-memory-48gb
 
@@ -60,13 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
-
-## T14 heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## heddle-launch-lacks-file-entries
 
