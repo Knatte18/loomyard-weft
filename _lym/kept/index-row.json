@@ -1,0 +1,17 @@
+{
+  "slug": "machine-start-farm-on-non-farm",
+  "handle": "T13",
+  "title": "Machine start runs the farm server and its swap probe on a machine that serves no farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5a45689c148e4ef20f6471a8610efea2b3eaa893",
+  "landing_time": "2026-12-20T10:29:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
