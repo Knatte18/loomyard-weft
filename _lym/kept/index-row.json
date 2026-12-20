@@ -1,0 +1,17 @@
+{
+  "slug": "farm-refuses-during-deploy-gap",
+  "handle": "T1",
+  "title": "Farm gate calls are refused while a landing's release is on its way to the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0d567261fb0ad6e0cfd466bc3964b9d85ad2fcae",
+  "landing_time": "2026-12-20T08:30:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
