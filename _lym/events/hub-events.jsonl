@@ -11403,3 +11403,4 @@
 {"time":"2026-12-20T09:02:17.604014428Z","id":"6b9c8d13593a68ab","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-20T09:02:17.89457537Z","id":"31f39150d6c4fd69","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 0ef0739938d7b3f5, 3604f930801cc132","why":""}
 {"time":"2026-12-20T09:02:47.707195628Z","id":"3118f5ff43f205bd","machine":"neve","actor":"operator","handle":"T37","slug":"test-fold-configcli","kind":"board-write","what":"removed T37 test-fold-configcli","why":""}
+{"time":"2026-12-20T09:02:48.075503856Z","id":"566b579788b808c6","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"started the intake agent ly:intake over #528, #527, #526, #525, #524, #523","why":"the intake row gives the module the timed intake","class":"lym-settle"}
