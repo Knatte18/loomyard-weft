@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:49:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
@@ -1690,6 +1690,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 09:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-gate-drops-up-f6c4fe7f`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note is a user note, an operator-only step (`lym peer start`), which `lym board entry-types` never makes a task, so I set its triage_skip and made no task.
 - 12-20 09:49 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-gate-drops-up-f6c4fe7f, because the note-to-task row gives the module the line's notes
 - 12-20 09:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 09:46 board-write by operator: changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; changed T22 remove-card-ranged-references: depends_on; changed T1 landing-batch-ke-followup-377eee: depends_on; changed T6 beam-ready-own-squash-merge: depends_on; changed T9 farm-skew-refusal-way-forward: depends_on; changed T4 landing-lock-held-through-outage: depends_on; removed T40 preflight-untracked-dot-lym; removed T11 landing-batch-keeps-place
