@@ -53,7 +53,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T6<br>T20<br>T1<br>T3<br>T38<br>T39<br>T41<br>T11<br>T34 |  |  | 3m<br>1m | landing, gate, farm |
+| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T6<br>T20<br>T1<br>T3<br>T38<br>T39<br>T41<br>T11<br>T34 |  |  | 4m<br>1m | landing, gate, farm |
 
 ## Layer E (1)
 
