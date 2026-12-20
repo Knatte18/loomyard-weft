@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:12:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:12:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-ram-root-from-memory
 
+- 12-20 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F10: keep ram-root's set form refusing neither in a tent nor under a strand; it grants no peer access, its set size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither. The ruling leaves no fixer work; F1 and F2, the round's BLOCKING findings, are verified closed and the live gate is not red.
 - 12-20 09:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
@@ -1896,5 +1897,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:15 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-77bf6d4b`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which is never a task and needs a peer approval only the operator can give, so I set a triage_skip on it and changed nothing else.
 - 12-19 10:15 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-77bf6d4b, because the note-to-task row gives the module the line's notes
 - 12-19 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-followup-ed4690` (`dobby-pass-pause-followup-ed4690`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-followup-ed4690`, because Made the lone enhancement note a darn task of profile solid and released it, waiting on the four dobby-pass tasks the line names.
-- 12-19 10:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-followup-ed4690, because the note-to-task row gives the module the line's notes
 
