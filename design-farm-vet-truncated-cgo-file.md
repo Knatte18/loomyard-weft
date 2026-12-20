@@ -2,6 +2,8 @@
 
 `farm-vet-truncated-cgo-file` · Task · bug, farm, gate · draft
 
+Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md)
+
 ## What happened
 
 On 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` from test-fold-shedcli ran on septim and exited 1 with no test binary started.
