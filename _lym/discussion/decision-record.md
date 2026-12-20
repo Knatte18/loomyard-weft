@@ -38,3 +38,14 @@ Provenance: test-cut-dobby-batten/loom-halt.md
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-ce343d -->
+- Ruled by arbiter on 2026-12-20, on finding F2, at round 1 at Code-Bouncer of run heddle-launch-lacks-file-entries: Choice (a): accept the lock-free read's mid-replay window; the fixer rewrites read's doc comment in internal/heddleengine/render.go to drop "such a read saw the old store or the new" and to say a whole read can also see a Bolt pull's mid-replay checkout (origin's heddle.json before the local commits are re-applied) and a heddle.yaml caught mid-rewrite, which drops the override layer. No new lock is built.
+<!-- /lym:ruling arbiter-r1-ce343d -->
+
+<!-- lym:ruling arbiter-r1-827d24 -->
+- Ruled by arbiter on 2026-12-20, on finding F3, at round 1 at Code-Bouncer of run heddle-launch-lacks-file-entries: Accept the gap: the lock-free read and the post-wait read keep a long-held Bolt lock from failing the launch, and naming the holder needs internal/lock to record one, outside this entry's touches.
+  Follow-up work outside the run, filed as the board note heddle-launch-la-followup-827d24 (Name the Bolt checkout lock's holder).
+<!-- /lym:ruling arbiter-r1-827d24 -->
