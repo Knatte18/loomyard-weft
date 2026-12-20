@@ -253,6 +253,12 @@ Decision: Every redundancy run of this task is go run ./cmd/testtiming -redundan
 
 Rationale: With integration,tmux tierSelection judges tier0 alone, so every tier1 test lands in no coverage; tier tags are refused by the committed report's tags header, and ten concurrent test-cut runs splicing docs/benchmarks/test-redundancy.md would conflict at landing.
 
+### Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests
+
+Decision: Per package, test lines / top-level tests / tier1 git calls / tier1 processes, before -> after: loomcli 39891/322/5058/5065 -> 36405/249/5020/5027; planparser 9456/124 -> 7157/70 (no tier1 test); planglyph 8999/107/1211/1211 -> 8797/94/915/915; loomrecipe 6839/82 -> 5444/42 (no tier1 test); loomengine 6064/51 -> 4660/25 (no tier1 test); burlerengine 8136/66/0/1 -> 7092/26/0/1. Before at merge base ffbdc9460 on septim, 2026-12-19T17:07:16+01:00; after on septim, 2026-12-20T09:27:02+01:00; no landing merged from the parent in between; builderCallCap stays 222. The per-package removed-test lists are the 'Removed tests: <package>' sections of /home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/.scratch/test-cut-loom-plan-ledger.md: the Describe session reads that file by this path and carries the lists into the change description.
+
+Rationale: Card 33 asks for the ledger in the record, since the Describe session reads the record; the lists pass the size one decision notice may carry, so the record names their file.
+
 ## Constraints
 
 - Discussion-time snapshot at base `ffbdc9460`, 2026-12-19, for scale; D6's measurements are the figures the change states:
