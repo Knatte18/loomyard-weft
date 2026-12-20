@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:00:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:02:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-forkaudit
@@ -1722,6 +1722,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 08:02 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-20 08:00 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:49 settle by ly:triage: the triage agent settled its line: tasks made: `farm-vet-truncated-cgo-file` (`farm-vet-truncated-cgo-file`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `farm-vet-truncated-cgo-file`, because Made the lone bug note a darn task with profile solid, since a trim racing a running build is a data risk, and released it waiting on test-cut-cli-misc, farm-ram-root-from-memory and finalize-unrun-gate-escalation, the last chained on the board's overlap notice for internal/gatecli.
 - 12-20 07:48 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-vet-truncated-cgo-file, because the note-to-task row gives the module the line's notes
