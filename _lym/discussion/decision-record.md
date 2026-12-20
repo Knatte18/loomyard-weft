@@ -331,6 +331,17 @@ Rationale: The redundancy report after the cut and the code review check each de
   - d5-run-level-flow-unbuildable (class consistency, severity MEDIUM, open in rounds 2, 3)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F5 (class decision, severity MEDIUM, open in rounds 1)
+  - classify-violation-real-git-untested (class design, severity MEDIUM, open in rounds 1)
+  - failing-verify-gate-untested (class design, severity MEDIUM, open in rounds 1)
+  - loosened-check-dropped-assertions (class decision, severity MEDIUM, open in rounds 1)
+  - mid-merge-step-cannot-fail (class design, severity MEDIUM, open in rounds 1)
+  - suspect-rules-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Each moved rule of D1 and D2 has tier0 table rows in `internal/webstercore` (new) whose expected values are literals, and `websterengine` or `webstercli` calls the core function for that choice.
