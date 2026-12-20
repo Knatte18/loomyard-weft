@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:31:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:31:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-a0c69b
@@ -1717,6 +1717,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:31 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-b9e723, because the note-to-task row gives the module the line's notes
 - 12-20 10:30 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-ac39a7` (`dobby-pass-wave-followup-ac39a7`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-wave-followup-ac39a7`, because Made the lone note a darn task of profile solid and released it, waiting on the triage line's entries and on dobby-pass-wave-c21aa2-decisions, whose unlanded hosted pusher its body builds on.
 - 12-20 10:30 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-ac39a7, because the note-to-task row gives the module the line's notes
 - 12-20 10:27 settle by ly:triage: the triage agent settled its line: tasks made: `heddle-launch-la-followup-a3d1c9` (`heddle-launch-la-followup-a3d1c9`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `heddle-launch-la-followup-a3d1c9`, because Made the enhancement note a darn task of profile solid, since it changes the shared internal/lock package, and released it waiting on heddle-launch-lacks-file-entries.
