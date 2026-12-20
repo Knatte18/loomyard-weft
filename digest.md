@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:38:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:39:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-configcli
+
+- 12-20 08:39 settle by ly:RELAY: started an answerer for question #10524 from ly:test-fold-configcli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:35 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T37 test-fold-configcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T37 test-fold-configcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## farm-gate-drops-update-files
 
@@ -56,13 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
-
-## test-fold-configcli
-
-- 12-20 08:35 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T37 test-fold-configcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T37 test-fold-configcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-verifytree
 
