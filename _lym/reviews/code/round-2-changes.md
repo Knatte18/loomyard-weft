@@ -1,0 +1,9 @@
+docs/overview.md
+internal/dobbyengine/loop.go
+internal/dobbyengine/tenterbudget.go
+internal/shuttleengine/tenter_test.go
+internal/tenting/paneline.go
+internal/tenting/startlabel.go
+internal/tenting/tenting.go
+internal/tenting/tenting_test.go
+pattern/PATTERN-tent-exits.md
