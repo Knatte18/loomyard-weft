@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:26:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:26:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-heddlecli
+
+- 12-20 08:26 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call stopped on a failing step before its last two steps, so its figure is not a clean measure of the branch tip the record names.
+- 12-20 08:25 settle by ly:RELAY: started an answerer for question #10508 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
+- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-verifytree
 
@@ -10,16 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:28 board-write by ly:orch: changed T34 test-fold-verifytree: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
 - 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-heddlecli
-
-- 12-20 08:25 settle by ly:RELAY: started an answerer for question #10508 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
-- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-forkaudit
 
