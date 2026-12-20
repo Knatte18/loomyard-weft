@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 beam-ready-own-squash-merge
+
+- 12-20 10:08 board-write by ly:orch: changed T6 beam-ready-own-squash-merge: body, labels, title; merged T19 beam-ready-auto-finalize into beam-ready-own-squash-merge, because Operator: merge small issues; same issue #528, same files
+- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: released, status draft → none, because triage: release of the darn task made from note beam-ready-own-squash-merge
+- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: depends_on, because triage: the waits the line names for beam-ready-own-squash-merge
+- 12-20 09:05 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note beam-ready-own-squash-merge: a lone bug note becomes a darn task, solid for the landing data risk
 
 ## T22 remove-card-ranged-references
 
@@ -214,12 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the triage line names both waits; both tasks touch lymnet/farmserve
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: lone bug note farm-vet-truncated-cgo-file becomes a darn task by the board entry-types bug rule; solid because a trim racing a running build is a data risk
 - 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
-
-## T6 beam-ready-own-squash-merge
-
-- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: released, status draft → none, because triage: release of the darn task made from note beam-ready-own-squash-merge
-- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: depends_on, because triage: the waits the line names for beam-ready-own-squash-merge
-- 12-20 09:05 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note beam-ready-own-squash-merge: a lone bug note becomes a darn task, solid for the landing data risk
 
 ## T37 test-fold-configcli
 
