@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:38:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:38:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 landing-lock-held-through-outage
+
+- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## preflight-untracked-dot-lym
 
@@ -1737,13 +1741,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 board-write by ly:orch: removed T7 hub-templates-battencli, because Overtaken by 2fe07ecf7; run cancelled.
 - 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9762 to ly:hub-templates-battencli:darn, because the orch answered the forward of the question
 - 12-19 09:39 board-write by operator: changed T7 hub-templates-battencli: status running · Darn-Write → draft
-- 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## T15 hub-templates-fabriccli
 
 - 12-19 09:41 board-write by ly:orch: removed T15 hub-templates-fabriccli, because Overtaken by 2fe07ecf7; run cancelled.
-- 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:38 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
 
 ## cost-baseline-gate-noise-floor
 
@@ -1937,5 +1938,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-gate-remaining-calls, because the note-to-task row gives the module the line's notes
 - 12-19 09:39 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; changed T5 tent-session-bytes-overrun: depends_on; changed R1 trial-step3-rer-c9a015-decisions: depends_on; changed T8 tenter-bytes-notice-names-no-run: depends_on; changed F2 bench-tier-time-b4678b-decisions: depends_on; removed T4 tent-local-tcp-blocks-vstest; removed T2 cost-baseline-gate-noise-floor; removed T12 bench-tier-times-neve-septim
-- 12-19 09:38 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
