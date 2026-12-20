@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:54:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:54:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-preflightshed
+
+- 12-20 08:54 settle by ly:RELAY: started an answerer for question #10534 from ly:test-fold-preflightshed:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:30 settle by ly:RELAY: relayed the answerer's answer to question #10518 to ly:test-fold-preflightshed:darn, because the answerer answered within the run's records
+- 12-20 08:30 settle by ly:RELAY: started an answerer for question #10518 from ly:test-fold-preflightshed:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T35 test-fold-heddlecli
 
@@ -147,14 +156,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:28 board-write by ly:orch: changed T34 test-fold-verifytree: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
 - 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-preflightshed
-
-- 12-20 08:30 settle by ly:RELAY: relayed the answerer's answer to question #10518 to ly:test-fold-preflightshed:darn, because the answerer answered within the run's records
-- 12-20 08:30 settle by ly:RELAY: started an answerer for question #10518 from ly:test-fold-preflightshed:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-preflight
 
@@ -1754,11 +1755,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:56 settle by ly:RELAY: handed question #9728 on to ly:orch, because the answerer escalated: The asker asks the parent to record a "No test seam" decision, which waives the red-first gate for this bug. The run's records do not state it, and an answerer records no decision and grants nothing the record does not state. The latest entry, "Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change", says the task "adds the red-first assertion in one commit", so it expects a red-first assertion, and dropping that is the parent's call. The cases that apply are a choice the record leaves open, and doubt. Checked in the run's worktree: the branch diff against main touches no non-test .go file (docs/tenter-network.md, go.mod, go.sum, internal/tenting/agentpolicy/grants.yaml, internal/tenting/agentpolicy_test.go), and a grep of internal/tenting shows no go:embed of grants.yaml. The asker's account of redfirst.go's baseOverlay was not checked.
 - 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:56 settle by ly:RELAY: started an answerer for question #9728 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-
-## raddle-cross-hub-depends
-
-- 12-19 08:54 landing by ly:DOBBY: raddle-cross-hub-depends: landed as 0ff86b5f2720
-- 12-19 08:54 board-write by operator: removed T7 raddle-cross-hub-depends
 
 ## Events with no entry
 
