@@ -1,6 +1,6 @@
 # Fold tenting tests into a few broad flows that build fixtures once
 
-`test-fold-tenting` · Task · enhancement, testkit · running · PR-Review
+`test-fold-tenting` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
