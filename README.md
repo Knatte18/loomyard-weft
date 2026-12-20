@@ -39,11 +39,11 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T15 |  |  | 19h<br>18h | dobby, batten |
 
-## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (9)
+## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (8)
 
 [`test-cut`](design-test-cut.md) · Age 18h · Owner `neve`
 
-### Running (9)
+### Running (8)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -53,7 +53,6 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Code-Burler-Review | neve | `A [1]` | 18h<br>18h | testkit |
 | T33 | **Fold tenting tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/tenting processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-tenting`](design-test-fold-tenting.md) | darn | landing · Finalize | neve | `A [1]` | 12h<br>11h | testkit |
 | T34 | **Fold verifytree tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/verifytree processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-verifytree`](design-test-fold-verifytree.md) | darn | Code-Bouncer | neve | `B [2]` | 12h<br>11h | testkit |
-| T35 | **Fold heddlecli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddlecli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddlecli`](design-test-fold-heddlecli.md) | darn | landing · Finalize | neve | `A [1]` | 12h<br>11h | testkit |
 | T36 | **Fold preflightshed tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflightshed processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflightshed`](design-test-fold-preflightshed.md) | darn | Code-Bouncer | neve | `B [2]` | 12h<br>11h | testkit |
 | T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn | Code-Burler-Fix | neve | `A [1]` | 12h<br>11h | testkit |
 
