@@ -1,6 +1,6 @@
 # Fold heddleengine tests into a few broad flows that build fixtures once
 
-`test-fold-heddleengine` · Task · enhancement, testkit · running · Drift-Recheck
+`test-fold-heddleengine` · Task · enhancement, testkit · running · Describe
 
 ## Why
 
