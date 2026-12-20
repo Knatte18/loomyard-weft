@@ -1,6 +1,6 @@
 # Fold shedcli tests into a few broad flows that build fixtures once
 
-`test-fold-shedcli` · Task · enhancement, testkit · running · Record-Write
+`test-fold-shedcli` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Why
 
