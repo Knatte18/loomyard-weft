@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:26:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:27:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 heddle-launch-la-followup-a3d1c9
+
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## heddle-launch-lacks-file-entries
 
@@ -18,10 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
-
-## E2 heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## T9 machine-start-fa-followup-a9db22
 
