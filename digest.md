@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:37:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:38:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-long-lived-heap-cut
 
+- 12-20 10:38 settle by ly:RELAY: relayed ly:orch's answer to question #10587 to ly:lym-long-lived-heap-cut:darn, because the orch answered the forward of the question
 - 12-20 10:37 settle by ly:orch: decision add: Heap evidence from a hook and fixtures; before figures only, because A live profile needs a new build installed on Neve, which a run must not do against the live hub; fixture profiles of the suspected holders are the closest evidence a run can make, and the hook lets the operator take the live profiles after install.
 - 12-20 10:37 settle by ly:RELAY: handed question #10587 on to ly:orch, because the answerer escalated: The records do not answer it; three of the hand-on cases hold. (1) Design choice and wider scope: plan 1(a) adds a SIGUSR1 heap-dump hook to waiting processes, and neither the board entry nor the decision record names one. The one existing dump, LYM_START_HEAP_REPORT (cmd/lym/startheap.go), reports at verb start and exits, and a grep of cmd and internal finds no SIGUSR1 handler, WriteHeapProfile call or net/http/pprof. (2) Departure from the record: decision-record.md line 15 asks for "a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work", and plan 1(b) puts profiles of hermetic test fixtures in place of profiles of those processes. Line 22 asks for "the anonymous memory of each kind before and after in the change description", and plan 2 drops the after figures and leaves them and the live profiles to the operator after install. The record's Decisions and Acceptance criteria sections are empty, so nothing in it permits either change. (3) Cross-run view: the note on peer dobby-pass-wave-c21aa2-decisions moving the pusher into the dobby concerns another run. Neither record states a limit of 4 gate calls, so that limit is the asker's own proposal and is not granted here. For the orch to decide: whether fixture profiles may stand in for live ones, whether the SIGUSR1 hook is in scope, and whether before-only figures are accepted.
 - 12-20 10:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
