@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-20 08:39 UTC; every age below is as of then.
+Rendered 2026-12-20 08:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 10d 11h left, until Dec 30 19:48 UTC; `B [2]` 8d 1h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 10d 11h left, until Dec 30 19:48 UTC; `B [2]` 8d left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -39,29 +39,28 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **Driver liveness record for the whole life of an llm driver session** | [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md) | darn · solid | T15 |  |  | 19h<br>17h | dobby, batten |
 
-## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (10)
+## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (9)
 
 [`test-cut`](design-test-cut.md) · Age 18h · Owner `neve`
 
-### Running (9)
+### Running (8)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 18h<br>18h | testkit |
 | T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 18h<br>17h | testkit |
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 18h<br>18h | testkit |
-| T19 | **Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows** | [`test-cut-cli-misc`](design-test-cut-cli-misc.md)<br>[Sketch](decision-test-cut-cli-misc.md) | tapestry · light | landing · Finalize | neve | `B [2]` | 18h<br>18h | testkit |
 | T33 | **Fold tenting tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/tenting processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-tenting`](design-test-fold-tenting.md) | darn | Code-Burler-Fix | neve | `B [2]` | 12h<br>11h | testkit |
 | T34 | **Fold verifytree tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/verifytree processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-verifytree`](design-test-fold-verifytree.md) | darn | Code-Burler-Review | neve | `B [2]` | 12h<br>11h | testkit |
 | T35 | **Fold heddlecli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddlecli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddlecli`](design-test-fold-heddlecli.md) | darn | Code-Burler-Fix | neve | `B [2]` | 12h<br>11h | testkit |
 | T36 | **Fold preflightshed tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflightshed processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflightshed`](design-test-fold-preflightshed.md) | darn | Darn-Write | neve | `B [2]` | 12h<br>11h | testkit |
 | T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn | Darn-Write | neve | `B [2]` | 12h<br>11h | testkit |
 
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light | T19 |  |  | 15h<br>15h | drift |
+| T4 | **driftcli integration tests repeat the engine capture and compare cases**<br>• internal/driftcli integration tests repeat capture and compare cases that internal/driftengine flows now hold | [`driftcli-repeats-engine-cases`](design-driftcli-repeats-engine-cases.md) | darn · light |  | 2 |  | 15h<br>15h | drift |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -88,13 +87,18 @@ Owner `neve`
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | Darn-Write | neve | `B [2]` | 17h<br>11h | gate, farm |
 | T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Darn-Write | neve | `B [2]` | 11h<br>11h | preflight, fabric |
 
-### Layer A (3)
+### Ready (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T13 | **A beam bring-up acts on the prime orch strand name when its own strand is unlisted** | [`beam-orch-strand-unlisted-name`](design-beam-orch-strand-unlisted-name.md) | darn · light |  | 3 |  | 11h<br>11h | orch, creel |
+| T38 | **Size the farm RAM root from the machine memory instead of a fixed 16 GB**<br>• The 16 GB RAM root caps the farm while septim has 64 GB; size it from memory with a per-machine override<br>• `beam: land_notice on` | [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md) | darn |  | 1 |  | 11h<br>11h | farm |
+
+### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | T17<br>T21 |  |  | 12h<br>12h | loom, dobby, gate |
-| T13 | **A beam bring-up acts on the prime orch strand name when its own strand is unlisted** | [`beam-orch-strand-unlisted-name`](design-beam-orch-strand-unlisted-name.md) | darn · light | T19 |  |  | 11h<br>11h | orch, creel |
-| T38 | **Size the farm RAM root from the machine memory instead of a fixed 16 GB**<br>• The 16 GB RAM root caps the farm while septim has 64 GB; size it from memory with a per-machine override<br>• `beam: land_notice on` | [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md) | darn | T19 |  |  | 11h<br>11h | farm |
 
 ### Layer B (3)
 
@@ -114,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T19<br>T38<br>T14 |  |  | 50m<br>50m | farm, gate |
+| T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T38<br>T14 |  |  | 52m<br>51m | farm, gate |
 | T18 | **gate cost budget finding does not say what the baseline was measured on** | [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md) | darn · light | T21<br>T3<br>T41<br>T11<br>T14 |  |  | 1h<br>1h | gate |
 
 ### Operator steps (1)
@@ -127,7 +131,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 13d<br>4d | codex, shuttle |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 13d<br>5d | codex, shuttle |
 
 ### Features (1)
 
