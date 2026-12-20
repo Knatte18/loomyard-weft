@@ -180,3 +180,15 @@ Reads:
 - `internal/burlerengine/engine_test.go` lines 34-55: TestEngine_ReviewFixAndResume and the names of its row groups
 - `internal/burlerengine/rig_helper_test.go`: the fake shuttle, review texts, profile and fan-config builders
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 30-burlerengine-prompt-table, attempt 1
+
+burlerengine's prompt tests are TestComposePrompt_FillsAndFragments in prompt_test.go; a new prompt case is a promptRow in one of its row functions.
+requireContains, requireNotContains, findLineContaining and fixStepIncludes are now in rig_helper_test.go; parentseat_test.go and template_test.go are gone.
+TestWarnIfFocusMarkerAbsent stays for the deletion card and is now the only test of the focus-marker warning.
+The ledger's burlerengine section holds card 30's lines.
+
+Reads:
+- `internal/burlerengine/prompt_test.go`: compose helpers, the promptRow table and its row functions, TestWarnIfFocusMarkerAbsent
+- `internal/burlerengine/rig_helper_test.go`: fake shuttle, profile and fan-config builders, stencil seeders and text assertions
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

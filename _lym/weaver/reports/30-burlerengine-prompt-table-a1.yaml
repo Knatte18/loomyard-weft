@@ -1,0 +1,14 @@
+status: OK
+head_sha: 30daee0b2b788010a30d56945f90fd9fe0ec3edd
+journal: |
+  burlerengine's prompt tests are TestComposePrompt_FillsAndFragments in prompt_test.go; a new prompt case is a promptRow in one of its row functions.
+  requireContains, requireNotContains, findLineContaining and fixStepIncludes are now in rig_helper_test.go; parentseat_test.go and template_test.go are gone.
+  TestWarnIfFocusMarkerAbsent stays for the deletion card and is now the only test of the focus-marker warning.
+  The ledger's burlerengine section holds card 30's lines.
+reads:
+  - path: internal/burlerengine/prompt_test.go
+    holds: "compose helpers, the promptRow table and its row functions, TestWarnIfFocusMarkerAbsent"
+  - path: internal/burlerengine/rig_helper_test.go
+    holds: "fake shuttle, profile and fan-config builders, stencil seeders and text assertions"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

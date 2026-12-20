@@ -1,7 +1,7 @@
 # Card 30 — burlerengine-prompt-table
 
 **Create:**
-- `plan:internal/burlerengine#TestComposePrompt_FillsAndFragments` -> `func TestComposePrompt_FillsAndFragments(t *testing.T)`
+- `internal/burlerengine#TestComposePrompt_FillsAndFragments`
 
 **Delete:**
 - `internal/burlerengine/parentseat_test.go`
