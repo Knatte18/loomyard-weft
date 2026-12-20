@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:38:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:38:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 landing-lock-held-through-outage
 
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
 - 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## preflight-untracked-dot-lym
