@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:54:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-long-lived-heap-cut
@@ -1713,6 +1713,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-dobby-pass-wave-c2-73038ac1`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which lym board entry-types never makes a task, so I set a triage_skip on it and made no task.
 - 12-20 10:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-dobby-pass-wave-c2-73038ac1, because the note-to-task row gives the module the line's notes
 - 12-20 10:38 settle by ly:RELAY: dropped ly:lym-long-lived-heap-cut:darn's reply #10594, because its forward has no entry in the relay record
 - 12-20 10:34 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
