@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:14:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:14:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
 
+- 12-20 08:14 settle by ly:RELAY: relayed the answerer's answer to question #10504 to ly:test-fold-shedcli:describe, because the answerer answered within the run's records
 - 12-20 08:14 settle by ly:RELAY: started an answerer for question #10504 from ly:test-fold-shedcli:describe, because an answerer reads the run's records before its question reaches the orch
 - 12-20 07:51 settle by ly:RELAY: relayed ly:orch's answer to question #10475 to ly:test-fold-shedcli:darn, because the orch answered the forward of the question
 - 12-20 07:50 settle by ly:orch: decision add: One more after call on the fixed tip, because The repeat ran on a tree with a fold fault, so its figures are not an after figure; one green call on the tip is what the Measure section asks for.
