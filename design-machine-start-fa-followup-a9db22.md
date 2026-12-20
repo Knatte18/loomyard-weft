@@ -1,6 +1,6 @@
 # Gate peer start and the boot unit on an accepted hub
 
-`machine-start-fa-followup-a9db22` · Task · enhancement, farm · draft
+`machine-start-fa-followup-a9db22` · Task · enhancement, farm
 
 Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md), [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
