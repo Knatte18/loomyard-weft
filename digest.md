@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:11:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:12:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cold-restore-bytes-in-lym
+
+- 12-20 07:12 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 20:01 run-start by ly:DOBBY: started the run's first pass
+- 12-19 19:59 board-write by ly:orch: changed T20 cold-restore-bytes-in-lym: released, status draft → none, because Release R1 option 1 now
+- 12-19 19:59 board-write by ly:orch: created T20 cold-restore-bytes-in-lym (task); merged R1 cold-restore-measure into cold-restore-bytes-in-lym, because Operator chose option 1 for R1: build the cold restore measurement into lym
 
 ## T22 remove-card-ranged-references
 
@@ -581,12 +588,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: changed T1 test-cut-shuttle: body, recipe darn → tapestry, title
 - 12-19 14:11 board-write by ly:orch: created T1 test-cut-shuttle (task)
-
-## cold-restore-bytes-in-lym
-
-- 12-19 20:01 run-start by ly:DOBBY: started the run's first pass
-- 12-19 19:59 board-write by ly:orch: changed T20 cold-restore-bytes-in-lym: released, status draft → none, because Release R1 option 1 now
-- 12-19 19:59 board-write by ly:orch: created T20 cold-restore-bytes-in-lym (task); merged R1 cold-restore-measure into cold-restore-bytes-in-lym, because Operator chose option 1 for R1: build the cold restore measurement into lym
 
 ## F1 test-cut-rank-by-cost-decisions
 
