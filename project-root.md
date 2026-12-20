@@ -23,7 +23,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid |  | 1 |  | 9h<br>0m | loom, gate, landing |
+| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid |  | 1 |  | 9h<br>1m | loom, gate, landing |
 | T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 14 |  | 10h<br>10h | preflight, fabric |
 
 ## Layer A (3)
