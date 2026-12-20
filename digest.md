@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:27:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:27:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## prime-of-hub-picks-foreign-clone
 
+- 12-20 10:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the records-sibling test meets the first Wanted bullet; a registry route would admit a frozen clone of the hub's own repository, the case the entry asks to skip. F1 is closed by the verifier with tier 1 of internal/viewcli green; F3 and F4 were fixed; no BLOCKING finding is open and the rulings leave no fixer work.
 - 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
