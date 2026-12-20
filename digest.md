@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:47:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:48:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-gate-drops-update-files
+
+- 12-20 09:48 settle by ly:RELAY: started an answerer for question #10569 from ly:farm-gate-drops-update-files:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:00 board-write by ly:orch: changed T21 farm-gate-drops-update-files: depends_on, because Both touch gatecli farm routing; T1 now goes first
+- 12-19 18:51 board-write by ly:orch: changed T21 farm-gate-drops-update-files: body, issues; merged B2 farm-update-copy-back into farm-gate-drops-update-files, because Triage option 1: #513 duplicates #512; widen to every write in the tree, copied back from the farm
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
+- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## tenter-start-label-attribution
 
@@ -232,16 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## farm-gate-drops-update-files
-
-- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:00 board-write by ly:orch: changed T21 farm-gate-drops-update-files: depends_on, because Both touch gatecli farm routing; T1 now goes first
-- 12-19 18:51 board-write by ly:orch: changed T21 farm-gate-drops-update-files: body, issues; merged B2 farm-update-copy-back into farm-gate-drops-update-files, because Triage option 1: #513 duplicates #512; widen to every write in the tree, copied back from the farm
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: released, status draft → none, because note farm-gate-drops-update-files: darn task made from a bug note, no feature label and no operator hold
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
-- 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
 
 ## loop-exited-names-finished-step
 
@@ -1503,9 +1504,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:14 landing by ly:DOBBY: anchor-root-fallback: landed as 85482dfca3f3
 - 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:56 board-write by ly:orch: changed T15 anchor-root-fallback: depends_on, because deps audit: its lymcwd, fabricengine and loomcli paths share none with tent-policy-agent-cache
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: released, status draft → none, because release of the triage task made from note anchor-root-fallback: a bug with no operator hold
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: depends_on, because the triage line names the wait of note anchor-root-fallback on tent-policy-agent-cache
-- 12-19 09:48 board-write by ly:triage: changed T15 anchor-root-fallback: handle B1 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note anchor-root-fallback alone: a bug note becomes a darn task, solid for a change to anchor resolution and pair creation
 
 ## tenter-bytes-notice-names-no-run
 
@@ -1639,7 +1637,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
 - 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
 
 ## run-scripts-in-repo-language
 
