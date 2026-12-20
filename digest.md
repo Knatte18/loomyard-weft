@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:39:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:39:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
@@ -1685,6 +1685,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:39 board-write by operator: removed T23 test-fold-adoptcli; removed T25 test-fold-viewcli
 - 12-20 07:27 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:24 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; changed T39 merge-in-landing-old-commit: depends_on; changed T41 gate-test-output-hint: depends_on; changed T7 loop-exited-names-finished-step: depends_on; changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; removed T2 land-notice-missing-on-landing; removed T20 cold-restore-bytes-in-lym
 - 12-20 07:17 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; removed T12 test-cut-dobby-batten; removed T8 test-fold-machinecli
