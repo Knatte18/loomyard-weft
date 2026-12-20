@@ -1,6 +1,6 @@
 # Size the farm RAM root from the machine memory instead of a fixed 16 GB
 
-`farm-ram-root-from-memory` · Task · enhancement, farm · starting · Open-Window
+`farm-ram-root-from-memory` · Task · enhancement, farm · starting · Seed-IDE
 
 ## Why
 
