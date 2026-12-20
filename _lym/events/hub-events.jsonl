@@ -11197,3 +11197,4 @@
 {"time":"2026-12-19T21:37:26.169336161Z","id":"2489d42b15b5caf8","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-adoptcli","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-19T21:40:08.63396142Z","id":"30aa52445bb338d9","machine":"neve","actor":"operator","handle":"T22","slug":"test-fold-cleanupcli","kind":"board-write","what":"removed T22 test-fold-cleanupcli","why":""}
 {"time":"2026-12-19T21:41:36.810016004Z","id":"d46ac82d10e846f3","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-hubgeom","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T07:04:13.167253684Z","id":"ff19e26a23cb6748","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
