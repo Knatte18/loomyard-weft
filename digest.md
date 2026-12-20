@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:24:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:25:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-heddlecli
+
+- 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
+- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-forkaudit
 
@@ -19,14 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-heddlecli
-
-- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-shedcli
 
