@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:50:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:51:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-20 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## dobby-pass-wave-followup-a0c69b
 
@@ -70,14 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:33 board-write by ly:orch: changed U1 septim-wsl-memory-48gb: body, brief, title, because Operator chose reclaim over raising the WSL cap to 48 GB, to keep room for gaming on Septim
 - 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
 - 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## T15 dobby-pass-wave-followup-ac39a7
 
@@ -1266,9 +1267,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 16:22 settle by ly:RELAY: batched the held-turn notice #10158 of ly:cold-restore-sent-bytes:darn, because an answerer works on its question #10157
 - 12-19 16:22 settle by ly:RELAY: started an answerer for question #10157 from ly:cold-restore-sent-bytes:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 16:18 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: released, status draft → none, because Operator named R3 with the notes to take; it waits on tent-policy-agent-cache
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: recipe none → darn, touches, because Operator named R3 with the notes to take; a research note becomes a task
-- 12-19 10:50 board-write by ly:orch: changed T13 cold-restore-sent-bytes: handle R3 → T13, kind note → task, status none → draft
 
 ## R1 cold-restore-measure
 
@@ -1683,10 +1681,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 11:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 11:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at the round-1 decision escalation, scope closed. F1: keep the per-deploy bound in the diff (the Idea measures and bounds the hold that stands after a deploy); the fixer rewords doc.go:50, the reexecHoldBound and holdsPassesForReexec doc comments and the summary's five-minute-at-most claim to say a further deploy or a failed stat during a hold ends it and starts a fresh bound, and adds the passes_test.go row with one false reading at minute four. F2: accept the one-morning estimate as the measurement, since it shows holds of 5 to 10 minutes that cost runs real time; the fixer adds one sentence to the summary's Why five minutes section saying the figures cover one morning, not a day; a board note follows up a day's measurement from the new log lines.
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: released, status draft → none, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: recipe none → darn, touches, triage_skip, because Operator: E2 can be taken
-- 12-19 10:50 board-write by ly:orch: changed T12 dobby-reexec-hold-bound: handle E2 → T12, kind note → task, status none → draft
 
 ## tent-policy-lag-claude-notice
 
