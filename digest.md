@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:04:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:06:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 test-fold-hubreconcile
@@ -1614,6 +1614,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:06 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-20 07:04 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 21:30 settle by ly:triage: the triage agent settled its line: tasks made: `landing-batch-keeps-place` (`landing-batch-keeps-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-batch-keeps-place`, because Made the lone bug note landing-batch-keeps-place a darn task of profile solid and released it, waiting on the note's entries and on merge-in-landing-old-commit, which the board's chain notice named for internal/landingshed.
 - 12-19 21:28 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-keeps-place, because the note-to-task row gives the module the line's notes
