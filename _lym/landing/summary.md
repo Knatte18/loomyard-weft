@@ -1,32 +1,40 @@
-# Name the step in flight, not the child's first step, in a dead-loop stop
+# shedverbs: stop loop-exited from naming a finished step as in flight
+
+A `loop-exited` stop reported the step its step child started at as in flight,
+even after the child had moved the status file on, for instance by skipping gated rows.
+Someone applying the interrupted rule was pointed at a step that had already finished.
+
+The stop's detail now reads according to how the status file moved:
+
+- Not moved, or unreadable: the step the child started at is in flight, as before.
+- Moved by the run's first write, or by a skip that left the run neither done nor paused:
+  the status file's step is in flight.
+  The detail adds where the child started, when that is recorded.
+- Any other move: no step is named as in flight.
+  The detail says the child finished a row and moved the status file.
 
 Closes #522
 
-A dead loop's `loop-exited` stop named the step its pid record captured when the step child started.
-A step child moves the status file itself when it skips gated rows, then runs the row it reaches.
-So a child that started at `Drift-Await`, skipped `Drift-Await` and `Drift-Expect`, and died in `Weave` was reported as "step Drift-Await was in flight".
-The run's history already records that step as skipped.
-That misleads whoever applies the interrupted rule.
-
-`deadLoopStop` in `internal/shedverbs/loopwait.go` now names the status file's step as the one in flight once the status file has moved to another producer since the child started.
-It also names the step the child started at:
-
-> step Weave was in flight under trace 450136f8755635b3, in a step child that started at Drift-Await and moved the status file to Weave
-
-A status file that has not moved, or one that reads no producer, keeps the old wording.
-The existing row for a status file the child moved, in `loopwait_test.go`, now expects the new wording.
-
 ## Design decisions
 
-- The fix reads the status file when it reports the stop, rather than having the child rewrite the loop's pid record each time it moves the status file.
-  Only the child knows when it moves the status file.
-  The pid record belongs to the loop process, so a rewrite from the child would put a second writer on it.
-  The status file already records the row the child reached.
-  The stop's way forward and interrupt policy already read the status file's step.
-- The `shuttle: session state disagrees` warning with `loop=running state=idle-stalled cause=interrupt` is expected for a weaver interrupted this way, so it stays as it is.
-  The session's transcript shows the interrupt before the wait loop's own classification sees the session stop.
-  The session state runs in shadow mode: `stands=loop` says the loop's classification decides, and no action follows the warning.
-  Logging such pairs is the reason shadow mode exists.
+- The last history entry's outcome tells a skip from a verdict.
+  Counting new history entries would not work, since a verdict can fold into the previous entry.
+- The stop's error, way forward and interrupt policy still go by the status file's step, also after a verdict moved it.
+  That is the row the run stopped at and the one a re-run steps.
+- The `shuttle: session state disagrees` warning is left as it is.
+  The session state is only logged beside the wait loop's classification, and the loop never acts on it.
+  A `running` loop agrees only with a `busy` session, so an interrupted, idle weaver logs the warning.
+
+## Known limit
+
+A skip can route to a row whose entry gate then fails to evaluate, which fails the run with the skip as its last entry.
+A loop killed before the child's exit is recorded still names that row as in flight.
+A step that returns an error after a skip leaves the same status file and was in flight, so the two cannot be told apart.
+
+## To check
+
+- In `deadLoopStop` (`internal/shedverbs/loopwait.go`), check that a status file moved by a step's verdict
+  is not reported as a step in flight.
 
 ## Merge danger
 
