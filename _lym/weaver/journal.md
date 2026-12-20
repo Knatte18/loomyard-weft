@@ -245,3 +245,15 @@ The card gate does not run the file-length guard; run it with `--tier 0 ./cmd/ly
 Reads:
 - `internal/shedadapters/bouncer.go` lines 1230-1540: settle, settleUnconverged, retireContinue, atHardCap, acceptRound, settleUndecided and softCapRule
 - `internal/shedadapters/bouncercaprules.go`: the fact structs, step types and decide functions of the unconverged, undecided and soft-cap rules
+
+## Batch 34-shedadapters-decision-rules, attempt 1
+
+Card 34 is committed and the batch gate passed. New rules are in internal/shedadapters/bouncerdecisionrules.go
+(decideDecisionRoute, decideDecisionAccept, decideDecisionContinue); tables TestDecideDecisionRoute,
+TestDecideDecisionAccept, TestDecideDecisionContinue in bouncerdecisionrules_test.go are for the cut card to keep.
+The held-accept halt of settleDecisionAccept is now the method haltHeldAccept.
+The card gate's cold fixer rewrapped new doc comments: end each comment line at a sentence or clause end.
+
+Reads:
+- `internal/shedadapters/bouncerdecisionrules.go`: the fact structs, step types and decide functions of the decision routing, accept and continue rules
+- `internal/shedadapters/bouncerdecision.go` lines 160-340: routeDecisions, escalateUndecided, settleDecisionContinue, settleDecisionAccept and haltHeldAccept

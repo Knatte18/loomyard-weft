@@ -2,18 +2,18 @@
 
 **Create:**
 - `internal/shedadapters/bouncerdecisionrules.go`
-- `plan:internal/shedadapters#decisionRouteFacts` -> `type decisionRouteFacts struct`
-- `plan:internal/shedadapters#decisionRouteStep` -> `type decisionRouteStep int`
-- `plan:internal/shedadapters#decideDecisionRoute` -> `func decideDecisionRoute(facts decisionRouteFacts) decisionRouteStep`
-- `plan:internal/shedadapters#decisionAcceptFacts` -> `type decisionAcceptFacts struct`
-- `plan:internal/shedadapters#decisionAcceptStep` -> `type decisionAcceptStep int`
-- `plan:internal/shedadapters#decideDecisionAccept` -> `func decideDecisionAccept(facts decisionAcceptFacts) decisionAcceptStep`
-- `plan:internal/shedadapters#decisionContinueFacts` -> `type decisionContinueFacts struct`
-- `plan:internal/shedadapters#decisionContinueStep` -> `type decisionContinueStep int`
-- `plan:internal/shedadapters#decideDecisionContinue` -> `func decideDecisionContinue(facts decisionContinueFacts) decisionContinueStep`
-- `plan:internal/shedadapters#TestDecideDecisionRoute` -> `func TestDecideDecisionRoute(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideDecisionAccept` -> `func TestDecideDecisionAccept(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideDecisionContinue` -> `func TestDecideDecisionContinue(t *testing.T)`
+- `internal/shedadapters#decisionRouteFacts`
+- `internal/shedadapters#decisionRouteStep`
+- `internal/shedadapters#decideDecisionRoute`
+- `internal/shedadapters#decisionAcceptFacts`
+- `internal/shedadapters#decisionAcceptStep`
+- `internal/shedadapters#decideDecisionAccept`
+- `internal/shedadapters#decisionContinueFacts`
+- `internal/shedadapters#decisionContinueStep`
+- `internal/shedadapters#decideDecisionContinue`
+- `internal/shedadapters#TestDecideDecisionRoute`
+- `internal/shedadapters#TestDecideDecisionAccept`
+- `internal/shedadapters#TestDecideDecisionContinue`
 
 **Edit:**
 - `internal/shedadapters#Bouncer.routeDecisions`
