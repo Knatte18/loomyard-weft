@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## lym-long-lived-heap-cut
 
+- 12-20 10:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:37 settle by ly:RELAY: batched the held-turn notice #10588 of ly:lym-long-lived-heap-cut:darn, because an answerer works on its question #10587
 - 12-20 10:37 settle by ly:RELAY: started an answerer for question #10587 from ly:lym-long-lived-heap-cut:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
