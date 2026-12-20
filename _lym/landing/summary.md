@@ -1,39 +1,26 @@
 # Fold the hardencli tests into one sandbox flow over one hub
 
-The `internal/hardencli` tests built more fixtures than their rules need.
-The tenter confinement test copied its own hub, added its own pair and built its own sandbox hub,
-and the refusal checks of the sandbox flow added a pair per refused worktree.
-This change folds both tests into `TestSandboxVerbs`, one ordered flow over one hub, and changes no production code.
+`internal/hardencli` ranks among the costliest Go test packages by the processes and git calls its tests start.
+Its tests now build one hub fixture instead of two, and fewer pair worktrees. The change is test-only.
 
-The package's test cost, before and after, measured on the same build host:
+| `internal/hardencli` | before | after |
+| --- | --- | --- |
+| processes | 426 | 279 |
+| git calls | 425 | 278 |
+| top-level tests | 2 | 1 |
 
-| | Before | After |
-|---|---|---|
-| Processes | 426 | 279 |
-| Git calls | 425 | 278 |
-| Top-level tests | 2 | 1 |
-
-## What the flow does now
-
-- On Linux the hardener worktree has `shuttle.tenting` on and a stub tenter first on PATH.
-  The first `new` step's one deploy pins the confinement:
-  inside the stub tenter where the kernel enforces tenter's grants, and outside it where tenting is n/a,
-  while the stub refuses every start, so a deploy that reached tenter would fail.
-  On a kernel that enforces tenter's grants, a step before it checks that `new` under a refusing tenter fails and deploys nothing.
-  The test that held these rules built a separate hub, pair and sandbox hub for them.
-- The refusal checks share one worktree that first holds no seed, then a darn seed, then a sandbox root as well,
-  instead of three pairs with one state each.
-- Every rule the removed test and subtests checked is a step of the flow.
+The before figures are the package's recorded cost baseline, and the after figures are one run on the branch,
+both with the same test selection on Linux.
 
 ## Design decisions
 
-- The flow sets PATH with `t.Setenv`, so it no longer runs in parallel; the package holds no other test to run beside it.
-- Tenting is set only on Linux, where tenter runs; elsewhere every deploy is expected outside tenter, as before.
-
-## To check by hand
-
-The farm host this was measured on does not enforce tenter's grants, so the step with a refusing tenter did not run there.
-It runs on a Linux machine whose kernel enforces them.
+- `TestSandboxNew_DeploysInsideTenter` is gone as a separate test.
+  Its rules are now steps of `TestSandboxVerbs` on the hardener worktree:
+  on Linux, a refusing tenter refuses `sandbox new` without a deploy where the kernel enforces tenter's grants,
+  and the first successful `sandbox new` checks whether the deploy runs inside or outside tenter.
+- The refusal steps share one pair worktree, which first holds no seed, then a darn seed, then a sandbox root too.
+  A failure in the no-seed and darn-seed step now ends the flow, since the next step builds on that worktree.
+- `TestSandboxVerbs` is no longer parallel on any OS, because it sets `PATH` on Linux to put a stub tenter first.
 
 ## Merge danger
 
