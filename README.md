@@ -62,7 +62,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) |  | 22h<br>15h |  |
 
-## [P0 Root: entries under no project](project-root.md) (20)
+## [P0 Root: entries under no project](project-root.md) (21)
 
 Owner `neve`
 
@@ -118,6 +118,12 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 34m<br>30m | landing, dobby |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | `draft` **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T11 |  |  | 0m<br>0m | landing, gate |
 
 ### Operator steps (1)
 
