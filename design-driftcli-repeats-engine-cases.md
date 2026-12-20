@@ -1,6 +1,6 @@
 # driftcli integration tests repeat the engine capture and compare cases
 
-`driftcli-repeats-engine-cases` · Task · enhancement, drift · starting · Worktree-Create
+`driftcli-repeats-engine-cases` · Task · enhancement, drift · starting · Seed-Child
 
 ## Goal
 
