@@ -826,6 +826,28 @@
       "body": "Imported from [issue #534](https://github.com/Knatte18/loomyard/issues/534).\n\n**What happened.** A card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`, which `gofmt` rejects, \"while the gate still passed\".\n\n**Why it is abnormal.** The gate accepts an unformatted file that lym's own fixer wrote, so it can be committed.\n\n**What to do.** Run `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
       "created": "2026-12-20T10:03:15Z",
       "revised": "2026-12-20T10:03:15Z"
+    },
+    {
+      "id": 3211,
+      "handle": "B3",
+      "slug": "validate-plan-slot-wait-fallback",
+      "title": "validate-plan falls back to the import-path scan when no gate slot frees within a minute",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "quarry",
+        "gate"
+      ],
+      "issues": [
+        532
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).\n\n**What happened.** From the note: \"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\n\n**Why it is abnormal.** On a busy hub the caller-uncovered check silently depends on load: the plan is judged by the weaker scan instead of the intended one, and a retry hits the same limit.\n\n**What to do.** Queue for the slot longer, or run the check without a gate slot, and make the result say clearly that it is the weaker one.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
+      "created": "2026-12-20T10:03:23Z",
+      "revised": "2026-12-20T10:03:23Z"
     }
   ],
   "prime_owner": "neve",
