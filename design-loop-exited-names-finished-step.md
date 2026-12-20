@@ -1,6 +1,6 @@
 # loop-exited names an already finished step as in flight
 
-`loop-exited-names-finished-step` · Task · bug, shed, shuttle · running · Code-Burler-Review
+`loop-exited-names-finished-step` · Task · bug, shed, shuttle · running · Code-Burler-Fix
 
 Imported from [issue #522](https://github.com/Knatte18/loomyard/issues/522).
 
