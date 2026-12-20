@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:55:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:56:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:55 settle by ly:RELAY: started an answerer for question #10622 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10610 to ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because the orch answered the forward of the question
 - 12-20 10:54 settle by ly:RELAY: handed question #10610 on to ly:orch, because the answerer escalated: The board entry dobby-pass-wave-c21aa2-decisions and its decision record state nothing about gate peers or the farm (the record's only "Added after Discussion" entry is about the measurement), so they do not answer it. The question asks to get a farm connected, or for the operator to apply a peer step: that needs a view across the hub and its machines, and may need the operator's terminal. As the asker reports it, no listed peer can take tier1 (peer septim: no farm connected to the farm listener, gate calls since about 11:35 on 2026-12-20 start the farm server over SSH and no farm dials), fixes F11-F13 are committed (7d58109ca) with the tree clean, tier0 targets passed once locally, and tier1 and --guards never ran. The asker waits for a reply before running the gate again.
