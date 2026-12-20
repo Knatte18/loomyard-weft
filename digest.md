@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T11:03:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:05:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-a0c69b
+
+- 12-20 11:05 settle by ly:RELAY: started an answerer for question #10640 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10609 to ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because the orch answered the forward of the question
+- 12-20 10:53 settle by ly:RELAY: handed question #10609 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about the peer septim, the farm listener or how the code-burler-fix gate is to reach them, and there is no plan directory. Checking why septim has not dialled this machine's listener (100.124.124.30:36019) needs a view across machines and another run's state, and may need the operator on septim. The asker reports that after #10603 the verify gate (lym gate test --gate code-burler-fix, 11:52) still answers 'peer septim: no farm is connected to the farm listener' and lym gate status shows farms: []. It asks for the connection to be checked from septim's side, then a mail telling it to rerun.
+- 12-20 10:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10609 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
+- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
+- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
+- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -73,7 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
 - 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
-- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## test-cut-landing-fabric
 
@@ -128,24 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 step-dobby-pass-wave-c2-73038ac1
 
 - 12-20 10:54 board-write by ly:triage: changed U1 step-dobby-pass-wave-c2-73038ac1: triage_skip, because lym board entry-types: a user note never becomes a task
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10609 to ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because the orch answered the forward of the question
-- 12-20 10:53 settle by ly:RELAY: handed question #10609 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about the peer septim, the farm listener or how the code-burler-fix gate is to reach them, and there is no plan directory. Checking why septim has not dialled this machine's listener (100.124.124.30:36019) needs a view across machines and another run's state, and may need the operator on septim. The asker reports that after #10603 the verify gate (lym gate test --gate code-burler-fix, 11:52) still answers 'peer septim: no farm is connected to the farm listener' and lym gate status shows farms: []. It asks for the connection to be checked from septim's side, then a mail telling it to rerun.
-- 12-20 10:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10609 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-20 10:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
-- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
-- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
-- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## unattended-nights
 
@@ -1884,6 +1884,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hol-followup-ef7bb3`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on E4 as not for now and made no task: it measures a day of hold log lines that dobby-reexec-hold-bound has not landed yet, so a darn run started on landing would find no data. Clear the skip once a day of those lines exists.
 - 12-19 11:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hol-followup-ef7bb3, because the note-to-task row gives the module the line's notes
 - 12-19 11:08 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-19 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-19 11:04 settle by ly:AUTONOMY: started the triage agent ly:triage over tenter-start-label-attribution, because the note-to-task row gives the module the line's notes
 
