@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:30:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:30:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 dobby-pass-wave-followup-ac39a7
+
+- 12-20 10:30 board-write by ly:triage: changed T15 dobby-pass-wave-followup-ac39a7: handle E2 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of lone note dobby-pass-wave-followup-ac39a7: enhancement makes a darn task; solid since it cancels a running pusher around its lock (data risk).
+- 12-20 10:29 board-write by operator: created E2 dobby-pass-wave-followup-ac39a7 (note)
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
-
-## E2 dobby-pass-wave-followup-ac39a7
-
-- 12-20 10:29 board-write by operator: created E2 dobby-pass-wave-followup-ac39a7 (note)
 
 ## prime-of-hub-picks-foreign-clone
 
