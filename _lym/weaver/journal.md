@@ -108,3 +108,15 @@ Reads:
 - `internal/landingshed/broadrig_test.go`: landingshed's rig: the hub template, the production Deps of a local landing and the parent assertion
 - `internal/landingshed/localflow_integration_test.go`: the tier1 flow of a lone local landing
 - `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines
+
+## Batch 10-fabriccore-destroy-ownership, attempt 1
+
+The destroy gate's ownership rules are in internal/fabriccore/ownership.go (PathProof and BranchProof name the kinds);
+fabricengine/destroygate.go reads the facts and asks. destroy.go was not touched.
+internal/fabriccore's test-count baseline is raised and named in the figures file, so cards 11 to 13 need no further raise for it.
+The card gate runs tier0 only; the engine's gate flow was checked by `lym gate test --tier 1 ./internal/fabricengine -- -run TestDestructionGate`.
+The card gate's comment lint rejects a comment line that wraps mid-clause.
+
+Reads:
+- `internal/fabriccore/ownership.go`: PathOwnershipFacts, BranchOwnershipFacts and their two rules
+- `internal/fabricengine/destroygate.go`: the engine's readers of those facts

@@ -1,0 +1,13 @@
+status: OK
+head_sha: f06e0b0749d141a819b5a3b185db3bf9b9998089
+journal: |
+  The destroy gate's ownership rules are in internal/fabriccore/ownership.go (PathProof and BranchProof name the kinds);
+  fabricengine/destroygate.go reads the facts and asks. destroy.go was not touched.
+  internal/fabriccore's test-count baseline is raised and named in the figures file, so cards 11 to 13 need no further raise for it.
+  The card gate runs tier0 only; the engine's gate flow was checked by `lym gate test --tier 1 ./internal/fabricengine -- -run TestDestructionGate`.
+  The card gate's comment lint rejects a comment line that wraps mid-clause.
+reads:
+  - path: internal/fabriccore/ownership.go
+    holds: "PathOwnershipFacts, BranchOwnershipFacts and their two rules"
+  - path: internal/fabricengine/destroygate.go
+    holds: "the engine's readers of those facts"

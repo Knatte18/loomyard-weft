@@ -3,12 +3,12 @@
 **Create:**
 - `internal/fabriccore/ownership.go`
 - `internal/fabriccore/ownership_test.go`
-- `plan:internal/fabriccore#PathOwnershipFacts` -> `type PathOwnershipFacts struct`
-- `plan:internal/fabriccore#PathOwnership` -> `func PathOwnership(f PathOwnershipFacts) (bool, string)`
-- `plan:internal/fabriccore#BranchOwnershipFacts` -> `type BranchOwnershipFacts struct`
-- `plan:internal/fabriccore#BranchOwnership` -> `func BranchOwnership(f BranchOwnershipFacts) (bool, string)`
-- `plan:internal/fabriccore_test#TestPathOwnership` -> `func TestPathOwnership(t *testing.T)`
-- `plan:internal/fabriccore_test#TestBranchOwnership` -> `func TestBranchOwnership(t *testing.T)`
+- `internal/fabriccore#PathOwnershipFacts`
+- `internal/fabriccore#PathOwnership`
+- `internal/fabriccore#BranchOwnershipFacts`
+- `internal/fabriccore#BranchOwnership`
+- `internal/fabriccore_test#TestPathOwnership`
+- `internal/fabriccore_test#TestBranchOwnership`
 
 **Edit:**
 - `internal/fabricengine#resolvePathOwnership`
