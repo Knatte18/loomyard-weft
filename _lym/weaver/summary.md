@@ -1,0 +1,55 @@
+# Plan: test-cut-cli-misc
+
+## Batches
+
+- `01-cmd-wiring-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `cmd/lym/main_test.go`
+  - Pattern departures: none
+- `02-drift-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/driftengine/capturerig_test.go`, `internal/driftengine/commitstore_test.go`
+  - Pattern departures: none
+- `03-drift-step-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `07-farm-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `lymnet/farmserve/provision_test.go`, `lymnet/farmserve/ramroot_integration_linux_test.go`, `lymnet/farmserve/serve_test.go`
+  - Pattern departures: none
+- `08-farm-update-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `10-farm-root-rules`: done after 2 attempt(s)
+  - Files changed outside its targets: `lymnet/farmserve/serve_test.go`
+  - Pattern departures: none
+- `13-farm-run-session-flow`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `16-orch-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `17-orch-trigger-table`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `21-orchcli-rigs`: done after 1 attempt(s)
+  - Files changed outside its targets: `PATTERN.md`, `cmd/lym/gitrepoboundary_test.go`, `cmd/lym/main.go`, `cmd/lym/spawnobservability_test.go`, `cmd/testtiming/main.go`, `cmd/testtiming/redundancy.go`, `cmd/testtiming/redundancy_test.go`, `cmd/testtiming/tie_linux.go`, `contracts/stencils/darn/darn-fragment-bug-entry.md`, `contracts/stencils/harden/harden-rubric-review.md`, `contracts/stencils/loom/loom-fragment-test-economy.md`, `contracts/stencils/loom/loom-rubric-code-review.md`, `contracts/stencils/loom/loom-rubric-plan-review.md`, `docs/benchmarks/test-package-cost-ranking.md`, `docs/gate-farm.md`, `docs/languages.md`, `docs/overview.md`, `docs/research/README.md`, `docs/research/git-call-census.md`, `docs/research/tent-grants-by-tool-query.md`, `docs/tenter-network.md`, `docs/typescript-hub.md`, `go.mod`, `go.sum`, `internal/battencli/land.go`, `internal/battencli/land_test.go`, `internal/battencli/landpull_integration_test.go`, `internal/battencli/passgate_integration_test.go`, `internal/battencli/readopt.go`, `internal/battencli/wire.go`, `internal/beamcli/cli.go`, `internal/beamcli/ownerarchive.go`, `internal/beamsetting/beamsetting.go`, `internal/burlercli/run.go`, `internal/claudecli/machine.go`, `internal/claudecli/machine_test.go`, `internal/clihelp/annotations.go`, `internal/creelcli/cli.go`, `internal/creelcli/hookwait.go`, `internal/creelcli/smoke_broker_sandbox_test.go`, `internal/creelcli/smoke_broker_test.go`, `internal/dobbyengine/template.yaml`, `internal/dotgit/dotgit.go`, `internal/fabricengine/broadflows_test.go`, `internal/fabricengine/broadhostmerge_linux_test.go`, `internal/fabricengine/broadrig_test.go`, `internal/fabricengine/broadsquash_test.go`, `internal/fabricengine/broadsync_test.go`, `internal/fabricengine/fabric.go`, `internal/fabricengine/housekeeping.go`, `internal/fabricengine/landing.go`, `internal/fabricengine/originjudge.go`, `internal/fabricengine/originreconcile.go`, `internal/fabricengine/ownerarchive.go`, `internal/fabricengine/parenttips.go`, `internal/fabricengine/post-checkout.sh`, `internal/fabricengine/pull.go`, `internal/fabricengine/reviewpair.go`, `internal/fabricengine/runners.go`, `internal/gatecli/baselineraise.go`, `internal/gatecli/budget.go`, `internal/gatecli/budget_integration_test.go`, `internal/gatecli/budgetdoc.go`, `internal/gatecli/cardverify.go`, `internal/gatecli/cli.go`, `internal/gatecli/detachfixer.go`, `internal/gatecli/detachrun.go`, `internal/gatecli/doc.go`, `internal/gatecli/farm.go`, `internal/gatecli/farm_test.go`, `internal/gatecli/farmchoice.go`, `internal/gatecli/farmchoice_test.go`, `internal/gatecli/farmdoc.go`, `internal/gatecli/farmroute.go`, `internal/gatecli/farmrun_integration_linux_test.go`, `internal/gatecli/ratchet.go`, `internal/gatecli/redfirst.go`, `internal/gatecli/testcounts.go`, `internal/gateslot/baseline.go`, `internal/gateslot/budgetrecord.go`, `internal/gateslot/doc.go`, `internal/gateslot/runlog.go`, `internal/gitrepo/ancestry.go`, `internal/gitrepo/doc.go`, `internal/gitrepo/export_test.go`, `internal/gitrepo/gitrepo_test.go`, `internal/gitrepo/gogit.go`, `internal/gitrepo/gogit_test.go`, `internal/gitrepo/historywrites.go`, `internal/gitrepo/historywrites_integration_test.go`, `internal/gitrepo/inprocess.go`, `internal/gitrepo/merge.go`, `internal/gitrepo/merge_integration_test.go`, `internal/gitrepo/ownbranch_integration_test.go`, `internal/gitrepo/parity_test.go`, `internal/gitrepo/push.go`, `internal/gitrepo/push_destination_integration_test.go`, `internal/gitrepo/push_test.go`, `internal/gitrepo/pushdestination.go`, `internal/gitrepo/refscan.go`, `internal/gitrepo/refscan_inprocess.go`, `internal/gitrepo/refwrites.go`, `internal/gitrepo/revwalk.go`, `internal/gitrepo/trackingwrites.go`, `internal/gitrepo/treereads.go`, `internal/gitrepo/worktreewrites.go`, `internal/impactset/derive.go`, `internal/impactset/targets.go`, `internal/landingshed/doc.go`, `internal/landingshed/finalize.go`, `internal/landingshed/finalize_batch.go`, `internal/landingshed/finalize_reads.go`, `internal/landingshed/fixerrun_test.go`, `internal/landingshed/handback.go`, `internal/landingshed/prreview.go`, `internal/landingshed/verifygate.go`, `internal/landingshed/verifygate_test.go`, `internal/langtable/doc.go`, `internal/langtable/langtable.go`, `internal/langtable/langtable_test.go`, `internal/langtable/languages.yaml`, `internal/langtable/tent.go`, `internal/loomcli/checklist.go`, `internal/loomcli/drivewiring.go`, `internal/loomcli/pusher.go`, `internal/loomshed/verifygate.go`, `internal/loomshed/verifygate_test.go`, `internal/lymdirs/dirs.go`, `internal/lymdirs/doc.go`, `internal/orchcli/harness_test.go`, `internal/orchcli/watch.go`, `internal/pairteardown/leftover.go`, `internal/pairteardown/leftover_integration_test.go`, `internal/peercli/approve.go`, `internal/peercli/cli.go`, `internal/peercli/cli_test.go`, `internal/peercli/doc.go`, `internal/peercli/slots.go`, `internal/peercli/verbs.go`, `internal/proc/doc.go`, `internal/proc/memorycap.go`, `internal/proc/memorycap_linux_test.go`, `internal/reedcli/watchdog.go`, `internal/shedadapters/burlerfix_test.go`, `internal/shedverbs/run.go`, `internal/shedverbs/step.go`, `internal/shellguard/rows.go`, `internal/shuttlecli/run.go`, `internal/shuttleengine/claudeengine/testdata/settings-golden.json`, `internal/shuttleengine/codexengine/codexengine.go`, `internal/shuttleengine/codexengine/doc.go`, `internal/shuttleengine/codexengine/prepare_test.go`, `internal/shuttleengine/codexengine/template.yaml`, `internal/shuttleengine/doc.go`, `internal/shuttleengine/fixture_test.go`, `internal/shuttleengine/tentaccount.go`, `internal/shuttleengine/tentcredentials_test.go`, `internal/shuttleengine/tenter.go`, `internal/shuttleengine/tenter_test.go`, `internal/tenting/agentcache.go`, `internal/tenting/agentpolicy/grants.yaml`, `internal/tenting/agentpolicy_hub_linux_test.go`, `internal/tenting/export_test.go`, `internal/tenting/grantssections.go`, `internal/tenting/missinglayer.go`, `internal/tenting/paneline.go`, `internal/tenting/probe_test.go`, `internal/tenting/readprobe.go`, `internal/tenting/resolvedpath.go`, `internal/tenting/tenting.go`, `internal/tenting/tenting_test.go`, `internal/testcover/doc.go`, `internal/testcover/profile.go`, `internal/testcover/profile_test.go`, `internal/testcover/runner.go`, `internal/testcover/runner_test.go`, `internal/testcover/verdict.go`, `internal/testcover/verdict_test.go`, `internal/testreach/changedtests_test.go`, `internal/testreach/doc.go`, `internal/testreach/testcounts.go`, `internal/verifytree/verify.go`, `internal/viewcli/cli.go`, `internal/weaverengine/doc.go`, `internal/weaverengine/run_test.go`, `internal/weaverengine/strand.go`, `internal/weaverengine/verify.go`, `internal/webstercli/awaitbatch.go`, `internal/webstercli/run.go`, `internal/webstercli/verify.go`, `internal/websterengine/doc.go`, `internal/websterengine/verifygate.go`, `internal/websterengine/verifygate_test.go`, `lymnet/farmcore/doc.go`, `lymnet/farmcore/listener.go`, `lymnet/farmcore/listener_test.go`, `lymnet/farmcore/route.go`, `lymnet/farmcore/route_test.go`, `lymnet/farmlisten/accept.go`, `lymnet/farmlisten/deploy.go`, `lymnet/farmlisten/doc.go`, `lymnet/farmlisten/run.go`, `lymnet/farmlisten/state.go`, `lymnet/farmlisten/update.go`, `lymnet/farmlisten/update_test.go`, `lymnet/peerengine/doc.go`, `lymnet/peerengine/peerengine_test.go`, `lymnet/peerengine/record.go`, `lymnet/testkit/farmstart/sshdinit_linux.go`, `pattern/PATTERN-gitrepo-client-boundary.md`, `pattern/PATTERN-lym-files.md`, `pattern/PATTERN-peer-join.md`, `pattern/PATTERN-sole-parsers.md`, `pattern/PATTERN-tent-exits.md`, `pattern/PATTERN-test-speed.md`, `tools/deploy/doc.go`, `tools/deploy/main.go`, `tools/deploy/release.go`, `tools/deploy/release_test.go`, `tools/deploy/releasesource_test.go`, `tools/deploy/testmain_test.go`
+  - Pattern departures: none
+- `22-orchcli-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `24-orchcli-beam-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `27-beam-dobby-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `28-beam-land-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `29-beam-cli-flow`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `30-beam-tick-flow`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/beamcli/hubtemplates_integration_test.go`
+  - Pattern departures: none
+- `32-beam-teardown-flow`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
