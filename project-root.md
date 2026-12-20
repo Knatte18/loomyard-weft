@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-20 09:01 UTC; every age below is as of then.
+Rendered 2026-12-20 09:02 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T3<br>T38<br>T39<br>T41<br>T11<br>T34 |  |  | 1h<br>1h | landing, gate, farm |
+| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T3<br>T38<br>T39<br>T41<br>T11 |  |  | 1h<br>1h | landing, gate, farm |
 
 ## Layer D (3)
 
