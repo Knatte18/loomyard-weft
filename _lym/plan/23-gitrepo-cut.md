@@ -1,8 +1,8 @@
 # Card 23 — gitrepo-cut
 
 **Create:**
-- `plan:internal/gitrepo_test#builderCallCap` -> `const builderCallCap = 0`
-- `plan:internal/gitrepo_test#TestGitrepoTests_StayWithinTheBuilderCallCap` -> `func TestGitrepoTests_StayWithinTheBuilderCallCap(t *testing.T)`
+- `internal/gitrepo_test#builderCallCap`
+- `internal/gitrepo_test#TestGitrepoTests_StayWithinTheBuilderCallCap`
 
 **Edit:**
 - `internal/gitrepo#`

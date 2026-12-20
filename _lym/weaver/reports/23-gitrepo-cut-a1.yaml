@@ -1,0 +1,14 @@
+status: OK
+head_sha: 3c3a4fa83d801d3ca578aae4ed7fba3c8f61bb62
+journal: |
+  The farm refused gate calls (no farm connected to septim's listener); every gate passed with --host local, so tier2 to tier5 did not run.
+  Card 23 deleted only tests a flow step or push rule row holds, adding a few assertions to the flows; other narrow gitrepo tests stay.
+  The rig builders are all in broadrig_test.go; push_test.go binds newBareRemote, newRepoWithRemote and cloneFromBare to them.
+  builderCallCap for gitrepo is 390, the exact count. No cost baseline was raised.
+  After figures: fabricengine's tier1 run count went 97 to 130 and git calls 5084 to 5490 with unchanged test lines; the cause was not established,
+  and the after calls ran on host neve while the before calls ran on septim.
+reads:
+  - path: internal/gitrepo/broadrig_test.go
+    holds: "the gitrepo rig: every repository, remote, clone and linked-worktree builder"
+  - path: docs/benchmarks/test-cut-landing-fabric.md
+    holds: "the figures file: before and after tables, deleted and kept tests, baseline rises"

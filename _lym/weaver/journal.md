@@ -260,3 +260,16 @@ Reads:
 - `docs/benchmarks/test-cut-landing-fabric.md`: the figures file: Before table, Deleted tests parts with the kept tests, empty After section and Baseline rises
 - `internal/pairteardown/broadrig_test.go`: pairteardown's hub rig
 - `internal/fabriccli/broadrig_test.go`: fabriccli's hub and repository builders and verb runner
+
+## Batch 23-gitrepo-cut, attempt 1
+
+The farm refused gate calls (no farm connected to septim's listener); every gate passed with --host local, so tier2 to tier5 did not run.
+Card 23 deleted only tests a flow step or push rule row holds, adding a few assertions to the flows; other narrow gitrepo tests stay.
+The rig builders are all in broadrig_test.go; push_test.go binds newBareRemote, newRepoWithRemote and cloneFromBare to them.
+builderCallCap for gitrepo is 390, the exact count. No cost baseline was raised.
+After figures: fabricengine's tier1 run count went 97 to 130 and git calls 5084 to 5490 with unchanged test lines; the cause was not established,
+and the after calls ran on host neve while the before calls ran on septim.
+
+Reads:
+- `internal/gitrepo/broadrig_test.go`: the gitrepo rig: every repository, remote, clone and linked-worktree builder
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file: before and after tables, deleted and kept tests, baseline rises
