@@ -1,24 +1,35 @@
-# Skip the code side's .lym in the worktree-clean check
+# Keep lym's own `.lym/` from failing the Preflight worktree-clean check
 
-The worktree-clean precondition no longer counts the anchor's `.lym` directory on the code side as an uncommitted code change.
-`.lym` holds machine-local records, logs and traces written by the tooling itself, and git never tracks it.
-Until now the code-side `git status` relied on the shared `.git/info/exclude` line to hide it.
-When that line was missing, for example after a sibling worktree's unwire stripped it or while `.lym` was still a real directory, the check refused with `uncommitted code changes: ?? .lym/`.
-That halted a fresh run before any work, and the refusal's advice to commit or stash code changes did not fit.
+A run could halt at Preflight on `?? .lym/`, reported as uncommitted code changes.
+lym writes that directory itself, and only a line in the repository's `info/exclude` hid it from `git status`.
 
 Closes #515
 
+## What changes
+
+- The worktree-clean check skips the anchor's `.lym` on the code side, whether or not an exclude line hides it.
+- An unwire in one worktree now keeps the `.lym` exclude line while any entry, a real directory included,
+  stands at `.lym` in a sibling worktree at the same anchor.
+  It used to keep the line only for a link, which is one way the line went missing.
+- lym's other links into the records worktree, such as `_lym` and `.scratch`, still fail the check when git lists them as untracked.
+  The refusal now names them and the exclude lines to add, and says to neither commit nor delete them.
+  When those links are the only dirt, Preflight drops its commit-or-stash advice.
+
 ## Design decisions
 
-- `fabricengine.Clean` passes the never-committed structural directories (`fabriclayout.StructuralNeverCommittedDirs`, which is `.lym` alone) as exclude pathspecs at the anchor on the code side.
-  This uses the same pathspec builder as the records-side exemptions, so a subpath anchor is covered too.
-  The check no longer depends on the exclude file, so the refusal needs no wording for this cause.
-- Only `.lym` is skipped on the code side.
-  `_lym` stays counted there: its content is checked on the records side, and a tracked `_lym` on the code side would be a real change.
-- The regression assertion, `assertCodeSideDotLymIsExempt`, runs in the existing lym-state step of `TestHub` and in `TestCheckResolved_LymOwnStateIsExemptBelowASubpathAnchor`, so it covers a root-anchored and a subpath-anchored hub.
-  It strips the `.lym` exclude line, confirms git lists `.lym` as untracked, and asserts the precondition still passes.
+- The other links are refused rather than skipped:
+  skipping them in this check alone would only move the halt to a later clean check.
+- The refusal names the exclude lines themselves, not a command that restores them.
+
+## To check
+
+- Later clean and verify gates still count an untracked `.lym`: they read status through `verifytree.DirtyPaths`
+  (`internal/verifytree/verify.go`), which has no `.lym` exemption.
+  The unwire fix keeps the exclude line in place, but a `.lym` line removed by hand still halts a run at one of those gates.
+- Other lym-owned entries are still refused: the check skips only `.lym` (`Clean` in `internal/fabricengine/warpclean.go`).
+  Confirm that naming the missing exclude lines is enough for the `_lym`, `.scratch` and configured pathspec links.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** preflight
+**Blast radius:** fabric
