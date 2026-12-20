@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-start-label-attribution
 
+- 12-20 10:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
 - 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
