@@ -1,13 +1,14 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "landing stop: the landing gate failed with no failed run, as when a farm takes no run of this hub, so no run is to blame and each keeps its place in the landing queue; output: /home/knatte/Code/loomyard-LYMHUB/tenter-start-label-attribution/.lym/verify/verify-12.log; way forward: read the output for why the gate call stopped, mend that cause, then `lym loom resume`, which gates again",
+  "halt_kind": "no-failing-run",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": ""
+    "wait": "landing stop: the landing gate failed with no failed run, as when a farm takes no run of this hub, so no run is to blame and each keeps its place in the landing queue; output: /home/knatte/Code/loomyard-LYMHUB/tenter-start-label-attribution/.lym/verify/verify-12.log; way forward: read the output for why the gate call stopped, mend that cause, then `lym loom resume`, which gates again"
   },
   "history": [
     {
@@ -351,7 +352,9 @@
       "output": "",
       "at": "2026-12-20T10:55:13Z",
       "started_at": "2026-12-20T10:54:48Z",
-      "budget_exempt": true
+      "budget_exempt": true,
+      "repeats": 1,
+      "last_at": "2026-12-20T10:56:17Z"
     }
   ],
   "product": {
