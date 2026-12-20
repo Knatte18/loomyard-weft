@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:03:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:03:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T37 test-fold-configcli
@@ -1691,7 +1691,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:04 settle by ly:RELAY: relayed ly:orch's answer to question #9744 to ly:bench-tier-times-neve-septim:darn, because the orch answered the forward of the question
 - 12-19 09:04 settle by ly:RELAY: handed question #9744 on to ly:orch, because the answerer escalated: The run's records do not answer this, and two cases hold: it needs a view across machines and accounts, and I am in doubt. The entry and the decision record ask for "the load during the call: the other runs going and the load average on that host", but name no way to read Septim's load average and grant no ssh access to Septim, as any command or user. The only addition after Discussion covers --all and one repeat per farm fallback. The orch decides whether a read-only 'ssh septim uptime' is allowed (and as which user), or whether the report gives only Septim's concurrent farm holders and states that its load average is not available. The asker says it runs the two local calls meanwhile.
 - 12-19 09:04 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:03 settle by ly:RELAY: started an answerer for question #9744 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## T7 hub-templates-battencli
 
