@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:34:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:34:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-long-lived-heap-cut
@@ -1715,6 +1715,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:34 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T9 machine-start-fa-followup-a9db22: depends_on; removed T21 farm-gate-drops-update-files
 - 12-20 10:33 board-write by operator: changed T14 heddle-launch-la-followup-a3d1c9: depends_on; removed T10 heddle-launch-lacks-file-entries
 - 12-20 10:33 board-write by operator: changed T2 farm-faults-are-infra-faults: depends_on; changed T9 machine-start-fa-followup-a9db22: depends_on; removed T38 farm-ram-root-from-memory; removed T13 machine-start-farm-on-non-farm
 - 12-20 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-b9e723` (`dobby-pass-wave-followup-b9e723`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task of profile solid; left it unreleased with no depends_on, because it stays in project unattended-nights, which the triage rules leave to the draft offer. On release it should wait on tenter-start-label-attribution, dobby-pass-wave-followup-a0c69b, lym-long-lived-heap-cut, merge-in-landing-old-commit, beam-ready-own-squash-merge and dobby-pass-wave-followup-ac39a7, as the listing names them.
