@@ -1,7 +1,7 @@
 {
   "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
   "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
-  "planFingerprint": "f595f81fefee3246aa4e64ecc3c2e5fd6594c520bee390bdfb46e1beced8e01e",
+  "planFingerprint": "59a181f601544213cf6bd671c6e8d5687eb0685a8591d8e8a5b9500bbc87a60b",
   "planFileHashes": {
     "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
     "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
@@ -11,7 +11,7 @@
     "05-landingcore-owner-preverify.md": "5d863d27e74a1a54929c66d0717186f4f93ce06061d551fedf0a4be55934ea45",
     "06-landingcore-prreview-choices.md": "af170d2329ed7c35074218d2b5d94e325b5e96e8b3c83b03df3361a76a022655",
     "07-landingcore-guard-premerge-align.md": "dcf48c42181e96961e047fbce0c85b6a19e3a3eb537940479a47ac4ea1f65745",
-    "08-landingshed-rig-flow.md": "2ea77cab0825cded4ceb70a9c3fad98b971a7aecabb536085b2d5d55534593d0",
+    "08-landingshed-rig-flow.md": "bc70e75e6b04dd8ffe483e04e1537c6c8fe6a9ea1f2bae4d441ea5981101c5ba",
     "09-fabriccore-fold.md": "c269cb26757bb7b20f14ef0eb3f4f2aa1b248186747f8765e9fd6f1cbbc6ce74",
     "10-fabriccore-destroy-ownership.md": "1cc096c53797837febf8ec1aca40cca402230a3cc26987c3ddca990ea28648e7",
     "11-fabriccore-host-git-rules.md": "ccdae40bf92592bb73222f05cd92406dca5b8f41ab8f4bae2d829a6c823480db",
@@ -1089,6 +1089,35 @@
       "cardShas": [
         "b5e8722dba2a653ee573aba0d57b1747fb508cf4"
       ]
+    },
+    "8": {
+      "slug": "landingshed-rig-flow",
+      "cards": [
+        "08-landingshed-rig-flow",
+        "09-fabriccore-fold"
+      ],
+      "cardHashes": {
+        "08-landingshed-rig-flow": "bc70e75e6b04dd8ffe483e04e1537c6c8fe6a9ea1f2bae4d441ea5981101c5ba",
+        "09-fabriccore-fold": "c269cb26757bb7b20f14ef0eb3f4f2aa1b248186747f8765e9fd6f1cbbc6ce74"
+      },
+      "startSha": "b5e8722dba2a653ee573aba0d57b1747fb508cf4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:33:36Z",
+      "begunAt": "2026-12-19T21:33:36Z",
+      "endedAt": "2026-12-20T07:22:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-landingshed-rig-flow",
+        "status": "done",
+        "head_sha": "f4563d5b3359cd709b9f163e9782da5482007d96",
+        "deviations": [
+          "internal/landingshed/broadrig_test.go"
+        ]
+      },
+      "cardShas": [
+        "f4563d5b3359cd709b9f163e9782da5482007d96"
+      ]
     }
   },
   "attempts": [
@@ -1161,6 +1190,16 @@
       "strandName": "ly:test-cut-landing-fabric:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:15:51Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/08-landingshed-rig-flow-a1.yaml",
+      "strandGuid": "10b46d06361707dac2c0c18915ca157d",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:33:36Z"
     }
   ],
   "batchEnds": {
@@ -1170,7 +1209,8 @@
     "4": "7701b706a73871b9e4da9f4b4c239e33d66e35d6",
     "5": "924e7566664ed05fe624c196561086a7a0c51e86",
     "6": "8f4eb6a2d2ccf61929693dfe6582dd5bcf59ccfb",
-    "7": "b5e8722dba2a653ee573aba0d57b1747fb508cf4"
+    "7": "b5e8722dba2a653ee573aba0d57b1747fb508cf4",
+    "8": "f4563d5b3359cd709b9f163e9782da5482007d96"
   },
-  "lastEnd": "b5e8722dba2a653ee573aba0d57b1747fb508cf4"
+  "lastEnd": "f4563d5b3359cd709b9f163e9782da5482007d96"
 }

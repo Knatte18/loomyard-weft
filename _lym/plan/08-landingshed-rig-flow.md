@@ -3,10 +3,10 @@
 **Create:**
 - `internal/landingshed/broadrig_test.go`
 - `internal/landingshed/localflow_integration_test.go`
-- `plan:internal/landingshed_test#newLandingDeps` -> `func newLandingDeps(t *testing.T, h *hubforge.Hub, slug string) landingshed.Deps`
-- `plan:internal/landingshed_test#landingRigParentSlug` -> `const landingRigParentSlug = "parent"`
-- `plan:internal/landingshed_test#requireParentHolds` -> `func requireParentHolds(t *testing.T, h *hubforge.Hub, slug, rel, content string)`
-- `plan:internal/landingshed_test#TestFinalize_LandsALocalLandingAlone` -> `func TestFinalize_LandsALocalLandingAlone(t *testing.T)`
+- `internal/landingshed_test#newLandingDeps`
+- `internal/landingshed_test#landingRigParentSlug`
+- `internal/landingshed_test#requireParentHolds`
+- `internal/landingshed_test#TestFinalize_LandsALocalLandingAlone`
 
 **Edit:**
 - `internal/landingshed_test#plainTrackedHub`

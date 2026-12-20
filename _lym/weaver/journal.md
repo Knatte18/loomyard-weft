@@ -95,3 +95,16 @@ Reads:
 - `internal/landingshed/parentguard.go` lines 55-200: ensure, lockWaitKind and pauseRequested asking the core
 - `internal/landingshed/premerge.go`: preMerge.clear looping over the core's steps
 - `internal/landingshed/aheadalign.go` lines 252-413: RunAheadAlign and aheadAlignSession.check asking the core
+
+## Batch 08-landingshed-rig-flow, attempt 1
+
+landingshed's rig is internal/landingshed/broadrig_test.go (package landingshed_test): newLandingDeps, landingRigParentSlug, requireParentHolds and the plainTrackedHub template; its flow is in localflow_integration_test.go.
+newLandingDeps also sets RecordsDir and MergeRecordPath to their production paths, and its Shuttle is tmuxrec.IdleSession(t, "session-start-stop").Runner.
+The landingshed test-count baseline is raised and named in the figures file.
+fabriccore's three lone error-path tests are now rows; no baseline raise was needed for it.
+The batch gate passed; it takes about 15 minutes over several calls.
+
+Reads:
+- `internal/landingshed/broadrig_test.go`: landingshed's rig: the hub template, the production Deps of a local landing and the parent assertion
+- `internal/landingshed/localflow_integration_test.go`: the tier1 flow of a lone local landing
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines

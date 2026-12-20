@@ -1,0 +1,15 @@
+status: OK
+head_sha: f4563d5b3359cd709b9f163e9782da5482007d96
+journal: |
+  landingshed's rig is internal/landingshed/broadrig_test.go (package landingshed_test): newLandingDeps, landingRigParentSlug, requireParentHolds and the plainTrackedHub template; its flow is in localflow_integration_test.go.
+  newLandingDeps also sets RecordsDir and MergeRecordPath to their production paths, and its Shuttle is tmuxrec.IdleSession(t, "session-start-stop").Runner.
+  The landingshed test-count baseline is raised and named in the figures file.
+  fabriccore's three lone error-path tests are now rows; no baseline raise was needed for it.
+  The batch gate passed; it takes about 15 minutes over several calls.
+reads:
+  - path: internal/landingshed/broadrig_test.go
+    holds: "landingshed's rig: the hub template, the production Deps of a local landing and the parent assertion"
+  - path: internal/landingshed/localflow_integration_test.go
+    holds: "the tier1 flow of a lone local landing"
+  - path: docs/benchmarks/test-cut-landing-fabric.md
+    holds: "the figures file, with the Baseline rises lines"
