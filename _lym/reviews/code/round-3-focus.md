@@ -1,0 +1,7 @@
+---
+round: 3
+focus:
+  - "internal/landingshed/finalize_preverify.go (preVerify, landedWhilePreVerifying) and internal/landingshed/finalize_batchgate.go (gateStop) with gateAndFix in internal/landingshed/finalize.go: when a pre-verify runs with no parent lock held and its gate fails with no failed run, what happens to the run? Settle whether it halts, starts a fixer session, records a pre-verify pass or waits for the lock, whether a gate under the held lock still behaves as intended, and whether a test drives the lock-free case."
+  - "internal/landingshed/finalize_batch.go (the chain rerun loop, takeBatch) and internal/landingshed/finalize_queue.go (othersQueued): after the bounded reruns end in a halt, can a later lock holder land ahead of the halted run? Settle whether the behaviour agrees with the claims about a run keeping its place in _lym/landing/summary.md, internal/landingshed/doc.go, the header of internal/landingshed/finalize_batchgate.go, the noFailingRunReason text and internal/landingqueue/doc.go."
+  - "_lym/landing/summary.md, section '## What changes': does it name the landings that can still go ahead of waiting runs on their own, namely a landing that takes or drops a pull request (internal/landingshed/finalize_batch.go), a run whose fixer change the pass's pre-verify did not judge at the task head (decideLead), and a failed landing-queue read in othersQueued (internal/landingshed/finalize_queue.go)?"
+---
