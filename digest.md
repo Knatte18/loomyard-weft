@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:32:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:32:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-gate-report
 
+- 12-20 07:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 07:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-3
 - 12-20 07:16 settle by ly:RELAY: dropped the step of step-test-cut-gate-repo-f9c01ed5: its user note no longer stands, because the run moved on from where its agent asked for the operator's step
 - 12-19 20:25 settle by ly:RELAY: relayed ly:orch's answer to question #10369 to ly:test-cut-gate-report:weaver, because the orch answered the forward of the question
