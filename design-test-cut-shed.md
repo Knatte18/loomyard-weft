@@ -1,6 +1,6 @@
 # Replace the shed packages' narrow tests with broad flows
 
-`test-cut-shed` · Task · enhancement, testkit · running · Drift-Recheck
+`test-cut-shed` · Task · enhancement, testkit · running · Describe
 
 Decision record: [Sketch](decision-test-cut-shed.md)
 
