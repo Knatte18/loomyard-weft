@@ -2,8 +2,6 @@
 
 `loop-exited-names-finished-step` · Task · bug, shed, shuttle
 
-Depends on: [`cold-restore-bytes-in-lym`](design-cold-restore-bytes-in-lym.md)
-
 Imported from [issue #522](https://github.com/Knatte18/loomyard/issues/522).
 
 ## What happened
