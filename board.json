@@ -881,7 +881,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-20, `lym machine start` failed for hub ten: `lym beam start --all in /home/knatte/Code/tenter-LYMHUB/loomyard-frozen` ... `path does not exist or is not a directory: .../loomyard-frozen-weft`.\nThe ten hub holds `loomyard-frozen`, a standalone clone of the loomyard repository, beside its prime `tenter`.\n\n## Cause\n\n`hubgeom.PrimeOfHub` (`internal/hubgeom/primeofhub.go`) reads the hub directory in name order and returns the main worktree of the first child that resolves as a worktree.\n`loomyard-frozen` sorts before `tenter` and is its own main worktree, so lym takes it for the prime.\n\n## Wanted\n\n- `PrimeOfHub` takes only a child of the hub's own repository, as the hub registry records it, or one that has a weft sibling, and skips any other git checkout in the hub directory.\n- When two children both claim to be the prime, the error names both rather than picking one by name order.\n",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-20T09:41:14Z",
       "revised": "2026-12-20T09:41:14Z",
       "released": "2026-12-20T09:41:19Z"
