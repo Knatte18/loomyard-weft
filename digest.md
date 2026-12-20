@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:58:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:02:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 landing-batch-ke-followup-377eee
@@ -1693,10 +1693,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:03 settle by ly:RELAY: started an answerer for question #9744 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:03 settle by ly:RELAY: relayed ly:orch's answer to question #9735 to ly:bench-tier-times-neve-septim:darn, because the orch answered the forward of the question
 - 12-19 09:02 settle by ly:orch: decision add: Whole-tree calls take --all, one extra repeat per farm fallback, because Without --all a tier call runs only the diff scope, not the whole tree the Question asks for; a farm fallback measures the wrong host, so one repeat keeps the comparison valid.
-- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:59 settle by ly:RELAY: handed question #9735 on to ly:orch, because the answerer escalated: The record does not settle either request, and both would change what it states. 1. Adding --all. The record's Question asks for "each gate tier ... over the whole tree", but its Calls section lists `lym gate test --tier N --no-carry --host local` without --all and says "Four calls, one repeat each, no other inputs." The asker's reading of the code holds: in internal/gatecli/scope.go, computeScope gives a call with no targets and no --all a diff-derived scope, not the whole tree. So the Calls contradict the Question. Changing the recorded calls is a change to the record (the asker also asks for a `lym loom decision add`), which I cannot grant. 2. An extra repeat per farm call. The record says "one repeat each". `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead." Allowing an extra repeat would widen the limit the record states. For the orch: the host rule gives `--host farm` when a farm peer serves the package's language, and `--host local` only when none does or the record names local times. This record names both a local and a farm side, as the comparison it asks for.
-- 12-19 08:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:59 settle by ly:RELAY: started an answerer for question #9735 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## T7 hub-templates-battencli
 
@@ -1748,13 +1744,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:09 landing by ly:DOBBY: api-retry-prompt-new-wording: landed as b8a4b77543f2
 - 12-19 09:09 board-write by operator: removed T11 api-retry-prompt-new-wording
 
-## review-fix-login-file-rule
-
-- 12-19 09:00 landing by ly:DOBBY: review-fix-login-file-rule: landed as da9a118ef42f
-- 12-19 09:00 board-write by operator: removed T10 review-fix-login-file-rule
-
 ## Events with no entry
 
+- 12-20 09:02 board-write by operator: changed T14 finalize-unrun-gate-escalation: depends_on; removed T34 test-fold-verifytree; removed T36 test-fold-preflightshed
 - 12-20 08:58 settle by ly:triage: the triage agent settled its line: tasks made: `landing-batch-ke-followup-377eee` (`landing-batch-ke-followup-377eee`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-batch-ke-followup-377eee`, because Made the lone enhancement note a darn task with profile solid, since it changes how landings reach the parent branch, set the five waits the line names and released it.
 - 12-20 08:56 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-ke-followup-377eee, because the note-to-task row gives the module the line's notes
 - 12-20 08:42 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
