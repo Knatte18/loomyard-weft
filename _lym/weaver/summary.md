@@ -1,0 +1,49 @@
+# Plan: cut the tests of the loom packages
+
+## Batches
+
+- `01-loomcli-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `07-loomcli-badreed-steps`: done after 2 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `10-planglyph-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/planglyph/repo_test.go`
+  - Pattern departures: none
+- `12-planglyph-two-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: `docs/research/no-fake-other-modules/webster-shed.md`
+  - Pattern departures: none
+- `15-planparser-findings-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/planparser/validate_test.go`
+  - Pattern departures: none
+- `16-planparser-rewrites-table`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `18-loomrecipe-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `19-loomrecipe-variants-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomrecipe/recipe_test.go`
+  - Pattern departures: none
+- `20-loomrecipe-rules-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomrecipe/recipe_test.go`
+  - Pattern departures: none
+- `21-loomrecipe-shed-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `24-loomengine-config-tables`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomengine/config_test.go`, `internal/loomengine/review_test.go`
+  - Pattern departures: none
+- `25-loomengine-seat-arbiter-tables`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `29-burlerengine-engine-flow`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/burlerengine/engine_test.go`
+  - Pattern departures: none
+- `30-burlerengine-prompt-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/burlerengine/prompt_test.go`, `internal/burlerengine/rig_helper_test.go`, `internal/burlerengine/template_test.go`
+  - Pattern departures: none
+- `31-burlerengine-records-table`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
