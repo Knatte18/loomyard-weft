@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-hardencli",
+  "handle": "T28",
+  "title": "Fold hardencli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0bcbf6ccc8ea41748ec137808ef599a8258958b6",
+  "landing_time": "2026-12-20T08:17:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
