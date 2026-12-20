@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:46:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:47:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-start-label-attribution
+
+- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
+- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## landing-batch-keeps-place
 
@@ -1566,10 +1571,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:34 board-write by ly:orch: changed T4 tent-policy-lag-claude-notice: released, status draft → none, because Full auto: settled findings with a narrow change, released at once
 - 12-19 10:34 board-write by ly:orch: created T4 tent-policy-lag-claude-notice (task), because Open findings of trial-step3-rer-c9a015-decisions (515d574d5), settled at full auto: the orch writes sandbox policy and the operator approves, so the orch must learn a lag; a notice on every call is noise
 
-## E2 tenter-start-label-attribution
-
-- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
-
 ## farm-probe-wsl-o-followup-c9700c
 
 - 12-19 10:58 landing by ly:DOBBY: farm-probe-wsl-o-followup-c9700c: landed as afbe0439bf92
@@ -1664,7 +1665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 10:18 landing by ly:DOBBY: trial-step3-rer-c9a015-decisions: landed as 515d574d5783
 - 12-19 09:59 settle by ly:RELAY: closed the user note step-trial-step3-rer-c9-531fcad3, because the run moved on from where its agent asked for the operator's step
-- 12-19 09:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## farmlive-test-sleep
 
@@ -1867,5 +1867,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:48 settle by ly:triage: the triage agent settled its line: tasks made: `anchor-root-fallback` (`anchor-root-fallback`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `anchor-root-fallback`, because Made bug note anchor-root-fallback a darn task of profile solid, set its wait on tent-policy-agent-cache and released it.
 - 12-19 09:47 settle by ly:AUTONOMY: started the triage agent ly:triage over anchor-root-fallback, because the note-to-task row gives the module the line's notes
 - 12-19 09:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
-- 12-19 09:47 settle by ly:AUTONOMY: started the intake agent ly:intake over #511, because the intake row gives the module the timed intake
 
