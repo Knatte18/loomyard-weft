@@ -1,6 +1,6 @@
 # lym beam ready asks for a merge-in after the beam's own pull request is squash-merged
 
-`beam-ready-own-squash-merge` · Task · bug, landing · draft
+`beam-ready-own-squash-merge` · Task · bug, landing
 
 Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md)
 
