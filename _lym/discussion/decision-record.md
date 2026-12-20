@@ -17,3 +17,10 @@ The arbiter of run dobby-pass-wave-followup-0ae4d0 left this work outside the ru
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-b9e723 -->
+- Ruled by arbiter on 2026-12-20, on finding F3, at round 1 at Code-Bouncer of run dobby-pass-wave-followup-a0c69b: Option (a): accept the gap for a single tool call longer than shedverbs.DriverBeatStale. The change description's Design decisions already state it. The fixer adds one sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends.
+  Follow-up work outside the run, filed as the board note dobby-pass-wave-followup-b9e723 (Driver liveness record kept fresh during a long tool call).
+<!-- /lym:ruling arbiter-r1-b9e723 -->
