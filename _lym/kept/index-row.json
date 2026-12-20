@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-cli-misc",
+  "handle": "T19",
+  "title": "Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "06a972bbdd88af871d48b20d760d07314d17bd5c",
+  "landing_time": "2026-12-20T08:40:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
