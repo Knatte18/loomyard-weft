@@ -11369,3 +11369,4 @@
 {"time":"2026-12-20T08:36:07.527390713Z","id":"5f0192ef578ad349","machine":"neve","actor":"operator","handle":"T32","slug":"test-fold-forkaudit","kind":"board-write","what":"removed T32 test-fold-forkaudit","why":""}
 {"time":"2026-12-20T08:36:09.41137962Z","id":"2e8f4ea4f1749343","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-20T08:36:09.621686463Z","id":"7d4f2f7a0f61ae58","machine":"neve","actor":"ly:DOBBY","slug":"farm-refuses-during-deploy-gap","kind":"landing","what":"farm-refuses-during-deploy-gap: landed as 0d567261fb0a","why":"","class":"landing","beam":"loomyard","delivery":"wake"}
+{"time":"2026-12-20T08:36:25.375350962Z","id":"59598d49cee7b838","machine":"neve","actor":"ly:DOBBY","slug":"loop-exited-names-finished-step","kind":"run-start","what":"started the run's first pass","why":""}
