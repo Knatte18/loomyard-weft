@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:21:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:21:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 09:21 settle by ly:RELAY: batched the held-turn notice #10541 of ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer works on its question #10540
 - 12-20 09:21 settle by ly:RELAY: started an answerer for question #10540 from ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
