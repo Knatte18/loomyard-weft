@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:05:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:06:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-tenting
+
+- 12-20 08:06 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T33 test-fold-tenting: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T33 test-fold-tenting: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T33 test-fold-tenting (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-cli-misc
 
@@ -461,12 +468,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:28 board-write by ly:orch: changed T34 test-fold-verifytree: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: changed T34 test-fold-verifytree: depends_on, because Both touch internal/verifytree
 - 12-19 20:27 board-write by ly:orch: created T34 test-fold-verifytree (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T33 test-fold-tenting
-
-- 12-19 21:02 board-write by ly:orch: changed T33 test-fold-tenting: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T33 test-fold-tenting: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T33 test-fold-tenting (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-machinecli
 
