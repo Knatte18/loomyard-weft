@@ -25,6 +25,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (answerer, 2026-12-20): One repeat of the after measurement on the fixed branch tip
+
+Decision: Yes: make one more call, `lym gate test --tier tier2 --host farm ./internal/preflight`, on the new branch tip (259cb1bb1), and take the after figures from it; this replaces the failed call as the after measurement. No base checkout and no call on this machine. If this call also fails, or does not run on farm, report to your parent instead of calling again. State in the change description that the first after call failed on a fixture path clash and was repeated.
+
+Rationale: The entry's Measure section asks for the package's processes, git calls and top-level tests after the change, on the branch tip. The one call it lists stopped at a failed step, so its figures do not cover the package, and it ran on a commit that is no longer the tip. One repeat of the same command is what gives the figures the entry asks for, and it confirms the fold passes. It rests on: Decision record, Goal, Measure: 'State the package's processes, git calls and top-level tests before and after in the change description.' and 'after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip. No base checkout and no call on this machine.' The board entry's body has the same Measure section. The `--host farm` value also matches `lym gate timed-host-rule`.
+
 ## Constraints
 
 ## Auto-mode assumptions
