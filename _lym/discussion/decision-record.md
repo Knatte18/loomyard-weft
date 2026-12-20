@@ -25,3 +25,9 @@ Tenter v0.17.0 (tag on 364662b) adds `tenter run --label <text>`, written into e
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f0148e -->
+- Ruled by arbiter on 2026-12-20, on finding F5, at round 1 at Code-Bouncer of run tenter-start-label-attribution: Keep the code: a budget event that carries no label is still sent to every hub's prime with the "may be another hub's" wording. Its hub cannot be told, and dropping it would hide a spent budget. Step 3's own-hub filter covers labelled starts only, and every start lym makes now carries a label.
+<!-- /lym:ruling arbiter-r1-f0148e -->
