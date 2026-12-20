@@ -3,9 +3,9 @@
 **Create:**
 - `internal/fabriccli/broadrig_test.go`
 - `internal/fabriccli/pairlife_integration_test.go`
-- `plan:internal/fabriccli_test#copyCLIHub` -> `func copyCLIHub(t *testing.T) *hubforge.Hub`
-- `plan:internal/fabriccli_test#runFabricVerb` -> `func runFabricVerb(t *testing.T, dir string, args ...string) (map[string]any, int)`
-- `plan:internal/fabriccli_test#TestCommand_PairLifeFlow` -> `func TestCommand_PairLifeFlow(t *testing.T)`
+- `internal/fabriccli_test#copyCLIHub`
+- `internal/fabriccli_test#runFabricVerb`
+- `internal/fabriccli_test#TestCommand_PairLifeFlow`
 
 **Edit:**
 - `internal/fabriccli_test#beamHub`

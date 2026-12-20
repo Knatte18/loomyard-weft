@@ -162,3 +162,23 @@ Reads:
 - `internal/fabriccore/removeverdict.go`: RemoveRequest, RemoveVerdict, RemoveOriginUnreachable and their facts
 - `internal/fabriccli/anchor.go` lines 205-320: refuseAnchorChange, refuseForeignOwner and refuseUnfinishedRun asking the core
 - `internal/fabriccli/remove.go` lines 55-160: remover.run, settleGonePair and removeVerdict asking the core
+
+## Batch 14-fabriccli-rig-flows, attempt 1
+
+fabriccli's rig is internal/fabriccli/broadrig_test.go (beamHub, copyCLIHub, runFabricVerb); hubtemplates_integration_test.go is deleted.
+The other builders still sit in their test files for card 22.
+The fabriccli test-count baseline is raised and named in the figures file.
+Card 22: TestCommand_PairLifeFlow is broad, not a copy of the five older scenarios. It does not hold, among others, the clone's seam warning,
+the warp_binding and rejected-board-push reconciles, adopt-local, --parent, the teardown-lock push skip, or the cleanup and remove refusal steps.
+Keep a test whose rule no row or flow holds.
+The anchor flow reaches three shapes of the queue-mark table (unwritable ledger, one landing per owed commit, commits the repository lacks);
+the other rows of TestAcquireBranchLock_WritesTheLandingsAStandingMarkOwes are not in a flow.
+Test setup facts: the origin reconcile judges an entry only when the prime holds a run status record of the slug,
+a record reading done counts as the run's own landing and is not judged ended,
+and a pair's own owed landings sit under pushledger.RecordsKey(records sibling), not LandingKey.
+A flow that enters through a verb before any hub template is built must call hubforge.InstallRequiredSeams.
+
+Reads:
+- `internal/fabriccli/broadrig_test.go`: the fabriccli hub templates and the verb runner
+- `internal/fabriccli/pairlife_integration_test.go`: the pair-life flow with the stopped, ended and unreachable-origin removals
+- `internal/fabriccli/anchor_integration_test.go` lines 140-330: TestCommand_Anchor's refused-move and queue-mark subtest
