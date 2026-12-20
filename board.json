@@ -849,6 +849,23 @@
       "created": "2026-12-20T09:41:29Z",
       "revised": "2026-12-20T09:41:29Z",
       "released": "2026-12-20T09:41:32Z"
+    },
+    {
+      "id": 3209,
+      "handle": "U2",
+      "slug": "step-farm-gate-drops-up-f6c4fe7f",
+      "title": "Operator step for farm-gate-drops-update-files, asked in question #10569",
+      "kind": "note",
+      "labels": [
+        "user"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Agent `ly:farm-gate-drops-update-files:code-burler-fix` of run `farm-gate-drops-update-files` asked, in its question #10569, for a step only the operator can take.\n\nThe step: `lym peer start`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-farm-gate-drops-up-f6c4fe7f\",\"status\":\"done\"}'`.\n",
+      "created": "2026-12-20T09:48:39Z",
+      "revised": "2026-12-20T09:48:39Z"
     }
   ],
   "prime_owner": "neve",
