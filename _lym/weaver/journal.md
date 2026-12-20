@@ -182,3 +182,19 @@ Reads:
 - `internal/fabriccli/broadrig_test.go`: the fabriccli hub templates and the verb runner
 - `internal/fabriccli/pairlife_integration_test.go`: the pair-life flow with the stopped, ended and unreachable-origin removals
 - `internal/fabriccli/anchor_integration_test.go` lines 140-330: TestCommand_Anchor's refused-move and queue-mark subtest
+
+## Batch 15-pairteardown-rules, attempt 1
+
+Teardown's choices are in internal/pairteardown/rules.go, rows in TestTeardownRules (rules_test.go).
+Where a rule's signature answers only a flag or step, the caller asks it again after each read.
+endOwnedBeforeSession moved to busy.go to keep teardown.go (969 lines) under the 1000 cap; the card gate
+skips the file-length test, so check `wc -l`.
+The pairteardown test-count baseline is raised and named in the figures file.
+The card gate takes several calls, mostly waiting on farm slots; its cold fixer edits files and can commit.
+
+Reads:
+- `internal/pairteardown/rules.go`: each teardown rule with its facts and step types
+- `internal/pairteardown/rules_test.go`: TestTeardownRules, one row per rule
+- `internal/pairteardown/teardown.go`: Teardown, New, EndSession, RemovePair, waitQuiet and probeQuiet asking the rules
+- `internal/pairteardown/busy.go`: endOwnedBeforeSession and the busy refusals
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines

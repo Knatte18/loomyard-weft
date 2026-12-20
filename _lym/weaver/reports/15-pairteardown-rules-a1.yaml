@@ -1,0 +1,20 @@
+status: OK
+head_sha: f734df8c4a0e0ec361c1a0c6e28ffe54d5aa2a8b
+journal: |
+  Teardown's choices are in internal/pairteardown/rules.go, rows in TestTeardownRules (rules_test.go).
+  Where a rule's signature answers only a flag or step, the caller asks it again after each read.
+  endOwnedBeforeSession moved to busy.go to keep teardown.go (969 lines) under the 1000 cap; the card gate
+  skips the file-length test, so check `wc -l`.
+  The pairteardown test-count baseline is raised and named in the figures file.
+  The card gate takes several calls, mostly waiting on farm slots; its cold fixer edits files and can commit.
+reads:
+  - path: internal/pairteardown/rules.go
+    holds: "each teardown rule with its facts and step types"
+  - path: internal/pairteardown/rules_test.go
+    holds: "TestTeardownRules, one row per rule"
+  - path: internal/pairteardown/teardown.go
+    holds: "Teardown, New, EndSession, RemovePair, waitQuiet and probeQuiet asking the rules"
+  - path: internal/pairteardown/busy.go
+    holds: "endOwnedBeforeSession and the busy refusals"
+  - path: docs/benchmarks/test-cut-landing-fabric.md
+    holds: "the figures file, with the Baseline rises lines"

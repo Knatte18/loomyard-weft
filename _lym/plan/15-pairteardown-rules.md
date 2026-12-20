@@ -3,36 +3,36 @@
 **Create:**
 - `internal/pairteardown/rules.go`
 - `internal/pairteardown/rules_test.go`
-- `plan:internal/pairteardown#skipFacts` -> `type skipFacts struct`
-- `plan:internal/pairteardown#skipDriverChecks` -> `func skipDriverChecks(f skipFacts) bool`
-- `plan:internal/pairteardown#sessionDownFacts` -> `type sessionDownFacts struct`
-- `plan:internal/pairteardown#sessionDownSettled` -> `func sessionDownSettled(f sessionDownFacts) bool`
-- `plan:internal/pairteardown#quietWaitFacts` -> `type quietWaitFacts struct`
-- `plan:internal/pairteardown#quietWaitStep` -> `type quietWaitStep int`
-- `plan:internal/pairteardown#nextQuietWaitStep` -> `func nextQuietWaitStep(f quietWaitFacts) quietWaitStep`
-- `plan:internal/pairteardown#ownedEndFacts` -> `type ownedEndFacts struct`
-- `plan:internal/pairteardown#ownedEndStep` -> `type ownedEndStep int`
-- `plan:internal/pairteardown#ownedEndAnswer` -> `func ownedEndAnswer(f ownedEndFacts) ownedEndStep`
-- `plan:internal/pairteardown#removeFacts` -> `type removeFacts struct`
-- `plan:internal/pairteardown#removeStep` -> `type removeStep int`
-- `plan:internal/pairteardown#removeSteps` -> `func removeSteps(f removeFacts) []removeStep`
-- `plan:internal/pairteardown#claimFacts` -> `type claimFacts struct`
-- `plan:internal/pairteardown#chooseClaimWrite` -> `func chooseClaimWrite(f claimFacts) claimOutcome`
-- `plan:internal/pairteardown#claimOutcome` -> `type claimOutcome int`
-- `plan:internal/pairteardown#endedFacts` -> `type endedFacts struct`
-- `plan:internal/pairteardown#endedRequest` -> `func endedRequest(f endedFacts) endedAnswer`
-- `plan:internal/pairteardown#endedAnswer` -> `type endedAnswer struct`
-- `plan:internal/pairteardown#battenFacts` -> `type battenFacts struct`
-- `plan:internal/pairteardown#battenAliveFrom` -> `func battenAliveFrom(f battenFacts) bool`
-- `plan:internal/pairteardown#probeFacts` -> `type probeFacts struct`
-- `plan:internal/pairteardown#quietFrom` -> `func quietFrom(f probeFacts) (bool, string)`
-- `plan:internal/pairteardown#cancelFacts` -> `type cancelFacts struct`
-- `plan:internal/pairteardown#cancelStep` -> `type cancelStep int`
-- `plan:internal/pairteardown#nextCancelStep` -> `func nextCancelStep(f cancelFacts) cancelStep`
-- `plan:internal/pairteardown#runReadFacts` -> `type runReadFacts struct`
-- `plan:internal/pairteardown#runReadStep` -> `type runReadStep int`
-- `plan:internal/pairteardown#nextRunReadStep` -> `func nextRunReadStep(f runReadFacts) runReadStep`
-- `plan:internal/pairteardown#TestTeardownRules` -> `func TestTeardownRules(t *testing.T)`
+- `internal/pairteardown#skipFacts`
+- `internal/pairteardown#skipDriverChecks`
+- `internal/pairteardown#sessionDownFacts`
+- `internal/pairteardown#sessionDownSettled`
+- `internal/pairteardown#quietWaitFacts`
+- `internal/pairteardown#quietWaitStep`
+- `internal/pairteardown#nextQuietWaitStep`
+- `internal/pairteardown#ownedEndFacts`
+- `internal/pairteardown#ownedEndStep`
+- `internal/pairteardown#ownedEndAnswer`
+- `internal/pairteardown#removeFacts`
+- `internal/pairteardown#removeStep`
+- `internal/pairteardown#removeSteps`
+- `internal/pairteardown#claimFacts`
+- `internal/pairteardown#chooseClaimWrite`
+- `internal/pairteardown#claimOutcome`
+- `internal/pairteardown#endedFacts`
+- `internal/pairteardown#endedRequest`
+- `internal/pairteardown#endedAnswer`
+- `internal/pairteardown#battenFacts`
+- `internal/pairteardown#battenAliveFrom`
+- `internal/pairteardown#probeFacts`
+- `internal/pairteardown#quietFrom`
+- `internal/pairteardown#cancelFacts`
+- `internal/pairteardown#cancelStep`
+- `internal/pairteardown#nextCancelStep`
+- `internal/pairteardown#runReadFacts`
+- `internal/pairteardown#runReadStep`
+- `internal/pairteardown#nextRunReadStep`
+- `internal/pairteardown#TestTeardownRules`
 
 **Edit:**
 - `internal/pairteardown#Teardown.driverChecksSkipped`
