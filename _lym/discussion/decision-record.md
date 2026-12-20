@@ -359,3 +359,9 @@ Rationale: The redundancy report after the cut and the code review check each de
 - D9's before runs and line counts belong in the first card, before any card edits a test.
 - `internal/websterengine/config_test.go` carries a `//lym:seam` marker that D7's last sentence covers.
 - The change description names, as a follow-up note, that the whole header of `docs/benchmarks/test-redundancy.md` still states the tags `integration,tmux` and so judges tier0 only (D11).
+
+## Rulings
+
+<!-- lym:ruling parent-a98394 -->
+- Ruled by parent on 2026-12-20, on finding F5: Accept the dropped assertions: the cut trades narrow checks for broad flows by the operator's rule, and webster is not in use
+<!-- /lym:ruling parent-a98394 -->
