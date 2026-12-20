@@ -390,68 +390,6 @@
       "profile": "solid"
     },
     {
-      "id": 3190,
-      "handle": "T41",
-      "slug": "gate-test-output-hint",
-      "title": "lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "dotnet"
-      ],
-      "issues": [
-        516
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut"
-      ],
-      "touches": [
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #516](https://github.com/Knatte18/loomyard/issues/516).\n\nAn agent running single tier 3 tests to read the rows they print met two gaps in `lym gate test`.\n\nAgent note, quoted:\n\n```\nThe tier3 command prints only a passing test's summary line, not its `TestContext.Out` rows,\nso the first run (C1 on Wemod) passed with no readings, and the leave allowed it once.\nAdding `--logger \"console;verbosity=detailed\"` after `--` fixed the seven later runs.\nAlso, `lym gate test --tier 3 NORCE.Models.Tests.Slow -- --filter ...` is refused because tier3 takes no targets; the filter alone selects the test.\n```\n\nWhy abnormal: a passing test's printed output is lost by default, so a run made to read those rows wastes a full, slow run and, as the note says, a one-time allowance (\"the leave\") before the agent finds the logger flag.\nThe target refusal is correct, but the agent learned it only by trying.\n\nWhat to do:\n- Name in the `lym gate test` help, or in the tier 3 refusal text, that a passing test's output rows need a verbose console logger passed after `--`, and that tier 3 takes a filter after `--` and no targets.\n- Consider a flag that shows test output for passing tests, so the agent need not know the logger syntax.\n\nProvenance: scorecard-pins-at-speed-head/Darn-Write.md",
-      "created": "2026-12-19T20:51:00Z",
-      "revised": "2026-12-19T20:52:30Z",
-      "released": "2026-12-19T20:52:49Z",
-      "profile": "light"
-    },
-    {
-      "id": 3196,
-      "handle": "T18",
-      "slug": "cost-finding-baseline-provenance",
-      "title": "gate cost budget finding does not say what the baseline was measured on",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [
-        519
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "gate-test-output-hint"
-      ],
-      "touches": [
-        "internal/gateslot",
-        "internal/gatecli/report.go",
-        "internal/gatecli/ratchet.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #519](https://github.com/Knatte18/loomyard/issues/519).\n\n## What happened\n\n`lym gate test --tier 1` reported `cmd/lym` at about four times its CPU baseline, with every test passing.\nFrom the fixer's friction note:\n\n\u003e The finding does not say what the baseline was measured on or whether the parent tip shows the same cost, so telling the change's share from an existing rise took an extra run with one line removed, and the cause is still unknown.\n\n## Why it is abnormal\n\nThe finding asks the agent to cut the cost or raise the baseline, but gives no way to tell whether the change caused the rise.\n\n## What to do\n\nState in the cost budget finding where and on what the baseline was measured (commit, host class).\nState the parent tip's cost for the same package when it is recorded, or name the way to get it.\n\nProvenance: lym-idle-process-memory/burler-code-r1.md\n",
-      "created": "2026-12-20T07:08:16Z",
-      "revised": "2026-12-20T10:08:25Z",
-      "released": "2026-12-20T07:10:58Z",
-      "profile": "light"
-    },
-    {
       "id": 3197,
       "handle": "T22",
       "slug": "remove-card-ranged-references",
@@ -635,9 +573,7 @@
       "recipe": "darn",
       "depends_on": [
         "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "gate-test-output-hint",
-        "cost-finding-baseline-provenance"
+        "lym-long-lived-heap-cut"
       ],
       "touches": [
         "internal/websterengine",
@@ -650,45 +586,9 @@
       "brief": "",
       "body": "Three card gate defects from the test-cut-cli-misc run.\n\n## Stale fixer reply (issue #535)\n\nA later card gate call printed a fixer reply saying the card gate \"did not run\" (farm build mismatch),\nalthough the same output listed passing tier runs, so the reply described an earlier state.\nAttach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\n## Unformatted file left by the cold fixer (issue #534)\n\nA card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`,\nwhich `gofmt` rejects, and the gate still passed.\nRun `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\n## Test-count budget judged before the batch's deletions (issue #533)\n\nA card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test,\nwhile the cards that delete tests come after it in the same batch.\nNothing inside the card could clear the finding short of raising the baseline;\nthe next card's gate and the batch gate passed with no budget finding.\nJudge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
       "created": "2026-12-20T10:03:11Z",
-      "revised": "2026-12-20T10:08:27Z",
+      "revised": "2026-12-20T10:08:30Z",
       "released": "2026-12-20T10:05:32Z",
       "profile": "solid"
-    },
-    {
-      "id": 3211,
-      "handle": "T15",
-      "slug": "validate-plan-slot-wait-fallback",
-      "title": "validate-plan falls back to the import-path scan when no gate slot frees within a minute",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "quarry",
-        "gate"
-      ],
-      "issues": [
-        532
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "gate-test-output-hint",
-        "cost-finding-baseline-provenance",
-        "remove-card-ranged-references",
-        "card-gate-stale-fixer-reply"
-      ],
-      "touches": [
-        "internal/planglyph",
-        "internal/loomcli/validate.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).\n\n**What happened.** From the note: \"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\n\n**Why it is abnormal.** On a busy hub the caller-uncovered check silently depends on load: the plan is judged by the weaker scan instead of the intended one, and a retry hits the same limit.\n\n**What to do.** Queue for the slot longer, or run the check without a gate slot, and make the result say clearly that it is the weaker one.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
-      "created": "2026-12-20T10:03:23Z",
-      "revised": "2026-12-20T10:08:27Z",
-      "released": "2026-12-20T10:05:34Z",
-      "profile": "light"
     },
     {
       "id": 3212,
@@ -707,8 +607,7 @@
       "recipe": "darn",
       "depends_on": [
         "lym-long-lived-heap-cut",
-        "remove-card-ranged-references",
-        "validate-plan-slot-wait-fallback"
+        "remove-card-ranged-references"
       ],
       "touches": [
         "internal/planparser",
@@ -719,7 +618,7 @@
       "brief": "",
       "body": "Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).\n\n**What happened.** `lym loom remove-card` rewrote only the first number of a range in plan prose, such as \"cards 18 to 20\", leaving the second number stale.\nIt also left card numbers in table cells untouched.\nFrom the note: \"Neither shows under `prose_mentions`, and `validate-plan` passes with them\".\n\n**Why it is abnormal.** The renumbered plan refers to the wrong cards, and no lym output or validation says so. The references had to be found by grep and fixed by hand.\n\n**What to do.** Rewrite both ends of a range and the card numbers in table cells, or at least list them under `prose_mentions`.\n\nThe task `remove-card-ranged-references` covers ranges and mixed lists and lands first:\nread what it built, and do only what remains, table cells included.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
       "created": "2026-12-20T10:03:28Z",
-      "revised": "2026-12-20T10:08:27Z",
+      "revised": "2026-12-20T10:08:30Z",
       "released": "2026-12-20T10:05:37Z",
       "profile": "light"
     },
@@ -787,6 +686,39 @@
       "status": "draft",
       "created": "2026-12-20T08:56:39Z",
       "revised": "2026-12-20T10:08:27Z"
+    },
+    {
+      "id": 3215,
+      "handle": "T4",
+      "slug": "gate-outputs-agents-guess-at",
+      "title": "Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "bug",
+        "gate",
+        "loom",
+        "dotnet"
+      ],
+      "issues": [
+        519,
+        516,
+        532
+      ],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/gatecli",
+        "internal/gateslot",
+        "internal/planglyph",
+        "internal/loomcli/validate.go"
+      ],
+      "isolated": false,
+      "brief": "Make three gate outputs state what an agent now learns by an extra run",
+      "body": "Three gate outputs leave an agent guessing, and each costs an extra run to work out.\n\n## 1. Cost finding names no baseline (issue #519)\n\n`lym gate test --tier 1` reported `cmd/lym` at about four times its CPU baseline, with every test passing.\nFrom the fixer's note:\n\n\u003e The finding does not say what the baseline was measured on or whether the parent tip shows the same cost, so telling the change's share from an existing rise took an extra run with one line removed, and the cause is still unknown.\n\nState in the cost budget finding where and on what the baseline was measured (commit, host class),\nand the parent tip's cost for the same package when recorded, or the way to get it.\n\n## 2. Tier 3 hides a passing test's output and its target rule (issue #516)\n\nFrom an agent note:\n\n```\nThe tier3 command prints only a passing test's summary line, not its `TestContext.Out` rows,\nso the first run (C1 on Wemod) passed with no readings, and the leave allowed it once.\nAdding `--logger \"console;verbosity=detailed\"` after `--` fixed the seven later runs.\nAlso, `lym gate test --tier 3 NORCE.Models.Tests.Slow -- --filter ...` is refused because tier3 takes no targets; the filter alone selects the test.\n```\n\nName in the `lym gate test` help, or in the tier 3 refusal, that a passing test's output rows need a verbose console logger after `--`,\nand that tier 3 takes a filter after `--` and no targets.\nConsider a flag that shows passing tests' output, so the agent need not know the logger syntax.\n\n## 3. validate-plan falls back silently when no gate slot frees (issue #532)\n\n\"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\nOn a busy hub the plan is judged by the weaker scan, and a retry hits the same limit.\nQueue for the slot longer, or run the check without a gate slot, and make the result say clearly when it is the weaker one.\n\nProvenance: lym-idle-process-memory/burler-code-r1.md, scorecard-pins-at-speed-head/Darn-Write.md, test-cut-cli-misc/burler-plan-r1.md\n",
+      "status": "draft",
+      "created": "2026-12-19T20:51:00Z",
+      "revised": "2026-12-20T10:08:30Z"
     }
   ],
   "prime_owner": "neve",
