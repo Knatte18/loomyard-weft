@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:27:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:27:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## prime-of-hub-picks-foreign-clone
+
+- 12-20 10:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F2: the records-sibling test meets the first Wanted bullet; a registry route would admit a frozen clone of the hub's own repository, the case the entry asks to skip. F1 is closed by the verifier with tier 1 of internal/viewcli green; F3 and F4 were fixed; no BLOCKING finding is open and the rulings leave no fixer work.
+- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
+- 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
 
 ## T14 heddle-launch-la-followup-a3d1c9
 
@@ -185,12 +192,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## prime-of-hub-picks-foreign-clone
-
-- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
-- 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
 
 ## T4 landing-lock-held-through-outage
 
