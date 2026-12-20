@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **loom remove-card leaves ranged and mixed-list card references wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T3<br>T11 |  |  | 1h<br>1h | loom, parsers |
+| T22 | **loom remove-card leaves ranged and mixed-list card references wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T3<br>T11 |  |  | 2h<br>1h | loom, parsers |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | T5<br>T3 |  |  | 12h<br>12h | landing, dobby |
 | T41 | **lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint** | [`gate-test-output-hint`](design-gate-test-output-hint.md) | darn · light | T21<br>T3 |  |  | 12h<br>12h | gate, dotnet |
 
@@ -64,11 +64,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T6 | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39<br>T11<br>T14<br>T1 |  |  | 5m<br>2m | landing |
 | T9 | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) | darn · solid | T21<br>T3<br>T38<br>T41<br>T11<br>T14<br>T18<br>T2 |  |  | 4m<br>1m | farm, gate |
 
-## Draft (1)
+## Layer F (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | `draft` **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 4m<br>0m | landing, dobby |
+| T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 4m<br>0m | landing, dobby |
 
 ## Operator steps (1)
 
