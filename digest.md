@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-ram-root-from-memory
 
+- 12-20 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F10: keep ram-root's set form refusing neither in a tent nor under a strand; it grants no peer access, its set size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither. The ruling leaves no fixer work; F1 and F2, the round's BLOCKING findings, are verified closed and the live gate is not red.
 - 12-20 09:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
