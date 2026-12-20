@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:50:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:50:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
 
+- 12-20 07:50 settle by ly:orch: decision add: One more after call on the fixed tip, because The repeat ran on a tree with a fold fault, so its figures are not an after figure; one green call on the tip is what the Measure section asks for.
 - 12-20 07:50 settle by ly:RELAY: handed question #10475 on to ly:orch, because the answerer escalated: The records do not grant a third after call, so allowing it would widen the run's measurement limit. The entry's Measure section says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip". The decision record's "Added after Discussion (parent, 2026-12-20)" entry allows that call to be repeated once, and names the unmeasured landing only for a repeat that fails the same way (a farm build fault). The asker reports a repeat that failed differently, on tests broken by the run's own step order and fixed at 95db7fb3e, a case the record leaves open. `lym gate timed-host-rule` says a call that would pass the run's limit "is reported to the parent instead". For the parent to decide: one more `lym gate test --tier tier2 --host farm ./internal/shedcli` on the fixed tip, as the after figure and the check that the fix holds, or landing with the after figures named unmeasured. The timed-host rule gives `--host farm` as the host value.
 - 12-20 07:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:50 settle by ly:RELAY: started an answerer for question #10475 from ly:test-fold-shedcli:darn, because an answerer reads the run's records before its question reaches the orch
