@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `A [1]` | 14h<br>14h | loom, dobby, gate |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 13h<br>1h |  |
-| T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `A [1]` | 17m<br>16m | fsutil, heddle |
+| T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `A [1]` | 17m<br>17m | fsutil, heddle |
 
 ## Layer A (2)
 
@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 40m<br>34m | gate, webster |
+| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 41m<br>35m | gate, webster |
 
 ## Enhancements (1)
 
@@ -57,4 +57,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | `parked` **Faster forwarded commits and reads through the git shim**<br>• **Parked**: Operator parked it: the shim's cost is a few seconds per run, not a priority now<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  | 1m<br>1m | git, shuttle |
+| F1 |  | `parked` **Faster forwarded commits and reads through the git shim**<br>• **Parked**: Operator parked it: the shim's cost is a few seconds per run, not a priority now<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  | 2m<br>2m | git, shuttle |

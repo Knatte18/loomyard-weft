@@ -1,6 +1,6 @@
 # Driver liveness record kept fresh during a long tool call
 
-`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · draft
+`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten
 
 Depends on: [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md), [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md), [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md)
 
