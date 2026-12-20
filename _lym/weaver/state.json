@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "13c1900c62652e4d307750c668a97beb0ec575adb19e961fa832ba5f49fce2a5",
+  "planFingerprint": "e6ad67847dc15849c208f968a1f80e5760e56293c3b81fd1ae37ee8d00767946",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -36,7 +36,7 @@
     "30-loomshed-gate-flows.md": "3d6c63658c57ae5e0902270fee89dbaeb6128350e0715de2ddccc89ab698d5e2",
     "31-loomshed-cut.md": "de1200142600a904ecc62ebb6c989de1457e8bc2176b046e0fd372fc1d01e4c6",
     "32-shedadapters-rig.md": "a8a24baf770ea61047f270d8e475875e3808eca6f676d1e6497cde183f303e89",
-    "33-shedadapters-cap-rules.md": "3984db96ac01108eefa8069a20c9829a7fcff02a716cdec056deea295296d394",
+    "33-shedadapters-cap-rules.md": "d9cdd81a9ddb562fe214ff29fd9e315b72bb5a77ddb697bb96e9d3b3c9f230d1",
     "34-shedadapters-decision-rules.md": "a56acd3a97bcfa2c761691aa4e01cc4f5010844a0700a6b1b8393b55602271a7",
     "35-shedadapters-entry-rules.md": "f6c272b831d87f86ade3a3694f343802b941b1a3a4a36f2a756a106d221b6ecf",
     "36-shedadapters-producer-rules.md": "8c77bc0ac68b7eecec68ab5a55ad93b4ebc2fe75671d2f38ca35fd57a692805a",
@@ -1128,7 +1128,7 @@
         "38-shedadapters-cut"
       ],
       "profile": "dag",
-      "estimate": 495296,
+      "estimate": 495368,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1144,7 +1144,7 @@
         },
         "position": 21,
         "startup": 78600,
-        "read_union": 229304,
+        "read_union": 229376,
         "cards": [
           {
             "card": 38,
@@ -1152,46 +1152,47 @@
             "reads": {
               "file:_lym/landing/test-cut-figures.md": 4776,
               "file:internal/shedadapters/archive_test.go": 2580,
-              "file:internal/shedadapters/attachprobe_test.go": 3348,
-              "file:internal/shedadapters/bouncer_amendment_test.go": 4488,
-              "file:internal/shedadapters/bouncer_circling_test.go": 4908,
-              "file:internal/shedadapters/bouncer_clear_test.go": 5412,
-              "file:internal/shedadapters/bouncer_commit_test.go": 4548,
+              "file:internal/shedadapters/attachprobe_test.go": 3120,
+              "file:internal/shedadapters/bouncer_amendment_test.go": 3216,
+              "file:internal/shedadapters/bouncer_circling_test.go": 4068,
+              "file:internal/shedadapters/bouncer_clear_test.go": 4812,
+              "file:internal/shedadapters/bouncer_commit_test.go": 4176,
               "file:internal/shedadapters/bouncer_config_test.go": 2052,
-              "file:internal/shedadapters/bouncer_decision_test.go": 10536,
-              "file:internal/shedadapters/bouncer_escalation_test.go": 11940,
-              "file:internal/shedadapters/bouncer_fixture_test.go": 2664,
-              "file:internal/shedadapters/bouncer_judge_test.go": 12216,
+              "file:internal/shedadapters/bouncer_decision_test.go": 8808,
+              "file:internal/shedadapters/bouncer_escalation_test.go": 10536,
+              "file:internal/shedadapters/bouncer_fixture_test.go": 11088,
+              "file:internal/shedadapters/bouncer_judge_test.go": 11028,
               "file:internal/shedadapters/bouncer_parent_test.go": 2088,
-              "file:internal/shedadapters/bouncer_reentry_test.go": 6264,
+              "file:internal/shedadapters/bouncer_reentry_test.go": 4632,
               "file:internal/shedadapters/bouncer_replay_test.go": 2952,
               "file:internal/shedadapters/bouncer_seed_test.go": 6252,
               "file:internal/shedadapters/bouncer_skip_test.go": 1620,
-              "file:internal/shedadapters/bouncer_stalemate_test.go": 4536,
+              "file:internal/shedadapters/bouncer_stalemate_test.go": 3252,
               "file:internal/shedadapters/bouncer_usage_test.go": 2736,
               "file:internal/shedadapters/bouncer_verdict_test.go": 1356,
               "file:internal/shedadapters/bouncer_verify_test.go": 3360,
-              "file:internal/shedadapters/bouncerfacts_test.go": 5688,
-              "file:internal/shedadapters/bouncerfiles_test.go": 6216,
+              "file:internal/shedadapters/bouncerfacts_test.go": 5088,
+              "file:internal/shedadapters/bouncerfiles_test.go": 6024,
               "file:internal/shedadapters/bouncerprompt_test.go": 3936,
-              "file:internal/shedadapters/burler_test.go": 660,
+              "file:internal/shedadapters/burler_test.go": 192,
               "file:internal/shedadapters/burlerfix_test.go": 11760,
               "file:internal/shedadapters/burlerreview_assist_test.go": 3252,
               "file:internal/shedadapters/burlerreview_halt_test.go": 972,
-              "file:internal/shedadapters/burlerreview_test.go": 13608,
-              "file:internal/shedadapters/circling_test.go": 7200,
-              "file:internal/shedadapters/circlingevidence_test.go": 1764,
+              "file:internal/shedadapters/burlerreview_test.go": 13272,
+              "file:internal/shedadapters/circling_test.go": 6768,
+              "file:internal/shedadapters/circlingevidence_test.go": 1416,
               "file:internal/shedadapters/command_test.go": 2328,
               "file:internal/shedadapters/ctx_test.go": 828,
               "file:internal/shedadapters/escalation_test.go": 1788,
-              "file:internal/shedadapters/escalationfacts_test.go": 4476,
+              "file:internal/shedadapters/escalationfacts_test.go": 4068,
               "file:internal/shedadapters/focus_test.go": 2700,
               "file:internal/shedadapters/gateattempts_test.go": 1572,
               "file:internal/shedadapters/multillm_test.go": 8724,
               "file:internal/shedadapters/parentseat_test.go": 8388,
-              "file:internal/shedadapters/round_test.go": 2436,
+              "file:internal/shedadapters/round_test.go": 2340,
               "file:internal/shedadapters/round_unix_test.go": 480,
-              "file:internal/shedadapters/roundcontext_test.go": 6408,
+              "file:internal/shedadapters/roundcontext_test.go": 6264,
+              "file:internal/shedadapters/roundfiles_test.go": 5220,
               "file:internal/shedadapters/roundsnapshot_test.go": 1800,
               "file:internal/shedadapters/rubric_test.go": 2880,
               "file:internal/shedadapters/sessionusage_test.go": 3504,
@@ -1750,6 +1751,30 @@
         "9569b99f4405bac3103b4f4d8ceff12f9a329881"
       ]
     },
+    "33": {
+      "slug": "shedadapters-cap-rules",
+      "cards": [
+        "33-shedadapters-cap-rules"
+      ],
+      "cardHashes": {
+        "33-shedadapters-cap-rules": "d9cdd81a9ddb562fe214ff29fd9e315b72bb5a77ddb697bb96e9d3b3c9f230d1"
+      },
+      "startSha": "9569b99f4405bac3103b4f4d8ceff12f9a329881",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T07:25:41Z",
+      "begunAt": "2026-12-20T07:25:41Z",
+      "endedAt": "2026-12-20T07:44:33Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "33-shedadapters-cap-rules",
+        "status": "done",
+        "head_sha": "e516edc9cc6a127c8a49df5d131917258b22dac4"
+      },
+      "cardShas": [
+        "e516edc9cc6a127c8a49df5d131917258b22dac4"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -2048,6 +2073,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-20T07:07:45Z"
+    },
+    {
+      "batch": 33,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/33-shedadapters-cap-rules-a1.yaml",
+      "strandGuid": "e671a606d829be245cf3d1f96848aad0",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T07:25:41Z"
     }
   ],
   "batchEnds": {
@@ -2063,10 +2098,11 @@
     "30": "5c58a642b1781076e904a76112110ef36e2987c0",
     "31": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4",
     "32": "9569b99f4405bac3103b4f4d8ceff12f9a329881",
+    "33": "e516edc9cc6a127c8a49df5d131917258b22dac4",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "9569b99f4405bac3103b4f4d8ceff12f9a329881"
+  "lastEnd": "e516edc9cc6a127c8a49df5d131917258b22dac4"
 }

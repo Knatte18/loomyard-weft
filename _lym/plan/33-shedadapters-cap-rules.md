@@ -2,18 +2,18 @@
 
 **Create:**
 - `internal/shedadapters/bouncercaprules.go`
-- `plan:internal/shedadapters#unconvergedFacts` -> `type unconvergedFacts struct`
-- `plan:internal/shedadapters#unconvergedStep` -> `type unconvergedStep int`
-- `plan:internal/shedadapters#decideUnconverged` -> `func decideUnconverged(facts unconvergedFacts) unconvergedStep`
-- `plan:internal/shedadapters#undecidedFacts` -> `type undecidedFacts struct`
-- `plan:internal/shedadapters#undecidedStep` -> `type undecidedStep int`
-- `plan:internal/shedadapters#decideUndecided` -> `func decideUndecided(facts undecidedFacts) undecidedStep`
-- `plan:internal/shedadapters#softCapFacts` -> `type softCapFacts struct`
-- `plan:internal/shedadapters#softCapStep` -> `type softCapStep int`
-- `plan:internal/shedadapters#decideSoftCap` -> `func decideSoftCap(facts softCapFacts) softCapStep`
-- `plan:internal/shedadapters#TestDecideUnconverged` -> `func TestDecideUnconverged(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideUndecided` -> `func TestDecideUndecided(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideSoftCap` -> `func TestDecideSoftCap(t *testing.T)`
+- `internal/shedadapters#unconvergedFacts`
+- `internal/shedadapters#unconvergedStep`
+- `internal/shedadapters#decideUnconverged`
+- `internal/shedadapters#undecidedFacts`
+- `internal/shedadapters#undecidedStep`
+- `internal/shedadapters#decideUndecided`
+- `internal/shedadapters#softCapFacts`
+- `internal/shedadapters#softCapStep`
+- `internal/shedadapters#decideSoftCap`
+- `internal/shedadapters#TestDecideUnconverged`
+- `internal/shedadapters#TestDecideUndecided`
+- `internal/shedadapters#TestDecideSoftCap`
 
 **Edit:**
 - `internal/shedadapters#Bouncer.settleUnconverged`

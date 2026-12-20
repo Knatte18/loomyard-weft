@@ -1,0 +1,16 @@
+status: OK
+head_sha: e516edc9cc6a127c8a49df5d131917258b22dac4
+journal: |
+  Card 33 is committed and the batch gate passed. New rules are in internal/shedadapters/bouncercaprules.go
+  (decideUnconverged, decideUndecided, decideSoftCap); tables TestDecideUnconverged, TestDecideUndecided,
+  TestDecideSoftCap in bouncercaprules_test.go are for the cut card to keep. Each needs tiergate.Require(t, 0).
+  internal/shedadapters/bouncer.go and its ratchet entry are now 2226 lines.
+  The card gate stated the test-count rise (420 against 414) with `lym gate baseline raise` for internal/shedadapters,
+  so the cut card still has to hold the package to its before figures.
+  The card gate does not run the file-length guard; run it with `--tier 0 ./cmd/lym -- -run` after a ratchet edit.
+reads:
+  - path: internal/shedadapters/bouncer.go
+    lines: 1230-1540
+    holds: "settle, settleUnconverged, retireContinue, atHardCap, acceptRound, settleUndecided and softCapRule"
+  - path: internal/shedadapters/bouncercaprules.go
+    holds: "the fact structs, step types and decide functions of the unconverged, undecided and soft-cap rules"

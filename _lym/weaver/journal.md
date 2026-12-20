@@ -231,3 +231,17 @@ Running goimports -w on the package after deleting moved helpers fixed every imp
 Reads:
 - `internal/shedadapters/bouncer_fixture_test.go`: the Bouncer rig: fixture, builders, harnesses, shuttle fakes, Bounces fakes, seam log and require assertions
 - `internal/shedadapters/roundfiles_test.go`: the ledger, review, round, escalation and decision writers and the archive assertions
+
+## Batch 33-shedadapters-cap-rules, attempt 1
+
+Card 33 is committed and the batch gate passed. New rules are in internal/shedadapters/bouncercaprules.go
+(decideUnconverged, decideUndecided, decideSoftCap); tables TestDecideUnconverged, TestDecideUndecided,
+TestDecideSoftCap in bouncercaprules_test.go are for the cut card to keep. Each needs tiergate.Require(t, 0).
+internal/shedadapters/bouncer.go and its ratchet entry are now 2226 lines.
+The card gate stated the test-count rise (420 against 414) with `lym gate baseline raise` for internal/shedadapters,
+so the cut card still has to hold the package to its before figures.
+The card gate does not run the file-length guard; run it with `--tier 0 ./cmd/lym -- -run` after a ratchet edit.
+
+Reads:
+- `internal/shedadapters/bouncer.go` lines 1230-1540: settle, settleUnconverged, retireContinue, atHardCap, acceptRound, settleUndecided and softCapRule
+- `internal/shedadapters/bouncercaprules.go`: the fact structs, step types and decide functions of the unconverged, undecided and soft-cap rules
