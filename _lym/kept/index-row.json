@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-runpusher",
+  "handle": "T29",
+  "title": "Fold runpusher tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b7aff5e504ea201625df231fa97e490f65a3c83a",
+  "landing_time": "2026-12-20T08:30:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
