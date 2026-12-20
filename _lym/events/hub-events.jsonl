@@ -11502,3 +11502,4 @@
 {"time":"2026-12-20T09:55:40.319420419Z","id":"46999156c63ceba8","machine":"neve","actor":"arbiter","slug":"farm-gate-drops-update-files","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-20T09:55:40.509483469Z","id":"c4a15558db644cde","machine":"neve","actor":"arbiter","slug":"farm-gate-drops-update-files","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-20T10:00:26.4960653Z","id":"fa5faed621cd19d6","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-wave-followup-a0c69b","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T10:00:50.492053538Z","id":"6214a2f31db4d5d7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 dobby-pass-wave-followup-a0c69b: depends_on; removed T15 test-cut-shed; removed U2 step-farm-gate-drops-up-f6c4fe7f","why":""}
