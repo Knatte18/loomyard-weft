@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:34:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:36:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-wsl-memory-48gb
+
+- 12-20 10:36 board-write by ly:orch: removed U1 septim-wsl-memory-48gb, because Operator: close U1; WSL autoMemoryReclaim at 32 GB is set on Septim and WSL restarted
+- 12-20 10:33 board-write by ly:orch: changed U1 septim-wsl-memory-48gb: body, brief, title, because Operator chose reclaim over raising the WSL cap to 48 GB, to keep room for gaming on Septim
+- 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
+- 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
 
 ## lym-long-lived-heap-cut
 
@@ -17,12 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
 - 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
-
-## U1 septim-wsl-memory-48gb
-
-- 12-20 10:33 board-write by ly:orch: changed U1 septim-wsl-memory-48gb: body, brief, title, because Operator chose reclaim over raising the WSL cap to 48 GB, to keep room for gaming on Septim
-- 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
-- 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -1699,7 +1700,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:48 landing by ly:DOBBY: farm-probe-wsl-only-on-wsl: landed as 57c226c714c4
 - 12-19 10:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.
 
 ## dobby-pass-pause-gate
 
