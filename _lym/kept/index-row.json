@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-shedcli",
+  "handle": "T30",
+  "title": "Fold shedcli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "be0265bc2a90dc457fb85d6cf5918abf9200c8c5",
+  "landing_time": "2026-12-20T08:30:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
