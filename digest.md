@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:13:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:13:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-branch-baseline-halt
 
+- 12-20 07:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:13 settle by ly:RELAY: batched the held-turn notice #10430 of ly:stale-branch-baseline-halt:code-burler-fix, because an answerer works on its question #10425
 - 12-20 07:12 settle by ly:RELAY: started an answerer for question #10425 from ly:stale-branch-baseline-halt:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
