@@ -31,6 +31,12 @@ Decision: Repeat the one tier2 farm measurement call once. A call that starts no
 
 Rationale: The failure is a truncated cgo file in a third-party package the diff never touches, a farm build-cache fault rather than a measurement; the Measure rule is about one figure, not one attempt at one.
 
+### Added after Discussion (parent, 2026-12-20): One more after call on the fixed tip
+
+Decision: Allow one more lym gate test --tier tier2 --host farm ./internal/shedcli on the fixed tip as the after figure. A measurement call counts only once it runs on a tree whose tests pass; no further calls after this one.
+
+Rationale: The repeat ran on a tree with a fold fault, so its figures are not an after figure; one green call on the tip is what the Measure section asks for.
+
 ## Constraints
 
 ## Auto-mode assumptions
