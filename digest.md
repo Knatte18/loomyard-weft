@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:21:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:22:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 09:22 settle by ly:RELAY: relayed ly:orch's answer to question #10540 to ly:dobby-pass-wave-c21aa2-decisions:darn, because the orch answered the forward of the question
 - 12-20 09:21 settle by ly:orch: decision add: Measure: cite the study as before, no live sample, no after call, because The installed lym runs the old code, so no after figure can be taken inside the run, and a live ps loop on Neve reads a dobby driving other runs without adding to the study's figure.
 - 12-20 09:21 settle by ly:RELAY: handed question #10540 on to ly:orch, because the answerer escalated: The records do not settle this, so it falls under "a design choice the record leaves open" and "a view across runs". The entry's Wanted says "Measure the dobby's direct child starts per hour before and after on a hub driving several runs, and state both in the change description", and the decision record's Goal repeats it, with empty Decisions and Acceptance criteria and no "Added after Discussion" entry. Nothing says whether the after figure may be left for after deploy, which would leave that line partly unmet, or whether a board note should carry it (a board write is the orch's call). The new before sample in (2) reads the live prime dobby on Neve while it drives other runs, and the record names no such sample or its limits. For (1): the report the entry cites gives the before figure ("Direct children of the dobby | 231 | 269" over 3,087 s; "161 per hour are `lym loom pusher` processes"), and it looks sufficient without (2). The orch still has to decide (2) and (3).
 - 12-20 09:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
