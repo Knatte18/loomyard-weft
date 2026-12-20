@@ -1,6 +1,6 @@
 # A farm tier2 run fails vet on a truncated cgo file of an untouched dependency
 
-`farm-vet-truncated-cgo-file` · Note · bug, farm, gate
+`farm-vet-truncated-cgo-file` · Task · bug, farm, gate · draft
 
 ## What happened
 
