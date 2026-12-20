@@ -1,6 +1,6 @@
 # Fold adoptcli tests into a few broad flows that build fixtures once
 
-`test-fold-adoptcli` · Task · enhancement, testkit · running · PR-Review
+`test-fold-adoptcli` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
