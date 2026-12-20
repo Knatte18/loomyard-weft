@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-preflight",
+  "handle": "T31",
+  "title": "Fold preflight tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1856bd6115a0e4c23c59d600b07812d4b11a9961",
+  "landing_time": "2026-12-20T08:30:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
