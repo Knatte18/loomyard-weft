@@ -38,3 +38,9 @@ Rationale: The earlier after call failed on a test-count budget finding, and the
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-d7015e -->
+- Ruled by arbiter on 2026-12-20, on finding F1, at round 1 at Code-Bouncer of run test-fold-forkaudit: Finding is wrong: package_costs tier 2 latest for tools/forkaudit is 174 processes / 138 git calls, measured 2026-12-20T09:02:57 on septim, the tier2 call 1797753775128515245-524764 on tip e7f0057c3 the record names (317/268 is the tier 2 baseline); the summary's after figures stand unchanged.
+<!-- /lym:ruling arbiter-r1-d7015e -->
