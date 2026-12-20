@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:44:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:44:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 dobby-pass-wave-followup-b9e723
 
+- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: released, status draft → none, because Full auto: release the drafted member of unattended-nights, chained on its overlaps
 - 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Chain on the shared paths the autonomy offer names before release
 - 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
 - 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
