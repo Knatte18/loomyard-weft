@@ -1,6 +1,8 @@
 # Finalize a beam once its recorded pull request is merged
 
-`beam-ready-auto-finalize` · Note · feature, landing, dobby
+`beam-ready-auto-finalize` · Task · feature, landing, dobby · draft
+
+Depends on: [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md)
 
 Comment on [issue #528](https://github.com/Knatte18/loomyard/issues/528):
 
