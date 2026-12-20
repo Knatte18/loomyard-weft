@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:34:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:34:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-tendercli
+
+- 12-20 07:34 settle by ly:RELAY: relayed the answerer's answer to question #10450 to ly:test-fold-tendercli:darn, because the answerer answered within the run's records
+- 12-20 07:34 settle by ly:RELAY: started an answerer for question #10450 from ly:test-fold-tendercli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:28 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T26 test-fold-tendercli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T26 test-fold-tendercli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T26 test-fold-tendercli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-heddleengine
 
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T27 test-fold-heddleengine: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T27 test-fold-heddleengine: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T27 test-fold-heddleengine (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-tendercli
-
-- 12-20 07:34 settle by ly:RELAY: started an answerer for question #10450 from ly:test-fold-tendercli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:28 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:01 board-write by ly:orch: changed T26 test-fold-tendercli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T26 test-fold-tendercli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T26 test-fold-tendercli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-gate-report
 
