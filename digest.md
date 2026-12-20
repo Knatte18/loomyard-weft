@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:06:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:07:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-lacks-file-entries
+
+- 12-20 10:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round.
+- 12-20 09:30 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T20 farm-bad-build-cache-entry
 
@@ -129,13 +137,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
-
-## heddle-launch-lacks-file-entries
-
-- 12-20 09:30 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## farm-ram-root-from-memory
 
@@ -1669,10 +1670,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## run-scripts-in-repo-language
 
 - 12-19 10:31 landing by ly:DOBBY: run-scripts-in-repo-language: landed as 98be4f72af6a
-- 12-19 10:06 settle by ly:RELAY: dropped the run-watch item of run-scripts-in-repo-language, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 10:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed.
 
 ## git-call-census
 
