@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-tenting",
+  "handle": "T33",
+  "title": "Fold tenting tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "27814d2ccbe6d73b4de9b5a45e183fda7b102eb8",
+  "landing_time": "2026-12-20T08:50:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
