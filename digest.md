@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:21:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:21:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
 
+- 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 21:21 settle by ly:RELAY: relayed ly:orch's answer to question #10402 to ly:test-cut-webster:code-burler-fix, because the orch answered the forward of the question
 - 12-19 21:21 settle by ly:RELAY: handed question #10402 on to ly:orch, because the answerer escalated: The run's records do not say how to pass the verify gate when the farm runs another lym build. The board entry asks only that "Every gate passes." The decision record and the plan name no other way to run the verify, and lym gate timed-host-rule covers only timed calls whose times are compared, not a verify. Two of the orch cases hold. It needs a view across runs and machines (septim's lym build, this hub's, a release on neve), and installing a build there or accepting a local verify pass in place of the farm's is outside what the records grant. The asker reports that lym gate test --gate code-burler-fix --host local passed at head fe7a460b6 (1818 discovered, 0 failed, 6 skipped), as did the cmd/lym file-length test it skips; I did not verify either result. Farm runs septim lym build db05ed9faf4e, the hub's is 78a670ff7418, and neve holds no verified release, as the asker reports.
