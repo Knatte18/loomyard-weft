@@ -1,6 +1,6 @@
 # Session launches without heddle file entries when the Bolt checkout stays locked for 30s
 
-`heddle-launch-lacks-file-entries` · Task · bug, heddle, shuttle · running · Code-Bouncer
+`heddle-launch-lacks-file-entries` · Task · bug, heddle, shuttle · running · Drift-Recheck
 
 Imported from [issue #526](https://github.com/Knatte18/loomyard/issues/526).
 
