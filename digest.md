@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:30:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:30:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 dobby-pass-wave-followup-ac39a7
 
+- 12-20 10:30 board-write by ly:triage: changed T15 dobby-pass-wave-followup-ac39a7: depends_on, because Release of the task from note dobby-pass-wave-followup-ac39a7: the waits of the triage line, plus dobby-pass-wave-c21aa2-decisions, whose unlanded hosted pusher the body builds on.
 - 12-20 10:30 board-write by ly:triage: changed T15 dobby-pass-wave-followup-ac39a7: handle E2 → T15, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of lone note dobby-pass-wave-followup-ac39a7: enhancement makes a darn task; solid since it cancels a running pusher around its lock (data risk).
 - 12-20 10:29 board-write by operator: created E2 dobby-pass-wave-followup-ac39a7 (note)
 
