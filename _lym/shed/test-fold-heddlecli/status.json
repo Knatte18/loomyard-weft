@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,40 @@
       "output": "",
       "at": "2026-12-20T08:48:16Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-heddlecli/_lym/landing/summary.md",
+      "at": "2026-12-20T08:49:50Z",
+      "started_at": "2026-12-20T08:48:17Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T08:49:17.22175231Z",
+          "end": "2026-12-20T08:49:17.235002964Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T08:49:17.319114942Z",
+          "end": "2026-12-20T08:49:17.319145769Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-20T08:49:17.385801728Z",
+          "end": "2026-12-20T08:49:17.385911384Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-20T08:49:17.417111348Z",
+          "end": "2026-12-20T08:49:49.665204967Z"
+        }
+      ]
     }
   ],
   "product": {
