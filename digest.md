@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:09:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:09:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 landing-solo-paths-and-outage
+
+- 12-20 10:09 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: released, status draft → none, because Release the merged task at full auto
+- 12-20 10:08 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
+- 12-20 10:08 board-write by ly:orch: changed T6 beam-ready-own-squash-merge: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T1 landing-solo-paths-and-outage (task); merged T1 landing-batch-ke-followup-377eee into landing-solo-paths-and-outage; merged T4 landing-lock-held-through-outage into landing-solo-paths-and-outage, because Operator: merge small issues into larger tasks; both are landing-batch-keeps-place follow-ups in the same files
 
 ## T2 farm-faults-are-infra-faults
 
@@ -20,11 +26,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 10:09 board-write by ly:orch: changed T4 gate-outputs-agents-guess-at: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
 - 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
-
-## T1 landing-solo-paths-and-outage
-
-- 12-20 10:08 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
-- 12-20 10:08 board-write by ly:orch: changed T6 beam-ready-own-squash-merge: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T1 landing-solo-paths-and-outage (task); merged T1 landing-batch-ke-followup-377eee into landing-solo-paths-and-outage; merged T4 landing-lock-held-through-outage into landing-solo-paths-and-outage, because Operator: merge small issues into larger tasks; both are landing-batch-keeps-place follow-ups in the same files
 
 ## heddle-launch-lacks-file-entries
 
