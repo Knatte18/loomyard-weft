@@ -11506,3 +11506,4 @@
 {"time":"2026-12-20T10:00:58.256945151Z","id":"a52f58d057c6ec85","machine":"neve","actor":"operator","handle":"T8","slug":"move-declaration-verb","kind":"board-write","what":"removed T8 move-declaration-verb","why":""}
 {"time":"2026-12-20T10:01:17.360218955Z","id":"2b5aa27100bd11c0","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-20T10:02:36.206861525Z","id":"4fbb956e7603c3e0","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
+{"time":"2026-12-20T10:02:36.383535598Z","id":"6651f65cb6d121a6","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 2 batched events to the orch: 91a61f4a18d65fae, 105496e10eeef85f","why":""}
