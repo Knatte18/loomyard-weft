@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:26:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:26:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-launch-lacks-file-entries
 
+- 12-20 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 10:26 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, hard cap, no BLOCKING finding, green gate). Ruling F2: accept the gap that the Bolt lock's holder is not named, as rulings arbiter-r1-827d24 and parent-cdd87b already do; naming it needs internal/lock to record a holder, outside the entry's touches; the follow-up note is filed again with valid labels fsutil, heddle, since the first filing was refused over label lock. F1 (design, doc comment of Renderer.read) is answered by the fix in place, commits 2c0523b25 and 3f79c2fef.
 - 12-20 10:08 settle by ly:orch: resume, because Round 1 settled by ruling F2 and F3
 - 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -1681,8 +1682,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-machines-live-trial
 
 - 12-19 10:42 landing by ly:DOBBY: peer-machines-live-trial: landed as c854015eb968
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-e65dc38c, because the run moved on from where its agent asked for the operator's step
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-862009c9, because the run moved on from where its agent asked for the operator's step
 
 ## run-scripts-in-repo-language
 
