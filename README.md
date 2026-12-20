@@ -15,7 +15,7 @@ As read on `neve`.
 | --- | --- |
 | Gate slots | `2` |
 | Farm | **farm** |
-| Intake | every `60` min, triage wait `1` h; automatic, since the root's autonomy is full |
+| Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
 | Re-login | `A [1]` 10d 9h left, until Dec 30 19:48 UTC; `B [2]` 7d 23h left, until Dec 28 09:40 UTC |
