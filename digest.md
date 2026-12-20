@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:05:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:05:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-skew-refusal-way-forward
+
+- 12-20 09:05 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: handle B3 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note farm-skew-refusal-way-forward: a bug note with several faults becomes a solid darn task
 
 ## T8 move-declaration-verb
 
