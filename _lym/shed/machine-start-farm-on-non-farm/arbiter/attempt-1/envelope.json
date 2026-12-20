@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Review escalated with cause decision on one finding, F3 (decision, LOW). The task's scope is closed, and the record's Decisions section is empty, so neither the board entry nor the record settles F3. The board entry's Wanted bullets name only `lym machine start`: it starts no farm server on a machine that serves no peer, and a machine start whose only failure is an unused part reports success. F3 is about `lym peer start`, the enabled boot unit (WantedBy=default.target) and `lym peer approve`. All three are paths the Goal does not cover, so changing them would widen the scope. I ruled to accept the gap and file the work as a follow-up note. The round has no open BLOCKING finding and its live gate is not red (the escalation reads live_red false). The fixer fixed F1, F2 and F4 (commits e167d3c07 and 19667093a), so the ruling leaves no fixer work, and I closed the segment with an accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept machine-start-farm-on-non-farm --why \"Arbiter ruling F3: accept the gap. lym peer start, the boot unit and lym peer approve lie outside the Goal, which covers only lym machine start; the work goes to a board note. Round 1 has no open BLOCKING finding and a green live gate; F1, F2 and F4 are fixed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/machine-start-farm-on-non-farm/_lym/shed/machine-start-farm-on-non-farm/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/machine-start-farm-on-non-farm/_lym/shed/machine-start-farm-on-non-farm/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step machine-start-farm-on-non-farm --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap. The Goal covers only `lym machine start`, so `lym peer start`, the boot unit and `lym peer approve` stay as they are in this run, and the work goes to a follow-up note.",
+      "follow_up": {
+        "title": "Gate peer start and the boot unit on an accepted hub",
+        "body": "On a machine that serves no peer's hub, `lym peer start` (internal/peercli/start.go keepAndStart) still keeps and starts the own-user farm server and runs its swap probe, because it gates only on own-user mode and ServingOff. It exits non-zero when that start fails. The enabled farm-server unit (lymnet/farmserve/units.go OwnUserServerUnit, WantedBy=default.target) probes again at every boot. Neve is one such machine: it only uses septim as its farm and keeps its own swap file. There is a second gap: `lym machine start` now starts the server only while an approved peer has an accepted hub, and internal/peercli/approve.go starts no process. So a machine without a usable unit that approves its first hub gets no server until the next start. Wanted: gate keepAndStart's OwnUserServer start and unit keep on an accepted hub, as `lym machine start` now does. Also, have `lym peer approve` start the own-user server, or name `lym machine start` as its next step, when it adds the machine's first accepted hub. The machine-start-farm-on-non-farm run left this out because its Goal covers only `lym machine start`.",
+        "labels": [
+          "farm"
+        ]
+      }
+    }
+  ]
+}
