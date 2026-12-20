@@ -1,6 +1,6 @@
 # Fold tenting tests into a few broad flows that build fixtures once
 
-`test-fold-tenting` · Task · enhancement, testkit
+`test-fold-tenting` · Task · enhancement, testkit · starting · Worktree-Create
 
 ## Why
 
