@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:54 settle by ly:RELAY: filed the user note step-dobby-pass-wave-c2-73038ac1 for dobby-pass-wave-c21aa2-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-20 10:53 settle by ly:RELAY: started an answerer for question #10610 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
