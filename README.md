@@ -47,7 +47,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Code-Bouncer | neve | `A [1]` | 19h<br>19h | testkit |
+| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Code-Bouncer | neve | `B [2]` | 19h<br>19h | testkit |
 | T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Weave · Weaver | neve | `B [2]` | 19h<br>18h | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
@@ -70,8 +70,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light | Describe | neve | `B [2]` | 2h<br>2h | shed, shuttle |
-| T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 20m<br>18m | process, webster, quarry |
+| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light | PR-Review | neve | `B [2]` | 2h<br>2h | shed, shuttle |
+| T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | Code-Burler-Review | neve | `B [2]` | 21m<br>18m | process, webster, quarry |
 | T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine<br>• `beam: land_notice on` | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 11h<br>2h | loom, gate, landing |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Darn-Write | neve | `B [2]` | 12h<br>16m |  |
 | T13 | **A beam bring-up acts on the prime orch strand name when its own strand is unlisted** | [`beam-orch-strand-unlisted-name`](design-beam-orch-strand-unlisted-name.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 12h<br>12h | orch, creel |
