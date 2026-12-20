@@ -46,4 +46,13 @@ Build the measurement into lym instead, so a run takes it with no operator step:
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - agent-home-row-not-agent-view (class consistency, severity MEDIUM, open in rounds 1)
+  - events-file-writable-by-restore (class design, severity MEDIUM, open in rounds 1)
+  - nuget-node-count-claim-unmeasured (class design, severity MEDIUM, open in rounds 1)
+  - udp-unfenced-uncounted-unstated (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
