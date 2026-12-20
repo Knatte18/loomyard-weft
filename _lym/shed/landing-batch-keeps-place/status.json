@@ -230,7 +230,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/landing-batch-keeps-place/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-20T09:36:30Z",
-      "started_at": "2026-12-20T09:35:35Z"
+      "started_at": "2026-12-20T09:35:35Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261220T093631.941136303Z-2"
     }
   ],
   "product": {
