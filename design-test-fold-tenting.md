@@ -1,6 +1,6 @@
 # Fold tenting tests into a few broad flows that build fixtures once
 
-`test-fold-tenting` · Task · enhancement, testkit · running · Record-Write
+`test-fold-tenting` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Why
 
