@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:06:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:07:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-vet-truncated-cgo-file
+
+- 12-20 09:07 board-write by ly:orch: changed T2 farm-vet-truncated-cgo-file: body, issues; merged B2 farm-vet-empty-cgo-tier1 into farm-vet-truncated-cgo-file, because Triage escalation option 1: issue #524 is the same empty cgo file fault in tier1, so it folds into the task that already owns it.
+- 12-20 07:49 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: released, status draft → none, because triage agent: release the darn bug task made from its note, waits set
+- 12-20 07:49 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: touches, because triage agent: narrow touches to where the farm run result is judged, so it does not overlap report.go and ratchet.go
+- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the line names the first two waits; the board notice asks to chain after finalize-unrun-gate-escalation on internal/gatecli
+- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the triage line names both waits; both tasks touch lymnet/farmserve
+- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: lone bug note farm-vet-truncated-cgo-file becomes a darn task by the board entry-types bug rule; solid because a trim racing a running build is a data risk
+- 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
 
 ## T10 heddle-launch-lacks-file-entries
 
@@ -326,15 +336,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T24 test-fold-hubgeom: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T24 test-fold-hubgeom: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T2 farm-vet-truncated-cgo-file
-
-- 12-20 07:49 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: released, status draft → none, because triage agent: release the darn bug task made from its note, waits set
-- 12-20 07:49 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: touches, because triage agent: narrow touches to where the farm run result is judged, so it does not overlap report.go and ratchet.go
-- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the line names the first two waits; the board notice asks to chain after finalize-unrun-gate-escalation on internal/gatecli
-- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the triage line names both waits; both tasks touch lymnet/farmserve
-- 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: lone bug note farm-vet-truncated-cgo-file becomes a darn task by the board entry-types bug rule; solid because a trim racing a running build is a data risk
-- 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
 
 ## test-fold-heddleengine
 
