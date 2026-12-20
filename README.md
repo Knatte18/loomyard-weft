@@ -43,7 +43,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 18h · Owner `neve`
 
-### Running (10)
+### Running (11)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,14 +57,14 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T31 | **Fold preflight tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflight processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflight`](design-test-fold-preflight.md) | darn | Code-Burler-Fix | neve | `A [1]` | 11h<br>11h | testkit |
 | T32 | **Fold forkaudit tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut tools/forkaudit processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-forkaudit`](design-test-fold-forkaudit.md) | darn | Code-Burler-Review | neve | `A [1]` | 11h<br>11h | testkit |
 | T33 | **Fold tenting tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/tenting processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-tenting`](design-test-fold-tenting.md) | darn | Darn-Write | neve | `A [1]` | 11h<br>11h | testkit |
+| T35 | **Fold heddlecli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddlecli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddlecli`](design-test-fold-heddlecli.md) | darn | starting · Worktree-Create | neve |  | 11h<br>11h | testkit |
 
-### Ready (3)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T35 | **Fold heddlecli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddlecli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddlecli`](design-test-fold-heddlecli.md) | darn |  | 1 |  | 11h<br>11h | testkit |
-| T36 | **Fold preflightshed tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflightshed processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflightshed`](design-test-fold-preflightshed.md) | darn |  | 2 |  | 11h<br>11h | testkit |
-| T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn |  | 3 |  | 11h<br>11h | testkit |
+| T36 | **Fold preflightshed tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflightshed processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflightshed`](design-test-fold-preflightshed.md) | darn |  | 1 |  | 11h<br>11h | testkit |
+| T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn |  | 2 |  | 11h<br>11h | testkit |
 
 ### Layer A (2)
 
@@ -101,8 +101,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 5 |  | 1h<br>1h | shed, shuttle |
-| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 4 |  | 11h<br>11h | preflight, fabric |
+| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 4 |  | 1h<br>1h | shed, shuttle |
+| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 3 |  | 11h<br>11h | preflight, fabric |
 
 ### Layer A (3)
 
