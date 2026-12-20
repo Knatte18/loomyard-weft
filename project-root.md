@@ -63,7 +63,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 11m<br>7m | landing, dobby |
+| T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 12m<br>7m | landing, dobby |
 
 ## Operator steps (1)
 
