@@ -1,6 +1,6 @@
 # remove-card leaves stale card numbers in ranges and table cells
 
-`remove-card-table-cell-numbers` · Note · bug, loom, parsers
+`remove-card-table-cell-numbers` · Task · bug, loom, parsers · draft
 
 Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).
 
@@ -11,5 +11,8 @@ From the note: "Neither shows under `prose_mentions`, and `validate-plan` passes
 **Why it is abnormal.** The renumbered plan refers to the wrong cards, and no lym output or validation says so. The references had to be found by grep and fixed by hand.
 
 **What to do.** Rewrite both ends of a range and the card numbers in table cells, or at least list them under `prose_mentions`.
+
+The task `remove-card-ranged-references` covers ranges and mixed lists and lands first:
+read what it built, and do only what remains, table cells included.
 
 Provenance: test-cut-cli-misc/burler-plan-r1.md
