@@ -1,6 +1,6 @@
 # A beam bring-up acts on the prime orch strand name when its own strand is unlisted
 
-`beam-orch-strand-unlisted-name` · Task · bug, orch, creel · running · Drift-Await
+`beam-orch-strand-unlisted-name` · Task · bug, orch, creel · running · Drift-Expect
 
 ## Seen
 
