@@ -2,6 +2,8 @@
 
 `landing-batch-ke-followup-377eee` · Task · enhancement, landing, loom · draft
 
+Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md)
+
 A landing that takes or drops a pull request, and a run whose fixer change its pre-verify did not judge at the task head, still land alone while other live runs wait in the landing queue.
 Each waiting run then has to merge the moved parent and run its landing gate again.
 The landing-batch-keeps-place run accepted these paths as exceptions, because batching them needs a design that fixing the no-failed-run batch gate did not cover.
