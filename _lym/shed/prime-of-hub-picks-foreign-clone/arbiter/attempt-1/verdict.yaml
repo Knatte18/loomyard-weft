@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Bouncer escalated with cause decision and no refusal. The task's scope is closed and round 1 is below the hard cap.
+  F1, the BLOCKING finding, is closed: the verifier found the TestListHubs literal fixed in 7324d41d9 and c8cfad4a5, and tier 1 of internal/viewcli passes at d7818a3fb.
+  The fixer fixed F3 and F4. The fixer report says tier 1 of internal/hubgeom, internal/viewcli and internal/machinesetup passed.
+  F2 is the one decision finding. The decision record has no Decisions entry, so the ruling reads how far the first Wanted bullet reaches.
+  The bullet's goal is that PrimeOfHub skips any git checkout in the hub directory other than the hub's own.
+  A registry route would match on the GitHub repository the hub works on. A frozen clone of that same repository, such as a loomyard clone kept in the loomyard hub, would then count as a claimant, and PrimeOfHub would fail with two primes instead of skipping it.
+  The change description gives this reason, and it holds against the code: hubregistry.RepositoryName reads only the prime's origin URL.
+  Every worktree a hub makes has its records sibling, so the sibling test alone meets the bullet.
+  The gap is accepted: a prime whose records sibling is missing now gets PrimeOfHub's zero-prime refusal, and that refusal's way forward names restoring the missing records sibling.
+  The ruling leaves no fixer work, no BLOCKING finding is open and the gate is green, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept prime-of-hub-picks-foreign-clone --why "Arbiter ruling F2: the records-sibling test meets the first Wanted bullet; a registry route would admit a frozen clone of the hub's own repository, the case the entry asks to skip. F1 is closed by the verifier with tier 1 of internal/viewcli green; F3 and F4 were fixed; no BLOCKING finding is open and the rulings leave no fixer work."
+rulings:
+  - finding: F2
+    call: |-
+      Option (b). The records-sibling test, with a main worktree inside the hub, meets the first Wanted bullet, and the registry route is not built. A route matching the hub's registry repository would admit a frozen clone of that same repository, which the bullet asks to skip. The accepted gap: a prime with no records sibling now gets the zero-prime refusal, and that refusal names the restore.

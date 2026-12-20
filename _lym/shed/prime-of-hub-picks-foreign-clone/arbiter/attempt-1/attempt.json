@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-20T11:26:23.599683407+01:00",
+  "deadline": "2026-12-20T11:56:23.599683407+01:00",
+  "strand_guid": "33e687a028bcd2400c56732843ba8db8",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/_lym/shed/prime-of-hub-picks-foreign-clone/drive-reports/drive-envelope-20261220-112623-6e4a.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/_lym/shed/prime-of-hub-picks-foreign-clone/drive-reports/drive-report-20261220-112623-0869.md",
+  "snapshot": {
+    "head": "d7818a3fb56e0c6fce953e9d570e82411163dd52",
+    "branch": "prime-of-hub-picks-foreign-clone",
+    "dirty": {}
+  }
+}
