@@ -843,6 +843,27 @@
       "body": "Imported from [issue #524](https://github.com/Knatte18/loomyard/issues/524).\n\n## What happened\n\nA guard tier1 gate run on a farm machine failed in `go vet`, with no test started.\nThe note (the peer's host name is replaced by `\u003cpeer\u003e`):\n\n\u003e The guard tier1 failure was a `go vet` error in the `tree-sitter-typescript` bindings (`_cgo_import.go:1:1: expected 'package', found 'EOF'`) on the farm machine `\u003cpeer\u003e`, with no test started.\n\u003e The same command on the same tree passed on the same machine, so no change in this worktree caused it; an empty generated cgo file there is the likely source.\n\n## Why it is abnormal\n\nThe gate reported a failure that the tree under test did not cause, and a fixer was spent on it.\nThe empty generated file is the note author's inference, not a confirmed cause.\n\n## What to do\n\nFind how a farm run can see an empty generated cgo file, for example a truncated build cache entry after an interrupted run or a machine stop.\nHave the gate class a vet failure of this shape in a generated file as infrastructure, and retry it with that cache entry rebuilt.\n\nProvenance: test-fold-hardencli/gate-fixer-darn-write.md\n",
       "created": "2026-12-20T09:03:41Z",
       "revised": "2026-12-20T09:03:41Z"
+    },
+    {
+      "id": 3203,
+      "handle": "B3",
+      "slug": "farm-skew-refusal-way-forward",
+      "title": "Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [
+        523
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #523](https://github.com/Knatte18/loomyard/issues/523).\n\n## What happened\n\n`lym gate test` waited for a farm slot, then refused the call because the farm peer ran a different `lym` build than the hub.\nTwo runs met this.\n\nOne note (the peer's host name is replaced by `\u003cpeer\u003e`):\n\n\u003e `lym gate test` waited for a farm slot, then refused the call because the farm on \u003cpeer\u003e runs a different `lym` build than this hub.\n\u003e The refusal says the hub's gate runs stay on this machine, yet the same call kept refusing until `--host local` was added.\n\u003e Its way forward names peer steps and not that flag.\n\nThe other (same replacement):\n\n\u003e The first full gate call ended in exit 1 after two long slot waits, although tier0 and tier1 had passed:\n\u003e the farm peer \u003cpeer\u003e ran another lym build than the hub (d99d7cde19f6 against 14df23bf77a0), and the refusal asked for steps only the operator can take.\n\u003e The same command passed on the next call with no change to the machine.\n\n## Why it is abnormal\n\n- The skew is reported only after the slot wait, and after other tiers have already run.\n- The refusal says gate runs stay on this machine, but the next identical call refuses again.\n- The way forward names only operator-only peer steps and omits `--host local`, which an agent can use.\n- The same call passed once with no change to the machine, so the refusal is not stable between calls.\n\n## What to do\n\n- On a build skew, run the tier locally, or name `--host local` in the way forward.\n- Check the peer's build before queuing for a farm slot.\n- Make the refusal's claim that gate runs stay on this machine match what the next call does.\n\nProvenance: test-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md\n",
+      "created": "2026-12-20T09:03:49Z",
+      "revised": "2026-12-20T09:03:49Z"
     }
   ],
   "prime_owner": "neve",
