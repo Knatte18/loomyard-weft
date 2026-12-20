@@ -113,7 +113,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid |  |  |  | 0m<br>0m | landing, loom |
+| T1 | `draft` **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid | T3<br>T39<br>T11<br>T14<br>T22 |  |  | 0m<br>0m | landing, loom |
 
 ### Operator steps (1)
 
