@@ -153,9 +153,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-shed"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/battenshed",
         "internal/battencli",
@@ -188,39 +186,6 @@
       "body": "Test code outweighs production code (about 726,000 lines against 630,000 on 2026-12-19), built up from one narrow test per fix and finding.\nEach member task cuts one area the way the fabric engine was cut: rules moved into pure functions with table tests, a shared rig, a few broad flows, and the narrow tests deleted.",
       "created": "2026-12-19T14:11:18Z",
       "revised": "2026-12-19T14:20:29Z"
-    },
-    {
-      "id": 3137,
-      "handle": "T15",
-      "slug": "test-cut-shed",
-      "title": "Replace the shed packages' narrow tests with broad flows",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "tapestry",
-      "depends_on": [],
-      "touches": [
-        "internal/shedadapters",
-        "internal/loomshed",
-        "internal/shedrecipe",
-        "internal/shedengine",
-        "internal/shedverbs",
-        "internal/sheddriver"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\nReplace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.\nThe operator asked on 2026-12-19 for a large cut of the test code, which has outgrown the production code.\nNo percentage is set: cut what the method below allows.\n\n## Take the fabric engine's cut as the model\n\nRead these commits before Discussion and follow their method:\n\n- `836cd4121`: the decisions (rules) the engine made inside git-driven code moved into `internal/fabriccore` as pure functions over what was read, each with a table-driven test; the engine keeps the reads and side effects and asks the core for each decision.\n- `762fdbfba`: one shared test rig per package and the first broad flows.\n- `42172d7c2`: the narrow engine tests replaced by broad flow tests, once every rule had a table row.\n- `1031baff2` and `de651725f`: scenario tests collapsed and duplicates across layers cut.\n- `pattern/PATTERN-test-speed.md` holds the rules the gates check.\n\n## Method\n\n- Map each package's rules: decisions a test now proves through a real hub or git.\n- Move each such rule into a pure function, in the package or a core package beside it, with a table test.\n- Build one shared rig per package and a few broad flows that prove the reads, decisions and actions wire together.\n- Delete the narrow tests the table rows and flows cover, tests that re-check a rule a lower package tests, and tests that pin wording or one past finding.\n- Delete helpers and fixtures nothing uses after the cut.\n- Discussion may conclude that a package needs no rule move and only a fold; plan it lightly then.\n\n## Done when\n\n- No rule is left untested: each sits in a table row or a kept flow.\n- The change description gives each package's test lines and tier1 git calls before and after.\n- Every gate passes.\n\n## How to run it\n\nThe change is wide: hand each package to its own subagent in the plan's batches.",
-      "status": "done",
-      "created": "2026-12-19T14:20:40Z",
-      "revised": "2026-12-19T14:22:32Z",
-      "released": "2026-12-19T14:20:48Z",
-      "profile": "light",
-      "project": "test-cut",
-      "discussed": true,
-      "record_body_sha256": "2383c911a4e12d92c08b2759a2e688a4b0c4fc93c5c9f0560dbc70d9e7a2dbcd"
     },
     {
       "id": 3138,
@@ -849,25 +814,6 @@
       "created": "2026-12-20T09:41:29Z",
       "revised": "2026-12-20T09:41:29Z",
       "released": "2026-12-20T09:41:32Z"
-    },
-    {
-      "id": 3209,
-      "handle": "U2",
-      "slug": "step-farm-gate-drops-up-f6c4fe7f",
-      "title": "Operator step for farm-gate-drops-update-files, asked in question #10569",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:farm-gate-drops-update-files:code-burler-fix` of run `farm-gate-drops-update-files` asked, in its question #10569, for a step only the operator can take.\n\nThe step: `lym peer start`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-farm-gate-drops-up-f6c4fe7f\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-20T09:48:39Z",
-      "revised": "2026-12-20T09:48:39Z",
-      "triage_skip": "triage agent 2026-12-20: an operator-only step (lym peer start) asked by run farm-gate-drops-update-files; a user note is never a task"
     }
   ],
   "prime_owner": "neve",
