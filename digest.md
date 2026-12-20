@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-launch-lacks-file-entries
 
+- 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:08 settle by ly:RELAY: dropped the run-watch item of heddle-launch-lacks-file-entries, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round.
