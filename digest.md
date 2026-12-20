@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:05:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:06:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T20 farm-bad-build-cache-entry
@@ -1700,6 +1700,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:06 settle by ly:triage: the triage agent settled its line: tasks made: `card-gate-stale-fixer-reply` (`card-gate-stale-fixer-reply`, `cold-fixer-unformatted-file`, `card-gate-test-count-early`), `validate-plan-slot-wait-fallback` (`validate-plan-slot-wait-fallback`), `remove-card-table-cell-numbers` (`remove-card-table-cell-numbers`), `farm-bad-build-cache-entry` (`farm-bad-build-cache-entry`, `farm-short-of-space-mid-run`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `card-gate-stale-fixer-reply`, `validate-plan-slot-wait-fallback`, `remove-card-table-cell-numbers`, `farm-bad-build-cache-entry`, because Made four darn tasks from the seven notes, bundling the three card gate notes (profile solid) and the two farm machine notes (profile solid), with validate-plan and remove-card as single light tasks; set their waits and released all four, dropping only the waits that would close a cycle.
 - 12-20 10:04 settle by ly:AUTONOMY: started the triage agent ly:triage over card-gate-stale-fixer-reply, cold-fixer-unformatted-file, validate-plan-slot-wait-fallback, remove-card-table-cell-numbers, farm-bad-build-cache-entry, farm-short-of-space-mid-run, card-gate-test-count-early, because the note-to-task row gives the module the line's notes
 - 12-20 10:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-20 10:02 settle by ly:AUTONOMY: started the intake agent ly:intake over #535, #534, #533, #532, #531, #530, #529, because the intake row gives the module the timed intake
