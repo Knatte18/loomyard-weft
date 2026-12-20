@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 prime-of-hub-picks-foreign-clone
 
+- 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
 
 ## T4 landing-lock-held-through-outage
