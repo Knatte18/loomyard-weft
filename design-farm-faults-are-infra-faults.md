@@ -1,6 +1,6 @@
 # Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate
 
-`farm-faults-are-infra-faults` · Task · bug, farm, gate, landing · draft
+`farm-faults-are-infra-faults` · Task · bug, farm, gate, landing
 
 Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
 
