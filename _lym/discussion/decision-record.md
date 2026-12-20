@@ -278,3 +278,9 @@ Rationale: The branch choice is behaviour only this test holds, and no row or fl
 - Split `internal/gatecli` over cards by concern (scope and tiers, detached front, red-first, budget and green, farm), with the rig card first.
 - Hand each package's cards, and each `gatecli` concern group, to its own subagent in the plan's batches, as the entry asks.
 - D7's before costs need the `tier1` gate call before the first card that changes `internal/gatecli`.
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-88f48f -->
+- Ruled by arbiter on 2026-12-20, on finding F2, at round 1 at Code-Bouncer of run test-cut-gate-report: Keep all four removals: cards 3, 10, 11 and 14 ask for each under D2/D5 and the F6 decision, and the trailers' missing measured cause is accepted.
+<!-- /lym:ruling arbiter-r1-88f48f -->
