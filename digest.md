@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:42:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:42:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-loom-plan
+## T17 test-cut-loom-plan
 
+- 12-20 08:42 board-write by operator: replaced the decision record of T17 test-cut-loom-plan
 - 12-20 08:42 settle by ly:orch: decision add: Test-cut ledger: figures and removed tests, because Card 33 asks for the ledger in the record, since the Describe session reads the record; the lists pass the size one decision notice may carry, so the record names their file.
 - 12-20 08:41 settle by ly:RELAY: batched the held-turn notice #10527 of ly:test-cut-loom-plan:weaver, because an answerer works on its question #10526
 - 12-20 08:41 settle by ly:RELAY: started an answerer for question #10526 from ly:test-cut-loom-plan:weaver, because an answerer reads the run's records before its question reaches the orch
