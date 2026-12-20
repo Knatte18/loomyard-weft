@@ -524,7 +524,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-20, after a reboot, `lym machine start` on Neve reported `failed` because its `farm_server` start failed a probe:\n`/proc/swaps lists the swap /swapfile; way forward: run sudo swapoff -a and remove what turns each swap on at boot`.\nNeve serves no farm: it only uses septim as its farm, and the operator rules that Neve is never a farm for another machine.\nIts 34 GB swap file is the machine's own setup and stays.\n\n## Wanted\n\n- `lym machine start` starts no farm server on a machine that serves no peer, and so runs no swap probe there.\n- A machine start whose only failure is a part the machine does not use reports success.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Describe",
       "created": "2026-12-20T09:41:29Z",
       "revised": "2026-12-20T09:41:29Z",
       "released": "2026-12-20T09:41:32Z"
