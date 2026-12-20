@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:29:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:29:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 dobby-pass-wave-followup-ac39a7
-
-- 12-20 10:29 board-write by operator: created E2 dobby-pass-wave-followup-ac39a7 (note)
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 take choice (a), accept that a stalled hosted pusher holds its lock until the dobby restarts (already in the change description); fixer gives the owed entry a reason for an in_process holder that names a dobby restart as the way forward. F4 take choice (a), accept the process-wide round window (already a change-description design decision); fixer rewords the pusherCmd comment above gitrepo.SetPushRoundWindow, which no longer holds.
 - 12-20 09:22 settle by ly:RELAY: relayed ly:orch's answer to question #10540 to ly:dobby-pass-wave-c21aa2-decisions:darn, because the orch answered the forward of the question
@@ -22,6 +19,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
+
+## E2 dobby-pass-wave-followup-ac39a7
+
+- 12-20 10:29 board-write by operator: created E2 dobby-pass-wave-followup-ac39a7 (note)
 
 ## prime-of-hub-picks-foreign-clone
 
