@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:48:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:48:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:48 settle by ly:RELAY: filed the user note step-farm-gate-drops-up-f6c4fe7f for farm-gate-drops-update-files, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-20 09:48 settle by ly:RELAY: started an answerer for question #10569 from ly:farm-gate-drops-update-files:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-19 21:00 board-write by ly:orch: changed T21 farm-gate-drops-update-files: depends_on, because Both touch gatecli farm routing; T1 now goes first
