@@ -2,7 +2,7 @@
 
 `beam-ready-own-squash-merge` · Task · bug, landing
 
-Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md)
+Depends on: [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md)
 
 Imported from [issue #528](https://github.com/Knatte18/loomyard/issues/528).
 

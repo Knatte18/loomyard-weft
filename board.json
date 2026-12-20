@@ -420,42 +420,6 @@
       "profile": "light"
     },
     {
-      "id": 3195,
-      "handle": "T14",
-      "slug": "finalize-unrun-gate-escalation",
-      "title": "Finalize escalates a landing gate that never ran as a missing decision",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "landing",
-        "gate",
-        "farm"
-      ],
-      "issues": [
-        521
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "farm-ram-root-from-memory",
-        "merge-in-landing-old-commit",
-        "gate-test-output-hint"
-      ],
-      "touches": [
-        "internal/landingshed",
-        "internal/verifytree",
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #521](https://github.com/Knatte18/loomyard/issues/521).\n\n## What happened\n\nA run halted `blocked` at Finalize (`escalation-to-human`) because the landing gate never ran.\nThe farm ran another lym build than the hub, and no peer could take the tier.\nFrom the halt note:\n\n\u003e landing escalate: the fixer of Finalize found a fix that needs a decision the decision record does not make\n\u003e [...] No test failed and nothing compiled wrong, so there is nothing to fix on the task branch; I made no commit. The landing gate never ran: its log ends with the call's host as farm and no listed peer able to take tier2.\n\u003e [...] `lym gate status` still reports the same, with the farm `up: false`.\n\nThe way forward printed with the halt says to record a decision or to \"settle the conflict on the task branch so the record's decisions hold\".\n\n## Why it is abnormal\n\n- An unavailable gate host is an infrastructure fault, yet it reached a landing fixer as if the task branch had to be fixed.\n- It surfaced as a missing decision, and the way forward talks about a conflict on the branch that does not exist.\n- The run stopped although the gate might have run on the hub's own machine.\n\n## What to do\n\nHave Finalize tell \"the gate did not run\" apart from \"the gate failed\", and spawn no fixer for the former.\nHalt with a way forward that names the real remedy (install the hub's build on the farm, or allow a local run), or fall back to a local run where the run's decisions allow it.\n\nProvenance: test-fold-ideengine/loom-halt.md\n",
-      "created": "2026-12-20T07:08:01Z",
-      "revised": "2026-12-20T07:10:41Z",
-      "released": "2026-12-20T07:10:53Z",
-      "profile": "solid"
-    },
-    {
       "id": 3196,
       "handle": "T18",
       "slug": "cost-finding-baseline-provenance",
@@ -472,8 +436,7 @@
       "depends_on": [
         "farm-gate-drops-update-files",
         "lym-long-lived-heap-cut",
-        "gate-test-output-hint",
-        "finalize-unrun-gate-escalation"
+        "gate-test-output-hint"
       ],
       "touches": [
         "internal/gateslot",
@@ -484,7 +447,7 @@
       "brief": "",
       "body": "Imported from [issue #519](https://github.com/Knatte18/loomyard/issues/519).\n\n## What happened\n\n`lym gate test --tier 1` reported `cmd/lym` at about four times its CPU baseline, with every test passing.\nFrom the fixer's friction note:\n\n\u003e The finding does not say what the baseline was measured on or whether the parent tip shows the same cost, so telling the change's share from an existing rise took an extra run with one line removed, and the cause is still unknown.\n\n## Why it is abnormal\n\nThe finding asks the agent to cut the cost or raise the baseline, but gives no way to tell whether the change caused the rise.\n\n## What to do\n\nState in the cost budget finding where and on what the baseline was measured (commit, host class).\nState the parent tip's cost for the same package when it is recorded, or name the way to get it.\n\nProvenance: lym-idle-process-memory/burler-code-r1.md\n",
       "created": "2026-12-20T07:08:16Z",
-      "revised": "2026-12-20T07:10:26Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T07:10:58Z",
       "profile": "light"
     },
@@ -520,38 +483,6 @@
       "profile": "light"
     },
     {
-      "id": 3198,
-      "handle": "T2",
-      "slug": "farm-vet-truncated-cgo-file",
-      "title": "A farm tier2 run fails vet on a truncated cgo file of an untouched dependency",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [
-        524
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-ram-root-from-memory",
-        "finalize-unrun-gate-escalation"
-      ],
-      "touches": [
-        "lymnet/farmserve",
-        "internal/gatecli/farmattempt.go",
-        "internal/gatecli/tierrun.go"
-      ],
-      "isolated": false,
-      "brief": "Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary",
-      "body": "## What happened\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` from test-fold-shedcli ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only `internal/shedcli` test files, and the same vet passes on Neve.\n\n## Suspect\n\nThe farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nA trim, or a full root, that cuts a cgo build output a running build still reads would leave this empty file.\n\n## Wanted\n\nFind what left the file empty, and make the farm either keep a build's inputs whole or report the run as a farm fault that a caller reruns, rather than a failed gate.\n## Also seen in tier1 (issue #524)\n\nA guard tier1 run on the farm failed the same way, `_cgo_import.go:1:1: expected 'package', found 'EOF'` in the `tree-sitter-typescript` bindings, with no test started.\nThe same command on the same tree then passed on the same machine, and a fixer was spent on it.\n\n## Also wanted\n\nThe gate classes a vet failure of this shape in a generated file as an infrastructure fault, and retries it with that cache entry rebuilt, rather than reporting a failed gate.\n",
-      "created": "2026-12-20T07:48:11Z",
-      "revised": "2026-12-20T09:07:06Z",
-      "released": "2026-12-20T07:49:06Z",
-      "profile": "solid"
-    },
-    {
       "id": 3199,
       "handle": "T1",
       "slug": "landing-batch-ke-followup-377eee",
@@ -567,7 +498,6 @@
       "depends_on": [
         "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit",
-        "finalize-unrun-gate-escalation",
         "remove-card-ranged-references"
       ],
       "touches": [
@@ -579,7 +509,7 @@
       "brief": "",
       "body": "A landing that takes or drops a pull request, and a run whose fixer change its pre-verify did not judge at the task head, still land alone while other live runs wait in the landing queue.\nEach waiting run then has to merge the moved parent and run its landing gate again.\nThe landing-batch-keeps-place run accepted these paths as exceptions, because batching them needs a design that fixing the no-failed-run batch gate did not cover.\nThis task takes such landings into a batch, or has them wait behind the queued runs; its plan picks which, per path.\n\nThe arbiter of run landing-batch-keeps-place left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept as exceptions to Goal point 2 the three paths that still land alone while live runs wait: a landing that takes or drops a pull request (mayLead, landsAtOnce and dropsBeamRecord in internal/landingshed/finalize_batch.go), a run whose fixer change this pass's pre-verify did not judge at the task head (decideLead), and a failed landing-queue read in othersQueued (internal/landingshed/finalize_queue.go). The fixer adds a 'Remaining solo landings' line to _lym/landing/summary.md naming the three, and builds no batching for them.\n\n`othersQueued` is not on the main branch yet: it comes with landing-batch-keeps-place, so read the code after that task has landed.\n",
       "created": "2026-12-20T08:56:39Z",
-      "revised": "2026-12-20T08:57:19Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T08:57:24Z",
       "profile": "solid"
     },
@@ -599,7 +529,6 @@
       "recipe": "darn",
       "depends_on": [
         "merge-in-landing-old-commit",
-        "finalize-unrun-gate-escalation",
         "landing-batch-ke-followup-377eee"
       ],
       "touches": [
@@ -609,45 +538,8 @@
       "brief": "",
       "body": "Imported from [issue #528](https://github.com/Knatte18/loomyard/issues/528).\n\n## Seen\n\nA beam's branch was brought up to date with its parent, `main`, by `lym beam merge-parent`, before its pull request was opened.\nThe pull request was then squash-merged on GitHub, which is the repository's merge method.\n`lym beam ready \u003cbeam\u003e` refused afterwards with \"the parent branch holds commits the beam lacks\",\nnaming `lym beam merge-parent` as the way forward.\n\nThe only commit the beam lacked was the squash commit of its own pull request:\nits tree equals the beam's head, and every other commit of `main` was already in the beam's history.\nSo a second merge-in task had to run, with an empty diff, only to let the beam close.\n\n## Expected\n\nOnce the beam's recorded pull request is merged, `lym beam ready` accepts a parent whose only commits beyond the beam are that pull request's merge or squash commit,\nor any commits whose combined tree equals the beam's head;\nit never asks for a merge-in that changes nothing.\nThe same holds for the landing that follows: a beam whose work is already in its parent through its own pull request lands without another merge.\n\n## Issue comment, 2026-12-20\n\nThe same holds for `lym beam ready` itself: once the beam's recorded pull request is merged on GitHub, the beam's work is in its parent, so closing the beam (recording the landing, removing the pair, marking the project done) needs no separate ready step. lym should detect the merged pull request and finalize the beam on its own.\n\n## Scope\n\nThis task fixes what \"Seen\" and \"Expected\" state.\nThe automatic finalize in the issue comment is a new capability and is not part of it.",
       "created": "2026-12-20T09:03:17Z",
-      "revised": "2026-12-20T09:06:12Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T09:06:30Z",
-      "profile": "solid"
-    },
-    {
-      "id": 3203,
-      "handle": "T9",
-      "slug": "farm-skew-refusal-way-forward",
-      "title": "Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "farm",
-        "gate"
-      ],
-      "issues": [
-        523
-      ],
-      "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "farm-ram-root-from-memory",
-        "gate-test-output-hint",
-        "finalize-unrun-gate-escalation",
-        "cost-finding-baseline-provenance",
-        "farm-vet-truncated-cgo-file"
-      ],
-      "touches": [
-        "lymnet/farmlisten",
-        "lymnet/farmserve",
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #523](https://github.com/Knatte18/loomyard/issues/523).\n\n## What happened\n\n`lym gate test` waited for a farm slot, then refused the call because the farm peer ran a different `lym` build than the hub.\nTwo runs met this.\n\nOne note (the peer's host name is replaced by `\u003cpeer\u003e`):\n\n\u003e `lym gate test` waited for a farm slot, then refused the call because the farm on \u003cpeer\u003e runs a different `lym` build than this hub.\n\u003e The refusal says the hub's gate runs stay on this machine, yet the same call kept refusing until `--host local` was added.\n\u003e Its way forward names peer steps and not that flag.\n\nThe other (same replacement):\n\n\u003e The first full gate call ended in exit 1 after two long slot waits, although tier0 and tier1 had passed:\n\u003e the farm peer \u003cpeer\u003e ran another lym build than the hub (d99d7cde19f6 against 14df23bf77a0), and the refusal asked for steps only the operator can take.\n\u003e The same command passed on the next call with no change to the machine.\n\n## Why it is abnormal\n\n- The skew is reported only after the slot wait, and after other tiers have already run.\n- The refusal says gate runs stay on this machine, but the next identical call refuses again.\n- The way forward names only operator-only peer steps and omits `--host local`, which an agent can use.\n- The same call passed once with no change to the machine, so the refusal is not stable between calls.\n\n## What to do\n\n- Check the peer's build before queuing for a farm slot, so a skew is reported before any slot wait or tier runs.\n- Never fall back to `--host local` and never name it in the way forward: gate runs stay on the farm (operator rule).\n  On a skew, the call waits for the release to reach the peer and then runs there, or names that wait as its way forward.\n- Make the refusal text match what the next call does.\n\nProvenance: test-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md\n",
-      "created": "2026-12-20T09:03:49Z",
-      "revised": "2026-12-20T09:07:10Z",
-      "released": "2026-12-20T09:06:36Z",
       "profile": "solid"
     },
     {
@@ -721,7 +613,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "finalize-unrun-gate-escalation",
         "landing-batch-ke-followup-377eee"
       ],
       "touches": [
@@ -732,7 +623,7 @@
       "brief": "",
       "body": "## Seen\n\nlanding-batch-keeps-place bounds its reruns of a batch gate that fails with no failed run (`chainGateReruns`).\nAfter the bound the leader halts, its loop process ends, and the next lock holder's `takeBatch` skips the held entry because its owner is not live.\nThat holder gates a new chain without the halted run and lands ahead of it, so the halted run must merge and gate again.\nIts Code-Bouncer round 2 finding F13 was ruled option (a), but the round passed at its hard cap without building it.\n\n## Wanted\n\n- In the batch rerun loop, drop the `chainGateReruns` cap for a gate that fails with no failed run: keep gating the same chain under the batch's gate mark, with a backed-off wait before each call, until a call judges code or the context ends.\n- Do the same for a lone gate under the lock in `gateStop`.\n- The parent lock is held through a farm outage, so no queued run rebases or gates again (operator: hold the lock so the gate need not run again).\n- Reword the place claims in `internal/landingshed/doc.go`, `internal/landingqueue/doc.go` and the batch gate header to match.\n",
       "created": "2026-12-20T09:38:27Z",
-      "revised": "2026-12-20T09:38:48Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T09:38:30Z",
       "profile": "solid"
     },
@@ -806,10 +697,7 @@
         "farm-gate-drops-update-files",
         "lym-long-lived-heap-cut",
         "gate-test-output-hint",
-        "finalize-unrun-gate-escalation",
         "cost-finding-baseline-provenance",
-        "farm-vet-truncated-cgo-file",
-        "farm-skew-refusal-way-forward",
         "landing-lock-held-through-outage"
       ],
       "touches": [
@@ -823,7 +711,7 @@
       "brief": "",
       "body": "Three card gate defects from the test-cut-cli-misc run.\n\n## Stale fixer reply (issue #535)\n\nA later card gate call printed a fixer reply saying the card gate \"did not run\" (farm build mismatch),\nalthough the same output listed passing tier runs, so the reply described an earlier state.\nAttach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\n## Unformatted file left by the cold fixer (issue #534)\n\nA card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`,\nwhich `gofmt` rejects, and the gate still passed.\nRun `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\n## Test-count budget judged before the batch's deletions (issue #533)\n\nA card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test,\nwhile the cards that delete tests come after it in the same batch.\nNothing inside the card could clear the finding short of raising the baseline;\nthe next card's gate and the batch gate passed with no budget finding.\nJudge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
       "created": "2026-12-20T10:03:11Z",
-      "revised": "2026-12-20T10:05:10Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T10:05:32Z",
       "profile": "solid"
     },
@@ -847,10 +735,7 @@
         "farm-gate-drops-update-files",
         "lym-long-lived-heap-cut",
         "gate-test-output-hint",
-        "finalize-unrun-gate-escalation",
         "cost-finding-baseline-provenance",
-        "farm-vet-truncated-cgo-file",
-        "farm-skew-refusal-way-forward",
         "landing-lock-held-through-outage",
         "remove-card-ranged-references",
         "landing-batch-ke-followup-377eee",
@@ -864,7 +749,7 @@
       "brief": "",
       "body": "Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).\n\n**What happened.** From the note: \"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\n\n**Why it is abnormal.** On a busy hub the caller-uncovered check silently depends on load: the plan is judged by the weaker scan instead of the intended one, and a retry hits the same limit.\n\n**What to do.** Queue for the slot longer, or run the check without a gate slot, and make the result say clearly that it is the weaker one.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
       "created": "2026-12-20T10:03:23Z",
-      "revised": "2026-12-20T10:05:17Z",
+      "revised": "2026-12-20T10:08:25Z",
       "released": "2026-12-20T10:05:34Z",
       "profile": "light"
     },
@@ -904,48 +789,40 @@
     },
     {
       "id": 3213,
-      "handle": "T20",
-      "slug": "farm-bad-build-cache-entry",
-      "title": "Farm machine faults fail or repeat gate runs: bad build-cache entry and low free space",
+      "handle": "T2",
+      "slug": "farm-faults-are-infra-faults",
+      "title": "Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate",
       "kind": "task",
       "labels": [
         "bug",
         "farm",
-        "gate"
+        "gate",
+        "landing"
       ],
       "issues": [
+        524,
         530,
-        529
+        529,
+        523,
+        521
       ],
       "recipe": "darn",
-      "depends_on": [
-        "farm-gate-drops-update-files",
-        "lym-long-lived-heap-cut",
-        "gate-test-output-hint",
-        "finalize-unrun-gate-escalation",
-        "cost-finding-baseline-provenance",
-        "farm-vet-truncated-cgo-file",
-        "farm-skew-refusal-way-forward",
-        "landing-lock-held-through-outage",
-        "farm-ram-root-from-memory",
-        "machine-start-farm-on-non-farm",
-        "card-gate-stale-fixer-reply",
-        "validate-plan-slot-wait-fallback"
-      ],
+      "depends_on": [],
       "touches": [
         "lymnet/farmserve",
         "lymnet/farmcore",
         "lymnet/farmwire",
-        "internal/gatecli/farmattempt.go",
-        "internal/gatecli/farmroute.go"
+        "lymnet/farmlisten",
+        "internal/gatecli",
+        "internal/landingshed",
+        "internal/verifytree"
       ],
       "isolated": false,
-      "brief": "",
-      "body": "Two defects where the farm machine's own state fails or repeats a gate run.\n\n## Bad build-cache entry (issue #530)\n\nA guard run failed only on the farm machine `septim`, in the third-party package `tree_sitter_typescript`.\n\n- One note: \"parse errors at line 1 of `/srv/lf/gocache/e3/e3b0c442…-d` (the cache file named after the hash of empty content)\".\n  The same tree passed the guard on the local host.\n- Another run: guard tier1 failed \"with a vet error in a truncated cgo file of a third-party tree-sitter binding;\n  the same command passed on the next call with no change\".\n\nThe second run also saw `septim` run short of free space, which may be how the cache entry got damaged (not verified).\n\nDetect a parse or vet failure inside a build-cache file or a third-party cgo file as a machine fault:\nclear the bad entry or the machine's cache, rerun elsewhere, and do not report it as a failure of the tree.\n\nThe task `farm-vet-truncated-cgo-file` covers the truncated cgo file and lands first:\nread what it built, and do only what remains.\n\n## Farm runs short of free space (issue #529)\n\nDuring a code-review fix round, two `lym gate test --guards` calls got\n`the farm ran short of free space during the run` for tier0 on `septim`, and reran it on the hub,\n\"which added minutes of slot waits\".\nCheck a farm machine's free space before placing a run on it, and reclaim or skip a machine that is short.\n\nThe task `farm-ram-root-from-memory` resizes the farm RAM root and lands first.\n\nProvenance: test-fold-runpusher/gate-fixer-darn-write.md, farm-refuses-during-deploy-gap/burler-code-r1.md\n",
-      "created": "2026-12-20T10:03:33Z",
-      "revised": "2026-12-20T10:05:23Z",
-      "released": "2026-12-20T10:05:39Z",
-      "profile": "solid"
+      "brief": "Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer",
+      "body": "A farm machine's own state, or a farm that cannot take the run, fails a gate as if the tree were wrong.\nRuns then spend fixers, bounces and halts on faults no branch change can mend.\nThis task makes every such case an infrastructure fault: retried on the farm, never handed to a fixer, never reported as a failed gate.\n\nGate runs stay on the farm (operator rule): never fall back to `--host local`, and never name it in a way forward.\n\n## 1. Truncated cgo file (issue #524)\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only test files, and the same vet passes on Neve.\nA guard tier1 run failed the same way, and the same command then passed on the same machine; a fixer was spent on it.\n\nSuspect: the farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nFind what left the file empty, and make the farm keep a build's inputs whole.\n\n## 2. Bad build-cache entry (issue #530)\n\nA guard run failed only on septim, in `tree_sitter_typescript`:\n\"parse errors at line 1 of `/srv/lf/gocache/e3/e3b0c442…-d` (the cache file named after the hash of empty content)\".\nThe same tree passed on the local host.\n\nDetect a parse or vet failure inside a build-cache file or a generated third-party cgo file as a machine fault:\nclear the bad entry or the machine's cache, rerun, and do not report it as a failure of the tree.\n\n## 3. Farm short of free space (issue #529)\n\nTwo `lym gate test --guards` calls got `the farm ran short of free space during the run` for tier0 on septim and reran on the hub,\n\"which added minutes of slot waits\".\nCheck a farm machine's free space before placing a run on it, and reclaim space or wait rather than run short.\n\n## 4. Build skew refused after the slot wait (issue #523)\n\n`lym gate test` waited for a farm slot, then refused because the farm peer ran a different `lym` build than the hub,\nafter tier0 and tier1 had already run.\nThe refusal said gate runs stay on this machine, yet the next identical call refused again, and once passed with no change.\nIts way forward named only operator-only peer steps.\n\n- Check the peer's build before queuing for a slot, so a skew shows before any slot wait or tier runs.\n- On a skew, wait for the release to reach the peer and run there, or name that wait as the way forward.\n- Make the refusal text match what the next call does.\n\n## 5. Finalize treats a gate that never ran as a missing decision (issue #521)\n\nA run halted `blocked` at Finalize (`escalation-to-human`) because the landing gate never ran:\nthe farm ran another lym build and no peer could take the tier.\nThe landing fixer found nothing to fix, and the way forward spoke of a conflict on the branch that did not exist.\n\nHave Finalize tell \"the gate did not run\" apart from \"the gate failed\", spawn no fixer for the former,\nand wait for the farm, or halt with a way forward that names the real remedy.\n\nProvenance: test-fold-shedcli, test-fold-runpusher/gate-fixer-darn-write.md, farm-refuses-during-deploy-gap/burler-code-r1.md,\ntest-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md, test-fold-ideengine/loom-halt.md\n",
+      "status": "draft",
+      "created": "2026-12-20T07:08:01Z",
+      "revised": "2026-12-20T10:08:25Z"
     }
   ],
   "prime_owner": "neve",
