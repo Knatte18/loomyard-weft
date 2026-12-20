@@ -2,7 +2,7 @@
 
 `landing-lock-held-through-outage` · Task · bug, landing, gate
 
-Depends on: [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md)
+Depends on: [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md)
 
 ## Seen
 
