@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "lymnet/peerengine/start.go `ramRootSizeReason` against step 3 and step 9 of lymnet/peerengine/windowssetup.go: the recorded and the computed size must be exactly equal. Settle whether they can differ after a successful script run, for example when MemTotal shifts between boots, when the slots or threads baked into the script differ from those read at check time, or when the root keeps another size."
+  - "lymnet/peerengine `LackingRootSteps` and every peer verb that names root steps (approve, slots, revoke, ram-root): the script on disk carries the slots and set size from the last `lym peer start`. Settle whether each note or command that names the Windows script leads the operator to a state where it is no longer lacking."
+  - "lymnet/peerengine/windowssetup.go step 1: the `.wslconfig` `memory` parsing and removal. Settle what happens to values the pattern does not match (other units, spacing, comments, a key outside `[wsl2]`), whether a larger value can be lost, and whether the raised value gives a MemTotal that yields the root size the script's text names."
+  - "lymnet/peerengine/windowssetup.go step 3 and step 9: read the rendered `sh -c` lines as the batch file and sh will parse them (quoting, `%` and `|`, `set -e`, the fstab rewrite, the remount of a root in use, the JSON record). Settle whether each behaves as intended on a first run and on a rerun."
+  - "lymnet/farmserve `fitSize`, `warnUnfit` and `resizeTmpfs` with their callers in trim.go and scheduler.go: settle whether an own-user server takes a changed size before every grant path, whether the remount keeps the mount's other options, how failures and repeated failures are logged, and whether the reported size is current."
+  - "The scope of the Goal against farm machines the change may not size: trace how the RAM root is mounted and sized for each pairing of own-user or farm-user mode with WSL or native Linux, including `.wslconfig` for an own-user WSL machine and the `RAMRootSize` default in lymnet/farmserve/modes.go. Settle whether any case the Goal names is left at the old size."
+  - "Test coverage of the changed behaviour: farmserve's resize and fit path, the queue report's size and free fields, the `ram_root` object of `lym gate status`, the `ram-root` verb and the rendered Windows script. Settle which of these no test checks, and whether the edited tests in farmserve and farmwire still check what they say."
+  - "internal/peercli `ram-root`: the verb changes a machine resource and refuses neither a tent nor a strand environment, and takes any size at or above the least. Settle whether this fits the repository's rules for operator-audience verbs, and what a size larger than the machine's memory does downstream."
+---
+
+Seed focus for round 1, drawn from the committed diff and the Goal. The decision record holds a Goal alone, with no decisions or rulings, and the run has no plan.
