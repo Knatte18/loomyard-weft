@@ -301,6 +301,12 @@ Rationale: Card 33 asks for the ledger in the record, since the Describe session
   - parent-entry-redundancy-report-tags-proof-and-cards (class decision, severity BLOCKING, open in rounds 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - status-commit-empty-record-dir-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: none of the six packages has more test lines or top-level tests than at the merge base, each of the six has fewer test lines, and every gate passes.
