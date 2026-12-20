@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3476460e546b2b54820f8956df22e0519386da1f",
+  "added_decisions": [
+    {
+      "title": "Repeat the after measurement once after a farm build fault",
+      "digest": "6e397c28a6f297cf07db486fac72f5b871ce3a65f81676597725098d35bc36d5"
+    },
+    {
+      "title": "One more after call on the fixed tip",
+      "digest": "8498a110137a7924966c0f964b3498464dc41bf4cce664e0c4ce0bb2cba9c356"
+    }
+  ]
+}
