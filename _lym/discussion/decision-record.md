@@ -32,3 +32,9 @@ Septim has 64 GB of physical RAM, far more than its WSL uses.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a9f4dd -->
+- Ruled by arbiter on 2026-12-20, on finding F10, at round 1 at Code-Bouncer of run farm-ram-root-from-memory: Keep the ram-root set form refusing neither in a tent nor under a strand, with no code or doc change. It grants no peer access, its size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither.
+<!-- /lym:ruling arbiter-r1-a9f4dd -->
