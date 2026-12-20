@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## landing-batch-keeps-place
 
+- 12-20 09:37 settle by ly:RELAY: dropped the run-watch item of landing-batch-keeps-place, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 09:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 09:37 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 2 ended, because Hard cap: accept is the only option; F12 and F13 are ruled and built by the next fix round.
 - 12-20 08:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
