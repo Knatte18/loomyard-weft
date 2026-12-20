@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:48:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:48:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 farm-vet-truncated-cgo-file
@@ -1699,6 +1699,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:48 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-vet-truncated-cgo-file, because the note-to-task row gives the module the line's notes
 - 12-20 07:48 board-write by operator: changed T21 farm-gate-drops-update-files: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; removed T10 test-cut-gate-report
 - 12-20 07:39 board-write by operator: removed T23 test-fold-adoptcli; removed T25 test-fold-viewcli
 - 12-20 07:27 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
