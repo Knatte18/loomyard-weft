@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:32:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:33:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 septim-wsl-memory-48gb
+
+- 12-20 10:33 board-write by ly:orch: changed U1 septim-wsl-memory-48gb: body, brief, title, because Operator chose reclaim over raising the WSL cap to 48 GB, to keep room for gaming on Septim
+- 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
+- 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -839,11 +845,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: released, status draft → none, because triage agent: release of the darn task made from note merge-in-landing-old-commit
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: depends_on, because triage agent: the waits the line names for merge-in-landing-old-commit
 - 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
-
-## U1 septim-wsl-memory-48gb
-
-- 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
-- 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
 
 ## dobby-pass-wave-followup-004f87
 
