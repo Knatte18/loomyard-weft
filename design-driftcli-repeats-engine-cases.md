@@ -1,6 +1,6 @@
 # driftcli integration tests repeat the engine capture and compare cases
 
-`driftcli-repeats-engine-cases` · Task · enhancement, drift · running · Drift-Expect
+`driftcli-repeats-engine-cases` · Task · enhancement, drift · running · Darn-Write
 
 ## Goal
 
