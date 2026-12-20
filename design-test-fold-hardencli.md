@@ -1,6 +1,6 @@
 # Fold hardencli tests into a few broad flows that build fixtures once
 
-`test-fold-hardencli` · Task · enhancement, testkit · running · PR-Review
+`test-fold-hardencli` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
