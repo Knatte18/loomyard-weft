@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-19T21:41:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:04:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-hubgeom
@@ -1597,13 +1597,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:00 landing by ly:DOBBY: review-fix-login-file-rule: landed as da9a118ef42f
 - 12-19 09:00 board-write by operator: removed T10 review-fix-login-file-rule
-- 12-18 21:43 settle by ly:RELAY: relayed ly:orch's answer to question #9696 to ly:review-fix-login-file-rule:darn, because the orch answered the forward of the question
-- 12-18 21:43 settle by ly:orch: decision add: No test seam: the fix is stencil prose only, because The change adds reviewer guidance prose to a stencil; the login-file rule itself is already enforced in internal/tenting emptyLoginFile, and a test asserting a stencil's static wording would pin text, not behaviour.
-- 12-18 21:42 settle by ly:RELAY: handed question #9696 on to ly:orch, because the answerer escalated: The question asks for a decision to be recorded under a title opening 'No test seam'. An answerer never records a decision. The board entry and the decision record state no test-seam finding: the record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the entry's body only restates issue #509 and its two options. The claim that the repo's test rules bar a test of a stencil's static prose rests on nothing the run's records state. The records leave this choice open, so it goes to the orch (case: a design choice the record leaves open, and in doubt).
-- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:42 settle by ly:RELAY: batched the held-turn notice #9697 of ly:review-fix-login-file-rule:darn, because an answerer works on its question #9696
-- 12-18 21:42 settle by ly:RELAY: started an answerer for question #9696 from ly:review-fix-login-file-rule:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## tent-local-tcp-blocks-vstest
 
@@ -1612,11 +1605,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:56 settle by ly:RELAY: handed question #9728 on to ly:orch, because the answerer escalated: The asker asks the parent to record a "No test seam" decision, which waives the red-first gate for this bug. The run's records do not state it, and an answerer records no decision and grants nothing the record does not state. The latest entry, "Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change", says the task "adds the red-first assertion in one commit", so it expects a red-first assertion, and dropping that is the parent's call. The cases that apply are a choice the record leaves open, and doubt. Checked in the run's worktree: the branch diff against main touches no non-test .go file (docs/tenter-network.md, go.mod, go.sum, internal/tenting/agentpolicy/grants.yaml, internal/tenting/agentpolicy_test.go), and a grep of internal/tenting shows no go:embed of grants.yaml. The asker's account of redfirst.go's baseOverlay was not checked.
 - 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:56 settle by ly:RELAY: started an answerer for question #9728 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-18 21:44 settle by ly:RELAY: relayed ly:orch's answer to question #9708 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-18 21:44 settle by ly:orch: decision add: Bump to tenter v0.13.1 carrying only the local_tcp fixture change, because v0.15.0's fixture also carries T6's agent_cache and private-size work, which lym at this base cannot run, so every tented start would be refused; a patch tag keeps this task narrow and lets it land ahead of T6, which is the record's reason for it.
-- 12-18 21:44 settle by ly:RELAY: handed question #9708 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and either option widens scope. The decision record's "Added after Discussion (parent, 2026-12-18)" entry fixes v0.15.0 as the tag to bump to and says "copies the fixture into internal/tenting/agentpolicy/grants.yaml". It does not cover a v0.13.1 tag from tenter, nor folding this task into T6. Option (a) needs ten:orch to cut a new tag from v0.13.0, which only ly:orch can ask for. Option (b) ends this task and retargets T6, a cross-run change. Recording the choice with lym loom decision add replaces the parent's entry, so the orch decides it.
-- 12-18 21:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-18 21:44 settle by ly:RELAY: started an answerer for question #9708 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## raddle-cross-hub-depends
 
@@ -1625,6 +1613,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:04 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 21:30 settle by ly:triage: the triage agent settled its line: tasks made: `landing-batch-keeps-place` (`landing-batch-keeps-place`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-batch-keeps-place`, because Made the lone bug note landing-batch-keeps-place a darn task of profile solid and released it, waiting on the note's entries and on merge-in-landing-old-commit, which the board's chain notice named for internal/landingshed.
 - 12-19 21:28 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-keeps-place, because the note-to-task row gives the module the line's notes
 - 12-19 21:10 settle by ly:triage: the triage agent settled its line: tasks made: `beam-orch-strand-unlisted-name` (`beam-orch-strand-unlisted-name`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `beam-orch-strand-unlisted-name`, because Made the bug note beam-orch-strand-unlisted-name a darn task of profile light, set it to wait on test-cut-cli-misc, which also changes internal/orchcli, and released it.
