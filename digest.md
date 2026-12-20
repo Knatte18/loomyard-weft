@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:33:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:33:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-long-lived-heap-cut
+
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
+- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -860,12 +867,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 19:48 board-write by ly:orch: changed T18 dobby-pass-wave-followup-004f87: handle R2 → T18, kind note → task, status none → draft
 - 12-19 19:48 board-write by ly:orch: changed R2 dobby-pass-wave-followup-004f87: handle E3 → R2, labels, triage_skip, because Operator: take E3 now; the hub drives about twelve runs on a deployed build holding 5b909d441
 - 12-19 14:46 board-write by ly:orch: changed E3 dobby-pass-wave-followup-004f87: project gate-speed → unattended-nights
-
-## T3 lym-long-lived-heap-cut
-
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
-- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## T3 stale-five-hour-window-shown
 
@@ -1895,5 +1896,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:41 board-write by operator: changed T14 dobby-pass-panic-containment: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T12 peer-machines-live-trial; removed T13 dobby-pass-pause-gate
 - 12-19 10:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-probe-wsl-o-followup-c9700c`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note: its recording needs the operator to run a command on Septim, which no run agent can do, so it waits on work outside this machine's agents.
 - 12-19 10:36 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-probe-wsl-o-followup-c9700c, because the note-to-task row gives the module the line's notes
-- 12-19 10:33 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
