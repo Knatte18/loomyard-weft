@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "a9242c4f257ceaab57d17f049feff637",
+    "sessionId": "e327c1f7-da14-4a5c-9de8-7c37a32cda16",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T08:57:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/beam-orch-strand-unlisted-name/.lym/shuttle/8c195efc43affe01b0f32a6eaa72619a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/beam-orch-strand-unlisted-name/.lym/shuttle/8c195efc43affe01b0f32a6eaa72619a/events.jsonl",
+    "eventsOffset": 2268,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/beam-orch-strand-unlisted-name/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/beam-orch-strand-unlisted-name/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-20T09:02:19Z",
+    "verdict": "passed"
+  }
+]
