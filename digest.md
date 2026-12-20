@@ -1,34 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:56:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:56:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## tenter-start-label-attribution
-
-- 12-20 10:56 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-20 10:55 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-20 10:55 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-20 10:53 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-20 10:53 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:53 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-20 10:52 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F8: keep the code and accept the gap; a budget event with no label still reaches every hub's prime under the may-be-another-hub wording, since its hub cannot be told. The host git policy (internal/tenting/hostgitpolicy/grants.yaml) sets network access none with no proxy, so a host git child writes no budget event to the shared events file; every start that can write one carries a label. Round 2 is at the hard cap with no BLOCKING finding, verdict CONVERGED and no red live gate, and the ruling leaves no fixer work.
-- 12-20 10:49 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-20 10:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
-- 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
-- 12-20 10:41 settle by ly:RELAY: handed question #10595 on to ly:orch, because the answerer escalated: The records do not answer it. Neither the board entry tenter-start-label-attribution nor its decision record (whose Scope, Decisions and Constraints sections are empty) names a verify gate host or allows --host local or auto. The timed-host rule covers only timed calls whose times are compared, not the verify gate, and for those it says a --host farm call refused for no connected farm is run again once one is, or reported to the parent. The asker's other option, connecting septim's farm to the farm listener, needs a view and action beyond this run's records. The asker reports that the verify command failed twice and three reruns of 'lym gate test --gate code-burler-fix' were refused with 'the peer septim: no farm is connected to the farm listener', so no test ran over the whole-tree scope; it reports all review fixes committed and go vet passing on tenting, dobbyengine and shuttleengine. The orch needs to either get septim's farm connected or decide that the gate may run with --host local or auto.
-- 12-20 10:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
-- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
-- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## test-cut-landing-fabric
 
+- 12-20 10:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 19:32 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
@@ -60,6 +37,30 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
 - 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
+
+## tenter-start-label-attribution
+
+- 12-20 10:56 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-20 10:55 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
+- 12-20 10:55 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-20 10:53 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-20 10:53 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:53 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-20 10:52 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F8: keep the code and accept the gap; a budget event with no label still reaches every hub's prime under the may-be-another-hub wording, since its hub cannot be told. The host git policy (internal/tenting/hostgitpolicy/grants.yaml) sets network access none with no proxy, so a host git child writes no budget event to the shared events file; every start that can write one carries a label. Round 2 is at the hard cap with no BLOCKING finding, verdict CONVERGED and no red live gate, and the ruling leaves no fixer work.
+- 12-20 10:49 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-20 10:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
+- 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
+- 12-20 10:41 settle by ly:RELAY: handed question #10595 on to ly:orch, because the answerer escalated: The records do not answer it. Neither the board entry tenter-start-label-attribution nor its decision record (whose Scope, Decisions and Constraints sections are empty) names a verify gate host or allows --host local or auto. The timed-host rule covers only timed calls whose times are compared, not the verify gate, and for those it says a --host farm call refused for no connected farm is run again once one is, or reported to the parent. The asker's other option, connecting septim's farm to the farm listener, needs a view and action beyond this run's records. The asker reports that the verify command failed twice and three reruns of 'lym gate test --gate code-burler-fix' were refused with 'the peer septim: no farm is connected to the farm listener', so no test ran over the whole-tree scope; it reports all review fixes committed and go vet passing on tenting, dobbyengine and shuttleengine. The orch needs to either get septim's farm connected or decide that the gate may run with --host local or auto.
+- 12-20 10:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
+- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
+- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## dobby-pass-wave-c21aa2-decisions
 
