@@ -1320,6 +1320,28 @@
       "body": "Imported from [issue #522](https://github.com/Knatte18/loomyard/issues/522).\n\n## What happened\n\nSeveral runs halted `failed` at Weave (`interrupted-stop`) after what was likely a machine restart.\nThe restart itself is not the defect.\nThe `loop-exited` report names a step that the run's history shows as already finished:\n\n\u003e step Drift-Await was in flight under trace 450136f8755635b3, and the status file now reads Weave; loop exit: not recorded, since no process marked the loop's exit, and the machine has booted since the loop started, so a stop of the machine likely ended it\n\nThe history of the same note records `Drift-Await / skipped` and `Drift-Expect / skipped` before the halt at Weave.\nThe other runs' notes show the same pattern.\n\nOne of them also carried this stderr line for the stopped weaver strand:\n\n\u003e level=WARN msg=\"shuttle: session state disagrees\" [...] loop=running state=idle-stalled cause=interrupt stands=loop\n\n## Why it is abnormal\n\nThe report says an earlier step was in flight when the loop had already moved past it, which misleads whoever applies the interrupted rule.\n\n## What to do\n\nRecord the step in flight each time the loop advances, so `loop-exited` names the step that was running (or say that the named step is the one the loop call started at).\nCheck whether the `session state disagrees` warning is expected for a weaver interrupted this way.\n\nProvenance: test-cut-board-creel-slack/loom-halt.md, test-cut-reed/loom-halt.md, test-cut-shuttle/loom-halt.md\n",
       "created": "2026-12-20T07:07:47Z",
       "revised": "2026-12-20T07:07:47Z"
+    },
+    {
+      "id": 3195,
+      "handle": "B2",
+      "slug": "finalize-unrun-gate-escalation",
+      "title": "Finalize escalates a landing gate that never ran as a missing decision",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing",
+        "gate",
+        "farm"
+      ],
+      "issues": [
+        521
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #521](https://github.com/Knatte18/loomyard/issues/521).\n\n## What happened\n\nA run halted `blocked` at Finalize (`escalation-to-human`) because the landing gate never ran.\nThe farm ran another lym build than the hub, and no peer could take the tier.\nFrom the halt note:\n\n\u003e landing escalate: the fixer of Finalize found a fix that needs a decision the decision record does not make\n\u003e [...] No test failed and nothing compiled wrong, so there is nothing to fix on the task branch; I made no commit. The landing gate never ran: its log ends with the call's host as farm and no listed peer able to take tier2.\n\u003e [...] `lym gate status` still reports the same, with the farm `up: false`.\n\nThe way forward printed with the halt says to record a decision or to \"settle the conflict on the task branch so the record's decisions hold\".\n\n## Why it is abnormal\n\n- An unavailable gate host is an infrastructure fault, yet it reached a landing fixer as if the task branch had to be fixed.\n- It surfaced as a missing decision, and the way forward talks about a conflict on the branch that does not exist.\n- The run stopped although the gate might have run on the hub's own machine.\n\n## What to do\n\nHave Finalize tell \"the gate did not run\" apart from \"the gate failed\", and spawn no fixer for the former.\nHalt with a way forward that names the real remedy (install the hub's build on the farm, or allow a local run), or fall back to a local run where the run's decisions allow it.\n\nProvenance: test-fold-ideengine/loom-halt.md\n",
+      "created": "2026-12-20T07:08:01Z",
+      "revised": "2026-12-20T07:08:01Z"
     }
   ],
   "prime_owner": "neve",
