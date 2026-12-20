@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:11:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:11:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 remove-card-ranged-references
+
+- 12-20 07:11 board-write by ly:triage: changed T22 remove-card-ranged-references: released, status draft → none, because triage of note remove-card-ranged-references: released by the triage agent's release write
+- 12-20 07:10 board-write by ly:triage: changed T22 remove-card-ranged-references: depends_on, because triage of note remove-card-ranged-references: the waits its line item names
+- 12-20 07:09 board-write by ly:triage: changed T22 remove-card-ranged-references: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note remove-card-ranged-references: a lone bug note, darn light by board entry-types
 
 ## T18 cost-finding-baseline-provenance
 
@@ -21,11 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: released, status draft → none, because triage of note loop-exited-names-finished-step: released by the triage agent's release write
 - 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: depends_on, because triage of note loop-exited-names-finished-step: the wait its line item names
 - 12-20 07:09 board-write by ly:triage: changed T7 loop-exited-names-finished-step: handle B1 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note loop-exited-names-finished-step: a lone bug note, darn light by board entry-types
-
-## T22 remove-card-ranged-references
-
-- 12-20 07:10 board-write by ly:triage: changed T22 remove-card-ranged-references: depends_on, because triage of note remove-card-ranged-references: the waits its line item names
-- 12-20 07:09 board-write by ly:triage: changed T22 remove-card-ranged-references: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note remove-card-ranged-references: a lone bug note, darn light by board entry-types
 
 ## T11 landing-batch-keeps-place
 
