@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:09:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-outputs-agents-guess-at
+
+- 12-20 10:09 board-write by ly:orch: changed T4 gate-outputs-agents-guess-at: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
+- 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
 
 ## T1 landing-solo-paths-and-outage
 
@@ -39,10 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:11 board-write by ly:triage: changed T22 remove-card-ranged-references: released, status draft → none, because triage of note remove-card-ranged-references: released by the triage agent's release write
 - 12-20 07:10 board-write by ly:triage: changed T22 remove-card-ranged-references: depends_on, because triage of note remove-card-ranged-references: the waits its line item names
 - 12-20 07:09 board-write by ly:triage: changed T22 remove-card-ranged-references: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note remove-card-ranged-references: a lone bug note, darn light by board entry-types
-
-## T4 gate-outputs-agents-guess-at
-
-- 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
 
 ## T20 farm-bad-build-cache-entry
 
