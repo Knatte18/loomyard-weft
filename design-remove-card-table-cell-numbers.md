@@ -2,7 +2,7 @@
 
 `remove-card-table-cell-numbers` · Task · bug, loom, parsers
 
-Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md), [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md)
+Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md), [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md)
 
 Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).
 
