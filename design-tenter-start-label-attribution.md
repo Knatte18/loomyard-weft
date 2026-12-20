@@ -1,6 +1,6 @@
 # Name the program, run and hub of a tenter budget alert, and send it only to that hub orch
 
-`tenter-start-label-attribution` · Task · enhancement, shuttle, dobby · landing · Finalize
+`tenter-start-label-attribution` · Task · enhancement, shuttle, dobby · halted · Finalize
 
 A tenter budget alert names the start id, the events file and the hub whose dobby read it, and says the start may be another hub's. It cannot name the program, run or hub of the start itself.
 
