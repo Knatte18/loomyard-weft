@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:36:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:36:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T32 test-fold-forkaudit
+
+- 12-20 08:36 board-write by operator: removed T32 test-fold-forkaudit
+- 12-20 08:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 08:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 08:24 settle by arbiter: circling accept: Code-Bouncer round 1
+- 12-20 08:03 settle by ly:RELAY: relayed ly:orch's answer to question #10494 to ly:test-fold-forkaudit:darn, because the orch answered the forward of the question
+- 12-20 08:02 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call failed on a test-count budget finding, and the tip has changed since, so its figure no longer measures the branch tip the record names.
+- 12-20 08:02 settle by ly:RELAY: handed question #10494 on to ly:orch, because the answerer escalated: The question asks for a gate call beyond the limit the record states, so it widens the run's scope. The "Measure" text of the board entry and of the decision record (line 20) says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip", and the asker says its allowed calls are done. `lym gate timed-host-rule` says a repeat that would pass the limit "is reported to the parent instead". For the orch's decision: the asker reports the after figure (276 processes, 240 git calls, baseline 317 and 268) came from tip 4d6110a7e, in a call that failed on a test-count budget finding. The branch log shows e7f0057c3 on top of it, so that figure is not from the branch tip the record names. One more call, `lym gate test --tier tier2 --host farm ./tools/forkaudit`, would measure the current tip. `lym gate timed-host-rule` gives `--host farm` when a farm peer serves the package's language.
+- 12-20 08:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 08:02 settle by ly:RELAY: started an answerer for question #10494 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:58 settle by ly:RELAY: relayed the answerer's answer to question #10491 to ly:test-fold-forkaudit:darn, because the answerer answered within the run's records
+- 12-20 07:58 settle by ly:RELAY: started an answerer for question #10491 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:51 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## preflight-untracked-dot-lym
 
@@ -73,23 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
 - 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-forkaudit
-
-- 12-20 08:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 08:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 08:24 settle by arbiter: circling accept: Code-Bouncer round 1
-- 12-20 08:03 settle by ly:RELAY: relayed ly:orch's answer to question #10494 to ly:test-fold-forkaudit:darn, because the orch answered the forward of the question
-- 12-20 08:02 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call failed on a test-count budget finding, and the tip has changed since, so its figure no longer measures the branch tip the record names.
-- 12-20 08:02 settle by ly:RELAY: handed question #10494 on to ly:orch, because the answerer escalated: The question asks for a gate call beyond the limit the record states, so it widens the run's scope. The "Measure" text of the board entry and of the decision record (line 20) says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip", and the asker says its allowed calls are done. `lym gate timed-host-rule` says a repeat that would pass the limit "is reported to the parent instead". For the orch's decision: the asker reports the after figure (276 processes, 240 git calls, baseline 317 and 268) came from tip 4d6110a7e, in a call that failed on a test-count budget finding. The branch log shows e7f0057c3 on top of it, so that figure is not from the branch tip the record names. One more call, `lym gate test --tier tier2 --host farm ./tools/forkaudit`, would measure the current tip. `lym gate timed-host-rule` gives `--host farm` when a farm peer serves the package's language.
-- 12-20 08:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 08:02 settle by ly:RELAY: started an answerer for question #10494 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:58 settle by ly:RELAY: relayed the answerer's answer to question #10491 to ly:test-fold-forkaudit:darn, because the answerer answered within the run's records
-- 12-20 07:58 settle by ly:RELAY: started an answerer for question #10491 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:51 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-shedcli
 
