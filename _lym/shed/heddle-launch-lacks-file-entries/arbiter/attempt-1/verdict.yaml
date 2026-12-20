@@ -1,0 +1,27 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with no refusal named and the task's scope closed.
+  The decision record holds no decisions, so F2 and F3 are ruled under the arbiter's rulings, within the board entry's goal.
+  F2: the board entry asks to read heddle.json without the Bolt lock where possible; the lock-free read is that, and its short mid-replay window is accepted.
+  Choice (b), a new lock over every Bolt working-tree rewrite, reaches into internal/fabricengine beyond the entry's touches.
+  The doc claim at internal/heddleengine/render.go read ("such a read saw the old store or the new") is still false, so the fixer corrects it: F2 is ruled in scope.
+  F3: internal/lock records no holder pid or command, so naming the holder needs a change to that package, outside the entry's touches.
+  The lock-free read and the post-wait read already keep a long-held lock from failing the launch, which is the harm the entry reports, so the gap is accepted and the holder work goes to a follow-up note.
+  F1, the gating design finding, was fixed in 031715aaf and 42650ba78; the continue lets the next round re-review it.
+verbs:
+  - |-
+    lym loom circling continue heddle-launch-lacks-file-entries --in-scope F2 --why "Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round."
+rulings:
+  - finding: F2
+    call: |-
+      Choice (a): accept the lock-free read's mid-replay window; the fixer rewrites read's doc comment in internal/heddleengine/render.go to drop "such a read saw the old store or the new" and to say a whole read can also see a Bolt pull's mid-replay checkout (origin's heddle.json before the local commits are re-applied) and a heddle.yaml caught mid-rewrite, which drops the override layer. No new lock is built.
+  - finding: F3
+    call: |-
+      Accept the gap: the lock-free read and the post-wait read keep a long-held Bolt lock from failing the launch, and naming the holder needs internal/lock to record one, outside this entry's touches.
+    follow_up:
+      title: Name the Bolt checkout lock's holder
+      body: |-
+        Issue #526 asks to find what holds the Bolt checkout lock for 30s. internal/lock records no holder pid or command in its lock file, so a wait that runs out cannot name the holder. Record the holder (pid, command, start time) when the lock is taken, and name it in the refusal of heddleengine's Renderer.read and other bounded lock waits. The heddle run left this out because it needs a change to internal/lock, beyond the files that run touches.
+      labels:
+        - lock
+        - heddle
