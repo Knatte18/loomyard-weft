@@ -38,3 +38,7 @@ Each landing of another run before them had already forced a rebase and a fresh 
 - Ruled by arbiter on 2026-12-20, on finding F5, at round 1 at Code-Bouncer of run landing-batch-keeps-place: Accept as exceptions to Goal point 2 the three paths that still land alone while live runs wait: a landing that takes or drops a pull request (mayLead, landsAtOnce and dropsBeamRecord in internal/landingshed/finalize_batch.go), a run whose fixer change this pass's pre-verify did not judge at the task head (decideLead), and a failed landing-queue read in othersQueued (internal/landingshed/finalize_queue.go). The fixer adds a 'Remaining solo landings' line to _lym/landing/summary.md naming the three, and builds no batching for them.
   Follow-up work outside the run, filed as the board note landing-batch-ke-followup-377eee (Batch the landings that still land ahead of waiting runs).
 <!-- /lym:ruling arbiter-r1-377eee -->
+
+<!-- lym:ruling parent-c75f9c -->
+- Ruled by parent on 2026-12-20, on finding F13: Option (a): drop the chainGateReruns cap for batchGateNoFailingRun and keep gating the same chain under its gate mark with a backed-off wait until a call judges code or ctx ends, for the lone locked gate in gateStop too; the operator wants the lock held so no run rebases and gates again, and farm calls now wait for a deploy's release instead of being refused.
+<!-- /lym:ruling parent-c75f9c -->
