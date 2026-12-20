@@ -1,6 +1,6 @@
 # Recover a stalled hosted pusher inside the dobby
 
-`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric · draft
+`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric
 
 Depends on: [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md), [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md), [`dobby-pass-wave-followup-a0c69b`](design-dobby-pass-wave-followup-a0c69b.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md), [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md)
 
