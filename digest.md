@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:35:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:35:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-runpusher
+
+- 12-20 07:35 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T29 test-fold-runpusher: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T29 test-fold-runpusher: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-hardencli
 
@@ -408,12 +415,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T30 test-fold-shedcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T30 test-fold-shedcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T30 test-fold-shedcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T29 test-fold-runpusher
-
-- 12-19 21:01 board-write by ly:orch: changed T29 test-fold-runpusher: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T29 test-fold-runpusher: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-machinecli
 
