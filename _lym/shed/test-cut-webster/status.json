@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -606,6 +606,55 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix",
+      "block": "Arras"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-20T07:20:35Z",
+      "started_at": "2026-12-19T20:20:43Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-19T21:08:57.923095425Z",
+          "end": "2026-12-19T21:08:57.942879909Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T07:20:23.943969976Z",
+          "end": "2026-12-20T07:20:23.961875351Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-19T21:08:58.050723706Z",
+          "end": "2026-12-19T21:09:09.952186174Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-19T21:09:10.611759439Z",
+          "end": "2026-12-19T21:21:10.206374369Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T07:20:24.045447026Z",
+          "end": "2026-12-20T07:20:33.480783568Z"
+        },
+        {
+          "gate": "fixer-report",
+          "kind": "gate",
+          "start": "2026-12-20T07:20:33.644408095Z",
+          "end": "2026-12-20T07:20:33.653393353Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Bouncer",
       "block": "Arras"
     }
   ],
