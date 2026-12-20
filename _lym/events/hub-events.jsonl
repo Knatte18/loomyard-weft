@@ -11345,3 +11345,4 @@
 {"time":"2026-12-20T08:17:20.408304547Z","id":"9fef5cb3d92120fe","machine":"neve","actor":"operator","kind":"board-write","what":"removed T27 test-fold-heddleengine; removed T28 test-fold-hardencli","why":""}
 {"time":"2026-12-20T08:17:26.130590102Z","id":"c14c45c74e11ce7e","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-heddlecli","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-20T08:24:33.850492206Z","id":"8e1f33d13cd90f5f","machine":"neve","actor":"arbiter","slug":"test-fold-forkaudit","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":"","class":"lym-settle"}
+{"time":"2026-12-20T08:24:54.839965048Z","id":"d283247c79849375","machine":"neve","actor":"ly:RELAY","slug":"test-fold-heddlecli","kind":"settle","what":"started an answerer for question #10506 from ly:test-fold-heddlecli:darn","why":"an answerer reads the run's records before its question reaches the orch","class":"lym-settle"}
