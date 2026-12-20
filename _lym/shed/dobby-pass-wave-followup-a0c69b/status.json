@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-20T10:01:55Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-a0c69b/_lym/landing/summary.md",
+      "at": "2026-12-20T10:12:29Z",
+      "started_at": "2026-12-20T10:01:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T10:07:22.617422444Z",
+          "end": "2026-12-20T10:07:22.629764723Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:07:22.69770925Z",
+          "end": "2026-12-20T10:12:28.227755289Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-20T10:12:28.294540618Z",
+          "end": "2026-12-20T10:12:28.297238194Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-20T10:12:28.376334132Z",
+          "end": "2026-12-20T10:12:28.548984925Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T10:12:28.615993111Z",
+          "end": "2026-12-20T10:12:28.616151357Z"
+        }
+      ]
     }
   ],
   "product": {
