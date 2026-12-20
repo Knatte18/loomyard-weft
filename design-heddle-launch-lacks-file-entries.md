@@ -1,6 +1,6 @@
 # Session launches without heddle file entries when the Bolt checkout stays locked for 30s
 
-`heddle-launch-lacks-file-entries` · Task · bug, heddle, shuttle · draft
+`heddle-launch-lacks-file-entries` · Task · bug, heddle, shuttle
 
 Depends on: [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md)
 
