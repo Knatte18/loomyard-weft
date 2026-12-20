@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T11:08:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-long-lived-heap-cut
+
+- 12-20 11:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:38 settle by ly:RELAY: relayed ly:orch's answer to question #10587 to ly:lym-long-lived-heap-cut:darn, because the orch answered the forward of the question
+- 12-20 10:37 settle by ly:orch: decision add: Heap evidence from a hook and fixtures; before figures only, because A live profile needs a new build installed on Neve, which a run must not do against the live hub; fixture profiles of the suspected holders are the closest evidence a run can make, and the hook lets the operator take the live profiles after install.
+- 12-20 10:37 settle by ly:RELAY: handed question #10587 on to ly:orch, because the answerer escalated: The records do not answer it; three of the hand-on cases hold. (1) Design choice and wider scope: plan 1(a) adds a SIGUSR1 heap-dump hook to waiting processes, and neither the board entry nor the decision record names one. The one existing dump, LYM_START_HEAP_REPORT (cmd/lym/startheap.go), reports at verb start and exits, and a grep of cmd and internal finds no SIGUSR1 handler, WriteHeapProfile call or net/http/pprof. (2) Departure from the record: decision-record.md line 15 asks for "a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work", and plan 1(b) puts profiles of hermetic test fixtures in place of profiles of those processes. Line 22 asks for "the anonymous memory of each kind before and after in the change description", and plan 2 drops the after figures and leaves them and the live profiles to the operator after install. The record's Decisions and Acceptance criteria sections are empty, so nothing in it permits either change. (3) Cross-run view: the note on peer dobby-pass-wave-c21aa2-decisions moving the pusher into the dobby concerns another run. Neither record states a limit of 4 gate calls, so that limit is the asker's own proposal and is not granted here. For the orch to decide: whether fixture profiles may stand in for live ones, whether the SIGUSR1 hook is in scope, and whether before-only figures are accepted.
+- 12-20 10:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:37 settle by ly:RELAY: batched the held-turn notice #10588 of ly:lym-long-lived-heap-cut:darn, because an answerer works on its question #10587
+- 12-20 10:37 settle by ly:RELAY: started an answerer for question #10587 from ly:lym-long-lived-heap-cut:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
+- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -132,21 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
-
-## lym-long-lived-heap-cut
-
-- 12-20 10:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:38 settle by ly:RELAY: relayed ly:orch's answer to question #10587 to ly:lym-long-lived-heap-cut:darn, because the orch answered the forward of the question
-- 12-20 10:37 settle by ly:orch: decision add: Heap evidence from a hook and fixtures; before figures only, because A live profile needs a new build installed on Neve, which a run must not do against the live hub; fixture profiles of the suspected holders are the closest evidence a run can make, and the hook lets the operator take the live profiles after install.
-- 12-20 10:37 settle by ly:RELAY: handed question #10587 on to ly:orch, because the answerer escalated: The records do not answer it; three of the hand-on cases hold. (1) Design choice and wider scope: plan 1(a) adds a SIGUSR1 heap-dump hook to waiting processes, and neither the board entry nor the decision record names one. The one existing dump, LYM_START_HEAP_REPORT (cmd/lym/startheap.go), reports at verb start and exits, and a grep of cmd and internal finds no SIGUSR1 handler, WriteHeapProfile call or net/http/pprof. (2) Departure from the record: decision-record.md line 15 asks for "a heap profile of a waiting `loom step`, of the dobby and of the board worktree pusher while they work", and plan 1(b) puts profiles of hermetic test fixtures in place of profiles of those processes. Line 22 asks for "the anonymous memory of each kind before and after in the change description", and plan 2 drops the after figures and leaves them and the live profiles to the operator after install. The record's Decisions and Acceptance criteria sections are empty, so nothing in it permits either change. (3) Cross-run view: the note on peer dobby-pass-wave-c21aa2-decisions moving the pusher into the dobby concerns another run. Neither record states a limit of 4 gate calls, so that limit is the asker's own proposal and is not granted here. For the orch to decide: whether fixture profiles may stand in for live ones, whether the SIGUSR1 hook is in scope, and whether before-only figures are accepted.
-- 12-20 10:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:37 settle by ly:RELAY: batched the held-turn notice #10588 of ly:lym-long-lived-heap-cut:darn, because an answerer works on its question #10587
-- 12-20 10:37 settle by ly:RELAY: started an answerer for question #10587 from ly:lym-long-lived-heap-cut:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
-- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## U1 step-dobby-pass-wave-c2-73038ac1
 
