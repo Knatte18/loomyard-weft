@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-gate-report",
+  "handle": "T10",
+  "title": "Replace gatecli's and the report engine's narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "19b041beb04b9427255c042d112a810e4ab7bbba",
+  "landing_time": "2026-12-20T07:47:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
