@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T11:05:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:06:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-a0c69b
 
+- 12-20 11:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 11:05 settle by ly:RELAY: started an answerer for question #10640 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10609 to ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because the orch answered the forward of the question
 - 12-20 10:53 settle by ly:RELAY: handed question #10609 on to ly:orch, because the answerer escalated: The run's board entry and decision record say nothing about the peer septim, the farm listener or how the code-burler-fix gate is to reach them, and there is no plan directory. Checking why septim has not dialled this machine's listener (100.124.124.30:36019) needs a view across machines and another run's state, and may need the operator on septim. The asker reports that after #10603 the verify gate (lym gate test --gate code-burler-fix, 11:52) still answers 'peer septim: no farm is connected to the farm listener' and lym gate status shows farms: []. It asks for the connection to be checked from septim's side, then a mail telling it to rerun.
