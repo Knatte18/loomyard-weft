@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:41:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:42:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-loom-plan
@@ -1768,6 +1768,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 08:42 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 08:40 board-write by operator: changed T4 driftcli-repeats-engine-cases: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; changed T38 farm-ram-root-from-memory: depends_on; changed T13 beam-orch-strand-unlisted-name: depends_on; changed T2 farm-vet-truncated-cgo-file: depends_on; removed T19 test-cut-cli-misc; removed T29 test-fold-runpusher; removed T31 test-fold-preflight
 - 12-20 08:38 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 08:36 board-write by operator: changed T21 farm-gate-drops-update-files: depends_on; changed T41 gate-test-output-hint: depends_on; changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; removed T1 farm-refuses-during-deploy-gap
