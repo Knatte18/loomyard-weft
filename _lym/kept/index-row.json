@@ -1,0 +1,18 @@
+{
+  "slug": "land-notice-missing-on-landing",
+  "handle": "T2",
+  "title": "A landing notice waits for the batched dobby report instead of reaching the orch at once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b774020f3e83c01e652818541ffc45fd1dc98451",
+  "landing_time": "2026-12-20T07:17:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
