@@ -1,6 +1,6 @@
 # Landing batch keeps its place when its gate fails without a test failure
 
-`landing-batch-keeps-place` · Task · bug, loom, gate, landing
+`landing-batch-keeps-place` · Task · bug, loom, gate, landing · starting · Worktree-Create
 
 ## Seen
 
