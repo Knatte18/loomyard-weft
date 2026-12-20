@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:12:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:12:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stale-branch-baseline-halt
+
+- 12-20 07:12 settle by ly:RELAY: started an answerer for question #10425 from ly:stale-branch-baseline-halt:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## cold-restore-bytes-in-lym
 
@@ -385,14 +394,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: released, status draft → none, because triage agent: release of the darn task made from note merge-in-landing-old-commit
 - 12-19 20:52 board-write by ly:triage: changed T39 merge-in-landing-old-commit: depends_on, because triage agent: the waits the line names for merge-in-landing-old-commit
 - 12-19 20:51 board-write by ly:triage: changed T39 merge-in-landing-old-commit: handle B1 → T39, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: note merge-in-landing-old-commit alone; bug -> darn, solid for data risk (a lost merge commit)
-
-## stale-branch-baseline-halt
-
-- 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## U1 septim-wsl-memory-48gb
 
