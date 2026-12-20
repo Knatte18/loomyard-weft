@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 machine-start-farm-on-non-farm
 
+- 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
 
 ## prime-of-hub-picks-foreign-clone
@@ -1664,7 +1665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
 - 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
-- 12-19 09:41 board-write by ly:orch: created T7 git-call-census (task), because The operator asked for a smarter way than thousands of git processes; the fix depends on which commands dominate, which no record states.
 
 ## trial-step3-rer-c9a015-decisions
 
@@ -1730,7 +1730,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 hub-templates-boardengine
 
 - 12-19 09:41 board-write by ly:orch: removed T9 hub-templates-boardengine, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
-- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## Events with no entry
 
