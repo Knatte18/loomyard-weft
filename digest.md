@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:27:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:27:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## test-fold-runpusher
-
-- 12-20 08:27 settle by ly:RELAY: started an answerer for question #10516 from ly:test-fold-runpusher:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:38 settle by ly:RELAY: relayed the answerer's answer to question #10459 to ly:test-fold-runpusher:darn, because the answerer answered within the run's records
-- 12-20 07:38 settle by ly:RELAY: started an answerer for question #10459 from ly:test-fold-runpusher:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:35 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:01 board-write by ly:orch: changed T29 test-fold-runpusher: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T29 test-fold-runpusher: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-preflight
 
+- 12-20 08:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 08:27 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F1: accept the gap. The review traced every failure-row restore as complete and failing its step on any I/O error, and the Reconcile step ends by asserting the hub healthy; adding a check after each restore would cut the measured drop and need a second repeat of the farm call the decision record does not allow. No BLOCKING finding is open and the live gate is green; F2 is fixed in 6b86b37e2.
 - 12-20 07:56 settle by ly:RELAY: relayed the answerer's answer to question #10483 to ly:test-fold-preflight:darn, because the answerer answered within the run's records
 - 12-20 07:56 settle by ly:RELAY: recorded the answerer's decision "One repeat of the after measurement on the fixed branch tip" on question #10483 from ly:test-fold-preflight:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Decision record, Goal, Measure: 'State the package's processes, git calls and top-level tests before and after in the change description.' and 'after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip. No base checkout and no call on this machine.' The board entry's body has the same Measure section. The `--host farm` value also matches `lym gate timed-host-rule`.
@@ -27,6 +18,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
+
+## test-fold-runpusher
+
+- 12-20 08:27 settle by ly:RELAY: started an answerer for question #10516 from ly:test-fold-runpusher:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:38 settle by ly:RELAY: relayed the answerer's answer to question #10459 to ly:test-fold-runpusher:darn, because the answerer answered within the run's records
+- 12-20 07:38 settle by ly:RELAY: started an answerer for question #10459 from ly:test-fold-runpusher:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:35 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T29 test-fold-runpusher: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T29 test-fold-runpusher: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-heddlecli
 
