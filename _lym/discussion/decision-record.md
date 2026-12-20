@@ -31,6 +31,17 @@ Septim has 64 GB of physical RAM, far more than its WSL uses.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F1 (class design, severity BLOCKING, open in rounds 1)
+  - F10 (class decision, severity LOW, open in rounds 1)
+  - F2 (class consistency, severity BLOCKING, open in rounds 1)
+  - merge-danger-understates-wslconfig-rewrite (class consistency, severity MEDIUM, open in rounds 1)
+  - ram-root-set-size-no-upper-bound (class design, severity MEDIUM, open in rounds 1)
+  - step1-can-lower-wsl-memory (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
