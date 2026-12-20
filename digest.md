@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-ram-root-from-memory
 
+- 12-20 10:19 landing by ly:DOBBY: farm-ram-root-from-memory: landed as 4b1d202c895c
 - 12-20 10:12 settle by ly:RELAY: dropped the run-watch item of farm-ram-root-from-memory, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
