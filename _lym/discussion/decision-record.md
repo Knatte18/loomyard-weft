@@ -25,3 +25,10 @@ Its 34 GB swap file is the machine's own setup and stays.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a9db22 -->
+- Ruled by arbiter on 2026-12-20, on finding F3, at round 1 at Code-Bouncer of run machine-start-farm-on-non-farm: Accept the gap. The Goal covers only \`lym machine start\`, so \`lym peer start\`, the boot unit and \`lym peer approve\` stay as they are in this run, and the work goes to a follow-up note.
+  Follow-up work outside the run, filed as the board note machine-start-fa-followup-a9db22 (Gate peer start and the boot unit on an accepted hub).
+<!-- /lym:ruling arbiter-r1-a9db22 -->
