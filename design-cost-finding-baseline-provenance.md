@@ -1,6 +1,6 @@
 # gate cost budget finding does not say what the baseline was measured on
 
-`cost-finding-baseline-provenance` · Note · enhancement, gate
+`cost-finding-baseline-provenance` · Task · enhancement, gate · draft
 
 Imported from [issue #519](https://github.com/Knatte18/loomyard/issues/519).
 
