@@ -839,7 +839,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #525](https://github.com/Knatte18/loomyard/issues/525).\n\n## What happened\n\nA weaver had to move a large declaration between files:\n\n\u003e The \"Move\" of `intentionallyNil` had to be retyped whole (about 230 lines), then quoted whole again to delete it,\n\u003e since shell edits are refused and no move verb was offered.\n\n## Why it is abnormal\n\nShell edits are refused in lym sessions, so a move costs the block's full text twice in output tokens,\nand retyping can alter the code it is meant to move unchanged.\n\n## What to do\n\nOffer a lym verb that moves a declaration or a line span between files, or name an existing one in the shell guard's refusal and the weaver's instructions.\n\nProvenance: test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-20T09:03:35Z",
       "revised": "2026-12-20T09:05:52Z",
       "released": "2026-12-20T09:06:33Z",
