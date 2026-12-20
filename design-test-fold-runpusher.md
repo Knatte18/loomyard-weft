@@ -1,6 +1,6 @@
 # Fold runpusher tests into a few broad flows that build fixtures once
 
-`test-fold-runpusher` · Task · enhancement, testkit · running · PR-Review
+`test-fold-runpusher` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
