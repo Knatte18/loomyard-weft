@@ -53,3 +53,7 @@ Provenance: test-cut-dobby-batten/loom-halt.md
 <!-- lym:ruling parent-f673c6 -->
 - Ruled by parent on 2026-12-20, on finding F2: Option (a): rewrite read's doc comment in internal/heddleengine/render.go to say a whole read can see a Bolt pull's mid-replay checkout; no new lock across fabricengine.
 <!-- /lym:ruling parent-f673c6 -->
+
+<!-- lym:ruling parent-cdd87b -->
+- Ruled by parent on 2026-12-20, on finding F3: Option (a): accept the gap; with the lock-free read the lock holder matters only on the fallback path.
+<!-- /lym:ruling parent-cdd87b -->
