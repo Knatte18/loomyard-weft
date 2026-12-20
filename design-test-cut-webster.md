@@ -1,6 +1,6 @@
 # Replace webster's narrow tests with broad flows
 
-`test-cut-webster` · Task · enhancement, testkit · landing · Finalize
+`test-cut-webster` · Task · enhancement, testkit · done
 
 Decision record: [Sketch](decision-test-cut-webster.md)
 
