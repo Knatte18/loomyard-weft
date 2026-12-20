@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | halted · Code-Bouncer | neve | `B [2]` | 46m<br>46m | fabric |
+| T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | Code-Bouncer | neve | `B [2]` | 46m<br>46m | fabric |
 | T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `B [2]` | 13h<br>1h |  |
 | T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | landing · Finalize | neve | `B [2]` | 46m<br>46m | farm |
@@ -39,7 +39,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate**<br>• Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer | [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md) | darn | T21<br>T3<br>T13<br>T39 |  |  | 3h<br>18m | farm, gate, landing |
-| T6 | **Close a beam whose pull request is merged without a merge-in, and finalize it on its own** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39 |  |  | 1h<br>18m | landing, dobby |
+| T6 | **Close a beam whose pull request is merged without a merge-in, and finalize it on its own** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39 |  |  | 1h<br>19m | landing, dobby |
 
 ## Layer D (3)
 
