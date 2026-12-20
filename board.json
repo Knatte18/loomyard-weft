@@ -787,45 +787,36 @@
     },
     {
       "id": 3209,
-      "handle": "B1",
+      "handle": "T8",
       "slug": "card-gate-stale-fixer-reply",
-      "title": "Card gate output carries a stale fixer reply saying the gate did not run",
-      "kind": "note",
+      "title": "Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
         "webster"
       ],
       "issues": [
-        535
+        535,
+        534,
+        533
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/websterengine",
+        "internal/webstercli",
+        "internal/cardverify",
+        "internal/gatecli/testcounts.go",
+        "internal/gatecli/budget.go"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #535](https://github.com/Knatte18/loomyard/issues/535).\n\n**What happened.** From the note: \"A later call's fixer reply said the card gate \\\"did not run\\\" (farm build mismatch), although the same output listed passing tier runs, so the reply described an earlier state.\"\n\n**Why it is abnormal.** One card gate output contradicts itself, so the reader cannot tell from it whether the gate ran.\n\n**What to do.** Attach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
+      "body": "Three card gate defects from the test-cut-cli-misc run.\n\n## Stale fixer reply (issue #535)\n\nA later card gate call printed a fixer reply saying the card gate \"did not run\" (farm build mismatch),\nalthough the same output listed passing tier runs, so the reply described an earlier state.\nAttach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\n## Unformatted file left by the cold fixer (issue #534)\n\nA card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`,\nwhich `gofmt` rejects, and the gate still passed.\nRun `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\n## Test-count budget judged before the batch's deletions (issue #533)\n\nA card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test,\nwhile the cards that delete tests come after it in the same batch.\nNothing inside the card could clear the finding short of raising the baseline;\nthe next card's gate and the batch gate passed with no budget finding.\nJudge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md, test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
+      "status": "draft",
       "created": "2026-12-20T10:03:11Z",
-      "revised": "2026-12-20T10:03:11Z"
-    },
-    {
-      "id": 3210,
-      "handle": "B2",
-      "slug": "cold-fixer-unformatted-file",
-      "title": "Card gate passes a file its cold fixer left unformatted",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "webster"
-      ],
-      "issues": [
-        534
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #534](https://github.com/Knatte18/loomyard/issues/534).\n\n**What happened.** A card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`, which `gofmt` rejects, \"while the gate still passed\".\n\n**Why it is abnormal.** The gate accepts an unformatted file that lym's own fixer wrote, so it can be committed.\n\n**What to do.** Run `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
-      "created": "2026-12-20T10:03:15Z",
-      "revised": "2026-12-20T10:03:15Z"
+      "revised": "2026-12-20T10:04:45Z",
+      "profile": "solid"
     },
     {
       "id": 3211,
@@ -911,27 +902,6 @@
       "body": "Imported from [issue #529](https://github.com/Knatte18/loomyard/issues/529).\n\n**What happened.** During a code-review fix round, two `lym gate test --guards` calls got `the farm ran short of free space during the run` for tier0 on the farm machine `septim`, and reran it on the hub.\nFrom the note: \"which added minutes of slot waits\".\n\n**Why it is abnormal.** A farm machine that cannot finish a run for lack of space costs a second run and a wait for a hub slot.\n\n**What to do.** Check a farm machine's free space before placing a run on it, and reclaim or skip a machine that is short.\n\nProvenance: farm-refuses-during-deploy-gap/burler-code-r1.md\n",
       "created": "2026-12-20T10:03:38Z",
       "revised": "2026-12-20T10:03:38Z"
-    },
-    {
-      "id": 3215,
-      "handle": "B7",
-      "slug": "card-gate-test-count-early",
-      "title": "Card gate fails the test-count budget on tests a later card of the batch deletes",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "gate",
-        "webster"
-      ],
-      "issues": [
-        533
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #533](https://github.com/Knatte18/loomyard/issues/533).\n\n**What happened.** A card gate failed on the test-count budget (\"269 declared against 266 at the merge base\") for a card that adds a test.\nThe cards that delete tests come after it in the same batch.\n\n**Why it is abnormal.** Nothing inside the card could clear the finding short of raising the baseline.\nThe agent committed the card with the finding open and no raise; the next card's gate and the batch gate passed with no budget finding.\n\n**What to do.** Judge the test-count budget at the batch gate, or let a card gate count the deletions that later cards of the batch declare.\n\nProvenance: test-cut-cli-misc/weaver-03-drift-step-rules-a1.md\n",
-      "created": "2026-12-20T10:03:44Z",
-      "revised": "2026-12-20T10:03:44Z"
     }
   ],
   "prime_owner": "neve",
