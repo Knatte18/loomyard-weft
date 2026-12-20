@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:56:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:56:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
@@ -1659,8 +1659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## anchor-root-fallback
 
 - 12-19 12:14 landing by ly:DOBBY: anchor-root-fallback: landed as 85482dfca3f3
-- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:56 board-write by ly:orch: changed T15 anchor-root-fallback: depends_on, because deps audit: its lymcwd, fabricengine and loomcli paths share none with tent-policy-agent-cache
 
 ## tenter-bytes-notice-names-no-run
 
@@ -1673,8 +1671,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
 - 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:56 board-write by ly:orch: changed T8 tenter-bytes-notice-names-no-run: depends_on, because deps audit: no shared path with tent-policy-agent-cache or tent-session-bytes-overrun, and its dobbyengine change needs nothing they make
 
 ## tent-session-bytes-overrun
 
