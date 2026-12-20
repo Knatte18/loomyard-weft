@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:34:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:37:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-batch-keeps-place
+
+- 12-20 09:37 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 2 ended, because Hard cap: accept is the only option; F12 and F13 are ruled and built by the next fix round.
+- 12-20 08:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 08:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 08:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: the three remaining solo landings (a landing that takes or drops a pull request, a fixer change not judged at the task head, a failed queue read in othersQueued) are accepted as exceptions to Goal point 2; the fixer names them in the change description. F1-F3 are verified closed; round 2 also reviews round 1's fixes, as the judge's CONTINUE verdict asked.
+- 12-20 07:12 run-start by ly:DOBBY: started the run's first pass
+- 12-20 07:10 board-write by ly:orch: changed T11 landing-batch-keeps-place: run_settings, because Operator asked for a notice when it lands
+- 12-20 07:07 board-write by ly:orch: changed T11 landing-batch-keeps-place: depends_on, because Operator said fix it now; the triage chain put it behind seven tasks, so it runs first and rebases over them
+- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, because Operator: fix it now
+- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, status draft → none, because Operator: fix it now
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: the note waits, plus the chain the board notice asks for with merge-in-landing-old-commit on internal/landingshed
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
+- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
+- 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
 
 ## preflight-untracked-dot-lym
 
@@ -103,21 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 08:57 board-write by ly:triage: changed T1 landing-batch-ke-followup-377eee: depends_on, because waits the triage line names for note landing-batch-ke-followup-377eee
 - 12-20 08:57 board-write by ly:triage: changed T1 landing-batch-ke-followup-377eee: body, handle E3 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note landing-batch-ke-followup-377eee: a lone note of type enhancement becomes a darn task, solid because it changes how landings reach the parent branch
 - 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
-
-## landing-batch-keeps-place
-
-- 12-20 08:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 08:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 08:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: the three remaining solo landings (a landing that takes or drops a pull request, a fixer change not judged at the task head, a failed queue read in othersQueued) are accepted as exceptions to Goal point 2; the fixer names them in the change description. F1-F3 are verified closed; round 2 also reviews round 1's fixes, as the judge's CONTINUE verdict asked.
-- 12-20 07:12 run-start by ly:DOBBY: started the run's first pass
-- 12-20 07:10 board-write by ly:orch: changed T11 landing-batch-keeps-place: run_settings, because Operator asked for a notice when it lands
-- 12-20 07:07 board-write by ly:orch: changed T11 landing-batch-keeps-place: depends_on, because Operator said fix it now; the triage chain put it behind seven tasks, so it runs first and rebases over them
-- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, because Operator: fix it now
-- 12-19 21:29 board-write by ly:orch: changed T11 landing-batch-keeps-place: released, status draft → none, because Operator: fix it now
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: the note waits, plus the chain the board notice asks for with merge-in-landing-old-commit on internal/landingshed
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
-- 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
-- 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
 
 ## test-fold-preflightshed
 
@@ -1735,10 +1736,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9762 to ly:hub-templates-battencli:darn, because the orch answered the forward of the question
 - 12-19 09:39 board-write by operator: changed T7 hub-templates-battencli: status running · Darn-Write → draft
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: handed question #9762 on to ly:orch, because the answerer escalated: The records do not say whether to drop this task or narrow it, so this is a design choice the record leaves open, and a narrower change or a drop alters the run's scope. I am not permitted to record the decision the asker requests. The decision record only repeats the board entry (support-log.md: "written from the board entry, with no interview"), and its Scope and Decisions sections are empty. What bears on the choice: the entry's Goal asks to cut battencli's git processes by copying shared hubforge templates. 6c4319841 (2026-12-18, an ancestor of the run's HEAD) already shares battencli's test hubs, lists the tests that keep their own builds, measures 9,345 -> 9,300 git calls, and says "its restructure goes no further here, and the remaining work on its code-under-test share is left open". Its ruling on F1 names task battencli-code-share-restructure as the carrier of that restructure. The entry was created 2026-12-19, after that commit. One difference from the asker's report: a grep of internal/battencli/hubtemplates_integration_test.go shows 8 registrations, not 9. I did not check the claim that every other test copies a template, nor the latest package_costs figures.
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## T15 hub-templates-fabriccli
 
@@ -1746,12 +1743,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:38 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
 - 12-19 09:37 board-write by operator: changed T15 hub-templates-fabriccli: status running · Darn-Write → draft
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: relayed ly:orch's answer to question #9761 to ly:hub-templates-fabriccli:darn, because the orch answered the forward of the question
-- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: handed question #9761 on to ly:orch, because the answerer escalated: The run's records do not say whether to drop the task or which remaining builds to move. The question asks for a design choice the record leaves open, and for a decision to be recorded, which the answerer may not do. The entry's Goal says to cut fabriccli's test git processes "by copying their start hubs from shared `internal/hubforge` templates". The decision record holds that Goal, with its Scope and Decisions sections empty and no "Added after Discussion" entry. Checked in the run's worktree: - 2fe07ecf7 and 6c4319841 are both dated 2026-12-18, and the entry was created 2026-12-19T09:31:24Z and names neither. - 6c4319841's message lists the fabriccli tests that still build their own hub, each with a reason. It states "A pair build moves into a template only where at least three copies replace pair builds" and "A template exists only where several tests or steps copy it." The asker quotes this as "at least two copiers", which is not what the commit says for pair builds. - 6c4319841 also says fabriccli's target of a 500 git-process fall was missed as measured (measured fall 321). This bears on whether the entry is overtaken or asks for a further cut. - The asker's package_costs figures were not checked.
-- 12-19 09:36 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## cost-baseline-gate-noise-floor
 
