@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:06:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:06:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 heddle-launch-lacks-file-entries
+
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T9 farm-skew-refusal-way-forward
 
@@ -12,10 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: depends_on, because triage: the waits the line names for beam-ready-own-squash-merge
 - 12-20 09:05 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note beam-ready-own-squash-merge: a lone bug note becomes a darn task, solid for the landing data risk
-
-## T10 heddle-launch-lacks-file-entries
-
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T8 move-declaration-verb
 
