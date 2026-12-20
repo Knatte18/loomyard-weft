@@ -1,6 +1,6 @@
 # Decide on the dobby CPU and pusher starts after in-process passes
 
-`dobby-pass-wave-c21aa2-decisions` · Note · feature
+`dobby-pass-wave-c21aa2-decisions` · Task · feature · draft
 
 Report: `docs/research/dobby-pass-wave-followup-004f87.md`, the deployed dobby measured on Neve on 2026-12-19 while it drove 13 to 15 runs.
 
