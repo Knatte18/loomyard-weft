@@ -1,0 +1,16 @@
+status: OK
+head_sha: 8286cb8bb06d3c4b25e7a4971e78da57681b2c7a
+journal: |
+  Both cut cards deleted little: most narrow tests assert something no rule row or flow step holds, so they stay, each named with its reason in the figures file's Deleted tests part.
+  runFakes, removeRecorder, recordingRemover and fakeSubstrates were not removed for that reason; the inventory rows say which tests keep them.
+  pattern/PATTERN-run-fsm.md is unchanged, since TestReadRun and TestPushRun_HandsOverOnATakeover both remain.
+  Builder caps: pairteardown 128, fabriccli 292.
+  The one new flow assertion is TestCommand_Anchor's unknown-slug refusal, and TestTeardownRules gained two draft-claim rows.
+  The card gates take 10 to 15 minutes over several calls; their cold fixer rewraps comment lines in the uncommitted tree.
+reads:
+  - path: docs/benchmarks/test-cut-landing-fabric.md
+    holds: "the figures file: Before table, Deleted tests parts with the kept tests, empty After section and Baseline rises"
+  - path: internal/pairteardown/broadrig_test.go
+    holds: "pairteardown's hub rig"
+  - path: internal/fabriccli/broadrig_test.go
+    holds: "fabriccli's hub and repository builders and verb runner"

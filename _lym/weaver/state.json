@@ -1,7 +1,7 @@
 {
   "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
   "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
-  "planFingerprint": "7f53ce1eed805642de2f5f3c98aeec43bf93e4b8def2b1b599bb985cbdba58b2",
+  "planFingerprint": "ecab204134f1faa0c4240497dedd5d06b598ec3b18e9e814776ceef0a08d631b",
   "planFileHashes": {
     "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
     "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
@@ -24,8 +24,8 @@
     "18-gitrepo-rig-flows.md": "b33e5012d78500f0e605abe8d10c94d604ff16cdfd70eb85d6afdbe7c527bcf8",
     "19-redundancy-reports.md": "a70840a1a03ca29d682bb957fcc471084ce38d335ff5dd41db2b53fae414e78a",
     "20-landingshed-cut.md": "a6e491c8ffebb70fd215f4876ba122e46be0c890cca93ada2e1fa4fc23f795ca",
-    "21-pairteardown-cut.md": "48f6505d44765d644c0062402d8c9713bcd8ec43cd2957e8882f63e477a501c9",
-    "22-fabriccli-cut.md": "de26a99b4d7d41980c87c1f1d13bef126e595e4f7bc41b59f97ef9a4a9e479b5",
+    "21-pairteardown-cut.md": "f79917d8f4619b31a3b36945bdd6443f166023e6779e88aa0d47a998ed060359",
+    "22-fabriccli-cut.md": "5f01def3b91a4b0958a2e839c98954d1049a080adb37c41849540f36b7873ebd",
     "23-gitrepo-cut.md": "e23c8d4e74f6897bdd744f4d6d2c89e4ccc4847c473b7c249a4567ca9d657599",
     "24-measure-after.md": "61f456b3e01d2c876a12212a71e89948c259764212444b4758cc4ed0d7ff1d44"
   },
@@ -781,7 +781,7 @@
         "22-fabriccli-cut"
       ],
       "profile": "dag",
-      "estimate": 170934,
+      "estimate": 171930,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -797,13 +797,13 @@
         },
         "position": 18,
         "startup": 78600,
-        "read_union": 42708,
+        "read_union": 43704,
         "cards": [
           {
             "card": 21,
             "card_text": 552,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 540,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 1536,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:pattern/PATTERN-run-fsm.md": 984,
               "package:docs/benchmarks": 2000,
@@ -822,7 +822,7 @@
             "card": 22,
             "card_text": 636,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 540,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 1536,
               "file:docs/research/README.md": 8964,
               "file:docs/research/no-fake-other-modules.md": 1524,
               "file:docs/research/no-fake-other-modules/fabric-batten.md": 2760,
@@ -847,7 +847,7 @@
         "24-measure-after"
       ],
       "profile": "dag",
-      "estimate": 122706,
+      "estimate": 123702,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -863,13 +863,13 @@
         },
         "position": 19,
         "startup": 78600,
-        "read_union": 17088,
+        "read_union": 18084,
         "cards": [
           {
             "card": 23,
             "card_text": 612,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 540,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 1536,
               "file:pattern/PATTERN-single-repo-hub.md": 708,
               "file:pattern/PATTERN-tent-git-writes.md": 2904,
               "package:docs/benchmarks": 2000,
@@ -886,7 +886,7 @@
             "card": 24,
             "card_text": 324,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 540,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 1536,
               "package:docs/benchmarks": 2000,
               "tests:docs/benchmarks": 2000
             },
@@ -1182,6 +1182,32 @@
       },
       "cardShas": [
         "aacacf1710821fe63dee19915f317c6547ce59b5"
+      ]
+    },
+    "21": {
+      "slug": "pairteardown-cut",
+      "cards": [
+        "21-pairteardown-cut",
+        "22-fabriccli-cut"
+      ],
+      "cardHashes": {
+        "21-pairteardown-cut": "f79917d8f4619b31a3b36945bdd6443f166023e6779e88aa0d47a998ed060359",
+        "22-fabriccli-cut": "5f01def3b91a4b0958a2e839c98954d1049a080adb37c41849540f36b7873ebd"
+      },
+      "startSha": "9fb290e8fae4bdf2e3b2b0c99a92d9eecd48999e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T10:02:50Z",
+      "begunAt": "2026-12-20T10:02:50Z",
+      "endedAt": "2026-12-20T10:30:22Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "21-pairteardown-cut",
+        "status": "done",
+        "head_sha": "8286cb8bb06d3c4b25e7a4971e78da57681b2c7a"
+      },
+      "cardShas": [
+        "8286cb8bb06d3c4b25e7a4971e78da57681b2c7a"
       ]
     },
     "3": {
@@ -1523,6 +1549,16 @@
       "strandName": "ly:test-cut-landing-fabric:weaver",
       "outcome": "done",
       "beganAt": "2026-12-20T09:40:16Z"
+    },
+    {
+      "batch": 21,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/21-pairteardown-cut-a1.yaml",
+      "strandGuid": "94bada05dc670f44b7877f86b44935fa",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T10:02:50Z"
     }
   ],
   "batchEnds": {
@@ -1537,6 +1573,7 @@
     "17": "3ba778d07705254a46a2cfddf151b7d3e39ac7c8",
     "18": "9fb290e8fae4bdf2e3b2b0c99a92d9eecd48999e",
     "2": "aacacf1710821fe63dee19915f317c6547ce59b5",
+    "21": "8286cb8bb06d3c4b25e7a4971e78da57681b2c7a",
     "3": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c",
     "4": "7701b706a73871b9e4da9f4b4c239e33d66e35d6",
     "5": "924e7566664ed05fe624c196561086a7a0c51e86",
@@ -1544,5 +1581,5 @@
     "7": "b5e8722dba2a653ee573aba0d57b1747fb508cf4",
     "8": "f4563d5b3359cd709b9f163e9782da5482007d96"
   },
-  "lastEnd": "9fb290e8fae4bdf2e3b2b0c99a92d9eecd48999e"
+  "lastEnd": "8286cb8bb06d3c4b25e7a4971e78da57681b2c7a"
 }

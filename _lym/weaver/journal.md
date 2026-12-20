@@ -246,3 +246,17 @@ Reads:
 - `internal/gitrepo/broadrig_test.go`: the gitrepo rig: NewRigRepo, NewRigRemote, RigClone, RigCommit, RigRefSHA
 - `internal/gitrepo/flows_integration_test.go`: the five family flows, for deciding which per-operation tests they hold
 - `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the redundancy candidates, Deleted tests and Baseline rises
+
+## Batch 21-pairteardown-cut, attempt 1
+
+Both cut cards deleted little: most narrow tests assert something no rule row or flow step holds, so they stay, each named with its reason in the figures file's Deleted tests part.
+runFakes, removeRecorder, recordingRemover and fakeSubstrates were not removed for that reason; the inventory rows say which tests keep them.
+pattern/PATTERN-run-fsm.md is unchanged, since TestReadRun and TestPushRun_HandsOverOnATakeover both remain.
+Builder caps: pairteardown 128, fabriccli 292.
+The one new flow assertion is TestCommand_Anchor's unknown-slug refusal, and TestTeardownRules gained two draft-claim rows.
+The card gates take 10 to 15 minutes over several calls; their cold fixer rewraps comment lines in the uncommitted tree.
+
+Reads:
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file: Before table, Deleted tests parts with the kept tests, empty After section and Baseline rises
+- `internal/pairteardown/broadrig_test.go`: pairteardown's hub rig
+- `internal/fabriccli/broadrig_test.go`: fabriccli's hub and repository builders and verb runner

@@ -1,8 +1,8 @@
 # Card 21 — pairteardown-cut
 
 **Create:**
-- `plan:internal/pairteardown_test#builderCallCap` -> `const builderCallCap = 0`
-- `plan:internal/pairteardown_test#TestPairteardownTests_StayWithinTheBuilderCallCap` -> `func TestPairteardownTests_StayWithinTheBuilderCallCap(t *testing.T)`
+- `internal/pairteardown_test#builderCallCap`
+- `internal/pairteardown_test#TestPairteardownTests_StayWithinTheBuilderCallCap`
 
 **Edit:**
 - `internal/pairteardown#`

@@ -1,8 +1,8 @@
 # Card 22 — fabriccli-cut
 
 **Create:**
-- `plan:internal/fabriccli_test#builderCallCap` -> `const builderCallCap = 0`
-- `plan:internal/fabriccli_test#TestFabricCLITests_StayWithinTheBuilderCallCap` -> `func TestFabricCLITests_StayWithinTheBuilderCallCap(t *testing.T)`
+- `internal/fabriccli_test#builderCallCap`
+- `internal/fabriccli_test#TestFabricCLITests_StayWithinTheBuilderCallCap`
 
 **Edit:**
 - `internal/fabriccli#`
