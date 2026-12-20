@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:26:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:26:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## heddle-launch-lacks-file-entries
 
+- 12-20 10:26 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:26 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 10:26 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, hard cap, no BLOCKING finding, green gate). Ruling F2: accept the gap that the Bolt lock's holder is not named, as rulings arbiter-r1-827d24 and parent-cdd87b already do; naming it needs internal/lock to record a holder, outside the entry's touches; the follow-up note is filed again with valid labels fsutil, heddle, since the first filing was refused over label lock. F1 (design, doc comment of Renderer.read) is answered by the fix in place, commits 2c0523b25 and 3f79c2fef.
 - 12-20 10:08 settle by ly:orch: resume, because Round 1 settled by ruling F2 and F3
@@ -21,6 +18,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
+
+## E2 heddle-launch-la-followup-a3d1c9
+
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## T9 machine-start-fa-followup-a9db22
 
