@@ -152,3 +152,17 @@ Reads:
 - `internal/loomengine/config_test.go`: seed helpers, templateWith, loadTemplateTapestry and the load and refusal tables
 - `internal/loomengine/review_test.go`: TestResolveModelsAndTimeouts and TestLoomReviewsDir
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 25-loomengine-seat-arbiter-tables, attempt 1
+
+Cards 25 and 26 are committed and the batch gate passed; loomengine's work in this plan is done and the ledger's loomengine section is filled.
+loomengine's test files went from 6064 lines at the merge base to 4660.
+Seat tables are rows of TestSeatTables (plan_test.go, built by seatConfig); arbiter cases are rows of TestArbiterRecords.
+Of the redundancy report's four candidates, TestLoadConfig_WarnsOfADiscussionBlockInLoom and TestConfigTemplate_ImplementerDefaultsToWeaverAndAcceptsALocalValue were kept, since their assertions differ.
+go run ./cmd/testtiming -redundancy can fail with "wait for gate slot: context deadline exceeded" while other sessions hold both local slots; a later retry passes.
+Gate runs were refused or delayed while the farm ran another lym build or was draining; the same command passed later.
+
+Reads:
+- `internal/loomengine/plan_test.go`: TestSeatTables, its seatRow shape, per-table row functions and the seat test helpers
+- `internal/loomengine/arbiter_test.go` lines 20-70: arbiterRow and TestArbiterRecords
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

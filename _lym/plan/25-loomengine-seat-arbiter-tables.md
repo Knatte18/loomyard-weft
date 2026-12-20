@@ -1,8 +1,8 @@
 # Card 25 — loomengine-seat-arbiter-tables
 
 **Create:**
-- `plan:internal/loomengine#TestSeatTables` -> `func TestSeatTables(t *testing.T)`
-- `plan:internal/loomengine#TestArbiterRecords` -> `func TestArbiterRecords(t *testing.T)`
+- `internal/loomengine#TestSeatTables`
+- `internal/loomengine#TestArbiterRecords`
 
 **Delete:**
 - `internal/loomengine/discussiontable_test.go`
