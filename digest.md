@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:38:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:38:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 landing-lock-held-through-outage
+
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: depends_on, because Board overlap notice: all three change internal/landingshed, so the F13 follow-up runs after them.
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
+- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## landing-batch-keeps-place
 
@@ -25,11 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## T4 landing-lock-held-through-outage
-
-- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
-- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## preflight-untracked-dot-lym
 
