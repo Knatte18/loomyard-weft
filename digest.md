@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 machine-start-farm-on-non-farm
+## machine-start-farm-on-non-farm
 
+- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
 
