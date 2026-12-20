@@ -1,0 +1,1223 @@
+diff --git a/contracts/stencils/engine/claude/edit-directive.md b/contracts/stencils/engine/claude/edit-directive.md
+index d4c3d913d..19b4180dc 100644
+--- a/contracts/stencils/engine/claude/edit-directive.md
++++ b/contracts/stencils/engine/claude/edit-directive.md
+@@ -10,6 +10,8 @@ In lym sessions this directive overrides any harness text that permits changing
+ Read a file you will change with Read, whole or a span through offset and limit, then change it with Edit, all of that file's edits in one message;
+ Write creates a file or replaces one whole.
+ A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
++Move a declaration or a span of lines to another file, or within one, with `lym quarry move <source> <destination>`, never by retyping it;
++`lym quarry move --help` names the forms of both arguments.
+ Read a file with Read and search files with grep.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+diff --git a/contracts/stencils/engine/codex/edit-directive.md b/contracts/stencils/engine/codex/edit-directive.md
+index 029a29af3..e3376b718 100644
+--- a/contracts/stencils/engine/codex/edit-directive.md
++++ b/contracts/stencils/engine/codex/edit-directive.md
+@@ -10,6 +10,8 @@ In lym sessions this directive overrides any harness text that permits changing
+ Read a file you will change whole, or every span of it you need, then change it with `apply_patch`, all of that file's changes in one call;
+ an `apply_patch` call also creates a file or replaces one whole.
+ A rename across many files is one `apply_patch` call that carries every file's change.
++Move a declaration or a span of lines to another file, or within one, with `lym quarry move <source> <destination>`, never by retyping it;
++`lym quarry move --help` names the forms of both arguments.
+ Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
+diff --git a/docs/overview.md b/docs/overview.md
+index 56ee6a9ba..5a959c055 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1480,7 +1480,8 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented.
+   See the `internal/gatecli` package documentation.
+ - **quarry** — the planner's only source of glyph spellings:
+-  read-only repository queries over the current worktree's own glyph alphabet, each delegating to a `planglyph` wrapper and emitting quarry's own rendering verbatim, with no repository-path flag on any of them (`internal/quarrycli`; `lym quarry toc|glyphs|resolve|expand`).
++  read-only repository queries over the current worktree's own glyph alphabet, plus one verb that writes (`internal/quarrycli`; `lym quarry toc|glyphs|resolve|expand|move`).
++  Each query delegates to a `planglyph` wrapper and emits quarry's own rendering verbatim, with no repository-path flag on any of them.
+   Beside these queries, the internal `lym quarry probe` checks that the binary parses a source file it carries and prints the build's commit;
+   an install runs it on a new `lym`.
+   `toc` answers a table-of-contents query for a path;
+@@ -1488,11 +1489,15 @@ User-facing modules each get one `lym <module>` namespace:
+   `resolve` checks that one or more copied spellings, given positionally in one call, name something real, answering each glyph separately:
+   it prints every answer and exits non-zero when any glyph is negative;
+   `expand` reports a type glyph's own head plus every member whose owner chain begins with it.
++  `lym quarry move` is no query:
++  it moves a declaration, named by glyph, or a `path:start-end` line span to another file or within one, byte for byte,
++  so an agent whose shell edits are refused never retypes a block to move it;
++  the pure line splicing lives in `internal/linemove`.
+   `delta` and `name` are absent:
+   both are pipeline-internal,
+   and `name` in an agent's hands is a glyph-spelling machine, the one thing the copied-verbatim rule exists to prevent.
+   `quarrycli` is a named CLI/Cobra Invariant package-naming deviation:
+-  it imports `internal/planglyph`, not a `quarryengine`.
++  it imports `internal/planglyph` and `internal/linemove`, not a `quarryengine`.
+   ✅ Implemented.
+ - **discussionparser** (`internal/discussionparser`) — the sole reader of `_lym/discussion/`'s on-disk format;
+   it reads the decision record's required sections, the support log's existence and the relevant list's format.
+diff --git a/internal/editdirective/doc.go b/internal/editdirective/doc.go
+index 1d021b0c8..8e41a994e 100644
+--- a/internal/editdirective/doc.go
++++ b/internal/editdirective/doc.go
+@@ -9,6 +9,7 @@
+ // The directive states how a role changes files.
+ // It reads a file with Read, searches files with grep, and changes a file with Edit.
+ // All of one file's edits go in one message.
++// It moves a declaration or a span of lines to another file, or within one, with `lym quarry move`, never by retyping it.
+ // It writes a whole file with Write, and it never edits by shell, which the shell guard refuses.
+ // It states that in lym sessions it overrides any harness text that permits changing files by shell.
+ // Scratch files go under `.scratch/`, and those with a source extension are written with Write.
+diff --git a/internal/linemove/doc.go b/internal/linemove/doc.go
+new file mode 100644
+index 000000000..231b96797
+--- /dev/null
++++ b/internal/linemove/doc.go
+@@ -0,0 +1,15 @@
++// doc.go carries the package godoc for linemove: what a move does to the moved block and to the blank lines around it.
++
++// Package linemove moves a span of whole lines out of one text into another, or to another place in the same text,
++// so a block of code changes files byte for byte without being retyped.
++//
++// The moved lines keep their bytes;
++// only a last line that lacks a line break gains one, since it no longer ends its text.
++// Each end of the block gets one blank line between it and its new neighbour.
++// No blank line is added beside a neighbour that is blank already, or at an end that meets the edge of the text.
++// The gap the block leaves closes to at most one blank line,
++// and a cut at the end of a text leaves no blank last line behind.
++// A line holding only white space counts as blank.
++//
++// The package does no I/O: its caller reads both texts and writes the results.
++package linemove
+diff --git a/internal/linemove/linemove.go b/internal/linemove/linemove.go
+new file mode 100644
+index 000000000..db92e3340
+--- /dev/null
++++ b/internal/linemove/linemove.go
+@@ -0,0 +1,191 @@
++// linemove.go implements Between and Within, the two moves of a line span, over texts split into lines.
++
++package linemove
++
++import (
++	"fmt"
++	"strings"
++)
++
++// Span is a range of whole lines, 1-based and inclusive at both ends.
++type Span struct {
++	Start int
++	End   int
++}
++
++// Append is the insertion line that places the block after the last line of its destination.
++const Append = 0
++
++// Between moves span's lines out of source into destination and returns both new texts.
++// The block goes before destination's line at, or after its last line when at is Append.
++// It returns an error naming the bad value when span lies outside source or at lies outside destination.
++func Between(source []byte, span Span, destination []byte, at int) (newSource, newDestination []byte, err error) {
++	sourceLines := splitLines(source)
++	if err := checkSpan(span, len(sourceLines)); err != nil {
++		return nil, nil, err
++	}
++	destinationLines := splitLines(destination)
++	index, err := insertionIndex(at, len(destinationLines))
++	if err != nil {
++		return nil, nil, err
++	}
++
++	remaining, _ := cut(sourceLines, span)
++	return joinLines(remaining), joinLines(insert(destinationLines, index, blockOf(sourceLines, span))), nil
++}
++
++// Within returns content with span's lines moved before line at, or after content's last line when at is Append.
++// Line at counts in content as given, before the move.
++// It returns an error naming the bad value when span or at lies outside content.
++// It also refuses an at inside span past its first line, which leaves no place to move to.
++func Within(content []byte, span Span, at int) ([]byte, error) {
++	lines := splitLines(content)
++	if err := checkSpan(span, len(lines)); err != nil {
++		return nil, err
++	}
++	index, err := insertionIndex(at, len(lines))
++	if err != nil {
++		return nil, err
++	}
++	if index >= span.Start && index < span.End {
++		return nil, fmt.Errorf("linemove: line %d lies inside the moved lines %d-%d", at, span.Start, span.End)
++	}
++
++	remaining, removed := cut(lines, span)
++	shift := 0
++	for _, line := range removed {
++		if line < index {
++			shift++
++		}
++	}
++	return joinLines(insert(remaining, index-shift, blockOf(lines, span))), nil
++}
++
++// checkSpan returns an error unless span names lines of a text of count lines.
++func checkSpan(span Span, count int) error {
++	if span.Start < 1 || span.End < span.Start || span.End > count {
++		return fmt.Errorf("linemove: lines %d-%d lie outside a text of %d lines", span.Start, span.End, count)
++	}
++	return nil
++}
++
++// insertionIndex returns the 0-based index of the line the block goes before in a text of count lines.
++// at is the 1-based insertion line; Append, and the line one past the last, both give count.
++func insertionIndex(at, count int) (int, error) {
++	if at == Append {
++		return count, nil
++	}
++	if at < 1 || at > count+1 {
++		return 0, fmt.Errorf("linemove: line %d lies outside a text of %d lines; give a line from 1 to %d", at, count, count+1)
++	}
++	return at - 1, nil
++}
++
++// splitLines splits content after each line break, so each line keeps its own break.
++// Joining the lines restores content.
++func splitLines(content []byte) []string {
++	if len(content) == 0 {
++		return nil
++	}
++	lines := strings.SplitAfter(string(content), "\n")
++	if lines[len(lines)-1] == "" {
++		lines = lines[:len(lines)-1]
++	}
++	return lines
++}
++
++// joinLines concatenates lines back into one text.
++func joinLines(lines []string) []byte {
++	return []byte(strings.Join(lines, ""))
++}
++
++// isBlank reports whether line holds nothing but white space.
++func isBlank(line string) bool {
++	return strings.TrimSpace(line) == ""
++}
++
++// withBreak returns line ending in a line break, adding lineBreak when it has none.
++func withBreak(line, lineBreak string) string {
++	if strings.HasSuffix(line, "\n") {
++		return line
++	}
++	return line + lineBreak
++}
++
++// blockOf returns a copy of span's lines, its last line ending in a line break.
++func blockOf(lines []string, span Span) []string {
++	block := append([]string(nil), lines[span.Start-1:span.End]...)
++	// Only a text's last line lacks a break, so the line before it shows the text's style.
++	block[len(block)-1] = withBreak(block[len(block)-1], breakOf(lines[max(span.End-2, 0)]))
++	return block
++}
++
++// cut returns lines without span's lines and the 0-based indexes of every line it dropped, in lines as given.
++// The blank lines on both sides of the span close to one.
++// They close to none when the cut would leave them at the start or the end of the text.
++func cut(lines []string, span Span) (remaining []string, removed []int) {
++	first, last := span.Start-1, span.End-1
++	for line := first; line <= last; line++ {
++		removed = append(removed, line)
++	}
++
++	before, after := first, last
++	for before > 0 && isBlank(lines[before-1]) {
++		before--
++	}
++	for after+1 < len(lines) && isBlank(lines[after+1]) {
++		after++
++	}
++	var gap []int
++	for line := before; line < first; line++ {
++		gap = append(gap, line)
++	}
++	for line := last + 1; line <= after; line++ {
++		gap = append(gap, line)
++	}
++	if before > 0 && after+1 < len(lines) && len(gap) > 0 {
++		gap = gap[1:]
++	}
++	removed = append(removed, gap...)
++
++	dropped := make(map[int]bool, len(removed))
++	for _, line := range removed {
++		dropped[line] = true
++	}
++	for index, line := range lines {
++		if !dropped[index] {
++			remaining = append(remaining, line)
++		}
++	}
++	return remaining, removed
++}
++
++// breakOf returns the line break line ends in, so a blank line added beside it keeps the text's own break style.
++func breakOf(line string) string {
++	if strings.HasSuffix(line, "\r\n") {
++		return "\r\n"
++	}
++	return "\n"
++}
++
++// insert returns lines with block placed before the line at index.
++// A blank line sets the block off at each end that meets a line that is not blank.
++func insert(lines []string, index int, block []string) []string {
++	result := append([]string(nil), lines[:index]...)
++	if index > 0 {
++		lineBreak := breakOf(block[0])
++		if index > 1 {
++			lineBreak = breakOf(result[index-2])
++		}
++		previous := withBreak(result[index-1], lineBreak)
++		result[index-1] = previous
++		if !isBlank(previous) {
++			result = append(result, breakOf(previous))
++		}
++	}
++	result = append(result, block...)
++	if index < len(lines) && !isBlank(lines[index]) {
++		result = append(result, breakOf(block[len(block)-1]))
++	}
++	return append(result, lines[index:]...)
++}
+diff --git a/internal/linemove/linemove_test.go b/internal/linemove/linemove_test.go
+new file mode 100644
+index 000000000..0d5816206
+--- /dev/null
++++ b/internal/linemove/linemove_test.go
+@@ -0,0 +1,192 @@
++// Every test here is in tier 0: the moves run over in-memory texts and touch no file.
++
++package linemove_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/linemove"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestBetween pins both texts' bytes after a move between them, and the refusal of a span or line outside its text.
++func TestBetween(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name            string
++		source          string
++		span            linemove.Span
++		destination     string
++		at              int
++		wantSource      string
++		wantDestination string
++		wantErr         bool
++	}{
++		{
++			name:            "AppendClosesGapAndSetsBlockOff",
++			source:          "package a\n\n// F does.\nfunc F() {}\n\nfunc G() {}\n",
++			span:            linemove.Span{Start: 3, End: 4},
++			destination:     "package b\n\nfunc H() {}\n",
++			at:              linemove.Append,
++			wantSource:      "package a\n\nfunc G() {}\n",
++			wantDestination: "package b\n\nfunc H() {}\n\n// F does.\nfunc F() {}\n",
++		},
++		{
++			name:            "InsertBeforeLineSetsBothEndsOff",
++			source:          "a\nb\n",
++			span:            linemove.Span{Start: 2, End: 2},
++			destination:     "x\ny\n",
++			at:              2,
++			wantSource:      "a\n",
++			wantDestination: "x\n\nb\n\ny\n",
++		},
++		{
++			name:            "InsertBesideBlankLinesAddsNone",
++			source:          "f\n",
++			span:            linemove.Span{Start: 1, End: 1},
++			destination:     "x\n\n\ny\n",
++			at:              3,
++			wantSource:      "",
++			wantDestination: "x\n\nf\n\ny\n",
++		},
++		{
++			name:            "CutAtStartDropsFollowingBlank",
++			source:          "f\n\ng\n",
++			span:            linemove.Span{Start: 1, End: 1},
++			destination:     "",
++			at:              linemove.Append,
++			wantSource:      "g\n",
++			wantDestination: "f\n",
++		},
++		{
++			name:            "CutAtEndDropsPrecedingBlank",
++			source:          "g\n\nf\n",
++			span:            linemove.Span{Start: 3, End: 3},
++			destination:     "",
++			at:              linemove.Append,
++			wantSource:      "g\n",
++			wantDestination: "f\n",
++		},
++		{
++			name:            "CutBetweenTextLinesKeepsNeighbours",
++			source:          "a\nf\n\nb\n",
++			span:            linemove.Span{Start: 2, End: 2},
++			destination:     "",
++			at:              linemove.Append,
++			wantSource:      "a\n\nb\n",
++			wantDestination: "f\n",
++		},
++		{
++			name:            "MissingFinalBreaksGainOne",
++			source:          "a\n\nf",
++			span:            linemove.Span{Start: 3, End: 3},
++			destination:     "x",
++			at:              linemove.Append,
++			wantSource:      "a\n",
++			wantDestination: "x\n\nf\n",
++		},
++		{
++			name:            "CRLFLinesKeepTheirBytes",
++			source:          "f\r\n\r\ng\r\n",
++			span:            linemove.Span{Start: 1, End: 1},
++			destination:     "x\r\n",
++			at:              linemove.Append,
++			wantSource:      "g\r\n",
++			wantDestination: "x\r\n\r\nf\r\n",
++		},
++		{
++			name:            "CutClosesARunOfBlankLines",
++			source:          "a\n\n\nf\n\nb\n",
++			span:            linemove.Span{Start: 4, End: 4},
++			destination:     "",
++			at:              linemove.Append,
++			wantSource:      "a\n\nb\n",
++			wantDestination: "f\n",
++		},
++		{
++			name:            "CutLeavesNoTrailingBlank",
++			source:          "a\nf\n\n",
++			span:            linemove.Span{Start: 2, End: 2},
++			destination:     "",
++			at:              linemove.Append,
++			wantSource:      "a\n",
++			wantDestination: "f\n",
++		},
++		{
++			name:            "CRLFTextGainsCRLFBreak",
++			source:          "f\r\n\r\ng",
++			span:            linemove.Span{Start: 3, End: 3},
++			destination:     "w\r\nx",
++			at:              linemove.Append,
++			wantSource:      "f\r\n",
++			wantDestination: "w\r\nx\r\n\r\ng\r\n",
++		},
++		{name: "SpanPastEndRefused", source: "a\nb\n", span: linemove.Span{Start: 2, End: 3}, at: linemove.Append, wantErr: true},
++		{name: "SpanEndingBeforeStartRefused", source: "a\nb\n", span: linemove.Span{Start: 2, End: 1}, at: linemove.Append, wantErr: true},
++		{name: "LinePastDestinationRefused", source: "a\n", span: linemove.Span{Start: 1, End: 1}, destination: "x\n", at: 3, wantErr: true},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			gotSource, gotDestination, err := linemove.Between([]byte(tt.source), tt.span, []byte(tt.destination), tt.at)
++			if tt.wantErr {
++				if err == nil {
++					t.Errorf("Between(%q, %v, %q, %d) = nil error; want an error", tt.source, tt.span, tt.destination, tt.at)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Between(%q, %v, %q, %d) failed: %v", tt.source, tt.span, tt.destination, tt.at, err)
++			}
++			if string(gotSource) != tt.wantSource {
++				t.Errorf("Between(...) source = %q; want %q", gotSource, tt.wantSource)
++			}
++			if string(gotDestination) != tt.wantDestination {
++				t.Errorf("Between(...) destination = %q; want %q", gotDestination, tt.wantDestination)
++			}
++		})
++	}
++}
++
++// TestWithin pins the text's bytes after a move inside it, and the refusal of a line inside the span or outside the text.
++func TestWithin(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		content string
++		span    linemove.Span
++		at      int
++		want    string
++		wantErr bool
++	}{
++		{name: "MoveDown", content: "a\n\nb\n\nc\n", span: linemove.Span{Start: 1, End: 1}, at: linemove.Append, want: "b\n\nc\n\na\n"},
++		{name: "MoveUp", content: "a\n\nb\n\nc\n", span: linemove.Span{Start: 5, End: 5}, at: 1, want: "c\n\na\n\nb\n"},
++		{name: "MoveBetweenLaterLines", content: "a\n\nb\n\nc\n", span: linemove.Span{Start: 1, End: 1}, at: 4, want: "b\n\na\n\nc\n"},
++		{name: "LineInsideSpanRefused", content: "a\nb\nc\n", span: linemove.Span{Start: 1, End: 2}, at: 2, wantErr: true},
++		{name: "LinePastEndRefused", content: "a\nb\n", span: linemove.Span{Start: 1, End: 1}, at: 4, wantErr: true},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := linemove.Within([]byte(tt.content), tt.span, tt.at)
++			if tt.wantErr {
++				if err == nil {
++					t.Errorf("Within(%q, %v, %d) = nil error; want an error", tt.content, tt.span, tt.at)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Within(%q, %v, %d) failed: %v", tt.content, tt.span, tt.at, err)
++			}
++			if string(got) != tt.want {
++				t.Errorf("Within(%q, %v, %d) = %q; want %q", tt.content, tt.span, tt.at, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/linemove/testmain_test.go b/internal/linemove/testmain_test.go
+new file mode 100644
+index 000000000..79b37271a
+--- /dev/null
++++ b/internal/linemove/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under testmain.Main,
++// so their temp files live in the process run directory and go with it.
++
++package linemove_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/testmain"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(testmain.Main(m))
++}
+diff --git a/internal/quarrycli/cli.go b/internal/quarrycli/cli.go
+index e0988e0d3..8b83f532e 100644
+--- a/internal/quarrycli/cli.go
++++ b/internal/quarrycli/cli.go
+@@ -1,4 +1,4 @@
+-// cli.go builds the cobra command tree for the quarry module: toc, glyphs, resolve, expand and probe.
++// cli.go builds the cobra command tree for the quarry module: toc, glyphs, resolve, expand, move and probe.
+ // The quarry group resolves the repository root once, in its PersistentPreRunE, through preflight.ResolveMode(cwd).
+ // It skips that resolution for a bare "lym quarry" listing and for the probe, so neither needs a git repository.
+ //
+@@ -32,6 +32,9 @@ rendering, emitted verbatim -- these verbs never re-shape, filter, or re-key an
+ answer, and none of them takes a repository-path flag, so a copied spelling is
+ always from the tree the plan validator resolves against.
+ 
++move is no query: it moves a declaration or a span of lines to another file, or
++within one, byte for byte, so a block is never retyped to move it.
++
+ The internal verb probe is no query: it checks the binary and answers with a JSON
+ envelope.
+ 
+@@ -39,7 +42,8 @@ Examples:
+   lym quarry glyphs internal/planglyph
+   lym quarry resolve internal/planglyph#Validate
+   lym quarry toc internal/planglyph
+-  lym quarry expand internal/planglyph#Repo`,
++  lym quarry expand internal/planglyph#Repo
++  lym quarry move internal/planglyph#Validate internal/planglyph/validate.go`,
+ 		RunE: clihelp.GroupRunE,
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+ 			if cmd.Name() == lymrelease.ProbeGroup || cmd.Name() == lymrelease.ProbeVerb {
+@@ -75,6 +79,6 @@ Examples:
+ 
+ 	rootFn := func() string { return root }
+ 
+-	cmd.AddCommand(newTOCCmd(rootFn), newGlyphsCmd(rootFn), newResolveCmd(rootFn), newExpandCmd(rootFn), newProbeCmd())
++	cmd.AddCommand(newTOCCmd(rootFn), newGlyphsCmd(rootFn), newResolveCmd(rootFn), newExpandCmd(rootFn), newMoveCmd(rootFn), newProbeCmd())
+ 	return cmd
+ }
+diff --git a/internal/quarrycli/cli_test.go b/internal/quarrycli/cli_test.go
+index 8f97874fa..76ec8f4b4 100644
+--- a/internal/quarrycli/cli_test.go
++++ b/internal/quarrycli/cli_test.go
+@@ -30,12 +30,12 @@ func TestProbe(t *testing.T) {
+ 	}
+ }
+ 
+-// TestCommand_ExactChildSet asserts Command()'s child set is exactly toc, glyphs, resolve, expand and probe.
++// TestCommand_ExactChildSet asserts Command()'s child set is exactly toc, glyphs, resolve, expand, move and probe.
+ func TestCommand_ExactChildSet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	cmd := Command()
+ 
+-	want := map[string]bool{"toc": true, "glyphs": true, "resolve": true, "expand": true, "probe": true}
++	want := map[string]bool{"toc": true, "glyphs": true, "resolve": true, "expand": true, "move": true, "probe": true}
+ 	got := map[string]bool{}
+ 	for _, child := range cmd.Commands() {
+ 		got[child.Name()] = true
+diff --git a/internal/quarrycli/move.go b/internal/quarrycli/move.go
+new file mode 100644
+index 000000000..7141a260e
+--- /dev/null
++++ b/internal/quarrycli/move.go
+@@ -0,0 +1,358 @@
++// move.go declares the "move" subcommand, which moves a declaration or a span of lines byte for byte.
++// It lets an agent move a block to another file, or within one, without retyping it.
++
++package quarrycli
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/quarry/quarry"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/linemove"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/planglyph"
++)
++
++// moveLineSeparator parts a file path from the line or line span after it in a move's source and destination.
++const moveLineSeparator = ":"
++
++// moveSpanSeparator parts the first line of a source span from its last.
++const moveSpanSeparator = "-"
++
++// moveTemporarySuffix names the sibling a file's new content is written to before it is renamed onto the file.
++const moveTemporarySuffix = ".lymmove-tmp"
++
++// newMoveCmd returns the "move" subcommand, reading the resolved repository root through root at call time.
++func newMoveCmd(root func() string) *cobra.Command {
++	return &cobra.Command{
++		Use:         "move <source> <destination>",
++		Short:       "move a declaration or a span of lines to another file, or within one, without retyping it",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
++		Long: `move cuts the lines source names out of their file and inserts them, byte for byte,
++where destination names, so a block changes files without being retyped.
++
++source is path:start-end, a repository-relative file and a 1-based inclusive line
++span, or a glyph naming one declaration, whose lines run from its doc comment to
++its end as lym quarry resolve reports them. A glyph naming a member of a grouped
++declaration, one name of a multi-name declaration, or a declaration sharing a line
++with another is refused: move it by path:start-end.
++
++destination is a repository-relative path, where the block goes after the last
++line and which is created when missing, or path:line, where the block goes before
++that line. A destination in the source's own file moves the block within it, with
++line counted in the file as it stands before the move.
++
++A blank line sets the block off from each new neighbour, and the gap it leaves
++closes to at most one blank line. Package clauses, imports and file headers stay
++as they are: fix them with an edit afterwards. Both files are left unchanged when
++the move is refused.
++
++Examples:
++  lym quarry move internal/planglyph#Validate internal/planglyph/validate.go
++  lym quarry move internal/planglyph/repo.go:40-72 internal/planglyph/open.go:12`,
++		Args: cobra.ExactArgs(2),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++
++			fields, err := moveLines(root(), args[0], args[1])
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
++				return nil
++			}
++			output.Ok(out, fields)
++			return nil
++		},
++	}
++}
++
++// moveLines moves the lines source names to destination under the repository at repoRoot and returns the answer's fields.
++// A path outside repoRoot is refused, since every read and write goes through an os.Root opened on it.
++func moveLines(repoRoot, source, destination string) (map[string]any, error) {
++	sourceFile, span, symbol, err := moveSourceOf(repoRoot, source)
++	if err != nil {
++		return nil, err
++	}
++	destinationFile, at, err := moveDestinationOf(destination)
++	if err != nil {
++		return nil, err
++	}
++
++	repo, err := os.OpenRoot(repoRoot)
++	if err != nil {
++		return nil, err
++	}
++	defer repo.Close()
++
++	sourceContent, err := repo.ReadFile(sourceFile)
++	if err != nil {
++		return nil, err
++	}
++
++	if symbol != nil {
++		if err := checkStandalone(repoRoot, source, *symbol, sourceContent); err != nil {
++			return nil, err
++		}
++	}
++
++	same, err := sameFile(repo, sourceFile, destinationFile)
++	if err != nil {
++		return nil, err
++	}
++	if same {
++		moved, err := linemove.Within(sourceContent, span, at)
++		if err != nil {
++			return nil, err
++		}
++		if err := replaceFile(repo, sourceFile, moved); err != nil {
++			return nil, err
++		}
++		// A second hard-linked name still holds the old file after the rename, so it is replaced too.
++		same, err = sameFile(repo, sourceFile, destinationFile)
++		if err != nil {
++			return nil, err
++		}
++		if !same {
++			if err := replaceFile(repo, destinationFile, moved); err != nil {
++				return nil, err
++			}
++		}
++		return moveAnswer(sourceFile, span, destinationFile, at), nil
++	}
++
++	destinationContent, err := repo.ReadFile(destinationFile)
++	if err != nil && !(errors.Is(err, fs.ErrNotExist) && at == linemove.Append) {
++		return nil, err
++	}
++
++	newSource, newDestination, err := linemove.Between(sourceContent, span, destinationContent, at)
++	if err != nil {
++		return nil, err
++	}
++	if err := repo.MkdirAll(filepath.Dir(destinationFile), 0o755); err != nil {
++		return nil, err
++	}
++	// The destination is written first: a failed source write then leaves the block in both files, never in neither.
++	if err := replaceFile(repo, destinationFile, newDestination); err != nil {
++		return nil, err
++	}
++	if err := replaceFile(repo, sourceFile, newSource); err != nil {
++		return nil, fmt.Errorf("the block was written to %s, but removing it from %s failed: %w", destinationFile, sourceFile, err)
++	}
++	return moveAnswer(sourceFile, span, destinationFile, at), nil
++}
++
++// moveAnswer returns the answer fields naming the moved lines and where they went; at is left out for an append.
++func moveAnswer(sourceFile string, span linemove.Span, destinationFile string, at int) map[string]any {
++	fields := map[string]any{
++		"from":  sourceFile,
++		"start": span.Start,
++		"end":   span.End,
++		"to":    destinationFile,
++	}
++	if at != linemove.Append {
++		fields["at"] = at
++	}
++	return fields
++}
++
++// sameFile reports whether source and destination name one file of repo, however each is spelled.
++// A destination that does not exist is another file.
++func sameFile(repo *os.Root, source, destination string) (bool, error) {
++	if filepath.Clean(source) == filepath.Clean(destination) {
++		return true, nil
++	}
++	sourceInfo, err := repo.Stat(source)
++	if err != nil {
++		return false, err
++	}
++	destinationInfo, err := repo.Stat(destination)
++	if errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	return os.SameFile(sourceInfo, destinationInfo), nil
++}
++
++// replaceFile gives the file name of repo the content, so that a failed write leaves the old content whole.
++// An existing file keeps its permissions, and a symbolic link stays a link to the rewritten file.
++// A write-protected file is refused, and so is a link to a missing file.
++func replaceFile(repo *os.Root, name string, content []byte) error {
++	// A rename onto a link would replace the link itself, so the file it names is the target.
++	if resolved, err := filepath.EvalSymlinks(filepath.Join(repo.Name(), name)); err == nil {
++		root, err := filepath.EvalSymlinks(repo.Name())
++		if err != nil {
++			return err
++		}
++		if name, err = filepath.Rel(root, resolved); err != nil {
++			return err
++		}
++	} else if link, lstatErr := repo.Lstat(name); lstatErr == nil && link.Mode()&fs.ModeSymlink != 0 {
++		return fmt.Errorf("%s is a link to a missing file; name the file itself", name)
++	}
++
++	info, statErr := repo.Stat(name)
++	if statErr != nil && !errors.Is(statErr, fs.ErrNotExist) {
++		return statErr
++	}
++	// A rename needs no write permission on the file it replaces, so the permission is asked for here.
++	if statErr == nil {
++		existing, err := repo.OpenFile(name, os.O_WRONLY, 0)
++		if err != nil {
++			return err
++		}
++		if err := existing.Close(); err != nil {
++			return err
++		}
++	}
++
++	temporary := name + moveTemporarySuffix
++	file, err := repo.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
++	if err != nil {
++		return err
++	}
++	_, writeErr := file.Write(content)
++	err = errors.Join(writeErr, file.Close())
++	if err == nil && statErr == nil {
++		err = repo.Chmod(temporary, info.Mode().Perm())
++	}
++	if err == nil {
++		err = repo.Rename(temporary, name)
++	}
++	if err != nil {
++		return errors.Join(err, repo.Remove(temporary))
++	}
++	return nil
++}
++
++// moveSourceOf returns the file and line span source names.
++// A source of the form path:start-end names those lines; any other source is a glyph quarry resolves,
++// and it must name exactly one declaration, which is returned too.
++func moveSourceOf(repoRoot, source string) (string, linemove.Span, *quarry.Symbol, error) {
++	if file, span, ok := parseFileSpan(source); ok {
++		return file, span, nil, nil
++	}
++
++	results, err := planglyph.Resolve(repoRoot, []string{source})
++	if err != nil {
++		return "", linemove.Span{}, nil, err
++	}
++	result := results[0]
++	if result.Rejected() {
++		return "", linemove.Span{}, nil, fmt.Errorf("%s is neither path:start-end nor a glyph: %s", source, result.Error)
++	}
++	if result.Status != quarry.StatusFound {
++		return "", linemove.Span{}, nil, fmt.Errorf("%s: %s; a move takes a glyph naming exactly one declaration, or path:start-end", source, result.Status)
++	}
++	// A found self glyph carries a listing and no symbol.
++	if len(result.Symbols) != 1 {
++		return "", linemove.Span{}, nil, fmt.Errorf("%s names a directory or file, not one declaration; a move takes a glyph naming exactly one declaration, or path:start-end", source)
++	}
++	symbol := result.Symbols[0]
++	return symbol.File, linemove.Span{Start: symbol.Start, End: symbol.End}, &symbol, nil
++}
++
++// checkStandalone returns an error unless symbol's lines, in its file's content, are one whole declaration and no other.
++// A grouped member lacks its group's keyword, and lines shared with another declaration would take that one along.
++func checkStandalone(repoRoot, source string, symbol quarry.Symbol, content []byte) error {
++	refusal := fmt.Errorf("%s does not stand alone: it is part of a grouped or multi-name declaration, or shares a line with another; move it by path:start-end", source)
++
++	lines := strings.Split(string(content), "\n")[symbol.Start-1 : symbol.End]
++	signature, _, _ := strings.Cut(symbol.Signature, "\n")
++	// A grouped member's signature carries the keyword its own lines lack.
++	if !strings.Contains(strings.Join(lines, "\n"), strings.TrimSuffix(signature, "\r")) {
++		return refusal
++	}
++
++	answer, err := planglyph.TOC(repoRoot, symbol.File)
++	if err != nil {
++		return err
++	}
++	for _, file := range answer.Files {
++		if file.Symbols == nil {
++			continue
++		}
++		for _, other := range *file.Symbols {
++			if sharesLines(symbol, other) {
++				return refusal
++			}
++		}
++	}
++	return nil
++}
++
++// sharesLines reports whether other holds a line of moved and is neither a member of moved nor a declaration around it.
++func sharesLines(moved, other quarry.Symbol) bool {
++	if other.End < moved.Start || other.Start > moved.End {
++		return false
++	}
++	movedChain := append(slices.Clone(moved.Glyph.Owner), moved.Glyph.Name)
++	otherChain := append(slices.Clone(other.Glyph.Owner), other.Glyph.Name)
++
++	inside := other.Start >= moved.Start && other.End <= moved.End
++	member := inside && len(otherChain) >= len(movedChain) && slices.Equal(otherChain[:len(movedChain)], movedChain)
++	around := other.Start <= moved.Start && other.End >= moved.End && (other.Start < moved.Start || other.End > moved.End)
++	owner := around && len(movedChain) > len(otherChain) && slices.Equal(movedChain[:len(otherChain)], otherChain)
++	return !member && !owner
++}
++
++// parseFileSpan splits source of the form path:start-end into its path and span.
++// It reports whether source has that form.
++func parseFileSpan(source string) (string, linemove.Span, bool) {
++	file, lines, found := cutLast(source, moveLineSeparator)
++	if !found || file == "" {
++		return "", linemove.Span{}, false
++	}
++	first, last, found := strings.Cut(lines, moveSpanSeparator)
++	if !found {
++		return "", linemove.Span{}, false
++	}
++	start, err := strconv.Atoi(first)
++	if err != nil {
++		return "", linemove.Span{}, false
++	}
++	end, err := strconv.Atoi(last)
++	if err != nil {
++		return "", linemove.Span{}, false
++	}
++	return file, linemove.Span{Start: start, End: end}, true
++}
++
++// moveDestinationOf splits destination into its file and the line the block goes before.
++// The line is linemove.Append when destination names none.
++// It returns an error when what follows the separator is no line number.
++func moveDestinationOf(destination string) (string, int, error) {
++	file, line, found := cutLast(destination, moveLineSeparator)
++	if !found {
++		return destination, linemove.Append, nil
++	}
++	at, err := strconv.Atoi(line)
++	if err != nil || at < 1 || file == "" {
++		return "", 0, fmt.Errorf("%s: a destination line is a number from 1; give path or path:line", destination)
++	}
++	return file, at, nil
++}
++
++// cutLast slices s around the last instance of separator, returning the text before and after it.
++// The found result reports whether separator appears in s.
++func cutLast(s, separator string) (before, after string, found bool) {
++	index := strings.LastIndex(s, separator)
++	if index < 0 {
++		return s, "", false
++	}
++	return s[:index], s[index+len(separator):], true
++}
+diff --git a/internal/quarrycli/verbs_test.go b/internal/quarrycli/verbs_test.go
+index a20e54f1a..b5301f842 100644
+--- a/internal/quarrycli/verbs_test.go
++++ b/internal/quarrycli/verbs_test.go
+@@ -1,7 +1,9 @@
+-// verbs_test.go covers the four verbs' answer paths against a fixture repository under t.TempDir().
++// verbs_test.go covers the four queries' answer paths against a fixture repository under t.TempDir().
++// It also covers move's file rewrites there.
+ // Its golden tests check glyphs' JSON and --text output byte for byte against the facade's own rendering.
+-// All four reach quarry.TOC, Glyphs, Resolve and Expand, which read files and spawn no process,
+-// so this file stays in tier 0.
++// The queries reach quarry.TOC, Glyphs, Resolve or Expand, which read files.
++// The move verb writes only under the fixture's t.TempDir().
++// Nothing here spawns a process, so this file stays in tier 0.
+ 
+ package quarrycli
+ 
+@@ -304,6 +306,213 @@ func TestCommand_GlyphsText_TestFileFilter(t *testing.T) {
+ 	}
+ }
+ 
++// TestCommand_Move_RewritesFiles asserts each file's bytes after a move by glyph or by line span.
++// It also asserts that a refused move changes no file.
++func TestCommand_Move_RewritesFiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const twoFuncs = "package sub\n\n// Foo does.\nfunc Foo() {}\n\nfunc Bar() {}\n"
++	const oneFunc = "package sub\n\nfunc Baz() {}\n"
++	const grouped = "package sub\n\nconst (\n\tA = 1\n\tB = 2\n)\n\nvar x, y = 1, 2\n\ntype R interface {\n\tRead()\n}\n"
++
++	tests := []struct {
++		name string
++		// source replaces sub/a.go's content when set.
++		source string
++		// link, when set, is a symbolic link made in the fixture and the file beside it that it names.
++		link [2]string
++		// hard makes link a hard link to the named file instead.
++		hard      bool
++		args      []string
++		wantFiles map[string]string
++		wantExit  int
++		// wantAbsent is a path the move must not create.
++		wantAbsent string
++	}{
++		{
++			name: "GlyphToNewFile",
++			args: []string{"move", "sub#Foo", "sub/foo.go"},
++			wantFiles: map[string]string{
++				"sub/a.go":   "package sub\n\nfunc Bar() {}\n",
++				"sub/c.go":   oneFunc,
++				"sub/foo.go": "// Foo does.\nfunc Foo() {}\n",
++			},
++		},
++		{
++			name: "SpanBeforeLine",
++			args: []string{"move", "sub/a.go:6-6", "sub/c.go:3"},
++			wantFiles: map[string]string{
++				"sub/a.go": "package sub\n\n// Foo does.\nfunc Foo() {}\n",
++				"sub/c.go": "package sub\n\nfunc Bar() {}\n\nfunc Baz() {}\n",
++			},
++		},
++		{
++			name: "SpanWithinFile",
++			args: []string{"move", "sub/a.go:3-4", "sub/a.go"},
++			wantFiles: map[string]string{
++				"sub/a.go": "package sub\n\nfunc Bar() {}\n\n// Foo does.\nfunc Foo() {}\n",
++				"sub/c.go": oneFunc,
++			},
++		},
++		{
++			name:      "MissingGlyphRefused",
++			args:      []string{"move", "sub#Missing", "sub/c.go"},
++			wantFiles: map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++		{
++			name:      "DestinationOutsideRepositoryRefused",
++			args:      []string{"move", "sub/a.go:3-4", "../escape.go"},
++			wantFiles: map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++		{
++			name: "SpanToLinkOfItsOwnFile",
++			link: [2]string{"sub/link.go", "a.go"},
++			args: []string{"move", "sub/a.go:3-4", "sub/link.go"},
++			wantFiles: map[string]string{
++				"sub/a.go": "package sub\n\nfunc Bar() {}\n\n// Foo does.\nfunc Foo() {}\n",
++			},
++		},
++		{
++			name: "SpanToLinkOfAnotherFile",
++			link: [2]string{"sub/link.go", "c.go"},
++			args: []string{"move", "sub/a.go:3-4", "sub/link.go"},
++			wantFiles: map[string]string{
++				"sub/a.go": "package sub\n\nfunc Bar() {}\n",
++				"sub/c.go": "package sub\n\nfunc Baz() {}\n\n// Foo does.\nfunc Foo() {}\n",
++			},
++		},
++		{
++			name: "SpanToHardLinkOfItsOwnFile",
++			link: [2]string{"sub/link.go", "a.go"},
++			hard: true,
++			args: []string{"move", "sub/a.go:3-4", "sub/link.go"},
++			wantFiles: map[string]string{
++				"sub/a.go":    "package sub\n\nfunc Bar() {}\n\n// Foo does.\nfunc Foo() {}\n",
++				"sub/link.go": "package sub\n\nfunc Bar() {}\n\n// Foo does.\nfunc Foo() {}\n",
++			},
++		},
++		{
++			name:       "LinkToMissingFileRefused",
++			link:       [2]string{"sub/link.go", "new.go"},
++			args:       []string{"move", "sub/a.go:3-4", "sub/link.go"},
++			wantFiles:  map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:   1,
++			wantAbsent: "sub/new.go",
++		},
++		{
++			name:      "SelfGlyphRefused",
++			args:      []string{"move", "sub#", "sub/c.go"},
++			wantFiles: map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++		{
++			name:      "GroupedMemberRefused",
++			source:    grouped,
++			args:      []string{"move", "sub#B", "sub/c.go"},
++			wantFiles: map[string]string{"sub/a.go": grouped, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++		{
++			name:      "OneNameOfMultiNameSpecRefused",
++			source:    grouped,
++			args:      []string{"move", "sub#y", "sub/c.go"},
++			wantFiles: map[string]string{"sub/a.go": grouped, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++		{
++			name:   "GlyphWithMembers",
++			source: grouped,
++			args:   []string{"move", "sub#R", "sub/r.go"},
++			wantFiles: map[string]string{
++				"sub/r.go": "type R interface {\n\tRead()\n}\n",
++			},
++		},
++		{
++			name:       "RefusedSpanCreatesNoDirectory",
++			args:       []string{"move", "sub/a.go:9-12", "new/dir/x.go"},
++			wantFiles:  map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:   1,
++			wantAbsent: "new",
++		},
++		{
++			name:       "DestinationSpanRefused",
++			args:       []string{"move", "sub/a.go:3-4", "sub/c.go:3-5"},
++			wantFiles:  map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:   1,
++			wantAbsent: "sub/c.go:3-5",
++		},
++		{
++			name:      "DestinationLineZeroRefused",
++			args:      []string{"move", "sub/a.go:3-4", "sub/c.go:0"},
++			wantFiles: map[string]string{"sub/a.go": twoFuncs, "sub/c.go": oneFunc},
++			wantExit:  1,
++		},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			source := tt.source
++			if source == "" {
++				source = twoFuncs
++			}
++			root := writeFixtureRepo(t, map[string]string{"sub/a.go": source, "sub/c.go": oneFunc})
++			if tt.link[0] != "" {
++				link := filepath.Join(root, tt.link[0])
++				var err error
++				if tt.hard {
++					err = os.Link(filepath.Join(filepath.Dir(link), tt.link[1]), link)
++				} else {
++					err = os.Symlink(tt.link[1], link)
++				}
++				if err != nil {
++					t.Fatalf("linking %q to %q failed: %v", tt.link[0], tt.link[1], err)
++				}
++			}
++
++			var out bytes.Buffer
++			if exitCode := clihelp.ExecuteIn(Command(), root, &out, tt.args); exitCode != tt.wantExit {
++				t.Fatalf("ExecuteIn(%v) = %d; want %d; output: %s", tt.args, exitCode, tt.wantExit, out.String())
++			}
++			var payload map[string]any
++			if err := json.Unmarshal(out.Bytes(), &payload); err != nil {
++				t.Fatalf("ExecuteIn(%v) output is not a JSON document: %v; got: %q", tt.args, err, out.String())
++			}
++			if wantOK := tt.wantExit == 0; payload["ok"] != wantOK {
++				t.Errorf("ExecuteIn(%v) ok = %v; want %v; output: %s", tt.args, payload["ok"], wantOK, out.String())
++			}
++
++			for rel, want := range tt.wantFiles {
++				got, err := os.ReadFile(filepath.Join(root, rel))
++				if err != nil {
++					t.Errorf("ReadFile(%q) failed: %v", rel, err)
++					continue
++				}
++				if string(got) != want {
++					t.Errorf("after ExecuteIn(%v), %s = %q; want %q", tt.args, rel, got, want)
++				}
++			}
++			if _, err := os.Stat(filepath.Join(filepath.Dir(root), "escape.go")); err == nil {
++				t.Errorf("ExecuteIn(%v) wrote a file outside the repository", tt.args)
++			}
++			if tt.wantAbsent != "" {
++				if _, err := os.Stat(filepath.Join(root, tt.wantAbsent)); err == nil {
++					t.Errorf("ExecuteIn(%v) created %s", tt.args, tt.wantAbsent)
++				}
++			}
++			if tt.link[0] != "" && !tt.hard {
++				info, err := os.Lstat(filepath.Join(root, tt.link[0]))
++				if err != nil || info.Mode()&os.ModeSymlink == 0 {
++					t.Errorf("after ExecuteIn(%v), %s is no symbolic link; Lstat error: %v", tt.args, tt.link[0], err)
++				}
++			}
++		})
++	}
++}
++
+ // TestCommand_TextFlagRefusals asserts the --text paths that fail exit non-zero.
+ // A failing glyphs query under --text still emits the JSON error envelope.
+ // --text is glyphs-only, so the other verbs reject it.
+diff --git a/internal/shellguard/readonly.go b/internal/shellguard/readonly.go
+index d5bf21dd3..57e71be17 100644
+--- a/internal/shellguard/readonly.go
++++ b/internal/shellguard/readonly.go
+@@ -23,6 +23,7 @@ const lymConfigReadFlag = "--resolved"
+ // lymReadOnlyAllowed maps each lym module the read-only lym row lets through to the subcommands it lets through.
+ // A nil list lets through every subcommand.
+ // They read the board, the hub's instruction entries, the glyph alphabet, the peers and the pause state.
++// The quarry probe writes nothing either.
+ // The loom verbs also read the caller's output paths.
+ // The one gate verb prints the rule on the host of timed gate calls, which a session quotes and runs nothing by.
+ // Every other module and subcommand is refused.
+@@ -35,7 +36,7 @@ var lymReadOnlyAllowed = map[string][]string{
+ 	"heddle":        {"get", "glossary", "list", "show"},
+ 	"help":          nil,
+ 	"loom":          {"output-paths", "peers"},
+-	"quarry":        nil,
++	"quarry":        {"expand", "glyphs", "probe", "resolve", "toc"},
+ 	"tender":        {"status"},
+ }
+ 
+diff --git a/internal/shellguard/rows.go b/internal/shellguard/rows.go
+index 2256fbb85..c92a08376 100644
+--- a/internal/shellguard/rows.go
++++ b/internal/shellguard/rows.go
+@@ -79,11 +79,11 @@ func (row Row) NoticeFor(engine string) string {
+ const engineCodex = "codex"
+ 
+ // editToolsRule is the way an agent changes and reads files, which the steers of the python and shell-edit rows carry and only the shell-edit row's notice states, so the system prompt states it once.
+-const editToolsRule = "change a file by reading it with Read, whole or a span through offset and limit, and then editing it with Edit, all edits of one file in one message, or write a whole file with Write; search files with grep"
++const editToolsRule = "change a file by reading it with Read, whole or a span through offset and limit, and then editing it with Edit, all edits of one file in one message, or write a whole file with Write; move a declaration or a line span to another file, or within one, with lym quarry move, never by retyping it; search files with grep"
+ 
+ // codexEditToolsRule is the way an agent on Codex changes and reads files: Codex has no Read, Edit or Write tool and changes a file through its apply_patch tool.
+ // The Codex steers and notice carry it where the plain ones carry editToolsRule.
+-const codexEditToolsRule = "change a file with the apply_patch tool, and read or search files with cat, sed -n, rg or grep"
++const codexEditToolsRule = "change a file with the apply_patch tool, move a declaration or a line span to another file, or within one, with lym quarry move, never by retyping it, and read or search files with cat, sed -n, rg or grep"
+ 
+ // pythonRefusal states the python deny, why it stands and the way forward for work that needs Python itself.
+ // It names the version check, which agents otherwise run as a probe before choosing how to edit or parse.
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index e5bea5586..d7fa2cad9 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -541,6 +541,8 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 
+ 		{"read-only-lym", "board_get", "lym board get T1", false},
+ 		{"read-only-lym", "board_get_piped", "lym board get T1 | head", false},
++		{"read-only-lym", "quarry_resolve", "lym quarry resolve a#B", false},
++		{"read-only-lym", "quarry_move", "lym quarry move a#B b.go", true},
+ 		{"read-only-lym", "board_find", "lym board find some text", false},
+ 		{"read-only-lym", "board_labels", "lym board labels", false},
+ 		{"read-only-lym", "board_profiles", "lym board profiles", false},
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 07009459a..0d59da2a8 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -70,7 +70,7 @@ Narrow and per-command, covering:
+ Deviations:
+ - `stencilcli` uses `internal/stencilstore`.
+ - `gitshimcli` uses `internal/gitshim`.
+-- `quarrycli` uses `internal/planglyph`, `lymnet/lymrelease`, `internal/lymtemp` and `internal/buildvcs`.
++- `quarrycli` uses `internal/planglyph`, `internal/linemove`, `lymnet/lymrelease`, `internal/lymtemp` and `internal/buildvcs`.
+ - `battencli` uses `internal/battenshed` and `internal/battenrecipe`, with no engine package of its own.
+ - `shedcli` uses `internal/shedverbs`, `internal/loomcli` and `internal/battencli`, with no engine package of its own.
+ - `tendercli` uses `tenderengine`, and mounts one root command, `tender`.
