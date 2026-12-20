@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "`lymnet/farmlisten/update.go` (`markBuildDown`, `markUpdating`, `markDown`, `recordHeld`) with `state.go` `stampDownSince`: when does the `DownSince` that `farmcore.ReleaseWait` is measured from start and restart? Follow it through the real sequence of a landing, a deploy's update, a listener replacement, a reconnect and a second landing before the first deploy signs. Settle whether the bound and the stuck-deploy wording hold in each, including a farm already down for an earlier cause."
+  - "`internal/gatecli/farmchoice.go` `waitsOutRelease` and `lymnet/farmcore/route.go` `DecideRoute`: which calls get the longer grace (farm host, farm-first, auto, a kept-off hub row, upkeep, the release gate under each host)? Settle whether each behaves as the Goal asks, and whether any call other than the release gate can be the one the release waits on."
+  - "The wait itself in `placeTier` and `awaitPeers`: during a wait of up to `farmcore.ReleaseWait`, what does the caller see, and which other limits (caller timeouts, waited-time accounting, listener draining or replacement, `lostBriefly`, a failed request) can end or restart it? Settle whether the call runs once the release arrives."
+  - "The Goal says the call refuses when no deploy is in flight, or the wait passes a bound naming the stuck deploy. Settle how `AwaitsOwnRelease` (where `update.go`/`release.go` set it) relates to a deploy actually being in flight: a failed or never-started deploy, a `lym` installed by other means. Also check the added `failPlacement` cause and way forward against those cases, including a peer that fails for this lack after being marked in `failed`."
+  - "Comments, docs and tests against the new behaviour: `farmchoice.go` doc comments on `placeTier`, `decideRoute`, `noLocalCandidate`, `farmsCause`/`failPlacement`; `farmdoc.go`; `RouteFacts`/`PeerStanding` comments in `route.go`; `docs/gate-farm.md`. Also whether the changed test in `internal/gatecli/farm_test.go` covers the boundary and the stuck-deploy cause text."
+---
+
+The decision record carries only a Goal (Seen and Idea), with no decisions or constraints, so the Goal is the whole answer key. The diff is one commit that changes five files.
