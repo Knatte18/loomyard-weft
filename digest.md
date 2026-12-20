@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:53:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:53:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-a0c69b
+
+- 12-20 10:53 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10609 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
+- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
+- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
+- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -20,21 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10609 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-20 10:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
-- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
-- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
-- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## tenter-start-label-attribution
 
