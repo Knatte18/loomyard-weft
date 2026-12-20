@@ -1,13 +1,13 @@
 {
   "current_producer": "Weave",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test. Full log: /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/.lym/verify/verify-30.log; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/23-gitrepo-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
     "last": "Weave → stuck",
-    "wait": ""
+    "wait": "the plan-level verify stopped: every verify fixer is spent (3 ran) and the verify still does not pass. The verify command exited with code 1 and named no failing test. Full log: /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/.lym/verify/verify-30.log; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/23-gitrepo-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
   },
   "history": [
     {
@@ -497,14 +497,42 @@
           "kind": "gate",
           "start": "2026-12-20T10:50:54.976139529Z",
           "end": "2026-12-20T10:51:58.64752543Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:52:07.546861282Z",
+          "end": "2026-12-20T10:53:03.756220303Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:53:03.756251872Z",
+          "end": "2026-12-20T10:54:07.420178359Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-20T10:54:16.438192169Z",
+          "end": "2026-12-20T10:54:29.16567094Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:54:29.170075189Z",
+          "end": "2026-12-20T10:55:13.467355447Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:55:13.467369052Z",
+          "end": "2026-12-20T10:56:17.709911311Z"
         }
       ],
       "budget_exempt": true,
-      "block": "Arras",
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Weave/20261220T105202.622485533Z-4"
+      "repeats": 1,
+      "last_at": "2026-12-20T10:56:17Z",
+      "block": "Arras"
     }
   ],
   "product": {
