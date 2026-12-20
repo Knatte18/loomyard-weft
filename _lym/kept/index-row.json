@@ -1,0 +1,16 @@
+{
+  "slug": "cold-restore-bytes-in-lym",
+  "handle": "T20",
+  "title": "Measure a cold restore sent bytes per language from lym, with no operator step",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6f505cdba6fc98b5036cb6a3b286b8de81378134",
+  "landing_time": "2026-12-20T07:17:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
