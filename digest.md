@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:54:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:55:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:55 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the bound (option a). Ignored writes of a farm run are neither copied back nor named; the fixer states that bound, and that a run on this machine leaves such writes in the worktree, in internal/gaterun/doc.go (Stray files section, beside the written-files bound), internal/gatecli/farmdoc.go beside the copy-back lines, and docs/gate-farm.md beside the copy-back paragraph. Round 2 also re-reviews the round-1 fixes of F1, F2, F4, F7, F8, F10, F11 and the F9 dispute.
 - 12-20 09:54 settle by ly:RELAY: closed the user note step-farm-gate-drops-up-f6c4fe7f, because the run moved on from where its agent asked for the operator's step
 - 12-20 09:49 settle by ly:RELAY: relayed ly:orch's answer to question #10569 to ly:farm-gate-drops-update-files:code-burler-fix, because the orch answered the forward of the question
 - 12-20 09:48 settle by ly:RELAY: handed question #10569 on to ly:orch, because the answerer escalated: The record only says that gate runs stay on the farm and that 'a farm run never falls back to this machine' (Scope, in Goal), so it gives no other way to run the verify, and no local run can be allowed. The reported farm refusal (septim runs lym build eb5f9c9c4c5c, the hub's is 2ec0afd9e444, no verified release on this machine) needs a newer signed release for septim, or `lym peer start` on septim followed by the peer setup script it prints, run with the operator's lym. That is a step only the operator can take, and it also needs a view of machine state across runs.
