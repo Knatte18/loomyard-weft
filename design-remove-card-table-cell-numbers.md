@@ -2,6 +2,8 @@
 
 `remove-card-table-cell-numbers` · Task · bug, loom, parsers · draft
 
+Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md), [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md)
+
 Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).
 
 **What happened.** `lym loom remove-card` rewrote only the first number of a range in plan prose, such as "cards 18 to 20", leaving the second number stale.
