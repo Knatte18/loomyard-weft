@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:58 settle by ly:RELAY: handed question #10634 on to ly:orch, because the answerer escalated: The question asks to be answered only once a farm on septim is connected, which is a step only the operator can take. The run's round-2 fixer report (_lym/reviews/code/round-2-fixer-report.md, Test state and Verify gate after the report) records that verify-10 to verify-12 failed because no farm was connected for peer septim, and that ly:orch already answered that the farm on septim needs the operator, to wait for its mail before rerunning, and not to use --host local. The board entry and the decision record say nothing about the farm, and nothing read shows it is connected. The asker is holding on this message and should get no reply until the farm is connected. The gate calls owed then are listed under Deferred in that report. The question names no operator command, so none is given here.
 - 12-20 10:58 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:57 settle by ly:RELAY: started an answerer for question #10634 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:56 settle by ly:RELAY: relayed ly:orch's answer to question #10622 to ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because the orch answered the forward of the question
