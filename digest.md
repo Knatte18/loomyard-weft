@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:48:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:48:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 farm-vet-truncated-cgo-file
+
+- 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
 
 ## test-fold-shedcli
 
