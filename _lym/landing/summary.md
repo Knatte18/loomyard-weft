@@ -2,17 +2,19 @@
 
 The integration tests of `internal/preflightshed` built four fixture hubs:
 one each for the scenario test and the stale-stamp test, and one per subtest of the reconcile-failure test.
-`TestPreflight_Scenario` now builds one hub with two pairs and runs every one of those rules as an ordered step on it.
+`TestPreflight_Scenario` now builds one hub with two pairs and runs their rules as ordered steps on it.
 A failed step ends the flow.
+The aim is to cut the processes and git calls these tests start.
 
-Processes and git calls the package's integration suite starts, measured on the same farm machine:
+Counts for the package's integration test suite:
 
 | | processes | git calls | top-level tests |
 |---|---|---|---|
 | before | 225 | 225 | 10 |
-| after | 170 | 170 | 8 |
+| after | 168 | 168 | 8 |
 
-The before figures are the package's recorded baseline, and the after figures come from one run on the branch tip, where all 39 tests and subtests passed.
+The before figures are the package's recorded baseline, and the after figures come from one run on the branch tip,
+where all 38 tests and subtests passed.
 No production code changes.
 
 ## Design decisions
@@ -21,12 +23,13 @@ No production code changes.
   Each one asserts that no build stamp is written, and a fresh hub has none.
   Each step undoes the fault it made: it releases the lock, or reverts the broken config commit.
   The stale-stamp step runs next and writes the stamp.
-  Then come the clean step, and last the untracked-file step, which dirties the prime worktree.
+  The untracked-file step runs last, since it dirties the prime worktree.
 - The hub-backed cancelled-context step is dropped.
   The producer returns on a cancelled context before it reconciles or runs any check,
-  and `TestCall_CancelledAtEntryReturnsErrorNotStuck` already pins that over a temporary directory, with no hub.
-- The fold sheds less than in packages that built a hub per row, because this package built only four.
-  The remaining cost is the one hub and its two pairs.
+  and `TestCall_CancelledAtEntryReturnsErrorNotStuck` already covers this over a temporary directory, with no hub.
+- The separate "all preconditions pass" step is dropped.
+  Earlier steps and the final re-run of the untracked-file step still assert `Done` on a clean hub.
+- The saving is limited by how few setups the package had: four hubs, now one.
 
 ## Merge danger
 
