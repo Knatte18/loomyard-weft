@@ -1128,7 +1128,7 @@
         "38-shedadapters-cut"
       ],
       "profile": "dag",
-      "estimate": 494480,
+      "estimate": 495296,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1144,13 +1144,13 @@
         },
         "position": 21,
         "startup": 78600,
-        "read_union": 228488,
+        "read_union": 229304,
         "cards": [
           {
             "card": 38,
             "card_text": 1092,
             "reads": {
-              "file:_lym/landing/test-cut-figures.md": 3960,
+              "file:_lym/landing/test-cut-figures.md": 4776,
               "file:internal/shedadapters/archive_test.go": 2580,
               "file:internal/shedadapters/attachprobe_test.go": 3348,
               "file:internal/shedadapters/bouncer_amendment_test.go": 4488,
@@ -1215,7 +1215,7 @@
         "39-measure-after"
       ],
       "profile": "dag",
-      "estimate": 90958,
+      "estimate": 91774,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1231,13 +1231,13 @@
         },
         "position": 22,
         "startup": 78600,
-        "read_union": 8296,
+        "read_union": 9112,
         "cards": [
           {
             "card": 39,
             "card_text": 336,
             "reads": {
-              "file:_lym/landing/test-cut-figures.md": 3960,
+              "file:_lym/landing/test-cut-figures.md": 4776,
               "package:_lym/landing": 2000,
               "tests:_lym/landing": 2000
             },
@@ -1722,6 +1722,34 @@
         "6da2a2ada45348e39141ea59d89d4e54b1b00ca4"
       ]
     },
+    "32": {
+      "slug": "shedadapters-rig",
+      "cards": [
+        "32-shedadapters-rig"
+      ],
+      "cardHashes": {
+        "32-shedadapters-rig": "a8a24baf770ea61047f270d8e475875e3808eca6f676d1e6497cde183f303e89"
+      },
+      "startSha": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T07:07:45Z",
+      "begunAt": "2026-12-20T07:07:45Z",
+      "endedAt": "2026-12-20T07:25:40Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "32-shedadapters-rig",
+        "status": "done",
+        "head_sha": "9569b99f4405bac3103b4f4d8ceff12f9a329881",
+        "deviations": [
+          "internal/shedadapters/bouncer_fixture_test.go",
+          "internal/shedadapters/bouncer_judge_test.go"
+        ]
+      },
+      "cardShas": [
+        "9569b99f4405bac3103b4f4d8ceff12f9a329881"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -2010,6 +2038,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:28:36Z"
+    },
+    {
+      "batch": 32,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/32-shedadapters-rig-a1.yaml",
+      "strandGuid": "e51873bd44b79cc5c170bc04d4868f03",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T07:07:45Z"
     }
   ],
   "batchEnds": {
@@ -2024,10 +2062,11 @@
     "26": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
     "30": "5c58a642b1781076e904a76112110ef36e2987c0",
     "31": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4",
+    "32": "9569b99f4405bac3103b4f4d8ceff12f9a329881",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4"
+  "lastEnd": "9569b99f4405bac3103b4f4d8ceff12f9a329881"
 }

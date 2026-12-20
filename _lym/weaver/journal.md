@@ -216,3 +216,18 @@ The redundancy run failed once waiting for a gate slot and passed when run again
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for every package cut so far
+
+## Batch 32-shedadapters-rig, attempt 1
+
+Card 32 is committed and the card gate passed on the farm on septim, after two calls that only waited for slots.
+The gate's cold fixer added one commit that rewraps three moved test doc comments.
+shedadapters' writers and archive assertions are now in internal/shedadapters/roundfiles_test.go,
+and the Bouncer builders, harnesses, fakes and require assertions are in internal/shedadapters/bouncer_fixture_test.go.
+Methods of moved types (reentry, stalemateHarness, seamLog, circlingSeams) moved with their type.
+The package's test files total 18058 lines after this card (the plan's merge-base figure is 18051, the cut card's budget 15000).
+The clones now side by side, such as taggedLedgerContent and writeEvidenceLedger, are the cut card's to fold.
+Running goimports -w on the package after deleting moved helpers fixed every import at once.
+
+Reads:
+- `internal/shedadapters/bouncer_fixture_test.go`: the Bouncer rig: fixture, builders, harnesses, shuttle fakes, Bounces fakes, seam log and require assertions
+- `internal/shedadapters/roundfiles_test.go`: the ledger, review, round, escalation and decision writers and the archive assertions
