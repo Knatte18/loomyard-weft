@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-tendercli",
+  "handle": "T26",
+  "title": "Fold tendercli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "39353e455cef0ef82ff20f6f58495da2bc9a0c3d",
+  "landing_time": "2026-12-20T08:30:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
