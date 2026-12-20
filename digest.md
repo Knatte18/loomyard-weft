@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:05:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:06:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 heddle-launch-lacks-file-entries
+
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T9 farm-skew-refusal-way-forward
 
