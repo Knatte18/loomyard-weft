@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:55:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:00:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-a0c69b
+
+- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
+- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
+- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## farm-gate-drops-update-files
 
@@ -1248,15 +1258,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:47 board-write by ly:orch: changed P1 peer-machines: status done → none
 - 12-19 14:46 board-write by ly:orch: changed P1 peer-machines: status none → done
 
-## T5 dobby-pass-wave-followup-a0c69b
-
-- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
-- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
-- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
 ## baseline-stale-branch
 
 - 12-19 14:35 landing by ly:DOBBY: baseline-stale-branch: landed as ffbdc9460d93
@@ -1659,7 +1660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## trial-step3-rer-c9a015-decisions
 
 - 12-19 10:18 landing by ly:DOBBY: trial-step3-rer-c9a015-decisions: landed as 515d574d5783
-- 12-19 09:59 settle by ly:RELAY: closed the user note step-trial-step3-rer-c9-531fcad3, because the run moved on from where its agent asked for the operator's step
 
 ## farmlive-test-sleep
 
