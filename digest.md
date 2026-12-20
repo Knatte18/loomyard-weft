@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:50:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:54:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T35 test-fold-heddlecli
+
+- 12-20 08:54 board-write by operator: removed T35 test-fold-heddlecli
+- 12-20 08:26 settle by ly:RELAY: relayed ly:orch's answer to question #10508 to ly:test-fold-heddlecli:darn, because the orch answered the forward of the question
+- 12-20 08:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 08:26 settle by ly:RELAY: handed question #10508 on to ly:orch, because the answerer escalated: The question asks for a second farm call, past the limit the record states, so granting it is not the answerer's to do. The Measure section of the board entry and of the decision record says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip." The asker reports that call ran with one step failed and stopped before its last two steps, so its 156 is not a clean after figure. `lym gate timed-host-rule` says a repeat counts among the allowed calls, and one that would pass the limit is reported to the parent. For the orch's decision: the tip is now 6d32c9e82, a change to internal/heddlecli/cli_integration_test.go only, and one more `lym gate test --tier tier2 --host farm ./internal/heddlecli` there would give the after figure on the branch tip that the record asks for. The answerer recommends allowing it.
+- 12-20 08:26 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call stopped on a failing step before its last two steps, so its figure is not a clean measure of the branch tip the record names.
+- 12-20 08:25 settle by ly:RELAY: started an answerer for question #10508 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
+- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## beam-orch-strand-unlisted-name
 
@@ -166,20 +181,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T29 test-fold-runpusher: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T29 test-fold-runpusher: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T29 test-fold-runpusher (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-heddlecli
-
-- 12-20 08:26 settle by ly:RELAY: relayed ly:orch's answer to question #10508 to ly:test-fold-heddlecli:darn, because the orch answered the forward of the question
-- 12-20 08:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 08:26 settle by ly:RELAY: handed question #10508 on to ly:orch, because the answerer escalated: The question asks for a second farm call, past the limit the record states, so granting it is not the answerer's to do. The Measure section of the board entry and of the decision record says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip." The asker reports that call ran with one step failed and stopped before its last two steps, so its 156 is not a clean after figure. `lym gate timed-host-rule` says a repeat counts among the allowed calls, and one that would pass the limit is reported to the parent. For the orch's decision: the tip is now 6d32c9e82, a change to internal/heddlecli/cli_integration_test.go only, and one more `lym gate test --tier tier2 --host farm ./internal/heddlecli` there would give the after figure on the branch tip that the record asks for. The answerer recommends allowing it.
-- 12-20 08:26 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call stopped on a failing step before its last two steps, so its figure is not a clean measure of the branch tip the record names.
-- 12-20 08:25 settle by ly:RELAY: started an answerer for question #10508 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
-- 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T35 test-fold-heddlecli: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T35 test-fold-heddlecli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T35 test-fold-heddlecli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-shedcli
 
@@ -1724,7 +1725,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## creel-machine-mail-link-gate
 
 - 12-19 09:28 landing by ly:DOBBY: creel-machine-mail-link-gate: landed as 775fbf87df4f
-- 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
 
 ## red-first-prose-only-pass
 

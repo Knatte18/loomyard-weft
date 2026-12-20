@@ -11385,3 +11385,4 @@
 {"time":"2026-12-20T08:42:48.977414805Z","id":"e9aa4c355515c361","machine":"neve","actor":"operator","handle":"T17","slug":"test-cut-loom-plan","kind":"board-write","what":"replaced the decision record of T17 test-cut-loom-plan","why":""}
 {"time":"2026-12-20T08:42:50.639367208Z","id":"034ae004c6eca0c9","machine":"neve","actor":"ly:RELAY","slug":"test-cut-loom-plan","kind":"settle","what":"relayed ly:orch's answer to question #10526 to ly:test-cut-loom-plan:weaver","why":"the orch answered the forward of the question","class":"lym-settle"}
 {"time":"2026-12-20T08:50:34.285603606Z","id":"4ae83fbd3319aad2","machine":"neve","actor":"ly:DOBBY","slug":"beam-orch-strand-unlisted-name","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T08:54:11.100975563Z","id":"9ed241d26cf11096","machine":"neve","actor":"operator","handle":"T35","slug":"test-fold-heddlecli","kind":"board-write","what":"removed T35 test-fold-heddlecli","why":""}
