@@ -11201,3 +11201,4 @@
 {"time":"2026-12-20T07:04:46.030662179Z","id":"deab542298345693","machine":"neve","actor":"operator","handle":"T7","slug":"test-fold-hubreconcile","kind":"board-write","what":"removed T7 test-fold-hubreconcile","why":""}
 {"time":"2026-12-20T07:06:46.890369302Z","id":"c7dbeed75702eeb5","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
 {"time":"2026-12-20T07:06:47.302097975Z","id":"0171ced022a6e6e0","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 3fac7b9ab8c1f6bf, af49618eff946a96, 98bc79ad87e5e0bb","why":""}
+{"time":"2026-12-20T07:06:50.673766976Z","id":"65babf1f77ab40e8","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
