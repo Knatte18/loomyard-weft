@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 remove-card-ranged-references
+
+- 12-20 10:08 board-write by ly:orch: changed T22 remove-card-ranged-references: body, issues, title; merged T17 remove-card-table-cell-numbers into remove-card-ranged-references, because Operator: merge small issues; same verb, same fix
+- 12-20 07:11 board-write by ly:triage: changed T22 remove-card-ranged-references: released, status draft → none, because triage of note remove-card-ranged-references: released by the triage agent's release write
+- 12-20 07:10 board-write by ly:triage: changed T22 remove-card-ranged-references: depends_on, because triage of note remove-card-ranged-references: the waits its line item names
+- 12-20 07:09 board-write by ly:triage: changed T22 remove-card-ranged-references: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note remove-card-ranged-references: a lone bug note, darn light by board entry-types
 
 ## T4 gate-outputs-agents-guess-at
 
@@ -627,12 +634,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 20:01 run-start by ly:DOBBY: started the run's first pass
 - 12-19 19:59 board-write by ly:orch: changed T20 cold-restore-bytes-in-lym: released, status draft → none, because Release R1 option 1 now
 - 12-19 19:59 board-write by ly:orch: created T20 cold-restore-bytes-in-lym (task); merged R1 cold-restore-measure into cold-restore-bytes-in-lym, because Operator chose option 1 for R1: build the cold restore measurement into lym
-
-## T22 remove-card-ranged-references
-
-- 12-20 07:11 board-write by ly:triage: changed T22 remove-card-ranged-references: released, status draft → none, because triage of note remove-card-ranged-references: released by the triage agent's release write
-- 12-20 07:10 board-write by ly:triage: changed T22 remove-card-ranged-references: depends_on, because triage of note remove-card-ranged-references: the waits its line item names
-- 12-20 07:09 board-write by ly:triage: changed T22 remove-card-ranged-references: handle B3 → T22, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note remove-card-ranged-references: a lone bug note, darn light by board entry-types
 
 ## T18 cost-finding-baseline-provenance
 
