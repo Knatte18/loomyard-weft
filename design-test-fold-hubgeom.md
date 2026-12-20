@@ -1,6 +1,6 @@
 # Fold hubgeom tests into a few broad flows that build fixtures once
 
-`test-fold-hubgeom` · Task · enhancement, testkit · landing · Finalize
+`test-fold-hubgeom` · Task · enhancement, testkit · done
 
 ## Why
 
