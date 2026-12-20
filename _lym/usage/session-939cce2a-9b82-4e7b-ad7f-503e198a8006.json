@@ -1,0 +1,14 @@
+{
+  "session_id": "939cce2a-9b82-4e7b-ad7f-503e198a8006",
+  "row": "Darn-Write",
+  "role": "darn",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 116,
+  "cache_write_tokens": 317320,
+  "cache_read_tokens": 10216059,
+  "output_tokens": 92660,
+  "cost_usd": 5.4834758,
+  "started": "2026-12-20T08:42:21Z",
+  "ended": "2026-12-20T09:33:39Z"
+}

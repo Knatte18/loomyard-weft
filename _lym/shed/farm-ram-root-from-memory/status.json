@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-20T08:42:15Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-ram-root-from-memory/_lym/landing/summary.md",
+      "at": "2026-12-20T09:33:40Z",
+      "started_at": "2026-12-20T08:42:17Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T08:56:58.91959783Z",
+          "end": "2026-12-20T08:56:58.940449189Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T08:56:59.079259953Z",
+          "end": "2026-12-20T09:33:38.730382957Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-20T09:33:38.806303429Z",
+          "end": "2026-12-20T09:33:38.811626885Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-20T09:33:38.887132572Z",
+          "end": "2026-12-20T09:33:39.174359004Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T09:33:39.252854092Z",
+          "end": "2026-12-20T09:33:39.253221339Z"
+        }
+      ]
     }
   ],
   "product": {
