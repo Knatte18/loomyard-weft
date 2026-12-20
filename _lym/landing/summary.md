@@ -1,9 +1,10 @@
 # Copy files a farm run writes in its tree back to the worktree
 
-A `lym gate test` call whose tier ran on the farm reported a pass and dropped every file the tests wrote in the tree.
-Regenerating a golden file with `-update` left the worktree's copy stale, and nothing in the result said so; only `--host local` wrote the file.
-The farm run's tree lives in the farm's run directory, and no part of the route carried the run's writes back to the caller.
-The fix covers every write a farm run makes in its tree, not only `-update`, and keeps the run on the farm.
+A `lym gate test` call that ran on the farm reported a pass and dropped the files its tests wrote in the tree.
+Regenerating a golden file with `-update` left the worktree's copy stale, and nothing in the result said so;
+only `--host local` wrote the file.
+The fix covers writes by any test in a farm run, not only `-update`, and keeps the run on the farm.
+Some writes still do not come back, such as deletions and writes to git-ignored paths.
 
 Closes #512
 Closes #513
@@ -14,60 +15,58 @@ Closes #513
   `gaterun.Attempt` gains `ListWritten`, which the farm's job runner sets.
   The attempt stamps the tree's untracked, non-ignored files before the commands, by size, modification time and mode.
   Afterwards `AttemptResult.Written` lists the regular files that are new or whose stamp changed.
-  The farm tree's repository tracks no file, so on the farm this covers every file the run's exclude patterns do not ignore.
-  The result names at most `farmwire.MaxWrittenNamed` of them in `RunResult.Written` and counts the rest in `WrittenUnnamed`.
+  `RunResult.Written` names them up to `farmwire.MaxWrittenNamed` files and `farmwire.MaxWrittenNamedBytes` of names,
+  and `WrittenUnnamed` counts the rest.
+  `WrittenUncarried` counts deleted files and entries that are no regular file.
+  `WrittenUnknown` says the files could not be listed.
 - **The farm server sends them back.**
-  After the results file, `runSession` reads each named file as the run's identity, through an `os.Root` of the tree, regular files alone.
-  It sends each file in the new `FrameWrittenChunk` frames as `WrittenChunk` pieces, at most `farmwire.MaxWrittenBytes` (32 MiB) of files in all.
-  `readRegularFile` and `chunkPieces` now serve both the JUnit file and the written files.
+  `runSession` reads each named file as the run's identity, through an `os.Root` of the tree, regular files alone.
+  It sends each in the new `FrameWrittenChunk` frames, at most `farmwire.MaxWrittenBytes` of files in all.
+  `readRegularFile` and `chunkPieces` serve both the JUnit file and the written files.
 - **The listener relays them.**
-  The mux routes the new frame by run id, and the relay buffers it under the chunk bound beside the results chunks.
+  The mux routes the new frame by run id, and the relay buffers it under one bound with the results chunks.
   `ResultsBufferBytes` grows to hold both.
-  The unix socket carries it as `SocketMessage.WrittenChunk`, and `FarmLease.Run` hands it to an output that implements the new `FarmWrittenReceiver`.
-- **The gate call copies them into the worktree.**
-  `runFarmAttempt` collects the chunks in `farmWrittenFiles` and, once the run has a result, writes each whole file into the worktree through an `os.Root` of it.
-  A file whose content the worktree already holds is left untouched, so a test that rewrites a file unchanged prints nothing.
-  A stderr line names the files copied back.
-  A file the farm named but did not send whole, one that could not be written, and every unnamed one are dropped.
-  A stderr line that is also a failure cause names them, with `--host local` as the way forward.
-- `farmwire.ProtocolVersion` rises to 18, since `RunResult` and `SocketMessage` gain fields and a frame type is added.
+  `FarmLease.Run` hands the chunks to an output that implements the new `FarmWrittenReceiver`.
+- **The caller copies them into the worktree.**
+  `runFarmAttempt` collects the chunks and, once the run has a result, writes each whole file through an `os.Root`
+  of the worktree.
+  A file whose content and executable bits the worktree already holds is left untouched.
+  A stderr line names the files that changed.
+  A file is dropped when it did not arrive whole, could not be written or was left unnamed by the result.
+  So are a path through a `.git` entry and a path where the worktree holds something other than a regular file.
+  A stderr line that is also a failure cause names or counts the dropped files,
+  with the deletions and non-regular entries, and gives `--host local` as the way forward.
+  Another such line says when the farm could not list the run's files.
+- `farmwire.ProtocolVersion` rises to 18.
 
 ## Design decisions
 
+- **Writes to git-ignored paths are neither copied back nor named.**
+  Naming them would report ignored caches that tests leave behind.
+  The farm tree's repository tracks no file, so a tracked file that an ignore pattern matches counts as ignored there.
+  A run with `--host local` leaves such writes in the worktree.
 - **Stray files come back too.**
-  A new non-ignored file is now copied into the worktree, which is where a local run leaves it.
-  The caller's own stray check after the tier then sees it and gives the same line the farm gave.
-  `runTierChecked` skips a line equal to the result's `strayLine`, so it is not repeated.
-  The farm worktree flow test now wants the stray `wt/left.txt` present in the caller's worktree, where it wanted it absent; the ignored files still stay away.
+  A new non-ignored file is copied into the worktree, which is where a local run leaves it.
+  It still fails the run as a stray file.
 - **Detection by stamp, not content.**
-  A write that leaves size, modification time and mode unchanged goes unseen, which the `gaterun` package doc states as a bound.
-  Copy-back compares content against the worktree, so a stamp change with the same bytes writes nothing.
-- **Dropped writes are named, not failed.**
-  Failing the run would hide a test verdict that is still valid.
-  The dropped line joins the causes, so it shows in a failure report and on stderr for a pass.
+  A write that leaves size, modification time and mode unchanged goes unseen.
+- **A dropped write does not change the verdict.**
+  A run that dropped files can still pass, with the line on stderr.
+  On a failure, the line is listed among the causes.
 - Deletions a farm run makes in its tree are not carried back.
-
-## Tests
-
-- `TestFarmWrittenFilesCopyBack` in `internal/gatecli` is a new top-level test.
-  No test of that package covered joining written chunks or copying them into a worktree.
-  Its rows cover a file in two chunks, a new file in new directories, unchanged content, a gap, a file never sent, one past the cap and a path outside the worktree.
-- `TestRunAttempt` in `internal/gaterun` gains a row in which new and changed files are listed as written.
-  Every other row checks that an attempt that does not ask lists none.
-- The live-farm attempt rows in `internal/gatecli` gain a row in which a rewritten file comes back to the worktree with the copied-back line.
-  The stray-file row now also checks that the file came back.
-- The frozen-shape test in `lymnet/farmwire` pins frame type 30, the `WrittenChunk` fields and the new `RunResult` and `SocketMessage` fields.
-  The mux test routes a written chunk to its run.
 
 ## To check by hand
 
-- Only compile and vet checks of the changed packages ran here, and no test ran.
-  The live-farm flows in `internal/gatecli` (`TestFarmLeaseFlowsOnOneLiveFarm`, `TestFarmWorktreeFlowsOnOneLiveFarm`) and `TestRunAttempt` need a run.
-  So do the `lymnet/farmwire`, `farmlisten` and `farmserve` tests, and `TestFarmJobs_TheStandInAnswersAsTheGateDoes` in `cmd/lym`.
-- On a real farm, run `lym gate test` with `-update` on a package whose golden file changes, and check that the worktree's file is rewritten and the copied-back line names it.
+- `internal/gaterun/strayfiles.go`, the written-files listing: writes to git-ignored paths are not named.
+- `internal/gatecli/farmrun_integration_linux_test.go`: no passing test run covered the live-farm flows
+  `TestFarmListenerLifeCycle`, `TestFarmLeaseFlowsOnOneLiveFarm` and `TestFarmWorktreeFlowsOnOneLiveFarm`.
+  This call runs them:
+  `lym gate test --tier 1 ./internal/gatecli -- -run '^(TestFarmLeaseFlowsOnOneLiveFarm|TestFarmListenerLifeCycle|TestFarmWorktreeFlowsOnOneLiveFarm)$'`
+- On a real farm, run `lym gate test` with `-update` on a package whose golden file changes,
+  and check that the worktree's file is rewritten and the copied-back line names it.
 - Peers must run this build before they take runs, since the protocol version rises.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** farm
