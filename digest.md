@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:04:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:04:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 remove-card-table-cell-numbers
+
+- 12-20 10:04 board-write by ly:triage: changed T17 remove-card-table-cell-numbers: body, handle B4 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note remove-card-table-cell-numbers, a bug becomes a darn task
 
 ## T15 validate-plan-slot-wait-fallback
 
