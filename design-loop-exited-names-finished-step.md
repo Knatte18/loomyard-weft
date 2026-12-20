@@ -1,6 +1,6 @@
 # loop-exited names an already finished step as in flight
 
-`loop-exited-names-finished-step` · Task · bug, shed, shuttle · running · Drift-Await
+`loop-exited-names-finished-step` · Task · bug, shed, shuttle · running · Drift-Expect
 
 Imported from [issue #522](https://github.com/Knatte18/loomyard/issues/522).
 
