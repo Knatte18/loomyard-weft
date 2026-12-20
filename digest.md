@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:10:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:10:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 finalize-unrun-gate-escalation
+
+- 12-20 07:10 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: depends_on, because triage of note finalize-unrun-gate-escalation: the waits its line item names
+- 12-20 07:09 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note finalize-unrun-gate-escalation: a lone bug note, darn solid since it changes how a landing halts
 
 ## T7 loop-exited-names-finished-step
 
@@ -48,10 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T18 cost-finding-baseline-provenance
 
 - 12-20 07:09 board-write by ly:triage: changed T18 cost-finding-baseline-provenance: handle E3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cost-finding-baseline-provenance: a lone enhancement note, darn light by board entry-types
-
-## T14 finalize-unrun-gate-escalation
-
-- 12-20 07:09 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note finalize-unrun-gate-escalation: a lone bug note, darn solid since it changes how a landing halts
 
 ## T7 test-fold-hubreconcile
 
