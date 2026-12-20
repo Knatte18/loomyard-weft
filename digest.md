@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-faults-are-infra-faults
+
+- 12-20 10:08 board-write by ly:orch: changed T2 farm-faults-are-infra-faults: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
+- 12-20 10:08 board-write by ly:orch: changed T18 cost-finding-baseline-provenance: depends_on; changed T1 landing-batch-ke-followup-377eee: depends_on; changed T6 beam-ready-own-squash-merge: depends_on; changed T4 landing-lock-held-through-outage: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; created T2 farm-faults-are-infra-faults (task); merged T14 finalize-unrun-gate-escalation into farm-faults-are-infra-faults; merged T2 farm-vet-truncated-cgo-file into farm-faults-are-infra-faults; merged T9 farm-skew-refusal-way-forward into farm-faults-are-infra-faults; merged T20 farm-bad-build-cache-entry into farm-faults-are-infra-faults, because Operator: merge small issues into larger tasks; these four share one cause, farm faults reported as tree failures
 
 ## heddle-launch-lacks-file-entries
 
@@ -37,10 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T1 landing-solo-paths-and-outage
 
 - 12-20 10:08 board-write by ly:orch: changed T6 beam-ready-own-squash-merge: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T1 landing-solo-paths-and-outage (task); merged T1 landing-batch-ke-followup-377eee into landing-solo-paths-and-outage; merged T4 landing-lock-held-through-outage into landing-solo-paths-and-outage, because Operator: merge small issues into larger tasks; both are landing-batch-keeps-place follow-ups in the same files
-
-## T2 farm-faults-are-infra-faults
-
-- 12-20 10:08 board-write by ly:orch: changed T18 cost-finding-baseline-provenance: depends_on; changed T1 landing-batch-ke-followup-377eee: depends_on; changed T6 beam-ready-own-squash-merge: depends_on; changed T4 landing-lock-held-through-outage: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; created T2 farm-faults-are-infra-faults (task); merged T14 finalize-unrun-gate-escalation into farm-faults-are-infra-faults; merged T2 farm-vet-truncated-cgo-file into farm-faults-are-infra-faults; merged T9 farm-skew-refusal-way-forward into farm-faults-are-infra-faults; merged T20 farm-bad-build-cache-entry into farm-faults-are-infra-faults, because Operator: merge small issues into larger tasks; these four share one cause, farm faults reported as tree failures
 
 ## T20 farm-bad-build-cache-entry
 
