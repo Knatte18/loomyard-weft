@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 2, at the perch's hard cap, with no refusal named, no open BLOCKING finding and a green live gate; the task's scope is closed.
+  The extra round is closed, so the segment can only be accepted.
+  F2 (decision, MEDIUM): the board entry's first point, to find what holds the Bolt checkout lock, is not built. The decision record holds no decision on it; rulings arbiter-r1-827d24 and parent-cdd87b already accept the gap. internal/lock records no holder pid or command, so naming the holder needs a change to that package, outside the entry's touches, while the lock-free read and the post-wait read already keep a long-held lock from failing the launch, the harm the entry reports. I rule the gap accepted, which leaves the fixer no work.
+  The first ruling's follow-up note was never filed: the board refused its label `lock`, which board.yaml does not list (drive report 20261220-110821-912f). This ruling files it again with the valid module labels fsutil (which covers internal/lock) and heddle.
+  F1 (design, MEDIUM, ledger key lockfree-read-keeps-mid-replay-store): the fix in place already answers it. The round-2 fixer's commits 2c0523b25 and 3f79c2fef rewrote Renderer.read's doc comment in internal/heddleengine/render.go as rulings arbiter-r1-ce343d and parent-f673c6 ask: it drops "such a read saw the old store or the new" and says a kept lock-free read can see origin's heddle.json before a Bolt pull re-applies the local commits, and can catch heddle.yaml mid-rewrite, which drops the override layer.
+  The round is accepted with `lym loom circling accept`.
+verbs:
+  - |-
+    lym loom circling accept heddle-launch-lacks-file-entries --why "Arbiter at round 2 (decision, hard cap, no BLOCKING finding, green gate). Ruling F2: accept the gap that the Bolt lock's holder is not named, as rulings arbiter-r1-827d24 and parent-cdd87b already do; naming it needs internal/lock to record a holder, outside the entry's touches; the follow-up note is filed again with valid labels fsutil, heddle, since the first filing was refused over label lock. F1 (design, doc comment of Renderer.read) is answered by the fix in place, commits 2c0523b25 and 3f79c2fef."
+rulings:
+  - finding: F2
+    call: |-
+      Accept the gap: the Bolt checkout lock's holder is not named. The lock-free read and the post-wait read keep a long-held lock from failing the launch, and naming the holder needs internal/lock to record one, outside this entry's touches.
+    follow_up:
+      title: Name the Bolt checkout lock's holder
+      body: |-
+        Issue #526 asks to find what holds the Bolt checkout lock for 30s. internal/lock records no holder pid or command in its lock file, so a bounded wait that runs out cannot name the holder. Record the holder (pid, command, start time) when the lock is taken, and name it in the `stayed locked` refusal of heddleengine's Renderer.read and in other bounded lock waits. The heddle run left this out because it needs a change to internal/lock, beyond the files that run touches.
+      labels:
+        - fsutil
+        - heddle
