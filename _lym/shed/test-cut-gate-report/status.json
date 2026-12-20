@@ -114,6 +114,28 @@
       "routed_to": "Run-Shed",
       "reason": "child failed → running at Plan-Burler-Review",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Code-Bouncer",
+      "at": "2026-12-20T07:31:02Z",
+      "started_at": "2026-12-20T07:31:02Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Code-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Drift-Recheck",
+      "at": "2026-12-20T07:32:34Z",
+      "started_at": "2026-12-20T07:32:34Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Drift-Recheck",
+      "machine": "neve"
     }
   ]
 }
