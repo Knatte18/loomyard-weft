@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-verifytree",
+  "handle": "T34",
+  "title": "Fold verifytree tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d97c3b8717619ef09d4041778ee42bc6d6d0ad6f",
+  "landing_time": "2026-12-20T08:58:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
