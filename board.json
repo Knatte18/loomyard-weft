@@ -848,6 +848,27 @@
       "body": "Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).\n\n**What happened.** From the note: \"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\n\n**Why it is abnormal.** On a busy hub the caller-uncovered check silently depends on load: the plan is judged by the weaker scan instead of the intended one, and a retry hits the same limit.\n\n**What to do.** Queue for the slot longer, or run the check without a gate slot, and make the result say clearly that it is the weaker one.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
       "created": "2026-12-20T10:03:23Z",
       "revised": "2026-12-20T10:03:23Z"
+    },
+    {
+      "id": 3212,
+      "handle": "B4",
+      "slug": "remove-card-table-cell-numbers",
+      "title": "remove-card leaves stale card numbers in ranges and table cells",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "parsers"
+      ],
+      "issues": [
+        531
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #531](https://github.com/Knatte18/loomyard/issues/531).\n\n**What happened.** `lym loom remove-card` rewrote only the first number of a range in plan prose, such as \"cards 18 to 20\", leaving the second number stale.\nIt also left card numbers in table cells untouched.\nFrom the note: \"Neither shows under `prose_mentions`, and `validate-plan` passes with them\".\n\n**Why it is abnormal.** The renumbered plan refers to the wrong cards, and no lym output or validation says so. The references had to be found by grep and fixed by hand.\n\n**What to do.** Rewrite both ends of a range and the card numbers in table cells, or at least list them under `prose_mentions`.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
+      "created": "2026-12-20T10:03:28Z",
+      "revised": "2026-12-20T10:03:28Z"
     }
   ],
   "prime_owner": "neve",
