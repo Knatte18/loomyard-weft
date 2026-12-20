@@ -1,0 +1,17 @@
+status: OK
+head_sha: 3ba778d07705254a46a2cfddf151b7d3e39ac7c8
+journal: |
+  gitrepo's push choices are in internal/gitrepo/pushrules.go; TestPushRules and TestPushErrorMapping are in pushrules_test.go.
+  chooseTrackingRefMove also answers trackingRefReadAncestry, and moveTrackingRef reads IsAncestor and asks again.
+  The gitrepo test-count baseline is raised and named in the figures file.
+  Existing behaviour, left unchanged: on a "fetch first" refusal lastLineHolding picks git's "hint: Updates were rejected ..." line,
+  not the "! [rejected]" line, so ErrPushRejected's detail carries the hint. The new rows assert only the sentinel there.
+  To record stderr from a tier1 test, pass --host local: a farm run writes no file on this machine.
+  The card gate's cold fixer rewrapped three comments in pushrules_test.go before the commit.
+reads:
+  - path: internal/gitrepo/pushrules.go
+    holds: "the push destination, record and tracking ref choices with their facts"
+  - path: internal/gitrepo/pushdestination.go
+    holds: "resolvePushDestination, recordPush and moveTrackingRef reading facts and asking the rules"
+  - path: docs/benchmarks/test-cut-landing-fabric.md
+    holds: "the figures file, with the Baseline rises lines"

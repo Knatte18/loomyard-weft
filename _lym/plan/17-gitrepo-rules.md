@@ -3,15 +3,15 @@
 **Create:**
 - `internal/gitrepo/pushrules.go`
 - `internal/gitrepo/pushrules_test.go`
-- `plan:internal/gitrepo#pushDestinationFacts` -> `type pushDestinationFacts struct`
-- `plan:internal/gitrepo#pushDestinationAnswer` -> `type pushDestinationAnswer struct`
-- `plan:internal/gitrepo#choosePushDestination` -> `func choosePushDestination(f pushDestinationFacts) pushDestinationAnswer`
-- `plan:internal/gitrepo#recordsPush` -> `func recordsPush(trackingRef string, setUpstream bool) bool`
-- `plan:internal/gitrepo#trackingRefFacts` -> `type trackingRefFacts struct`
-- `plan:internal/gitrepo#trackingRefMove` -> `type trackingRefMove int`
-- `plan:internal/gitrepo#chooseTrackingRefMove` -> `func chooseTrackingRefMove(f trackingRefFacts) trackingRefMove`
-- `plan:internal/gitrepo#TestPushRules` -> `func TestPushRules(t *testing.T)`
-- `plan:internal/gitrepo#TestPushErrorMapping` -> `func TestPushErrorMapping(t *testing.T)`
+- `internal/gitrepo#pushDestinationFacts`
+- `internal/gitrepo#pushDestinationAnswer`
+- `internal/gitrepo#choosePushDestination`
+- `internal/gitrepo#recordsPush`
+- `internal/gitrepo#trackingRefFacts`
+- `internal/gitrepo#trackingRefMove`
+- `internal/gitrepo#chooseTrackingRefMove`
+- `internal/gitrepo#TestPushRules`
+- `internal/gitrepo#TestPushErrorMapping`
 
 **Edit:**
 - `internal/gitrepo#Repo.resolvePushDestination`

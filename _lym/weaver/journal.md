@@ -214,3 +214,18 @@ The pairteardown test-count baseline is raised again and named in the figures fi
 Reads:
 - `internal/pairteardown/broadrig_test.go`: the pairteardown hub rig
 - `internal/pairteardown/endedpair_integration_test.go`: the tier1 flow of the package, for deciding which narrow tests it covers
+
+## Batch 17-gitrepo-rules, attempt 1
+
+gitrepo's push choices are in internal/gitrepo/pushrules.go; TestPushRules and TestPushErrorMapping are in pushrules_test.go.
+chooseTrackingRefMove also answers trackingRefReadAncestry, and moveTrackingRef reads IsAncestor and asks again.
+The gitrepo test-count baseline is raised and named in the figures file.
+Existing behaviour, left unchanged: on a "fetch first" refusal lastLineHolding picks git's "hint: Updates were rejected ..." line,
+not the "! [rejected]" line, so ErrPushRejected's detail carries the hint. The new rows assert only the sentinel there.
+To record stderr from a tier1 test, pass --host local: a farm run writes no file on this machine.
+The card gate's cold fixer rewrapped three comments in pushrules_test.go before the commit.
+
+Reads:
+- `internal/gitrepo/pushrules.go`: the push destination, record and tracking ref choices with their facts
+- `internal/gitrepo/pushdestination.go`: resolvePushDestination, recordPush and moveTrackingRef reading facts and asking the rules
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines
