@@ -1,14 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: the landing gate failed with no failed run, as when a farm takes no run of this hub, so no run is to blame and each keeps its place in the landing queue; output: /home/knatte/Code/loomyard-LYMHUB/tenter-start-label-attribution/.lym/verify/verify-11.log; way forward: read the output for why the gate call stopped, mend that cause, then `lym loom resume`, which gates again",
-  "halt_kind": "no-failing-run",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": "landing stop: the landing gate failed with no failed run, as when a farm takes no run of this hub, so no run is to blame and each keeps its place in the landing queue; output: /home/knatte/Code/loomyard-LYMHUB/tenter-start-label-attribution/.lym/verify/verify-11.log; way forward: read the output for why the gate call stopped, mend that cause, then `lym loom resume`, which gates again"
+    "wait": ""
   },
   "history": [
     {
