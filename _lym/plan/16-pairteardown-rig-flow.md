@@ -3,9 +3,9 @@
 **Create:**
 - `internal/pairteardown/broadrig_test.go`
 - `internal/pairteardown/endedpair_integration_test.go`
-- `plan:internal/pairteardown_test#copyTeardownHub` -> `func copyTeardownHub(t *testing.T) *hubforge.Hub`
-- `plan:internal/pairteardown_test#requirePairState` -> `func requirePairState(t *testing.T, h *hubforge.Hub, slug string, stands bool)`
-- `plan:internal/pairteardown_test#TestTeardown_EndedPairFlow` -> `func TestTeardown_EndedPairFlow(t *testing.T)`
+- `internal/pairteardown_test#copyTeardownHub`
+- `internal/pairteardown_test#requirePairState`
+- `internal/pairteardown_test#TestTeardown_EndedPairFlow`
 
 **Edit:**
 - `internal/pairteardown_test#plainPairShape`

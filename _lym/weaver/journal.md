@@ -198,3 +198,19 @@ Reads:
 - `internal/pairteardown/teardown.go`: Teardown, New, EndSession, RemovePair, waitQuiet and probeQuiet asking the rules
 - `internal/pairteardown/busy.go`: endOwnedBeforeSession and the busy refusals
 - `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines
+
+## Batch 16-pairteardown-rig-flow, attempt 1
+
+pairteardown's rig is internal/pairteardown/broadrig_test.go (plainPairShape, primedPair, copyTeardownHub, requirePairState,
+registerLiveProcess, holdRunLockFromLiveProcess); its flow is endedpair_integration_test.go, TestTeardown_EndedPairFlow.
+holdBoardEntry, writeStatus, requirePairGone, ownerArchiveTags, skipBackoff and handOverFixture.plantRunRecord still sit
+in older test files the flow calls, so card 21 must move each one before deleting its file.
+The flow writes a park marker before a busy refusal, so the quiet probe reads the locks alone and starts no tmux.
+It holds these checks: the orphan refusal for a batten run directory only (not the board-entry, live-process or
+refused-push ones), the bench removal without the refused archive push, and none of the takeover push variants
+beyond a pair's own rejected push.
+The pairteardown test-count baseline is raised again and named in the figures file.
+
+Reads:
+- `internal/pairteardown/broadrig_test.go`: the pairteardown hub rig
+- `internal/pairteardown/endedpair_integration_test.go`: the tier1 flow of the package, for deciding which narrow tests it covers
