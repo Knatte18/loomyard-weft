@@ -1,0 +1,16 @@
+{
+  "slug": "move-declaration-verb",
+  "handle": "T8",
+  "title": "No verb moves a declaration between files while shell edits are refused",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ed6a7eca485e8c9cf977c3293cd2e99dd61237c7",
+  "landing_time": "2026-12-20T09:56:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
