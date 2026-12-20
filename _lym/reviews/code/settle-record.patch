@@ -1,0 +1,713 @@
+diff --git a/cmd/lym/main_test.go b/cmd/lym/main_test.go
+index aa74116ae..c9bd6b0c7 100644
+--- a/cmd/lym/main_test.go
++++ b/cmd/lym/main_test.go
+@@ -255,7 +255,7 @@ func checkRunCommandMarks(t *testing.T) {
+ func checkTenterMount(t *testing.T) {
+ 	var stderr bytes.Buffer
+ 	status := runTenter([]string{"tenter", "run"}, &stderr)
+-	want := "lym tenter: no program given; usage: lym tenter run [--set <name>=<value>]... [--] [<program> [<args>]]\n"
++	want := "lym tenter: no program given; usage: lym tenter run [--set <name>=<value>]... [--label <text>] [--] [<program> [<args>]]\n"
+ 	if status != 125 || stderr.String() != want {
+ 		t.Errorf("runTenter(tenter run) = %d, stderr %q; want 125, %q", status, stderr.String(), want)
+ 	}
+diff --git a/docs/overview.md b/docs/overview.md
+index d91d3c7b4..40e3db920 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1174,7 +1174,7 @@ User-facing modules each get one `lym <module>` namespace:
+   While tenting is on, the prime's dobby also renews the hub's account logins from outside every tent:
+   at most once a minute, the one whose access token expires first within fifteen minutes.
+   An account whose renewal keeps failing is left alone for a delay that doubles from a minute up to an hour.
+-  While tenting is on, the prime's dobby also sends each budget event of tenter's proxy to the orch and, with the orch's slack button on, to Slack:
++  While tenting is on, the prime's dobby also sends each budget event of its own hub's starts, and of starts with no label, to the orch and, with the orch's slack button on, to Slack:
+   one line for each session or daily budget event,
+   and for the budgets that name a host at most one line a UTC day for each kind, which the next day's line counts up.
+   Whatever the switch, it tells the orch once per account whose login runs out within two days,
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index b0cf6273e..a12cc1050 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -133,8 +133,12 @@ network:
+ - The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
+ - lym alerts the orchestrating session when a session's budget or the day's budget is spent,
+   and when the first host budget of a kind is spent each day.
+-  An alert names tenter's id of the start, the events file and the hub whose dobby read it;
+-  every hub whose policy names the same events file writes to it, so the start may be another hub's.
++  Every hub whose policy names the same events file writes to it,
++  so lym labels each start `<hub>/<strand>` for a session and `<hub>/<worktree>` for a code run,
++  and each hub's prime alerts on its own hub's starts alone.
++  An alert names tenter's id of the start, the strand or worktree, the hub and the events file.
++  A start with no label, such as one an older lym made, is alerted on by every hub,
++  and its alert says the start may be another hub's.
+ - `lym gate test` runs read the same `_tenter/`, so this section covers what test runs reach.
+ 
+ A tented program:
+diff --git a/go.mod b/go.mod
+index c0e3a8757..019acf831 100644
+--- a/go.mod
++++ b/go.mod
+@@ -6,7 +6,7 @@ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/lymnet v0.0.0
+ 	github.com/Knatte18/quarry v0.8.0
+-	github.com/Knatte18/tenter v0.16.0
++	github.com/Knatte18/tenter v0.17.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 883a0103a..05ceb6380 100644
+--- a/go.sum
++++ b/go.sum
+@@ -6,6 +6,8 @@ github.com/Knatte18/quarry v0.8.0 h1:tTSO7wNlrXzYxuQch12V9UUhLY3CCsAo62QvQR8AnME
+ github.com/Knatte18/quarry v0.8.0/go.mod h1:Ufl1xyN7uWaUarxJ4D7jb8UXaeBZIZcXjiElPcg7goY=
+ github.com/Knatte18/tenter v0.16.0 h1:cUM4EUXi93EHxKAz/iwfQXDx/B1ulKVOC29LH57YlNE=
+ github.com/Knatte18/tenter v0.16.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
++github.com/Knatte18/tenter v0.17.0 h1:cEAj6zOVEuatqNyi5+vewVnU5PowovlNMY/3/xO/9zY=
++github.com/Knatte18/tenter v0.17.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 0f79e6a52..c17bfa519 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -724,10 +724,10 @@
+ //
+ //   - Only the dobby wired with Deps.TenterBudget.EventsPath, the prime's, runs them, right after the tenter policy watch.
+ //   - They read the events file the hub's tenter policy names under network.proxy.events.
+-//   - A line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it
+-//     and the event's time; the host is text the tented program chose, so it is cut to 253 bytes.
+-//   - A line also names tenter's id of the start, the events file and the hub whose dobby read it.
+-//     Every hub whose policy names that file writes to it, so the line says the start may be another hub's.
++//   - A line names the budget, its limit, the amount, whether tenter enforced it, the event's time and start id,
++//     the events file, the run or strand and hub of its label, and any host, cut to 253 bytes as the program chose it.
++//   - Hubs can share that file, so lym labels each start `<hub>/<run or strand>` and passes over another hub's events.
++//   - An event with no label names the hub whose dobby read it, and the line says the start may be another hub's.
+ //   - A destination gets one line for each session_bytes and daily_bytes event,
+ //     and at most one line of each host_bytes and new_hosts budget a UTC day, by the event's time.
+ //     The later events of that budget go to the dobby's log, and the next day's first line names their count.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 6711ea71f..62e56576c 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -302,7 +302,7 @@ type Deps struct {
+ 	// and the keys where it lags the policy lym ships.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TenterPolicy.Fingerprint watches nothing.
+ 	TenterPolicy TenterPolicyDeps
+-	// TenterBudget reads tenter's events file and alerts the orch and Slack on each budget event.
++	// TenterBudget reads tenter's events file and alerts the orch and Slack on the hub's budget events and unlabelled ones.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TenterBudget.EventsPath alerts on nothing.
+ 	TenterBudget TenterBudgetDeps
+ 	// Logins renews the hub's logins that run out soon and reads when each account needs a new login.
+diff --git a/internal/dobbyengine/rig_test.go b/internal/dobbyengine/rig_test.go
+index 6d73961d4..c32af4e1b 100644
+--- a/internal/dobbyengine/rig_test.go
++++ b/internal/dobbyengine/rig_test.go
+@@ -2641,7 +2641,7 @@ func (h *tenterBudgetHarness) appendEvents(t *testing.T, lines ...string) {
+ 	}
+ }
+ 
+-// attribution is the part of an alert that names the start's id, the harness's events file and the reading hub.
++// attribution is the part of an unlabelled start's alert that names its id, the events file and the reading hub.
+ func (h *tenterBudgetHarness) attribution(start string) string {
+ 	return "; tenter start " + start + ", read from " + h.eventsPath + " by the dobby of hub lym-test; " +
+ 		"every hub whose tenter policy names that file writes to it, so the start may be another hub's"
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index d12aa3a5a..89cf75f57 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -49,6 +49,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/stencil",
+ 	"github.com/Knatte18/loomyard/internal/stencilstore",
+ 	"github.com/Knatte18/loomyard/internal/stopclass",
++	"github.com/Knatte18/loomyard/internal/tenting",
+ 	"github.com/Knatte18/loomyard/internal/triageagent",
+ 	"github.com/Knatte18/loomyard/internal/yamlengine",
+ 	"gopkg.in/yaml.v3",
+diff --git a/internal/dobbyengine/tenterbudget.go b/internal/dobbyengine/tenterbudget.go
+index bf7cc2a4c..9c96d381c 100644
+--- a/internal/dobbyengine/tenterbudget.go
++++ b/internal/dobbyengine/tenterbudget.go
+@@ -1,5 +1,6 @@
+ // tenterbudget.go implements the prime dobby's alerts on tenter's budget events.
+ // It reads the events file the hub's tenter policy names and sends each budget event to the orch and to Slack.
++// It passes over each event whose start's label names another hub.
+ 
+ package dobbyengine
+ 
+@@ -15,6 +16,8 @@ import (
+ 	"strings"
+ 	"time"
+ 	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // tenterBudgetInterval is the shortest time the dobby lets pass between two reads of tenter's events file.
+@@ -76,6 +79,8 @@ type tenterEvent struct {
+ 	Host     string `json:"host"`
+ 	// Start is the random id tenter gives every event of one start.
+ 	Start string `json:"start"`
++	// Label is the label the start's caller gave it, empty for a start that set none.
++	Label string `json:"label"`
+ }
+ 
+ // budgetDestination is one place the alerts go, named as the dobby's log names it.
+@@ -88,6 +93,8 @@ type budgetDestination struct {
+ 
+ // alertTenterBudgets reads tenter's events file at most once every tenterBudgetInterval.
+ // It sends one line for each budget event to the orch and, while the orch's slack button is on, to Slack.
++// An event whose start's label names another hub is passed over, so each hub's prime alerts on its own starts alone.
++// An event of a start that set no label is sent, since its hub cannot be told.
+ // The first read, and a read after the events path changes, start at the file's end and send nothing.
+ // A file shorter than an offset is read from its start, and a last line without its newline waits for the next read.
+ // Each destination keeps its own offset in State.TenterBudget, advanced only past what it got,
+@@ -175,6 +182,12 @@ type budgetSource struct {
+ 	hub, eventsPath string
+ }
+ 
++// foreign reports whether event is of a start whose label names a hub other than the reading one.
++func (s budgetSource) foreign(event tenterEvent) bool {
++	hub, _, labelled := tenting.ParseStartLabel(event.Label)
++	return labelled && hub != tenting.LabelText(s.hub)
++}
++
+ // alertDestination sends dest each budget event past its cursor in data, the events file's bytes from offset start on.
+ // source names the file and the reading hub in each line.
+ // It stops at the first failed send, leaving the cursor at the event that failed.
+@@ -193,7 +206,7 @@ func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budge
+ 		}
+ 		next := cursor.Offset + int64(end) + 1
+ 		var event tenterEvent
+-		if json.Unmarshal(rest[:end], &event) != nil || event.Event != budgetEvent || dest.send == nil {
++		if json.Unmarshal(rest[:end], &event) != nil || event.Event != budgetEvent || dest.send == nil || source.foreign(event) {
+ 			cursor.Offset = next
+ 			continue
+ 		}
+@@ -234,8 +247,10 @@ func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budge
+ 
+ // tenterBudgetLine renders the alert of event, which tenter wrote at at into the events file source names.
+ // It names the budget, its limit, the amount, the host when the event has one, and whether tenter enforced it.
+-// It also names the event's time, the start's id, the events file and the hub whose dobby read it.
+-// Every hub whose tenter policy names that file writes to it, so the line says the start may be another hub's.
++// It also names the event's time, the start's id and the events file.
++// A labelled start's line names the run or strand and the hub its label names.
++// A start without a label names the hub whose dobby read it.
++// Every hub whose tenter policy names that file writes to it, so that line says the start may be another hub's.
+ // The host is text the tented program chose, so it loses its control characters and is cut to maxHostLength bytes.
+ func tenterBudgetLine(event tenterEvent, at time.Time, source budgetSource) string {
+ 	host := ""
+@@ -246,11 +261,18 @@ func tenterBudgetLine(event tenterEvent, at time.Time, source budgetSource) stri
+ 	if !event.Enforced {
+ 		enforced = "logged, not enforced"
+ 	}
+-	return fmt.Sprintf("[tenter] a tented program passed its %s budget of %d with %d%s; %s; at %s; "+
+-		"tenter start %s, read from %s by the dobby of hub %s; "+
++	attribution := fmt.Sprintf("tenter start %s, read from %s by the dobby of hub %s; "+
+ 		"every hub whose tenter policy names that file writes to it, so the start may be another hub's",
+-		event.Budget, event.Limit, event.Amount, host, enforced, at.UTC().Format(time.RFC3339),
+ 		event.Start, source.eventsPath, source.hub)
++	if hub, run, labelled := tenting.ParseStartLabel(event.Label); labelled {
++		of := ""
++		if run != "" {
++			of = " of " + run
++		}
++		attribution = fmt.Sprintf("tenter start %s%s in hub %s, read from %s", event.Start, of, hub, source.eventsPath)
++	}
++	return fmt.Sprintf("[tenter] a tented program passed its %s budget of %d with %d%s; %s; at %s; %s",
++		event.Budget, event.Limit, event.Amount, host, enforced, at.UTC().Format(time.RFC3339), attribution)
+ }
+ 
+ // cutHost drops host's control characters and cuts it to maxHostLength bytes, ending on a whole character.
+diff --git a/internal/dobbyengine/tenterbudget_test.go b/internal/dobbyengine/tenterbudget_test.go
+index 5750c92a7..feedb2eb3 100644
+--- a/internal/dobbyengine/tenterbudget_test.go
++++ b/internal/dobbyengine/tenterbudget_test.go
+@@ -30,12 +30,15 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 	const sessionAlertHead = "[tenter] a tented program passed its session_bytes budget of 1048576 with 1048600; enforced; at 2026-12-11T12:00:01Z"
+ 	sessionEvent := budgetEventLine("2026-12-11T12:00:01Z", "session_bytes", "", 1048576, 1048600)
+ 
+-	t.Run("TheFirstReadStartsAtTheEndAndEachLaterEventReachesBoth", func(t *testing.T) {
++	t.Run("TheFirstReadStartsAtTheEndAndEachLaterEventOfThisHubReachesBoth", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newTenterBudgetHarness(t)
+ 		h.appendEvents(t, budgetEventLine("2026-12-11T11:00:00Z", "daily_bytes", "", 16, 17))
+ 		h.mustRead(t)
+-		h.appendEvents(t, `{"time":"2026-12-11T12:00:00Z","start":"S1","event":"connect","host":"example.com"}`, sessionEvent)
++		// A start labelled with this hub is named by its strand, and one labelled with another hub is passed over.
++		ownStart := strings.Replace(sessionEvent, `"start":"S1"`, `"start":"S3","label":"lym-test/lt:fix-x:darn"`, 1)
++		otherHubsStart := strings.Replace(sessionEvent, `"start":"S1"`, `"start":"S4","label":"other/ot:fix-y:darn"`, 1)
++		h.appendEvents(t, `{"time":"2026-12-11T12:00:00Z","start":"S1","event":"connect","host":"example.com"}`, sessionEvent, ownStart, otherHubsStart)
+ 		// A last line without its newline waits for the next read.
+ 		file, err := os.OpenFile(h.eventsPath, os.O_APPEND|os.O_WRONLY, 0o644)
+ 		if err != nil {
+@@ -46,7 +49,10 @@ func TestAlertTenterBudgets(t *testing.T) {
+ 		}
+ 		file.Close()
+ 		h.mustRead(t)
+-		want := []string{sessionAlertHead + h.attribution("S1")}
++		want := []string{
++			sessionAlertHead + h.attribution("S1"),
++			sessionAlertHead + "; tenter start S3 of lt:fix-x:darn in hub lym-test, read from " + h.eventsPath,
++		}
+ 		if !slices.Equal(h.orch, want) || !slices.Equal(h.slack, want) {
+ 			t.Errorf("orch = %q, slack = %q; want %q at each", h.orch, h.slack, want)
+ 		}
+diff --git a/internal/restorebytes/measure.go b/internal/restorebytes/measure.go
+index 05424df20..26ba00c48 100644
+--- a/internal/restorebytes/measure.go
++++ b/internal/restorebytes/measure.go
+@@ -71,7 +71,7 @@ func Measure(ctx context.Context, req Request) (Report, error) {
+ 	}
+ 	defer events.Close()
+ 	untrusted := req.Policy.Network.Proxy.Untrusted
+-	writer := tenter.NewEventWriter(events, time.Now)
++	writer := tenter.NewEventWriter(events, time.Now, "")
+ 	if err := writer.Start(tenter.NetworkAccessProxy, tenter.UntrustedModeLog, untrusted.Ports); err != nil {
+ 		_ = listener.Close()
+ 		return Report{}, fmt.Errorf("restorebytes: write the proxy's start event: %w", err)
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 0596d03f1..c0c9a8964 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -6,6 +6,7 @@
+ // It refuses a session's start from a git checkout in a hub whose host git policy is missing or not approved.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
++// Every start in a hub carries a label naming the hub, and the strand of a session's pane or the worktree of a code run.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
+ // At shim it starts neither: a session then starts outside tenter with lym's git shim alone.
+ 
+@@ -95,6 +96,7 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot, anchorPath string,
+ // sessionOwner is the absolute path whose life bounds the empty directory a start inside a tent takes for the account's:
+ // the temp root's sweep removes that directory once the path is gone.
+ // home answers the user's home directory, which holds the hub's agent cache; nil takes the process's own.
++// The start's label names the hub and the worktree's directory, which in a task worktree is named by the run's slug.
+ // It fails when a directory cannot be created, or the policy or a placeholder's value cannot be resolved.
+ func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, account func() (tenting.Account, error), home func() (string, error)) (tenting.Confinement, error) {
+ 	if boltDir != "" {
+@@ -114,7 +116,12 @@ func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwn
+ 			}
+ 		}
+ 	}
+-	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account, home)
++	confinement, err := tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, account, home)
++	if err != nil {
++		return tenting.Confinement{}, err
++	}
++	confinement.Label = tenting.StartLabel(boltDir, filepath.Base(worktreeRoot))
++	return confinement, nil
+ }
+ 
+ // loadTentingConfig loads the shuttle config under dirs for a read of the tenting switch.
+@@ -593,6 +600,7 @@ const (
+ // reviveLine answers RevivalWrap's rewrite of line in sh's dialect, and what the rewritten line starts.
+ // It also answers whether the pane must run in a scope of its own.
+ // That holds for a start inside tenter under a policy that holds a `git_check` section.
++// The start's label names the hub and the strand of the pane the line runs in.
+ // cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
+ // The session runs on the account account names, nil for none, with the variables reader's engine gives every start.
+ // What its start makes under lym's temp root lasts as long as sessionOwner.
+@@ -631,6 +639,7 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner,
+ 	if err != nil {
+ 		return "", revivalStartsNothing, false, markOperatorStep(fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err))
+ 	}
++	confinement.PaneStrand = true
+ 	guard, err := outsideTentGuards(cfg, worktreeRoot, tenterPath, seams)
+ 	if err != nil {
+ 		return "", revivalStartsNothing, false, err
+@@ -806,6 +815,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ // What its start makes under lym's temp root lasts as long as recordDir.
+ // The temp root's sweep removes it once the run's record is gone.
+ // The confinement marks the session, so a lym verb it runs knows it runs inside the tent.
++// Its label names the hub and the strand of the pane the session runs in.
+ // It then makes a check start of tenter under it from the pane's working directory, probing guard from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+@@ -824,6 +834,7 @@ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Eng
+ 		return tenting.Confinement{}, tenting.Check{}, markOperatorStep(fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err))
+ 	}
+ 	confinement.Session = true
++	confinement.PaneStrand = true
+ 	report, err := checkStart(confinement, r.paneCwd, guard, r.tenter, sessionStartRefused)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index dee167f99..09a4b0a5a 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -91,7 +91,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 
+ 	// Bolt is a linked worktree of the records store, whose main git dir and one other worktree hold a worktree config.
+-	bolt := t.TempDir()
++	bolt := boltDirInNewHub(t)
+ 	store := t.TempDir()
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 	boltGitDir := filepath.Join(store, "worktrees", "bolt")
+@@ -118,7 +118,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	inHub.BoltDir = bolt
+ 	inHub.RecordsDir = records
+ 	// gitCheckBolt is a Bolt checkout of the same store whose policy holds a git_check section.
+-	gitCheckBolt := t.TempDir()
++	gitCheckBolt := boltDirInNewHub(t)
+ 	gitCheckConfigDir := filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName)
+ 	if err := os.MkdirAll(gitCheckConfigDir, 0o755); err != nil {
+ 		t.Fatalf("create %s: %v", gitCheckConfigDir, err)
+@@ -147,13 +147,13 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	gitCheckLine := func(line string) func(string, string) string {
+ 		return func(worktree, codeStore string) string {
+-			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + withAgentCacheSet(wrappedLine(line, launchVars(worktree, codeStore)))
++			return "TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' " + withHubPaneFlags(wrappedLine(line, launchVars(worktree, codeStore)))
+ 		}
+ 	}
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+ 	hubLine := func(line string) func(string, string) string {
+ 		return func(worktree, codeStore string) string {
+-			return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' " + launchVars(worktree, codeStore) + "'sh' -c '" + line + "'"
++			return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' " + paneLabel + "-- 'env' 'LYM_TENTED=1' " + launchVars(worktree, codeStore) + "'sh' -c '" + line + "'"
+ 		}
+ 	}
+ 	userStateDir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym")
+@@ -632,7 +632,7 @@ func TestRevivalLine(t *testing.T) {
+ 			inHub:  true,
+ 			tenter: tenter,
+ 			line:   "claude --resume s1",
+-			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'records=" + records + "' -- 'env' " + tentVars(paneDir, codeStore) + "'sh' -c 'claude --resume s1'",
++			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'agent_cache=" + agentCacheToken + "' --set 'records=" + records + "' " + paneLabel + "-- 'env' " + tentVars(paneDir, codeStore) + "'sh' -c 'claude --resume s1'",
+ 		},
+ 		{
+ 			name:              "AGitCheckPolicyRequiresThePanesScopeWhateverTheStrandLaunchedUnder",
+@@ -640,7 +640,7 @@ func TestRevivalLine(t *testing.T) {
+ 			gitCheck:          true,
+ 			tenter:            tenter,
+ 			line:              "claude --resume s1",
+-			want:              "TENTER_CONFIG_DIR='" + filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName) + "' " + withAgentCacheSet(rewrapped("claude --resume s1")),
++			want:              "TENTER_CONFIG_DIR='" + filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName) + "' " + withHubPaneFlags(rewrapped("claude --resume s1")),
+ 			wantScopeRequired: true,
+ 		},
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
+@@ -1044,7 +1044,12 @@ func TestTentAccount(t *testing.T) {
+ 				if linkedDir != "" {
+ 					vars = strings.Replace(vars, "/usr/bin'", linkedDir+":/usr/bin'", 1)
+ 				}
+-				want = "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run" + set + " -- " + tt.wantEnv + " " + vars + "'sh' -c '" + inner[tt.start] + "'"
++				// A code run's label names its worktree, where a session's pane names its strand.
++				label := paneLabel
++				if tt.start == codeRun {
++					label = "--label 'h/" + filepath.Base(worktree) + "' "
++				}
++				want = "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run" + set + " " + label + "-- " + tt.wantEnv + " " + vars + "'sh' -c '" + inner[tt.start] + "'"
+ 			}
+ 			if want = fillAgentCache(t, seams, want); got != want {
+ 				t.Errorf("%s start line = %q; want %q", tt.start, got, want)
+@@ -1126,9 +1131,21 @@ const cacheOnly = "placeholders:\n  agent_cache: {kind: dir}\n"
+ // agentCacheToken stands in an expected pane line for the agent cache, which is known once the start has made it.
+ const agentCacheToken = "{agent_cache}"
+ 
+-// withAgentCacheSet gives a tenter line with no placeholder values the agent cache's value.
+-func withAgentCacheSet(line string) string {
+-	return strings.Replace(line, " -- ", " --set 'agent_cache="+agentCacheToken+"' -- ", 1)
++// withHubPaneFlags gives a tenter line with no placeholder values and no label the agent cache's value.
++// It also gives the line paneLabel.
++func withHubPaneFlags(line string) string {
++	return strings.Replace(line, " -- ", " --set 'agent_cache="+agentCacheToken+"' "+paneLabel+"-- ", 1)
++}
++
++// paneLabel is the label flag, followed by a space, of a pane line in a hub that boltDirInNewHub makes.
++// The label names the hub, its directory without the hub suffix, and the strand name the pane's shell holds.
++const paneLabel = `--label 'h/'"${LYM_STRAND_NAME}" `
++
++// boltDirInNewHub returns the path of the Bolt checkout of a hub of its own, in a hub directory named h-LYMHUB.
++// The directory is not created.
++func boltDirInNewHub(t *testing.T) string {
++	t.Helper()
++	return filepath.Join(t.TempDir(), "h-LYMHUB", fabriclayout.BoltDirName)
+ }
+ 
+ // fillAgentCache returns line with agentCacheToken replaced by the agent cache under seams' home.
+@@ -1184,7 +1201,7 @@ func hostGitConfigDir(t *testing.T, bolt string) string {
+ // The hub has no host git policy installed.
+ func boltWithNoHostGitPolicy(t *testing.T, grants string) string {
+ 	t.Helper()
+-	bolt := filepath.Join(t.TempDir(), fabriclayout.BoltDirName)
++	bolt := boltDirInNewHub(t)
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 	if err := os.MkdirAll(configDir, 0o755); err != nil {
+ 		t.Fatalf("create the config directory: %v", err)
+diff --git a/internal/tenternetdoc/tenternetdoc_test.go b/internal/tenternetdoc/tenternetdoc_test.go
+index 1af1797bc..7613a49d0 100644
+--- a/internal/tenternetdoc/tenternetdoc_test.go
++++ b/internal/tenternetdoc/tenternetdoc_test.go
+@@ -128,7 +128,7 @@ func TestAnthropicRouteBodyGuard(t *testing.T) {
+ 			},
+ 			InterfacePrefixes: func() ([]netip.Prefix, error) { return nil, nil },
+ 		},
+-		Events: tenter.NewEventWriter(io.Discard, time.Now),
++		Events: tenter.NewEventWriter(io.Discard, time.Now, ""),
+ 		Clock:  time.Now,
+ 	})
+ 	go func() { _ = server.Serve() }()
+diff --git a/internal/tenting/missinglayer.go b/internal/tenting/missinglayer.go
+index 829d437d3..adb969fce 100644
+--- a/internal/tenting/missinglayer.go
++++ b/internal/tenting/missinglayer.go
+@@ -14,7 +14,7 @@ var requiredLayerLine = regexp.MustCompile("tenter: the grants file sets require
+ 
+ // RequiredLayerMissing answers the list of missing layers that output, a refused start's standard error, names.
+ // Each layer in the list carries its reason in parentheses.
+-// The list is read from tenter v0.16.0's line `tenter: the grants file sets required: true, and a layer is missing:`.
++// The list is read from tenter v0.17.0's line `tenter: the grants file sets required: true, and a layer is missing:`.
+ // It answers "" for every other output.
+ func RequiredLayerMissing(output string) string {
+ 	match := requiredLayerLine.FindStringSubmatch(output)
+diff --git a/internal/tenting/paneline.go b/internal/tenting/paneline.go
+index d08e9cda8..65a6da616 100644
+--- a/internal/tenting/paneline.go
++++ b/internal/tenting/paneline.go
+@@ -31,6 +31,9 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ // A non-empty PathPrefix sets PATH there to that directory followed by another PATH.
+ // That other PATH is OuterPath, or the outer shell's PATH when OuterPath is empty.
+ // A non-empty ConfigDir is set for tenter alone.
++// A non-empty Label labels the start.
++// A PaneStrand start's label takes the strand name the line's shell holds in place of its run.
++// A hub name of half of tenter's label limit or more is the exception.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+ 	if c.Tenter == "" {
+@@ -40,6 +43,7 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ 	for _, name := range slices.Sorted(maps.Keys(c.Values)) {
+ 		words = append(words, setFlag, sh.Quote(name+"="+c.Values[name]))
+ 	}
++	words = append(words, c.labelWords(sh)...)
+ 	words = append(words, "--")
+ 	if len(env) > 0 || c.Session || len(c.Env) > 0 || c.PathPrefix != "" {
+ 		words = append(words, sh.Quote(envProgram))
+@@ -100,7 +104,7 @@ func ShimLine(sh shell.Shell, env map[string]string, shimDir, line string) strin
+ // It also reports whether line opens with a wrap: a tenter start, or the shape ShimLine writes.
+ // It reads the start in the shape Line writes in the POSIX dialect.
+ // It also reads that shape without the Program verb, as a line stored when tenter was a program of its own holds it.
+-// Any binary path, config directory and placeholders are read past.
++// Any binary path, config directory, placeholders and label are read past.
+ // So are the quoted variables set or removed inside the confinement, a PATH that ends in the shell's own included.
+ // A ShimLine shape's quoted variables are read past the same way.
+ // A line that opens with none of these shapes comes back unchanged, with false.
+@@ -154,6 +158,9 @@ func cutTenterStart(line string) (string, bool) {
+ 	for ok && strings.HasPrefix(rest, setWord) {
+ 		rest, ok = skipQuoted(strings.TrimPrefix(rest, setWord), "")
+ 	}
++	if ok {
++		rest, ok = cutLabel(rest)
++	}
+ 	if ok {
+ 		rest, ok = strings.CutPrefix(rest, " -- ")
+ 	}
+diff --git a/internal/tenting/startlabel.go b/internal/tenting/startlabel.go
+new file mode 100644
+index 000000000..adbd3fd51
+--- /dev/null
++++ b/internal/tenting/startlabel.go
+@@ -0,0 +1,90 @@
++// startlabel.go forms and reads the label of a hub's tenter start.
++// tenter writes that label into each of the start's proxy events.
++// It also renders a Confinement's label as the flag of `tenter run`.
++
++package tenting
++
++import (
++	"path/filepath"
++	"strings"
++	"unicode"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// labelFlag is `tenter run`'s flag that gives a start its label.
++const labelFlag = "--label"
++
++// startLabelSeparator parts a start label's hub from the run or strand it names.
++const startLabelSeparator = "/"
++
++// maxStartLabelBytes is the most bytes tenter takes in a start's label.
++const maxStartLabelBytes = 256
++
++// StartLabel answers the label of a start made for run in the hub whose Bolt checkout is boltDir: `<hub>/<run>`.
++// The hub is named by its directory's name without the hub suffix.
++// tenter writes the label into each proxy event of the start,
++// so a reader of an events file that several hubs share can tell whose start an event is of.
++// tenter refuses a label that holds a control character or passes its byte limit,
++// so the label loses its control characters and is cut to that limit, ending on a whole character.
++// An empty boltDir, a start outside every hub, answers "".
++func StartLabel(boltDir, run string) string {
++	if boltDir == "" {
++		return ""
++	}
++	hub := strings.TrimSuffix(filepath.Base(filepath.Dir(boltDir)), fabriclayout.HubSuffix)
++	label := LabelText(hub + startLabelSeparator + run)
++	if len(label) <= maxStartLabelBytes {
++		return label
++	}
++	return strings.ToValidUTF8(label[:maxStartLabelBytes], "")
++}
++
++// LabelText answers text as a start's label holds it: valid UTF-8 without control characters.
++// A reader of a label compares a name it holds in this form.
++func LabelText(text string) string {
++	return strings.ToValidUTF8(strings.Map(func(r rune) rune {
++		if unicode.IsControl(r) {
++			return -1
++		}
++		return r
++	}, text), "")
++}
++
++// ParseStartLabel answers the hub and the run or strand that label, a start's label in tenter's events, names.
++// It reads both the label StartLabel forms and the label of a strand's pane line.
++// It reports false for a label that names no hub, such as the empty label of a start that set none.
++func ParseStartLabel(label string) (hub, run string, ok bool) {
++	hub, run, found := strings.Cut(label, startLabelSeparator)
++	return hub, run, found && hub != ""
++}
++
++// labelWords returns the flag and value, in sh's dialect, that give a start under c its label; nil when c has no Label.
++// A PaneStrand start's value names the hub of Label.
++// In place of its run it names the strand the line's shell expands from agentname.StrandNameEnv.
++// The shell expands that name uncut, and a strand name has no maximum length,
++// so a hub name that takes half of tenter's byte limit or more gets Label as it stands.
++func (c Confinement) labelWords(sh shell.Shell) []string {
++	if c.Label == "" {
++		return nil
++	}
++	hub, _, _ := ParseStartLabel(c.Label)
++	if !c.PaneStrand || len(hub)+len(startLabelSeparator) > maxStartLabelBytes/2 {
++		return []string{labelFlag, sh.Quote(c.Label)}
++	}
++	return []string{labelFlag, sh.Quote(hub+startLabelSeparator) + sh.EnvRef(agentname.StrandNameEnv)}
++}
++
++// cutLabel drops a label flag and its value, in the shape labelWords writes in the POSIX dialect, from the front of rest.
++// It reports false when rest opens with the flag and no quoted value follows.
++// A rest that does not open with the flag comes back unchanged.
++func cutLabel(rest string) (string, bool) {
++	after, found := strings.CutPrefix(rest, " "+labelFlag+" ")
++	if !found {
++		return rest, true
++	}
++	after, ok := skipQuoted(after, "")
++	return strings.TrimPrefix(after, shell.Posix().EnvRef(agentname.StrandNameEnv)), ok
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 977c9ad81..c3a8b9866 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -23,6 +23,7 @@
+ // No grant reaches that file.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
++// It forms the label tenter writes into each proxy event of a hub's start, and reads such a label back.
+ // It names the keys where a hub's approved policy differs from the agent policy the binary ships.
+ // It also answers that shipped policy checked.
+ // It drops the line tenter prints at every start for a read-only path the policy expects may be absent.
+@@ -208,6 +209,15 @@ type Confinement struct {
+ 	// tenter then runs the program in a child cgroup of its own cgroup, which it freezes and kills,
+ 	// so the start needs a cgroup it may make children in.
+ 	GitCheck bool
++	// Label names the start in each of its proxy events, as StartLabel forms it; empty gives the start no label.
++	Label string
++	// PaneStrand marks a start that runs a strand's pane line, whose strand name is formed only once the pane exists.
++	// A line's label then names the hub of Label.
++	// In place of its run it names the strand the line's shell holds in agentname.StrandNameEnv.
++	// The pane exports that name before the line runs.
++	// A hub name of half of tenter's label limit or more leaves the line Label as it stands.
++	// Argv ignores it, since an argument list has no shell to expand the name.
++	PaneStrand bool
+ 	// checkLimit bounds a check start and the wait for the probe's lock; zero takes checkTimeout.
+ 	checkLimit time.Duration
+ 	// envKeep is the policy's env.keep, read for a host git child alone.
+@@ -629,11 +639,15 @@ func eventsPath(configDir string, home func() (string, error)) (string, error) {
+ }
+ 
+ // runArgs returns Program, `run` and a `--set <name>=<value>` pair for each of c's Values, in name order.
++// A non-empty Label follows as `--label <label>`.
+ func (c Confinement) runArgs() []string {
+ 	args := []string{Program, "run"}
+ 	for _, name := range slices.Sorted(maps.Keys(c.Values)) {
+ 		args = append(args, setFlag, name+"="+c.Values[name])
+ 	}
++	if c.Label != "" {
++		args = append(args, labelFlag, c.Label)
++	}
+ 	return args
+ }
+ 
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index 65dee3432..a6d5ef871 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -167,6 +167,21 @@ func TestConfinement_Line(t *testing.T) {
+ 			nil,
+ 			`'/opt/bin/lym' tenter run --set 'bolt=/h/checkout' --set 'worktree=/w/it'\''s' -- 'sh' -c 'claude'`,
+ 		},
++		{"LabelsTheStart", tenting.Confinement{Tenter: "/opt/bin/lym", Label: "hub/w"}, "claude", nil, `'/opt/bin/lym' tenter run --label 'hub/w' -- 'sh' -c 'claude'`},
++		{
++			"LabelsAPaneStartWithTheStrandItsShellHolds",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Values: map[string]string{"bolt": "/h"}, Label: "hub/w", PaneStrand: true},
++			"claude",
++			nil,
++			`'/opt/bin/lym' tenter run --set 'bolt=/h' --label 'hub/'"${LYM_STRAND_NAME}" -- 'sh' -c 'claude'`,
++		},
++		{
++			"LabelsAPaneStartOfALongHubNameWithoutItsStrand",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Label: strings.Repeat("h", 128) + "/w", PaneStrand: true},
++			"claude",
++			nil,
++			`'/opt/bin/lym' tenter run --label '` + strings.Repeat("h", 128) + `/w' -- 'sh' -c 'claude'`,
++		},
+ 		{"MarksASessionInsideTenter", tenting.Confinement{Tenter: "/opt/bin/lym", Session: true}, "claude", nil, `'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' 'sh' -c 'claude'`},
+ 		{
+ 			"MarksASessionBeforeItsEntries",
+@@ -246,6 +261,12 @@ func TestUnwrap(t *testing.T) {
+ 			"claude",
+ 			true,
+ 		},
++		{
++			"SkipsThePlaceholdersAndThePaneLabel",
++			`'/opt/bin/lym' tenter run --set 'bolt=/h' --label 'hub/'"${LYM_STRAND_NAME}" -- 'sh' -c 'claude'; exit`,
++			`claude; exit`,
++			true,
++		},
+ 		{
+ 			"ReadsPastTheVariablesSetInside",
+ 			`'/opt/bin/lym' tenter run --set 'worktree=/w' -- 'env' 'LYM_TENTED=1' 'GOFLAGS=-mod=mod' 'sh' -c 'claude'`,
+@@ -322,6 +343,13 @@ func TestConfinement_Argv(t *testing.T) {
+ 			"/opt/bin/lym",
+ 			[]string{"tenter", "run", "--set", "worktree=/w", "--", "/usr/bin/claude", "--continue"},
+ 		},
++		{
++			"LabelsTheStartWithTheLabelAsItStands",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Values: map[string]string{"worktree": "/w"}, Label: "hub/w", PaneStrand: true},
++			nil,
++			"/opt/bin/lym",
++			[]string{"tenter", "run", "--set", "worktree=/w", "--label", "hub/w", "--", "/usr/bin/claude", "--continue"},
++		},
+ 		{
+ 			"MarksASession",
+ 			tenting.Confinement{Tenter: "/opt/bin/lym", Session: true},
+diff --git a/pattern/PATTERN-tent-exits.md b/pattern/PATTERN-tent-exits.md
+index 5a87995eb..cd30ac546 100644
+--- a/pattern/PATTERN-tent-exits.md
++++ b/pattern/PATTERN-tent-exits.md
+@@ -46,7 +46,7 @@ and no mail reaches an untented strand but an orch of the tented sender's own hu
+ 
+ - A post that would pass the budget is refused, naming the key; the orch's reply hook warns once a day.
+ - A post signed as a program, or from EXTERNAL, counts as a tented strand's when its sender is tented; a program sender outside every tent counts for nothing.
+-- The prime's dobby sends each tenter budget event to the orch and, with its slack button on, to Slack, and cuts the host a line names to 253 bytes.
++- The prime's dobby sends each tenter budget event of its own hub's starts, and of starts with no label, to the orch and, with its slack button on, to Slack, and cuts the host a line names to 253 bytes.
+ - The rule for mail to an untented strand, and how tented is judged, is in `PATTERN-agent-addressing`.
+ 
+ Held by `TestStore_TentedSlackBudget` in `internal/creelengine/tenting_test.go`,
