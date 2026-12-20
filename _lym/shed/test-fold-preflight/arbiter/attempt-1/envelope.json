@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 of Code-Bouncer escalated with cause decision on one finding, F1 (MEDIUM, decision): no failure-row step in TestHub checks that its restore returned the shared hub to healthy. The task's scope is closed, and neither the board entry nor the decision record settles this choice, so I ruled on it. The ruling keeps the task within the board entry's goal, which is a clear drop in processes and git calls from reusing one fixture across steps. The review itself traced every restore (rename, writeUntracked, modifyReadme, divergeCodeBranch, breakJunction and the ConfigLoadFailed byte restore) as complete and failing its step on any I/O error. It also found that no row passes vacuously today, and the Reconcile step ends by asserting the hub healthy. Closing the gap would cut the measured drop. It would also need a second repeat of the farm measurement, and the decision record allows only one. So I accepted the gap. The ruling leaves no fixer work, the round has no open BLOCKING finding, the brief reports live_red false, and F2 (NIT) is fixed in commit 6b86b37e2. I closed the segment with circling accept. I made no commit, so no goto is needed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept test-fold-preflight --why \"Arbiter ruling on F1: accept the gap. The review traced every failure-row restore as complete and failing its step on any I/O error, and the Reconcile step ends by asserting the hub healthy; adding a check after each restore would cut the measured drop and need a second repeat of the farm call the decision record does not allow. No BLOCKING finding is open and the live gate is green; F2 is fixed in 6b86b37e2.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/test-fold-preflight/_lym/shed/test-fold-preflight/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/test-fold-preflight/_lym/shed/test-fold-preflight/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step test-fold-preflight --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap. Each failure row's restore stays unchecked, because every restore is traced complete and fails its step on any I/O error, and the Reconcile step's closing OK assertion catches leftover drift. A check after each restore would cut the measured drop and need a farm call the decision record does not allow."
+    }
+  ]
+}
