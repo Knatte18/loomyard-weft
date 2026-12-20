@@ -1,6 +1,6 @@
 # Fold heddleengine tests into a few broad flows that build fixtures once
 
-`test-fold-heddleengine` · Task · enhancement, testkit · starting · Seed-IDE
+`test-fold-heddleengine` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Why
 
