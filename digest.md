@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:36:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:37:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-long-lived-heap-cut
+
+- 12-20 10:37 settle by ly:RELAY: started an answerer for question #10587 from ly:lym-long-lived-heap-cut:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
+- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
+- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## U1 septim-wsl-memory-48gb
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:33 board-write by ly:orch: changed U1 septim-wsl-memory-48gb: body, brief, title, because Operator chose reclaim over raising the WSL cap to 48 GB, to keep room for gaming on Septim
 - 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
 - 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
-
-## lym-long-lived-heap-cut
-
-- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: released, status draft → none, because Memory cut is the operator priority
-- 12-19 20:38 board-write by ly:orch: changed T3 lym-long-lived-heap-cut: depends_on, because Shares dobbyengine, gatecli, loomcli and runpusher with these tasks
-- 12-19 20:38 board-write by ly:orch: created T3 lym-long-lived-heap-cut (task); merged F1 wait-process-li-6068b4-decisions into lym-long-lived-heap-cut, because Operator: lym is a lightweight CLI and must not use this much memory; the findings ask for profiles and cuts, not another wait
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -1684,8 +1685,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
 - 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
 - 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
-- 12-19 10:36 board-write by ly:triage: changed E4 farm-probe-wsl-o-followup-c9700c: triage_skip, because Note farm-probe-wsl-o-followup-c9700c: triage-rules Making a task, work waiting on another machine gets a triage_skip.
-- 12-19 10:36 board-write by operator: created E4 farm-probe-wsl-o-followup-c9700c (note)
 
 ## F1 recurring-friction-one-entry
 
@@ -1698,8 +1697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-probe-wsl-only-on-wsl
 
 - 12-19 10:48 landing by ly:DOBBY: farm-probe-wsl-only-on-wsl: landed as 57c226c714c4
-- 12-19 10:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## dobby-pass-pause-gate
 
@@ -1892,6 +1889,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:41 board-write by operator: changed T14 dobby-pass-panic-containment: depends_on; changed T2 dobby-pass-gate-remaining-calls: depends_on; changed T18 dobby-pass-pause-followup-ed4690: depends_on; removed T12 peer-machines-live-trial; removed T13 dobby-pass-pause-gate
-- 12-19 10:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-probe-wsl-o-followup-c9700c`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note: its recording needs the operator to run a command on Septim, which no run agent can do, so it waits on work outside this machine's agents.
-- 12-19 10:36 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-probe-wsl-o-followup-c9700c, because the note-to-task row gives the module the line's notes
 
