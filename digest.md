@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:09:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:09:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 cost-finding-baseline-provenance
+
+- 12-20 07:09 board-write by ly:triage: changed T18 cost-finding-baseline-provenance: handle E3 → T18, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cost-finding-baseline-provenance: a lone enhancement note, darn light by board entry-types
 
 ## T14 finalize-unrun-gate-escalation
 
