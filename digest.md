@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 landing-solo-paths-and-outage
+
+- 12-20 10:08 board-write by ly:orch: changed T6 beam-ready-own-squash-merge: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T15 validate-plan-slot-wait-fallback: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T1 landing-solo-paths-and-outage (task); merged T1 landing-batch-ke-followup-377eee into landing-solo-paths-and-outage; merged T4 landing-lock-held-through-outage into landing-solo-paths-and-outage, because Operator: merge small issues into larger tasks; both are landing-batch-keeps-place follow-ups in the same files
 
 ## T2 farm-faults-are-infra-faults
 
