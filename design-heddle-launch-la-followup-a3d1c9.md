@@ -1,6 +1,6 @@
 # Name the Bolt checkout lock's holder
 
-`heddle-launch-la-followup-a3d1c9` · Task · enhancement, fsutil, heddle · running · Record-Write
+`heddle-launch-la-followup-a3d1c9` · Task · enhancement, fsutil, heddle · running · Drift-Baseline
 
 Issue #526 asks to find what holds the Bolt checkout lock for 30s. internal/lock records no holder pid or command in its lock file, so a bounded wait that runs out cannot name the holder. Record the holder (pid, command, start time) when the lock is taken, and name it in the `stayed locked` refusal of heddleengine's Renderer.read and in other bounded lock waits. The heddle run left this out because it needs a change to internal/lock, beyond the files that run touches.
 
