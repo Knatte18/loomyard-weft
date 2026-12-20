@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:25:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:25:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-heddlecli
 
+- 12-20 08:25 settle by ly:RELAY: started an answerer for question #10508 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 08:25 settle by ly:RELAY: relayed the answerer's answer to question #10506 to ly:test-fold-heddlecli:darn, because the answerer answered within the run's records
 - 12-20 08:24 settle by ly:RELAY: started an answerer for question #10506 from ly:test-fold-heddlecli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 08:17 run-start by ly:DOBBY: started the run's first pass
