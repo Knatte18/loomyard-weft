@@ -1,6 +1,6 @@
 # Fold forkaudit tests into a few broad flows that build fixtures once
 
-`test-fold-forkaudit` · Task · enhancement, testkit · running · PR-Review
+`test-fold-forkaudit` · Task · enhancement, testkit · landing · Finalize
 
 ## Why
 
