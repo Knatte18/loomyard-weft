@@ -1,0 +1,26 @@
+{
+  "session_id": "67e7ead7-42d6-4f58-ba31-a71541a1d341",
+  "row": "Weave",
+  "role": "weaver",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 122,
+  "cache_write_tokens": 504732,
+  "cache_read_tokens": 15896686,
+  "output_tokens": 85559,
+  "cost_usd": 5.2970011999999995,
+  "started": "2026-12-20T09:40:17Z",
+  "ended": "2026-12-20T10:02:46Z",
+  "forks": [
+    {
+      "id": "agent-a7db55fa83b48c642.jsonl",
+      "role": "weaver-fork",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 42,
+      "cache_write_tokens": 204045,
+      "cache_read_tokens": 7129679,
+      "output_tokens": 32968,
+      "cost_usd": 2.2658123000000003
+    }
+  ]
+}
