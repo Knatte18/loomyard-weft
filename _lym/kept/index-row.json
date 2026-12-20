@@ -1,0 +1,17 @@
+{
+  "slug": "test-fold-machinecli",
+  "handle": "T8",
+  "title": "Fold machinecli tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "51cb1e87d35f4b17dcce33c877c9248222c57253",
+  "landing_time": "2026-12-20T07:12:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
