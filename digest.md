@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:58:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:58:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-20 10:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -128,15 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## T17 dobby-pass-wave-followup-b9e723
 
