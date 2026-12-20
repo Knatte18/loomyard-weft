@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:08:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:08:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 beam-ready-auto-finalize
+
+- 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: recipe none → darn, touches, because Give the task its paths so overlap checks judge it by them.
+- 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: depends_on, handle F2 → T19, kind note → task, status none → draft, because F2 comes from the same issue #528 as beam-ready-own-squash-merge and changes the same beamcli code, so it follows it.
 
 ## T4 driftcli-repeats-engine-cases
 
@@ -15,10 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
 - 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
-
-## T19 beam-ready-auto-finalize
-
-- 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: depends_on, handle F2 → T19, kind note → task, status none → draft, because F2 comes from the same issue #528 as beam-ready-own-squash-merge and changes the same beamcli code, so it follows it.
 
 ## T9 farm-skew-refusal-way-forward
 
