@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:57:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:58:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:58 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:57 settle by ly:RELAY: started an answerer for question #10634 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:56 settle by ly:RELAY: relayed ly:orch's answer to question #10622 to ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because the orch answered the forward of the question
 - 12-20 10:56 settle by ly:RELAY: handed question #10622 on to ly:orch, because the answerer escalated: The question asks for a reply once a farm is connected for peer septim, so the verify gate can rerun. The board entry and decision record state nothing about the farm. Connecting it is a step for the operator: round-2-fixer-report.md says "`ly:orch` answered that the farm on `septim` needs the operator, to wait for its mail before rerunning, and not to use `--host local`." Whether the farm is connected now is also state outside this run. verify-11.log failed with the same no-farm refusal, so the run stays blocked at the verify gate. The question gives no command for connecting the farm.
@@ -1711,11 +1712,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 11:06 landing by ly:DOBBY: tent-policy-lag-claude-notice: landed as 989001895953
 - 12-19 11:06 board-write by operator: removed T4 tent-policy-lag-claude-notice
-
-## farm-probe-wsl-o-followup-c9700c
-
-- 12-19 10:58 landing by ly:DOBBY: farm-probe-wsl-o-followup-c9700c: landed as afbe0439bf92
-- 12-19 10:58 board-write by operator: removed T11 farm-probe-wsl-o-followup-c9700c
 
 ## Events with no entry
 
