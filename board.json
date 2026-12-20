@@ -1342,6 +1342,26 @@
       "body": "Imported from [issue #521](https://github.com/Knatte18/loomyard/issues/521).\n\n## What happened\n\nA run halted `blocked` at Finalize (`escalation-to-human`) because the landing gate never ran.\nThe farm ran another lym build than the hub, and no peer could take the tier.\nFrom the halt note:\n\n\u003e landing escalate: the fixer of Finalize found a fix that needs a decision the decision record does not make\n\u003e [...] No test failed and nothing compiled wrong, so there is nothing to fix on the task branch; I made no commit. The landing gate never ran: its log ends with the call's host as farm and no listed peer able to take tier2.\n\u003e [...] `lym gate status` still reports the same, with the farm `up: false`.\n\nThe way forward printed with the halt says to record a decision or to \"settle the conflict on the task branch so the record's decisions hold\".\n\n## Why it is abnormal\n\n- An unavailable gate host is an infrastructure fault, yet it reached a landing fixer as if the task branch had to be fixed.\n- It surfaced as a missing decision, and the way forward talks about a conflict on the branch that does not exist.\n- The run stopped although the gate might have run on the hub's own machine.\n\n## What to do\n\nHave Finalize tell \"the gate did not run\" apart from \"the gate failed\", and spawn no fixer for the former.\nHalt with a way forward that names the real remedy (install the hub's build on the farm, or allow a local run), or fall back to a local run where the run's decisions allow it.\n\nProvenance: test-fold-ideengine/loom-halt.md\n",
       "created": "2026-12-20T07:08:01Z",
       "revised": "2026-12-20T07:08:01Z"
+    },
+    {
+      "id": 3196,
+      "handle": "E3",
+      "slug": "cost-finding-baseline-provenance",
+      "title": "gate cost budget finding does not say what the baseline was measured on",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate"
+      ],
+      "issues": [
+        519
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #519](https://github.com/Knatte18/loomyard/issues/519).\n\n## What happened\n\n`lym gate test --tier 1` reported `cmd/lym` at about four times its CPU baseline, with every test passing.\nFrom the fixer's friction note:\n\n\u003e The finding does not say what the baseline was measured on or whether the parent tip shows the same cost, so telling the change's share from an existing rise took an extra run with one line removed, and the cause is still unknown.\n\n## Why it is abnormal\n\nThe finding asks the agent to cut the cost or raise the baseline, but gives no way to tell whether the change caused the rise.\n\n## What to do\n\nState in the cost budget finding where and on what the baseline was measured (commit, host class).\nState the parent tip's cost for the same package when it is recorded, or name the way to get it.\n\nProvenance: lym-idle-process-memory/burler-code-r1.md\n",
+      "created": "2026-12-20T07:08:16Z",
+      "revised": "2026-12-20T07:08:16Z"
     }
   ],
   "prime_owner": "neve",
