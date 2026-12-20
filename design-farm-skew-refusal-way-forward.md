@@ -32,8 +32,9 @@ The other (same replacement):
 
 ## What to do
 
-- On a build skew, run the tier locally, or name `--host local` in the way forward.
-- Check the peer's build before queuing for a farm slot.
-- Make the refusal's claim that gate runs stay on this machine match what the next call does.
+- Check the peer's build before queuing for a farm slot, so a skew is reported before any slot wait or tier runs.
+- Never fall back to `--host local` and never name it in the way forward: gate runs stay on the farm (operator rule).
+  On a skew, the call waits for the release to reach the peer and then runs there, or names that wait as its way forward.
+- Make the refusal text match what the next call does.
 
 Provenance: test-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten-tier0-rig-wiring-a1.md
