@@ -17,7 +17,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | landing · Finalize | neve | `B [2]` | 49m<br>49m | fabric |
 | T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | landing · Finalize | neve | `B [2]` | 1h<br>1h | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Review | neve | `A [1]` | 13h<br>1h |  |
-| T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | landing · Finalize | neve | `B [2]` | 48m<br>48m | farm |
+| T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | landing · Finalize | neve | `B [2]` | 49m<br>49m | farm |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | landing · Finalize | neve | `B [2]` | 19h<br>13h | gate, farm |
 
 ## Layer A (2)
@@ -59,7 +59,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | `draft` **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid |  |  |  | 0m<br>0m | dobby, fabric |
+| T15 | `draft` **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T12<br>T11<br>T5<br>T3<br>T39<br>T6<br>T7 |  |  | 0m<br>0m | dobby, fabric |
 
 ## Operator steps (1)
 
