@@ -1,0 +1,16 @@
+{
+  "slug": "landing-batch-keeps-place",
+  "handle": "T11",
+  "title": "Landing batch keeps its place when its gate fails without a test failure",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6f9bb4e7fabe2d038436091827486732fadac9c7",
+  "landing_time": "2026-12-20T09:41:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
