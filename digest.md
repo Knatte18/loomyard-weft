@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:55:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:55:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:55 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 09:55 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the bound (option a). Ignored writes of a farm run are neither copied back nor named; the fixer states that bound, and that a run on this machine leaves such writes in the worktree, in internal/gaterun/doc.go (Stray files section, beside the written-files bound), internal/gatecli/farmdoc.go beside the copy-back lines, and docs/gate-farm.md beside the copy-back paragraph. Round 2 also re-reviews the round-1 fixes of F1, F2, F4, F7, F8, F10, F11 and the F9 dispute.
 - 12-20 09:54 settle by ly:RELAY: closed the user note step-farm-gate-drops-up-f6c4fe7f, because the run moved on from where its agent asked for the operator's step
 - 12-20 09:49 settle by ly:RELAY: relayed ly:orch's answer to question #10569 to ly:farm-gate-drops-update-files:code-burler-fix, because the orch answered the forward of the question
