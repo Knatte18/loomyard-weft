@@ -1,6 +1,6 @@
 # Run the pusher inside the dobby instead of one process per round window
 
-`dobby-pass-wave-c21aa2-decisions` · Task · feature · running · Drift-Verify
+`dobby-pass-wave-c21aa2-decisions` · Task · feature · running · Code-Bouncer
 
 Report: `docs/research/dobby-pass-wave-followup-004f87.md`, the deployed dobby measured on Neve on 2026-12-19 while it drove 13 to 15 runs.
 
