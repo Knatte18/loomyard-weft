@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:40:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:41:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-start-label-attribution
 
+- 12-20 10:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
