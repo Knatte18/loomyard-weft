@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:25:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:25:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 machine-start-fa-followup-a9db22
@@ -1690,6 +1690,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:25 settle by ly:triage: the triage agent settled its line: tasks made: `machine-start-fa-followup-a9db22` (`machine-start-fa-followup-a9db22`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `machine-start-fa-followup-a9db22`, because Made the lone enhancement note machine-start-fa-followup-a9db22 a darn task of profile light and released it behind the three waits the triage line names.
 - 12-20 10:24 settle by ly:AUTONOMY: started the triage agent ly:triage over machine-start-fa-followup-a9db22, because the note-to-task row gives the module the line's notes
 - 12-20 10:19 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:06 settle by ly:triage: the triage agent settled its line: tasks made: `card-gate-stale-fixer-reply` (`card-gate-stale-fixer-reply`, `cold-fixer-unformatted-file`, `card-gate-test-count-early`), `validate-plan-slot-wait-fallback` (`validate-plan-slot-wait-fallback`), `remove-card-table-cell-numbers` (`remove-card-table-cell-numbers`), `farm-bad-build-cache-entry` (`farm-bad-build-cache-entry`, `farm-short-of-space-mid-run`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `card-gate-stale-fixer-reply`, `validate-plan-slot-wait-fallback`, `remove-card-table-cell-numbers`, `farm-bad-build-cache-entry`, because Made four darn tasks from the seven notes, bundling the three card gate notes (profile solid) and the two farm machine notes (profile solid), with validate-plan and remove-card as single light tasks; set their waits and released all four, dropping only the waits that would close a cycle.
