@@ -47,7 +47,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Code-Burler-Fix | neve | `A [1]` | 19h<br>19h | testkit |
+| T15 | **Replace the shed packages' narrow tests with broad flows** | [`test-cut-shed`](design-test-cut-shed.md)<br>[Sketch](decision-test-cut-shed.md) | tapestry · light | Code-Bouncer | neve | `A [1]` | 19h<br>19h | testkit |
 | T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Weave · Weaver | neve | `A [1]` | 19h<br>18h | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
@@ -113,7 +113,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T11<br>T14<br>T1 |  |  | 3m<br>3m | landing, gate |
-| T6 | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39<br>T11<br>T14<br>T1 |  |  | 38m<br>36m | landing |
+| T6 | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39<br>T11<br>T14<br>T1 |  |  | 39m<br>36m | landing |
 | T9 | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) | darn · solid | T21<br>T3<br>T38<br>T41<br>T11<br>T14<br>T18<br>T2 |  |  | 38m<br>35m | farm, gate |
 
 ### Layer F (1)
