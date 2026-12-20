@@ -50,3 +50,9 @@ Provenance: `test-growth-guard/loom-halt.md`, `test-growth-guard/loom-halt-2.md`
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-a14253 -->
+- Ruled by parent on 2026-12-20, on finding F1: Option A: conflict-free-only parent merge (a conflict aborts and halts) at the webster run gate and weaver plan verify; the weaver batch gate and PR-Review head check keep halting
+<!-- /lym:ruling parent-a14253 -->
