@@ -1,0 +1,27 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with the task's scope closed and no refusal named.
+  The verifier closed the three BLOCKING findings (F1, F2, F3) against commits cf63de2b9, 10aaaa6f7, e987b2722 and fca067ee7, and the bouncer's open list is empty.
+  The only decision finding is F5: three paths still land alone while live runs wait (mayLead refuses a landing that takes or drops a pull request, decideLead refuses a fixer change not judged at the task head, and othersQueued answers false on a failed queue read).
+  Neither the board entry nor the decision record, which holds no decisions, settles these paths, so I ruled on F5 myself.
+  I took the narrower reading: these three paths are exceptions to Goal point 2.
+  Batching a pull-request landing or an unjudged fixer change would be new design beyond the no-failed-run fix, and a failed read that lands alone is a fail-safe.
+  The ruling leaves the fixer the line the finding asks for: name the three paths in the change description.
+  So I continued with F5 in scope.
+  Round 2 also reviews round 1's large fixes, which no review has seen yet, as the judge's CONTINUE verdict asked.
+verbs:
+  - |-
+    lym loom circling continue landing-batch-keeps-place --in-scope F5 --why "Arbiter ruling on F5: the three remaining solo landings (a landing that takes or drops a pull request, a fixer change not judged at the task head, a failed queue read in othersQueued) are accepted as exceptions to Goal point 2; the fixer names them in the change description. F1-F3 are verified closed; round 2 also reviews round 1's fixes, as the judge's CONTINUE verdict asked."
+rulings:
+  - finding: F5
+    call: "Accept as exceptions to Goal point 2 the three paths that still land alone while live runs wait: a landing that takes or drops a pull request (mayLead, landsAtOnce and dropsBeamRecord in internal/landingshed/finalize_batch.go), a run whose fixer change this pass's pre-verify did not judge at the task head (decideLead), and a failed landing-queue read in othersQueued (internal/landingshed/finalize_queue.go). The fixer adds a 'Remaining solo landings' line to _lym/landing/summary.md naming the three, and builds no batching for them."
+    follow_up:
+      title: Batch the landings that still land ahead of waiting runs
+      body: |-
+        A landing that takes or drops a pull request, and a run whose fixer change its pre-verify did not judge at the task head, still land alone while other live runs wait in the landing queue.
+        Each waiting run then has to merge the moved parent and run its landing gate again.
+        The landing-batch-keeps-place run accepted these paths as exceptions, because batching them needs a design that fixing the no-failed-run batch gate did not cover.
+        This note is for the work to take such landings into a batch, or to have them wait behind the queued runs.
+      labels:
+        - landing
+        - loom
