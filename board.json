@@ -473,32 +473,6 @@
       "profile": "light"
     },
     {
-      "id": 3192,
-      "handle": "T13",
-      "slug": "beam-orch-strand-unlisted-name",
-      "title": "A beam bring-up acts on the prime orch strand name when its own strand is unlisted",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch",
-        "creel"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/orchcli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\n`orchStrandFullName` in `internal/orchcli/start.go` names an unlisted orch strand `\u003cshortname\u003e:orch`, with no slug, also inside a beam.\nA beam bring-up therefore withdraws and releases creel steps on the prime orch name; a test showed `withdraw:tst:orch` where the beam is `b`.\n`OrchStrandOf` (through `orchroute.StrandOf`) answers `\u003cshortname\u003e:\u003cslug\u003e:orch` for a beam, so the two disagree.\nNo test pins either behaviour. Found by the test-cut-cli-misc weaver.\n\n## Idea\n\nBuild the unlisted name through `orchroute.StrandOf`, so a beam bring-up acts on its own orch strand, and pin the beam case in a test.\n",
-      "status": "done",
-      "created": "2026-12-19T21:08:27Z",
-      "revised": "2026-12-19T21:09:09Z",
-      "released": "2026-12-19T21:09:14Z",
-      "profile": "light"
-    },
-    {
       "id": 3193,
       "handle": "T11",
       "slug": "landing-batch-keeps-place",
@@ -532,35 +506,6 @@
         }
       },
       "profile": "solid"
-    },
-    {
-      "id": 3194,
-      "handle": "T7",
-      "slug": "loop-exited-names-finished-step",
-      "title": "loop-exited names an already finished step as in flight",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shed",
-        "shuttle"
-      ],
-      "issues": [
-        522
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shedverbs",
-        "internal/shuttleengine/waitshadow.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #522](https://github.com/Knatte18/loomyard/issues/522).\n\n## What happened\n\nSeveral runs halted `failed` at Weave (`interrupted-stop`) after what was likely a machine restart.\nThe restart itself is not the defect.\nThe `loop-exited` report names a step that the run's history shows as already finished:\n\n\u003e step Drift-Await was in flight under trace 450136f8755635b3, and the status file now reads Weave; loop exit: not recorded, since no process marked the loop's exit, and the machine has booted since the loop started, so a stop of the machine likely ended it\n\nThe history of the same note records `Drift-Await / skipped` and `Drift-Expect / skipped` before the halt at Weave.\nThe other runs' notes show the same pattern.\n\nOne of them also carried this stderr line for the stopped weaver strand:\n\n\u003e level=WARN msg=\"shuttle: session state disagrees\" [...] loop=running state=idle-stalled cause=interrupt stands=loop\n\n## Why it is abnormal\n\nThe report says an earlier step was in flight when the loop had already moved past it, which misleads whoever applies the interrupted rule.\n\n## What to do\n\nRecord the step in flight each time the loop advances, so `loop-exited` names the step that was running (or say that the named step is the one the loop call started at).\nCheck whether the `session state disagrees` warning is expected for a weaver interrupted this way.\n\nProvenance: test-cut-board-creel-slack/loom-halt.md, test-cut-reed/loom-halt.md, test-cut-shuttle/loom-halt.md\n",
-      "status": "done",
-      "created": "2026-12-20T07:07:47Z",
-      "revised": "2026-12-20T07:10:15Z",
-      "released": "2026-12-20T07:10:46Z",
-      "profile": "light"
     },
     {
       "id": 3195,
@@ -845,9 +790,7 @@
         526
       ],
       "recipe": "darn",
-      "depends_on": [
-        "loop-exited-names-finished-step"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/heddleengine",
         "cmd/lym/passagereader.go"
