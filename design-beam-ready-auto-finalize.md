@@ -1,6 +1,6 @@
 # Finalize a beam once its recorded pull request is merged
 
-`beam-ready-auto-finalize` · Task · feature, landing, dobby · draft
+`beam-ready-auto-finalize` · Task · feature, landing, dobby
 
 Depends on: [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md)
 
