@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:21:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:21:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## test-fold-viewcli
-
-- 12-20 07:21 settle by ly:RELAY: relayed the answerer's answer to question #10438 to ly:test-fold-viewcli:darn, because the answerer answered within the run's records
-- 12-20 07:21 settle by ly:RELAY: started an answerer for question #10438 from ly:test-fold-viewcli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:16 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:01 board-write by ly:orch: changed T25 test-fold-viewcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T25 test-fold-viewcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T25 test-fold-viewcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-webster
 
+- 12-20 07:21 settle by ly:orch: resume, because F5 ruled and the round accepted
 - 12-20 07:21 settle by ly:orch: circling accept: Code-Bouncer round 1, because F5 only asks to keep narrow assertions; the orch rule accepts a review escalation over narrower tests
 - 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -63,6 +55,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:20 board-write by ly:orch: changed T9 test-cut-webster: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:19 board-write by ly:orch: created T9 test-cut-webster (task)
+
+## test-fold-viewcli
+
+- 12-20 07:21 settle by ly:RELAY: relayed the answerer's answer to question #10438 to ly:test-fold-viewcli:darn, because the answerer answered within the run's records
+- 12-20 07:21 settle by ly:RELAY: started an answerer for question #10438 from ly:test-fold-viewcli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:16 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T25 test-fold-viewcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T25 test-fold-viewcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T25 test-fold-viewcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-gate-report
 
