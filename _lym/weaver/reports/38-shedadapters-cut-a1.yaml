@@ -1,0 +1,11 @@
+status: OK
+head_sha: 032493c3ddf2e8584b0186aac07f36c9cc6938b8
+journal: |
+  shedadapters is done: 134 top-level tests and 14349 test lines, tier1 0 git calls and 2 processes (as before).
+  The deletions were split over three subagents by test file, each appending its own bullets to the figures file.
+  Rig clones are folded: evidenceLedgerContent no longer takes a *testing.T.
+  The card gate's cold fixer rewrapped new test comments again: end each comment line at a sentence or clause end.
+  Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+reads:
+  - path: _lym/landing/test-cut-figures.md
+    holds: "before rows per package and the finished Deleted tests sections for all six packages"

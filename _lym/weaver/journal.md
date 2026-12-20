@@ -286,3 +286,14 @@ Reads:
 - `internal/shedadapters/outcomerules.go`: the fact structs, step types and decide functions of the webster, lead and half outcome rules
 - `internal/shedadapters/bouncer_fixture_test.go` lines 30-420: the Bouncer rig: fixture options, decision, escalation and circling builders
 - `internal/shedadapters/bouncer_clear_test.go` lines 404-517: TestBouncer_Flow and its two helpers
+
+## Batch 38-shedadapters-cut, attempt 1
+
+shedadapters is done: 134 top-level tests and 14349 test lines, tier1 0 git calls and 2 processes (as before).
+The deletions were split over three subagents by test file, each appending its own bullets to the figures file.
+Rig clones are folded: evidenceLedgerContent no longer takes a *testing.T.
+The card gate's cold fixer rewrapped new test comments again: end each comment line at a sentence or clause end.
+Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for all six packages
