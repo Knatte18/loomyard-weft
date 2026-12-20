@@ -60,7 +60,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) |  | 1m<br>1m | landing |
-| B2 |  | **Farm gate run fails in go vet on an empty generated cgo file, with no test started** | [`farm-vet-empty-cgo-tier1`](design-farm-vet-empty-cgo-tier1.md) |  | 0m<br>0m | farm, gate |
+| B2 |  | **Farm gate run fails in go vet on an empty generated cgo file, with no test started** | [`farm-vet-empty-cgo-tier1`](design-farm-vet-empty-cgo-tier1.md) |  | 1m<br>1m | farm, gate |
 | B3 |  | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) |  | 0m<br>0m | farm, gate |
 | B4 |  | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) |  | 0m<br>0m | heddle, shuttle |
 
