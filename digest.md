@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:36:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:38:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
@@ -1762,6 +1762,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 08:38 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 08:36 board-write by operator: changed T21 farm-gate-drops-update-files: depends_on; changed T41 gate-test-output-hint: depends_on; changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; removed T1 farm-refuses-during-deploy-gap
 - 12-20 08:36 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 08:35 board-write by operator: removed T26 test-fold-tendercli; removed T30 test-fold-shedcli
