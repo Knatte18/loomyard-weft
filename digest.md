@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:47:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:47:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 tenter-start-label-attribution
 
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
 - 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
 - 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
@@ -1375,7 +1376,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:25 settle by ly:RELAY: started an answerer for question #9953 from ly:gatecli-test-cost-cut:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 12:22 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T9 gatecli-test-cost-cut: depends_on, because Gate speed first: drop the wait on tent-policy-agent-cache; it shares internal/gatecli with gate-report-slowest-tests.
-- 12-19 09:47 board-write by ly:orch: changed T9 gatecli-test-cost-cut: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 
 ## boardengine-broad-flow-tests
 
@@ -1476,7 +1476,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:23 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
 - 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
-- 12-19 09:47 board-write by ly:orch: changed T3 gate-report-slowest-tests: released, status draft → none, because Full auto: a P2 test cut the operator asked for.
 
 ## dobby-reexec-hol-followup-ef7bb3
 
