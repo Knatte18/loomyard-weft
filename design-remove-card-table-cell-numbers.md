@@ -1,6 +1,6 @@
 # remove-card leaves stale card numbers in ranges and table cells
 
-`remove-card-table-cell-numbers` · Task · bug, loom, parsers · draft
+`remove-card-table-cell-numbers` · Task · bug, loom, parsers
 
 Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md), [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md)
 
