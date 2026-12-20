@@ -70,7 +70,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | Code-Bouncer | neve | `B [2]` | 13m<br>13m | fabric |
+| T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | Code-Burler-Review | neve | `B [2]` | 13m<br>13m | fabric |
 | T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | Drift-Recheck | neve | `B [2]` | 51m<br>49m | process, webster, quarry |
 | T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 50m<br>48m | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `B [2]` | 13h<br>46m |  |
