@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Round 1 of Code-Review escalated with cause decision on the single decision finding F2.
+  The scope is closed, so I ruled on it instead of recording a decision.
+  Each removal F2 lists is one a plan card asks for, under the record's D2 and D5:
+  card 3 for the two scope-flow steps (the narrowed line is held by TestNarrowedLine and TestSummarizeNarrowed),
+  card 10 for the NoApproval subtest (static text) and the scripted shortage row (TestFarmRerunCause holds its decision),
+  card 11 for gateLoadRefusal's fixed phrases (it keeps one way-forward phrase per branch, as the record's F6 decision asks),
+  and card 14 for the render tests' fixed text (D5 names those tests as wording pins).
+  So the removals stay, and the gap in the Loosened-Check trailers' measured cause is accepted.
+  The ruling leaves no fixer work. The round has no BLOCKING finding, the brief reads live_red false,
+  and the fixer fixed F1, F3, F4 and F5 and ran the gate green. By the rule below the hard cap, that calls for an accept, not a continue.
+  The accept answered ok. Its one warning says the hub event record was not written because the board lock was busy.
+verbs:
+  - |-
+    lym loom circling accept test-cut-gate-report --why "Arbiter ruling F2: keep the removals; cards 3, 10, 11 and 14 ask for each under D2/D5 (and the F6 decision for gateLoadRefusal), so the missing measured cause in the Loosened-Check trailers is accepted. The ruling leaves no fixer work; the round has no BLOCKING finding and live_red is false, and the fixer fixed F1, F3, F4 and F5 with the gate green."
+rulings:
+  - finding: F2
+    call: |-
+      Keep all four removals: cards 3, 10, 11 and 14 ask for each under D2/D5 and the F6 decision, and the trailers' missing measured cause is accepted.
