@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:38:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 prime-of-hub-picks-foreign-clone
+
+- 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
 
 ## T4 landing-lock-held-through-outage
 
@@ -1278,10 +1282,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 13:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry asks for the earlier gate only for an in-process pass, so take the narrower reading (b): call gateNetworkCalls early in armAt only when c.inProcess != nil, and restore the call at the top of wire for a pass in a process of its own; the next round's fixer makes that change.
 - 12-19 13:05 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:40 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: released, status draft → none, because triage release of the bug task made from note dobby-pass-gate-remaining-calls, waits set
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: chains after dobby-pass-wave-followup-0ae4d0, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: depends_on, because triage of dobby-pass-gate-remaining-calls: keeps the note wait on the pause gate and chains after panic containment, which shares internal/battencli, as the board notice asks
-- 12-19 09:39 board-write by ly:triage: changed T2 dobby-pass-gate-remaining-calls: handle B1 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-gate-remaining-calls: a bug note becomes a darn task, solid for a change across several packages (entry-types)
 
 ## farmlive-release-only
 
@@ -1674,9 +1674,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:41 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: released, status draft → none, because Full auto: release the trial rerun now that tent-local-tcp-blocks-vstest landed.
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: recipe none → darn, touches, because R1 became a task now its blocker landed.
-- 12-19 09:40 board-write by ly:orch: changed T4 trial-step3-rer-c9a015-decisions: handle R1 → T4, kind note → task, status none → draft
 
 ## farmlive-test-sleep
 
@@ -1731,27 +1728,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:41 board-write by ly:orch: removed T9 hub-templates-boardengine, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:40 board-write by operator: changed T9 hub-templates-boardengine: status running · Darn-Write → draft
-- 12-19 09:40 settle by ly:RELAY: batched the held-turn notice #9786 of ly:hub-templates-boardengine:darn, because its last question was answered at 2026-12-19T09:39:13Z and it has posted nothing since
-- 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
-
-## bench-tier-times-neve-septim
-
-- 12-19 09:41 landing by ly:DOBBY: bench-tier-times-neve-septim: landed as 0bcba8d7586c
-
-## T7 hub-templates-battencli
-
-- 12-19 09:41 board-write by ly:orch: removed T7 hub-templates-battencli, because Overtaken by 2fe07ecf7; run cancelled.
-- 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9762 to ly:hub-templates-battencli:darn, because the orch answered the forward of the question
-- 12-19 09:39 board-write by operator: changed T7 hub-templates-battencli: status running · Darn-Write → draft
-
-## T15 hub-templates-fabriccli
-
-- 12-19 09:41 board-write by ly:orch: removed T15 hub-templates-fabriccli, because Overtaken by 2fe07ecf7; run cancelled.
-
-## cost-baseline-gate-noise-floor
-
-- 12-19 09:39 landing by ly:DOBBY: cost-baseline-gate-noise-floor: landed as 052ec8f85e5d
 
 ## Events with no entry
 
@@ -1937,8 +1913,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rer-c9-531fcad3, because the note-to-task row gives the module the line's notes
 - 12-19 09:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:40 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-gate-remaining-calls` (`dobby-pass-gate-remaining-calls`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-gate-remaining-calls`, because Made the one listed bug note a darn task with profile solid, since its change spans several packages, and released it waiting on dobby-pass-pause-gate (the note's own wait), dobby-pass-panic-containment and dobby-pass-wave-followup-0ae4d0 (chained on internal/battencli, as the board notices asked).
-- 12-19 09:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-19 09:39 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-gate-remaining-calls, because the note-to-task row gives the module the line's notes
-- 12-19 09:39 board-write by operator: changed T6 tent-policy-agent-cache: depends_on; changed T5 tent-session-bytes-overrun: depends_on; changed R1 trial-step3-rer-c9a015-decisions: depends_on; changed T8 tenter-bytes-notice-names-no-run: depends_on; changed F2 bench-tier-time-b4678b-decisions: depends_on; removed T4 tent-local-tcp-blocks-vstest; removed T2 cost-baseline-gate-noise-floor; removed T12 bench-tier-times-neve-septim
 
