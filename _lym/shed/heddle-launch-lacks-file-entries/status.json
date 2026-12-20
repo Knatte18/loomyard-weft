@@ -1,14 +1,22 @@
 {
-  "current_producer": "Preflight",
+  "current_producer": "Record-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Preflight",
-    "last": "",
+    "now": "Record-Write",
+    "last": "Preflight → done",
     "wait": ""
   },
-  "history": [],
+  "history": [
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-20T09:31:42Z",
+      "started_at": "2026-12-20T09:31:41Z"
+    }
+  ],
   "product": {
     "slug": "heddle-launch-lacks-file-entries",
     "parent": "main",
