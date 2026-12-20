@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-20T07:25:40Z",
       "started_at": "2026-12-20T07:25:16Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-hubgeom/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-20T07:31:36Z",
+      "started_at": "2026-12-20T07:25:44Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-20T07:31:35.941949904Z",
+          "end": "2026-12-20T07:31:35.942309337Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-20T07:31:36.039651963Z",
+          "end": "2026-12-20T07:31:36.039858759Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
