@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:37:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:37:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-batch-keeps-place
 
+- 12-20 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:37 settle by ly:RELAY: dropped the run-watch item of landing-batch-keeps-place, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 09:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 09:37 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 2 ended, because Hard cap: accept is the only option; F12 and F13 are ruled and built by the next fix round.
