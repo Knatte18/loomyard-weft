@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:49:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:54:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-gate-drops-update-files
@@ -1332,8 +1332,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:06 settle by ly:RELAY: started an answerer for question #9998 from ly:farmlive-release-only:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 12:55 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T10 farmlive-release-only: depends_on, because Gate speed first: chain on internal/gatecli through gatecli-test-cost-cut, not on tent-policy-agent-cache.
-- 12-19 09:52 board-write by ly:orch: changed T10 farmlive-release-only: released, status draft → none, because Full auto, on the operator's word that farmlive needs testing seldom.
-- 12-19 09:52 board-write by ly:orch: created T10 farmlive-release-only (task), because The operator: farmlive is absurdly slow and needs testing seldom; it is the costliest package in tier 1 and runs in nearly every gate because its tests build lym.
 
 ## boardengine-git-calls-rest
 
@@ -1637,14 +1635,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:15 settle by ly:RELAY: filed the user note step-peer-machines-live-77bf6d4b for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:53 settle by ly:RELAY: batched the held-turn notice #9837 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T09:52:14Z and it has posted nothing since
-- 12-19 09:52 settle by ly:RELAY: relayed ly:orch's answer to question #9829 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 09:51 settle by ly:RELAY: handed question #9829 on to ly:orch, because the answerer escalated: The question asks for steps only the operator can take, at a host shell on Neve and on Septim. The entry's Cap has the operator run the Septim steps "from a host shell", Step 1 leaves the root steps to the operator "by hand", and the writer's session refuses the peer verbs that Steps 1, 2 and 4 need on Neve. Ask the operator to: (1) On Neve, run `lym peer start`, record its mode, SSH port and each missing root step, take those steps, and run it again until it names none. (2) On Septim under WSL2, do the same, run the own-user start probe and record each of its named checks. (3) Approve the peers on both sides with `lym peer offer` and `lym peer approve` (`lym peer join septim` on Neve named `lym peer approve neve` on Septim), and send the writer `lym peer list` from Septim. After Neve's list shows Septim's hub and linked, the writer runs Step 3, then the operator revokes on Septim for Step 4 and the writer runs the refused call. The fallback the writer offers, committing a report of the state reached and stopping there, is not stated by the record, so it is also for the orch or operator to decide. The writer also reports that `lym version`, which the entry's Machines section names for the WSL2 check, is an unknown command on Neve, so the operator or orch needs to say which verb replaces it.
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:51 settle by ly:RELAY: filed the user note step-peer-machines-live-e65dc38c for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
-- 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## run-scripts-in-repo-language
 
@@ -1678,15 +1668,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U3 step-peer-machines-live-77bf6d4b
 
 - 12-19 10:15 board-write by ly:triage: changed U3 step-peer-machines-live-77bf6d4b: triage_skip, because board entry-types: type user is never a task; triage rules: skip a note that needs the operator.
-
-## U2 step-peer-machines-live-e65dc38c
-
-- 12-19 09:51 board-write by ly:triage: changed U2 step-peer-machines-live-e65dc38c: triage_skip, because board entry-types: a user note is never a task; the step needs the operator.
-
-## answerer-records-decision
-
-- 12-19 09:49 landing by ly:DOBBY: answerer-records-decision: landed as ede59689a073
-- 12-19 09:49 board-write by operator: removed T10 answerer-records-decision
 
 ## Events with no entry
 
@@ -1863,6 +1844,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:15 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-77bf6d4b, because the note-to-task row gives the module the line's notes
 - 12-19 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-followup-ed4690` (`dobby-pass-pause-followup-ed4690`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-followup-ed4690`, because Made the lone enhancement note a darn task of profile solid and released it, waiting on the four dobby-pass tasks the line names.
 - 12-19 10:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-pause-followup-ed4690, because the note-to-task row gives the module the line's notes
-- 12-19 09:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-e65dc38c`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which is never a task, and records a step only the operator can take (`lym peer start`), so I set a triage_skip on it and made no task.
-- 12-19 09:51 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-e65dc38c, because the note-to-task row gives the module the line's notes
 
