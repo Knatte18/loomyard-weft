@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "85dbf9af3e2cb747d82338587b21ed98",
+    "sessionId": "4c3774e0-d64d-4337-aac5-0da4657f818e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T08:56:37Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/.lym/shuttle/7bd65631f8f04faeb1838f8966f44f27",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/.lym/shuttle/7bd65631f8f04faeb1838f8966f44f27/events.jsonl",
+    "eventsOffset": 2252,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/farm-gate-drops-update-files/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-20T09:05:41Z",
+    "verdict": "passed"
+  }
+]
