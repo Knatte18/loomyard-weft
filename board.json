@@ -783,10 +783,10 @@
     },
     {
       "id": 3200,
-      "handle": "B1",
+      "handle": "T6",
       "slug": "beam-ready-own-squash-merge",
       "title": "lym beam ready asks for a merge-in after the beam's own pull request is squash-merged",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing"
@@ -794,12 +794,18 @@
       "issues": [
         528
       ],
+      "recipe": "darn",
       "depends_on": [],
+      "touches": [
+        "internal/beamcli"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #528](https://github.com/Knatte18/loomyard/issues/528).\n\n## Seen\n\nA beam's branch was brought up to date with its parent, `main`, by `lym beam merge-parent`, before its pull request was opened.\nThe pull request was then squash-merged on GitHub, which is the repository's merge method.\n`lym beam ready \u003cbeam\u003e` refused afterwards with \"the parent branch holds commits the beam lacks\",\nnaming `lym beam merge-parent` as the way forward.\n\nThe only commit the beam lacked was the squash commit of its own pull request:\nits tree equals the beam's head, and every other commit of `main` was already in the beam's history.\nSo a second merge-in task had to run, with an empty diff, only to let the beam close.\n\n## Expected\n\nOnce the beam's recorded pull request is merged, `lym beam ready` accepts a parent whose only commits beyond the beam are that pull request's merge or squash commit,\nor any commits whose combined tree equals the beam's head;\nit never asks for a merge-in that changes nothing.\nThe same holds for the landing that follows: a beam whose work is already in its parent through its own pull request lands without another merge.\n\n## Issue comment, 2026-12-20\n\nThe same holds for `lym beam ready` itself: once the beam's recorded pull request is merged on GitHub, the beam's work is in its parent, so closing the beam (recording the landing, removing the pair, marking the project done) needs no separate ready step. lym should detect the merged pull request and finalize the beam on its own.",
+      "body": "Imported from [issue #528](https://github.com/Knatte18/loomyard/issues/528).\n\n## Seen\n\nA beam's branch was brought up to date with its parent, `main`, by `lym beam merge-parent`, before its pull request was opened.\nThe pull request was then squash-merged on GitHub, which is the repository's merge method.\n`lym beam ready \u003cbeam\u003e` refused afterwards with \"the parent branch holds commits the beam lacks\",\nnaming `lym beam merge-parent` as the way forward.\n\nThe only commit the beam lacked was the squash commit of its own pull request:\nits tree equals the beam's head, and every other commit of `main` was already in the beam's history.\nSo a second merge-in task had to run, with an empty diff, only to let the beam close.\n\n## Expected\n\nOnce the beam's recorded pull request is merged, `lym beam ready` accepts a parent whose only commits beyond the beam are that pull request's merge or squash commit,\nor any commits whose combined tree equals the beam's head;\nit never asks for a merge-in that changes nothing.\nThe same holds for the landing that follows: a beam whose work is already in its parent through its own pull request lands without another merge.\n\n## Issue comment, 2026-12-20\n\nThe same holds for `lym beam ready` itself: once the beam's recorded pull request is merged on GitHub, the beam's work is in its parent, so closing the beam (recording the landing, removing the pair, marking the project done) needs no separate ready step. lym should detect the merged pull request and finalize the beam on its own.\n\n## Scope\n\nThis task fixes what \"Seen\" and \"Expected\" state.\nThe automatic finalize in the issue comment is a new capability and is not part of it.",
+      "status": "draft",
       "created": "2026-12-20T09:03:17Z",
-      "revised": "2026-12-20T09:03:17Z"
+      "revised": "2026-12-20T09:05:49Z",
+      "profile": "solid"
     },
     {
       "id": 3201,

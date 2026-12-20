@@ -1,6 +1,6 @@
 # lym beam ready asks for a merge-in after the beam's own pull request is squash-merged
 
-`beam-ready-own-squash-merge` · Note · bug, landing
+`beam-ready-own-squash-merge` · Task · bug, landing · draft
 
 Imported from [issue #528](https://github.com/Knatte18/loomyard/issues/528).
 
@@ -25,3 +25,8 @@ The same holds for the landing that follows: a beam whose work is already in its
 ## Issue comment, 2026-12-20
 
 The same holds for `lym beam ready` itself: once the beam's recorded pull request is merged on GitHub, the beam's work is in its parent, so closing the beam (recording the landing, removing the pair, marking the project done) needs no separate ready step. lym should detect the merged pull request and finalize the beam on its own.
+
+## Scope
+
+This task fixes what "Seen" and "Expected" state.
+The automatic finalize in the issue comment is a new capability and is not part of it.
