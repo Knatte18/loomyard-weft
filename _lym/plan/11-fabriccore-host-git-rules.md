@@ -2,20 +2,20 @@
 
 **Create:**
 - `internal/fabriccore/hostgit.go`
-- `plan:internal/fabriccore#HostCommitRefusal` -> `func HostCommitRefusal(treeUnchanged, allowEmpty bool) string`
-- `plan:internal/fabriccore#HostResetMoves` -> `func HostResetMoves(target, ownTip, headCommit string) bool`
-- `plan:internal/fabriccore#HostGitFloorFacts` -> `type HostGitFloorFacts struct`
-- `plan:internal/fabriccore#HostGitFloorSource` -> `func HostGitFloorSource(f HostGitFloorFacts) string`
-- `plan:internal/fabriccore#HostOwnBranchRefusal` -> `func HostOwnBranchRefusal(prime bool, ownBranchErr string) (string, bool)`
-- `plan:internal/fabriccore#HostRecordsBranchRefusal` -> `func HostRecordsBranchRefusal(branch string, found bool) string`
-- `plan:internal/fabriccore#HostRecordsCommitSkips` -> `func HostRecordsCommitSkips(treeUnchanged, allowEmpty bool) bool`
-- `plan:internal/fabriccore#HostRecordsPullFacts` -> `type HostRecordsPullFacts struct`
-- `plan:internal/fabriccore#HostPullStep` -> `type HostPullStep int`
-- `plan:internal/fabriccore#HostRecordsPull` -> `func HostRecordsPull(f HostRecordsPullFacts) (HostPullStep, string)`
-- `plan:internal/fabriccore#HostBoltHeadRefusal` -> `func HostBoltHeadRefusal(checkout, headRef, headCommit string) string`
-- `plan:internal/fabriccore#HostRouteFacts` -> `type HostRouteFacts struct`
-- `plan:internal/fabriccore#HostRoutes` -> `func HostRoutes(f HostRouteFacts) bool`
-- `plan:internal/fabriccore_test#TestHostGitChoices` -> `func TestHostGitChoices(t *testing.T)`
+- `internal/fabriccore#HostCommitRefusal`
+- `internal/fabriccore#HostResetMoves`
+- `internal/fabriccore#HostGitFloorFacts`
+- `internal/fabriccore#HostGitFloorSource`
+- `internal/fabriccore#HostOwnBranchRefusal`
+- `internal/fabriccore#HostRecordsBranchRefusal`
+- `internal/fabriccore#HostRecordsCommitSkips`
+- `internal/fabriccore#HostRecordsPullFacts`
+- `internal/fabriccore#HostPullStep`
+- `internal/fabriccore#HostRecordsPull`
+- `internal/fabriccore#HostBoltHeadRefusal`
+- `internal/fabriccore#HostRouteFacts`
+- `internal/fabriccore#HostRoutes`
+- `internal/fabriccore_test#TestHostGitChoices`
 
 **Edit:**
 - `internal/fabricengine#runHostCommit`

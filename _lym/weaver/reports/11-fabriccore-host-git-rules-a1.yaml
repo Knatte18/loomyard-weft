@@ -1,0 +1,17 @@
+status: OK
+head_sha: 660e562cd0412316f7cd7fba040113abb0624a95
+journal: |
+  The host git, records, Bolt and tent-routing rules are in internal/fabriccore/hostgit.go; fabricengine reads the facts and acts.
+  HostGitFloorSource answers the next ref to read, and HostRecordsPull also answers read steps beyond refuse, nothing and fast-forward.
+  HostRoutes with an empty OwnDir answers whether the write may still go to the host, before the own pair is resolved.
+  The fabriccore test-count raise of card 10 held; no new raise was needed.
+  The card gate runs tier0 only; the host git flows were checked by `lym gate test --tier 1 ./internal/fabricengine -- -run 'HostGit|Tent|HostRecords|HostBolt'`.
+  The gate waits for farm slots over several calls; one farm run ran out of space and was rerun locally by the gate.
+reads:
+  - path: internal/fabriccore/hostgit.go
+    holds: "the host git operation and routing rules with their facts"
+  - path: internal/fabriccore/hostrun_test.go
+    holds: "TestHostRunRules' refusal rows and the TestHostGitChoices table"
+  - path: internal/fabricengine/tentrecords.go
+    lines: 50-165
+    holds: "the engine's readers of the routing facts"

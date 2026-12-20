@@ -120,3 +120,17 @@ The card gate's comment lint rejects a comment line that wraps mid-clause.
 Reads:
 - `internal/fabriccore/ownership.go`: PathOwnershipFacts, BranchOwnershipFacts and their two rules
 - `internal/fabricengine/destroygate.go`: the engine's readers of those facts
+
+## Batch 11-fabriccore-host-git-rules, attempt 1
+
+The host git, records, Bolt and tent-routing rules are in internal/fabriccore/hostgit.go; fabricengine reads the facts and acts.
+HostGitFloorSource answers the next ref to read, and HostRecordsPull also answers read steps beyond refuse, nothing and fast-forward.
+HostRoutes with an empty OwnDir answers whether the write may still go to the host, before the own pair is resolved.
+The fabriccore test-count raise of card 10 held; no new raise was needed.
+The card gate runs tier0 only; the host git flows were checked by `lym gate test --tier 1 ./internal/fabricengine -- -run 'HostGit|Tent|HostRecords|HostBolt'`.
+The gate waits for farm slots over several calls; one farm run ran out of space and was rerun locally by the gate.
+
+Reads:
+- `internal/fabriccore/hostgit.go`: the host git operation and routing rules with their facts
+- `internal/fabriccore/hostrun_test.go`: TestHostRunRules' refusal rows and the TestHostGitChoices table
+- `internal/fabricengine/tentrecords.go` lines 50-165: the engine's readers of the routing facts

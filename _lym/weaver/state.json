@@ -1,7 +1,7 @@
 {
   "runGuid": "82a4ed7cb924876c3a844f6f5fb3b7d9",
   "planRecordsCommit": "a2050d163f992552793d4b3762f2382fb47e4a8c",
-  "planFingerprint": "57e839a67d2a6d71a2df27b77259fce1e235f062fbd02977fce8c7406327d7a4",
+  "planFingerprint": "f528f3157c693c2b54f9ea1dbff94b3d521ae9f13e44f6d39ca8f32fa3b853ac",
   "planFileHashes": {
     "00-overview.md": "4037474f958ce7da8ed311beba65bc8437a400019ad270ff051f4f6eb2a084ee",
     "01-measure-before.md": "3f0e8bb38987c3bd5f8a66d9381a1bf5abf8a8c99ac704468bc4ef6d296a158c",
@@ -14,7 +14,7 @@
     "08-landingshed-rig-flow.md": "bc70e75e6b04dd8ffe483e04e1537c6c8fe6a9ea1f2bae4d441ea5981101c5ba",
     "09-fabriccore-fold.md": "c269cb26757bb7b20f14ef0eb3f4f2aa1b248186747f8765e9fd6f1cbbc6ce74",
     "10-fabriccore-destroy-ownership.md": "c152a1f449c34bc84c0368f5147025a1f46b4157ae1fd214072df8f63f550a11",
-    "11-fabriccore-host-git-rules.md": "ccdae40bf92592bb73222f05cd92406dca5b8f41ab8f4bae2d829a6c823480db",
+    "11-fabriccore-host-git-rules.md": "188d7f77d072f0e7078ccf5cc0d49df8f27f171cafda8efd3c6eaeb96ec4a01c",
     "12-fabriccore-engine-misc-rules.md": "df25a73deea54a2d83da88a6c73d5019ed5801f3a319a5c1f710b4987fbbd742",
     "13-fabriccore-anchor-remove-rules.md": "b3ad9dfe676174c020291443507cba84bbd05a09ea0a8e866ed828c69087f364",
     "14-fabriccli-rig-flows.md": "fae182b3aa01a67ff045725027d2e971b570c018e2e915d38ff75bbf91dd55d0",
@@ -419,7 +419,7 @@
         "11-fabriccore-host-git-rules"
       ],
       "profile": "dag",
-      "estimate": 204552,
+      "estimate": 204564,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -435,13 +435,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 13296,
+        "read_union": 13308,
         "cards": [
           {
             "card": 11,
             "card_text": 876,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "package:docs/benchmarks": 2000,
               "package:internal/fabriccore": 2000,
               "package:internal/fabricengine": 2000,
@@ -460,7 +460,7 @@
         "12-fabriccore-engine-misc-rules"
       ],
       "profile": "dag",
-      "estimate": 228972,
+      "estimate": 228984,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -476,13 +476,13 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 15288,
+        "read_union": 15300,
         "cards": [
           {
             "card": 12,
             "card_text": 948,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/fabricengine/doc.go": 1920,
               "package:docs/benchmarks": 2000,
               "package:internal/fabriccore": 2000,
@@ -502,7 +502,7 @@
         "13-fabriccore-anchor-remove-rules"
       ],
       "profile": "dag",
-      "estimate": 218544,
+      "estimate": 218592,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -518,15 +518,15 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 19644,
+        "read_union": 19692,
         "cards": [
           {
             "card": 13,
             "card_text": 1068,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/fabriccli/doc.go": 2556,
-              "file:internal/fabriccore/doc.go": 3600,
+              "file:internal/fabriccore/doc.go": 3636,
               "package:docs/benchmarks": 2000,
               "package:internal/fabriccli": 2000,
               "package:internal/fabriccore": 2000,
@@ -545,7 +545,7 @@
         "14-fabriccli-rig-flows"
       ],
       "profile": "dag",
-      "estimate": 129110,
+      "estimate": 129122,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -561,13 +561,13 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 16268,
+        "read_union": 16280,
         "cards": [
           {
             "card": 14,
             "card_text": 708,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/fabricengine/broadrig_test.go": 7140,
               "package:docs/benchmarks": 2000,
               "package:internal/fabriccli": 2000,
@@ -585,7 +585,7 @@
         "15-pairteardown-rules"
       ],
       "profile": "dag",
-      "estimate": 286280,
+      "estimate": 286292,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -601,13 +601,13 @@
         },
         "position": 14,
         "startup": 78600,
-        "read_union": 12848,
+        "read_union": 12860,
         "cards": [
           {
             "card": 15,
             "card_text": 1080,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/pairteardown/doc.go": 3348,
               "package:docs/benchmarks": 2000,
               "package:internal/pairteardown": 2000,
@@ -625,7 +625,7 @@
         "16-pairteardown-rig-flow"
       ],
       "profile": "dag",
-      "estimate": 132836,
+      "estimate": 132848,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -641,13 +641,13 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 16268,
+        "read_union": 16280,
         "cards": [
           {
             "card": 16,
             "card_text": 708,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/fabricengine/broadrig_test.go": 7140,
               "package:docs/benchmarks": 2000,
               "package:internal/pairteardown": 2000,
@@ -665,7 +665,7 @@
         "17-gitrepo-rules"
       ],
       "profile": "dag",
-      "estimate": 157452,
+      "estimate": 157464,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -681,13 +681,13 @@
         },
         "position": 16,
         "startup": 78600,
-        "read_union": 18420,
+        "read_union": 18432,
         "cards": [
           {
             "card": 17,
             "card_text": 816,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:docs/research/no-fake-other-modules/fabric-batten.md": 2760,
               "file:internal/gitrepo/doc.go": 2424,
               "package:docs/benchmarks": 2000,
@@ -710,7 +710,7 @@
         "20-landingshed-cut"
       ],
       "profile": "dag",
-      "estimate": 183188,
+      "estimate": 183200,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -726,13 +726,13 @@
         },
         "position": 17,
         "startup": 78600,
-        "read_union": 27980,
+        "read_union": 27992,
         "cards": [
           {
             "card": 18,
             "card_text": 684,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:internal/gitrepo/doc.go": 2424,
               "package:docs/benchmarks": 2000,
               "package:internal/gitrepo": 2000,
@@ -746,7 +746,7 @@
             "card": 19,
             "card_text": 564,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "package:docs/benchmarks": 2000,
               "tests:docs/benchmarks": 2000
             },
@@ -757,7 +757,7 @@
             "card": 20,
             "card_text": 840,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:internal/fabricengine/builderbudget_test.go": 300,
               "package:cmd/lym": 2000,
@@ -781,7 +781,7 @@
         "22-fabriccli-cut"
       ],
       "profile": "dag",
-      "estimate": 170814,
+      "estimate": 170826,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -797,13 +797,13 @@
         },
         "position": 18,
         "startup": 78600,
-        "read_union": 42588,
+        "read_union": 42600,
         "cards": [
           {
             "card": 21,
             "card_text": 552,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:docs/research/no-fake-other-modules/loom-landing.md": 2748,
               "file:pattern/PATTERN-run-fsm.md": 984,
               "package:docs/benchmarks": 2000,
@@ -822,7 +822,7 @@
             "card": 22,
             "card_text": 636,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:docs/research/README.md": 8964,
               "file:docs/research/no-fake-other-modules.md": 1524,
               "file:docs/research/no-fake-other-modules/fabric-batten.md": 2760,
@@ -847,7 +847,7 @@
         "24-measure-after"
       ],
       "profile": "dag",
-      "estimate": 122586,
+      "estimate": 122598,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -863,13 +863,13 @@
         },
         "position": 19,
         "startup": 78600,
-        "read_union": 16968,
+        "read_union": 16980,
         "cards": [
           {
             "card": 23,
             "card_text": 612,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "file:pattern/PATTERN-single-repo-hub.md": 708,
               "file:pattern/PATTERN-tent-git-writes.md": 2904,
               "package:docs/benchmarks": 2000,
@@ -886,7 +886,7 @@
             "card": 24,
             "card_text": 324,
             "reads": {
-              "file:docs/benchmarks/test-cut-landing-fabric.md": 420,
+              "file:docs/benchmarks/test-cut-landing-fabric.md": 432,
               "package:docs/benchmarks": 2000,
               "tests:docs/benchmarks": 2000
             },
@@ -947,6 +947,33 @@
       },
       "cardShas": [
         "f06e0b0749d141a819b5a3b185db3bf9b9998089"
+      ]
+    },
+    "11": {
+      "slug": "fabriccore-host-git-rules",
+      "cards": [
+        "11-fabriccore-host-git-rules"
+      ],
+      "cardHashes": {
+        "11-fabriccore-host-git-rules": "188d7f77d072f0e7078ccf5cc0d49df8f27f171cafda8efd3c6eaeb96ec4a01c"
+      },
+      "startSha": "f06e0b0749d141a819b5a3b185db3bf9b9998089",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T07:33:49Z",
+      "begunAt": "2026-12-20T07:33:49Z",
+      "endedAt": "2026-12-20T07:52:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-fabriccore-host-git-rules",
+        "status": "done",
+        "head_sha": "660e562cd0412316f7cd7fba040113abb0624a95",
+        "deviations": [
+          "internal/fabricengine/hostrecords.go"
+        ]
+      },
+      "cardShas": [
+        "660e562cd0412316f7cd7fba040113abb0624a95"
       ]
     },
     "2": {
@@ -1237,11 +1264,22 @@
       "strandName": "ly:test-cut-landing-fabric:weaver",
       "outcome": "done",
       "beganAt": "2026-12-20T07:23:05Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/11-fabriccore-host-git-rules-a1.yaml",
+      "strandGuid": "09fa0a54031f05b4abea42316d86518e",
+      "strandName": "ly:test-cut-landing-fabric:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T07:33:49Z"
     }
   ],
   "batchEnds": {
     "1": "7174d3fe1855371bf07635217bed346abc1d84ef",
     "10": "f06e0b0749d141a819b5a3b185db3bf9b9998089",
+    "11": "660e562cd0412316f7cd7fba040113abb0624a95",
     "2": "aacacf1710821fe63dee19915f317c6547ce59b5",
     "3": "3723acf01f514ff0bca0e1cfd55277a8a23dec6c",
     "4": "7701b706a73871b9e4da9f4b4c239e33d66e35d6",
@@ -1250,5 +1288,5 @@
     "7": "b5e8722dba2a653ee573aba0d57b1747fb508cf4",
     "8": "f4563d5b3359cd709b9f163e9782da5482007d96"
   },
-  "lastEnd": "f06e0b0749d141a819b5a3b185db3bf9b9998089"
+  "lastEnd": "660e562cd0412316f7cd7fba040113abb0624a95"
 }
