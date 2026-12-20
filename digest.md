@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:56:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:56:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-batch-keeps-place
 
+- 12-20 08:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 08:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: the three remaining solo landings (a landing that takes or drops a pull request, a fixer change not judged at the task head, a failed queue read in othersQueued) are accepted as exceptions to Goal point 2; the fixer names them in the change description. F1-F3 are verified closed; round 2 also reviews round 1's fixes, as the judge's CONTINUE verdict asked.
 - 12-20 07:12 run-start by ly:DOBBY: started the run's first pass
 - 12-20 07:10 board-write by ly:orch: changed T11 landing-batch-keeps-place: run_settings, because Operator asked for a notice when it lands
@@ -1691,7 +1692,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
 - 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
 - 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: body, because The hub gate refuses a run agent a whole-tree tier 2 call, so tier 2 comes from recorded finalize runs
-- 12-19 08:56 board-write by ly:orch: created T12 bench-tier-times-neve-septim (task), because Operator asked (2026-12-19) for current tier run times on Neve alone and on Septim, to see whether gate-speed work brought them down
 
 ## T7 hub-templates-battencli
 
@@ -1733,9 +1733,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## red-first-prose-only-pass
 
 - 12-19 09:28 landing by ly:DOBBY: red-first-prose-only-pass: landed as ef6531132e53
-- 12-19 08:56 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:56 board-write by ly:orch: changed T7 red-first-prose-only-pass: released, status draft → none, because Operator said go; cuts a recurring full-auto stop
-- 12-19 08:56 board-write by ly:orch: created T7 red-first-prose-only-pass (task), because Operator said go (2026-12-19): prose-only bug fixes stall their run until the orch records a No test seam decision, which breaks full auto
 
 ## beam-stop-strand-followup-637556
 
@@ -1757,7 +1754,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:57 settle by ly:orch: decision add: No test seam: the fault is in policy data the red-first overlay never swaps, because The defect is network.local_tcp: deny in grants.yaml plus go.mod's tenter version; the red-first overlay swaps only a base's non-test Go files and embedded files, so the base run reads the fixed file. The assertion does fail on the base's real tree, and embedding the policy only for the gate adds production code with no other use.
 - 12-19 08:56 settle by ly:RELAY: handed question #9728 on to ly:orch, because the answerer escalated: The asker asks the parent to record a "No test seam" decision, which waives the red-first gate for this bug. The run's records do not state it, and an answerer records no decision and grants nothing the record does not state. The latest entry, "Added after Discussion (parent, 2026-12-18): Bump to tenter v0.13.1 carrying only the local_tcp fixture change", says the task "adds the red-first assertion in one commit", so it expects a red-first assertion, and dropping that is the parent's call. The cases that apply are a choice the record leaves open, and doubt. Checked in the run's worktree: the branch diff against main touches no non-test .go file (docs/tenter-network.md, go.mod, go.sum, internal/tenting/agentpolicy/grants.yaml, internal/tenting/agentpolicy_test.go), and a grep of internal/tenting shows no go:embed of grants.yaml. The asker's account of redfirst.go's baseOverlay was not checked.
 - 12-19 08:56 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:56 settle by ly:RELAY: started an answerer for question #9728 from ly:tent-local-tcp-blocks-vstest:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## Events with no entry
 
