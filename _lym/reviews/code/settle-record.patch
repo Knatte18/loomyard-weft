@@ -1,0 +1,1588 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 837a0b01f..b79f3a372 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -63,12 +63,15 @@ Run it from Windows when `lym peer start` asks for it.
+ It asks for administrator rights, and then:
+ 
+ - in `%UserProfile%\.wslconfig`, under `[wsl2]`, adds `networkingMode=nat`, `vmIdleTimeout=-1` and `swap=0` where the key is missing;
++- raises `memory` there to the host's memory less 8 GB for Windows, and never under what the farm needs,
++  where the present value is smaller, a missing key counting as WSL's default of half the host's memory, see RAM root size below;
+ - in `/etc/wsl.conf`, turns on systemd and adds `[automount] enabled=false` and `[interop] enabled=false` where the section is missing;
+ - restarts WSL when it changed either file;
+ - installs no package: the peer setup script installs them;
+ - creates the farm user `lymfarm`, with a home and a bash login shell and no password;
+ - creates the farm user's install directory `/var/lib/lymfarm` and toolchain directory `/var/lib/lymfarm-toolchains`;
+-- adds to `/etc/fstab` the farm's RAM root: a 16 GB tmpfs at `/srv/lf`, owned by the farm user and mounted at every start of the distribution, and mounts it;
++- writes into `/etc/fstab` the farm's RAM root: a tmpfs at `/srv/lf` of the size RAM root size below names, owned by the farm user and mounted at every start of the distribution,
++  and mounts it, or mounts it again at that size when it is mounted already;
+ - stops a farm server still running as root from an earlier setup, drops the RAM root it mounted, and hands its install directory to the farm user;
+ - removes what earlier setups left: every scheduled task whose action runs a `lymfarm-setup.cmd`, the boot task `lymfarm SSH`
+   with the keeper it ran, and the proxy and firewall rule of its ports, and names each task it removed;
+@@ -498,7 +501,10 @@ and the old run user `lymfarm-run` stay behind; remove them as root on the farm
+ 
+ ## Settings the Windows script leaves alone
+ 
+-The Windows script adds a missing setting and never changes one that is present.
++The Windows script adds a missing setting and never changes one that is present, bar a `memory` below its target,
++which RAM root size below names.
++A `memory` value it cannot read, such as one with a `G` unit or a decimal, stays as it is,
++and the script prints the value with the memory the farm needs.
+ The server's start probe names a wrong one, as the last section lists.
+ 
+ - `networkingMode=nat` is required.
+@@ -512,10 +518,8 @@ The server's start probe names a wrong one, as the last section lists.
+ - `[interop] enabled=false` keeps a run from starting Windows programs.
+   The server refuses to start while the file lacks the setting.
+ 
+-Two `.wslconfig` settings stay the operator's own:
+-
+-- `memory=24GB` is a first value: the RAM root takes up to 16 GB of it, and the runs' own memory comes from the rest.
+-- `guiApplications=false` leaves out the GUI layer a farm never uses.
++`memory` is the operator's own above that target: a larger value stays, and the RAM root grows with it.
++`guiApplications=false` stays the operator's own too; it leaves out the GUI layer a farm never uses.
+ 
+ Run `wsl --shutdown` from Windows after a change, so the next start reads the file,
+ and then `schtasks /run /tn "lym farm logon"`, which holds WSL up again and points the ports at it.
+@@ -828,6 +832,40 @@ A pool that shrinks leaves the runs that hold slots alone, and grants nothing ne
+ with `--slots`, a capacity that cannot be read refuses nothing, and `default_slots` is left out.
+ No hub's config names a count.
+ 
++## RAM root size
++
++The farm's RAM root at `/srv/lf` takes the memory the farm machine has, less 2 GB per run slot for the slots' test processes
++and 4 GB for the machine's own processes, and never less than 16 GB.
++The slots are the sum of the approved peers' caps, or two per 16 hardware threads while no peer is approved.
++In WSL the memory is what WSL has, which `memory` in `.wslconfig` sets.
++The Windows script's target for it is the host's memory less 8 GB for Windows,
++and never less than the farm needs: the least or set root size beside the slots' and the machine's own memory.
++An own-user machine in WSL gets no Windows script:
++WSL's memory, which `.wslconfig` `memory` sets and which defaults to half the host's, bounds the root,
++and a larger memory there grows it.
++`lym peer ram-root` shows the size with the memory and slots it follows.
++`lym peer ram-root <MB>` sets a size of 16384 MB or more in place of that, and `lym peer ram-root auto` drops it again:
++
++```
++lym peer ram-root 32768
++```
++
++Except on a farm-user machine in WSL, it refuses a size above the machine's memory less the slots' and the machine's own,
++though never 16384 MB.
++On a farm-user machine in WSL the Windows script fails instead at a set size above the memory WSL has, 16384 MB excepted,
++and the RAM root keeps its size.
++
++An own-user farm server reads the size before each grant and mounts its RAM root again when the size changed,
++whether the set size, the slots or the memory changed it.
++A size below what the root's files hold is not taken, and the server logs it and keeps the size it has.
++A farm-user machine in WSL mounts its RAM root from the Windows script, which a farm server without root cannot redo:
++`lym peer start`, and every peer verb that names root steps, names the Windows script as lacking
++while the RAM root it mounted differs from a set size, or by more than 256 MB from the size the memory calls for.
++Run `lym peer start`, which writes the script anew, and then the script.
++
++`lym gate status` shows the farm's `ram_root`, its `size_mb` and `free_mb` as of the farm's last queue report,
++and a hold or busy refusal for low free space names the root's size beside its free space.
++
+ ## Throttling a farm machine for a while
+ 
+ A farm machine that is also a desktop lags under the farm's full load.
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index aec8f9ea0..0a750ebea 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -816,6 +816,9 @@ func farmStatusOf(record farmlisten.State, live bool) map[string]any {
+ 		if record.Queue.Hold != "" {
+ 			status["hold"] = record.Queue.Hold
+ 		}
++		if record.Queue.RAMRootMB > 0 {
++			status["ram_root"] = map[string]any{"size_mb": record.Queue.RAMRootMB, "free_mb": record.Queue.RAMRootFreeMB}
++		}
+ 	}
+ 	status["slots"], status["holders"], status["queue"] = farmPool(farm, record.Queue), holders, queued
+ 	return status
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index cccf96fe0..790e61dba 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -441,6 +441,8 @@ func TestFarmStatusOfARecord(t *testing.T) {
+ 		Holders: []farmwire.QueueHolder{{Worktree: "/hub/prime", Tier: "tier0", Since: at, ExpectedSeconds: 100}},
+ 		Queued:  []farmwire.QueueHolder{{Worktree: "/hub/other", Tier: "tier1"}},
+ 	}
++	queueWithRoot := *queue
++	queueWithRoot.RAMRootMB, queueWithRoot.RAMRootFreeMB = 32768, 9000
+ 	tests := []struct {
+ 		name   string
+ 		record farmlisten.State
+@@ -452,7 +454,7 @@ func TestFarmStatusOfARecord(t *testing.T) {
+ 		// wantQueue is the queued count of a farm that is up.
+ 		wantQueue int
+ 	}{
+-		{"ALiveListenerWithTheFarmsQueue", farmlisten.State{Farms: connected, Queue: queue, Refused: refused}, true, "", 1, true, 1},
++		{"ALiveListenerWithTheFarmsQueue", farmlisten.State{Farms: connected, Queue: &queueWithRoot, Refused: refused}, true, "", 1, true, 1},
+ 		{"ADrainingListenerIsDownForItsCause", farmlisten.State{Farms: connected, Draining: true, DrainCause: "the farm key is off", Refused: refused}, true,
+ 			"the farm listener is draining: the farm key is off", 1, true, 0},
+ 		{"AListenerThatIsNotLiveShowsNoFarmAndNoRefusal", farmlisten.State{Farms: connected, Refused: refused}, false,
+@@ -499,6 +501,13 @@ func TestFarmStatusOfARecord(t *testing.T) {
+ 			if tt.reason != "" {
+ 				return
+ 			}
++			var wantRoot any
++			if tt.record.Queue.RAMRootMB != 0 {
++				wantRoot = map[string]any{"size_mb": int64(32768), "free_mb": int64(9000)}
++			}
++			if !reflect.DeepEqual(got["ram_root"], wantRoot) {
++				t.Errorf("farmStatusOf() ram_root = %v; want %v", got["ram_root"], wantRoot)
++			}
+ 			holders := got["holders"].([]map[string]any)
+ 			if got["queue"] != tt.wantQueue || got["slots"] != 2 || len(holders) != 1 ||
+ 				holders[0]["host"] != "farm-one" || holders[0]["worktree"] != "/hub/prime" || holders[0]["tier"] != "tier0" ||
+diff --git a/internal/gatecli/status.go b/internal/gatecli/status.go
+index 2de61fa39..e029b913e 100644
+--- a/internal/gatecli/status.go
++++ b/internal/gatecli/status.go
+@@ -32,6 +32,7 @@ Its farm object holds the farm listener's address, whether a listener is live, b
+ A live listener that keeps an SSH forward adds forward, with its destination, whether it is up, and the cause its last session ended with while it does not hold.
+ It also holds up, and when the farm is not up its reason with the way forward, and refused when a second farm was turned away.
+ A farm that is up adds its slots, its holders with host, worktree, tier, started and expected_seconds, and queue, the count of queued requests.
++It adds ram_root, the size_mb and free_mb of the farm's RAM root as its last queue report read them, when the farm reports them.
+ A listener of more than one peer adds others, one entry per further peer with its peer, up, reason and forward.
+ It takes no slot and changes nothing.
+ Outside every hub it answers in_hub false, since the tiers run unslotted there.`,
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 037557ca6..5ff0f424b 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -661,9 +661,6 @@ const FarmStartLogSuffix = netdirs.FarmStartLogSuffix
+ // and its path is short so that a unix socket path below a run directory stays within limits.
+ const FarmRAMRootDir = netdirs.FarmRAMRootDir
+ 
+-// FarmRAMRootSize is the size of the tmpfs mounted at the farm's RAM root, in the form the tmpfs mount option takes.
+-const FarmRAMRootSize = netdirs.FarmRAMRootSize
+-
+ // FarmRunTreeName is the directory under a run's directory in the farm's RAM root that holds the run's source tree.
+ const FarmRunTreeName = netdirs.FarmRunTreeName
+ 
+diff --git a/internal/peercli/approve.go b/internal/peercli/approve.go
+index 923115613..15293efd0 100644
+--- a/internal/peercli/approve.go
++++ b/internal/peercli/approve.go
+@@ -19,7 +19,6 @@ import (
+ 	"golang.org/x/term"
+ 
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/lymnet/farmserve"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/peerengine"
+ )
+@@ -406,7 +405,7 @@ func slotCapacity(d deps) (int, string, error) {
+ 	case slots > 0:
+ 		return slots, "the largest gate.slots of this machine's live hubs", nil
+ 	}
+-	return farmserve.DefaultSlots(d.threads()), "two per 16 of this machine's hardware threads", nil
++	return peerengine.DefaultSlots(d.threads()), "two per 16 of this machine's hardware threads", nil
+ }
+ 
+ // askedSlots shows capacity with its source and returns the cap the operator keeps with Enter or types instead.
+diff --git a/internal/peercli/cli.go b/internal/peercli/cli.go
+index 59503c5fc..f559368fd 100644
+--- a/internal/peercli/cli.go
++++ b/internal/peercli/cli.go
+@@ -341,6 +341,49 @@ Example:
+ 	slots.Flags().Bool(yesFlag, false, "answer the question yes; taken only from a shell outside any lym session")
+ 	peer.AddCommand(slots)
+ 
++	ramRoot := &cobra.Command{
++		Use:         "ram-root [<size-mb>]",
++		Short:       "show or set the size of the RAM root this machine's farm server keeps its runs' files in",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `ram-root shows the size of the RAM root this machine's farm server keeps its
++runs' files in, with the memory, run slots and set size it follows. The size is
++the machine's memory less what the slots' test processes and the machine's own
++processes take, and never under the least size; the slots are the sum of the
++approved peers' caps, or two per 16 hardware threads while no peer is approved.
++A size in MB sets the size in place of that, and auto drops the set size. A
++running own-user farm server mounts its RAM root again at the new size before
++its next grant. On a farm-user machine in WSL the Windows script mounts it: the
++verb names that script as lacking while its RAM root differs from a set size,
++or by more than 256 MB from the size the memory calls for, and lym peer start
++writes the script anew. An own-user machine in WSL gets no Windows script:
++WSL's memory, which .wslconfig memory sets and which defaults to half the
++host's, bounds the root, and a larger memory there grows it.
++
++It refuses a size under the least size. Except on a farm-user machine in WSL,
++it also refuses one above the machine's memory less what the slots' test
++processes and the machine's own processes take, though never the least size.
++On a farm-user machine in WSL the Windows script fails instead at a set size
++above the memory WSL has.
++
++Example:
++  lym peer ram-root
++  lym peer ram-root 32768
++  lym peer ram-root auto`,
++		Args: cobra.MaximumNArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			size := ""
++			if len(args) == 1 {
++				size = args[0]
++			}
++			clihelp.SetExit(cmd.Context(), runRAMRoot(cmd.OutOrStdout(), d, size))
++			return nil
++		},
++	}
++	peer.AddCommand(ramRoot)
++
+ 	join := &cobra.Command{
+ 		Use:         "join <machine>",
+ 		Short:       "name what this machine and another lack before the two can approve each other",
+diff --git a/internal/peercli/doc.go b/internal/peercli/doc.go
+index 95eac7067..838fff4f2 100644
+--- a/internal/peercli/doc.go
++++ b/internal/peercli/doc.go
+@@ -1,5 +1,5 @@
+ // Package peercli builds the `lym peer` group with its verbs.
+-// They are `start`, `offer`, `approve`, `slots`, `revoke`, `list`, `keep-off` and `serve on|off`.
++// They are `start`, `offer`, `approve`, `slots`, `ram-root`, `revoke`, `list`, `keep-off` and `serve on|off`.
+ // A peer is a machine approved on both sides; the verbs keep this machine's side of that approval in the peer record.
+ // Every verb is a thin call into peerengine, which owns the record, the offer token and the policy file.
+ //
+@@ -37,7 +37,8 @@
+ // It gives each hub's origin and packages.
+ // The packages are `gate.farm.packages` and the system packages of the hub's farm toolchains.
+ //
+-// `approve`, `keep-off` and `serve on|off` name the root steps a machine lags in, and `start` as the way forward.
++// `approve`, `keep-off`, `serve on|off` and `ram-root` name the root steps a machine lags in,
++// and `start` as the way forward.
+ // Their notes, and the `root_steps` of `list`, hold each step with its command.
+ // `revoke` says the peer's ports stay parked until the next boot after the drop-in's root step,
+ // and that a forward the peer holds ends within a minute.
+@@ -79,6 +80,15 @@
+ // It does so when no `--offer` token is given, `--hubs` is left out or names the hubs accepted already,
+ // and `--slots` is left out or differs from the cap held.
+ //
++// `ram-root` shows the size of the farm's RAM root as `ram_root_mb`.
++// Beside it are the `memory_mb`, `slots` and `set_mb` the size follows.
++// `ram-root <MB>` records a size of the least size or more, and `ram-root auto` drops it.
++// It refuses a size above the memory the run slots and the machine's own processes leave.
++// The least size is never refused by that bound.
++// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script raises WSL's memory.
++// That script fails instead at a set size above the memory WSL then has, the least size excepted.
++// After a change its `note` names the root steps the machine lacks, such as a Windows script whose RAM root differs.
++//
+ // `approve` and `revoke` also keep the operator's own `authorized_keys` matching the record:
+ // an approved peer whose offer names own-user mode has one relay key line there, and no other peer has any.
+ // A failure to write it is a refusal that says the record did change.
+@@ -126,7 +136,7 @@
+ // All four are the operator's to decide.
+ // They refuse inside a tent and in a process whose environment names a lym strand.
+ // `keep-off` refuses in both forms, since `--remove` lets a row run here again, and `slots` refuses with `--yes` too.
+-// `offer`, `list`, `revoke` and `serve off` grant nothing and refuse neither.
++// `offer`, `list`, `ram-root`, `revoke` and `serve off` grant nothing and refuse neither.
+ //
+ // # Seams
+ //
+diff --git a/internal/peercli/ramroot.go b/internal/peercli/ramroot.go
+new file mode 100644
+index 000000000..5c5a97900
+--- /dev/null
++++ b/internal/peercli/ramroot.go
+@@ -0,0 +1,76 @@
++// ramroot.go runs the ram-root verb, which shows or sets the size of this machine's farm RAM root.
++
++package peercli
++
++import (
++	"fmt"
++	"io"
++	"strconv"
++
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/lymnet/peerengine"
++)
++
++const (
++	// ramRootVerb names the ram-root verb in its refusals.
++	ramRootVerb = "ram-root"
++	// ramRootAuto is the ram-root verb's word that drops the set size, so the size follows the machine's memory again.
++	ramRootAuto = "auto"
++)
++
++// runRAMRoot shows the size of this machine's farm RAM root with what it follows, and returns the exit code.
++// A size, a whole number of MB, is first recorded as the RAM root's size, and the word auto drops a recorded one.
++// A changed size adds a note naming the root steps the machine then lacks.
++// It refuses a size under the least RAM root size and one that is no whole number.
++// It also refuses one above the memory the run slots and the machine's own processes leave, though never the least size.
++// That upper bound does not hold on a WSL machine outside own-user mode, whose Windows script raises WSL's memory.
++func runRAMRoot(out io.Writer, d deps, size string) int {
++	dirs, err := d.dirs()
++	if err != nil {
++		return outputErr(out, ramRootVerb, err.Error())
++	}
++	record, err := peerengine.ReadRecord(dirs)
++	if err != nil {
++		return outputErr(out, ramRootVerb, err.Error())
++	}
++	if size != "" {
++		var setMB int64
++		if size != ramRootAuto {
++			setMB, err = strconv.ParseInt(size, 10, 64)
++			if err != nil || setMB < peerengine.FarmRAMRootLeastMB {
++				return outputErr(out, ramRootVerb, fmt.Sprintf("the size %q is no whole number of MB of %d or more; "+
++					"way forward: run `lym peer ram-root <MB>` with %d or more, or `lym peer ram-root %s` to size it from the memory",
++					size, peerengine.FarmRAMRootLeastMB, peerengine.FarmRAMRootLeastMB, ramRootAuto))
++			}
++			if _, inWSL := d.wsl(); !inWSL || record.Mode == peerengine.ModeOwnUser {
++				sized, err := peerengine.SizeRAMRoot(dirs, record, d.threads())
++				if err != nil {
++					return outputErr(out, ramRootVerb, err.Error())
++				}
++				// The least size is what the machine takes with no size set, so it stays accepted on a small one.
++				largest := max(peerengine.FarmRAMRootLeastMB, sized.MemoryMB-peerengine.MemoryNeedMB(0, sized.Slots))
++				if setMB > largest {
++					return outputErr(out, ramRootVerb, fmt.Sprintf("the size %d MB is more than the %d MB this machine's memory of %d MB takes beside %d run slots; "+
++						"way forward: run `lym peer ram-root <MB>` with %d or less, or `lym peer ram-root %s` to size it from the memory",
++						setMB, largest, sized.MemoryMB, sized.Slots, largest, ramRootAuto))
++				}
++			}
++		}
++		if record, err = peerengine.SetRAMRoot(dirs, setMB); err != nil {
++			return outputErr(out, ramRootVerb, err.Error())
++		}
++	}
++	sized, err := peerengine.SizeRAMRoot(dirs, record, d.threads())
++	if err != nil {
++		return outputErr(out, ramRootVerb, err.Error())
++	}
++	result := map[string]any{
++		"ram_root_mb": sized.MB, "memory_mb": sized.MemoryMB, "slots": sized.Slots, "set_mb": sized.OverrideMB,
++	}
++	if size != "" {
++		if note := setupNote(d, dirs, record, false); note != "" {
++			result["note"] = note
++		}
++	}
++	return output.Ok(out, map[string]any{peerEnvelopeKey: result})
++}
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index eb0055224..427ab23de 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -161,6 +161,11 @@
+ // The farm machine's setup mounts it for the farm user at every start of the distribution.
+ // Once the server holds its lock, it keeps a tmpfs it finds mounted there as it is.
+ // Where none is mounted it mounts one of its own, which only a server that may mount does, as a test's server does.
++// An own-user server mounts its root at the size the peer record and the machine's memory call for.
++// Before each weighing of a grant it reads that size anew and mounts the root again at it when it changed.
++// A size the root cannot take, such as one below what its files hold, is logged, and the root keeps its size.
++// The holds and refusals that name the root's free space name its size beside it,
++// and every queue report carries both, which `lym gate status` shows.
+ // It holds a directory per peer, with that peer's runs, its hubs' tree stores and kept builds, and its caches:
+ // every language's and the prebuilt binaries.
+ // So no two peers share a cache, and a trim's bound covers the caches of all of them.
+diff --git a/lymnet/farmserve/modes.go b/lymnet/farmserve/modes.go
+index bfe653fc9..4a9664e79 100644
+--- a/lymnet/farmserve/modes.go
++++ b/lymnet/farmserve/modes.go
+@@ -439,7 +439,7 @@ func serveOptions(host Host, args []string) (Options, string, bool) {
+ 	opts := Options{
+ 		StatusDir:        netdirs.FarmStatusDir,
+ 		RAMRoot:          netdirs.FarmRAMRootDir,
+-		RAMRootSize:      netdirs.FarmRAMRootSize,
++		RAMRootSize:      fmt.Sprintf("%dm", peerengine.FarmRAMRootLeastMB),
+ 		Threads:          runtime.NumCPU(),
+ 		Steps:            DefaultMountSteps(),
+ 		Probes:           probes,
+diff --git a/lymnet/farmserve/modesownuser.go b/lymnet/farmserve/modesownuser.go
+index f2b44ef38..348d7073e 100644
+--- a/lymnet/farmserve/modesownuser.go
++++ b/lymnet/farmserve/modesownuser.go
+@@ -113,16 +113,36 @@ func ownUserOptions(host Host, opts Options) (Options, error) {
+ 		},
+ 		TempDir: host.TempDir,
+ 	}
+-	if err := MountOwnUser(dirs.State, netdirs.FarmRAMRootSize); err != nil {
++	sizeRAMRoot := ownUserRAMRootSize(dirs, opts.Threads)
++	ramRootMB, err := sizeRAMRoot()
++	if err != nil {
++		return opts, err
++	}
++	if err := MountOwnUser(dirs.State, ramRootMB); err != nil {
+ 		return opts, err
+ 	}
+ 	own := OwnUser{Release: machine, Homes: homes, IDs: ids, Senders: ownUserSenders(dirs, account.HomeDir)}
+ 	opts = opts.AsOwnUser(own, dirs.RecordPath())
++	opts.SizeRAMRoot = sizeRAMRoot
+ 	opts.StatusDir = filepath.Join(dirs.State, netdirs.OwnFarmStatusDirName)
+ 	opts.BuildID, err = BuildID(opts.RunnerBinary)
+ 	return opts, err
+ }
+ 
++// ownUserRAMRootSize returns the reader of the size in MB an own-user server's RAM root is to have.
++// The record at dirs and the machine's memory decide it, read anew at each call;
++// threads sizes the slots while the record approves no peer.
++func ownUserRAMRootSize(dirs peerengine.Dirs, threads int) func() (int64, error) {
++	return func() (int64, error) {
++		record, err := peerengine.ReadRecord(dirs)
++		if err != nil {
++			return 0, err
++		}
++		size, err := peerengine.SizeRAMRoot(dirs, record, threads)
++		return size.MB, err
++	}
++}
++
+ // ownUserSenders returns the reader of the senders an own-user server logs in to: the peers of the record at dirs.
+ // A login names the operator's ssh config in home, or none when home holds no such file.
+ // The server's user namespace shows the files of /etc/ssh/ssh_config.d as owned by no known user, which ssh refuses,
+diff --git a/lymnet/farmserve/ownuser_linux.go b/lymnet/farmserve/ownuser_linux.go
+index 774995e3d..e5c178251 100644
+--- a/lymnet/farmserve/ownuser_linux.go
++++ b/lymnet/farmserve/ownuser_linux.go
+@@ -155,9 +155,9 @@ func AwaitOwnUserIDs() (<-chan struct{}, error) {
+ // A tmpfs covers the parent of the mount points, which needs no right to write there.
+ // Bound below it are the install directory and the toolchain parent, which it creates under stateDir, and this lym.
+ // A runner's identity cannot pass the operator's home, so it reaches each of them only there.
+-// The RAM root, of ramSize, is mounted there too.
++// The RAM root, of ramRootMB MB, is mounted there too.
+ // It returns an error wrapping ErrMachineProbe, naming what to check, for a mount the machine refuses.
+-func MountOwnUser(stateDir, ramSize string) error {
++func MountOwnUser(stateDir string, ramRootMB int64) error {
+ 	binary, err := os.Stat("/proc/self/exe")
+ 	if err != nil {
+ 		return fmt.Errorf("farmserve: read this lym: %w", err)
+@@ -195,7 +195,7 @@ func MountOwnUser(stateDir, ramSize string) error {
+ 		return fmt.Errorf("farmserve: make the RAM root: %w", err)
+ 	}
+ 	// Mounted whatever the mount table says, which still lists a host's tmpfs there under the one over the parent.
+-	options = "size=" + ramSize + ",mode=0755"
++	options = fmt.Sprintf("size=%dm,mode=0755", ramRootMB)
+ 	if err := syscall.Mount(tmpfsType, netdirs.FarmRAMRootDir, tmpfsType, syscall.MS_NOSUID|syscall.MS_NODEV, options); err != nil {
+ 		return ownUserRefusal(fmt.Errorf("mount the RAM root: %w", err))
+ 	}
+diff --git a/lymnet/farmserve/ownuser_other.go b/lymnet/farmserve/ownuser_other.go
+index 97f11d8be..69056d668 100644
+--- a/lymnet/farmserve/ownuser_other.go
++++ b/lymnet/farmserve/ownuser_other.go
+@@ -13,4 +13,4 @@ func EnterOwnUser(context.Context, string, []string, IDFiles) (int, error) { ret
+ func AwaitOwnUserIDs() (<-chan struct{}, error) { return nil, errNoNamespaces }
+ 
+ // MountOwnUser refuses, since own-user mode needs Linux.
+-func MountOwnUser(string, string) error { return errNoNamespaces }
++func MountOwnUser(string, int64) error { return errNoNamespaces }
+diff --git a/lymnet/farmserve/ramroot.go b/lymnet/farmserve/ramroot.go
+index f1fa800a7..38e7d5b07 100644
+--- a/lymnet/farmserve/ramroot.go
++++ b/lymnet/farmserve/ramroot.go
+@@ -33,11 +33,16 @@ type ramRoot struct {
+ 	own *ownStores
+ 	// log is the server's log, which its runners write to as well; nil until openLog opens it.
+ 	log *os.File
++	// wantMB returns the size in MB the root is to have; nil keeps the size it has.
++	wantMB func() (int64, error)
+ 
+-	// mu guards ready.
++	// mu guards ready, unfitWarned and unfitMB.
+ 	mu sync.Mutex
+ 	// ready holds each peer whose directories this server has made, by name.
+ 	ready map[string]*peerRoot
++	// unfitWarned says a size the root could not take was logged, and unfitMB is that size.
++	unfitWarned bool
++	unfitMB     int64
+ }
+ 
+ // ownStores is where an own-user server keeps its peers' caches, each peer's under an identity of its own.
+@@ -101,6 +106,47 @@ func openRAMRoot(dir, size string, boundMB int64) (*ramRoot, error) {
+ 	return &ramRoot{dir: dir, boundMB: boundMB}, nil
+ }
+ 
++// fitSize mounts the root again at the size wantMB returns, when that differs from the size the root has.
++// A size it cannot read or take is logged, once per size, and the root keeps the size it has:
++// a tmpfs takes no size below what its files hold.
++func (r *ramRoot) fitSize() {
++	if r.wantMB == nil {
++		return
++	}
++	want, err := r.wantMB()
++	if err != nil {
++		r.warnUnfit(want, err)
++		return
++	}
++	size, err := r.sizeMB()
++	if err != nil {
++		r.warnUnfit(want, err)
++		return
++	}
++	if size == want {
++		return
++	}
++	if err := resizeTmpfs(r.dir, want); err != nil {
++		r.warnUnfit(want, err)
++		return
++	}
++	r.mu.Lock()
++	r.unfitWarned = false
++	r.mu.Unlock()
++	netlog.Info("farmserve: mounted the RAM root again at a new size", "dir", r.dir, "from_mb", size, "to_mb", want)
++}
++
++// warnUnfit logs that the root keeps its size instead of want, err saying why, unless the last such line named want.
++func (r *ramRoot) warnUnfit(want int64, err error) {
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if r.unfitWarned && r.unfitMB == want {
++		return
++	}
++	r.unfitWarned, r.unfitMB = true, want
++	netlog.Warn("farmserve: the RAM root keeps the size it has", "dir", r.dir, "want_mb", want, "err", err)
++}
++
+ // noRoot is the gauge of a server with no RAM root, which grants nothing.
+ type noRoot struct {
+ 	// dir is the RAM root the server could not keep.
+@@ -115,6 +161,8 @@ func (n noRoot) trimLive(time.Time) {}
+ 
+ func (n noRoot) freeMB() (int64, error) { return 0, n.err() }
+ 
++func (n noRoot) sizeMB() (int64, error) { return 0, n.err() }
++
+ // err says the server has no RAM root.
+ func (n noRoot) err() error { return fmt.Errorf("farmserve: no RAM root at %q", n.dir) }
+ 
+diff --git a/lymnet/farmserve/ramroot_linux.go b/lymnet/farmserve/ramroot_linux.go
+index e10c2a1b4..a9b91b0ca 100644
+--- a/lymnet/farmserve/ramroot_linux.go
++++ b/lymnet/farmserve/ramroot_linux.go
+@@ -61,3 +61,18 @@ func (r *ramRoot) freeMB() (int64, error) {
+ 	}
+ 	return int64(stat.Bavail) * int64(stat.Bsize) >> 20, nil
+ }
++
++// sizeMB returns the size of the root in MB.
++func (r *ramRoot) sizeMB() (int64, error) {
++	var stat syscall.Statfs_t
++	if err := syscall.Statfs(r.dir, &stat); err != nil {
++		return 0, fmt.Errorf("farmserve: read the size of %s: %w", r.dir, err)
++	}
++	return int64(stat.Blocks) * int64(stat.Bsize) >> 20, nil
++}
++
++// resizeTmpfs mounts the tmpfs at dir again at sizeMB MB, nosuid and nodev, with its other options kept.
++// It needs the capability to mount over that tmpfs, which an own-user server holds over the one it mounted.
++func resizeTmpfs(dir string, sizeMB int64) error {
++	return syscall.Mount("", dir, "", syscall.MS_REMOUNT|syscall.MS_NOSUID|syscall.MS_NODEV, fmt.Sprintf("size=%dm", sizeMB))
++}
+diff --git a/lymnet/farmserve/ramroot_other.go b/lymnet/farmserve/ramroot_other.go
+index 46f1bae61..1b234f496 100644
+--- a/lymnet/farmserve/ramroot_other.go
++++ b/lymnet/farmserve/ramroot_other.go
+@@ -12,3 +12,7 @@ var errNoTmpfs = errors.New("farmserve: the RAM root needs Linux")
+ func mountTmpfs(string, string) error { return errNoTmpfs }
+ 
+ func (r *ramRoot) freeMB() (int64, error) { return 0, errNoTmpfs }
++
++func (r *ramRoot) sizeMB() (int64, error) { return 0, errNoTmpfs }
++
++func resizeTmpfs(string, int64) error { return errNoTmpfs }
+diff --git a/lymnet/farmserve/rootrules.go b/lymnet/farmserve/rootrules.go
+index 3615cbb25..2b5beae36 100644
+--- a/lymnet/farmserve/rootrules.go
++++ b/lymnet/farmserve/rootrules.go
+@@ -11,9 +11,9 @@ import (
+ 	"github.com/Knatte18/lymnet/netdirs"
+ )
+ 
+-// pressureFacts is what was read of the RAM root's free space and caches.
++// pressureFacts is what was read of the RAM root's free space, size and caches.
+ type pressureFacts struct {
+-	freeMB, heldMB, boundMB int64
++	freeMB, sizeMB, heldMB, boundMB int64
+ }
+ 
+ // floorPressure returns how free space under its floor weighs on a grant: it holds the grant and marks a live trim due.
+@@ -22,7 +22,7 @@ func floorPressure(f pressureFacts) (rootPressure, bool) {
+ 	if f.freeMB >= minFreeMB {
+ 		return rootPressure{}, false
+ 	}
+-	hold := fmt.Sprintf("the RAM root has %d MB free, under its floor of %d MB", f.freeMB, minFreeMB)
++	hold := fmt.Sprintf("the RAM root has %d MB free of %d MB, under its floor of %d MB", f.freeMB, f.sizeMB, minFreeMB)
+ 	return rootPressure{hold: hold, pastMark: true}, true
+ }
+ 
+@@ -72,8 +72,8 @@ func weighRoot(f weighFacts) (answer admission, markConsumed, checkDue bool) {
+ 
+ // busyFacts is what was read of the RAM root right after a trim.
+ type busyFacts struct {
+-	freeMB  int64
+-	ownUser bool
++	freeMB, sizeMB int64
++	ownUser        bool
+ }
+ 
+ // busyAfterTrim refuses as busy a root whose free space is still under its floor after a trim, and grants otherwise.
+@@ -87,7 +87,7 @@ func busyAfterTrim(f busyFacts) admission {
+ 	if f.ownUser {
+ 		stuck = "end the farm server on that machine, then run `lym machine start` there, which starts it with an empty RAM root"
+ 	}
+-	return admission{refusal: fmt.Sprintf("busy: the farm's RAM root has %d MB free after a trim, under %d MB; "+
++	return admission{refusal: fmt.Sprintf("busy: the farm's RAM root has %d MB free of %d MB after a trim, under %d MB; "+
+ 		"way forward: a later run is granted once the farm's other runs free their space; when it stays busy, %s",
+-		f.freeMB, minFreeMB, stuck)}
++		f.freeMB, f.sizeMB, minFreeMB, stuck)}
+ }
+diff --git a/lymnet/farmserve/scheduler.go b/lymnet/farmserve/scheduler.go
+index b74c4f272..846dc9cdb 100644
+--- a/lymnet/farmserve/scheduler.go
++++ b/lymnet/farmserve/scheduler.go
+@@ -58,6 +58,8 @@ type rootGauge interface {
+ 	trimLive(since time.Time)
+ 	// freeMB returns the root's free space in MB.
+ 	freeMB() (int64, error)
++	// sizeMB returns the root's size in MB.
++	sizeMB() (int64, error)
+ }
+ 
+ // scheduler hands out the farm's slots to the runs of every caller, a higher priority first and then by arrival.
+@@ -467,10 +469,14 @@ func (s *scheduler) weigh(measured measurement) admission {
+ 		return answer
+ 	}
+ 	free, err := s.root.freeMB()
++	var size int64
++	if err == nil {
++		size, err = s.root.sizeMB()
++	}
+ 	if err != nil {
+ 		return admission{refusal: noRootRefusal(err, s.ownUser)}
+ 	}
+-	return busyAfterTrim(busyFacts{freeMB: free, ownUser: s.ownUser})
++	return busyAfterTrim(busyFacts{freeMB: free, sizeMB: size, ownUser: s.ownUser})
+ }
+ 
+ // noRootRefusal returns the refusal of a farm whose RAM root cannot be read, err saying why.
+@@ -522,7 +528,8 @@ func (s *scheduler) watch() (<-chan struct{}, func()) {
+ // With a peer it keeps the entries of callers whose key starts with `<peer>/`,
+ // and its slot count is the farm's less the slots other peers' runs hold.
+ // With an empty peer it returns the whole farm: every holder and request, and the farm's slot count.
+-// The hold and the farm's pool are reported whatever the peer.
++// The hold, the farm's pool and the RAM root's size and free space are reported whatever the peer.
++// A RAM root that cannot be read reports neither its size nor its free space.
+ func (s *scheduler) report(peer string) farmwire.QueueReport {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -550,5 +557,14 @@ func (s *scheduler) report(peer string) farmwire.QueueReport {
+ 	}
+ 	// A pool that shrank below the other peers' holdings leaves this peer none, never a negative count.
+ 	slots = max(slots, 0)
+-	return farmwire.QueueReport{Slots: slots, Pool: s.slots, Holders: describe(s.holders), Queued: describe(s.queue), Hold: s.hold}
++	report := farmwire.QueueReport{Slots: slots, Pool: s.slots, Holders: describe(s.holders), Queued: describe(s.queue), Hold: s.hold}
++	free, err := s.root.freeMB()
++	var size int64
++	if err == nil {
++		size, err = s.root.sizeMB()
++	}
++	if err == nil {
++		report.RAMRootMB, report.RAMRootFreeMB = size, free
++	}
++	return report
+ }
+diff --git a/lymnet/farmserve/scheduler_test.go b/lymnet/farmserve/scheduler_test.go
+index 4f7600d1a..68e2626ec 100644
+--- a/lymnet/farmserve/scheduler_test.go
++++ b/lymnet/farmserve/scheduler_test.go
+@@ -14,11 +14,11 @@ import (
+ 	"github.com/Knatte18/lymnet/testkit/tiercheck"
+ )
+ 
+-// fakeRoot is a RAM root gauge whose free space and caches the test sets.
++// fakeRoot is a RAM root gauge whose free space, size and caches the test sets.
+ // It is safe for concurrent reads; a test changes it only while no other goroutine uses it.
+ type fakeRoot struct {
+-	free    int64
+-	freeErr error
++	free, size int64
++	freeErr    error
+ 	// over says the caches are over their bound, until a trim or a live trim that brings them under it.
+ 	over bool
+ 	// pastMark says the caches are past their low mark, until a trim or a live trim.
+@@ -70,6 +70,8 @@ func inlineLiveTrims(s *scheduler) *scheduler {
+ 
+ func (f *fakeRoot) freeMB() (int64, error) { return f.free, f.freeErr }
+ 
++func (f *fakeRoot) sizeMB() (int64, error) { return f.size, f.freeErr }
++
+ // answerLog records the answers of a scheduler in the order they came.
+ type answerLog struct{ answers []farmwire.LeaseAnswer }
+ 
+@@ -102,7 +104,7 @@ func TestScheduler(t *testing.T) {
+ 	started := time.Unix(100, 0)
+ 	clock := func() time.Time { return started }
+ 	schedulerOf := func(slots int, free int64, freeErr error) *scheduler {
+-		return inlineLiveTrims(newScheduler(slots, &fakeRoot{free: free, freeErr: freeErr}, clock))
++		return inlineLiveTrims(newScheduler(slots, &fakeRoot{free: free, size: 16384, freeErr: freeErr}, clock))
+ 	}
+ 	checkGrants := func(t *testing.T, log *answerLog, want ...uint32) {
+ 		t.Helper()
+@@ -118,8 +120,8 @@ func TestScheduler(t *testing.T) {
+ 		under bool
+ 		want  rootPressure
+ 	}{
+-		{"FreeSpaceUnderTheFloorHolds", pressureFacts{freeMB: 4095}, true,
+-			rootPressure{hold: "the RAM root has 4095 MB free, under its floor of 4096 MB", pastMark: true}},
++		{"FreeSpaceUnderTheFloorHolds", pressureFacts{freeMB: 4095, sizeMB: 32768}, true,
++			rootPressure{hold: "the RAM root has 4095 MB free of 32768 MB, under its floor of 4096 MB", pastMark: true}},
+ 		{"CachesOverTheirBoundHold", pressureFacts{freeMB: 4096, heldMB: 101, boundMB: 100}, false,
+ 			rootPressure{hold: "the caches hold 101 MB, over their bound of 100 MB", pastMark: true}},
+ 		{"CachesPastTheirLowMarkMarkALiveTrim", pressureFacts{freeMB: 8000, heldMB: 81, boundMB: 100}, false,
+@@ -178,10 +180,10 @@ func TestScheduler(t *testing.T) {
+ 		want []string
+ 	}{
+ 		{"FreeSpaceBackAtTheFloorGrants", busyFacts{freeMB: 4096}, nil},
+-		{"AFarmUsersBusyRefusalNamesTheCacheDirectories", busyFacts{freeMB: 4000},
+-			[]string{"busy: the farm's RAM root has 4000 MB free", "remove the cache directories"}},
+-		{"AnOwnUsersBusyRefusalRestartsTheServer", busyFacts{freeMB: 4000, ownUser: true},
+-			[]string{"busy: the farm's RAM root has 4000 MB free", "end the farm server on that machine"}},
++		{"AFarmUsersBusyRefusalNamesTheCacheDirectories", busyFacts{freeMB: 4000, sizeMB: 16384},
++			[]string{"busy: the farm's RAM root has 4000 MB free of 16384 MB", "remove the cache directories"}},
++		{"AnOwnUsersBusyRefusalRestartsTheServer", busyFacts{freeMB: 4000, sizeMB: 16384, ownUser: true},
++			[]string{"busy: the farm's RAM root has 4000 MB free of 16384 MB", "end the farm server on that machine"}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+@@ -309,12 +311,13 @@ func TestScheduler(t *testing.T) {
+ 		want      []string
+ 		wantTrims int
+ 	}{
+-		{"FreeSpaceShortAfterATrimAnswersBusy", 4000, nil, []string{"busy", "4000 MB free after a trim", "gocache", "gomodcache"}, 1},
++		{"FreeSpaceShortAfterATrimAnswersBusy", 4000, nil,
++			[]string{"busy", "4000 MB free of 16384 MB after a trim", "gocache", "gomodcache"}, 1},
+ 		{"AnUnreadableRootRefuses", 0, errors.New("no RAM root at /srv/lf"), []string{"RAM root at /srv/lf", "way forward"}, 0},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			root := &fakeRoot{free: tt.free, freeErr: tt.freeErr}
++			root := &fakeRoot{free: tt.free, size: 16384, freeErr: tt.freeErr}
+ 			s, log := inlineLiveTrims(newScheduler(2, root, clock)), &answerLog{}
+ 
+ 			log.ask(s, 1, 1, 0)
+@@ -478,6 +481,9 @@ func TestScheduler(t *testing.T) {
+ 		if got.Slots != 1 || got.Pool != 1 || len(got.Holders) != 1 || got.Holders[0] != want || len(got.Queued) != 1 {
+ 			t.Errorf("report() = %+v; want 1 slot, a pool of 1, the holder %+v and one queued request", got, want)
+ 		}
++		if got.RAMRootMB != 16384 || got.RAMRootFreeMB != 8000 {
++			t.Errorf("report() RAM root = %d MB with %d MB free; want 16384 MB with 8000 MB free", got.RAMRootMB, got.RAMRootFreeMB)
++		}
+ 	})
+ 
+ 	t.Run("ARaisedPoolGrantsTheRequestThatWaited", func(t *testing.T) {
+diff --git a/lymnet/farmserve/serve.go b/lymnet/farmserve/serve.go
+index 31b3fc549..3964fe54d 100644
+--- a/lymnet/farmserve/serve.go
++++ b/lymnet/farmserve/serve.go
+@@ -26,9 +26,6 @@ import (
+ 	"github.com/Knatte18/lymnet/spawn"
+ )
+ 
+-// threadsPerSlot is how many hardware threads one run slot takes.
+-const threadsPerSlot = 8
+-
+ // dialTimeout bounds one dial of a candidate address,
+ // so a candidate that does not answer delays a dial pass by no more than this.
+ const dialTimeout = 15 * time.Second
+@@ -47,6 +44,10 @@ type Options struct {
+ 	RAMRoot string
+ 	// RAMRootSize is the size of that mount, in the form the tmpfs mount option takes.
+ 	RAMRootSize string
++	// SizeRAMRoot returns the size in MB the RAM root is to have, read again before each weighing of a grant.
++	// The server mounts the root again at that size when it differs from the size the root has.
++	// Nil keeps the root at the size it has, as a root the farm machine mounted for the farm user stays.
++	SizeRAMRoot func() (int64, error)
+ 	// CacheBoundMB bounds what the root's Go caches, prebuilt binaries and log hold together, in MB;
+ 	// 0 means DefaultCacheBoundMB.
+ 	CacheBoundMB int64
+@@ -149,13 +150,6 @@ func DefaultBackoff() Backoff {
+ 	return Backoff{First: time.Second, Max: farmwire.RedialBackoffCeiling}
+ }
+ 
+-// DefaultSlots returns the run slots that suit a machine with threads hardware threads:
+-// two per 16 threads, and at least one.
+-// It is the count an operator weighs the sum of a machine's approved caps against.
+-func DefaultSlots(threads int) int {
+-	return max(1, threads/threadsPerSlot)
+-}
+-
+ // BuildID returns the identity of the farm server binary at path: its SHA-256 in hex.
+ func BuildID(path string) (string, error) {
+ 	return lymrelease.FileSHA256(path)
+@@ -173,6 +167,7 @@ func BuildID(path string) (string, error) {
+ // Only then does it remove the staging directories an earlier server left in any language's toolchain directory.
+ // A RAM root it can neither find mounted nor mount is warned about, and it serves without one.
+ // A RAM root it keeps then gets the server's log lines, and its runners' standard error, in a log of its own.
++// With opts.SizeRAMRoot set, it mounts that root again at the size it returns before each weighing of a grant.
+ // It keeps the status record of the runs for peers while it serves.
+ // Every runner masks the install directory and the status directory.
+ // It sees of the RAM root its own run and its peer's caches alone.
+@@ -485,6 +480,7 @@ func prepareRAMRoot(opts Options) *ramRoot {
+ 	}
+ 	root.sharedCaches = opts.SharedCaches
+ 	root.jobs = opts.Jobs
++	root.wantMB = opts.SizeRAMRoot
+ 	if opts.OwnUser != nil {
+ 		root.own = &ownStores{installDir: opts.InstallDir, ids: opts.OwnUser.IDs}
+ 	}
+diff --git a/lymnet/farmserve/serve_test.go b/lymnet/farmserve/serve_test.go
+index f8e7b1717..759ca5450 100644
+--- a/lymnet/farmserve/serve_test.go
++++ b/lymnet/farmserve/serve_test.go
+@@ -943,13 +943,3 @@ func TestRun(t *testing.T) {
+ 		}
+ 	})
+ }
+-
+-func TestDefaultSlots(t *testing.T) {
+-	tiercheck.Require(t, 0)
+-	t.Parallel()
+-	for _, tt := range []struct{ threads, want int }{{1, 1}, {8, 1}, {16, 2}, {24, 3}, {32, 4}} {
+-		if got := DefaultSlots(tt.threads); got != tt.want {
+-			t.Errorf("DefaultSlots(%d) = %d; want %d", tt.threads, got, tt.want)
+-		}
+-	}
+-}
+diff --git a/lymnet/farmserve/trim.go b/lymnet/farmserve/trim.go
+index bd2cd0aa3..64fb32ad7 100644
+--- a/lymnet/farmserve/trim.go
++++ b/lymnet/farmserve/trim.go
+@@ -115,13 +115,19 @@ func liveTrimmable(item cacheItem, unusedSince time.Time) bool {
+ // pressure returns how the caches weigh on the next grant.
+ // It holds the grant for the root's free space under its floor, or for the caches over their bound.
+ // It marks a live trim due for either, and for caches past their low mark.
+-// It returns an error when the root's free space cannot be read.
++// It first mounts the root again at the size it is to have.
++// It returns an error when the root's free space or size cannot be read.
+ func (r *ramRoot) pressure() (rootPressure, error) {
++	r.fitSize()
+ 	free, err := r.freeMB()
+ 	if err != nil {
+ 		return rootPressure{}, err
+ 	}
+-	if pressure, under := floorPressure(pressureFacts{freeMB: free}); under {
++	size, err := r.sizeMB()
++	if err != nil {
++		return rootPressure{}, err
++	}
++	if pressure, under := floorPressure(pressureFacts{freeMB: free, sizeMB: size}); under {
+ 		return pressure, nil
+ 	}
+ 	items, err := r.cacheItems(nil)
+diff --git a/lymnet/farmwire/pairing_test.go b/lymnet/farmwire/pairing_test.go
+index 3fbb21b10..fa1f17943 100644
+--- a/lymnet/farmwire/pairing_test.go
++++ b/lymnet/farmwire/pairing_test.go
+@@ -239,7 +239,10 @@ func TestDecodePairing(t *testing.T) {
+ 				"crash_reports,omitempty", "extra_toolchains,omitempty",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+-			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty", "refusal,omitempty", "pool,omitempty"}},
++			{farmwire.QueueReport{}, []string{
++				"slots", "holders", "queued", "hold,omitempty", "refusal,omitempty", "pool,omitempty",
++				"ram_root_mb,omitempty", "ram_root_free_mb,omitempty",
++			}},
+ 			{farmwire.SocketMessage{}, []string{
+ 				"kind", "protocol_version", "lease_request,omitempty", "lease_answer,omitempty",
+ 				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "results_chunk,omitempty",
+diff --git a/lymnet/farmwire/runmessages.go b/lymnet/farmwire/runmessages.go
+index 7fea65f07..bcc89a9b0 100644
+--- a/lymnet/farmwire/runmessages.go
++++ b/lymnet/farmwire/runmessages.go
+@@ -262,6 +262,10 @@ type QueueReport struct {
+ 	Refusal string `json:"refusal,omitempty"`
+ 	// Pool is the farm's whole slot count: the sum of the caps of the peers it approves, 0 from a farm of an earlier build.
+ 	Pool int `json:"pool,omitempty"`
++	// RAMRootMB and RAMRootFreeMB are the size and the free space in MB of the farm's RAM root, as read for this report.
++	// Both are 0 from a farm whose RAM root cannot be read, and from a farm of an earlier build.
++	RAMRootMB     int64 `json:"ram_root_mb,omitempty"`
++	RAMRootFreeMB int64 `json:"ram_root_free_mb,omitempty"`
+ }
+ 
+ // SocketMessage is the envelope of every message on the listener's unix socket.
+diff --git a/lymnet/netdirs/farmnames.go b/lymnet/netdirs/farmnames.go
+index 7e479a623..e92449edc 100644
+--- a/lymnet/netdirs/farmnames.go
++++ b/lymnet/netdirs/farmnames.go
+@@ -40,9 +40,6 @@ const FarmDpkgStatusFile = "/var/lib/dpkg/status"
+ // and its path is short so that a unix socket path below a run directory stays within limits.
+ const FarmRAMRootDir = "/srv/lf"
+ 
+-// FarmRAMRootSize is the size of the tmpfs mounted at the farm's RAM root, in the form the tmpfs mount option takes.
+-const FarmRAMRootSize = "16g"
+-
+ // FarmStatusRecordName is the status record in the farm status directory of either mode.
+ // It names each run the farm server runs for a peer, and the server rewrites it at every change.
+ const FarmStatusRecordName = "peer-runs.json"
+diff --git a/lymnet/netdirs/netdirs.go b/lymnet/netdirs/netdirs.go
+index 63d34357f..7701e4798 100644
+--- a/lymnet/netdirs/netdirs.go
++++ b/lymnet/netdirs/netdirs.go
+@@ -95,12 +95,15 @@ const FarmSetupRecordDir = "/var/lib/lymfarm-setup"
+ const PeerSetupRecordName = "peer-setup.json"
+ 
+ // WindowsSetupRecordName is the file in the setup record directory that the Windows host script writes as its last step.
+-// It holds the script's revision and the port it set.
++// It holds the script's revision, the port it set and the size of the RAM root it mounted.
+ const WindowsSetupRecordName = "windows-setup.json"
+ 
+ // BootIDFile is the file that holds the id of the machine's current boot, which differs after every boot.
+ const BootIDFile = "/proc/sys/kernel/random/boot_id"
+ 
++// MemInfoFile is the file whose MemTotal line holds the machine's memory, which sizes the farm's RAM root.
++const MemInfoFile = "/proc/meminfo"
++
+ // PeerKeyPrefix opens the name of this machine's key for a peer in the credential directory;
+ // the peer's machine name follows it, and the public half sits beside it with a `.pub` suffix.
+ const PeerKeyPrefix = "peer-"
+diff --git a/lymnet/peerengine/dirs.go b/lymnet/peerengine/dirs.go
+index c56b5ff12..ffd21df07 100644
+--- a/lymnet/peerengine/dirs.go
++++ b/lymnet/peerengine/dirs.go
+@@ -41,6 +41,9 @@ type Dirs struct {
+ 	// DpkgStatus is the dpkg status file the base packages are checked in.
+ 	// Empty checks no package, and so does a missing file, as on a machine with no dpkg.
+ 	DpkgStatus string
++	// MemInfo is the file, in the form of /proc/meminfo, that the machine's memory is read from to size the RAM root.
++	// Empty leaves the size of the RAM root the Windows script mounted unchecked.
++	MemInfo string
+ }
+ 
+ // UserDirs returns the places of the user whose per-user lym state directory is state.
+@@ -53,6 +56,7 @@ func UserDirs(state string) Dirs {
+ 		SetupRecordDir: netdirs.FarmSetupRecordDir,
+ 		BootIDFile:     netdirs.BootIDFile,
+ 		DpkgStatus:     netdirs.FarmDpkgStatusFile,
++		MemInfo:        netdirs.MemInfoFile,
+ 	}
+ }
+ 
+diff --git a/lymnet/peerengine/doc.go b/lymnet/peerengine/doc.go
+index a6eb5478d..7692594e6 100644
+--- a/lymnet/peerengine/doc.go
++++ b/lymnet/peerengine/doc.go
+@@ -11,8 +11,16 @@
+ // It also holds the switch that stops this machine taking new work and the serving mode.
+ // It also holds the language rows kept off this machine, whose gates never run here for its own hubs or its peers'.
+ // SetKeptOff keeps a row off or lets it run again, and the policy carries the same rows.
++// It also holds the size the operator set for the farm's RAM root, which SetRAMRoot sets or drops.
+ // Ports are pinned from one range, lowest free first, distinct across every peer.
+ //
++// The farm's RAM root is sized from the machine's memory, which MachineMemoryMB reads from /proc/meminfo.
++// The size is that memory less what the run slots' test processes and the machine's own processes take.
++// It is never under FarmRAMRootLeastMB.
++// A size the operator set stands in its place, never under that least size either.
++// The slots are the sum of the approved peers' caps, or DefaultSlots of the machine's threads while none is approved.
++// SizeRAMRoot applies those rules to a record, and MemoryNeedMB names the memory a root of a size needs beside its slots.
++//
+ // An offer token carries the public facts a machine needs to approve another.
+ // Those are its name, its public key for that peer, its SSH destination, the release key it trusts and its serving mode.
+ // They include its hubs that admit the peer, each with its origin and OS packages.
+@@ -63,10 +71,14 @@
+ // It makes the release share too, owned by the operator's user, which the peer service copies the machine's release into.
+ // The Windows script serves a farm machine in WSL.
+ // It creates the farm user and its directories, and installs no package.
++// It raises WSL's memory to the Windows host's memory less a reserve for Windows.
++// That target is never under what the least RAM root, or the one the operator set, needs beside the slots.
++// It sizes the RAM root from WSL's memory as it runs, writes its line in /etc/fstab and mounts it again at that size.
+ // It registers the one logon task that holds WSL up and points the SSH and discovery ports at it.
+ // It ends by taking up the farm user.
+ // A script's last step writes its setup record under netdirs.FarmSetupRecordDir.
+ // The peer setup record holds the script's revision, the boot it ran in and the SSH port it set.
++// The Windows script's record holds its revision, the SSH port it set and the size of the RAM root it mounted.
+ // PeerSetupRevision and WindowsSetupRevision name the revisions, which rise only when a script itself changes.
+ // A revoked peer's connection may still listen on its ports, so they stay parked in the record's revoked entries.
+ // An entry is freed once the record's revision is KeysDropInRevision or later,
+@@ -84,6 +96,8 @@
+ // It then writes the root steps and syncs the policy, and names each root step the machine lacks.
+ // An own-user machine has no farm user, so Start writes it no Windows script.
+ // LackingRootSteps names the Windows script when its record is missing, below its revision or names another port.
++// It names it too when the RAM root it mounted differs in size from the one SizeRAMRoot gives now.
++// While no size is set, a difference within a small tolerance does not count.
+ // It never names it in own-user mode.
+ // In farm-user mode it names the peer setup script on the same grounds.
+ // It names the peer setup script too when dpkg's status lacks a base package or one of an approved hub.
+diff --git a/lymnet/peerengine/peerengine_test.go b/lymnet/peerengine/peerengine_test.go
+index f318d4dae..5dbf3db8d 100644
+--- a/lymnet/peerengine/peerengine_test.go
++++ b/lymnet/peerengine/peerengine_test.go
+@@ -662,7 +662,7 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 	const distro, operator = "Ubuntu-24.04", "operator"
+ 	scripts, err := peerengine.WriteRootSteps(dirs, peerengine.RootSteps{
+ 		Port: "2222", FarmUser: true, WSL: true, Distro: distro, User: operator,
+-		HubRecords: "/home/*/.lym/hubs/*.json", HubPathKey: "hub_path",
++		HubRecords: "/home/*/.lym/hubs/*.json", HubPathKey: "hub_path", Slots: 4,
+ 	})
+ 	if err != nil {
+ 		t.Fatalf("WriteRootSteps() failed: %v", err)
+@@ -759,6 +759,15 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		}
+ 		for _, want := range []string{
+ 			"Unregister-ScheduledTask", "lymfarm-setup.cmd", "lymfarm SSH", "-LogonType Interactive", "-RunLevel Highest",
++			// A RAM root of the least 16384 MB beside 4 slots of 2048 MB and 4096 MB for the distribution: 28 GB.
++			// Windows keeps 8192 MB of the host's memory.
++			"$gb=[Math]::Max([int64]28,[int64][Math]::Floor(($hostmb-8192)/1024))", "elseif ($have -lt $gb*1024)",
++			"'vmIdleTimeout=-1','swap=0'", "$keys+=('memory='+$gb+'GB')",
++			"case $r in ''|*[!0-9]*) echo cannot read the size of /srv/lf >&2; exit 1;; esac;",
++			"s=0; [ $s -gt 0 ] || s=$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) / 1024 - 12288 )); [ $s -ge 16384 ] || s=16384;",
++			"[ $s -le 16384 ] || [ $s -le $m ] || {",
++			"if mountpoint -q /srv/lf; then mount -o remount,size=${s}m /srv/lf; else mount /srv/lf; fi",
++			`\042ram_root_mb\042:%%s\175\n' $r >$f`,
+ 		} {
+ 			if !strings.Contains(windows, want) {
+ 				t.Errorf("the Windows script lacks %q", want)
+@@ -786,7 +795,8 @@ func TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot(t *testing.T)
+ 		}
+ 		for _, name := range []string{"hubcheck", "distro", "user", "farmuser", "port", "disc", "task", "log", "hold",
+ 			"minutes", "earlier", "keeper", "keeperhold", "logon", "watchtitle", "watch", "install", "toolchains",
+-			"ramroot", "ramsize", "recorddir", "recordfile", "revision", "lym"} {
++			"ramroot", "ramsize", "override", "least", "runsmb", "rootmb", "slots", "wslgb", "windowsreservemb", "meminfo",
++			"recorddir", "recordfile", "revision", "lym"} {
+ 			if placeholder := "{" + name + "}"; strings.Contains(windows, placeholder) || strings.Contains(logon, placeholder) {
+ 				t.Errorf("the Windows script or its logon command still holds the placeholder %s", placeholder)
+ 			}
+diff --git a/lymnet/peerengine/ramroot.go b/lymnet/peerengine/ramroot.go
+new file mode 100644
+index 000000000..de8484824
+--- /dev/null
++++ b/lymnet/peerengine/ramroot.go
+@@ -0,0 +1,128 @@
++// ramroot.go sizes the farm's RAM root from the farm machine's memory, its run slots and the size the operator set.
++
++package peerengine
++
++import (
++	"fmt"
++	"os"
++	"strconv"
++	"strings"
++
++	"github.com/Knatte18/lymnet/internal/records"
++)
++
++const (
++	// FarmRAMRootLeastMB is the least size of the farm's RAM root in MB, whatever memory the machine has.
++	FarmRAMRootLeastMB = 16 << 10
++	// slotMemoryMB is the memory in MB the test processes of one run slot are taken to need.
++	slotMemoryMB = 2 << 10
++	// machineReserveMB is the memory in MB kept for the farm machine's own processes beside the runs and the RAM root.
++	machineReserveMB = 4 << 10
++	// windowsReserveMB is the memory in MB of a WSL farm machine's Windows host kept for Windows beside WSL.
++	windowsReserveMB = 8 << 10
++	// ramRootSizeToleranceMB is the largest difference in MB that counts as none between a mounted root and a sized one.
++	// The memory WSL reports can shift by a few MB between kernel builds, which moves the size with it.
++	ramRootSizeToleranceMB = 256
++	// threadsPerSlot is how many hardware threads one run slot takes.
++	threadsPerSlot = 8
++)
++
++// DefaultSlots returns the run slots that suit a machine with threads hardware threads:
++// two per 16 threads, and at least one.
++// It is the count an operator weighs the sum of a machine's approved caps against.
++func DefaultSlots(threads int) int {
++	return max(1, threads/threadsPerSlot)
++}
++
++// RAMRootSlots returns the run slots the RAM root leaves memory for:
++// the sum of the approved peers' caps, or two per 16 threads, and at least one, while the record approves no peer.
++func RAMRootSlots(record Record, threads int) int {
++	if pool := record.Pool(); pool > 0 {
++		return pool
++	}
++	return DefaultSlots(threads)
++}
++
++// RAMRootMB returns the size in MB of the RAM root of a machine with memoryMB of memory and slots run slots.
++// It is overrideMB, the size the operator set, when that is above 0.
++// Otherwise it is the memory the slots' test processes and the machine's own processes leave.
++// It is never below the least RAM root size.
++func RAMRootMB(memoryMB int64, slots int, overrideMB int64) int64 {
++	size := memoryMB - runsMemoryMB(slots)
++	if overrideMB > 0 {
++		size = overrideMB
++	}
++	return max(FarmRAMRootLeastMB, size)
++}
++
++// MemoryNeedMB returns the memory in MB a machine needs for a RAM root of rootMB beside slots run slots.
++func MemoryNeedMB(rootMB int64, slots int) int64 {
++	return rootMB + runsMemoryMB(slots)
++}
++
++// runsMemoryMB returns the memory in MB the test processes of slots run slots and the machine's own processes take.
++func runsMemoryMB(slots int) int64 {
++	return int64(slots)*slotMemoryMB + machineReserveMB
++}
++
++// MachineMemoryMB returns the machine's memory in MB.
++// It reads the MemTotal line of meminfo, a file in the form of /proc/meminfo.
++func MachineMemoryMB(meminfo string) (int64, error) {
++	content, err := os.ReadFile(meminfo)
++	if err != nil {
++		return 0, fmt.Errorf("read the machine's memory: %w", err)
++	}
++	for line := range strings.Lines(string(content)) {
++		fields := strings.Fields(line)
++		if len(fields) != 3 || fields[0] != "MemTotal:" || fields[2] != "kB" {
++			continue
++		}
++		kilobytes, err := strconv.ParseInt(fields[1], 10, 64)
++		if err != nil {
++			return 0, fmt.Errorf("read the machine's memory: MemTotal %q in %s is no number", fields[1], meminfo)
++		}
++		return kilobytes >> 10, nil
++	}
++	return 0, fmt.Errorf("read the machine's memory: %s holds no MemTotal line in kB", meminfo)
++}
++
++// RAMRootSize is the size of a machine's RAM root and what it is sized from.
++type RAMRootSize struct {
++	// MB is the size of the RAM root in MB.
++	MB int64
++	// MemoryMB is the machine's memory in MB.
++	MemoryMB int64
++	// Slots are the run slots the size leaves memory for.
++	Slots int
++	// OverrideMB is the size the operator set, 0 while the size follows the machine's memory.
++	OverrideMB int64
++}
++
++// SizeRAMRoot returns the size of this machine's RAM root as record, the machine's memory and threads call for.
++// threads is the machine's hardware thread count, which sizes the slots while the record approves no peer.
++func SizeRAMRoot(dirs Dirs, record Record, threads int) (RAMRootSize, error) {
++	memory, err := MachineMemoryMB(dirs.MemInfo)
++	if err != nil {
++		return RAMRootSize{}, err
++	}
++	slots := RAMRootSlots(record, threads)
++	return RAMRootSize{
++		MB: RAMRootMB(memory, slots, record.RAMRootMB), MemoryMB: memory, Slots: slots, OverrideMB: record.RAMRootMB,
++	}, nil
++}
++
++// SetRAMRoot records sizeMB as the size of this machine's RAM root, or 0 to size it from the machine's memory again.
++// It returns the written record, taken under the record's lock.
++func SetRAMRoot(dirs Dirs, sizeMB int64) (Record, error) {
++	var result Record
++	err := records.UpdateJSON(dirs.RecordPath(), dirs.recordLockPath(), func(current Record, _ bool) (Record, error) {
++		next := dropFreedParks(dirs, current)
++		next.RAMRootMB = max(sizeMB, 0)
++		result = next
++		return next, nil
++	})
++	if err != nil {
++		return Record{}, err
++	}
++	return result, nil
++}
+diff --git a/lymnet/peerengine/ramroot_test.go b/lymnet/peerengine/ramroot_test.go
+new file mode 100644
+index 000000000..192f5f590
+--- /dev/null
++++ b/lymnet/peerengine/ramroot_test.go
+@@ -0,0 +1,122 @@
++// ramroot_test.go covers how the farm's RAM root is sized from the memory, the slots and the size the operator set.
++
++package peerengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/lymnet/peerengine"
++	"github.com/Knatte18/lymnet/testkit/tiercheck"
++)
++
++// writeMemInfo writes content as a file in the form of /proc/meminfo and returns its path.
++func writeMemInfo(t *testing.T, content string) string {
++	t.Helper()
++	path := filepath.Join(t.TempDir(), "meminfo")
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	return path
++}
++
++func TestRAMRootSizing(t *testing.T) {
++	tiercheck.Require(t, 0)
++	t.Parallel()
++
++	t.Run("DefaultSlots", func(t *testing.T) {
++		t.Parallel()
++		for _, tt := range []struct{ threads, want int }{{1, 1}, {8, 1}, {16, 2}, {24, 3}, {32, 4}} {
++			if got := peerengine.DefaultSlots(tt.threads); got != tt.want {
++				t.Errorf("DefaultSlots(%d) = %d; want %d", tt.threads, got, tt.want)
++			}
++		}
++	})
++
++	t.Run("SizeAndNeed", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name                string
++			memoryMB            int64
++			slots               int
++			overrideMB, wantMB  int64
++			wantNeedOfLeastRoot int64
++		}{
++			// 65536 less 12 slots of 2048 and 4096 for the machine.
++			{"ALargeMachineTakesWhatTheSlotsLeave", 65536, 12, 0, 36864, 45056},
++			{"ASmallMachineKeepsTheLeastSize", 32768, 12, 0, 16384, 45056},
++			{"ASetSizeStands", 65536, 12, 20000, 20000, 45056},
++			{"ASetSizeUnderTheLeastTakesTheLeast", 65536, 12, 8192, 16384, 45056},
++			{"OneSlot", 49152, 1, 0, 43008, 22528},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				if got := peerengine.RAMRootMB(tt.memoryMB, tt.slots, tt.overrideMB); got != tt.wantMB {
++					t.Errorf("RAMRootMB(%d, %d, %d) = %d; want %d", tt.memoryMB, tt.slots, tt.overrideMB, got, tt.wantMB)
++				}
++				if got := peerengine.MemoryNeedMB(peerengine.FarmRAMRootLeastMB, tt.slots); got != tt.wantNeedOfLeastRoot {
++					t.Errorf("MemoryNeedMB(%d, %d) = %d; want %d", peerengine.FarmRAMRootLeastMB, tt.slots, got, tt.wantNeedOfLeastRoot)
++				}
++			})
++		}
++	})
++
++	t.Run("MachineMemory", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name    string
++			content string
++			want    int64
++			// wantErr is what the error holds, "" for none.
++			wantErr string
++		}{
++			{"TheMemTotalLineInMB", "MemTotal:       65863212 kB\nMemFree:        1000 kB\n", 64319, ""},
++			{"NoMemTotalLine", "MemFree:        1000 kB\n", 0, "holds no MemTotal line"},
++			{"AMemTotalThatIsNoNumber", "MemTotal:       lots kB\n", 0, "is no number"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				got, err := peerengine.MachineMemoryMB(writeMemInfo(t, tt.content))
++				if got != tt.want || (tt.wantErr == "") != (err == nil) || err != nil && !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("MachineMemoryMB() = %d, %v; want %d and an error holding %q", got, err, tt.want, tt.wantErr)
++				}
++			})
++		}
++	})
++
++	t.Run("ASetSizeIsRecordedAndDropped", func(t *testing.T) {
++		t.Parallel()
++		dirs := machineDirs(t, 0, false)
++		// 48 GB.
++		dirs.MemInfo = writeMemInfo(t, "MemTotal:       50331648 kB\n")
++		// 32 threads and no approved peer size the root beside 4 slots: 49152 less 8192 and 4096.
++		const threads = 32
++		for _, step := range []struct {
++			setMB int64
++			want  peerengine.RAMRootSize
++		}{
++			{40000, peerengine.RAMRootSize{MB: 40000, MemoryMB: 49152, Slots: 4, OverrideMB: 40000}},
++			{0, peerengine.RAMRootSize{MB: 36864, MemoryMB: 49152, Slots: 4}},
++		} {
++			record, err := peerengine.SetRAMRoot(dirs, step.setMB)
++			if err != nil {
++				t.Fatalf("SetRAMRoot(%d) failed: %v", step.setMB, err)
++			}
++			read, err := peerengine.ReadRecord(dirs)
++			if err != nil {
++				t.Fatalf("ReadRecord() failed: %v", err)
++			}
++			if read.RAMRootMB != step.setMB || record.RAMRootMB != step.setMB {
++				t.Errorf("after SetRAMRoot(%d) the record holds %d and returned %d; want %d", step.setMB, read.RAMRootMB, record.RAMRootMB, step.setMB)
++			}
++			got, err := peerengine.SizeRAMRoot(dirs, read, threads)
++			if err != nil || got != step.want {
++				t.Errorf("SizeRAMRoot() after SetRAMRoot(%d) = %+v, %v; want %+v", step.setMB, got, err, step.want)
++			}
++		}
++	})
++}
+diff --git a/lymnet/peerengine/record.go b/lymnet/peerengine/record.go
+index 4ec4e95ef..cf20b78ab 100644
+--- a/lymnet/peerengine/record.go
++++ b/lymnet/peerengine/record.go
+@@ -1,5 +1,6 @@
+ // record.go holds the peer record's types and the verbs that change it.
+ // They approve, revoke, set a slot cap, switch serving on or off and keep a row off.
++// The verb that sets the RAM root's size lies with the sizing rules.
+ 
+ package peerengine
+ 
+@@ -101,6 +102,8 @@ type Record struct {
+ 	SSHPort string `json:"ssh_port,omitempty"`
+ 	// PeerService is set once a start has started the peer service.
+ 	PeerService bool `json:"peer_service,omitempty"`
++	// RAMRootMB is the size in MB the operator set for this machine's RAM root, 0 to size it from the machine's memory.
++	RAMRootMB int64 `json:"ram_root_mb,omitempty"`
+ }
+ 
+ // ReadRecord reads the peer record.
+diff --git a/lymnet/peerengine/setup.go b/lymnet/peerengine/setup.go
+index f2988a235..71d8e18d6 100644
+--- a/lymnet/peerengine/setup.go
++++ b/lymnet/peerengine/setup.go
+@@ -68,6 +68,10 @@ type RootSteps struct {
+ 	// HubPathKey is the key a hub's path has in those records, which the Windows script looks for there.
+ 	// Empty skips the hub check like an empty HubRecords.
+ 	HubPathKey string
++	// Slots are the run slots the Windows script leaves WSL's memory for beside the RAM root.
++	Slots int
++	// RAMRootMB is the RAM root size in MB the operator set, 0 to have the Windows script size it from WSL's memory.
++	RAMRootMB int64
+ }
+ 
+ // RootStepScripts holds the paths WriteRootSteps wrote its scripts to.
+diff --git a/lymnet/peerengine/setuprecord.go b/lymnet/peerengine/setuprecord.go
+index baf10f818..1ca1818fc 100644
+--- a/lymnet/peerengine/setuprecord.go
++++ b/lymnet/peerengine/setuprecord.go
+@@ -20,7 +20,7 @@ const (
+ 	PeerSetupRevision = 2
+ 	// WindowsSetupRevision is the revision the Windows script carries.
+ 	// It rises only when the script itself changes, never for an approval, a revoke, a keep-off or a serve.
+-	WindowsSetupRevision = 1
++	WindowsSetupRevision = 2
+ 	// KeysDropInRevision is the peer setup script revision at which the script first writes the keys-command drop-in.
+ 	// From it on, sshd no longer reads the key lines an earlier script wrote.
+ 	// A boot after that ends every connection of a revoked key.
+@@ -35,6 +35,8 @@ type SetupRecord struct {
+ 	Boot string `json:"boot"`
+ 	// Port is the SSH port the script set.
+ 	Port string `json:"port"`
++	// RAMRootMB is the size in MB of the RAM root the Windows script mounted, 0 in the peer setup script's record.
++	RAMRootMB int64 `json:"ram_root_mb,omitempty"`
+ }
+ 
+ // SetupRecords holds the records of the two root steps.
+diff --git a/lymnet/peerengine/start.go b/lymnet/peerengine/start.go
+index b0f711887..f733da3f2 100644
+--- a/lymnet/peerengine/start.go
++++ b/lymnet/peerengine/start.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
++	"runtime"
+ 	"slices"
+ 	"strings"
+ 
+@@ -81,6 +82,8 @@ type RootStep struct {
+ // The script installs the packages of every approved hub.
+ // A recorded name that is no Debian package name is refused, and no script is written.
+ // It writes the Windows script in WSL unless the recorded mode is own-user, which needs no farm user.
++// That script sizes the RAM root by the record's slots and set size.
++// While no peer is approved, this machine's thread count sizes the slots.
+ // Run again over the same machine it changes nothing that already holds.
+ func Start(dirs Dirs, request StartRequest) (StartResult, error) {
+ 	requested := ""
+@@ -132,6 +135,7 @@ func Start(dirs Dirs, request StartRequest) (StartResult, error) {
+ 		result.Scripts, err = WriteRootSteps(dirs, RootSteps{
+ 			Port: record.SSHPort, FarmUser: request.FarmUser, WSL: windows, Distro: request.Distro, User: request.User,
+ 			Packages: packages, HubRecords: request.HubRecords, HubPathKey: request.HubPathKey,
++			Slots: RAMRootSlots(record, runtime.NumCPU()), RAMRootMB: record.RAMRootMB,
+ 		})
+ 		if err != nil {
+ 			return StartResult{}, err
+@@ -153,6 +157,9 @@ func Start(dirs Dirs, request StartRequest) (StartResult, error) {
+ // LackingRootSteps returns the root steps the machine still has to run, the Windows script first.
+ // distro is the name of the WSL distribution, empty on a machine outside WSL, which has no Windows script.
+ // The Windows script is lacking when its record is missing, below WindowsSetupRevision or names another port.
++// It is also lacking when the RAM root it mounted differs in size from the one the machine calls for now:
++// the machine's memory, the slots or the size the operator set changed since it ran.
++// While no size is set, a difference within a small tolerance does not count.
+ // A machine in own-user mode never lacks it.
+ // The peer setup script, on a machine in farm-user mode, is lacking on the same grounds.
+ // It is also lacking when dpkg's status at Dirs.DpkgStatus lacks a base package or one of an approved hub.
+@@ -165,7 +172,13 @@ func LackingRootSteps(dirs Dirs, record Record, distro string) ([]RootStep, erro
+ 	port, _ := record.SetupPort()
+ 	var lacking []RootStep
+ 	if distro != "" && record.Mode != ModeOwnUser {
+-		if reason := staleSetupReason(setup.Windows, WindowsSetupRevision, port); reason != "" {
++		reason := staleSetupReason(setup.Windows, WindowsSetupRevision, port)
++		if reason == "" {
++			if reason, err = ramRootSizeReason(dirs, record, *setup.Windows); err != nil {
++				return nil, err
++			}
++		}
++		if reason != "" {
+ 			lacking = append(lacking, RootStep{
+ 				Name:    WindowsSetupStepName,
+ 				Command: "run as administrator: " + windowsHostPath(distro, dirs.WindowsSetupScriptPath()),
+@@ -205,6 +218,27 @@ func staleSetupReason(recorded *SetupRecord, revision int, port string) string {
+ 	return ""
+ }
+ 
++// ramRootSizeReason returns why the RAM root the Windows script recorded is not the size the machine calls for.
++// It returns "" when the sizes match, and when no memory file is set.
++// A size that follows the machine's memory also matches within a small tolerance.
++func ramRootSizeReason(dirs Dirs, record Record, recorded SetupRecord) (string, error) {
++	if dirs.MemInfo == "" {
++		return "", nil
++	}
++	size, err := SizeRAMRoot(dirs, record, runtime.NumCPU())
++	if err != nil {
++		return "", err
++	}
++	tolerance := int64(ramRootSizeToleranceMB)
++	if size.OverrideMB > 0 {
++		tolerance = 0
++	}
++	if difference := recorded.RAMRootMB - size.MB; max(difference, -difference) <= tolerance {
++		return "", nil
++	}
++	return fmt.Sprintf("it last mounted a RAM root of %d MB and this machine calls for %d MB", recorded.RAMRootMB, size.MB), nil
++}
++
+ // lackingPackagesReason returns why the packages named are lacking.
+ // It returns "" when dpkg holds them or the machine has no dpkg.
+ func lackingPackagesReason(dirs Dirs, named []string) (string, error) {
+diff --git a/lymnet/peerengine/start_test.go b/lymnet/peerengine/start_test.go
+index 1b20ea4af..388f7a135 100644
+--- a/lymnet/peerengine/start_test.go
++++ b/lymnet/peerengine/start_test.go
+@@ -203,6 +203,64 @@ func TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("TheWindowsScriptLacksWhileItsRAMRootDiffersInSize", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name string
++			// setMB is the size the record holds as set, 0 for none.
++			setMB, recordedMB int64
++			wantLacking       []string
++			// wantReason is what the Windows step's reason holds, "" for no step.
++			wantReason string
++		}{
++			// 48 GB less 4 slots of 2048 and 4096 for the machine.
++			{"TheSizeTheMemoryCallsFor", 0, 36864, nil, ""},
++			{"ASizeTheMemoryNoLongerCallsFor", 0, 16384, []string{windowsStep},
++				"it last mounted a RAM root of 16384 MB and this machine calls for 36864 MB"},
++			{"ASizeWithinTheTolerance", 0, 36764, nil, ""},
++			{"TheSizeSet", 40000, 40000, nil, ""},
++			{"ASizeSetWithinTheTolerance", 40000, 39900, []string{windowsStep},
++				"it last mounted a RAM root of 39900 MB and this machine calls for 40000 MB"},
++			{"ASizeSetSinceTheScriptRan", 40000, 36864, []string{windowsStep},
++				"it last mounted a RAM root of 36864 MB and this machine calls for 40000 MB"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				dirs := machineDirs(t, trustedSeed, false)
++				dirs.Lym = "/opt/lym"
++				dirs.MemInfo = writeMemInfo(t, "MemTotal:       50331648 kB\n")
++				record := fmt.Sprintf(`{"ssh_port":"2222","ram_root_mb":%d,"peers":[{"name":"alpha","mode":"farm-user","slots":4,`+
++					`"hubs":[{"origin":"%s","port":42100}]}]}`, tt.setMB, hubOne)
++				if err := os.MkdirAll(filepath.Dir(dirs.RecordPath()), 0o700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(dirs.RecordPath(), []byte(record), 0o600); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.MkdirAll(dirs.SetupRecordDir, 0o755); err != nil {
++					t.Fatal(err)
++				}
++				setup := fmt.Sprintf(`{"revision":%d,"port":"2222","ram_root_mb":%d}`, peerengine.WindowsSetupRevision, tt.recordedMB)
++				if err := os.WriteFile(filepath.Join(dirs.SetupRecordDir, netdirs.WindowsSetupRecordName), []byte(setup), 0o644); err != nil {
++					t.Fatal(err)
++				}
++
++				got, err := peerengine.Start(dirs, noFarmUserInWSL)
++
++				if err != nil {
++					t.Fatalf("Start() failed: %v", err)
++				}
++				if names := stepNames(got.Lacking); !slices.Equal(names, tt.wantLacking) {
++					t.Errorf("Start() lacking = %q; want %q", names, tt.wantLacking)
++				}
++				if tt.wantReason != "" && len(got.Lacking) == 1 && got.Lacking[0].Reason != tt.wantReason {
++					t.Errorf("the Windows step's reason = %q; want %q", got.Lacking[0].Reason, tt.wantReason)
++				}
++			})
++		}
++	})
++
+ 	t.Run("StartRefusesAPortOutsideTheRange", func(t *testing.T) {
+ 		t.Parallel()
+ 		dirs := machineDirs(t, trustedSeed, true)
+diff --git a/lymnet/peerengine/windowssetup.go b/lymnet/peerengine/windowssetup.go
+index 3271ddf73..2892aa55d 100644
+--- a/lymnet/peerengine/windowssetup.go
++++ b/lymnet/peerengine/windowssetup.go
+@@ -93,8 +93,12 @@ echo Setup failed: the script could not be copied to %TEMP%. & pause & exit /b 1
+ net session >nul 2>&1 || (powershell -NoProfile -Command "Start-Process -Verb RunAs -FilePath '%~f0'" & exit /b)
+ set failed=
+ 
+-rem 1. Keep the WSL VM up when no console holds it, under NAT networking and with no swap.
+-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $nl=[Environment]::NewLine; $f=Join-Path $env:USERPROFILE '.wslconfig'; $t=''; if (Test-Path $f) { $t=[string](Get-Content $f -Raw) }; $added=@(); foreach ($kv in 'networkingMode=nat','vmIdleTimeout=-1','swap=0') { $k=$kv.Split('=')[0]; if ($t -notmatch ('(?m)^\s*'+$k+'\s*=')) { if ($t -notmatch '\[wsl2\]') { $t=$t.TrimEnd()+$nl+'[wsl2]'+$nl }; $t=$t -replace '\[wsl2\]',('[wsl2]'+$nl+$kv); $added+=$kv } }; if ($added) { Set-Content -Path $f -Value $t; Write-Host ('Set '+($added -join ', ')+' in .wslconfig; restarting WSL'); wsl --shutdown }"
++rem 1. Keep the WSL VM up when no console holds it, under NAT networking, with no swap and with memory for the farm.
++rem    WSL is given the host's memory less {windowsreservemb} MB for Windows, and never under the {wslgb} GB the farm needs:
++rem    a RAM root of {rootmb} MB or more beside the test processes of {slots} run slots.
++rem    A memory setting under that target is raised to it, a missing one counting as WSL's default of half the host's.
++rem    A larger setting stays, and so does one whose value cannot be read, which the script names.
++powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $nl=[Environment]::NewLine; $f=Join-Path $env:USERPROFILE '.wslconfig'; $t=''; if (Test-Path $f) { $t=[string](Get-Content $f -Raw) }; $added=@(); $hostmb=[int64]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1MB); $gb=[Math]::Max([int64]{wslgb},[int64][Math]::Floor(($hostmb-{windowsreservemb})/1024)); $re='(?mi)^[ \t]*memory[ \t]*=[ \t]*(\d+)[ \t]*(GB|MB)[ \t]*\r?$\n?'; $m=[regex]::Match($t,$re); $line=[regex]::Match($t,'(?mi)^[ \t]*memory[ \t]*=(.*?)\r?$'); $have=[int64]($hostmb/2); if ($m.Success) { $have=[int64]$m.Groups[1].Value; if ($m.Groups[2].Value -eq 'GB') { $have*=1024 } }; $keys=@('networkingMode=nat','vmIdleTimeout=-1','swap=0'); if ($line.Success -and -not $m.Success) { Write-Host ('Left the memory setting of .wslconfig as it is, since its value ' + $line.Groups[1].Value.Trim() + ' cannot be read; the farm needs memory=' + $gb + 'GB') } elseif ($have -lt $gb*1024) { $t=$t -replace $re,''; $keys+=('memory='+$gb+'GB') }; foreach ($kv in $keys) { $k=$kv.Split('=')[0];if ($t -notmatch ('(?m)^\s*'+$k+'\s*=')) { if ($t -notmatch '\[wsl2\]') { $t=$t.TrimEnd()+$nl+'[wsl2]'+$nl }; $t=$t -replace '\[wsl2\]',('[wsl2]'+$nl+$kv); $added+=$kv } }; if ($added) { Set-Content -Path $f -Value $t; Write-Host ('Set '+($added -join ', ')+' in .wslconfig; restarting WSL'); wsl --shutdown }"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 2. Let systemd start sshd, and keep Windows drives and Windows programs out of the distribution.
+@@ -104,9 +108,12 @@ wsl -d {distro} -u root -e test -f /run/lymfarm-restart && (echo Wrote /etc/wsl.
+ 
+ rem 3. Create the farm user {farmuser}, its install directory {install}, its toolchain directory {toolchains} and its RAM root {ramroot}.
+ rem    The RAM root is a tmpfs of the farm user that /etc/fstab mounts at every start of the distribution.
++rem    Its size is {override}, and never under {least} MB.
++rem    A RAM root already mounted is mounted again at that size.
++rem    A set size above {least} MB and above the memory WSL has fails this step, and the RAM root keeps its size.
+ rem    A farm server still running as root from an earlier setup is stopped, its RAM root mount is dropped,
+ rem    and its files are handed to {farmuser}.
+-wsl -d {distro} -u root -e sh -c "set -e; id -u {farmuser} >/dev/null 2>&1 || useradd --create-home --shell /bin/bash {farmuser}; pkill -u root -f '^{install}/' && sleep 2 || true; if mountpoint -q {ramroot} && ! findmnt -no OPTIONS {ramroot} | grep -qw uid=$(id -u {farmuser}); then umount -l {ramroot}; fi; mkdir -p {ramroot}; install -d -o {farmuser} -g {farmuser} -m 0700 {install}; chown -R {farmuser}:{farmuser} {install}; install -d -o {farmuser} -g {farmuser} -m 0755 {toolchains}; grep -q ' {ramroot} ' /etc/fstab || echo tmpfs {ramroot} tmpfs size={ramsize},mode=0700,uid=$(id -u {farmuser}),gid=$(id -g {farmuser}),nosuid,nodev 0 0 >>/etc/fstab; mountpoint -q {ramroot} || mount {ramroot}"
++wsl -d {distro} -u root -e sh -c "set -e; id -u {farmuser} >/dev/null 2>&1 || useradd --create-home --shell /bin/bash {farmuser}; pkill -u root -f '^{install}/' && sleep 2 || true; if mountpoint -q {ramroot} && ! findmnt -no OPTIONS {ramroot} | grep -qw uid=$(id -u {farmuser}); then umount -l {ramroot}; fi; mkdir -p {ramroot}; install -d -o {farmuser} -g {farmuser} -m 0700 {install}; chown -R {farmuser}:{farmuser} {install}; install -d -o {farmuser} -g {farmuser} -m 0755 {toolchains}; s={ramsize}; [ $s -gt 0 ] || s=$(( $(awk '/^MemTotal:/ {print $2}' {meminfo}) / 1024 - {runsmb} )); [ $s -ge {least} ] || s={least}; m=$(( $(awk '/^MemTotal:/ {print $2}' {meminfo}) / 1024 )); [ $s -le {least} ] || [ $s -le $m ] || { echo the set RAM root size of $s MB is more than the $m MB of memory WSL has, set a smaller one with lym peer ram-root >&2; exit 1; }; sed -i '\| {ramroot} |d' /etc/fstab; echo tmpfs {ramroot} tmpfs size=${s}m,mode=0700,uid=$(id -u {farmuser}),gid=$(id -g {farmuser}),nosuid,nodev 0 0 >>/etc/fstab; if mountpoint -q {ramroot}; then mount -o remount,size=${s}m {ramroot}; else mount {ramroot}; fi"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 4. Remove what earlier setups left: every scheduled task whose action runs a {earlier},
+@@ -136,7 +143,8 @@ if %errorlevel% neq 0 set failed=1
+ 
+ rem 9. Record this run, only when no step failed, so a failed run leaves this script named as lacking.
+ rem    The record's JSON is written with octal escapes, since a quote does not survive the batch line.
+-if not defined failed wsl -d {distro} -u root -e sh -c "set -e; install -d -o root -g root -m 0755 {recorddir}; f=$(mktemp {recorddir}/.tmp-XXXXXX); printf '\173\042revision\042:{revision},\042port\042:\042{port}\042\175\n' >$f; chown root:root $f; chmod 0644 $f; mv -f $f {recorddir}/{recordfile}"
++rem    It holds the size in MB of the RAM root as mounted.
++if not defined failed wsl -d {distro} -u root -e sh -c "set -e; install -d -o root -g root -m 0755 {recorddir}; r=$(df -m --output=size {ramroot} | tail -n 1 | tr -d ' '); case $r in ''|*[!0-9]*) echo cannot read the size of {ramroot} >&2; exit 1;; esac; f=$(mktemp {recorddir}/.tmp-XXXXXX); printf '\173\042revision\042:{revision},\042port\042:\042{port}\042,\042ram_root_mb\042:%%s\175\n' $r >$f; chown root:root $f; chmod 0644 $f; mv -f $f {recorddir}/{recordfile}"
+ if %errorlevel% neq 0 set failed=1
+ 
+ if defined failed (echo Setup failed; see the messages above.) else (echo Ready: the task {task} holds WSL up and points port {port} at it at every logon.)
+@@ -179,6 +187,14 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 			"if %errorlevel% equ 0 set hubs=1"
+ 	}
+ 	watch := strings.Join([]string{path.Join(netdirs.FarmInstallDir, netdirs.FarmServerName), farmVerb, FarmWatchMode}, " ")
++	// The script sizes a RAM root that follows WSL's memory itself, after step 1 may have changed that memory.
++	// Step 1 gives WSL the host's memory less Windows' reserve, and never under what the least such root needs.
++	override := "the memory WSL has, less what the test processes and the distribution's own processes take"
++	if steps.RAMRootMB > 0 {
++		override = strconv.FormatInt(steps.RAMRootMB, 10) + " MB, as the operator set it"
++	}
++	rootMB := RAMRootMB(0, steps.Slots, steps.RAMRootMB)
++	needMB := MemoryNeedMB(rootMB, steps.Slots)
+ 	script := strings.NewReplacer(
+ 		"{hubcheck}", hubCheck,
+ 		"{distro}", steps.Distro, "{user}", steps.User, "{farmuser}", netdirs.FarmUserName, "{port}", steps.Port,
+@@ -186,7 +202,11 @@ func renderWindowsSetupScript(dirs Dirs, steps RootSteps) string {
+ 		"{keeperhold}", earlierKeeperHoldArgs, "{logon}", encodePowerShellCommand(logon),
+ 		"{watchtitle}", farmWatchTitle, "{watch}", watch,
+ 		"{install}", netdirs.FarmInstallDir, "{toolchains}", netdirs.FarmToolchainParent,
+-		"{ramroot}", netdirs.FarmRAMRootDir, "{ramsize}", netdirs.FarmRAMRootSize,
++		"{ramroot}", netdirs.FarmRAMRootDir, "{ramsize}", strconv.FormatInt(steps.RAMRootMB, 10),
++		"{override}", override, "{least}", strconv.Itoa(FarmRAMRootLeastMB), "{runsmb}", strconv.FormatInt(runsMemoryMB(steps.Slots), 10),
++		"{rootmb}", strconv.FormatInt(rootMB, 10), "{slots}", strconv.Itoa(steps.Slots),
++		"{wslgb}", strconv.FormatInt((needMB+1023)/1024, 10), "{windowsreservemb}", strconv.Itoa(windowsReserveMB),
++		"{meminfo}", netdirs.MemInfoFile,
+ 		"{recorddir}", netdirs.FarmSetupRecordDir, "{recordfile}", netdirs.WindowsSetupRecordName,
+ 		"{revision}", strconv.Itoa(WindowsSetupRevision),
+ 		"{lym}", strings.ReplaceAll(dirs.Lym, "%", "%%"),
