@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:03:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:03:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 move-declaration-verb
@@ -1676,6 +1676,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-20 10:02 settle by ly:AUTONOMY: started the intake agent ly:intake over #535, #534, #533, #532, #531, #530, #529, because the intake row gives the module the timed intake
 - 12-20 10:02 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
