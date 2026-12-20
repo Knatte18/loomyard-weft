@@ -1,6 +1,6 @@
 # Fold preflightshed tests into a few broad flows that build fixtures once
 
-`test-fold-preflightshed` · Task · enhancement, testkit · running · Record-Write
+`test-fold-preflightshed` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Why
 
