@@ -1,6 +1,6 @@
 # validate-plan falls back to the import-path scan when no gate slot frees within a minute
 
-`validate-plan-slot-wait-fallback` · Task · bug, loom, quarry, gate · draft
+`validate-plan-slot-wait-fallback` · Task · bug, loom, quarry, gate
 
 Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`gate-test-output-hint`](design-gate-test-output-hint.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md), [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md), [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md), [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md), [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md), [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md)
 

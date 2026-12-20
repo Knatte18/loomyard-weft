@@ -64,13 +64,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T21<br>T3<br>T41<br>T14<br>T18<br>T2<br>T9<br>T4 |  |  | 2m<br>0m | gate, webster |
 | T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 1h<br>57m | landing, dobby |
 
-## Draft (3)
+## Layer G (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T15 | `draft` **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) | darn · light | T21<br>T3<br>T41<br>T14<br>T18<br>T2<br>T9<br>T4<br>T22<br>T1<br>T8 |  |  | 2m<br>0m | loom, quarry, gate |
+| T15 | **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) | darn · light | T21<br>T3<br>T41<br>T14<br>T18<br>T2<br>T9<br>T4<br>T22<br>T1<br>T8 |  |  | 2m<br>0m | loom, quarry, gate |
+
+## Draft (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | `draft` **remove-card leaves stale card numbers in ranges and table cells** | [`remove-card-table-cell-numbers`](design-remove-card-table-cell-numbers.md) | darn · light | T3<br>T22<br>T1<br>T15 |  |  | 2m<br>0m | loom, parsers |
-| T20 | `draft` **Farm machine faults fail or repeat gate runs: bad build-cache entry and low free space** | [`farm-bad-build-cache-entry`](design-farm-bad-build-cache-entry.md) | darn · solid | T21<br>T3<br>T41<br>T14<br>T18<br>T2<br>T9<br>T4<br>T38<br>T13<br>T8<br>T15 |  |  | 1m<br>0m | farm, gate |
+| T20 | `draft` **Farm machine faults fail or repeat gate runs: bad build-cache entry and low free space** | [`farm-bad-build-cache-entry`](design-farm-bad-build-cache-entry.md) | darn · solid | T21<br>T3<br>T41<br>T14<br>T18<br>T2<br>T9<br>T4<br>T38<br>T13<br>T8<br>T15 |  |  | 2m<br>0m | farm, gate |
 
 ## Operator steps (1)
 
