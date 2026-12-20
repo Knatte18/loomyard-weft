@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:24:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:27:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-ram-root-from-memory
+
+- 12-20 09:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
+- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -174,14 +183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## farm-ram-root-from-memory
-
-- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
-- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## farm-gate-drops-update-files
 
