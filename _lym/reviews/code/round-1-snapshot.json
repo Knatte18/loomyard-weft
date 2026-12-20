@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "23bc307c5126645d7b1ce1889798da860bf6e9d4",
+  "added_decisions": [
+    {
+      "title": "One repeat of the after measurement on the fixed branch tip",
+      "digest": "1c1395b52e361a1e61fd05514eb9f13ba5e60e66a24d3481dd759d567e632720"
+    }
+  ]
+}
