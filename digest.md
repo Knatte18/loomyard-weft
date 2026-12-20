@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:09:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:09:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 loop-exited-names-finished-step
@@ -1621,6 +1621,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 07:09 settle by ly:AUTONOMY: started the triage agent ly:triage over loop-exited-names-finished-step, finalize-unrun-gate-escalation, cost-finding-baseline-provenance, remove-card-ranged-references, because the note-to-task row gives the module the line's notes
 - 12-20 07:08 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:07 settle by ly:AUTONOMY: started the intake agent ly:intake over #522, #521, #520, #519, #518, because the intake row gives the module the timed intake
