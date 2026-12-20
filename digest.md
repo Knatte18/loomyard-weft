@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:08:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:08:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 driftcli-repeats-engine-cases
+
+- 12-20 09:08 board-write by operator: removed T4 driftcli-repeats-engine-cases
+- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: released, status draft → none
+- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: depends_on
+- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## T12 dobby-pass-wave-c21aa2-decisions
 
@@ -155,13 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:21 board-write by ly:orch: changed T17 test-cut-loom-plan: depends_on
 - 12-19 14:21 board-write by ly:orch: created T17 test-cut-loom-plan (task)
-
-## driftcli-repeats-engine-cases
-
-- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
-- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: released, status draft → none
-- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: depends_on
-- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## farm-ram-root-from-memory
 
