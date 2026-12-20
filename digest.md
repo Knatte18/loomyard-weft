@@ -1,28 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:46:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:46:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## machine-start-farm-on-non-farm
-
-- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
-- 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
-
-## prime-of-hub-picks-foreign-clone
-
-- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
-- 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
-
-## T4 landing-lock-held-through-outage
-
-- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: depends_on, because Board overlap notice: all three change internal/landingshed, so the F13 follow-up runs after them.
-- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
-- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## landing-batch-keeps-place
 
+- 12-20 09:46 landing by ly:DOBBY: landing-batch-keeps-place: landed as 6f9bb4e7fabe
 - 12-20 09:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:37 settle by ly:orch: resume, because F12 and F13 ruled and the round accepted.
 - 12-20 09:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -43,6 +26,24 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
+
+## machine-start-farm-on-non-farm
+
+- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
+- 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
+
+## prime-of-hub-picks-foreign-clone
+
+- 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:41 board-write by ly:orch: changed T7 prime-of-hub-picks-foreign-clone: released, status draft → none, because Full auto: release the bug task at once.
+- 12-20 09:41 board-write by ly:orch: created T7 prime-of-hub-picks-foreign-clone (task), because Operator report: ten hub failed to start because lym took loomyard-frozen for its prime.
+
+## T4 landing-lock-held-through-outage
+
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: depends_on, because Board overlap notice: all three change internal/landingshed, so the F13 follow-up runs after them.
+- 12-20 09:38 board-write by ly:orch: changed T4 landing-lock-held-through-outage: released, status draft → none, because Full auto: release the follow-up at once.
+- 12-20 09:38 board-write by ly:orch: created T4 landing-lock-held-through-outage (task), because F13 option (a) on landing-batch-keeps-place was ruled but not built before its hard-cap accept; the operator wants the lock held so no run gates again.
 
 ## preflight-untracked-dot-lym
 
