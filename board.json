@@ -320,9 +320,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Keep memory=32GB and add autoMemoryReclaim=gradual in .wslconfig",
-      "body": "On Septim: let WSL hand memory it no longer uses back to Windows, keeping the 32 GB cap so a game beside the farm has room.\n\n- In `%UserProfile%\\.wslconfig` on the Windows side, keep `memory=32GB` under `[wsl2]`.\n- Add an `[experimental]` section holding `autoMemoryReclaim=gradual`.\n- Run `wsl --shutdown`, then start WSL again; the farm comes back with it.\n  Runs on the farm at that moment fail their gate call and rerun it.\n\nOr open the Septim link with `septim-open`, and the orch makes the change.\n",
+      "body": "On Septim: let WSL hand memory it no longer uses back to Windows, keeping the 32 GB cap so a game beside the farm has room.\n\n- In `%UserProfile%\\.wslconfig` on the Windows side, keep `memory=32GB` under `[wsl2]`.\n- Add an `[experimental]` section holding `autoMemoryReclaim=gradual`.\n- Run `wsl --shutdown`, then start WSL again; the farm comes back with it.\n  Runs on the farm at that moment fail their gate call and rerun it.\n\nOr open the Septim link with `septim-open`, and the orch makes the change.\n\nSince commit `4b1d202c8` (`farm-ram-root-from-memory`), the farm's Windows script, which a farm-user machine in WSL runs, raises a `memory` setting below the host's memory less 8 GB up to that figure.\nIf Septim is such a machine and its host has more than 40 GB, the next run of the script lifts the 32 GB cap this note keeps.\nThe script does not set `autoMemoryReclaim`.\n",
       "created": "2026-12-19T20:46:45Z",
-      "revised": "2026-12-20T10:33:03Z",
+      "revised": "2026-12-20T10:34:02Z",
       "triage_skip": "triage agent 2026-12-19: a user step on another machine (Septim), needing the operator to edit .wslconfig or open the Septim link; a user note is never a task"
     },
     {
