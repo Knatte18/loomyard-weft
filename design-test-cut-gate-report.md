@@ -1,6 +1,6 @@
 # Replace gatecli's and the report engine's narrow tests with broad flows
 
-`test-cut-gate-report` · Task · enhancement, testkit · running · Weave · Weaver
+`test-cut-gate-report` · Task · enhancement, testkit · running · Drift-Verify
 
 Decision record: [Sketch](decision-test-cut-gate-report.md)
 
