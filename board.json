@@ -1242,9 +1242,9 @@
       "isolated": false,
       "brief": "Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary",
       "body": "## What happened\n\nOn 2026-12-20 at 07:46Z, `lym gate test --tier tier2 --host farm ./internal/shedcli` from test-fold-shedcli ran on septim and exited 1 with no test binary started.\nThe log, `_bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log`, holds one error:\n`vet: $WORK/b595/_cgo_import.go:1:1: expected 'package', found 'EOF'`, for `github.com/tree-sitter/tree-sitter-typescript/bindings/go`.\nThe change touched only `internal/shedcli` test files, and the same vet passes on Neve.\n\n## Suspect\n\nThe farm's RAM-root caches were over their bound about half an hour earlier, and a live trim removes cache items while runs build.\nA trim, or a full root, that cuts a cgo build output a running build still reads would leave this empty file.\n\n## Wanted\n\nFind what left the file empty, and make the farm either keep a build's inputs whole or report the run as a farm fault that a caller reruns, rather than a failed gate.",
-      "status": "draft",
       "created": "2026-12-20T07:48:11Z",
       "revised": "2026-12-20T07:48:52Z",
+      "released": "2026-12-20T07:49:06Z",
       "profile": "solid"
     }
   ],
