@@ -11504,3 +11504,4 @@
 {"time":"2026-12-20T10:00:26.4960653Z","id":"fa5faed621cd19d6","machine":"neve","actor":"ly:DOBBY","slug":"dobby-pass-wave-followup-a0c69b","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-20T10:00:50.492053538Z","id":"6214a2f31db4d5d7","machine":"neve","actor":"operator","kind":"board-write","what":"changed T5 dobby-pass-wave-followup-a0c69b: depends_on; removed T15 test-cut-shed; removed U2 step-farm-gate-drops-up-f6c4fe7f","why":""}
 {"time":"2026-12-20T10:00:58.256945151Z","id":"a52f58d057c6ec85","machine":"neve","actor":"operator","handle":"T8","slug":"move-declaration-verb","kind":"board-write","what":"removed T8 move-declaration-verb","why":""}
+{"time":"2026-12-20T10:01:17.360218955Z","id":"2b5aa27100bd11c0","machine":"neve","actor":"ly:RELAY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's kind","class":"lym-settle"}
