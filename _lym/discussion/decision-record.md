@@ -46,3 +46,9 @@ Provenance: run-scripts-in-repo-language/burler-code-r2.md, peer-slots-verb/burl
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-9d4a99 -->
+- Ruled by arbiter on 2026-12-20, on finding F3, at round 1 at Code-Bouncer of run farm-gate-drops-update-files: Accept the bound: a farm run's writes to git-ignored paths are neither copied back nor named. The fixer states that bound in three places, saying that a run on this machine leaves such writes in the worktree: internal/gaterun/doc.go (Stray files section, beside the written-files bound), internal/gatecli/farmdoc.go beside the copy-back lines, and docs/gate-farm.md beside the copy-back paragraph.
+<!-- /lym:ruling arbiter-r1-9d4a99 -->
