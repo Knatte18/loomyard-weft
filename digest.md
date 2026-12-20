@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:31:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:32:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 dobby-pass-wave-followup-b9e723
+
+- 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
+- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## dobby-pass-wave-followup-a0c69b
 
@@ -15,10 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## E2 dobby-pass-wave-followup-b9e723
-
-- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## T15 dobby-pass-wave-followup-ac39a7
 
@@ -1704,16 +1705,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## dobby-pass-pause-gate
 
 - 12-19 10:42 landing by ly:DOBBY: dobby-pass-pause-gate: landed as 0d862c4088d3
-- 12-19 10:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 
 ## peer-machines-live-trial
 
 - 12-19 10:42 landing by ly:DOBBY: peer-machines-live-trial: landed as c854015eb968
-
-## run-scripts-in-repo-language
-
-- 12-19 10:31 landing by ly:DOBBY: run-scripts-in-repo-language: landed as 98be4f72af6a
 
 ## Events with no entry
 
@@ -1896,5 +1891,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:37 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `farm-probe-wsl-o-followup-c9700c`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on the one listed note: its recording needs the operator to run a command on Septim, which no run agent can do, so it waits on work outside this machine's agents.
 - 12-19 10:36 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-probe-wsl-o-followup-c9700c, because the note-to-task row gives the module the line's notes
 - 12-19 10:33 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-19 10:31 board-write by operator: removed T11 run-scripts-in-repo-language; removed U2 step-peer-machines-live-e65dc38c; removed U3 step-peer-machines-live-77bf6d4b; removed U4 step-peer-machines-live-862009c9
 
