@@ -496,7 +496,7 @@
       "isolated": false,
       "brief": "A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine",
       "body": "## Seen\n\nOn 2026-12-19, test-fold-hubreconcile and land-notice-missing-on-landing joined the landing queue of `main` together at 22:20.\nTheir batch landing gate ended `failed` for both, with no test failing in it:\nthe farm refused the hub build during the deploy gap after the landing of 3b0b54f7f.\nEach run then dropped out of the queue, and its Finalize ran its own landing gate again from scratch:\n`lym gate test --gate finalize --host local`, a full tier2 on this machine.\nEach landing of another run before them had already forced a rebase and a fresh landing gate.\n\n## Idea\n\n- A run that reaches Finalize holds its place in the landing queue until it lands or a test of its own fails.\n  A batch gate that ends without a test failure, such as a farm refusal, keeps the batch and its gate mark,\n  and the leader reruns the same batch gate on the farm, with no rebase and no new gate per run.\n- A landing that moves `main` while runs wait in the queue takes the waiting runs into its batch,\n  never lands ahead of them and leaves them to rebase and gate again.\n- Finalize never falls back to `--host local` for its landing gate.\n",
-      "status": "running · PR-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-19T21:28:41Z",
       "revised": "2026-12-20T07:07:05Z",
       "released": "2026-12-19T13:13:43Z",
