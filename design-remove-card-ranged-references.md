@@ -1,27 +1,23 @@
-# loom remove-card leaves ranged and mixed-list card references wrong
+# loom remove-card leaves ranged, listed and table-cell card numbers wrong
 
 `remove-card-ranged-references` · Task · bug, loom, parsers
 
 Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md)
 
-Imported from [issue #518](https://github.com/Knatte18/loomyard/issues/518).
+`lym loom remove-card` renumbers only part of the card references in plan prose, reports nothing, and `validate-plan` passes with the wrong numbers.
 
-## What happened
-
-`lym loom remove-card` renumbers only part of a ranged or list card reference in plan prose.
-From the friction note:
+## Seen (issues #518, #531)
 
 > `remove-card` rewrites only the first number of a range written `cards N to M`, or of a long comma list mixed with a range.
 > Removing card 3 turned `cards 4 to 8` into `cards 3 to 8` (correct is 3 to 7), turned `cards 21 to 23` into `cards 20 to 23`, and left the tail of `cards 1, 4 to 9, 12, 13, 18, 20, 25 and 26` unrewritten.
 > It reported no `prose_mentions` for any of them, and `validate-plan` passes with the wrong numbers, so they were found only by grepping every card reference afterwards.
 
-## Why it is abnormal
-
-The verb leaves the plan pointing at the wrong cards, reports nothing, and no validator catches it.
+It also leaves card numbers in table cells untouched.
 
 ## What to do
 
-Rewrite every number of a range or list reference, or report any reference the verb cannot rewrite in `prose_mentions`.
-Cover `cards N to M` and comma lists mixed with ranges in the verb's tests.
+Rewrite every number of a range or list reference, and card numbers in table cells,
+or report any reference the verb cannot rewrite in `prose_mentions`.
+Cover `cards N to M`, comma lists mixed with ranges, and table cells in the verb's tests.
 
-Provenance: test-cut-board-creel-slack/burler-plan-r1.md
+Provenance: test-cut-board-creel-slack/burler-plan-r1.md, test-cut-cli-misc/burler-plan-r1.md
