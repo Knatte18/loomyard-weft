@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:31:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:31:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-a0c69b
 
+- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
 - 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
 - 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
@@ -1700,7 +1701,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:42 landing by ly:DOBBY: dobby-pass-pause-gate: landed as 0d862c4088d3
 - 12-19 10:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-19 10:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches stays accepted as a gap, as ruling arbiter-r1-ed4690 already decided; board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690 carry the remaining calls. The ruling leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED, no refusal and no red live gate, so the segment is accepted.
 
 ## peer-machines-live-trial
 
