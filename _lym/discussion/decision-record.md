@@ -27,6 +27,12 @@ No second measurement after hours: the profiles name the cause.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-20): Heap evidence from a hook and fixtures; before figures only
+
+Decision: Plan 1(a)-(d) is allowed: add a SIGUSR1 hook so a waiting lym process writes its heap profile and MemStats beside its log; find what each kind keeps live from code plus tier1 fixture tests that drive the suspected holders, one lym gate test --gate darn-write <pkg> -- -run <test> call per package, at most 4; the cuts follow from those and the same tests carry the heap bounds. The change description gives before figures read from the live processes now, and states that after figures and live profiles come from the operator after install. Cut the pusher's work wherever it runs; leave runpusher's process layout to dobby-pass-wave-c21aa2-decisions.
+
+Rationale: A live profile needs a new build installed on Neve, which a run must not do against the live hub; fixture profiles of the suspected holders are the closest evidence a run can make, and the hook lets the operator take the live profiles after install.
+
 ## Constraints
 
 ## Auto-mode assumptions
