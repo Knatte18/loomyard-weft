@@ -1,0 +1,14 @@
+{
+  "session_id": "ccf06801-8872-4c08-af0a-ba5d218499ba",
+  "row": "Code-Burler-Fix",
+  "role": "arbiter",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 16,
+  "cache_write_tokens": 40757,
+  "cache_read_tokens": 246673,
+  "output_tokens": 5251,
+  "cost_usd": 0.3582036,
+  "started": "2026-12-20T09:33:53Z",
+  "ended": "2026-12-20T09:34:47Z"
+}

@@ -1,0 +1,20 @@
+{
+  "stop": {
+    "id": "20261220T093329.928601219Z-1",
+    "stop_key": {
+      "current_producer": "Code-Burler-Fix",
+      "history_length": 10,
+      "state": "blocked"
+    },
+    "history_index": 9,
+    "class": "unnamed",
+    "facts": {
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Burler-Fix/20261220T093329.928601219Z-1"
+    }
+  },
+  "open": true,
+  "opened": 1
+}
