@@ -1,0 +1,17 @@
+{
+  "slug": "prime-of-hub-picks-foreign-clone",
+  "handle": "T7",
+  "title": "PrimeOfHub takes a foreign clone in the hub directory for the prime",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "528af50ab061302fc19feaf5e7e885498db436dd",
+  "landing_time": "2026-12-20T10:29:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
