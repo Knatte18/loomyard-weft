@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-20 10:35 UTC; every age below is as of then.
+Rendered 2026-12-20 10:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -36,22 +36,16 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T3<br>T39<br>T2 |  |  | 1h<br>26m | landing, gate, loom |
-| T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T3<br>T2 |  |  | 13h<br>26m | gate, loom, dotnet |
-| T9 | **Gate peer start and the boot unit on an accepted hub** | [`machine-start-fa-followup-a9db22`](design-machine-start-fa-followup-a9db22.md) | darn · light | T2 |  |  | 11m<br>10m | farm |
-| T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T12<br>T11<br>T5<br>T3<br>T39<br>T6 |  |  | 5m<br>5m | dobby, fabric |
+| T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T3<br>T39<br>T2 |  |  | 1h<br>27m | landing, gate, loom |
+| T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T3<br>T2 |  |  | 13h<br>27m | gate, loom, dotnet |
+| T9 | **Gate peer start and the boot unit on an accepted hub** | [`machine-start-fa-followup-a9db22`](design-machine-start-fa-followup-a9db22.md) | darn · light | T2 |  |  | 11m<br>11m | farm |
+| T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T12<br>T11<br>T5<br>T3<br>T39<br>T6 |  |  | 6m<br>5m | dobby, fabric |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 32m<br>26m | gate, webster |
-
-## Operator steps (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: WSL autoMemoryReclaim at the 32 GB cap**<br>• Keep memory=32GB and add autoMemoryReclaim=gradual in .wslconfig | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>1m |  |
 
 ## Enhancements (1)
 
