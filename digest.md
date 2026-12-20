@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:55:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:55:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-c21aa2-decisions
+
+- 12-20 10:55 settle by ly:RELAY: started an answerer for question #10622 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10610 to ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because the orch answered the forward of the question
+- 12-20 10:54 settle by ly:RELAY: handed question #10610 on to ly:orch, because the answerer escalated: The board entry dobby-pass-wave-c21aa2-decisions and its decision record state nothing about gate peers or the farm (the record's only "Added after Discussion" entry is about the measurement), so they do not answer it. The question asks to get a farm connected, or for the operator to apply a peer step: that needs a view across the hub and its machines, and may need the operator's terminal. As the asker reports it, no listed peer can take tier1 (peer septim: no farm connected to the farm listener, gate calls since about 11:35 on 2026-12-20 start the farm server over SSH and no farm dials), fixes F11-F13 are committed (7d58109ca) with the tree clean, tier0 targets passed once locally, and tier1 and --guards never ran. The asker waits for a reply before running the gate again.
+- 12-20 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:54 settle by ly:RELAY: filed the user note step-dobby-pass-wave-c2-73038ac1 for dobby-pass-wave-c21aa2-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10610 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 take choice (a), accept that a stalled hosted pusher holds its lock until the dobby restarts (already in the change description); fixer gives the owed entry a reason for an in_process holder that names a dobby restart as the way forward. F4 take choice (a), accept the process-wide round window (already a change-description design decision); fixer rewords the pusherCmd comment above gitrepo.SetPushRoundWindow, which no longer holds.
+- 12-20 09:22 settle by ly:RELAY: relayed ly:orch's answer to question #10540 to ly:dobby-pass-wave-c21aa2-decisions:darn, because the orch answered the forward of the question
+- 12-20 09:21 settle by ly:orch: decision add: Measure: cite the study as before, no live sample, no after call, because The installed lym runs the old code, so no after figure can be taken inside the run, and a live ps loop on Neve reads a dobby driving other runs without adding to the study's figure.
+- 12-20 09:21 settle by ly:RELAY: handed question #10540 on to ly:orch, because the answerer escalated: The records do not settle this, so it falls under "a design choice the record leaves open" and "a view across runs". The entry's Wanted says "Measure the dobby's direct child starts per hour before and after on a hub driving several runs, and state both in the change description", and the decision record's Goal repeats it, with empty Decisions and Acceptance criteria and no "Added after Discussion" entry. Nothing says whether the after figure may be left for after deploy, which would leave that line partly unmet, or whether a board note should carry it (a board write is the orch's call). The new before sample in (2) reads the live prime dobby on Neve while it drives other runs, and the record names no such sample or its limits. For (1): the report the entry cites gives the before figure ("Direct children of the dobby | 231 | 269" over 3,087 s; "161 per hour are `lym loom pusher` processes"), and it looks sufficient without (2). The orch still has to decide (2) and (3).
+- 12-20 09:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:21 settle by ly:RELAY: batched the held-turn notice #10541 of ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer works on its question #10540
+- 12-20 09:21 settle by ly:RELAY: started an answerer for question #10540 from ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
 
 ## tenter-start-label-attribution
 
@@ -44,28 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U1 step-dobby-pass-wave-c2-73038ac1
 
 - 12-20 10:54 board-write by ly:triage: changed U1 step-dobby-pass-wave-c2-73038ac1: triage_skip, because lym board entry-types: a user note never becomes a task
-
-## dobby-pass-wave-c21aa2-decisions
-
-- 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10610 to ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because the orch answered the forward of the question
-- 12-20 10:54 settle by ly:RELAY: handed question #10610 on to ly:orch, because the answerer escalated: The board entry dobby-pass-wave-c21aa2-decisions and its decision record state nothing about gate peers or the farm (the record's only "Added after Discussion" entry is about the measurement), so they do not answer it. The question asks to get a farm connected, or for the operator to apply a peer step: that needs a view across the hub and its machines, and may need the operator's terminal. As the asker reports it, no listed peer can take tier1 (peer septim: no farm connected to the farm listener, gate calls since about 11:35 on 2026-12-20 start the farm server over SSH and no farm dials), fixes F11-F13 are committed (7d58109ca) with the tree clean, tier0 targets passed once locally, and tier1 and --guards never ran. The asker waits for a reply before running the gate again.
-- 12-20 10:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:54 settle by ly:RELAY: filed the user note step-dobby-pass-wave-c2-73038ac1 for dobby-pass-wave-c21aa2-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-20 10:53 settle by ly:RELAY: started an answerer for question #10610 from ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-20 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 take choice (a), accept that a stalled hosted pusher holds its lock until the dobby restarts (already in the change description); fixer gives the owed entry a reason for an in_process holder that names a dobby restart as the way forward. F4 take choice (a), accept the process-wide round window (already a change-description design decision); fixer rewords the pusherCmd comment above gitrepo.SetPushRoundWindow, which no longer holds.
-- 12-20 09:22 settle by ly:RELAY: relayed ly:orch's answer to question #10540 to ly:dobby-pass-wave-c21aa2-decisions:darn, because the orch answered the forward of the question
-- 12-20 09:21 settle by ly:orch: decision add: Measure: cite the study as before, no live sample, no after call, because The installed lym runs the old code, so no after figure can be taken inside the run, and a live ps loop on Neve reads a dobby driving other runs without adding to the study's figure.
-- 12-20 09:21 settle by ly:RELAY: handed question #10540 on to ly:orch, because the answerer escalated: The records do not settle this, so it falls under "a design choice the record leaves open" and "a view across runs". The entry's Wanted says "Measure the dobby's direct child starts per hour before and after on a hub driving several runs, and state both in the change description", and the decision record's Goal repeats it, with empty Decisions and Acceptance criteria and no "Added after Discussion" entry. Nothing says whether the after figure may be left for after deploy, which would leave that line partly unmet, or whether a board note should carry it (a board write is the orch's call). The new before sample in (2) reads the live prime dobby on Neve while it drives other runs, and the record names no such sample or its limits. For (1): the report the entry cites gives the before figure ("Direct children of the dobby | 231 | 269" over 3,087 s; "161 per hour are `lym loom pusher` processes"), and it looks sufficient without (2). The orch still has to decide (2) and (3).
-- 12-20 09:21 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:21 settle by ly:RELAY: batched the held-turn notice #10541 of ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer works on its question #10540
-- 12-20 09:21 settle by ly:RELAY: started an answerer for question #10540 from ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
 
 ## dobby-pass-wave-followup-a0c69b
 
