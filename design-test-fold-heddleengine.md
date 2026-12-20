@@ -1,6 +1,6 @@
 # Fold heddleengine tests into a few broad flows that build fixtures once
 
-`test-fold-heddleengine` · Task · enhancement, testkit · running · Preflight
+`test-fold-heddleengine` · Task · enhancement, testkit · running · Record-Write
 
 ## Why
 
