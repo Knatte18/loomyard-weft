@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:57:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:57:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 landing-batch-ke-followup-377eee
 
+- 12-20 08:57 board-write by ly:triage: changed T1 landing-batch-ke-followup-377eee: depends_on, because waits the triage line names for note landing-batch-ke-followup-377eee
 - 12-20 08:57 board-write by ly:triage: changed T1 landing-batch-ke-followup-377eee: body, handle E3 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note landing-batch-ke-followup-377eee: a lone note of type enhancement becomes a darn task, solid because it changes how landings reach the parent branch
 - 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
 
