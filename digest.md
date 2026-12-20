@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:29:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:29:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:29 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 take choice (a), accept that a stalled hosted pusher holds its lock until the dobby restarts (already in the change description); fixer gives the owed entry a reason for an in_process holder that names a dobby restart as the way forward. F4 take choice (a), accept the process-wide round window (already a change-description design decision); fixer rewords the pusherCmd comment above gitrepo.SetPushRoundWindow, which no longer holds.
 - 12-20 09:22 settle by ly:RELAY: relayed ly:orch's answer to question #10540 to ly:dobby-pass-wave-c21aa2-decisions:darn, because the orch answered the forward of the question
 - 12-20 09:21 settle by ly:orch: decision add: Measure: cite the study as before, no live sample, no after call, because The installed lym runs the old code, so no after figure can be taken inside the run, and a live ps loop on Neve reads a dobby driving other runs without adding to the study's figure.
