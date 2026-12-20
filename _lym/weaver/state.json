@@ -849,7 +849,7 @@
         "31-loomshed-cut"
       ],
       "profile": "dag",
-      "estimate": 394628,
+      "estimate": 390596,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -865,7 +865,7 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 158540,
+        "read_union": 154508,
         "cards": [
           {
             "card": 31,
@@ -877,7 +877,7 @@
               "file:internal/loomshed/amendment_test.go": 1536,
               "file:internal/loomshed/cancellation_test.go": 744,
               "file:internal/loomshed/citations_integration_test.go": 2328,
-              "file:internal/loomshed/cleangate_integration_test.go": 1176,
+              "file:internal/loomshed/cleangate_integration_test.go": 1056,
               "file:internal/loomshed/ctx_test.go": 720,
               "file:internal/loomshed/darnwrite_test.go": 7812,
               "file:internal/loomshed/dependencyawait_test.go": 11580,
@@ -901,14 +901,14 @@
               "file:internal/loomshed/raddlewrite_test.go": 3468,
               "file:internal/loomshed/recordseed_test.go": 2724,
               "file:internal/loomshed/recordwrite_test.go": 3744,
-              "file:internal/loomshed/redfirstgate_test.go": 5208,
+              "file:internal/loomshed/redfirstgate_test.go": 1740,
               "file:internal/loomshed/samplersession_test.go": 8052,
               "file:internal/loomshed/seed_test.go": 2244,
               "file:internal/loomshed/stub_test.go": 492,
               "file:internal/loomshed/verifybudget_test.go": 1884,
               "file:internal/loomshed/verifygate_budget_integration_test.go": 792,
               "file:internal/loomshed/verifygate_crash_integration_test.go": 624,
-              "file:internal/loomshed/verifygate_integration_test.go": 6540,
+              "file:internal/loomshed/verifygate_integration_test.go": 6096,
               "file:internal/loomshed/verifygate_rerun_integration_test.go": 2556,
               "file:internal/loomshed/verifygate_test.go": 2292,
               "file:internal/loomshed/weaver_test.go": 2304,
@@ -1698,6 +1698,30 @@
         "5c58a642b1781076e904a76112110ef36e2987c0"
       ]
     },
+    "31": {
+      "slug": "loomshed-cut",
+      "cards": [
+        "31-loomshed-cut"
+      ],
+      "cardHashes": {
+        "31-loomshed-cut": "de1200142600a904ecc62ebb6c989de1457e8bc2176b046e0fd372fc1d01e4c6"
+      },
+      "startSha": "5c58a642b1781076e904a76112110ef36e2987c0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:28:36Z",
+      "begunAt": "2026-12-19T21:28:36Z",
+      "endedAt": "2026-12-20T07:07:44Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "31-loomshed-cut",
+        "status": "done",
+        "head_sha": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4"
+      },
+      "cardShas": [
+        "6da2a2ada45348e39141ea59d89d4e54b1b00ca4"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -1976,6 +2000,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:21:06Z"
+    },
+    {
+      "batch": 31,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/31-loomshed-cut-a1.yaml",
+      "strandGuid": "318f7d0d3c320f02d06fb8275214bbd6",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:28:36Z"
     }
   ],
   "batchEnds": {
@@ -1989,10 +2023,11 @@
     "24": "491604bc4b95eaec01139f52a1c3a036cbf28dae",
     "26": "39ebfefa0afd3c5640f5ce47ef3f17109b6ae722",
     "30": "5c58a642b1781076e904a76112110ef36e2987c0",
+    "31": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "5c58a642b1781076e904a76112110ef36e2987c0"
+  "lastEnd": "6da2a2ada45348e39141ea59d89d4e54b1b00ca4"
 }

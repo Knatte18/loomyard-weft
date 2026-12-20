@@ -206,3 +206,13 @@ Flows for the cut card to keep: TestVerifyGate_Flow, TestCleanGate and TestRedFi
 Reads:
 - `internal/loomshed/fixture_test.go`: the package's rig: plan and record fixtures, run state plants, runner and producer fakes, file helpers, newScratchRepo
 - `_lym/landing/test-cut-figures.md` lines 12: the before figures of internal/loomshed
+
+## Batch 31-loomshed-cut, attempt 1
+
+loomshed is done: 80 top-level tests and 10424 test lines, tier1 713 git calls and 713 processes (before: 892).
+Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+Gate calls ran with `--host local`: the farm on septim refuses this hub's lym build.
+The redundancy run failed once waiting for a gate slot and passed when run again.
+
+Reads:
+- `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for every package cut so far

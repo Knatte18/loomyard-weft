@@ -1,0 +1,10 @@
+status: OK
+head_sha: 6da2a2ada45348e39141ea59d89d4e54b1b00ca4
+journal: |
+  loomshed is done: 80 top-level tests and 10424 test lines, tier1 713 git calls and 713 processes (before: 892).
+  Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under Deleted tests.
+  Gate calls ran with `--host local`: the farm on septim refuses this hub's lym build.
+  The redundancy run failed once waiting for a gate slot and passed when run again.
+reads:
+  - path: _lym/landing/test-cut-figures.md
+    holds: "before rows per package and the finished Deleted tests sections for every package cut so far"
