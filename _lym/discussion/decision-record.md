@@ -33,3 +33,14 @@ Rationale: The installed lym runs the old code, so no after figure can be taken 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-ac39a7 -->
+- Ruled by arbiter on 2026-12-20, on finding F1, at round 1 at Code-Bouncer of run dobby-pass-wave-c21aa2-decisions: Choice (a): accept that a stalled hosted pusher keeps its lock until the dobby restarts. The fixer adds a reason constant beside reasonHolderNotEnded in internal/runpusher/run.go saying the stalled pusher runs inside the dobby and a restart of the dobby frees the lock. noteTakeoverFailed writes that reason when endHolder declined to end an in_process holder. The change description's existing sentences on this stay. In-host recovery, choice (b), is not built in this run.
+  Follow-up work outside the run, filed as the board note dobby-pass-wave-followup-ac39a7 (Recover a stalled hosted pusher inside the dobby).
+<!-- /lym:ruling arbiter-r1-ac39a7 -->
+
+<!-- lym:ruling arbiter-r1-5edc87 -->
+- Ruled by arbiter on 2026-12-20, on finding F4, at round 1 at Code-Bouncer of run dobby-pass-wave-c21aa2-decisions: Choice (a): accept the process-wide push round window the dobby now sets, which the change description already records as a design decision. The fixer rewords the pusherCmd RunE comment above gitrepo.SetPushRoundWindow in internal/loomcli/pusher.go. The new comment says the window is process-wide and is set by a process whose pushes are its pusher's, or by one that hosts its pushers. Confining the window to the hosted pushers' rounds, choice (b), is not built.
+<!-- /lym:ruling arbiter-r1-5edc87 -->
