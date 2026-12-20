@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:49:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:49:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## U2 step-farm-gate-drops-up-f6c4fe7f
-
-- 12-20 09:49 board-write by ly:triage: changed U2 step-farm-gate-drops-up-f6c4fe7f: triage_skip, because step-farm-gate-drops-up-f6c4fe7f is a user note; lym board entry-types makes it never a task, and its step waits on the operator
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:49 settle by ly:RELAY: relayed ly:orch's answer to question #10569 to ly:farm-gate-drops-update-files:code-burler-fix, because the orch answered the forward of the question
 - 12-20 09:48 settle by ly:RELAY: handed question #10569 on to ly:orch, because the answerer escalated: The record only says that gate runs stay on the farm and that 'a farm run never falls back to this machine' (Scope, in Goal), so it gives no other way to run the verify, and no local run can be allowed. The reported farm refusal (septim runs lym build eb5f9c9c4c5c, the hub's is 2ec0afd9e444, no verified release on this machine) needs a newer signed release for septim, or `lym peer start` on septim followed by the peer setup script it prints, run with the operator's lym. That is a step only the operator can take, and it also needs a view of machine state across runs.
 - 12-20 09:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:48 settle by ly:RELAY: filed the user note step-farm-gate-drops-up-f6c4fe7f for farm-gate-drops-update-files, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names, plus the chain the notice asks for on test-cut-gate-report
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: depends_on, because note farm-gate-drops-update-files: the waits its triage item names
 - 12-19 14:50 board-write by ly:triage: changed T21 farm-gate-drops-update-files: handle B1 → T21, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because note farm-gate-drops-update-files: a bug note becomes a darn task, profile light for an ordinary change
+
+## U2 step-farm-gate-drops-up-f6c4fe7f
+
+- 12-20 09:49 board-write by ly:triage: changed U2 step-farm-gate-drops-up-f6c4fe7f: triage_skip, because step-farm-gate-drops-up-f6c4fe7f is a user note; lym board entry-types makes it never a task, and its step waits on the operator
 
 ## tenter-start-label-attribution
 
