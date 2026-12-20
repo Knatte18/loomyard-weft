@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:50:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:50:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
 
+- 12-20 07:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:50 settle by ly:RELAY: started an answerer for question #10475 from ly:test-fold-shedcli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 07:48 settle by ly:RELAY: relayed ly:orch's answer to question #10464 to ly:test-fold-shedcli:darn, because the orch answered the forward of the question
 - 12-20 07:48 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
