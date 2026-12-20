@@ -11366,3 +11366,4 @@
 {"time":"2026-12-20T08:35:41.495112171Z","id":"a69806ac41e03aca","machine":"neve","actor":"operator","kind":"board-write","what":"removed T26 test-fold-tendercli; removed T30 test-fold-shedcli","why":""}
 {"time":"2026-12-20T08:35:43.640473212Z","id":"1a32994b15474ca6","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-configcli","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-20T08:36:01.423299033Z","id":"ad1913172a0b1274","machine":"neve","actor":"ly:DOBBY","slug":"preflight-untracked-dot-lym","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T08:36:07.527390713Z","id":"5f0192ef578ad349","machine":"neve","actor":"operator","handle":"T32","slug":"test-fold-forkaudit","kind":"board-write","what":"removed T32 test-fold-forkaudit","why":""}
