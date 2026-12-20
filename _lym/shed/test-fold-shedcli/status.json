@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-20T07:40:12Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-shedcli/_lym/landing/summary.md",
+      "at": "2026-12-20T07:57:29Z",
+      "started_at": "2026-12-20T07:40:14Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T07:51:47.331204542Z",
+          "end": "2026-12-20T07:51:47.34551261Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T07:51:47.424093351Z",
+          "end": "2026-12-20T07:57:27.485839261Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-20T07:57:27.555728099Z",
+          "end": "2026-12-20T07:57:27.561096109Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-20T07:57:27.628378562Z",
+          "end": "2026-12-20T07:57:27.806461669Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T07:57:27.874761545Z",
+          "end": "2026-12-20T07:57:27.874958733Z"
+        }
+      ]
     }
   ],
   "product": {
