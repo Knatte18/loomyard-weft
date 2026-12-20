@@ -2,8 +2,6 @@
 
 `farm-gate-drops-update-files` · Task · bug, gate, farm
 
-Depends on: [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md)
-
 Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).
 
 ## What happened
