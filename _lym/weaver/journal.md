@@ -297,3 +297,12 @@ Figures and the deleted-test list are in _lym/landing/test-cut-figures.md under 
 
 Reads:
 - `_lym/landing/test-cut-figures.md`: before rows per package and the finished Deleted tests sections for all six packages
+
+## Batch 39-measure-after, attempt 1
+
+The after table is in _lym/landing/test-cut-figures.md under After; all six packages are within their before figures,
+so no follow-up card is needed. Card 39 edits only that record file and made no commit.
+The after call ran on the farm on septim without --host local.
+
+Reads:
+- `_lym/landing/test-cut-figures.md` lines 1-30: the before and after figures per package

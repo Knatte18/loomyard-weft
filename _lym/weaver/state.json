@@ -1216,7 +1216,7 @@
         "39-measure-after"
       ],
       "profile": "dag",
-      "estimate": 91774,
+      "estimate": 93274,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -1232,13 +1232,13 @@
         },
         "position": 22,
         "startup": 78600,
-        "read_union": 9112,
+        "read_union": 10612,
         "cards": [
           {
             "card": 39,
             "card_text": 336,
             "reads": {
-              "file:_lym/landing/test-cut-figures.md": 4776,
+              "file:_lym/landing/test-cut-figures.md": 6276,
               "package:_lym/landing": 2000,
               "tests:_lym/landing": 2000
             },
@@ -1882,6 +1882,30 @@
         "032493c3ddf2e8584b0186aac07f36c9cc6938b8"
       ]
     },
+    "39": {
+      "slug": "measure-after",
+      "cards": [
+        "39-measure-after"
+      ],
+      "cardHashes": {
+        "39-measure-after": "fcd2117182a728977a5a9ee16215e6bdd8a389bedce59b3ec072be94af8e0e17"
+      },
+      "startSha": "032493c3ddf2e8584b0186aac07f36c9cc6938b8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T09:13:22Z",
+      "begunAt": "2026-12-20T09:13:22Z",
+      "endedAt": "2026-12-20T09:15:23Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "39-measure-after",
+        "status": "done",
+        "head_sha": "032493c3ddf2e8584b0186aac07f36c9cc6938b8"
+      },
+      "cardShas": [
+        "032493c3ddf2e8584b0186aac07f36c9cc6938b8"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -2230,6 +2254,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-20T08:49:49Z"
+    },
+    {
+      "batch": 39,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/39-measure-after-a1.yaml",
+      "strandGuid": "13e96e60a7ca83dd08d7898f993ae1ab",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T09:13:22Z"
     }
   ],
   "batchEnds": {
@@ -2250,6 +2284,7 @@
     "35": "8db89959e992797ad471249b3a62d287ccdf4dd0",
     "36": "86885f2d499893a94647e5a3aaa2d7b628266bed",
     "38": "032493c3ddf2e8584b0186aac07f36c9cc6938b8",
+    "39": "032493c3ddf2e8584b0186aac07f36c9cc6938b8",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",

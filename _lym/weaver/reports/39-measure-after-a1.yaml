@@ -1,0 +1,10 @@
+status: OK
+head_sha: 032493c3ddf2e8584b0186aac07f36c9cc6938b8
+journal: |
+  The after table is in _lym/landing/test-cut-figures.md under After; all six packages are within their before figures,
+  so no follow-up card is needed. Card 39 edits only that record file and made no commit.
+  The after call ran on the farm on septim without --host local.
+reads:
+  - path: _lym/landing/test-cut-figures.md
+    lines: 1-30
+    holds: the before and after figures per package
