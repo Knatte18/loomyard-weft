@@ -1,0 +1,17 @@
+{
+  "slug": "farm-gate-drops-update-files",
+  "handle": "T21",
+  "title": "lym gate test -update on the farm reports a pass and drops the written files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "78ba22f880828ce2795aa00bbfa918c97b907b6b",
+  "landing_time": "2026-12-20T10:29:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
