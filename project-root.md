@@ -69,7 +69,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: let WSL use 48 GB** | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>13h |  |
 
-## Bugs (5)
+## Bugs (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B3 |  | **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) |  | 0m<br>0m | loom, quarry, gate |
 | B4 |  | **remove-card leaves stale card numbers in ranges and table cells** | [`remove-card-table-cell-numbers`](design-remove-card-table-cell-numbers.md) |  | 0m<br>0m | loom, parsers |
 | B5 |  | **Bad build-cache entry on a farm machine fails a gate as if the tree were broken** | [`farm-bad-build-cache-entry`](design-farm-bad-build-cache-entry.md) |  | 0m<br>0m | farm, gate |
+| B6 |  | **Farm machine septim runs short of free space during gate runs** | [`farm-short-of-space-mid-run`](design-farm-short-of-space-mid-run.md) |  | 0m<br>0m | farm, gate |
 
 ## Enhancements (1)
 

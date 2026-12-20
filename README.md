@@ -61,7 +61,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | Darn-Write | neve | `A [1]` | 22h<br>15m | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (25)
+## [P0 Root: entries under no project](project-root.md) (26)
 
 Owner `neve`
 
@@ -124,7 +124,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: let WSL use 48 GB** | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>13h |  |
 
-### Bugs (5)
+### Bugs (6)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -133,6 +133,7 @@ Owner `neve`
 | B3 |  | **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) |  | 0m<br>0m | loom, quarry, gate |
 | B4 |  | **remove-card leaves stale card numbers in ranges and table cells** | [`remove-card-table-cell-numbers`](design-remove-card-table-cell-numbers.md) |  | 0m<br>0m | loom, parsers |
 | B5 |  | **Bad build-cache entry on a farm machine fails a gate as if the tree were broken** | [`farm-bad-build-cache-entry`](design-farm-bad-build-cache-entry.md) |  | 0m<br>0m | farm, gate |
+| B6 |  | **Farm machine septim runs short of free space during gate runs** | [`farm-short-of-space-mid-run`](design-farm-short-of-space-mid-run.md) |  | 0m<br>0m | farm, gate |
 
 ### Enhancements (1)
 

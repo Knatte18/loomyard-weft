@@ -890,6 +890,27 @@
       "body": "Imported from [issue #530](https://github.com/Knatte18/loomyard/issues/530).\n\n**What happened.** A guard run failed only on the farm machine `septim`, in the third-party package `tree_sitter_typescript`.\n\n- One note: \"parse errors at line 1 of `/srv/lf/gocache/e3/e3b0c442…-d` (the cache file named after the hash of empty content)\". The same tree passed the guard on the local host.\n- Another note, from a different run: guard tier1 failed \"with a vet error in a truncated cgo file of a third-party tree-sitter binding; the same command passed on the next call with no change\".\n\n**Why it is abnormal.** The failure comes from the machine's build cache, not from the tree under test, yet it fails the gate.\nThe first note's author expects it to \"keep failing runs placed there until the cache is cleared\".\nThe second run also saw `septim` run short of free space, which may be how the cache entry got damaged (not verified).\n\n**What to do.** Detect a parse or vet failure inside a build-cache file or a third-party cgo file as a machine fault: clear the bad entry or the machine's cache, rerun elsewhere, and do not report it as a failure of the tree.\n\nProvenance: test-fold-runpusher/gate-fixer-darn-write.md, farm-refuses-during-deploy-gap/burler-code-r1.md\n",
       "created": "2026-12-20T10:03:33Z",
       "revised": "2026-12-20T10:03:33Z"
+    },
+    {
+      "id": 3214,
+      "handle": "B6",
+      "slug": "farm-short-of-space-mid-run",
+      "title": "Farm machine septim runs short of free space during gate runs",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [
+        529
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #529](https://github.com/Knatte18/loomyard/issues/529).\n\n**What happened.** During a code-review fix round, two `lym gate test --guards` calls got `the farm ran short of free space during the run` for tier0 on the farm machine `septim`, and reran it on the hub.\nFrom the note: \"which added minutes of slot waits\".\n\n**Why it is abnormal.** A farm machine that cannot finish a run for lack of space costs a second run and a wait for a hub slot.\n\n**What to do.** Check a farm machine's free space before placing a run on it, and reclaim or skip a machine that is short.\n\nProvenance: farm-refuses-during-deploy-gap/burler-code-r1.md\n",
+      "created": "2026-12-20T10:03:38Z",
+      "revised": "2026-12-20T10:03:38Z"
     }
   ],
   "prime_owner": "neve",
