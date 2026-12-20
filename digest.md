@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:08:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:21:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-c21aa2-decisions
+
+- 12-20 09:21 settle by ly:RELAY: started an answerer for question #10540 from ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
+- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
 
 ## T19 beam-ready-auto-finalize
 
 - 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
 - 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: recipe none → darn, touches, because Give the task its paths so overlap checks judge it by them.
 - 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: depends_on, handle F2 → T19, kind note → task, status none → draft, because F2 comes from the same issue #528 as beam-ready-own-squash-merge and changes the same beamcli code, so it follows it.
-
-## dobby-pass-wave-c21aa2-decisions
-
-- 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: released, status draft → none, because Full auto: release the task settled from the operator's question on F1 and F2.
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: body, recipe none → darn, title, touches, because F1 settled: fold the pusher starts into the dobby; skip the CPU profiling, whose gain is small.
-- 12-20 09:08 board-write by ly:orch: changed T12 dobby-pass-wave-c21aa2-decisions: handle F1 → T12, kind note → task, status none → draft, because Operator asked after F1; a note is planned or deleted, and the pusher fold cuts lym process starts as the operator wants.
 
 ## T4 driftcli-repeats-engine-cases
 
@@ -1578,7 +1579,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches is accepted as a gap; the board task dobby-pass-gate-remaining-calls already carries the remaining calls, and a follow-up note takes the other unheld calls the change description lists. The ruling leaves no fixer work. Continue because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6) whose round-1 fixes are still unreviewed, which round 2's focus targets.
-- 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-machines-live-trial
 
@@ -1620,9 +1620,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F6: option (b). The board entry refuses only an interpreter of a language the repository does not use, read from what lym knows (its scoper row); on a hub whose row lists no source extension (the none row) lym knows no language, so add no foreign-script row there, keeping every interpreter, perl, ruby and php included, and add a TestRows_PatternsDenyAndAllow row for it. F1 and F2 are verified closed.
-- 12-19 09:20 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:19 board-write by ly:orch: changed T11 run-scripts-in-repo-language: released, status draft → none, because Full auto: the operator flagged the breach; the fix is small and shared by every hub.
-- 12-19 09:19 board-write by ly:orch: created T11 run-scripts-in-repo-language (task), because The operator found T12 writing and running a Python analysis script in a Go repository; the rule must hold for every lym repository, so it goes in shipped lym and its guard, not in this hub.
 
 ## git-call-census
 
@@ -1766,15 +1763,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## red-first-prose-only-pass
 
 - 12-19 09:28 landing by ly:DOBBY: red-first-prose-only-pass: landed as ef6531132e53
-
-## beam-stop-strand-followup-637556
-
-- 12-19 09:20 landing by ly:DOBBY: beam-stop-strand-followup-637556: landed as b2b39f6fcf5b
-
-## api-retry-prompt-new-wording
-
-- 12-19 09:09 landing by ly:DOBBY: api-retry-prompt-new-wording: landed as b8a4b77543f2
-- 12-19 09:09 board-write by operator: removed T11 api-retry-prompt-new-wording
 
 ## Events with no entry
 
@@ -1965,6 +1953,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:28 board-write by operator: changed T8 tenter-bytes-notice-names-no-run: depends_on; removed T3 creel-machine-mail-link-gate; removed T7 red-first-prose-only-pass
 - 12-19 09:22 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-19 09:20 board-write by operator: changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; removed T9 beam-stop-strand-followup-637556
-- 12-19 09:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
