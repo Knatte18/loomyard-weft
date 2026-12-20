@@ -1,6 +1,6 @@
 # A farm tier2 run fails vet on a truncated cgo file of an untouched dependency
 
-`farm-vet-truncated-cgo-file` · Task · bug, farm, gate · draft
+`farm-vet-truncated-cgo-file` · Task · bug, farm, gate
 
 Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md)
 
