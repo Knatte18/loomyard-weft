@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:49:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:49:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-start-label-attribution
 
+- 12-20 10:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
 - 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
 - 12-20 10:41 settle by ly:RELAY: handed question #10595 on to ly:orch, because the answerer escalated: The records do not answer it. Neither the board entry tenter-start-label-attribution nor its decision record (whose Scope, Decisions and Constraints sections are empty) names a verify gate host or allows --host local or auto. The timed-host rule covers only timed calls whose times are compared, not the verify gate, and for those it says a --host farm call refused for no connected farm is run again once one is, or reported to the parent. The asker's other option, connecting septim's farm to the farm listener, needs a view and action beyond this run's records. The asker reports that the verify command failed twice and three reruns of 'lym gate test --gate code-burler-fix' were refused with 'the peer septim: no farm is connected to the farm listener', so no test ran over the whole-tree scope; it reports all review fixes committed and go vet passing on tenting, dobbyengine and shuttleengine. The orch needs to either get septim's farm connected or decide that the gate may run with --host local or auto.
