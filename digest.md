@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-20T10:31:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 dobby-pass-wave-followup-b9e723
-
-- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
-
 ## dobby-pass-wave-followup-a0c69b
 
+- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
 - 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
@@ -18,6 +15,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
+
+## E2 dobby-pass-wave-followup-b9e723
+
+- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## T15 dobby-pass-wave-followup-ac39a7
 
