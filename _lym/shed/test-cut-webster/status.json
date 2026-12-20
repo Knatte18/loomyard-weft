@@ -1,11 +1,11 @@
 {
-  "current_producer": "PR-Review",
+  "current_producer": "Finalize",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "PR-Review",
-    "last": "Describe → done",
+    "now": "Finalize",
+    "last": "PR-Review → done",
     "wait": ""
   },
   "history": [
@@ -743,6 +743,14 @@
           "end": "2026-12-20T07:24:32.312388167Z"
         }
       ],
+      "block": "Arras"
+    },
+    {
+      "producer": "PR-Review",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-20T07:24:38Z",
+      "started_at": "2026-12-20T07:24:37Z",
       "block": "Arras"
     }
   ],
