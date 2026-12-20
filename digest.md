@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:05:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:05:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 card-gate-stale-fixer-reply
+
+- 12-20 10:05 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: depends_on, because triage agent: waits the line's items name for card-gate-stale-fixer-reply and the notes bundled into it, less waits that would close a cycle
+- 12-20 10:04 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: body, handle B1 → T8, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B2 cold-fixer-unformatted-file into card-gate-stale-fixer-reply; merged B7 card-gate-test-count-early into card-gate-stale-fixer-reply, because triage agent: notes card-gate-stale-fixer-reply, cold-fixer-unformatted-file, card-gate-test-count-early bundled by the same-packages rule of lym board entry-types
 
 ## T20 farm-bad-build-cache-entry
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T15 validate-plan-slot-wait-fallback
 
 - 12-20 10:04 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: handle B3 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note validate-plan-slot-wait-fallback, a bug becomes a darn task
-
-## T8 card-gate-stale-fixer-reply
-
-- 12-20 10:04 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: body, handle B1 → T8, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B2 cold-fixer-unformatted-file into card-gate-stale-fixer-reply; merged B7 card-gate-test-count-early into card-gate-stale-fixer-reply, because triage agent: notes card-gate-stale-fixer-reply, cold-fixer-unformatted-file, card-gate-test-count-early bundled by the same-packages rule of lym board entry-types
 
 ## T8 move-declaration-verb
 
