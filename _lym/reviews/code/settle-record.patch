@@ -1,0 +1,171 @@
+diff --git a/internal/shedverbs/loopwait.go b/internal/shedverbs/loopwait.go
+index 3343b1a8f..2d14e610d 100644
+--- a/internal/shedverbs/loopwait.go
++++ b/internal/shedverbs/loopwait.go
+@@ -721,15 +721,18 @@ func awaitLoopProcessExitMark(ctx context.Context, loop LoopSpec, loopID string)
+ // The envelope's loop object then carries deliberate_stop.
+ // For a lym end the run's next driver resumes, the cause is ResumeStopCause and the loop object carries resume_stop.
+ // It first kills what is left of the loop's step tree, then writes the run failed while the status file reads running.
+-// The stop's detail names the step the pid file records in flight, with its trace id.
+-// It also names the status file's step when the status file has moved to another producer since that child started.
++// The stop's detail names the step in flight in the child the pid file records, with its trace id.
++// A child moves the status file itself, when it skips gated rows and when it commits its row's verdict.
++// Once the status file has moved to another producer, that producer is the step in flight in two cases:
++// the move was the run's first write, or it was a skip that left the run neither done nor paused.
++// The detail then names it, and the step the child started at when the pid file records one.
++// After any other move the detail names no step in flight;
++// it says the child finished a row and where it moved the status file.
+ // Then come how the loop ended, from the loop log after a bounded wait for the keeper's exit mark,
+ // and an excerpt of the in-flight child's captured stderr;
+ // and last whether its step tree was still running, which a loop killed from outside leaves behind.
+ // With a child in flight under a recorded trace id, it then hands that id to LoopSpec.OnStepOrphaned.
+ // It ends the detail with the note the hook returns.
+-// A child moves the status file itself when it skips gated rows.
+-// A moved status file therefore still names the child that was in flight.
+ // For a dead loop it then writes the stop as the loop's envelope under its recorded id, delivers it and retires the pid file.
+ // The teardown's mark writes no envelope and stays, so every invocation until the pair is removed stops the same way and spawns nothing.
+ // Another holder of the run lock makes the stop busy: nothing is written and the pid file stays for the next invocation to retry.
+@@ -744,12 +747,31 @@ func deadLoopStop(ctx context.Context, spec *Spec, rec LoopPIDRecord, out io.Wri
+ 		status, _ := readStatusFile(spec)
+ 		inFlight := rec.hasChild()
+ 		if inFlight {
+-			detail += fmt.Sprintf("; step %s was in flight", rec.CurrentProducer)
++			moved := status.CurrentProducer != "" && status.CurrentProducer != rec.CurrentProducer
++			// The run's first write records no history entry.
++			// A skip leaves the row it routed to still to be called, unless the same write ended or paused the run.
++			// Any other move followed a finished row.
++			movedInFlight := moved && (len(status.History) == 0 ||
++				status.History[len(status.History)-1].Outcome == shedengine.OutcomeSkipped &&
++					status.State != shedengine.StateDone && status.State != shedengine.StatePaused)
++			trace := ""
+ 			if rec.TraceID != "" {
+-				detail += " under trace " + rec.TraceID
++				trace = " under trace " + rec.TraceID
+ 			}
+-			if status.CurrentProducer != "" && status.CurrentProducer != rec.CurrentProducer {
+-				detail += ", and the status file now reads " + status.CurrentProducer
++			switch {
++			case movedInFlight:
++				detail += fmt.Sprintf("; step %s was in flight%s", status.CurrentProducer, trace)
++				if rec.CurrentProducer != "" {
++					detail += fmt.Sprintf(", in a step child that started at %s and moved the status file to %s", rec.CurrentProducer, status.CurrentProducer)
++				}
++			case moved:
++				from := ""
++				if rec.CurrentProducer != "" {
++					from = " started at " + rec.CurrentProducer
++				}
++				detail += fmt.Sprintf("; step child%s%s, finished a row and moved the status file to %s", trace, from, status.CurrentProducer)
++			default:
++				detail += fmt.Sprintf("; step %s was in flight%s", rec.CurrentProducer, trace)
+ 			}
+ 		}
+ 		awaitLoopProcessExitMark(ctx, spec.Loop, rec.LoopID)
+diff --git a/internal/shedverbs/loopwait_test.go b/internal/shedverbs/loopwait_test.go
+index 2458014ed..429c7c94c 100644
+--- a/internal/shedverbs/loopwait_test.go
++++ b/internal/shedverbs/loopwait_test.go
+@@ -7,6 +7,7 @@ package shedverbs
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
+@@ -669,6 +670,13 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 			loopLog     string
+ 			stepStderr  string
+ 			statusMoved bool
++			// movedOutcome is the outcome of the last history entry of a status file that statusMoved moves.
++			// Empty leaves the history empty.
++			movedOutcome shedengine.Outcome
++			// movedState is the state of that status file, running when empty.
++			movedState shedengine.State
++			// noStartRow records no producer for the child, as for a child that started before the run's first write.
++			noStartRow bool
+ 			// movedSameProducer moves only the status file's history, so it still reads the producer the child started at.
+ 			movedSameProducer bool
+ 			// emptyProducer moves the status file to one whose current_producer is empty.
+@@ -714,11 +722,40 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				traceBodies:   []string{"skipped gated rows\n"},
+ 				stepStderr:    "in-flight step's stderr\n",
+ 				statusMoved:   true,
++				movedOutcome:  shedengine.OutcomeSkipped,
+ 				wantProducer:  "B",
+-				wantCause:     "; step A was in flight under trace trace-9, and the status file now reads B; loop exit: not recorded, since the loop log holds no start mark of loop dead-1; step stderr: in-flight step's stderr",
++				wantCause:     "; step B was in flight under trace trace-9, in a step child that started at A and moved the status file to B; loop exit: not recorded, since the loop log holds no start mark of loop dead-1; step stderr: in-flight step's stderr",
+ 				wantFile:      func(w *waitWorld) string { return w.traces["trace-9"][0] },
+ 				wantTraceCopy: true,
+ 			},
++			{
++				name:         "StatusMovedByTheChildsVerdict_NoStepInFlight",
++				traceID:      "trace-15",
++				statusMoved:  true,
++				movedOutcome: shedengine.Done,
++				wantProducer: "B",
++				wantCause:    "; step child under trace trace-15 started at A, finished a row and moved the status file to B; loop exit: not recorded, since the loop log holds no start mark of loop dead-1",
++				wantFile:     func(w *waitWorld) string { return w.spec.Loop.LogPath },
++			},
++			{
++				name:         "StatusMovedByASkipThatPaused_NoStepInFlight",
++				traceID:      "trace-16",
++				statusMoved:  true,
++				movedOutcome: shedengine.OutcomeSkipped,
++				movedState:   shedengine.StatePaused,
++				wantProducer: "B",
++				wantCause:    "; step child under trace trace-16 started at A, finished a row and moved the status file to B; loop exit: not recorded, since the loop log holds no start mark of loop dead-1",
++				wantFile:     func(w *waitWorld) string { return w.spec.Loop.LogPath },
++			},
++			{
++				name:         "StatusMovedByTheRunsFirstWrite_ItsStepInFlight",
++				traceID:      "trace-17",
++				statusMoved:  true,
++				noStartRow:   true,
++				wantProducer: "B",
++				wantCause:    "; step B was in flight under trace trace-17; loop exit: not recorded, since the loop log holds no start mark of loop dead-1",
++				wantFile:     func(w *waitWorld) string { return w.spec.Loop.LogPath },
++			},
+ 			{
+ 				name:              "StatusMovedInHistoryOnly_NoNowReadsClause",
+ 				traceID:           "trace-12",
+@@ -839,7 +876,13 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				case tt.movedSameProducer:
+ 					w.setStatus("A", shedengine.StateRunning, 1)
+ 				case tt.statusMoved:
+-					w.setStatus("B", shedengine.StateRunning, 1)
++					moved := shedengine.Status{CurrentProducer: "B", State: cmp.Or(tt.movedState, shedengine.StateRunning), History: []shedengine.HistoryEntry{}}
++					if tt.movedOutcome != "" {
++						moved.History = append(moved.History, shedengine.HistoryEntry{Producer: "A", Outcome: tt.movedOutcome})
++					}
++					if err := state.WriteJSON(w.paths.StatusPath, w.paths.StatusLockPath, moved); err != nil {
++						t.Fatalf("write status: %v", err)
++					}
+ 				default:
+ 					w.setStatus("A", shedengine.StateRunning, 0)
+ 				}
+@@ -847,7 +890,11 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 				if tt.noChild {
+ 					child = proc.TreeRecord{}
+ 				}
+-				w.writePID(LoopPIDRecord{LoopID: "dead-1", Child: child, TraceID: tt.traceID, CurrentProducer: "A", BootID: tt.recordedBootID})
++				startRow := "A"
++				if tt.noStartRow {
++					startRow = ""
++				}
++				w.writePID(LoopPIDRecord{LoopID: "dead-1", Child: child, TraceID: tt.traceID, CurrentProducer: startRow, BootID: tt.recordedBootID})
+ 				w.spec.Loop.BootID = func() (string, bool) { return tt.currentBootID, tt.currentBootID != "" }
+ 				var traceFiles []string
+ 				traceDir := t.TempDir()
+@@ -891,8 +938,9 @@ func TestUntilStop_DeadLoopStopsLoopExited(t *testing.T) {
+ 
+ 				env, code := w.wait()
+ 
+-				// An empty status producer leaves the status file's own text naming no step, so only the stop's kind is checked there.
+-				if tt.emptyProducer {
++				// An empty status producer leaves the status file's own text naming no step,
++				// and a stop writes only a running status failed, so only the stop's kind is checked in those cases.
++				if tt.emptyProducer || tt.movedState != "" {
+ 					if code != 1 || env["kind"] != KindInterrupted {
+ 						t.Errorf("exit/kind = %d/%v; want the interrupted stop", code, env["kind"])
+ 					}
