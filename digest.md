@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:49:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:50:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-pass-wave-followup-a0c69b
+
+- 12-20 10:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
+- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
+- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
+- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
+- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
+- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
+- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## tenter-start-label-attribution
 
@@ -64,19 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
 - 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-20 10:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-20 10:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The board entry's own design reads the driver session's per-event hook writes, and no hook on either engine fires while one tool call runs, so a single tool call longer than shedverbs.DriverBeatStale is an accepted gap, as before this change; a record kept fresh during a running tool call is a new design outside this run and goes to a board note. The change description's Design decisions already state the gap; the fixer adds a sentence to the DriverRecords.Session doc in internal/battenshed/innerrun_haltquiet.go saying that no hook writes while one tool call runs, so a call longer than shedverbs.DriverBeatStale lets the records go stale until it ends. F1 is closed; F2, F4 and F5 were fixed in round 1 and the next round's reviewers check those fixes.
-- 12-20 10:00 run-start by ly:DOBBY: started the run's first pass
-- 12-19 14:46 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: project gate-speed → unattended-nights
-- 12-19 14:22 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: released, status draft → none, because Full auto draft offer; chained after the overlapping tasks.
-- 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
-- 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
-- 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
 
 ## T15 dobby-pass-wave-followup-ac39a7
 
@@ -1613,7 +1614,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 12:23 landing by ly:DOBBY: gate-report-slowest-tests: landed as c01609a3df63
 - 12-19 11:23 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T3 gate-report-slowest-tests: depends_on, because Gate speed comes first (operator rule): the gate-speed chain runs before tent-policy-agent-cache, which now waits on it instead.
-- 12-19 10:50 board-write by ly:orch: changed T3 gate-report-slowest-tests: body, because Folds F2 finding 1 into T3: same verb, same records, one task instead of two
 
 ## dobby-reexec-hol-followup-ef7bb3
 
@@ -1676,8 +1676,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:01 settle by ly:RELAY: handed question #9885 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about the choice made. The entry says an approve with no `--slots` "takes the machine's own slot capacity, the figure the farm sized its pool from before the peer link," and "record the chosen figure as a decision". It names no replacement source, and the decision record's Decisions section is empty. Before 1c88a7589 that figure was `gate.farm.slots`, else two per 16 hardware threads. The committed choice (57cbf65b5), the largest `gate.slots` of the live hubs, is a different setting: the hub's own gate concurrency, whose template default is 2 (internal/gateslot/template.yaml). It may therefore still give the cut the Finding warns of ("a default of 1 or 2 slots would silently cut a farm that ran 8 gates to 1 or 2"). docs/research/peer-machines-live-trial.md says the 8 slots match the farm link Septim served before the peer link. At least one other source exists: a machine file may still hold the retired `gate.farm.slots`, which loads with a warning (internal/gateslot/config.go). Whether to read it, use `gate.slots`, or take another figure (for example require `--slots`) is for the orch. The two smaller calls (the `internal/versioncli` module, and the empty `--hubs` answer leaving out hubs declined before) were given for the record only. The entry asks for `lym version` to be proved by rows in the `internal/peercli` tables, so the first departs from that line and the orch should see it.
 - 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
 
 ## dobby-reexec-hold-bound
 
@@ -1699,14 +1697,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 10:58 landing by ly:DOBBY: farm-probe-wsl-o-followup-c9700c: landed as afbe0439bf92
 - 12-19 10:58 board-write by operator: removed T11 farm-probe-wsl-o-followup-c9700c
-
-## F1 recurring-friction-one-entry
-
-- 12-19 10:50 board-write by ly:orch: removed F1 recurring-friction-one-entry, because Operator: the board is a list of tasks and notes, never a friction log
-
-## F2 bench-tier-time-b4678b-decisions
-
-- 12-19 10:50 board-write by ly:orch: removed F2 bench-tier-time-b4678b-decisions, because Operator: F2 can be taken. Finding 1 folded into T3 gate-report-slowest-tests; 2 dropped, since no run waits for a quiet machine; 3 is covered by T9 gatecli-test-cost-cut, T10 farmlive-release-only and the landed farmlive-test-sleep, and the gate baseline check catches cmd/lym; 4 dropped as not needed for gate speed
 
 ## Events with no entry
 
