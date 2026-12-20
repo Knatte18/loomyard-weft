@@ -11266,3 +11266,4 @@
 {"time":"2026-12-20T07:27:14.087261561Z","id":"3b0134a7e699f5fc","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-20T07:28:01.238141578Z","id":"b7b15836b787d6fa","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 12 → 14 in the default layer","why":"Operator: more parallel runs are fine while gates do not queue long; most run time is the model working"}
 {"time":"2026-12-20T07:28:07.426788822Z","id":"7034d4acbe184bd4","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-tendercli","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T07:28:09.884417139Z","id":"3c3cc3519768c760","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-heddleengine","kind":"run-start","what":"started the run's first pass","why":""}
