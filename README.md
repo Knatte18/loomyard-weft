@@ -57,7 +57,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T25 | **Fold viewcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/viewcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-viewcli`](design-test-fold-viewcli.md) | darn | Describe | neve | `A [1]` | 11h<br>10h | testkit |
 | T26 | **Fold tendercli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/tendercli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-tendercli`](design-test-fold-tendercli.md) | darn | Darn-Write | neve | `B [2]` | 11h<br>10h | testkit |
 | T27 | **Fold heddleengine tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddleengine processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddleengine`](design-test-fold-heddleengine.md) | darn | Darn-Write | neve | `B [2]` | 11h<br>10h | testkit |
-| T28 | **Fold hardencli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/hardencli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-hardencli`](design-test-fold-hardencli.md) | darn | Drift-Expect | neve |  | 11h<br>10h | testkit |
+| T28 | **Fold hardencli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/hardencli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-hardencli`](design-test-fold-hardencli.md) | darn | Darn-Write | neve |  | 11h<br>10h | testkit |
 
 ### Ready (8)
 
@@ -107,7 +107,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 10 |  | 25m<br>22m | shed, shuttle |
+| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 10 |  | 25m<br>23m | shed, shuttle |
 | T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 9 |  | 10h<br>10h | preflight, fabric |
 
 ### Layer A (3)
