@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:35:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:35:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-configcli
+
+- 12-20 08:35 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T37 test-fold-configcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T37 test-fold-configcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-verifytree
 
@@ -485,12 +492,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: depends_on, because The triage line makes note B1 wait on test-cut-cli-misc, which also changes internal/orchcli.
 - 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note B1 (beam-orch-strand-unlisted-name): a bug note becomes a darn task of profile light under lym board entry-types.
 - 12-19 21:08 board-write by ly:orch: created B1 beam-orch-strand-unlisted-name (note), because Weaver of test-cut-cli-misc found a naming mismatch between orchStrandFullName and OrchStrandOf; code checked
-
-## T37 test-fold-configcli
-
-- 12-19 21:02 board-write by ly:orch: changed T37 test-fold-configcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T37 test-fold-configcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-machinecli
 
