@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:09:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:09:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 loop-exited-names-finished-step
+
+- 12-20 07:09 board-write by ly:triage: changed T7 loop-exited-names-finished-step: handle B1 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note loop-exited-names-finished-step: a lone bug note, darn light by board entry-types
 
 ## test-fold-adoptcli
 
