@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:32:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:32:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T17 dobby-pass-wave-followup-b9e723
@@ -1712,6 +1712,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:32 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-b9e723` (`dobby-pass-wave-followup-b9e723`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the lone enhancement note a draft darn task of profile solid; left it unreleased with no depends_on, because it stays in project unattended-nights, which the triage rules leave to the draft offer. On release it should wait on tenter-start-label-attribution, dobby-pass-wave-followup-a0c69b, lym-long-lived-heap-cut, merge-in-landing-old-commit, beam-ready-own-squash-merge and dobby-pass-wave-followup-ac39a7, as the listing names them.
 - 12-20 10:31 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-b9e723, because the note-to-task row gives the module the line's notes
 - 12-20 10:30 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-wave-followup-ac39a7` (`dobby-pass-wave-followup-ac39a7`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-wave-followup-ac39a7`, because Made the lone note a darn task of profile solid and released it, waiting on the triage line's entries and on dobby-pass-wave-c21aa2-decisions, whose unlanded hosted pusher its body builds on.
 - 12-20 10:30 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-ac39a7, because the note-to-task row gives the module the line's notes
