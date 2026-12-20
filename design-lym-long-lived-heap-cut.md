@@ -2,7 +2,7 @@
 
 `lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate
 
-Depends on: [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md)
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md)
 
 ## Why
 
