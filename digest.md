@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:40:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:40:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## driftcli-repeats-engine-cases
+
+- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: released, status draft → none
+- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: depends_on
+- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## farm-ram-root-from-memory
 
@@ -939,12 +946,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
 - 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
-
-## T4 driftcli-repeats-engine-cases
-
-- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: released, status draft → none
-- 12-19 17:30 board-write by ly:orch: changed T4 driftcli-repeats-engine-cases: depends_on
-- 12-19 17:20 board-write by ly:triage: changed T4 driftcli-repeats-engine-cases: body, handle E4 → T4, kind note → task, labels, profile none → light, recipe none → darn, status none → draft, touches, because triage of note E4: an enhancement note alone in its group becomes a darn task of profile light (lym board entry-types)
 
 ## test-cut
 
