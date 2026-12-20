@@ -1,6 +1,6 @@
 # Fold hubgeom tests into a few broad flows that build fixtures once
 
-`test-fold-hubgeom` · Task · enhancement, testkit · running · Drift-Await
+`test-fold-hubgeom` · Task · enhancement, testkit · running · Drift-Expect
 
 ## Why
 
