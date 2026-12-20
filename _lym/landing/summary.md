@@ -1,27 +1,35 @@
-# Read heddle's store without the Bolt lock when its files are whole
+# Read the heddle store without the Bolt lock when it is whole
 
-A session launch reads heddle's store twice, once for the passages appended to the system prompt and once for the file entries the launch manifest lists.
-Each read took the Bolt checkout's write lock and gave up after 30s.
-That lock serialises every write to the Bolt checkout, so a writer holding it past the wait made the read fail:
-the session then launched without its file entries, or, had the first read failed, without its passages.
+A session could launch without its heddle file entries when another process held the Bolt checkout lock for 30s:
+the read of `heddle.json` gave up, and only a WARN line recorded the gap.
 
-`Renderer.read` in `internal/heddleengine` now loads the store files without the lock first.
-A store save replaces each file whole by rename, so a read that finds every file it loads present, not blank and decoding has seen a whole store, and it is kept.
-Only a read that finds `heddle.json`, or the override file while the override setting is on, absent, blank or undecodable reads again under the lock, with the same wait and refusal as before.
-That is the state a git operation rewriting the file in place can leave behind for a moment.
-Every caller of the read benefits: the session launch's passages and file entries, `Show` and `Render`.
+`Renderer.read`, which renders, passages and file entries all go through, now works like this:
+
+- It first reads without the lock and keeps the result when every store file it loaded is present, not blank and decodes.
+  A held lock then does not delay it.
+- Otherwise a git operation may have a file in mid-move, so it waits for the lock and reads again, as before.
+- When the wait runs out, it reads once more without the lock and keeps that result unless the read fails.
+  A hub with no `heddle.json`, or with `heddle.lym_override` on and no override file, so proceeds after the wait
+  instead of failing.
+- A failure now names the read's cause as well as the held lock.
 
 Closes #526
 
 ## Design decisions
 
-- **Lock-free first, locked fallback.** The lock guarded against reading a file a git operation had caught in mid-move.
-  A blank, absent or undecodable file is the only trace such a read can leave, so only that case pays for the lock.
-  A hub with no `heddle.json` still reads under the lock, as before.
-- **The holder of the lock is not named.** The report quoted only the timeout, which does not say which writer held the lock.
-  With the store read no longer waiting on it in the normal case, the launch no longer depends on which writer it was.
-- **Tests.** The held-lock row in `TestRender` now renders over a whole store with the lock held, and reads its file entries, before blanking the store and asserting the refusal.
-  The CLI's held-lock refusal step removes `heddle.json` first, since a whole store no longer waits on the lock.
+- No new lock is added. A store save replaces each file whole by rename, so a lock-free read never sees a half-written save.
+- After a full lock wait, an absent or blank file is taken for a lasting state.
+  One read cannot tell it from a file a git operation has in mid-move at that instant.
+
+## To check by hand
+
+- A lock-free read can be kept while it is stale or partial, in `Renderer.read` in `internal/heddleengine/render.go`.
+  During a Bolt pull it can see origin's `heddle.json` before the local commits are re-applied.
+  A `heddle.yaml` caught mid-rewrite drops the override layer.
+  The function's doc comment states both.
+- What holds the Bolt checkout lock for so long is not found, and the refusal in `Renderer.read`
+  (`internal/heddleengine/render.go`) does not name the holder.
+  The lock-free read keeps a long-held lock from failing a launch over a whole store.
 
 ## Merge danger
 
