@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:08:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:08:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-adoptcli
@@ -1617,6 +1617,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:08 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:07 settle by ly:AUTONOMY: started the intake agent ly:intake over #522, #521, #520, #519, #518, because the intake row gives the module the timed intake
 - 12-20 07:06 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:06 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
