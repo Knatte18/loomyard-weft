@@ -209,6 +209,15 @@ since the `test-cut` project's `test-growth-guard` entry adds a gate baseline of
   Is the cap part of the method every member follows?
   The project's planned guard is its `test-growth-guard` entry, a gate baseline of each package's test count; the answer is weighed against it.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - card17-covered-battencli-tests-kept (class scope, severity MEDIUM, open in rounds 1)
+  - dobby-cut-missing-loosened-check-trailers (class consistency, severity MEDIUM, open in rounds 1)
+  - innerrun-stale-doneseen-removal-untested (class scope, severity MEDIUM, open in rounds 1)
+  - notice-live-arbiter-tackler-hold-untested (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: each moved rule is a pure function its old call site calls, with a `tier0` table test whose rows carry the cases the deleted tests proved, and no row holds a hand-built error or record of another module; the kept flows pass, showing behaviour unchanged.
