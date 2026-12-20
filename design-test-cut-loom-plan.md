@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · landing · Finalize
+`test-cut-loom-plan` · Task · enhancement, testkit · done
 
 Decision record: [Sketch](decision-test-cut-loom-plan.md)
 
