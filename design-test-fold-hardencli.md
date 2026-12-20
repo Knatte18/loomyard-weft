@@ -1,6 +1,6 @@
 # Fold hardencli tests into a few broad flows that build fixtures once
 
-`test-fold-hardencli` · Task · enhancement, testkit · running · Drift-Recheck
+`test-fold-hardencli` · Task · enhancement, testkit · running · Describe
 
 ## Why
 
