@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:49:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:49:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U2 step-farm-gate-drops-up-f6c4fe7f
+
+- 12-20 09:49 board-write by ly:triage: changed U2 step-farm-gate-drops-up-f6c4fe7f: triage_skip, because step-farm-gate-drops-up-f6c4fe7f is a user note; lym board entry-types makes it never a task, and its step waits on the operator
 
 ## farm-gate-drops-update-files
 
