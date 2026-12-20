@@ -805,6 +805,27 @@
       "body": "Imported from [issue #535](https://github.com/Knatte18/loomyard/issues/535).\n\n**What happened.** From the note: \"A later call's fixer reply said the card gate \\\"did not run\\\" (farm build mismatch), although the same output listed passing tier runs, so the reply described an earlier state.\"\n\n**Why it is abnormal.** One card gate output contradicts itself, so the reader cannot tell from it whether the gate ran.\n\n**What to do.** Attach a fixer reply only to the call and tree it was produced for, or mark it as coming from an earlier call.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
       "created": "2026-12-20T10:03:11Z",
       "revised": "2026-12-20T10:03:11Z"
+    },
+    {
+      "id": 3210,
+      "handle": "B2",
+      "slug": "cold-fixer-unformatted-file",
+      "title": "Card gate passes a file its cold fixer left unformatted",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "webster"
+      ],
+      "issues": [
+        534
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #534](https://github.com/Knatte18/loomyard/issues/534).\n\n**What happened.** A card gate's cold fixer edited a test file and left a short variable declaration with no space after `:=`, which `gofmt` rejects, \"while the gate still passed\".\n\n**Why it is abnormal.** The gate accepts an unformatted file that lym's own fixer wrote, so it can be committed.\n\n**What to do.** Run `gofmt` over the files a cold fixer edits, or make the card gate check formatting.\n\nProvenance: test-cut-cli-misc/weaver-30-beam-tick-flow-a1.md\n",
+      "created": "2026-12-20T10:03:15Z",
+      "revised": "2026-12-20T10:03:15Z"
     }
   ],
   "prime_owner": "neve",
