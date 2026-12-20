@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:54:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:54:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## U1 step-dobby-pass-wave-c2-73038ac1
+
+- 12-20 10:54 board-write by ly:triage: changed U1 step-dobby-pass-wave-c2-73038ac1: triage_skip, because lym board entry-types: a user note never becomes a task
 
 ## dobby-pass-wave-c21aa2-decisions
 
