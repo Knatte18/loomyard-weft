@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## heddle-launch-lacks-file-entries
 
+- 12-20 10:08 settle by ly:RELAY: dropped the run-watch item of heddle-launch-lacks-file-entries, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round.
 - 12-20 09:30 run-start by ly:DOBBY: started the run's first pass
