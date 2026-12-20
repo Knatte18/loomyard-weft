@@ -2,8 +2,6 @@
 
 `lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate
 
-Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md)
-
 ## Why
 
 `docs/research/wait-process-live-after-figures.md` measured the long-lived lym processes on build `2cf93d863`, after the loop fold and the object-cache bound.
