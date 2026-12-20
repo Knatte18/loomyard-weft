@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:48 settle by ly:RELAY: handed question #10569 on to ly:orch, because the answerer escalated: The record only says that gate runs stay on the farm and that 'a farm run never falls back to this machine' (Scope, in Goal), so it gives no other way to run the verify, and no local run can be allowed. The reported farm refusal (septim runs lym build eb5f9c9c4c5c, the hub's is 2ec0afd9e444, no verified release on this machine) needs a newer signed release for septim, or `lym peer start` on septim followed by the peer setup script it prints, run with the operator's lym. That is a step only the operator can take, and it also needs a view of machine state across runs.
 - 12-20 09:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:48 settle by ly:RELAY: filed the user note step-farm-gate-drops-up-f6c4fe7f for farm-gate-drops-update-files, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-20 09:48 settle by ly:RELAY: started an answerer for question #10569 from ly:farm-gate-drops-update-files:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
