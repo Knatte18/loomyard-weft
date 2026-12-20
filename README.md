@@ -53,7 +53,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T17 | **Replace loom and plan narrow tests with broad flows** | [`test-cut-loom-plan`](design-test-cut-loom-plan.md)<br>[Sketch](decision-test-cut-loom-plan.md) | tapestry · light | Code-Burler-Fix | neve | `B [2]` | 18h<br>18h | testkit |
 | T34 | **Fold verifytree tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/verifytree processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-verifytree`](design-test-fold-verifytree.md) | darn | landing · Finalize | neve | `B [2]` | 12h<br>11h | testkit |
 | T36 | **Fold preflightshed tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflightshed processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflightshed`](design-test-fold-preflightshed.md) | darn | landing · Finalize | neve | `B [2]` | 12h<br>11h | testkit |
-| T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn | Describe | neve | `A [1]` | 12h<br>11h | testkit |
+| T37 | **Fold configcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/configcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-configcli`](design-test-fold-configcli.md) | darn | PR-Review | neve | `A [1]` | 12h<br>11h | testkit |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (1)
 
@@ -80,7 +80,7 @@ Owner `neve`
 | T13 | **A beam bring-up acts on the prime orch strand name when its own strand is unlisted** | [`beam-orch-strand-unlisted-name`](design-beam-orch-strand-unlisted-name.md) | darn · light | Darn-Write | neve | `A [1]` | 11h<br>11h | orch, creel |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | Darn-Write | neve | `B [2]` | 18h<br>11h | gate, farm |
 | T38 | **Size the farm RAM root from the machine memory instead of a fixed 16 GB**<br>• The 16 GB RAM root caps the farm while septim has 64 GB; size it from memory with a per-machine override<br>• `beam: land_notice on` | [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md) | darn | Darn-Write | neve | `A [1]` | 12h<br>12h | farm |
-| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 12h<br>12h | preflight, fabric |
+| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 12h<br>12h | preflight, fabric |
 
 ### Layer A (1)
 
@@ -106,7 +106,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid | T3<br>T39<br>T11<br>T14<br>T22 |  |  | 1m<br>0m | landing, loom |
+| T1 | **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid | T3<br>T39<br>T11<br>T14<br>T22 |  |  | 1m<br>1m | landing, loom |
 | T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T38<br>T14 |  |  | 1h<br>1h | farm, gate |
 | T18 | **gate cost budget finding does not say what the baseline was measured on** | [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md) | darn · light | T21<br>T3<br>T41<br>T11<br>T14 |  |  | 1h<br>1h | gate |
 

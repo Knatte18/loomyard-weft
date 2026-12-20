@@ -1,6 +1,6 @@
 # Fold configcli tests into a few broad flows that build fixtures once
 
-`test-fold-configcli` · Task · enhancement, testkit · running · Describe
+`test-fold-configcli` · Task · enhancement, testkit · running · PR-Review
 
 ## Why
 
