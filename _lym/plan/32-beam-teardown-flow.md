@@ -1,7 +1,7 @@
 # Card 32 — beam-teardown-flow
 
 **Create:**
-- `plan:internal/beamcli#TestTeardownFlow` -> `func TestTeardownFlow(t *testing.T)`
+- `internal/beamcli#TestTeardownFlow`
 
 **Delete:**
 - `internal/beamcli#TestTearDownLeftovers_RemovesALandedACancelledAndAHaltedReviewPairAndTheirWorkspaceFolders`

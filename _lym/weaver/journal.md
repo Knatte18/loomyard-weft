@@ -218,3 +218,23 @@ Reads:
 - `internal/beamcli/dobbydeps_integration_test.go`: TestHubDobbyDeps_TickFlow and the package's other tier1 dobby tests
 - `internal/beamcli/deps_integration_test.go`: TestHubLandDeps_Flow, the landing seams flow over landingHub
 - `internal/beamcli/hubtemplates_integration_test.go`: the tier1 rig: hub templates, creel daemon, prime orch, mail readers and hub file helpers
+
+## Batch 32-beam-teardown-flow, attempt 1
+
+D7 after figures, from `lym gate test --wait --tier 1 --no-carry --host local` over the six packages, which passed on neve
+with each tier1 latest.measured at 2026-12-20T08:34:28+01:00, taken after commit 91235a3d4. Test lines, top-level tests,
+tier1 git calls / processes (before -> after):
+cmd/lym 11782 -> 11661, 112 -> 98, 568/582 -> 484/498.
+internal/driftengine 11144 -> 10875, 48 -> 41, 0/0 -> 0/0.
+lymnet/farmserve 10334 -> 10326, 94 -> 91, no tier1 cost row (the network module's test main measures none).
+internal/orchengine 8102 -> 7692, 142 -> 100, no tier1 cost: it holds no tier1 test, and its row reads zero.
+internal/orchcli 7502 -> 7204, 80 -> 71, 883/885 -> 514/516.
+internal/beamcli 8027 -> 7722, 75 -> 59, 1856/1857 -> 1235/1236.
+Any later change to the six packages, a review fixer's included, makes these stale: repeat the call after the last one.
+Card 33 removed 91 test lines, under its estimate of 100; the package is under both before figures and no kept test was deleted.
+The beamcli change-description list and its Loosened-Check line are in the "33: beam-cut" commit message.
+That call also gave a budget notice on cmd/lym's CPU seconds, which the gate marked unconfirmed (busy host) and no finding.
+
+Reads:
+- `internal/beamcli/dobbyleftover_integration_test.go`: TestTeardownFlow: leftover pair teardown and owner archive over one beam hub
+- `internal/beamcli/hubtemplates_integration_test.go`: the tier1 rig, writeBoardFile and setConfigHome included

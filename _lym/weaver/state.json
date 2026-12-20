@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "977abce5e0b00487ef12c6003438ab4285f2ce47a6ee8bb7097974f6d710eb45",
+  "planFingerprint": "ac81987cd649a0d37c2ebffe72eb09f3eccd774d94c57512f03ec353c73cf51b",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -35,7 +35,7 @@
     "29-beam-cli-flow.md": "b5c48ae6654706d768bb3365e9fe7a96e624990ae8e16786bed53b3591b0b22e",
     "30-beam-tick-flow.md": "e866893e60497869fd4a989ada31c7385b5e0fe76081b5c0bdab9e0858a37e3a",
     "31-beam-deps-flow.md": "5d9367a31789ef987925a960e86021cda22927f8dbc9feb7081e59a3aa55e251",
-    "32-beam-teardown-flow.md": "26a54472d90d53c7789053cab10eb3e6ef7c59ab3608937bbaf0fe6adc2d9d32",
+    "32-beam-teardown-flow.md": "195be210619d476a4428fe7f688095a71da466f345224a01752f1bc42234f687",
     "33-beam-cut.md": "dbd8629db114421d062b56fa74cfd6f9cf076f0641b4d9b5ef876672eb46cfd8"
   },
   "planOverviewFrameHash": "e0d6288eaee0de8c5539d42c0394b505c4ae0e934c1c5ab14c31edda4c6d6fe2",
@@ -1459,6 +1459,32 @@
         "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288"
       ]
     },
+    "32": {
+      "slug": "beam-teardown-flow",
+      "cards": [
+        "32-beam-teardown-flow",
+        "33-beam-cut"
+      ],
+      "cardHashes": {
+        "32-beam-teardown-flow": "195be210619d476a4428fe7f688095a71da466f345224a01752f1bc42234f687",
+        "33-beam-cut": "dbd8629db114421d062b56fa74cfd6f9cf076f0641b4d9b5ef876672eb46cfd8"
+      },
+      "startSha": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T07:26:07Z",
+      "begunAt": "2026-12-20T07:26:07Z",
+      "endedAt": "2026-12-20T07:42:53Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "32-beam-teardown-flow",
+        "status": "done",
+        "head_sha": "91235a3d4b946c50613769e2a3563e24ade6c7f4"
+      },
+      "cardShas": [
+        "91235a3d4b946c50613769e2a3563e24ade6c7f4"
+      ]
+    },
     "7": {
       "slug": "farm-rig",
       "cards": [
@@ -1707,6 +1733,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:28:20Z"
+    },
+    {
+      "batch": 32,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/32-beam-teardown-flow-a1.yaml",
+      "strandGuid": "50c2de189934662b452f5de9e377e70e",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T07:26:07Z"
     }
   ],
   "batchEnds": {
@@ -1724,8 +1760,9 @@
     "29": "612e74ea7e3cb0d328143944450680448672e3ae",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
     "30": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288",
+    "32": "91235a3d4b946c50613769e2a3563e24ade6c7f4",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288"
+  "lastEnd": "91235a3d4b946c50613769e2a3563e24ade6c7f4"
 }
