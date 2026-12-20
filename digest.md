@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:41:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 machine-start-farm-on-non-farm
+
+- 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
 
 ## prime-of-hub-picks-foreign-clone
 
@@ -1722,7 +1726,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:41 board-write by ly:orch: removed T3 hub-templates-loomcli, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
 
 ## T9 hub-templates-boardengine
 
