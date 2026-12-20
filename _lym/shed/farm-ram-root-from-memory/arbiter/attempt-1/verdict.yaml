@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  The round 1 decision escalation lists one decision finding, F10 (LOW), and two BLOCKING findings, F1 and F2.
+  The round's verification closes F1 and F2 as fixed in d2fe17e97, the ledger marks both resolved, and the escalation brief reads live_red false and names no refusal.
+  The task's scope is closed and round 1 is below the hard cap.
+  Neither the board entry nor the decision record settles F10, so I ruled on it: keep the ram-root set form refusing neither in a tent nor under a strand.
+  The refusal covers the granting verbs, which grant a peer access to the machine or change the work it hands out.
+  ram-root grants neither, the set size is bounded by the machine's memory, and internal/peercli/doc.go already lists ram-root among the verbs that grant nothing and refuse neither, so the doc needs no new sentence.
+  The ruling leaves no fixer work, no BLOCKING finding is open and the gate is not red, so I accepted the round.
+verbs:
+  - |-
+    lym loom circling accept farm-ram-root-from-memory --why "Arbiter ruling F10: keep ram-root's set form refusing neither in a tent nor under a strand; it grants no peer access, its set size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither. The ruling leaves no fixer work; F1 and F2, the round's BLOCKING findings, are verified closed and the live gate is not red."
+rulings:
+  - finding: F10
+    call: |-
+      Keep the ram-root set form refusing neither in a tent nor under a strand, with no code or doc change. It grants no peer access, its size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither.

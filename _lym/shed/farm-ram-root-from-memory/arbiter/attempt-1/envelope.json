@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The round 1 decision escalation lists one decision finding, F10 (LOW), and two BLOCKING findings, F1 and F2.\nThe round's verification closes F1 and F2 as fixed in d2fe17e97, the ledger marks both resolved, and the escalation brief reads live_red false and names no refusal.\nThe task's scope is closed and round 1 is below the hard cap.\nNeither the board entry nor the decision record settles F10, so I ruled on it: keep the ram-root set form refusing neither in a tent nor under a strand.\nThe refusal covers the granting verbs, which grant a peer access to the machine or change the work it hands out.\nram-root grants neither, the set size is bounded by the machine's memory, and internal/peercli/doc.go already lists ram-root among the verbs that grant nothing and refuse neither, so the doc needs no new sentence.\nThe ruling leaves no fixer work, no BLOCKING finding is open and the gate is not red, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-ram-root-from-memory --why \"Arbiter ruling F10: keep ram-root's set form refusing neither in a tent nor under a strand; it grants no peer access, its set size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither. The ruling leaves no fixer work; F1 and F2, the round's BLOCKING findings, are verified closed and the live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-ram-root-from-memory/_lym/shed/farm-ram-root-from-memory/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-ram-root-from-memory/_lym/shed/farm-ram-root-from-memory/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-ram-root-from-memory --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F10",
+      "call": "Keep the ram-root set form refusing neither in a tent nor under a strand, with no code or doc change. It grants no peer access, its size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither."
+    }
+  ]
+}
