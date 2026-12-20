@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Fix",
+  "current_producer": "Code-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Fix",
-    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
+    "now": "Code-Bouncer",
+    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
     "wait": ""
   },
   "history": [
@@ -193,6 +193,85 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Burler-Fix"
+    },
+    {
+      "producer": "Code-Burler-Fix",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-20T10:56:19Z",
+      "started_at": "2026-12-20T10:33:00Z",
+      "gate_attempts": 3,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T10:41:42.942034478Z",
+          "end": "2026-12-20T10:41:42.957861244Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T10:50:00.343941276Z",
+          "end": "2026-12-20T10:50:00.357320924Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T10:54:08.04491255Z",
+          "end": "2026-12-20T10:54:08.060004701Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T10:55:18.485735449Z",
+          "end": "2026-12-20T10:55:18.509508058Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:41:43.019362919Z",
+          "end": "2026-12-20T10:42:47.426279966Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-20T10:42:47.84236272Z",
+          "end": "2026-12-20T10:50:00.30806712Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:50:00.405840353Z",
+          "end": "2026-12-20T10:50:54.715818586Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-20T10:50:55.143997642Z",
+          "end": "2026-12-20T10:53:10.66879859Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:54:08.115172788Z",
+          "end": "2026-12-20T10:55:13.00078227Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-20T10:55:13.410056053Z",
+          "end": "2026-12-20T10:55:18.422027167Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T10:55:18.587741701Z",
+          "end": "2026-12-20T10:56:18.661893267Z"
+        }
+      ],
+      "routed_to": "Code-Bouncer",
+      "reason": "gate did not pass after 3 attempts; findings: /home/knatte/Code/loomyard-LYMHUB/dobby-pass-wave-followup-a0c69b/.lym/shed/dobby-pass-wave-followup-a0c69b/gate-findings/Code-Burler-Fix.md",
+      "stuck_cause": "gate-attempts"
     }
   ],
   "product": {
