@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "The record's Idea, third bullet (Finalize never falls back to `--host local` for its landing gate): find where the landing gate's host is chosen, on the batch path and the single-run path, and settle whether the change delivers this or whether it already held."
+  - "The record's Idea, first bullet (a run keeps its place until it lands or a test of its own fails): trace every way a leader or a waiting member can leave the queue, gate alone or halt without a test failure. Cover the single-run gate on a farm refusal, a `HaltNoFailingRun` halt and what the waiting members then do, resume after that halt (same batch, gate mark), and the unjudged and budget-only verdicts."
+  - "`failedWithNoFailingRun` in internal/landingshed/finalize_batchgate.go: check against what gateslot and the gate logs actually write whether every farm refusal is classed as no failed run (including a refused hub build in a deploy gap), and whether any real failure of a run's code (compile, vet, guard, crash, kill) leaves a log with neither a failure report nor a failing tier or build line."
+  - "The rerun loop in `leadBatch`: check the batch gate mark, `fz.join.watch`/`joined` handling, joining runs, rerun timing against an outage such as a deploy gap, and the same verdict inside `bisectBatch` (no reruns there) against the doc.go and comment claims."
+  - "The record's Idea, second bullet (a landing that moves `main` takes waiting runs into its batch): check every path that still lands alone while others wait (failed-outcome run, `landsAtOnce`, `dropsBeamRecord`, `othersQueued` read failure), and what a run with a standing pre-verify does once it leads: whether it gates again, and what happens when no waiting run can be taken."
+  - "Tests: check the changed tests in internal/landingshed/finalize_batch_test.go and handback_test.go still check what they say, and that the new rerun, halt and pre-verify-leads behaviour is exercised through the changed path."
+---
+Seed focus for the single commit 4bbe2a6a8, drawn from the decision record's three Idea bullets and the non-test diff. The record's Scope, Decisions and Acceptance criteria sections are empty, so the Idea bullets are the answer key.
