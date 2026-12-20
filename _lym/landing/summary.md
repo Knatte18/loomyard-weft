@@ -1,74 +1,46 @@
-# Measure a cold restore's upload per language with machine restore-bytes
+# Measure what a language's cold restore sends, with no operator step
 
-`lym machine restore-bytes --language <row> <dir>` runs a language's dependency restore in a fresh checkout,
-with an empty agent cache, inside a tent of its own.
-It reports the bytes the restore sent to each host, the shipped agent policy's `session_bytes` budget,
-and each budget the restore passed.
-It needs no operator step: it reads no hub's tenter config, writes none and asks for no approval.
-`docs/benchmarks/cold-restore-bytes.md` holds the first measurements of the `lyt`, `cs` and `sbone` hubs' languages,
-with a proposed `session_bytes` for each language.
+Adds `lym machine restore-bytes --language <row> <dir>`.
+It runs a language's restore command in a fresh checkout with an empty agent cache and reports the bytes sent per host,
+so the shipped `session_bytes` budget of 1 048 576 can be judged against real restores.
+Measuring this through a hub's own tent needs the operator to approve a changed policy and then the original again;
+the verb needs no approval and reads or changes no hub's tenter config.
 
-## What changes
+`docs/benchmarks/cold-restore-bytes.md` holds the results for TypeScript, C# and Go.
+Every restore measured sends under a sixth of the shipped budget.
+It proposes 262 144 for TypeScript, 131 072 for C# and 1 048 576 for Go; the shipped policy is unchanged.
 
-- **Language table.** A row's tent block gains `restore`, the argument list that fetches a project's dependencies:
-  `[go, mod, download]`, `[dotnet, restore, -m:1]` and `[npm, ci, --ignore-scripts]`.
-  The other rows name none, and the verb refuses them, naming the rows that have one.
-  `docs/languages.md` describes the key.
-- **`internal/restorebytes`** (new) runs the measurement.
-  It runs tenter's proxy in-process from tenter's Go package on an ephemeral loopback port, in log mode,
-  with the shipped policy's untrusted ports, hosts and session, host and new-host budgets.
-  The daily budget is left out, so a measurement spends nothing of the day's budget the agents share.
-  The restore gets the policy's environment pointed at that proxy and the row's tent settings,
-  with the agent cache and temp directory placed in the measurement's own directory.
-  The proxy's events are summed per host.
-- **`internal/machinecli`** adds the verb and its hidden stage, `lym machine restore-bytes-stage`.
-  The stage is the same binary started again.
-  It confines itself through tenter's Landlock restriction, then runs the restore.
-  The restore may read and execute every path, write only the checkout, the measurement's directory and `/dev/null`,
-  and connect over TCP to the proxy's port alone, so every TCP byte it sends is counted.
-- **`internal/tenting`** exports `RowTentSettings`, which resolves a row's tent settings into any cache directory,
-  and `ShippedAgentPolicy`, the embedded agent policy parsed as tenter parses a grants file.
-  The hub's own tent settings now go through `RowTentSettings` with the hub's agent cache root, unchanged in effect.
+## Design
 
-## Results
-
-Every restore measured sends well under the shipped 1 048 576 bytes, and none passed a budget.
-The largest cold restores: TypeScript 60 913 bytes, C# 20 511, Go 163 239 (lym's own `go.mod`).
-`lym-sandbox-onerepo` declares no module and sends nothing.
-The report proposes 262 144 for TypeScript, 131 072 for C# and 1 048 576 for Go:
-four times each language's largest measured restore, rounded up to a power of two,
-since the budget also bounds a session's other uploads, which were not measured.
-
-## Design decisions
-
-- **A tent of its own instead of `tenter run`.** `tenter run` starts only from an approved config directory,
-  and approval needs the operator's terminal.
-  The measurement composes the proxy and the Landlock restriction from tenter's Go package instead,
-  so it needs no approval and leaves every agent's tent as it is: no hub's `_tenter/` is read or written,
-  and the approval store is untouched.
-  The stage runs without namespaces, so it has no private `/tmp`; the TCP fence still holds without them.
-- **dotnet restores in one node.** MSBuild places its worker nodes' sockets in `/tmp` whatever `TMPDIR` says.
-  A multi-node restore hung in the stage, and passed once the host's `/tmp` was writable.
-  Rather than let a measured restore write, and connect to sockets in, the host's `/tmp`, the row restores with `-m:1`.
-  NuGet's download runs in the solution's one restore task in either mode, so the node count does not change its tunnels.
-- **Two homes.** The report measures the real home, as an agent's start on the machine sees it,
-  and an empty `HOME`, which bounds a machine with no user package caches:
-  the dotnet row's `NUGET_FALLBACK_PACKAGES` and the policy's `GOPROXY` reach caches under the home.
-  For the empty home, dotnet's one-time NuGet migration ran unconfined first, since it takes a named mutex under the host's `/tmp`;
-  the migration fetches no package.
-- **An extra Go project.** `lym-sandbox-onerepo` has no dependencies, so lym's own `go.mod` stands as the Go figure.
-- **New tests.** `TestRestoreBytes_MeasuresAConfinedRestore` in `internal/machinecli` is the first test of the verb:
-  a tier1 flow through a built lym, covering a restore with nothing to fetch, a row with no restore,
-  and the stage's TCP fence, which admits the proxy's port and refuses another.
-  `TestSummarizeEvents_SumsTunnelsPerHost` is the new package's table of event summaries.
+- The restore is confined by the process's own Landlock restriction.
+  It may write only the checkout, the measurement's run and temp directories and the null device,
+  and may connect over TCP only to an in-process tenter proxy.
+- The proxy takes the shipped agent policy's ports, hosts and budgets in log mode, without the daily budget.
+  A budget passed is reported and the restore goes on.
+- The restore cannot read lym's credential directory, older token files, gh's hosts file or fnm's npm config files.
+  Every other file the user can read stays readable, the user's own keys included.
+  Run from inside a tent, the verb withholds nothing itself and leaves that to the outer tent.
+- A language row's new `tent.restore` names the restore command; `go`, `dotnet` and `typescript` have one.
+  `dotnet` restores with `-m:1`, since MSBuild's worker nodes need sockets in `/tmp`, which the restore may not write.
+- The restore's output stays in `<dir>`.
+  The run and events directories are temporary and lym removes them when the verb exits;
+  what that removal cannot delete, such as Go's read-only module cache, is left to a later sweep.
 
 ## To check by hand
 
-- The figures are one run each on one machine (`neve`); the report names its tool versions.
-- Re-running the verb on another machine, or with a project whose lock changed, gives that project's figures:
-  see the report's `## Reproducing` section.
+- UDP, DNS lookups included, is neither fenced nor counted (`internal/restorebytes`).
+  A restore can send data that way that the figures do not show.
+- The figures taken under the machine user's own home were not taken under an agent's private home,
+  which exposes fewer user config files (`docs/benchmarks/cold-restore-bytes.md`, Method).
+- The events file sits in a directory outside the restore's write rules, so the restore cannot alter its own figures
+  (`restoreRequest` in `internal/machinecli/restorebytes.go`).
+  No test attempts that write.
+- The C# proposal rests on an estimate of about 31 000 bytes for a multi-node restore, which was not measured.
+  The largest measured C# restore, one node, sent 20 511.
+- The figures are one run each, all on the machine `neve`, and `lym-csharp` was restored from its `dotnet/` directory.
+  `lym-sandbox-onerepo` declares no module and sends nothing, so the Go figure comes from LoomYard's own `go.mod`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tenting
+**Blast radius:** `machine`
