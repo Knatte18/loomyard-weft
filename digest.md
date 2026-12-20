@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-cli-misc
 
+- 12-20 08:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 08:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 08:04 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the record asks for the three checks back. The Goal keeps every rule tested in a row or flow, D5 deletes a narrow case only when a kept row or flow covers it and otherwise makes it a row of the kept test, and D4 turns a cited test's other decision cases into rows rather than dropping them. No kept test holds the runner init's orphan reaping, the no-go-on-PATH refusal, or the join refused while the server drains or ends. The next round's fixer restores them: orphan reaping as a TestRunnerMode subtest through the real mode, and the other two as tier0 rows of kept tests.
 - 12-19 21:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
