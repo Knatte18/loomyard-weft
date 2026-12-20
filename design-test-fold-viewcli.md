@@ -1,6 +1,6 @@
 # Fold viewcli tests into a few broad flows that build fixtures once
 
-`test-fold-viewcli` · Task · enhancement, testkit · starting · Seed-IDE
+`test-fold-viewcli` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Why
 
