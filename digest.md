@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:56:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:56:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T24 test-fold-hubgeom
+
+- 12-20 07:56 board-write by operator: removed T24 test-fold-hubgeom
+- 12-20 07:49 settle by ly:RELAY: relayed the answerer's answer to question #10472 to ly:test-fold-hubgeom:describe, because the answerer answered within the run's records
+- 12-20 07:48 settle by ly:RELAY: started an answerer for question #10472 from ly:test-fold-hubgeom:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:14 settle by ly:RELAY: relayed the answerer's answer to question #10436 to ly:test-fold-hubgeom:darn, because the answerer answered within the run's records
+- 12-20 07:14 settle by ly:RELAY: started an answerer for question #10436 from ly:test-fold-hubgeom:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:41 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T24 test-fold-hubgeom: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T24 test-fold-hubgeom: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-preflight
 
@@ -44,17 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T30 test-fold-shedcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T30 test-fold-shedcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T30 test-fold-shedcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-hubgeom
-
-- 12-20 07:49 settle by ly:RELAY: relayed the answerer's answer to question #10472 to ly:test-fold-hubgeom:describe, because the answerer answered within the run's records
-- 12-20 07:48 settle by ly:RELAY: started an answerer for question #10472 from ly:test-fold-hubgeom:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-20 07:14 settle by ly:RELAY: relayed the answerer's answer to question #10436 to ly:test-fold-hubgeom:darn, because the answerer answered within the run's records
-- 12-20 07:14 settle by ly:RELAY: started an answerer for question #10436 from ly:test-fold-hubgeom:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 21:41 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:01 board-write by ly:orch: changed T24 test-fold-hubgeom: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T24 test-fold-hubgeom: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T24 test-fold-hubgeom (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T2 farm-vet-truncated-cgo-file
 
