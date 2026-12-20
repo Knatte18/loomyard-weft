@@ -1,6 +1,6 @@
 # Fold configcli tests into a few broad flows that build fixtures once
 
-`test-fold-configcli` · Task · enhancement, testkit · running · Record-Write
+`test-fold-configcli` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Why
 
