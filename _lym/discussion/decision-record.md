@@ -253,6 +253,13 @@ Rationale: Rows whose asserted state keys on the one prime cannot share it; rese
   - red-first-verdict-two-tiers (class consistency, severity MEDIUM, open in rounds 1, 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - cancelled-state-read-gate-unheld (class design, severity MEDIUM, open in rounds 1)
+  - shedadapters-rule-tables-skip-branches (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: each of `shedadapters`, `loomshed`, `shedrecipe`, `shedengine`, `shedverbs` and `sheddriver` has fewer test lines than at the merge base and no more top-level tests, and every gate passes.
