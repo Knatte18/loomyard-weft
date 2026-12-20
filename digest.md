@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:30:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:33:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## preflight-untracked-dot-lym
+
+- 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## heddle-launch-lacks-file-entries
 
@@ -232,12 +239,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## preflight-untracked-dot-lym
-
-- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## test-fold-verifytree
 
@@ -1665,8 +1666,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
 - 12-19 09:47 settle by ly:RELAY: started an answerer for question #9826 from ly:farmlive-test-sleep:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:32 board-write by ly:orch: changed T16 farmlive-test-sleep: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T16 farmlive-test-sleep (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## U4 step-peer-machines-live-862009c9
 
@@ -1710,9 +1709,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:41 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
 - 12-19 09:41 board-write by operator: changed T3 hub-templates-loomcli: status running · Code-Burler-Review → draft
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T3 hub-templates-loomcli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:30 board-write by ly:orch: created T3 hub-templates-loomcli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T9 hub-templates-boardengine
 
@@ -1724,8 +1720,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:37 settle by ly:RELAY: handed question #9772 on to ly:orch, because the answerer escalated: The question asks to choose between narrowing hub-templates-boardengine to parts (a) and (c) and closing it as overtaken. That is a design choice the record leaves open: the Scope and Decisions sections of decision-record.md are empty, and neither it nor the board entry says what to do if the work has already landed. It also needs an orch call on the board (closing the entry, and the same for hub-templates-battencli and hub-templates-fabriccli, which are other runs' entries). Facts checked for the orch: commit 2fe07ecf7 (2026-12-18) predates the entry (created 2026-12-19), added internal/boardengine/hubtemplates_integration_test.go, and reports boardengine git processes falling from 5,773 to 5,197, short of its target of 1,100 fewer, with the remaining per-test hubs listed as having one user or needing a second clone. The entry's goal still reads "Cut the git processes `internal/boardengine`'s tests start by copying their start hubs from shared `internal/hubforge` templates". Part (c) would move tests from package boardengine to boardengine_test behind export_test hooks; the entry neither asks for nor rules out that move. The savings estimates in (a) and (c) and the latest package_costs row were not checked.
 - 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 board-write by ly:orch: changed T9 hub-templates-boardengine: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T9 hub-templates-boardengine (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## bench-tier-times-neve-septim
 
@@ -1741,9 +1735,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:37 settle by ly:RELAY: handed question #9762 on to ly:orch, because the answerer escalated: The records do not say whether to drop this task or narrow it, so this is a design choice the record leaves open, and a narrower change or a drop alters the run's scope. I am not permitted to record the decision the asker requests. The decision record only repeats the board entry (support-log.md: "written from the board entry, with no interview"), and its Scope and Decisions sections are empty. What bears on the choice: the entry's Goal asks to cut battencli's git processes by copying shared hubforge templates. 6c4319841 (2026-12-18, an ancestor of the run's HEAD) already shares battencli's test hubs, lists the tests that keep their own builds, measures 9,345 -> 9,300 git calls, and says "its restructure goes no further here, and the remaining work on its code-under-test share is left open". Its ruling on F1 names task battencli-code-share-restructure as the carrier of that restructure. The entry was created 2026-12-19, after that commit. One difference from the asker's report: a grep of internal/battencli/hubtemplates_integration_test.go shows 8 registrations, not 9. I did not check the claim that every other test copies a template, nor the latest package_costs figures.
 - 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:36 settle by ly:RELAY: started an answerer for question #9762 from ly:hub-templates-battencli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:31 board-write by ly:orch: changed T7 hub-templates-battencli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T7 hub-templates-battencli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## T15 hub-templates-fabriccli
 
@@ -1757,8 +1748,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:36 settle by ly:RELAY: handed question #9761 on to ly:orch, because the answerer escalated: The run's records do not say whether to drop the task or which remaining builds to move. The question asks for a design choice the record leaves open, and for a decision to be recorded, which the answerer may not do. The entry's Goal says to cut fabriccli's test git processes "by copying their start hubs from shared `internal/hubforge` templates". The decision record holds that Goal, with its Scope and Decisions sections empty and no "Added after Discussion" entry. Checked in the run's worktree: - 2fe07ecf7 and 6c4319841 are both dated 2026-12-18, and the entry was created 2026-12-19T09:31:24Z and names neither. - 6c4319841's message lists the fabriccli tests that still build their own hub, each with a reason. It states "A pair build moves into a template only where at least three copies replace pair builds" and "A template exists only where several tests or steps copy it." The asker quotes this as "at least two copiers", which is not what the commit says for pair builds. - 6c4319841 also says fabriccli's target of a 500 git-process fall was missed as measured (measured fall 321). This bears on whether the entry is overtaken or asks for a further cut. - The asker's package_costs figures were not checked.
 - 12-19 09:36 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:36 settle by ly:RELAY: started an answerer for question #9761 from ly:hub-templates-fabriccli:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:31 board-write by ly:orch: changed T15 hub-templates-fabriccli: released, status draft → none, because Full auto: a P2 test cut, scoped to one package.
-- 12-19 09:31 board-write by ly:orch: created T15 hub-templates-fabriccli (task), because The operator asked why test time barely falls; the gate report's package costs name this package among the largest.
 
 ## cost-baseline-gate-noise-floor
 
