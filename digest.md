@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:04:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:05:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 farm-bad-build-cache-entry
+
+- 12-20 10:05 board-write by ly:triage: changed T20 farm-bad-build-cache-entry: body, handle B5 → T20, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B6 farm-short-of-space-mid-run into farm-bad-build-cache-entry, because triage agent: notes farm-bad-build-cache-entry, farm-short-of-space-mid-run bundled by the same-packages rule of lym board entry-types
 
 ## T17 remove-card-table-cell-numbers
 
