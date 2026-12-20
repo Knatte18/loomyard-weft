@@ -31,3 +31,7 @@ Tenter v0.17.0 (tag on 364662b) adds `tenter run --label <text>`, written into e
 <!-- lym:ruling arbiter-r1-f0148e -->
 - Ruled by arbiter on 2026-12-20, on finding F5, at round 1 at Code-Bouncer of run tenter-start-label-attribution: Keep the code: a budget event that carries no label is still sent to every hub's prime with the "may be another hub's" wording. Its hub cannot be told, and dropping it would hide a spent budget. Step 3's own-hub filter covers labelled starts only, and every start lym makes now carries a label.
 <!-- /lym:ruling arbiter-r1-f0148e -->
+
+<!-- lym:ruling arbiter-r2-8f9672 -->
+- Ruled by arbiter on 2026-12-20, on finding F8, at round 2 at Code-Bouncer of run tenter-start-label-attribution: Keep the code and accept the gap: a budget event with no label still goes to every hub's prime with the "may be another hub's" wording. Host git children carry no label but write no budget events, because the host git policy sets network access none and names no proxy or events file. So every start that can write to the shared events file carries a label, and only an older lym's or another caller's events arrive unlabelled.
+<!-- /lym:ruling arbiter-r2-8f9672 -->
