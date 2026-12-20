@@ -1,6 +1,6 @@
 # Hold the landing lock through a farm outage instead of halting the batch leader
 
-`landing-lock-held-through-outage` · Task · bug, landing, gate · draft
+`landing-lock-held-through-outage` · Task · bug, landing, gate
 
 Depends on: [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md)
 

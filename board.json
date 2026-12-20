@@ -855,9 +855,9 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nlanding-batch-keeps-place bounds its reruns of a batch gate that fails with no failed run (`chainGateReruns`).\nAfter the bound the leader halts, its loop process ends, and the next lock holder's `takeBatch` skips the held entry because its owner is not live.\nThat holder gates a new chain without the halted run and lands ahead of it, so the halted run must merge and gate again.\nIts Code-Bouncer round 2 finding F13 was ruled option (a), but the round passed at its hard cap without building it.\n\n## Wanted\n\n- In the batch rerun loop, drop the `chainGateReruns` cap for a gate that fails with no failed run: keep gating the same chain under the batch's gate mark, with a backed-off wait before each call, until a call judges code or the context ends.\n- Do the same for a lone gate under the lock in `gateStop`.\n- The parent lock is held through a farm outage, so no queued run rebases or gates again (operator: hold the lock so the gate need not run again).\n- Reword the place claims in `internal/landingshed/doc.go`, `internal/landingqueue/doc.go` and the batch gate header to match.\n",
-      "status": "draft",
       "created": "2026-12-20T09:38:27Z",
       "revised": "2026-12-20T09:38:27Z",
+      "released": "2026-12-20T09:38:30Z",
       "profile": "solid"
     }
   ],
