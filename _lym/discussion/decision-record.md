@@ -57,3 +57,8 @@ Provenance: test-cut-dobby-batten/loom-halt.md
 <!-- lym:ruling parent-cdd87b -->
 - Ruled by parent on 2026-12-20, on finding F3: Option (a): accept the gap; with the lock-free read the lock holder matters only on the fallback path.
 <!-- /lym:ruling parent-cdd87b -->
+
+<!-- lym:ruling arbiter-r2-a3d1c9 -->
+- Ruled by arbiter on 2026-12-20, on finding F2, at round 2 at Code-Bouncer of run heddle-launch-lacks-file-entries: Accept the gap: the Bolt checkout lock's holder is not named. The lock-free read and the post-wait read keep a long-held lock from failing the launch, and naming the holder needs internal/lock to record one, outside this entry's touches.
+  Follow-up work outside the run, filed as the board note heddle-launch-la-followup-a3d1c9 (Name the Bolt checkout lock's holder).
+<!-- /lym:ruling arbiter-r2-a3d1c9 -->
