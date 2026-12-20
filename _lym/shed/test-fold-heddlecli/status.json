@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-20T08:18:41Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-heddlecli/_lym/landing/summary.md",
+      "at": "2026-12-20T08:32:35Z",
+      "started_at": "2026-12-20T08:18:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-20T08:27:22.256607506Z",
+          "end": "2026-12-20T08:27:22.279336032Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-20T08:27:22.417140113Z",
+          "end": "2026-12-20T08:32:33.154492712Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-20T08:32:33.325217975Z",
+          "end": "2026-12-20T08:32:33.331553375Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-20T08:32:33.533017387Z",
+          "end": "2026-12-20T08:32:33.858301463Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-20T08:32:34.024974255Z",
+          "end": "2026-12-20T08:32:34.025161335Z"
+        }
+      ]
     }
   ],
   "product": {
