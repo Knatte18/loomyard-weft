@@ -1,6 +1,6 @@
 # Batch the landings that still land ahead of waiting runs
 
-`landing-batch-ke-followup-377eee` · Task · enhancement, landing, loom · draft
+`landing-batch-ke-followup-377eee` · Task · enhancement, landing, loom
 
 Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`remove-card-ranged-references`](design-remove-card-ranged-references.md)
 
