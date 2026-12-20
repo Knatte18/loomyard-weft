@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-start-label-attribution
 
+- 12-20 10:55 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
 - 12-20 10:55 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:53 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:53 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
