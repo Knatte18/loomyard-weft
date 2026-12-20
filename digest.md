@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:12:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:19:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-ram-root-from-memory
@@ -1133,9 +1133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:46 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: project none → unattended-nights
 - 12-19 14:05 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
 - 12-19 13:47 board-write by ly:orch: changed T18 dobby-pass-pause-followup-ed4690: depends_on
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
-- 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
 
 ## test-cut
 
@@ -1678,17 +1675,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-77bf6d4b, because the run moved on from where its agent asked for the operator's step
 - 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke runs after all, because The operator had run the revoke and pasted the wrong output first.
 - 12-19 10:23 settle by ly:orch: decision add: Step 4 revoke dropped, because The operator kept neve approved on Septim with 8 slots so the farm keeps serving the hub's gates; the revoke path stays covered by the fake-based tests only.
-- 12-19 10:17 settle by ly:RELAY: batched the held-turn notice #9856 of ly:peer-machines-live-trial:darn, because its last question was answered at 2026-12-19T10:16:42Z and it has posted nothing since
-- 12-19 10:16 settle by ly:RELAY: relayed ly:orch's answer to question #9852 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 10:16 settle by ly:RELAY: handed question #9852 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: revoking the peer on Septim. The run's board entry says "The operator runs the steps on Septim from a host shell", and its step 4 is "Revoke the peer on Septim and check that Neve's next `--host farm` gate call is refused with its way forward." The asker (darn) reports step 3 done and waits for mail when the revoke is done, then makes the one refused --host farm call from Neve.
-- 12-19 10:16 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:16 settle by ly:RELAY: filed the user note step-peer-machines-live-862009c9 for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 10:16 settle by ly:RELAY: started an answerer for question #9852 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 10:15 settle by ly:RELAY: relayed ly:orch's answer to question #9844 to ly:peer-machines-live-trial:darn, because the orch answered the forward of the question
-- 12-19 10:15 settle by ly:RELAY: handed question #9844 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: an approval on Septim, run from a shell outside any lym session. The entry says "The operator runs the steps on Septim from a host shell" (## Cap), and step 2 (## Steps) has the peers approved on both sides. The asker reports that Septim's approval of neve named no hub, so its tier 1 call of step 3 was refused before any run.
-- 12-19 10:15 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:15 settle by ly:RELAY: filed the user note step-peer-machines-live-77bf6d4b for peer-machines-live-trial, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 10:14 settle by ly:RELAY: started an answerer for question #9844 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## run-scripts-in-repo-language
 
@@ -1698,28 +1684,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 10:23 landing by ly:DOBBY: git-call-census: landed as 86bc945a08a9
 - 12-19 10:23 board-write by operator: removed T7 git-call-census
-- 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
-
-## trial-step3-rer-c9a015-decisions
-
-- 12-19 10:18 landing by ly:DOBBY: trial-step3-rer-c9a015-decisions: landed as 515d574d5783
-
-## farmlive-test-sleep
-
-- 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
-
-## U4 step-peer-machines-live-862009c9
-
-- 12-19 10:16 board-write by ly:triage: changed U4 step-peer-machines-live-862009c9: triage_skip, because user note: the entry types rule makes it never a task, and its step (lym peer revoke) is the operator's
-
-## U3 step-peer-machines-live-77bf6d4b
-
-- 12-19 10:15 board-write by ly:triage: changed U3 step-peer-machines-live-77bf6d4b: triage_skip, because board entry-types: type user is never a task; triage rules: skip a note that needs the operator.
 
 ## Events with no entry
 
+- 12-20 10:19 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:06 settle by ly:triage: the triage agent settled its line: tasks made: `card-gate-stale-fixer-reply` (`card-gate-stale-fixer-reply`, `cold-fixer-unformatted-file`, `card-gate-test-count-early`), `validate-plan-slot-wait-fallback` (`validate-plan-slot-wait-fallback`), `remove-card-table-cell-numbers` (`remove-card-table-cell-numbers`), `farm-bad-build-cache-entry` (`farm-bad-build-cache-entry`, `farm-short-of-space-mid-run`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `card-gate-stale-fixer-reply`, `validate-plan-slot-wait-fallback`, `remove-card-table-cell-numbers`, `farm-bad-build-cache-entry`, because Made four darn tasks from the seven notes, bundling the three card gate notes (profile solid) and the two farm machine notes (profile solid), with validate-plan and remove-card as single light tasks; set their waits and released all four, dropping only the waits that would close a cycle.
 - 12-20 10:04 settle by ly:AUTONOMY: started the triage agent ly:triage over card-gate-stale-fixer-reply, cold-fixer-unformatted-file, validate-plan-slot-wait-fallback, remove-card-table-cell-numbers, farm-bad-build-cache-entry, farm-short-of-space-mid-run, card-gate-test-count-early, because the note-to-task row gives the module the line's notes
 - 12-20 10:03 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
@@ -1892,11 +1860,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:36 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-probe-wsl-o-followup-c9700c, because the note-to-task row gives the module the line's notes
 - 12-19 10:33 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 10:31 board-write by operator: removed T11 run-scripts-in-repo-language; removed U2 step-peer-machines-live-e65dc38c; removed U3 step-peer-machines-live-77bf6d4b; removed U4 step-peer-machines-live-862009c9
-- 12-19 10:18 board-write by operator: changed T10 farmlive-release-only: depends_on; removed T16 farmlive-test-sleep
-- 12-19 10:17 board-write by operator: removed T4 trial-step3-rer-c9a015-decisions; removed U1 step-trial-step3-rer-c9-531fcad3
-- 12-19 10:16 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-862009c9`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which the entry types rule never makes a task, so I set triage_skip on it and made no task.
-- 12-19 10:16 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-862009c9, because the note-to-task row gives the module the line's notes
-- 12-19 10:15 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-77bf6d4b`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is of type user, which is never a task and needs a peer approval only the operator can give, so I set a triage_skip on it and changed nothing else.
-- 12-19 10:15 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-77bf6d4b, because the note-to-task row gives the module the line's notes
-- 12-19 10:12 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-pass-pause-followup-ed4690` (`dobby-pass-pause-followup-ed4690`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `dobby-pass-pause-followup-ed4690`, because Made the lone enhancement note a darn task of profile solid and released it, waiting on the four dobby-pass tasks the line names.
 
