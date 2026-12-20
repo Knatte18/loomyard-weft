@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  The stop is a decision escalation at round 1, below the hard cap, with no refusal and no BLOCKING finding. Its one decision finding is F5: a budget event that carries no label is still alerted on by every hub's prime. The board entry's step 3 says a prime alerts only on its own hub's starts. The entry gives no way to tell the hub of an unlabelled start, and its goal is to attribute alerts, not to hide a spent budget. The decision record adds nothing past the board body. So I ruled to keep the change in the diff and accept the gap. After step 2 every start lym makes is labelled, so the only unlabelled events come from an older lym or some other caller on the shared events file. Those keep the old "may be another hub's" wording. The ruling leaves the fixer no work. I did not accept the round. The judge's round-1 verdict is CONTINUE on gating finding F1, the fixer's F1-F7 fixes have not been reviewed, and the round's verify gate has not run because the farm was unreachable. That is not a green gate. A plain continue lets round 2 re-review those fixes.
+verbs:
+  - |-
+    lym loom circling continue tenter-start-label-attribution --why "Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them."
+rulings:
+  - finding: F5
+    call: |-
+      Keep the code: a budget event that carries no label is still sent to every hub's prime with the "may be another hub's" wording. Its hub cannot be told, and dropping it would hide a spent budget. Step 3's own-hub filter covers labelled starts only, and every start lym makes now carries a label.
