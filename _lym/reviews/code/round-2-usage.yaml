@@ -6,12 +6,12 @@ review:
     engine: claude
     model: opus
     effort: medium
-    start: 2026-12-20T10:31:47Z
-    end: 2026-12-20T11:32:56.711045613+01:00
-    wall_seconds: 69.711045613
+    start: 2026-12-20T10:56:25Z
+    end: 2026-12-20T11:58:50.199107546+01:00
+    wall_seconds: 145.199107546
     tokens_known: true
-    fresh_tokens: 83590
-    cache_read_tokens: 529223
+    fresh_tokens: 113253
+    cache_read_tokens: 885205
     forks: 0
     fork_fresh_tokens: 0
     fork_cache_read_tokens: 0
