@@ -19,5 +19,6 @@
       "title": "Test-cut ledger: figures and removed tests",
       "digest": "79af70a4ccde8135089b42f05b39a74376b8695abcee691e0e84d3798595e81f"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
