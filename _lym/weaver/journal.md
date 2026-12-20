@@ -166,3 +166,17 @@ Reads:
 - `internal/loomengine/plan_test.go`: TestSeatTables, its seatRow shape, per-table row functions and the seat test helpers
 - `internal/loomengine/arbiter_test.go` lines 20-70: arbiterRow and TestArbiterRecords
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 29-burlerengine-engine-flow, attempt 1
+
+Card 29 is committed and the batch gate passed.
+burlerengine's engine tests are TestEngine_ReviewFixAndResume in engine_test.go; review_test.go and fix_test.go are gone.
+Card 29 removed 504 test lines net (1254 deleted, 750 added), short of the 800 the plan budgets for it:
+the flow keeps the fix-work rows (skip, routed decisions, gate closure error, changed review), which TestConcludeHalf does not hold.
+assist_test.go keeps assistRole, assistOpts, newAssistEngine and newAssistShuttle, which the flow uses.
+The ledger's burlerengine section holds card 29's lines.
+
+Reads:
+- `internal/burlerengine/engine_test.go` lines 34-55: TestEngine_ReviewFixAndResume and the names of its row groups
+- `internal/burlerengine/rig_helper_test.go`: the fake shuttle, review texts, profile and fan-config builders
+- `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines

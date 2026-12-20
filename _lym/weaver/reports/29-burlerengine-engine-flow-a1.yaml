@@ -1,0 +1,17 @@
+status: OK
+head_sha: b87906efde50f3807fb8f75d8d4b7a9b23772fa7
+journal: |
+  Card 29 is committed and the batch gate passed.
+  burlerengine's engine tests are TestEngine_ReviewFixAndResume in engine_test.go; review_test.go and fix_test.go are gone.
+  Card 29 removed 504 test lines net (1254 deleted, 750 added), short of the 800 the plan budgets for it:
+  the flow keeps the fix-work rows (skip, routed decisions, gate closure error, changed review), which TestConcludeHalf does not hold.
+  assist_test.go keeps assistRole, assistOpts, newAssistEngine and newAssistShuttle, which the flow uses.
+  The ledger's burlerengine section holds card 29's lines.
+reads:
+  - path: internal/burlerengine/engine_test.go
+    lines: 34-55
+    holds: "TestEngine_ReviewFixAndResume and the names of its row groups"
+  - path: internal/burlerengine/rig_helper_test.go
+    holds: "the fake shuttle, review texts, profile and fan-config builders"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "before figures per package and the removed-test lines"

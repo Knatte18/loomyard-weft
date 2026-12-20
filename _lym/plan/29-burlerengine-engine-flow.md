@@ -1,7 +1,7 @@
 # Card 29 — burlerengine-engine-flow
 
 **Create:**
-- `plan:internal/burlerengine#TestEngine_ReviewFixAndResume` -> `func TestEngine_ReviewFixAndResume(t *testing.T)`
+- `internal/burlerengine#TestEngine_ReviewFixAndResume`
 
 **Delete:**
 - `internal/burlerengine/review_test.go`
