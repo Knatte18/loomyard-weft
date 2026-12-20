@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:08:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:08:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 beam-ready-auto-finalize
+
+- 12-20 09:08 board-write by ly:orch: changed T19 beam-ready-auto-finalize: depends_on, handle F2 → T19, kind note → task, status none → draft, because F2 comes from the same issue #528 as beam-ready-own-squash-merge and changes the same beamcli code, so it follows it.
 
 ## T12 dobby-pass-wave-c21aa2-decisions
 
