@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:47:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:47:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 tenter-start-label-attribution
+## tenter-start-label-attribution
 
+- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
@@ -1639,8 +1640,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:51 settle by ly:RELAY: batched the held-turn notice #9830 of ly:peer-machines-live-trial:darn, because an answerer works on its question #9829
 - 12-19 09:51 settle by ly:RELAY: started an answerer for question #9829 from ly:peer-machines-live-trial:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
-- 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
 
 ## run-scripts-in-repo-language
 
@@ -1666,7 +1665,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farmlive-test-sleep
 
 - 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
-- 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
 
 ## U4 step-peer-machines-live-862009c9
 
