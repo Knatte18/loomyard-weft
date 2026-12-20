@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-20 07:04 UTC; every age below is as of then.
+Rendered 2026-12-20 07:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -19,11 +19,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T6 | **Cost gate halts a run on baselines set by landings the branch lacks** | [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 12h<br>10h | gate, loom |
 | T20 | **Measure a cold restore sent bytes per language from lym, with no operator step**<br>• Build a measurement of a cold restore sent bytes inside a tent of its own, run it per language and propose session_bytes | [`cold-restore-bytes-in-lym`](design-cold-restore-bytes-in-lym.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 14h<br>11h | shuttle, gate |
 
-## Ready (1)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 13 |  | 10h<br>10h | preflight, fabric |
+| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid |  | 1 |  | 9h<br>0m | loom, gate, landing |
+| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 14 |  | 10h<br>10h | preflight, fabric |
 
 ## Layer A (3)
 
@@ -45,12 +46,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | T5<br>T2<br>T3 |  |  | 10h<br>10h | landing, dobby |
 | T41 | **lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint** | [`gate-test-output-hint`](design-gate-test-output-hint.md) | darn · light | T21<br>T6<br>T20<br>T1<br>T3 |  |  | 10h<br>10h | gate, dotnet |
-
-## Layer D (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid | T10<br>T17<br>T21<br>T1<br>T3<br>T41<br>T39 |  |  | 9h<br>9h | loom, gate, landing |
 
 ## Operator steps (1)
 

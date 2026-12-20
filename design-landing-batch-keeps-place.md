@@ -2,8 +2,6 @@
 
 `landing-batch-keeps-place` · Task · bug, loom, gate, landing
 
-Depends on: [`test-cut-gate-report`](design-test-cut-gate-report.md), [`test-cut-loom-plan`](design-test-cut-loom-plan.md), [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`gate-test-output-hint`](design-gate-test-output-hint.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
-
 ## Seen
 
 On 2026-12-19, test-fold-hubreconcile and land-notice-missing-on-landing joined the landing queue of `main` together at 22:20.
