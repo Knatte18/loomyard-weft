@@ -278,39 +278,6 @@
       "record_body_sha256": "2383c911a4e12d92c08b2759a2e688a4b0c4fc93c5c9f0560dbc70d9e7a2dbcd"
     },
     {
-      "id": 3140,
-      "handle": "T19",
-      "slug": "test-cut-cli-misc",
-      "title": "Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "tapestry",
-      "depends_on": [],
-      "touches": [
-        "cmd/lym",
-        "internal/driftengine",
-        "lymnet/farmserve",
-        "internal/orchengine",
-        "internal/orchcli",
-        "internal/beamcli"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Goal\n\nReplace the narrow tests of the packages this task touches with a few broad flow tests, as the fabric engine's tests were cut.\nThe operator asked on 2026-12-19 for a large cut of the test code, which has outgrown the production code.\nNo percentage is set: cut what the method below allows.\n\n## Take the fabric engine's cut as the model\n\nRead these commits before Discussion and follow their method:\n\n- `836cd4121`: the decisions (rules) the engine made inside git-driven code moved into `internal/fabriccore` as pure functions over what was read, each with a table-driven test; the engine keeps the reads and side effects and asks the core for each decision.\n- `762fdbfba`: one shared test rig per package and the first broad flows.\n- `42172d7c2`: the narrow engine tests replaced by broad flow tests, once every rule had a table row.\n- `1031baff2` and `de651725f`: scenario tests collapsed and duplicates across layers cut.\n- `pattern/PATTERN-test-speed.md` holds the rules the gates check.\n\n## Method\n\n- Map each package's rules: decisions a test now proves through a real hub or git.\n- Move each such rule into a pure function, in the package or a core package beside it, with a table test.\n- Build one shared rig per package and a few broad flows that prove the reads, decisions and actions wire together.\n- Delete the narrow tests the table rows and flows cover, tests that re-check a rule a lower package tests, and tests that pin wording or one past finding.\n- Delete helpers and fixtures nothing uses after the cut.\n- Discussion may conclude that a package needs no rule move and only a fold; plan it lightly then.\n\n## Done when\n\n- No rule is left untested: each sits in a table row or a kept flow.\n- The change description gives each package's test lines and tier1 git calls before and after.\n- Every gate passes.\n\n## How to run it\n\nThe change is wide: hand each package to its own subagent in the plan's batches.",
-      "status": "done",
-      "created": "2026-12-19T14:21:13Z",
-      "revised": "2026-12-19T14:21:16Z",
-      "released": "2026-12-19T14:21:22Z",
-      "profile": "light",
-      "project": "test-cut",
-      "discussed": true,
-      "record_body_sha256": "2383c911a4e12d92c08b2759a2e688a4b0c4fc93c5c9f0560dbc70d9e7a2dbcd"
-    },
-    {
       "id": 3144,
       "handle": "T21",
       "slug": "farm-gate-drops-update-files",
@@ -352,9 +319,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-cli-misc"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/driftcli"
       ],
@@ -367,66 +332,6 @@
       "profile": "light",
       "project": "test-cut",
       "filed_by": "test-cut-cli-misc"
-    },
-    {
-      "id": 3176,
-      "handle": "T29",
-      "slug": "test-fold-runpusher",
-      "title": "Fold runpusher tests into a few broad flows that build fixtures once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/runpusher"
-      ],
-      "isolated": false,
-      "brief": "Second test-cut wave: cut internal/runpusher processes and git setups by folding per-test fixture builds into a few flows",
-      "body": "## Why\n\n`docs/benchmarks/test-package-cost-ranking.md` ranks `internal/runpusher` among the costliest Go test packages by processes and git calls its tests start.\nThe pilot test-fold-ideengine cut `internal/ideengine` from 1073 to 597 processes and git calls by folding per-subtest hub, pair and repository builds into a few ordered flows that build each once.\nThis task does the same for this package.\n\n## Scope\n\n- In `internal/runpusher`, find the tests that build a hub, pair, repository or worktree per test or subtest, and fold them into a few ordered flows that build each once and check many outcomes on it.\n- Reuse one fixture across steps where a step resets only the state it asserts on; a failed step ends its flow.\n- Keep every rule the deleted tests checked, as a row of a kept table or a step of a kept flow.\n- Change no production code beyond what a shared fixture needs.\n- If the package starts few setups per test and a fold sheds little, say so in the change description and land only what clearly cuts cost.\n\n## Measure\n\nState the package's processes, git calls and top-level tests before and after in the change description. Before is the package's tier2 baseline in `lym gate report` package_costs on the farm; after is one call, `lym gate test --tier tier2 --host farm \u003cpackage\u003e`, on the branch tip. No base checkout and no call on this machine.\nThe aim is a clear drop in processes and git calls, not in lines.\n",
-      "status": "done",
-      "created": "2026-12-19T20:26:40Z",
-      "revised": "2026-12-19T21:01:57Z",
-      "released": "2026-12-19T20:27:46Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "off"
-        }
-      },
-      "project": "test-cut"
-    },
-    {
-      "id": 3178,
-      "handle": "T31",
-      "slug": "test-fold-preflight",
-      "title": "Fold preflight tests into a few broad flows that build fixtures once",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/preflight"
-      ],
-      "isolated": false,
-      "brief": "Second test-cut wave: cut internal/preflight processes and git setups by folding per-test fixture builds into a few flows",
-      "body": "## Why\n\n`docs/benchmarks/test-package-cost-ranking.md` ranks `internal/preflight` among the costliest Go test packages by processes and git calls its tests start.\nThe pilot test-fold-ideengine cut `internal/ideengine` from 1073 to 597 processes and git calls by folding per-subtest hub, pair and repository builds into a few ordered flows that build each once.\nThis task does the same for this package.\n\n## Scope\n\n- In `internal/preflight`, find the tests that build a hub, pair, repository or worktree per test or subtest, and fold them into a few ordered flows that build each once and check many outcomes on it.\n- Reuse one fixture across steps where a step resets only the state it asserts on; a failed step ends its flow.\n- Keep every rule the deleted tests checked, as a row of a kept table or a step of a kept flow.\n- Change no production code beyond what a shared fixture needs.\n- If the package starts few setups per test and a fold sheds little, say so in the change description and land only what clearly cuts cost.\n\n## Measure\n\nState the package's processes, git calls and top-level tests before and after in the change description. Before is the package's tier2 baseline in `lym gate report` package_costs on the farm; after is one call, `lym gate test --tier tier2 --host farm \u003cpackage\u003e`, on the branch tip. No base checkout and no call on this machine.\nThe aim is a clear drop in processes and git calls, not in lines.\n",
-      "status": "done",
-      "created": "2026-12-19T20:26:46Z",
-      "revised": "2026-12-19T21:02:05Z",
-      "released": "2026-12-19T20:27:53Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "off"
-        }
-      },
-      "project": "test-cut"
     },
     {
       "id": 3180,
@@ -594,7 +499,6 @@
       "recipe": "darn",
       "depends_on": [
         "test-cut-loom-plan",
-        "test-fold-runpusher",
         "farm-gate-drops-update-files"
       ],
       "touches": [
@@ -640,9 +544,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-cli-misc"
-      ],
+      "depends_on": [],
       "touches": [
         "lymnet/netdirs",
         "lymnet/farmserve",
@@ -784,9 +686,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "test-cut-cli-misc"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/orchcli"
       ],
@@ -980,7 +880,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "test-cut-cli-misc",
         "farm-ram-root-from-memory",
         "finalize-unrun-gate-escalation"
       ],

@@ -2,7 +2,7 @@
 
 `farm-vet-truncated-cgo-file` · Task · bug, farm, gate
 
-Depends on: [`test-cut-cli-misc`](design-test-cut-cli-misc.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md)
+Depends on: [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md)
 
 ## What happened
 
