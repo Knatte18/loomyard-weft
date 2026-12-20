@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:33:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:34:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## preflight-untracked-dot-lym
 
+- 12-20 09:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
 - 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
