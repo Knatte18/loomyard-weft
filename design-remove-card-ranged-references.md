@@ -2,6 +2,8 @@
 
 `remove-card-ranged-references` · Task · bug, loom, parsers · draft
 
+Depends on: [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md)
+
 Imported from [issue #518](https://github.com/Knatte18/loomyard/issues/518).
 
 ## What happened
