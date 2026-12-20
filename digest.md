@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:05:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:05:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 validate-plan-slot-wait-fallback
+
+- 12-20 10:05 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: released, status draft → none, because triage agent: releasing the darn task it made from the line's notes
+- 12-20 10:05 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: depends_on, because triage agent: waits the line's item names for validate-plan-slot-wait-fallback
+- 12-20 10:04 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: handle B3 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note validate-plan-slot-wait-fallback, a bug becomes a darn task
 
 ## T8 card-gate-stale-fixer-reply
 
@@ -18,11 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 10:05 board-write by ly:triage: changed T17 remove-card-table-cell-numbers: depends_on, because triage agent: waits the line's item names for remove-card-table-cell-numbers
 - 12-20 10:04 board-write by ly:triage: changed T17 remove-card-table-cell-numbers: body, handle B4 → T17, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note remove-card-table-cell-numbers, a bug becomes a darn task
-
-## T15 validate-plan-slot-wait-fallback
-
-- 12-20 10:05 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: depends_on, because triage agent: waits the line's item names for validate-plan-slot-wait-fallback
-- 12-20 10:04 board-write by ly:triage: changed T15 validate-plan-slot-wait-fallback: handle B3 → T15, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note validate-plan-slot-wait-fallback, a bug becomes a darn task
 
 ## T8 move-declaration-verb
 
