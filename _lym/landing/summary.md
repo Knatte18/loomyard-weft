@@ -1,36 +1,40 @@
-# Merge the parent once before halting on cost baselines a branch lacks
+# Merge the parent before halting on cost baselines the branch lacks
 
-A loom run's verify gate halted on a budget-only result even when the result itself said the branch lacked the landings that set the cost baselines it was judged against.
-Its findings named the remedy, a merge of the parent branch, and then stopped the run for someone to carry it out.
-A branch forked before those landings can still run the costlier tests they replaced, so the finding need not be the change's own growth.
-
-The verify gate (`loomshed.NewVerifyGate`) now takes a told parent merge (`loomshed.ParentMerge`).
-When a verify command ends budget-only and its budget line names packages behind their baselines (`verifytree.Result.BudgetBaselinesBehind`), the gate merges the parent branch once and arrives again at once on the merged tree.
-That second arrival runs the lints and the verify command afresh and never merges again.
-
-- A pass after the merge passes the gate.
-- Any other failure after the merge goes on as that failure would, its findings opening with the parent tip merged.
-  A budget-only one still halts.
-- A refused merge, or one that leaves HEAD's tree as it was, halts as before, its findings opening with why the merge did not help.
-
-The merge is the new `landingshed.MergeParentIntoWork`: the parent merge step for a task branch holding work of its own.
-It shares its tail with `MergeParent` (status commit, upstream tip after a fetch, parked merge-in clear, dirty-tree refusal, conflict-resolution session, merge record), and leaves out `MergeParent`'s refusal of a task head that is not an ancestor of the tip.
-The gate entry in `shedrecipe` wires it over the run's landing deps, with the row's name as the producer.
-A paused parent lock wait reads as a refused merge, so the run halts.
-A run that records no parent branch merges nothing.
-The guard pass of a fixer element takes no merge.
+A verify could fail only on test packages over their time budget or cost baseline,
+with those baselines set by landings the branch does not have.
+The run halted and left someone to merge the parent branch and resume it.
+The run now merges the parent itself once, and verifies again when the merge changes HEAD's tree.
+It still halts when the merge is refused or fails, or when the tree is unchanged.
+A second verify that fails is handled as any verify failure of its kind, so ordinary test failures go to the fixing session.
+The findings of a failure after the merge say what the merge did.
 
 Closes #514
 
 ## Design decisions
 
-- The gate still never judges against the merge base's baselines and never merges on its own without being told a merge; only the loom verify gate's wiring tells it one.
-- The implementer's own verify sites, mid-batch, are left as they were: a parent merge landing between a batch's commits and its checks changes what those checks read.
-- At most one merge per arrival, and no second run when the merge left the tree as it was, so a finding the parent's own baselines confirm halts after one extra command run at most.
+- The merge applies only to a budget-only result with `BudgetBaselinesBehind` set.
+  `verifytree.MergeForBaselines` holds the shared step, and each verify site that merges is told its merge through `verifytree.ParentMerge`.
+  The baselines themselves are judged as before.
+- The recipe's `verify` entry uses `landingshed.MergeParentIntoWork`, which settles conflicts through a conflict-resolution session.
+- The Webster run verify and the Weaver plan-level verify use `landingshed.MergeParentCleanIntoWork`.
+  Their commit checks accept only a conflict-free parent merge,
+  so a conflict aborts the merge and halts (`mergeresolve.Deps.RefuseConflicts`).
+- The merge takes the parent's upstream tip after a fetch.
+- A landing setup that names no parent branch merges nothing.
+- The Weaver batch verify and the PR-Review head check still halt with no merge.
+- A paused parent lock wait halts with a reason saying the pause still stands,
+  and names `lym loom pause --clear` as the step before resuming.
 
-## To check by hand
+## To check
 
-The merge inside a live run, with its conflict-resolution session, ran in no test here; the test drives the gate with a merge that runs `git merge` in a scratch repository.
+- The merge has not been run inside a live run.
+  In particular, check that a conflict-resolution session started by the `verify` entry's merge can run
+  while that row's own writer or fixer session is live (`internal/shedrecipe/entries_gate.go`, `internal/mergeresolve`).
+- A halt after the merge can still advise merging the parent branch (`internal/verifytree/parentmerge.go`).
+  This is meant for a local parent branch holding a landing its upstream lacks,
+  since the merge takes the upstream tip; check that the advice reads right there.
+- Check that the halt on a paused parent lock wait states the truth about the pause,
+  and that its way forward works (`MergeParentIntoWork` and `mergeIntoWork` in `internal/landingshed/parentmerge.go`).
 
 ## Merge danger
 
