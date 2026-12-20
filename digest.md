@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:54:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:55:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-preflightshed
+
+- 12-20 08:55 settle by ly:RELAY: relayed the answerer's answer to question #10534 to ly:test-fold-preflightshed:describe, because the answerer answered within the run's records
+- 12-20 08:54 settle by ly:RELAY: started an answerer for question #10534 from ly:test-fold-preflightshed:describe, because an answerer reads the run's records before its question reaches the orch
+- 12-20 08:30 settle by ly:RELAY: relayed the answerer's answer to question #10518 to ly:test-fold-preflightshed:darn, because the answerer answered within the run's records
+- 12-20 08:30 settle by ly:RELAY: started an answerer for question #10518 from ly:test-fold-preflightshed:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T33 test-fold-tenting
 
@@ -12,15 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T33 test-fold-tenting: body, because Name the measure calls so no run asks for them
 - 12-19 20:28 board-write by ly:orch: changed T33 test-fold-tenting: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T33 test-fold-tenting (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-preflightshed
-
-- 12-20 08:54 settle by ly:RELAY: started an answerer for question #10534 from ly:test-fold-preflightshed:describe, because an answerer reads the run's records before its question reaches the orch
-- 12-20 08:30 settle by ly:RELAY: relayed the answerer's answer to question #10518 to ly:test-fold-preflightshed:darn, because the answerer answered within the run's records
-- 12-20 08:30 settle by ly:RELAY: started an answerer for question #10518 from ly:test-fold-preflightshed:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T35 test-fold-heddlecli
 
