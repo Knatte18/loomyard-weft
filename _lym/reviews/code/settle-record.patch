@@ -1,0 +1,1660 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 770fc50e7..b8549a0e4 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -36,7 +36,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2822,
+ 	"internal/fabricengine/pushclassified.go": 1041,
+-	"internal/landingshed/finalize.go":        1547,
++	"internal/landingshed/finalize.go":        1546,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1953,
+ 	"internal/loomcli/landingdeps.go":         1061,
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 77ebad51d..5d300a27f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -387,6 +387,7 @@ it installs only a release the trusted key signed, and runs nothing else.
+ 
+ A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
++The runs of a `--gate finalize` call stay there only under `beam.gate_host: local`, see What a run sends.
+ Under `beam.gate_host: farm` such runs fail, bar one call: the release gate a deploy runs before it signs a release.
+ That call runs on the sender's machine while every listed peer lacks only the release of the sender's own `lym`,
+ since that release is signed once the call passes, and the listeners the deploy restarts then carry it to the peers.
+@@ -514,7 +515,8 @@ Run `wsl --shutdown` from Windows after a change, so the next start reads the fi
+ and then `schtasks /run /tn "lym farm logon"`, which holds WSL up again and points the ports at it.
+ 
+ A sleeping Windows host also suspends the VM, so the farm is unreachable until it wakes.
+-A farm machine that is shut down when not in use needs no other handling: gate runs stay on the hub's machine until it answers again.
++A farm machine that is shut down when not in use needs no other handling: gate runs stay on the hub's machine until it answers again,
++bar those a `--gate finalize` call holds back, see What a run sends.
+ 
+ ## The caller's inbound port
+ 
+@@ -747,6 +749,12 @@ The farm's result of the run names those toolchains,
+ so a language `gate.farm.toolchains` names counts only when the farm listener could read its toolchain on the hub's machine.
+ A call's own `--host` replaces that placement.
+ 
++A `--gate finalize` call with no `--host` never falls back to the hub's machine unless `beam.gate_host` is `local`.
++It places its tier runs as `beam.gate_host: farm` does.
++A farm attempt of it that ran nothing, or that the farm failed, goes to another peer, and the call fails with none left.
++A run a bar keeps on the hub's machine still runs there, on a hub with the farm off or no peer too.
++So does a run that cannot be sent to any farm, and the skipped tests of a passing farm run.
++
+ On any other call, a passing farm run whose tests skipped for a program or host capability the farm lacks
+ stands for its other tests, and only the skipped tests run again on the hub's machine.
+ A skip counts so when its reason says a program is not on PATH, or names Landlock, the user bus or tenter's approval store.
+diff --git a/docs/overview.md b/docs/overview.md
+index 77ba30f4b..14c064efc 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1958,7 +1958,9 @@ User-facing modules each get one `lym <module>` namespace:
+   A run that joins the queue early in the holder's gate stops that gate,
+   and the holder gates again with the run in its batch.
+   That holds for the holder's first gate after each take of its batch, within `landing.batch_restart_min` of its start.
+-  Under the lock, a run whose task head and parent head are those that gate passed leads no batch, runs no gate and lands alone.
++  It holds too for each rerun of a batch gate that failed with no failed run.
++  Under the lock, a run whose task head and parent head are those that gate passed leads a batch
++  only while another run waits, and otherwise runs no gate and lands alone.
+   Any other run merges the parent again under the lock, then runs the `finalize` gate key and the merge fixer in finalize mode.
+   It lands on the parent with the credit block and releases the lock on every exit.
+   It frees the lock while its fixer or fix review works.
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 9dfda71cf..7bad58eba 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -129,6 +129,7 @@ func TriageCadenceValues() []string {
+ }
+ 
+ // The values of beam.gate_host.
++// A finalize gate call with no --host waits for a peer under every value but local, as under farm.
+ const (
+ 	// GateHostAuto sends a tier run to the machine expected to finish it first: this machine or a connected farm.
+ 	GateHostAuto = "auto"
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 19029c845..aba0cc729 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -303,6 +303,7 @@ type testRequest struct {
+ 	copies int
+ 	// host is the --host value: auto, local, farm or farm-first.
+ 	// In the hub's own worktree with the farm on, empty places an upkeep call as farm and reads beam.gate_host for any other.
++	// A finalize call so placed by any value but local waits for a peer.
+ 	// Elsewhere empty places as auto.
+ 	host string
+ 	// restart is the --restart flag: a capped call abandons its key's run over a changed tree and starts a fresh one.
+diff --git a/internal/gatecli/closing.go b/internal/gatecli/closing.go
+index d4a1f44d3..979880122 100644
+--- a/internal/gatecli/closing.go
++++ b/internal/gatecli/closing.go
+@@ -12,8 +12,16 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/output"
+ )
+ 
++// refuseScope writes the error envelope of a call that could not derive its scope or scan its guard tests.
++// The envelope marks the refusal under `gateslot.ScopeRefusedKey`, since the tree's own code can cause it.
++// It returns the call's exit code.
++func refuseScope(out io.Writer, err error) int {
++	return output.ErrFields(out, err.Error(), map[string]any{gateslot.ScopeRefusedKey: true})
++}
++
+ // callFailures collects the failed runs of one call, in the order the call reached them.
+ // It holds the labels the closing line names, the exit code of the first failure and whether any failure judged the code.
+ // It also counts the tests the call's farm attempts skipped.
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 6c6fbf7b6..d0ea1cb33 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -312,15 +312,34 @@ func pendingFarm(farm peerFarm) bool {
+ }
+ 
+ // noLocalCandidate reports whether the call's tier runs wait for a peer rather than weigh this machine:
+-// the hub's row is kept off it, or the call's host is farm.
++// the hub's row is kept off it, or the call is pinned to the farm.
+ // A farm-host release gate call still runs here while every listed peer lacks only the release of this machine's own lym.
+ func (e *execution) noLocalCandidate() bool {
+ 	return len(e.keptOff) > 0 || e.farmPinned()
+ }
+ 
+-// farmFirst reports whether the call's host is farm-first.
++// finalizeOnFarm reports whether the call is a `gateslot.FinalizeGateKey` call that never falls back to this machine:
++// one with no --host that places its tier runs by a beam.gate_host other than local.
++// A call that may start no farm listener places by none.
++func (e *execution) finalizeOnFarm() bool {
++	return e.request.gate == gateslot.FinalizeGateKey && e.request.host == "" && e.placeOn != "" && e.placeOn != beamsetting.GateHostLocal
++}
++
++// localRerunBar returns why a run of the call that the farm could not finish never moves to this machine.
++// It is "" when such a run may.
++func (e *execution) localRerunBar() string {
++	switch {
++	case len(e.keptOff) > 0:
++		return "this machine keeps the run's language row off itself"
++	case e.finalizeOnFarm():
++		return "a --gate " + gateslot.FinalizeGateKey + " call never falls back to this machine"
++	}
++	return ""
++}
++
++// farmFirst reports whether the call places its tier runs farm-first.
+ func (e *execution) farmFirst() bool {
+-	return e.placeOn == beamsetting.GateHostFarmFirst
++	return e.placeOn == beamsetting.GateHostFarmFirst && !e.finalizeOnFarm()
+ }
+ 
+ // forgiveReconnected clears the failed mark of each peer whose farm holds a connection made after the mark.
+@@ -425,11 +444,11 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ 	})
+ }
+ 
+-// farmPinned reports whether the call's host is farm, so its runs wait for a peer.
++// farmPinned reports whether the call's runs wait for a peer: its host is farm, or it is a finalize call on the farm.
+ // The exception is a release gate call while every listed peer lacks only the release of this machine's own lym.
+ // An upkeep call with no --host is not: its runs go to a peer while one is up, and run here otherwise.
+ func (e *execution) farmPinned() bool {
+-	return e.placeOn == beamsetting.GateHostFarm && !upkeepOnFarm(e.request)
++	return e.finalizeOnFarm() || e.placeOn == beamsetting.GateHostFarm && !upkeepOnFarm(e.request)
+ }
+ 
+ // awaitPeers reads farms again and returns the way the run goes, first waiting while that way is to wait.
+@@ -507,6 +526,7 @@ func farmsCause(farms []peerFarm) string {
+ // The cause names each unable peer's own cause and the way forward.
+ // That is the step each peer's cause names on that peer, or connecting a listed peer.
+ // For a row this machine keeps off, it is also removing that keep-off here.
++// For a finalize call that only its gate key pins, it is also setting beam.gate_host to local.
+ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[string]string, decision farmcore.RouteDecision) placement {
+ 	causes := make([]string, 0, len(decision.Unable))
+ 	for _, name := range decision.Unable {
+@@ -519,6 +539,11 @@ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[stri
+ 	lead := fmt.Sprintf("the call's host is farm, and no listed peer can take %s", tierName(run.number))
+ 	way := "way forward: take the step each peer's cause names on that peer, such as `lym peer serve on`, its approval of this machine or its own keep-off removal, " +
+ 		"or connect a listed peer, which `lym gate status` shows"
++	if len(e.keptOff) == 0 && e.finalizeOnFarm() && e.placeOn != beamsetting.GateHostFarm {
++		lead = fmt.Sprintf("a --gate %s call never falls back to this machine, and no listed peer can take %s",
++			gateslot.FinalizeGateKey, tierName(run.number))
++		way += fmt.Sprintf(", or set %s to %s for the worktree", gateHostKeyName(), beamsetting.GateHostLocal)
++	}
+ 	if len(e.keptOff) > 0 {
+ 		lead = fmt.Sprintf("this machine keeps the %s language row off itself, so %s runs on a listed peer alone, and none can take it",
+ 			e.cfg.Scoper, tierName(run.number))
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index 83b770820..5369f5dab 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -489,52 +489,66 @@ func (droppedLease) Answer() farmwire.LeaseAnswer { return farmwire.LeaseAnswer{
+ func TestPlaceRun_AKeptOffRunWhoseLeaseRanNothingIsPlacedOnTheNextPeerAndNeverHere(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	var septimRequests, osl46Requests atomic.Int32
+-	granted := func(requests *atomic.Int32) func() (farmLease, error) {
+-		return func() (farmLease, error) {
+-			requests.Add(1)
+-			return droppedLease{}, nil
+-		}
++	tests := []struct {
++		name    string
++		keptOff []string
++		gate    string
++		placeOn string
++		// wantWay is the way forward the halt names beside each peer's cause.
++		wantWay string
++	}{
++		{name: "ARowKeptOff", keptOff: []string{"go"}, wantWay: "`lym peer keep-off --remove go`"},
++		{name: "AFinalizeCallPlacedAuto", gate: gateslot.FinalizeGateKey, placeOn: beamsetting.GateHostAuto, wantWay: "to local for the worktree"},
+ 	}
+-	up := func(machine string) func() (farmView, error) {
+-		return func() (farmView, error) {
+-			return farmView{machine: machine, queue: farmwire.QueueReport{Slots: 1}}, nil
++	for _, tt := range tests {
++		var septimRequests, osl46Requests atomic.Int32
++		granted := func(requests *atomic.Int32) func() (farmLease, error) {
++			return func() (farmLease, error) {
++				requests.Add(1)
++				return droppedLease{}, nil
++			}
++		}
++		up := func(machine string) func() (farmView, error) {
++			return func() (farmView, error) {
++				return farmView{machine: machine, queue: farmwire.QueueReport{Slots: 1}}, nil
++			}
++		}
++		var out strings.Builder
++		e := &execution{
++			ctx:      context.Background(),
++			out:      &out,
++			cfg:      gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
++			location: &lymcwd.Location{HubPath: t.TempDir()},
++			// A directory outside any repository gives a lease that ran nothing: its commit cannot be read.
++			request: testRequest{root: t.TempDir(), stderr: &strings.Builder{}, gate: tt.gate},
++			pool:    &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }},
++			peer: farmcore.PeerChoice{Name: "septim", OwnUser: true,
++				Live: []farmcore.PeerEntry{{Name: "septim", OwnUser: true}, {Name: "osl46", OwnUser: true}}},
++			peerLeasers: map[string]farmLeaser{
++				"septim": scriptedLeaser{farm: up("septim"), request: granted(&septimRequests)},
++				"osl46":  scriptedLeaser{farm: up("osl46"), request: granted(&osl46Requests)},
++			},
++			keptOff:      tt.keptOff,
++			placeOn:      tt.placeOn,
++			runLogDir:    t.TempDir(),
++			choicePeriod: time.Millisecond,
++			reportLag:    time.Millisecond,
+ 		}
+-	}
+-	var out strings.Builder
+-	e := &execution{
+-		ctx:      context.Background(),
+-		out:      &out,
+-		cfg:      gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Enabled: true, Listen: "127.0.0.1:1"}},
+-		location: &lymcwd.Location{HubPath: t.TempDir()},
+-		// A directory outside any repository gives a lease that ran nothing: its commit cannot be read.
+-		request: testRequest{root: t.TempDir(), stderr: &strings.Builder{}},
+-		pool:    &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1}, nil }},
+-		peer: farmcore.PeerChoice{Name: "septim", OwnUser: true,
+-			Live: []farmcore.PeerEntry{{Name: "septim", OwnUser: true}, {Name: "osl46", OwnUser: true}}},
+-		peerLeasers: map[string]farmLeaser{
+-			"septim": scriptedLeaser{farm: up("septim"), request: granted(&septimRequests)},
+-			"osl46":  scriptedLeaser{farm: up("osl46"), request: granted(&osl46Requests)},
+-		},
+-		keptOff:      []string{"go"},
+-		runLogDir:    t.TempDir(),
+-		choicePeriod: time.Millisecond,
+-		reportLag:    time.Millisecond,
+-	}
+ 
+-	end, done, held := e.placeRun(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}})
++		end, done, held := e.placeRun(tierRun{number: 1, tier: gateslot.Tier{Slots: 1}})
+ 
+-	if held != nil {
+-		releaseSlot(held.lease, "")
+-		t.Fatalf("placeRun() held slots on this machine; want none")
+-	}
+-	if !done || !end.halt || end.code == 0 || septimRequests.Load() != 1 || osl46Requests.Load() != 1 {
+-		t.Errorf("placeRun() = %+v, done %v after %d requests to septim and %d to osl46; want the run halted after one request to each peer",
+-			end, done, septimRequests.Load(), osl46Requests.Load())
+-	}
+-	for _, want := range []string{"the peer septim", "the peer osl46", "`lym peer keep-off --remove go`"} {
+-		if !strings.Contains(out.String(), want) {
+-			t.Errorf("placeRun() printed %q; want it to hold %q", out.String(), want)
++		if held != nil {
++			releaseSlot(held.lease, "")
++			t.Fatalf("%s: placeRun() held slots on this machine; want none", tt.name)
++		}
++		if !done || !end.halt || end.code == 0 || septimRequests.Load() != 1 || osl46Requests.Load() != 1 {
++			t.Errorf("%s: placeRun() = %+v, done %v after %d requests to septim and %d to osl46; want the run halted after one request to each peer",
++				tt.name, end, done, septimRequests.Load(), osl46Requests.Load())
++		}
++		for _, want := range []string{"the peer septim", "the peer osl46", tt.wantWay} {
++			if !strings.Contains(out.String(), want) {
++				t.Errorf("%s: placeRun() printed %q; want it to hold %q", tt.name, out.String(), want)
++			}
+ 		}
+ 	}
+ }
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index fb2704872..2aa680f69 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -250,6 +250,15 @@
+ // so the upkeep checks leave this machine to the hub's working runs.
+ // A tier run of such a call still runs here while no farm is up, or when a bar or a failed farm attempt keeps it here.
+ //
++// A call of the `gateslot.FinalizeGateKey` key with no `--host` never falls back to this machine.
++// That holds while `beam.gate_host` is not local, and such a call places its tier runs as farm does.
++// A farm attempt of it that ran nothing is placed on another connected peer, and fails with none left.
++// So is one that ended with no verdict or a failure the farm caused.
++// A budget re-run that cannot run on the farm leaves the budget unconfirmed.
++// Some work of such a call still runs here.
++// That is a run a bar keeps here, on a hub with the farm off or no peer too, and a run that cannot be sent to any farm.
++// It is also the skipped tests of a passing farm run.
++//
+ // A hub whose language row this machine keeps off itself, as `lym peer keep-off` records, weighs its peers alone.
+ // Such a run waits for a connected peer, and for one the listener expects within its first-dial or redial grace.
+ // A listener that drains, or is not yet running, counts as such a peer.
+@@ -277,8 +286,9 @@
+ // A run that holds its slots never moves.
+ // A farm request carries the run time expected on the farm, which the farm's queue report shows other callers.
+ // A run the machine choice keeps here prints the figures it compared, or that the farm went down while it waited.
+-// A barred run prints why only under `--host farm`, a farm `beam.gate_host` or an upkeep call with no `--host`;
+-// each placement is traced and recorded.
++// A barred run prints why only under `--host farm`, a farm `beam.gate_host`, or an upkeep or finalize call.
++// The last two count only with no `--host`.
++// Each placement is traced and recorded.
+ // A farm the listener lost less than `farmlisten.RedialGrace` ago is expected to dial again, so it is not yet down.
+ // A connected farm may take no run of this hub for another build or a cause of its own, such as an update it takes.
+ // It then reads as a refusal dated from when that cause was set.
+@@ -286,7 +296,8 @@
+ // Such a run is a farm-first run or one with no local candidate.
+ // A cause is young up to `farmlisten.RedialGrace`, and an update's or a deploy's up to `farmcore.FarmFirstWait`.
+ // A call that expects the farm also expects a dial in two more cases.
+-// It expects the farm by its `--host` or `beam.gate_host` of farm, its `beam.gate_host` of farm-first, or its upkeep key.
++// A `--host` of farm expects it, and so does a `beam.gate_host` of farm or farm-first.
++// An upkeep or finalize key expects it too.
+ // One is a listener that started less than `farmlisten.FirstDialGrace` ago and has held no farm since:
+ // a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one within its backoff.
+ // The other is a start of the farm's server over SSH that a gate call began less than a minute ago.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 883f0636e..6d070a157 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -278,7 +278,7 @@ func upkeepOnFarm(request testRequest) bool {
+ // A run that stays here prints why.
+ // A barred run prints it only when the call asks for the farm or farmBar says to print it.
+ // A run of a row this machine keeps off never takes local slots once it may leave the machine.
+-// A farm attempt of it that ran nothing is placed again on another peer.
++// A farm attempt of it, or of a finalize call on the farm, that ran nothing is placed again on another peer.
+ // A lease a draining listener withdrew is one such.
+ // That holds unless the run cannot be sent to any farm.
+ // The run halts, with the way forward, once no peer is left.
+@@ -320,7 +320,7 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 			}
+ 			if !end.localOnly && e.ctx.Err() == nil {
+ 				switch {
+-				case len(e.keptOff) > 0:
++				case len(e.keptOff) > 0 || e.finalizeOnFarm():
+ 					failed[placed.farmPeer] = end.fallback
+ 					printLine(e.request.stderr, fmt.Sprintf("gate test: %s ran nothing on the peer %s: %s; it tries the next connected peer",
+ 						runLabel(run), placed.farmPeer, end.fallback))
+@@ -372,11 +372,11 @@ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecor
+ 	logger.Info("gate test: tier run placed", fields...)
+ }
+ 
+-// asksForFarm reports whether the call's --host, its beam.gate_host or its upkeep gate key names the farm.
+-// The last two count only on a call with no --host in the hub's own worktree with the farm on.
++// asksForFarm reports whether the call's --host, its beam.gate_host or its upkeep or finalize gate key names the farm.
++// All but the --host count only on a call with no --host in the hub's own worktree with the farm on.
+ // Such a call prints why a tier run stays on this machine, since its caller expects the farm.
+ func (e *execution) asksForFarm() bool {
+-	return e.request.host == beamsetting.GateHostFarm || e.placeOn == beamsetting.GateHostFarm
++	return e.request.host == beamsetting.GateHostFarm || e.placeOn == beamsetting.GateHostFarm || e.finalizeOnFarm()
+ }
+ 
+ // gateHostKeyName returns the full name of beam.gate_host.
+@@ -443,6 +443,7 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+ // So is one that ends in a shortage, a runner crash or a slice-pressure stop.
+ // For a row this machine keeps off the rerun goes to a connected peer instead, placed as the first attempt was.
++// So does the rerun of a finalize call on the farm, unless skipped tests are its only cause.
+ // after is that earlier attempt's rerun, nil for a first attempt; the rerun's own end stands, whatever it was.
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+ // The skipped tests alone then run on this machine once the lease is released.
+@@ -529,7 +530,9 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	result.record.ReusedFrom = run.reusedFrom
+ 	e.writeRecord(result.record, result.log, tierName(run.number))
+ 	release()
+-	if len(e.keptOff) > 0 {
++	// A finalize call keeps off this machine for a farm that failed the run, not for a test the farm cannot run.
++	failedRun, _, _ := farmRerunCause(result, true)
++	if len(e.keptOff) > 0 || e.finalizeOnFarm() && failedRun != "" {
+ 		return e.rerunOnPeer(run, farmRerun{
+ 			line:   fmt.Sprintf("gate test: %s %s; running it once more on a connected peer", tierName(run.number), cause),
+ 			signal: signal, pressured: pressured, farmSkipped: len(result.farmSkips),
+@@ -563,7 +566,7 @@ func (r *farmRerun) carryFarmSkips(end runEnd) runEnd {
+ }
+ 
+ // rerunOnPeer runs run once more on a connected peer, as the one rerun of a farm attempt with no standing result.
+-// This machine keeps the run's row off, so the rerun never takes local slots.
++// It serves a run that never takes local slots in place of a farm attempt.
+ // The peer is placed as for a first attempt, and a run that no peer can take halts with the way forward.
+ func (e *execution) rerunOnPeer(run tierRun, rerun farmRerun) runEnd {
+ 	placed := e.placeTier(run, map[string]string{}, new(time.Duration))
+@@ -607,6 +610,7 @@ func markRerun(result *tierResult, line, signal string, pressured bool) {
+ // It runs there once release has given the lease up.
+ // So a farm time over its budget never stands unmeasured for want of a farm.
+ // A row this machine keeps off never runs there: its re-run returns the cause that opens with farmUnconfirmedCause.
++// So does the re-run of a finalize call on the farm.
+ // A re-run that could run on neither machine returns a cause that opens with farmUnconfirmedCause and says why.
+ func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string, threads int, throttled bool, release func()) budgetRerunner {
+ 	return func(run tierRun) (tierResult, string) {
+@@ -619,8 +623,8 @@ func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string,
+ 			return again, ""
+ 		}
+ 		release()
+-		if len(e.keptOff) > 0 {
+-			return tierResult{}, farmUnconfirmedCause + why + ", and this machine keeps the run's language row off itself"
++		if bar := e.localRerunBar(); bar != "" {
++			return tierResult{}, farmUnconfirmedCause + why + ", and " + bar
+ 		}
+ 		line := fmt.Sprintf("gate test: %s's budget re-run could not run on the farm: %s; running it on this machine", runLabel(run), why)
+ 		printLine(e.request.stderr, line)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 8e29375ce..c30754b02 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -148,7 +148,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 		return output.Err(out, refusal)
+ 	}
+ 	if err != nil {
+-		return output.Err(out, err.Error())
++		return refuseScope(out, err)
+ 	}
+ 	// The diff base depends on the nested modules, so they are read before the scope.
+ 	// Their notes are held back, so a call the scope refuses prints its refusal alone.
+@@ -162,7 +162,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 		return output.Err(out, refusal)
+ 	}
+ 	if err != nil {
+-		return output.Err(out, err.Error())
++		return refuseScope(out, err)
+ 	}
+ 	sc.nested, sc.unrunNested = nested, unrunNested
+ 	if nestedNotes.Len() > 0 {
+@@ -172,10 +172,10 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	// The guard groups come from the scan's tiers, so the scan runs before the plan.
+ 	if (request.guards || sc.guardStep) && cfg.GoExtras() && sc.guards == nil {
+ 		if sc.guardDir, err = guardScanDir(cfg, request, sc); err != nil {
+-			return output.Err(out, err.Error())
++			return refuseScope(out, err)
+ 		}
+ 		if sc, err = scanGuards(sc, request.root); err != nil {
+-			return output.Err(out, err.Error())
++			return refuseScope(out, err)
+ 		}
+ 		if refusal := preTierExpiry(preCtx, runCtx, request, "scanning the guard tests"); refusal != "" {
+ 			return output.Err(out, refusal)
+diff --git a/internal/gatecli/scopes_integration_test.go b/internal/gatecli/scopes_integration_test.go
+index d0424d6fd..08ea634c1 100644
+--- a/internal/gatecli/scopes_integration_test.go
++++ b/internal/gatecli/scopes_integration_test.go
+@@ -519,7 +519,11 @@ func TestGateTest_ScopeFlows(t *testing.T) {
+ 		if want := "cannot list the //lym:only tests of"; !strings.Contains(unlistable.stdout.String(), want) {
+ 			t.Errorf("stdout = %q; want it to hold %q", unlistable.stdout.String(), want)
+ 		}
+-		f.wantRefusal(t, f.gate(t, f.pair, nil, "--gate", "upkeep"), "cannot list the packages of", "way forward")
++		refused := f.gate(t, f.pair, nil, "--gate", "upkeep")
++		f.wantRefusal(t, refused, "cannot list the packages of", "way forward")
++		if want := `"scope_refused":true`; !strings.Contains(refused.stdout.String(), want) {
++			t.Errorf("stdout = %q; want it to hold %q", refused.stdout.String(), want)
++		}
+ 		f.wantRefusal(t, f.gate(t, f.pair, nil, "--card", "1", "--main-packages"), "--main-packages", "module at .", "way forward")
+ 	})
+ 
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 9a793ce36..d128c5fee 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -486,6 +486,11 @@ func findClosingRuns(log, prefix string) (runs string, ok bool) {
+ // A reader of the call's output finds the failed runs by it.
+ const FailedRunsPrefix = "gate test: failed runs: "
+ 
++// ScopeRefusedKey is the key of a `lym gate test` error envelope that marks a scope refusal with the value true.
++// Such a call ran no tier because it could not derive its scope or scan its guard tests.
++// The tree's own code can cause such a refusal.
++const ScopeRefusedKey = "scope_refused"
++
+ // FailureReportHeader opens the failure report a failing `lym gate test` call prints before its closing line.
+ const FailureReportHeader = "gate test: failure report, every failure of this call:"
+ 
+diff --git a/internal/landingqueue/doc.go b/internal/landingqueue/doc.go
+index a2cd26e0d..85f1e4806 100644
+--- a/internal/landingqueue/doc.go
++++ b/internal/landingqueue/doc.go
+@@ -16,6 +16,8 @@
+ // An entry belongs to the process that wrote it, judged by its pid and start time,
+ // so a recycled pid is not taken for its dead predecessor.
+ // An entry whose owner is dead and that has no outcome is pruned.
++// A held entry, of a run that halted with its work unjudged, stays while its pair does.
++// A run that joins again keeps the time it first joined, and so its place.
+ //
+ // The directory is a cache that is never tracked: an absent directory, entry or mark reads as none.
+ // Every write keeps the keys of the file it replaces that this version does not know.
+diff --git a/internal/landingqueue/queue.go b/internal/landingqueue/queue.go
+index 064100c2f..ae9f53b9f 100644
+--- a/internal/landingqueue/queue.go
++++ b/internal/landingqueue/queue.go
+@@ -58,13 +58,16 @@ type Entry struct {
+ 	Message string `json:"message"`
+ 	// TrueMerge keeps the task head as a second parent of the landing commit; otherwise the landing squashes.
+ 	TrueMerge bool `json:"true_merge"`
+-	// JoinedAt is the UTC time the run joined, which orders the queue.
++	// JoinedAt is the UTC time the run first joined, which orders the queue.
+ 	JoinedAt time.Time `json:"joined_at"`
+ 	Outcome  Outcome   `json:"outcome,omitempty"`
+ 	// Commit is the landing commit of a landed run, or the commit a failed run is held at, and empty otherwise.
+ 	// A run a batch's gate failed is held at the chain commit that failed.
+ 	// A run its own fixer or fix review took is held at its task head.
+ 	Commit string `json:"commit,omitempty"`
++	// Held keeps the entry of a run that halted with its work unjudged, so it keeps its place while its process is gone.
++	// The run's next join clears it.
++	Held bool `json:"held,omitempty"`
+ }
+ 
+ // MoveMark records a move of a parent branch from Base to a chain of landing commits.
+@@ -145,6 +148,7 @@ func lockPath(path string) string {
+ }
+ 
+ // Join writes entry, replacing the run's standing one.
++// The standing entry's join time is kept, so a run that joins again keeps its place.
+ // A standing failed or conflict outcome is kept with its commit whatever task head entry names.
+ // A standing landed outcome is kept only while the task head is unchanged.
+ func (s *Store) Join(entry Entry) error {
+@@ -152,6 +156,9 @@ func (s *Store) Join(entry Entry) error {
+ 	err := state.UpdateJSON(path, lockPath(path), func(standing Entry, found bool) (Entry, error) {
+ 		kept := standing.Outcome == OutcomeFailed || standing.Outcome == OutcomeConflict ||
+ 			(standing.Outcome == OutcomeLanded && standing.TaskHead == entry.TaskHead)
++		if found {
++			entry.JoinedAt = standing.JoinedAt
++		}
+ 		if found && kept {
+ 			entry.Outcome, entry.Commit = standing.Outcome, standing.Commit
+ 		}
+@@ -242,6 +249,12 @@ func (s *Store) SetLanded(slug, taskHead, commit string) error {
+ 	})
+ }
+ 
++// Hold marks the entry of slug as held, so Prune keeps it after its owner's process ends.
++// An absent entry is an error.
++func (s *Store) Hold(slug string) error {
++	return s.update(slug, func(entry *Entry) { entry.Held = true })
++}
++
+ // update rewrites the standing entry of slug through change, under the entry's write lock.
+ func (s *Store) update(slug string, change func(*Entry)) error {
+ 	path := s.entryPath(slug)
+@@ -253,7 +266,7 @@ func (s *Store) update(slug string, change func(*Entry)) error {
+ 		return entry, nil
+ 	})
+ 	if err != nil {
+-		return fmt.Errorf("set the landing queue outcome of %s: %w", slug, err)
++		return fmt.Errorf("update the landing queue entry of %s: %w", slug, err)
+ 	}
+ 	return nil
+ }
+@@ -268,6 +281,7 @@ func (s *Store) Remove(slug string) error {
+ }
+ 
+ // Prune removes every entry that has no outcome and whose owner is dead, and returns their slugs.
++// A held entry stays while the directory of its pair does.
+ // An entry with an outcome stays until its own run reads it.
+ // The caller runs it only after Backstop, which gives a landed outcome to the entries a dead mover had already landed.
+ func (s *Store) Prune() ([]string, error) {
+@@ -279,7 +293,7 @@ func (s *Store) Prune() ([]string, error) {
+ 	for _, entry := range entries {
+ 		// Judged again on the record read under its lock, so an entry rejoined since the listing stays.
+ 		removed, err := removeRecord(s.entryPath(entry.Slug), func(current Entry) bool {
+-			return current.Outcome == "" && !s.Live(current)
++			return current.Outcome == "" && !s.Live(current) && !(current.Held && pairStands(current.Pair))
+ 		})
+ 		if err != nil {
+ 			return pruned, fmt.Errorf("prune landing queue entry of %s: %w", entry.Slug, err)
+@@ -291,6 +305,13 @@ func (s *Store) Prune() ([]string, error) {
+ 	return pruned, nil
+ }
+ 
++// pairStands reports whether the pair at path has not been removed.
++// A path that cannot be examined counts as standing.
++func pairStands(path string) bool {
++	_, err := os.Stat(path)
++	return !errors.Is(err, fs.ErrNotExist)
++}
++
+ // removeRecord deletes the record at path when drop accepts the record read under the write lock.
+ // It reports whether it deleted the record.
+ func removeRecord[T any](path string, drop func(T) bool) (bool, error) {
+diff --git a/internal/landingqueue/queue_test.go b/internal/landingqueue/queue_test.go
+index 257fe29f3..779bef3fc 100644
+--- a/internal/landingqueue/queue_test.go
++++ b/internal/landingqueue/queue_test.go
+@@ -192,20 +192,39 @@ func TestStore_Entries(t *testing.T) {
+ 			dead.PID = deadPID
+ 			decided := testEntry("decided", 2)
+ 			decided.PID = deadPID
++			held := testEntry("held", 0)
++			held.PID = deadPID
++			held.Pair = t.TempDir()
++			// The pair of this held run was removed, so nothing is left to resume.
++			gone := testEntry("gone", 2)
++			gone.PID = deadPID
++			gone.Pair = filepath.Join(t.TempDir(), "removed")
+ 			join(t, store, dead)
+ 			join(t, store, decided)
++			join(t, store, held)
++			join(t, store, gone)
+ 			join(t, store, testEntry("live", 3))
+ 			setOutcome(t, store, "decided", OutcomeFailed, "c1")
++			for _, slug := range []string{"held", "gone"} {
++				if err := store.Hold(slug); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 			pruned, err := store.Prune()
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+-			if want := []string{"dead"}; !slices.Equal(pruned, want) {
++			if want := []string{"dead", "gone"}; !slices.Equal(pruned, want) {
+ 				t.Errorf("Prune() = %v; want %v", pruned, want)
+ 			}
+-			if got, want := slugs(t, store), []string{"decided", "live"}; !slices.Equal(got, want) {
++			if got, want := slugs(t, store), []string{"held", "decided", "live"}; !slices.Equal(got, want) {
+ 				t.Errorf("entries after Prune = %v; want %v", got, want)
+ 			}
++			join(t, store, testEntry("held", 9))
++			rejoined, _ := read(t, store, "held")
++			if want := testEntry("held", 0); !reflect.DeepEqual(rejoined, want) {
++				t.Errorf("entry after a held run joins again = %+v; want %+v, its first join time and no hold", rejoined, want)
++			}
+ 		}},
+ 		{"EntriesAreInJoinOrder", func(t *testing.T, store *Store) {
+ 			join(t, store, testEntry("late", 3))
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4846d67ad..9c9c400b6 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -70,7 +70,7 @@
+ // The wait ends once no run is due, the queue holds a full batch or the minutes pass.
+ // It ends too once a pause covers the run, or the run's own entry is gone or has an outcome.
+ // It never holds the lock.
+-// A first pass whose pre-verify passed waits for no batch, since it leads none while that pass stands.
++// A first pass whose pre-verify passed waits for no batch: while that pass stands it leads only the runs already queued.
+ // While another live run holds the parent lock, Finalize pre-verifies before the batch wait and the lock wait.
+ // It gates the task worktree, which the lock-free merge left holding the parent's tip.
+ // The gate takes the key and the narrowing the locked pass would use, and it runs with no lock held.
+@@ -79,8 +79,9 @@
+ // A failure runs the merge fixer before the lock, after its entry gets the failed outcome,
+ // and a fixer change sends the run back to the lock-free merge.
+ // A pass is kept with the task head and the parent tip it gated.
+-// Under the lock, a run whose task head and parent head still match that pass leads no batch and gates nothing.
+-// It lands alone on that pass.
++// Under the lock, a run whose task head and parent head still match that pass gates nothing and lands alone on it.
++// It does so only while no other live run with no outcome waits in the queue.
++// With one waiting it leads a batch, so its landing never leaves the waiting runs to merge and gate again.
+ // A parent that moved meanwhile is merged and gated under the lock as before.
+ // The run then leads a batch it did not wait for.
+ // Bound: the pass is kept in the process alone, so a Finalize resumed in another process gates under the lock.
+@@ -90,8 +91,9 @@
+ // Under the lock it first runs the backstop, which writes the ledger landings that a move still owes.
+ // Such a move is one whose mover ended before it recorded them.
+ // A holder whose entry has no outcome, and whose work the parent does not hold, leads a batch of the queued runs.
+-// A holder whose pre-verify still stands leads none.
+-// A leader marks in the landing queue the first gate it runs after each take of its batch.
++// A holder whose pre-verify still stands leads one only while another such run waits.
++// A leader marks in the landing queue the first gate it runs after each take of its batch,
++// and each rerun of a chain gate that failed with no failed run.
+ // The mark names the batch's runs, itself alone included.
+ // While the batch is not full, the mark also names until when `landing.batch_restart_min` lets it take a joining run.
+ // Until then the leader reads the queue every few seconds, and a live run that joined with no outcome stops the gate.
+@@ -114,6 +116,18 @@
+ // One where they pass passes without it only when those tests are every failure the chain's gate had before any rerun.
+ // That gate then already passed every other test.
+ // Otherwise the prefix runs its whole gate.
++// A gate whose call failed with no failed run blames no run and sets no outcome.
++// Its log then holds the call's error envelope, and no failure report and no failing tier or build line.
++// Such a call stopped before or between its runs, as on a farm that takes no run of the hub.
++// The leader gates the same chain again under the batch's gate mark, up to `chainGateReruns` more times.
++// It waits `chainGateRerunWait` before each.
++// A chain or bisection prefix whose gate still fails so halts the row with HaltNoFailingRun,
++// and each run of the batch keeps its place in the queue.
++// A run gating alone whose gate fails so halts the same way at once, runs no fixer and spends no attempt.
++// A lock-free pre-verify is the exception: its gate failing so halts nothing and keeps no pass.
++// The run waits for the lock, where a holder's batch or its own locked gate judges it.
++// The halting run's entry is held: the queue upkeep keeps it after its process ends,
++// and its next join keeps the time it first joined.
+ // A run woken with an outcome acts on it.
+ // A landed run finishes its landing without merging or gating.
+ // A failed run merges, gates and lands alone under the lock, with its own fixer.
+@@ -201,7 +215,7 @@
+ // Every landing halt also names its cause as a HaltKind, which the run's status records as its halt kind,
+ // so a driver sorts a landing halt by that kind, never by its reason.
+ // TransientHalt names the kinds the landing gate can pass when it runs again with nothing changed:
+-// budget-only failures, a memory pressure stop and a lost prebuilt binary.
++// budget-only failures, a memory pressure stop, a lost prebuilt binary and a batch gate that failed with no failed run.
+ // Inside a tent, PR-Review and Finalize halt with HaltTented before they push the task branch or write a pull request.
+ // Its way forward is the operator's `lym loom step --until-stop` from a host shell.
+ //
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index c6e80ad5e..9e27ecf01 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -106,11 +106,8 @@ type Finalize struct {
+ 	// configBeforeMerge is the read of the task's config changes made before the current call's first merge of the parent.
+ 	// It is nil until that read.
+ 	configBeforeMerge *configRead
+-	// preVerified is the merged tree the current pass's pre-verify passed, zero when none passed.
+-	preVerified preVerified
+-	// preVerifyOvertaken reports that a lock holder's batch landed the run while its pre-verify gated,
+-	// so the fixer the pre-verify's failure would call was skipped.
+-	preVerifyOvertaken bool
++	// preVerifyState is what the current pass knows of its pre-verify.
++	preVerifyState
+ 	// join is what the current locked pass knows of the runs that may join the batch its gate judges.
+ 	join joinState
+ }
+@@ -228,15 +225,16 @@ func (fz *Finalize) flakySection() string {
+ // a review row's length tells nothing of one run's progress.
+ // The wait lets them land in one batch.
+ // A run overdue in its current row by more than that time is not waited for.
+-// A first pass whose pre-verify passed waits for no batch, since it leads none while that pass stands.
++// A first pass whose pre-verify passed waits for no batch: it leads only the runs already queued.
+ // While another run holds the lock, the run first pre-verifies with no lock held:
+ // it gates the tree the lock-free merge left, and a failure runs the merge fixer then.
+ // A fixer change sends the run back to the lock-free merge.
+-// Under the lock, a run whose task head and parent its pre-verify passed leads no batch, gates nothing and lands.
+-// Under the lock it finishes the records an earlier move left, prunes dead entries and acts on its own entry.
++// A pre-verify whose gate failed with no failed run is dropped, and the run waits for the lock with no pass.
++// A run whose pre-verify stands under the lock leads a batch only while other runs wait, else it lands with no gate.
++// Under the lock it finishes the records an earlier move left, prunes dead unheld entries and acts on its own entry.
+ // A run whose work the parent holds merges nothing and records its own landing commit.
+ // A run whose outcome is a conflict merges with the lock freed first.
+-// Any other run leads a batch of the queued runs or lands alone, and a run whose pre-verify stands lands alone.
++// Any other run leads a batch of the queued runs or lands alone.
+ // A run that joins the queue while the leader's gate is young stops that gate, and the leader takes it into its batch.
+ // A run the holder's batch gates, or its young gate can still take, runs no pre-verify.
+ // A run whose attempt record holds a fixer change joins no batch.
+@@ -392,7 +390,7 @@ func (fz *Finalize) Call(ctx context.Context) (shedengine.Outcome, shedengine.Ou
+ 			continue
+ 		}
+ 		// A pass back from a fixer lands at the front of the queue, so only a first pass waits for a batch.
+-		// A pass whose pre-verify stands leads no batch, so it waits for none.
++		// A pass whose pre-verify stands leads only the runs already queued, so it waits for none.
+ 		// A parent that moves meanwhile makes the run lead, and it then lands with no gather wait.
+ 		if !front && fz.preVerified.taskHead == "" {
+ 			if end := fz.gatherBatch(ctx); end != nil {
+@@ -528,7 +526,7 @@ func (fz *Finalize) returningFromFixer() (bool, error) {
+ // One known to need GitHub before the lock ends without taking it.
+ // A run whose queue entry has no outcome leads a batch of the queued runs when one holds more than itself.
+ // So does a run whose fixer change this pass's pre-verify passed at the task head.
+-// A run whose pre-verify still stands leads none.
++// A run whose pre-verify still stands leads one only while another live run with no outcome waits.
+ // It lands alone otherwise, as does a landing that has anything to do with a pull request.
+ // summary and credit compose the GitHub merge's title and message and the landing commit's message once the gate passed.
+ // It returns nil when the pass freed the lock for a fixer or fix review whose change was let through.
+@@ -1088,7 +1086,8 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ // The attempts are read from the attempt record under the row's entry.
+ // A gate whose result is a runner crash, a lost prebuilt binary or another stop that judged no code;
+ // it halts with the gate's LandingStopPrefix reason, spawning no fixer and spending no attempt.
+-// So does a gate whose only failures are test packages over their time budget, cost baseline or test count.
++// So does a gate failing only on test package budgets or counts, and one that failed with no failed run.
++// A lock-free gate that failed with no failed run is the exception: it returns nil, with no halt and no fixer.
+ // A pass after the lock was taken again spends from the same attempts,
+ // so a second failed verify never grants a fresh cap.
+ // The fixer's whole change is judged against the size and kind caps from the entry's Baseline.
+@@ -1139,8 +1138,8 @@ func (fz *Finalize) gateAndFix(ctx context.Context) *ending {
+ 	if fz.join.joined {
+ 		return nil
+ 	}
+-	if halting {
+-		return landingHalt(ctx, finalizeName, gateHaltKind(gateResult), gateReason)
++	if end := fz.gateStop(ctx, halting, gateReason, gateResult); end != nil || fz.preVerifyDropped {
++		return end
+ 	}
+ 	passed := gateReason == ""
+ 	if passed {
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 10fc72c70..b6c144e22 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -154,34 +154,6 @@ func (fz *Finalize) takeBatch(ctx context.Context) ([]batchMember, error) {
+ 	return members, nil
+ }
+ 
+-// batchGateVerdict is what one batch gate's result means for the batch.
+-type batchGateVerdict int
+-
+-const (
+-	// batchGatePassed lets the gated commits land.
+-	batchGatePassed batchGateVerdict = iota
+-	// batchGateUnjudged judged no code, so no run is to blame and the row halts.
+-	batchGateUnjudged
+-	// batchGateBudgetOnly fails only on test packages over their time budget, cost baseline or test count.
+-	// A budget is judged over one run's own touched set, so it gives up the batch.
+-	batchGateBudgetOnly
+-	// batchGateBlames fails on some run's work, which a bisection finds.
+-	batchGateBlames
+-)
+-
+-// judgeBatchGate returns the verdict on a batch gate's result, given the reason the gate failed, empty for a pass.
+-func judgeBatchGate(result verifytree.Result, reason string) batchGateVerdict {
+-	switch {
+-	case reason == "":
+-		return batchGatePassed
+-	case result.Unjudged():
+-		return batchGateUnjudged
+-	case result.BudgetOnly():
+-		return batchGateBudgetOnly
+-	}
+-	return batchGateBlames
+-}
+-
+ // chainBisection narrows a chain of landing commits down to the first commit whose prefix fails the batch gate.
+ // The whole chain has already failed that gate.
+ // It holds the longest prefix known to pass and the shortest known to fail, as lengths.
+@@ -242,19 +214,21 @@ type leadFacts struct {
+ 	landsAtOnce bool
+ 	// dropsBeamRecord marks a landing that drops a pull request.
+ 	dropsBeamRecord bool
+-	// preVerifyStands marks that this pass's pre-verify still stands, so the run lands alone on that pass.
++	// preVerifyStands marks that this pass's pre-verify still stands, so the run may land alone on that pass.
+ 	preVerifyStands bool
++	// othersWait marks another live run with no outcome in the queue, which a landing alone would leave to gate again.
++	othersWait bool
+ }
+ 
+ // mayLead reports whether the facts leave the run able to lead a batch.
+ // Only a run with a queue entry that has no outcome or has failed leads one.
+ // It needs the member seams and the parent lock, and leads for no landing that takes or drops a pull request.
+-// A run whose pre-verify still stands does not lead.
++// A run whose pre-verify still stands leads one only while another run waits in the queue.
+ func (f leadFacts) mayLead() bool {
+ 	if f.action != queueLead && f.action != queueAlone {
+ 		return false
+ 	}
+-	return f.memberSeams && f.lockHeld && !f.landsAtOnce && !f.dropsBeamRecord && !f.preVerifyStands
++	return f.memberSeams && f.lockHeld && !f.landsAtOnce && !f.dropsBeamRecord && (!f.preVerifyStands || f.othersWait)
+ }
+ 
+ // leadDecision is whether a run that may lead a batch does, and whether its queue outcome is cleared for it.
+@@ -280,7 +254,8 @@ func decideLead(action queueAction, fixerChange, judgedAtTaskHead bool) leadDeci
+ // That gate pass judged the change, and the run's entry then has its outcome cleared;
+ // the outcome is restored when the lead frees the lock without landing.
+ // No run leads with no member seams or no lock held, nor for a landing that takes or drops a pull request.
+-// Nor does a run whose pre-verify still stands, which lands alone on that pass.
++// A run whose pre-verify still stands leads one only while another live run with no outcome waits in the queue,
++// so its landing never leaves that run to merge and gate again; otherwise it lands alone on that pass.
+ func (fz *Finalize) leadsBatch(action queueAction, landing prLanding, parent parentMerger) (bool, error) {
+ 	facts := leadFacts{
+ 		action:          action,
+@@ -293,6 +268,9 @@ func (fz *Finalize) leadsBatch(action queueAction, landing prLanding, parent par
+ 		return false, nil
+ 	}
+ 	facts.preVerifyStands = fz.preVerifiedStands(parent)
++	if facts.preVerifyStands {
++		facts.othersWait = fz.othersQueued()
++	}
+ 	if !facts.mayLead() {
+ 		return false, nil
+ 	}
+@@ -417,6 +395,9 @@ func (fz *Finalize) freeLeaderLock(ctx context.Context) *ending {
+ // A run whose work does not merge onto the chain gets the conflict outcome, and one whose work it holds is left out.
+ // A run left out later, or a parent that moved, rebuilds and gates again, at most landing.batch_max times.
+ // A failed gate is bisected to the run that fails it.
++// A chain gate whose call failed with no failed run blames no run and sets no outcome:
++// the leader gates the same chain again under the batch's gate mark, up to `chainGateReruns` more times.
++// One that still fails so halts the row, and each run of the batch keeps its place in the queue.
+ // A gate failing only on test packages over their time budget, cost baseline or test count gives up the batch.
+ // That holds at the chain and in the bisection.
+ // Each run then lands alone, and its own Finalize judges its own touched set.
+@@ -470,14 +451,28 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 			return false, nil
+ 		}
+ 
+-		result, reason, chainFailures, end := fz.gateChainCommit(ctx, chain.Commits[len(chain.Commits)-1].Commit, testsProbe{})
++		tip, batch := chain.Commits[len(chain.Commits)-1].Commit, chainSlugs(chain.Commits)
++		result, reason, chainFailures, end := fz.gateChainCommit(ctx, tip, testsProbe{})
++		verdict := judgeBatchGate(result, reason, failedWithNoFailingRun(result))
++		// A gate no run failed blames none, so the same chain is gated again under the batch's gate mark.
++		for reruns := 0; end == nil && !fz.join.joined && verdict == batchGateNoFailingRun && reruns < chainGateReruns; reruns++ {
++			logger.Warn("landingshed: the batch gate failed with no failed run, so the leader gates the same chain again", "producer", finalizeName, "commit", tip, "batch", batch, "log", result.Log)
++			if waited := fz.waitToGateChainAgain(ctx); waited != nil {
++				return true, waited
++			}
++			fz.join.watch = batch
++			result, reason, chainFailures, end = fz.gateChainCommit(ctx, tip, testsProbe{})
++			verdict = judgeBatchGate(result, reason, failedWithNoFailingRun(result))
++		}
+ 		if end != nil {
+ 			return true, end
+ 		}
+ 		if fz.join.joined {
+ 			return false, nil
+ 		}
+-		switch judgeBatchGate(result, reason) {
++		switch verdict {
++		case batchGateNoFailingRun:
++			return true, fz.haltNoFailingRun(ctx, noFailingRunReason(batch, result))
+ 		case batchGateUnjudged:
+ 			return true, landingHalt(ctx, finalizeName, gateHaltKind(result), reason)
+ 		case batchGateBudgetOnly:
+@@ -517,6 +512,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ // The runs from the failing one on are marked left out.
+ // A prefix failing only on test packages over time budget, cost baseline or test count gives up the batch, landing none.
+ // givenUp reports that.
++// A prefix whose call failed with no failed run halts the row, landing none and setting no outcome.
+ // A leader that holds a fixer change is the first suspect, so its own commit is gated alone first.
+ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base string, chain []fabricengine.ChainCommit, members []batchMember, failed verifytree.Result, chainFailures gateFailures, notice string) (end *ending, givenUp bool) {
+ 	suspect, err := fz.holdsFixerChange()
+@@ -530,9 +526,11 @@ func (fz *Finalize) bisectBatch(ctx context.Context, parent parentMerger, base s
+ 		if end != nil {
+ 			return end, false
+ 		}
+-		switch judgeBatchGate(result, reason) {
++		switch judgeBatchGate(result, reason, failedWithNoFailingRun(result)) {
+ 		case batchGatePassed:
+ 			bisection.record(prefix, true)
++		case batchGateNoFailingRun:
++			return fz.haltNoFailingRun(ctx, noFailingRunReason(chainSlugs(chain), result)), false
+ 		case batchGateUnjudged:
+ 			return landingHalt(ctx, finalizeName, gateHaltKind(result), reason), false
+ 		case batchGateBudgetOnly:
+diff --git a/internal/landingshed/finalize_batch_test.go b/internal/landingshed/finalize_batch_test.go
+index eb4107298..5730f889d 100644
+--- a/internal/landingshed/finalize_batch_test.go
++++ b/internal/landingshed/finalize_batch_test.go
+@@ -13,11 +13,13 @@ import (
+ 	"runtime"
+ 	"slices"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+@@ -199,26 +201,28 @@ func TestJudgeBatchGate_VerdictPerResult(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name   string
+-		result verifytree.Result
+-		reason string
+-		want   batchGateVerdict
++		name         string
++		result       verifytree.Result
++		reason       string
++		noFailingRun bool
++		want         batchGateVerdict
+ 	}{
+-		{"Passed", verifytree.Result{}, "", batchGatePassed},
+-		{"RunnerCrash", verifytree.Result{RunnerCrash: true}, "crashed", batchGateUnjudged},
+-		{"MemoryPressure", verifytree.Result{MemoryPressure: true}, "memory", batchGateUnjudged},
+-		{"ConfigRefused", verifytree.Result{ConfigRefused: true}, "refused", batchGateUnjudged},
+-		{"MemoryPressureBesideOtherFailures", verifytree.Result{MemoryPressure: true, OtherFailuresStand: true}, "memory", batchGateUnjudged},
+-		{"UnjudgedBesideBudget", verifytree.Result{RunnerCrash: true, BudgetFindings: "pkg over budget"}, "crashed", batchGateUnjudged},
+-		{"BudgetOnly", verifytree.Result{BudgetFindings: "pkg over budget"}, "over budget", batchGateBudgetOnly},
+-		{"BudgetBesideOtherFailures", verifytree.Result{BudgetFindings: "pkg over budget", OtherFailuresStand: true}, "failed", batchGateBlames},
+-		{"TestFailure", verifytree.Result{}, "failed", batchGateBlames},
++		{"Passed", verifytree.Result{}, "", false, batchGatePassed},
++		{"RunnerCrash", verifytree.Result{RunnerCrash: true}, "crashed", false, batchGateUnjudged},
++		{"MemoryPressure", verifytree.Result{MemoryPressure: true}, "memory", false, batchGateUnjudged},
++		{"ConfigRefused", verifytree.Result{ConfigRefused: true}, "refused", false, batchGateUnjudged},
++		{"MemoryPressureBesideOtherFailures", verifytree.Result{MemoryPressure: true, OtherFailuresStand: true}, "memory", false, batchGateUnjudged},
++		{"UnjudgedBesideBudget", verifytree.Result{RunnerCrash: true, BudgetFindings: "pkg over budget"}, "crashed", false, batchGateUnjudged},
++		{"BudgetOnly", verifytree.Result{BudgetFindings: "pkg over budget"}, "over budget", false, batchGateBudgetOnly},
++		{"BudgetBesideOtherFailures", verifytree.Result{BudgetFindings: "pkg over budget", OtherFailuresStand: true}, "failed", false, batchGateBlames},
++		{"TestFailure", verifytree.Result{}, "failed", false, batchGateBlames},
++		{"NoFailingRun", verifytree.Result{}, "failed", true, batchGateNoFailingRun},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := judgeBatchGate(tt.result, tt.reason); got != tt.want {
+-				t.Errorf("judgeBatchGate(%+v, %q) = %v; want %v", tt.result, tt.reason, got, tt.want)
++			if got := judgeBatchGate(tt.result, tt.reason, tt.noFailingRun); got != tt.want {
++				t.Errorf("judgeBatchGate(%+v, %q, %v) = %v; want %v", tt.result, tt.reason, tt.noFailingRun, got, tt.want)
+ 			}
+ 		})
+ 	}
+@@ -328,7 +332,11 @@ func TestGateChainCommit_ProbeDecidesWhetherTheWholeGateRuns(t *testing.T) {
+ 	}
+ }
+ 
+-func TestLeadBatch_RunsTheWholeGateOnAPrefixWhenTheProbeHoldsOnlyPartOfTheChainsFailures(t *testing.T) {
++// TestLeadBatch_GatesTheChainAndActsOnItsVerdict drives a batch of two queued runs through scripted gate calls.
++// It pins the calls each verdict leads to, the waits between them and the halt that ends the pass.
++// It also pins whether the batch's gate mark stands during each call, and that no run of the batch gets an outcome.
++// It pins whether the leader's queue entry is held at the end.
++func TestLeadBatch_GatesTheChainAndActsOnItsVerdict(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -346,51 +354,124 @@ func TestLeadBatch_RunsTheWholeGateOnAPrefixWhenTheProbeHoldsOnlyPartOfTheChains
+ 	tier0Lines := []string{"tier0 (exit 1), log /runs/a.log:", "  example.com/m/a TestA:", "    a_test.go:3: got 1; want 2"}
+ 	bothTiers := failureReport(append(slices.Clone(tier0Lines), "tier2 (exit 1), log /runs/c.log:", "  example.com/m/b TestB:", "    b_test.go:4: got 1; want 2")...)
+ 	failing := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1}
+-	// The chain's gate and its rerun fail, the probe passes, and a crash of the prefix's whole gate ends the call there.
+-	results := []verifytree.Result{failing, failing, {Status: verifytree.StatusPassed}, {Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true}}
+-	logs := []string{bothTiers, failureReport(tier0Lines...), "", ""}
+-
+-	dir := t.TempDir()
+-	var calls []string
+-	verify := func(_ context.Context, _ verifytree.Paths, _ verifytree.Site, command string) (verifytree.Result, error) {
+-		call := min(len(calls), len(results)-1)
+-		calls = append(calls, command)
+-		result := results[call]
+-		result.Log = filepath.Join(dir, fmt.Sprintf("verify-%d.log", call))
+-		if err := os.WriteFile(result.Log, []byte(logs[call]), 0o644); err != nil {
+-			t.Errorf("write the verify log: %v", err)
+-		}
+-		return result, nil
+-	}
+-	fz := &Finalize{
+-		deps: Deps{
+-			GateKey:       "finalize",
+-			WorktreeRoot:  dir,
+-			VerifyDir:     filepath.Join(dir, "verify"),
+-			RecordsDir:    filepath.Join(dir, "records"),
+-			ParentBranch:  "main",
+-			VerifyCommand: func(string) (string, error) { return whole, nil },
+-			TaskHead:      func() (string, error) { return "task-head", nil },
+-			BuildChain: func(string, []fabricengine.ChainLink) (fabricengine.ChainResult, error) {
+-				return fabricengine.ChainResult{Commits: []fabricengine.ChainCommit{{Slug: "me", Commit: "first"}, {Slug: "other", Commit: "second"}}}, nil
+-			},
+-			Detach: DetachDeps{
+-				WriteMarker: func() error { return nil },
+-				Checkout:    func(string) error { return nil },
+-				Restore:     func() error { return nil },
+-			},
++	// refused is the log of a gate call the farm stopped before any run, which prints no summary line and no failure report.
++	refused := `{"ok":false,"error":"the farm on septim takes no run of this hub: the farm runs lym build X and this hub's is build Y"}` + "\n"
++	tests := []struct {
++		name      string
++		results   []verifytree.Result
++		logs      []string
++		wantCalls []string
++		// wantMarked tells, per verify call, whether the batch's gate mark stood during it.
++		wantMarked []bool
++		wantHalt   HaltKind
++		wantWaits  []time.Duration
++		wantHeld   bool
++	}{
++		{
++			// The chain's gate and its rerun fail, the probe passes, and a crash of the prefix's whole gate ends the call there.
++			name:       "PrefixRunsTheWholeGateWhenTheProbeHoldsOnlyPartOfTheChainsFailures",
++			results:    []verifytree.Result{failing, failing, {Status: verifytree.StatusPassed}, {Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true}},
++			logs:       []string{bothTiers, failureReport(tier0Lines...), "", ""},
++			wantCalls:  []string{whole, rerun, probe, whole},
++			wantMarked: []bool{false, false, false, false},
++			wantHalt:   HaltRunnerCrash,
++		},
++		{
++			// A gate the farm refused blames no run: the same chain is gated twice more under the mark, then the row halts.
++			name:       "GateWithNoFailedRunKeepsTheBatchAndHaltsOnceItsRerunsFailSoToo",
++			results:    []verifytree.Result{failing, failing, failing},
++			logs:       []string{refused, refused, refused},
++			wantCalls:  []string{whole, whole, whole},
++			wantMarked: []bool{false, true, true},
++			wantHalt:   HaltNoFailingRun,
++			wantWaits:  []time.Duration{2 * time.Minute, 2 * time.Minute},
++			wantHeld:   true,
+ 		},
+-		gate: verifyGate{verify: verify},
+ 	}
+-	members := []batchMember{{entry: landingqueue.Entry{Slug: "me"}}, {entry: landingqueue.Entry{Slug: "other"}}}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			dir := t.TempDir()
++			queue := &landingqueue.Store{Dir: filepath.Join(dir, "queue"), Branch: "main", Alive: func(int, string) bool { return true }}
++			for _, slug := range []string{"me", "other"} {
++				if err := queue.Join(landingqueue.Entry{Slug: slug, TaskHead: "head-" + slug}); err != nil {
++					t.Fatal(err)
++				}
++			}
++			var calls []string
++			var marked []bool
++			var waits []time.Duration
++			verify := func(_ context.Context, _ verifytree.Paths, _ verifytree.Site, command string) (verifytree.Result, error) {
++				call := min(len(calls), len(tt.results)-1)
++				calls = append(calls, command)
++				mark, found, err := queue.ReadGateMark()
++				if err != nil {
++					t.Errorf("read the gate mark: %v", err)
++				}
++				marked = append(marked, found && slices.Equal(mark.Members, []string{"me", "other"}))
++				result := tt.results[call]
++				result.Log = filepath.Join(dir, fmt.Sprintf("verify-%d.log", call))
++				if err := os.WriteFile(result.Log, []byte(tt.logs[call]), 0o644); err != nil {
++					t.Errorf("write the verify log: %v", err)
++				}
++				return result, nil
++			}
++			fz := &Finalize{
++				deps: Deps{
++					Slug:         "me",
++					GateKey:      "finalize",
++					WorktreeRoot: dir,
++					VerifyDir:    filepath.Join(dir, "verify"),
++					RecordsDir:   filepath.Join(dir, "records"),
++					ParentBranch: "main",
++					Queue:        queue,
++					Gather: GatherDeps{Sleep: func(_ context.Context, wait time.Duration) error {
++						waits = append(waits, wait)
++						return nil
++					}},
++					Lock:          ParentLockDeps{Owner: func() (parentlock.Owner, error) { return parentlock.Owner{Slug: "me"}, nil }},
++					VerifyCommand: func(string) (string, error) { return whole, nil },
++					TaskHead:      func() (string, error) { return "task-head", nil },
++					BuildChain: func(string, []fabricengine.ChainLink) (fabricengine.ChainResult, error) {
++						return fabricengine.ChainResult{Commits: []fabricengine.ChainCommit{{Slug: "me", Commit: "first"}, {Slug: "other", Commit: "second"}}}, nil
++					},
++					Detach: DetachDeps{
++						WriteMarker: func() error { return nil },
++						Checkout:    func(string) error { return nil },
++						Restore:     func() error { return nil },
++					},
++				},
++				gate: verifyGate{verify: verify},
++			}
++			members := []batchMember{{entry: landingqueue.Entry{Slug: "me"}}, {entry: landingqueue.Entry{Slug: "other"}}}
+ 
+-	settled, end := fz.leadBatch(context.Background(), &recordingParentMerger{}, members, "")
++			settled, end := fz.leadBatch(context.Background(), &recordingParentMerger{}, members, "")
+ 
+-	if !settled || end == nil || end.out.HaltKind != string(HaltRunnerCrash) {
+-		t.Errorf("leadBatch() = %v, %+v; want a settled pass halting on the runner crash", settled, end)
+-	}
+-	if want := []string{whole, rerun, probe, whole}; !slices.Equal(calls, want) {
+-		t.Errorf("leadBatch() ran verify calls %q; want %q", calls, want)
++			if !settled || end == nil || end.out.HaltKind != string(tt.wantHalt) {
++				t.Errorf("leadBatch() = %v, %+v; want a settled pass halting with kind %q", settled, end, tt.wantHalt)
++			}
++			if !slices.Equal(calls, tt.wantCalls) {
++				t.Errorf("leadBatch() ran verify calls %q; want %q", calls, tt.wantCalls)
++			}
++			if !slices.Equal(marked, tt.wantMarked) {
++				t.Errorf("leadBatch() gate mark stood per call = %v; want %v", marked, tt.wantMarked)
++			}
++			if !slices.Equal(waits, tt.wantWaits) {
++				t.Errorf("leadBatch() waited %v; want %v", waits, tt.wantWaits)
++			}
++			for _, slug := range []string{"me", "other"} {
++				entry, _, err := queue.Read(slug)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if want := slug == "me" && tt.wantHeld; entry.Held != want {
++					t.Errorf("queue entry of %s held = %v after leadBatch(); want %v", slug, entry.Held, want)
++				}
++				if entry.Outcome != "" {
++					t.Errorf("queue entry of %s has outcome %q after leadBatch(); want none", slug, entry.Outcome)
++				}
++			}
++		})
+ 	}
+ }
+ 
+diff --git a/internal/landingshed/finalize_batchgate.go b/internal/landingshed/finalize_batchgate.go
+new file mode 100644
+index 000000000..406acb2eb
+--- /dev/null
++++ b/internal/landingshed/finalize_batchgate.go
+@@ -0,0 +1,140 @@
++// finalize_batchgate.go judges a landing batch's gate result for the leader:
++// whether the chain lands, a bisection finds the run to blame, the batch is given up or the row halts.
++// A gate whose call failed with no failed run blames no run, so every run of the batch keeps its place in the queue.
++
++package landingshed
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// chainGateReruns is how many more times a leader gates the same chain after its gate failed with no failed run.
++const chainGateReruns = 2
++
++// chainGateRerunWait is how long a leader waits before each of those reruns, so a short farm outage can end first.
++const chainGateRerunWait = 2 * time.Minute
++
++// waitToGateChainAgain waits out the pause before a rerun of the chain's gate.
++// It returns nil when the wait passed, and the call's ending otherwise.
++func (fz *Finalize) waitToGateChainAgain(ctx context.Context) *ending {
++	err := fz.deps.Gather.Sleep(ctx, chainGateRerunWait)
++	if err == nil {
++		return nil
++	}
++	if cerr := cancelErr(ctx, finalizeName); cerr != nil {
++		return &ending{err: cerr}
++	}
++	return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: wait to gate the chain again: %w", finalizeName, err))
++}
++
++// batchGateVerdict is what one batch gate's result means for the batch.
++type batchGateVerdict int
++
++const (
++	// batchGatePassed lets the gated commits land.
++	batchGatePassed batchGateVerdict = iota
++	// batchGateUnjudged judged no code, so no run is to blame and the row halts.
++	batchGateUnjudged
++	// batchGateBudgetOnly fails only on test packages over their time budget, cost baseline or test count.
++	// A budget is judged over one run's own touched set, so it gives up the batch.
++	batchGateBudgetOnly
++	// batchGateNoFailingRun failed with no failed run, as a call a farm that takes no run of the hub stops.
++	// It judged no code, so no run is to blame and the batch keeps its place.
++	batchGateNoFailingRun
++	// batchGateBlames fails on some run's work, which a bisection finds.
++	batchGateBlames
++)
++
++// judgeBatchGate returns the verdict on a batch gate's result, given the reason the gate failed, empty for a pass.
++// noFailingRun tells whether the failed call's log shows no failed run.
++func judgeBatchGate(result verifytree.Result, reason string, noFailingRun bool) batchGateVerdict {
++	switch {
++	case reason == "":
++		return batchGatePassed
++	case result.Unjudged():
++		return batchGateUnjudged
++	case result.BudgetOnly():
++		return batchGateBudgetOnly
++	case noFailingRun:
++		return batchGateNoFailingRun
++	}
++	return batchGateBlames
++}
++
++// failedWithNoFailingRun reports whether result is a failed gate call whose log shows no failed run:
++// the log holds the error envelope a call that ends on its own prints.
++// It also holds no failure report and no tier or build summary line with a failing exit code.
++// Such a call stopped before or between its runs, as on a farm that takes no run of the hub, so it judged no code.
++// A result that is no failed call, a timeout, an unjudged or budget-only result and an unreadable log report false.
++// So does a log cut off before the envelope, as a killed gate process leaves, since the code under test may be the cause.
++// So does a call that refused to derive its scope or scan its guard tests, which the tree's own code can cause.
++func failedWithNoFailingRun(result verifytree.Result) bool {
++	if result.Status != verifytree.StatusFailed || result.TimedOut || result.Unjudged() || result.BudgetOnly() || result.Log == "" {
++		return false
++	}
++	content, err := os.ReadFile(result.Log)
++	if err != nil {
++		logger.Warn("landingshed: could not read the batch gate's log, so its failure blames a run", "producer", finalizeName, "log", result.Log, "cause", err)
++		return false
++	}
++	log := strings.ReplaceAll(string(content), "\r\n", "\n")
++	envelope, ended := output.ErrorEnvelopeLine(log)
++	if !ended || strings.Contains(envelope, `"`+gateslot.ScopeRefusedKey+`":true`) {
++		return false
++	}
++	_, _, runFailed := gateslot.FailedTier(log)
++	return !runFailed && !slices.Contains(strings.Split(log, "\n"), gateslot.FailureReportHeader)
++}
++
++// gateStop ends the call of a run gating alone whose gate judged no code, and returns nil for any other gate.
++// halting says the gate already named such a stop, and reason is why it failed, empty for a pass.
++// A lock-free pre-verify whose gate failed with no failed run halts nothing.
++// A gate under the lock is still to come.
++// It is marked in preVerifyDropped, and the failed gate's landing failure record is cleared.
++func (fz *Finalize) gateStop(ctx context.Context, halting bool, reason string, result verifytree.Result) *ending {
++	switch {
++	case halting:
++		return landingHalt(ctx, finalizeName, gateHaltKind(result), reason)
++	// A run a batch landed during its pre-verify has nothing left to halt over or to drop.
++	case reason != "" && failedWithNoFailingRun(result) && !fz.landedWhilePreVerifying():
++		if !fz.preVerifying {
++			return fz.haltNoFailingRun(ctx, noFailingRunReason(nil, result))
++		}
++		logger.Info("landingshed: the pre-verify's gate failed with no failed run, so it is dropped and the run waits for the parent lock",
++			"producer", finalizeName, "log", result.Log)
++		fz.gate.clearFailure()
++		fz.preVerifyDropped = true
++	}
++	return nil
++}
++
++// chainSlugs returns the slugs of the runs of chain, in chain order.
++func chainSlugs(chain []fabricengine.ChainCommit) []string {
++	slugs := make([]string, len(chain))
++	for i, link := range chain {
++		slugs[i] = link.Slug
++	}
++	return slugs
++}
++
++// noFailingRunReason is the halt reason of a landing gate that failed with no failed run.
++// batch names the runs a batch gate judged, and is empty for the gate of a run landing alone.
++func noFailingRunReason(batch []string, result verifytree.Result) string {
++	gate := "the landing gate"
++	if len(batch) > 0 {
++		gate = "the batch landing gate over " + strings.Join(batch, ", ")
++	}
++	return fmt.Sprintf("%s%s failed with no failed run, as when a farm takes no run of this hub, so no run is to blame and each keeps its place in the landing queue; output: %s; way forward: read the output for why the gate call stopped, mend that cause, then `lym loom resume`, which gates again",
++		LandingStopPrefix, gate, result.Log)
++}
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index 9688e486e..2fda076c5 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -744,6 +744,34 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a failing gate that shows no failed run halts with no fixer only when its call ended on its own", func(t *testing.T) {
++		tests := []struct {
++			name         string
++			log          string
++			wantHalt     HaltKind
++			wantSessions int
++		}{
++			{"the farm refused the call", `{"error":"the farm on septim takes no run of this hub","ok":false}` + "\n", HaltNoFailingRun, 0},
++			{"the gate process was killed mid-tier", "=== RUN   TestEatsAllMemory\n", "", 1},
++			{"the call refused the tree's scope", `{"error":"gate test: cannot list the packages","ok":false,"scope_refused":true}` + "\n", "", 1},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				fx := newFinalizeGateFixture(t)
++				writeVerifyLog(t, fx.gate, tt.log)
++				fx.lineChange = small
++				fx.scriptGate(failing, passing)
++				fx.seats.turns = []func(){fx.turn(t, fixedReport, "f1")}
++
++				_, ptr := fx.call(t)
++
++				if ptr.HaltKind != string(tt.wantHalt) || len(fx.seats.tables) != tt.wantSessions {
++					t.Errorf("Call() halt kind = %q after %d fixer session(s); want %q after %d", ptr.HaltKind, len(fx.seats.tables), tt.wantHalt, tt.wantSessions)
++				}
++			})
++		}
++	})
++
+ 	t.Run("a passing gate spawns nothing", func(t *testing.T) {
+ 		fx := newFinalizeGateFixture(t)
+ 
+diff --git a/internal/landingshed/finalize_gather.go b/internal/landingshed/finalize_gather.go
+index 1bccc9209..b01d382ad 100644
+--- a/internal/landingshed/finalize_gather.go
++++ b/internal/landingshed/finalize_gather.go
+@@ -145,7 +145,8 @@ func (fz *Finalize) runsDue(now, deadline time.Time, window time.Duration) ([]st
+ 		if run.Slug == fz.deps.Slug || run.ParentBranch != fz.deps.ParentBranch || !run.Running || !pastLastReview(run) {
+ 			continue
+ 		}
+-		if slices.ContainsFunc(entries, func(entry landingqueue.Entry) bool { return entry.Slug == run.Slug }) {
++		// A held entry is a halted run's, so a resumed run that has not joined again is still waited for.
++		if slices.ContainsFunc(entries, func(entry landingqueue.Entry) bool { return entry.Slug == run.Slug && !entry.Held }) {
+ 			continue
+ 		}
+ 		left, known := timeToFinalize(run, medians, window, now)
+diff --git a/internal/landingshed/finalize_preverify.go b/internal/landingshed/finalize_preverify.go
+index 59aab8feb..41fa5d0ed 100644
+--- a/internal/landingshed/finalize_preverify.go
++++ b/internal/landingshed/finalize_preverify.go
+@@ -21,11 +21,25 @@ type preVerified struct {
+ 	parentTip string
+ }
+ 
++// preVerifyState is what one pass of Finalize knows of its pre-verify.
++type preVerifyState struct {
++	// preVerified is the merged tree the pass's pre-verify passed, zero when none passed.
++	preVerified preVerified
++	// preVerifyOvertaken reports that a lock holder's batch landed the run while its pre-verify gated,
++	// so the fixer the pre-verify's failure would call was skipped.
++	preVerifyOvertaken bool
++	// preVerifying reports that the gate running now is the lock-free pre-verify's.
++	preVerifying bool
++	// preVerifyDropped reports that the pre-verify's gate failed with no failed run, so it judged nothing.
++	preVerifyDropped bool
++}
++
+ // preVerify gates the tree the lock-free merge left in the task worktree while another live run holds the parent lock.
+ // It runs the landing gate and the merge fixer as the locked pass does, with the same narrowing, and holds no lock.
+ // Its gate calls therefore take their slots behind every lock holder's,
+ // and their tier runs go to the farm when they finish there sooner.
+ // A failure runs the merge fixer at once, and the run's queue entry gets the failed outcome first.
++// A gate that failed with no failed run judged no code: it runs no fixer, halts nothing and keeps no pass.
+ // again is true when the fixer changed the task branch; the caller then runs its passes again from the lock-free merge.
+ // It is also true when a lock holder's batch landed the run during the gate, which runs no fixer and keeps no pass.
+ // A pass keeps the task head and the parent tip it gated, which the locked pass may land on.
+@@ -53,12 +67,17 @@ func (fz *Finalize) preVerify(ctx context.Context) (end *ending, again bool) {
+ 	}
+ 	logger.Info("landingshed: another run holds the parent lock, so the run gates its merge with the parent before it waits",
+ 		"producer", finalizeName, "holder", holder, "head", before, "parentTip", parentTip)
+-	fz.preVerifyOvertaken = false
+-	if end := fz.gateAndFix(ctx); end != nil {
++	fz.preVerifyOvertaken, fz.preVerifying = false, true
++	end = fz.gateAndFix(ctx)
++	dropped := fz.preVerifyDropped
++	fz.preVerifying, fz.preVerifyDropped = false, false
++	switch {
++	case end != nil:
+ 		return end, false
+-	}
+-	if fz.preVerifyOvertaken {
++	case fz.preVerifyOvertaken:
+ 		return nil, true
++	case dropped:
++		return nil, false
+ 	}
+ 	after, err := fz.deps.TaskHead()
+ 	if err != nil {
+@@ -168,7 +187,7 @@ func (fz *Finalize) preVerifiedStands(parent parentMerger) bool {
+ 	if err != nil || parentHead != fz.preVerified.parentTip {
+ 		return false
+ 	}
+-	logger.Info("landingshed: the task head and the parent are those the run's pre-verify passed, so it leads no batch and lands on that pass",
++	logger.Info("landingshed: the task head and the parent are those the run's pre-verify passed, so it lands on that pass unless other runs wait in the queue",
+ 		"producer", finalizeName, "head", head, "parent", parentHead)
+ 	return true
+ }
+diff --git a/internal/landingshed/finalize_preverify_test.go b/internal/landingshed/finalize_preverify_test.go
+index f56f4f8cd..e1557065d 100644
+--- a/internal/landingshed/finalize_preverify_test.go
++++ b/internal/landingshed/finalize_preverify_test.go
+@@ -43,6 +43,7 @@ func (r *upToDateResolver) Resolve(_ context.Context, _, tip string) (mergeresol
+ // A task head that moved during the wait is gated again under the lock.
+ // A failure of a run another holder's batch landed meanwhile runs no fixer, and the run finishes its landing.
+ // A run whose holder's young gate can still take it does not pre-verify.
++// A gate that shows no failed run halts nothing and runs no fixer, and the run is gated under the lock.
+ func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -59,6 +60,8 @@ func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
+ 		landedDuringGate bool
+ 		// holderGateYoung gives the lock holder a gate mark that can still take a run that joins.
+ 		holderGateYoung bool
++		// refused makes the gate's log hold only the error envelope of a call the farm refused.
++		refused bool
+ 		// gates scripts the verifies in order; the last answers every later one.
+ 		gates []verifytree.Result
+ 		// fixed scripts one fixer turn that moves the task head to t3.
+@@ -77,6 +80,7 @@ func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
+ 		{name: "a task head moved during the wait is gated under the lock", movesHead: true, gates: []verifytree.Result{passing}, wantLockAtVerify: []bool{false, true}},
+ 		{name: "a failure of a run landed during the gate runs no fixer", landedDuringGate: true, gates: []verifytree.Result{failing}, wantLockAtVerify: []bool{false}},
+ 		{name: "a run the holder's young gate can take is gated under the lock alone", holderGateYoung: true, gates: []verifytree.Result{passing}, wantLockAtVerify: []bool{true}},
++		{name: "a gate that shows no failed run is dropped and the run waits for the lock", refused: true, gates: []verifytree.Result{failing, passing}, wantLockAtVerify: []bool{false, true}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -111,6 +115,9 @@ func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
+ 			}
+ 			var lockAtVerify []bool
+ 			fx.scriptGate(tt.gates...)
++			if tt.refused {
++				writeVerifyLog(t, fx.gate, `{"error":"the farm on septim takes no run of this hub","ok":false}`+"\n")
++			}
+ 			scripted := fx.gate.fake.onVerify
+ 			var queue *landingqueue.Store
+ 			if tt.landedDuringGate || tt.holderGateYoung {
+@@ -157,6 +164,9 @@ func TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock(t *testing.T) {
+ 			} else {
+ 				fx.requireLanded(t, outcome, ptr)
+ 			}
++			if tt.refused && fx.sessionRoles() != "" {
++				t.Errorf("sessions = %q; want none for a gate that judged no code", fx.sessionRoles())
++			}
+ 			if !slices.Equal(lockAtVerify, tt.wantLockAtVerify) {
+ 				t.Errorf("lock held at each verify = %v; want %v", lockAtVerify, tt.wantLockAtVerify)
+ 			}
+diff --git a/internal/landingshed/finalize_queue.go b/internal/landingshed/finalize_queue.go
+index a31e42291..e40abb06a 100644
+--- a/internal/landingshed/finalize_queue.go
++++ b/internal/landingshed/finalize_queue.go
+@@ -7,10 +7,12 @@ package landingshed
+ import (
+ 	"context"
+ 	"fmt"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+@@ -20,13 +22,13 @@ type queueUpkeep int
+ const (
+ 	// upkeepBackstop finishes the records of a move whose mover did not.
+ 	upkeepBackstop queueUpkeep = iota
+-	// upkeepPrune drops the entries of dead runs that hold no outcome.
++	// upkeepPrune drops the entries of dead runs that hold no outcome and are not held.
+ 	upkeepPrune
+ )
+ 
+ // queueUpkeepOrder returns the queue upkeep a parent lock holder makes, in the order it makes it.
+ // The backstop comes first: it gives the runs a dead mover had landed their landed outcome,
+-// and the prune drops a dead run's entry only when it holds no outcome.
++// and the prune drops a dead run's entry only when it holds no outcome and is not held.
+ func queueUpkeepOrder() []queueUpkeep {
+ 	return []queueUpkeep{upkeepBackstop, upkeepPrune}
+ }
+@@ -312,6 +314,34 @@ func (fz *Finalize) keepOutOfBatches(ctx context.Context) *ending {
+ 	return nil
+ }
+ 
++// haltNoFailingRun halts the row for a landing gate that failed with no failed run.
++// It first holds the run's queue entry, when one stands, so the run keeps its place until it is resumed.
++func (fz *Finalize) haltNoFailingRun(ctx context.Context, reason string) *ending {
++	if fz.deps.Queue != nil {
++		_, found, err := fz.deps.Queue.Read(fz.deps.Slug)
++		if err == nil && found {
++			err = fz.deps.Queue.Hold(fz.deps.Slug)
++		}
++		if err != nil {
++			return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: hold the run's place in the landing queue: %w", finalizeName, err))
++		}
++	}
++	return landingHalt(ctx, finalizeName, HaltNoFailingRun, reason)
++}
++
++// othersQueued reports whether the landing queue holds an entry of another live run with no outcome.
++// A failed read is logged and answers false.
++func (fz *Finalize) othersQueued() bool {
++	entries, err := fz.deps.Queue.Entries()
++	if err != nil {
++		logger.Warn("landingshed: could not read the landing queue, so the run lands alone on its pre-verify", "producer", finalizeName, "cause", err)
++		return false
++	}
++	return slices.ContainsFunc(entries, func(entry landingqueue.Entry) bool {
++		return entry.Slug != fz.deps.Slug && entry.Outcome == "" && fz.deps.Queue.Live(entry)
++	})
++}
++
+ // mergeNeedsSession reports whether merging the parent branch into the task branch would stop on a conflict.
+ func (fz *Finalize) mergeNeedsSession() (bool, error) {
+ 	if fz.deps.MergesClean == nil {
+diff --git a/internal/landingshed/finalize_queue_test.go b/internal/landingshed/finalize_queue_test.go
+index 0948c9c47..f20ac22b1 100644
+--- a/internal/landingshed/finalize_queue_test.go
++++ b/internal/landingshed/finalize_queue_test.go
+@@ -109,6 +109,7 @@ func TestLeadDecision_RunLeadsABatchOnlyWhenNothingBarsIt(t *testing.T) {
+ 		{name: "PullRequestLandingAtOnce", facts: with(func(f *leadFacts) { f.landsAtOnce = true })},
+ 		{name: "LandingThatDropsAPullRequest", facts: with(func(f *leadFacts) { f.dropsBeamRecord = true })},
+ 		{name: "PreVerifyStillStands", facts: with(func(f *leadFacts) { f.preVerifyStands = true })},
++		{name: "PreVerifyStandsWithOthersWaitingLeads", facts: with(func(f *leadFacts) { f.preVerifyStands, f.othersWait = true, true }), wantLeads: true},
+ 		{name: "FixerChangeNotJudgedLeadsNoBatch", facts: ready, fixerChange: true},
+ 		{
+ 			name:  "FixerChangeOfAFailedRunNotJudgedLeadsNoBatch",
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index d26168927..2f4876664 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -41,6 +41,9 @@ const (
+ 	HaltPrebuiltLost HaltKind = "prebuilt-lost"
+ 	// HaltBudgetOnly is a landing gate whose only failures are test packages over time budget, cost baseline or test count.
+ 	HaltBudgetOnly HaltKind = "budget-only"
++	// HaltNoFailingRun is a landing gate whose call failed with no failed run.
++	// A farm that takes no run of the hub stops a call so.
++	HaltNoFailingRun HaltKind = "no-failing-run"
+ 	// HaltFixerSpent is a landing gate that still fails once the fixer spent every attempt.
+ 	HaltFixerSpent HaltKind = "fixer-spent"
+ 	// HaltFixReviewRounds is a fix review that did not approve the fixer's change within its rounds.
+@@ -84,8 +87,9 @@ const (
+ // It is true for a memory pressure stop too:
+ // load on the machine causes both, and neither judges the code.
+ // It is true too for a lost prebuilt binary, which judges no code and which another gate's store prune causes.
++// So is a landing gate whose call failed with no failed run, which a farm back to taking the hub's runs passes.
+ func (k HaltKind) Transient() bool {
+-	return k == HaltBudgetOnly || k == HaltMemoryPressure || k == HaltPrebuiltLost
++	return k == HaltBudgetOnly || k == HaltMemoryPressure || k == HaltPrebuiltLost || k == HaltNoFailingRun
+ }
+ 
+ // TransientHalt reports whether kind, a halt kind as a run's status records it, is a transient landing-halt kind.
+diff --git a/internal/landingshed/handback_test.go b/internal/landingshed/handback_test.go
+index e4442c565..27a3a17da 100644
+--- a/internal/landingshed/handback_test.go
++++ b/internal/landingshed/handback_test.go
+@@ -10,8 +10,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+-// TestGateHaltKind pins the landing-halt kind of each gate result a landing row halts on with no fixer,
+-// and that only a budget-only result, a memory pressure stop and a lost prebuilt binary are transient.
++// TestGateHaltKind pins the landing-halt kind of each gate result a landing row halts on with no fixer.
++// It also pins the transient kinds alone:
++// a budget-only result, a memory pressure stop, a lost prebuilt binary and a batch gate no run failed.
+ func TestGateHaltKind(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -45,6 +46,9 @@ func TestGateHaltKind(t *testing.T) {
+ 	if TransientHalt(string(HaltFixerSpent)) {
+ 		t.Errorf("TransientHalt(%q) = true; want false", HaltFixerSpent)
+ 	}
++	if !TransientHalt(string(HaltNoFailingRun)) {
++		t.Errorf("TransientHalt(%q) = false; want true", HaltNoFailingRun)
++	}
+ }
+ 
+ func TestHandsBack(t *testing.T) {
+diff --git a/internal/landingshed/seam_enforcement_test.go b/internal/landingshed/seam_enforcement_test.go
+index 8235809e2..f11a1561e 100644
+--- a/internal/landingshed/seam_enforcement_test.go
++++ b/internal/landingshed/seam_enforcement_test.go
+@@ -34,6 +34,7 @@ var landingshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/landingwait",
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve",
+ 	"github.com/Knatte18/loomyard/internal/modelspec",
++	"github.com/Knatte18/loomyard/internal/output", // reads the error envelope a gate call that ended on its own prints
+ 	"github.com/Knatte18/loomyard/internal/parentlock",
+ 	"github.com/Knatte18/loomyard/internal/pattern",
+ 	"github.com/Knatte18/loomyard/internal/pullrequest",
+diff --git a/pattern/PATTERN-landing.md b/pattern/PATTERN-landing.md
+index 072672b22..71134f042 100644
+--- a/pattern/PATTERN-landing.md
++++ b/pattern/PATTERN-landing.md
+@@ -16,8 +16,10 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+ 
+ - **Pre-verify.** While another live run holds the parent lock, a run gates its lock-free merge with the parent's tip before it waits,
+   with no lock held, and runs its own fixer on a failure then.
++  A gate that failed with no failed run is dropped instead: it halts nothing, runs no fixer and keeps no pass.
+   It moves nothing on the parent: the landing itself stays under the lock.
+-  Under the lock, a run whose task head and parent head are those its pre-verify passed leads no batch and lands alone on that pass;
++  Under the lock, a run whose task head and parent head are those its pre-verify passed leads a batch
++  only while another live run with no outcome waits, and otherwise lands alone on that pass;
+   any other run merges and gates as below.
+   A run whose lock holder's gate mark names it, or can still take a run that joins, does not pre-verify.
+ 
+@@ -42,12 +44,18 @@ A run at Finalize writes an entry in its parent branch's landing queue and waits
+   While the batch is not full and the gate is younger than `landing.batch_restart_min`,
+   a live run that joins with no outcome stops the gate,
+   and the leader takes its batch again with that run and gates once more.
++  The reruns of a chain gate that failed with no failed run are marked too.
+ - **Bisection.** A failure is bisected over prefixes of the chain under the same lock.
+   Each prefix first runs the chain's failed tests alone, and a prefix where they fail again fails.
+   One where they pass passes without its whole gate when they are every failure of the chain's gate.
+   Otherwise the prefix runs its whole gate.
+   A leader holding a fixer change is the first suspect: its own commit is gated alone first.
+   The culprit gets the outcome `failed` and is fixed by its own fixer.
++- **No failed run.** A gate whose call failed with no failed run is not bisected and sets no outcome.
++  The leader reruns a chain gate up to `chainGateReruns` times, waiting before each, then halts with `HaltNoFailingRun`.
++  A bisection prefix, and the gate of a run gating alone, halt so at once, with no fixer.
++  A pre-verify's gate is the exception: it halts nothing.
++  The halting run keeps its queue entry and its place.
+ - **Landing.** A prefix lands by one guarded fast-forward of the parent,
+   after each member's own checks, which run as reads.
+ - **Ledger.** The leader writes one ledger landing per member, each with the member's own landing commit,
