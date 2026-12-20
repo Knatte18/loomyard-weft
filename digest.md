@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:00:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:01:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 move-declaration-verb
@@ -1676,6 +1676,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:01 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:00 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; removed T15 test-cut-shed; removed U2 step-farm-gate-drops-up-f6c4fe7f
 - 12-20 09:49 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-farm-gate-drops-up-f6c4fe7f`; notes waiting: none; notes gone: none; tasks released: none, because The only listed note is a user note, an operator-only step (`lym peer start`), which `lym board entry-types` never makes a task, so I set its triage_skip and made no task.
 - 12-20 09:49 settle by ly:AUTONOMY: started the triage agent ly:triage over step-farm-gate-drops-up-f6c4fe7f, because the note-to-task row gives the module the line's notes
