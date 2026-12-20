@@ -1,6 +1,6 @@
 # loom remove-card leaves ranged and mixed-list card references wrong
 
-`remove-card-ranged-references` · Note · bug, loom, parsers
+`remove-card-ranged-references` · Task · bug, loom, parsers · draft
 
 Imported from [issue #518](https://github.com/Knatte18/loomyard/issues/518).
 
