@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:00:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:00:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 move-declaration-verb
+
+- 12-20 10:00 board-write by operator: removed T8 move-declaration-verb
+- 12-20 09:06 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:06 board-write by ly:triage: changed T8 move-declaration-verb: released, status draft → none, because triage: release of the darn task made from note move-declaration-verb
+- 12-20 09:05 board-write by ly:triage: changed T8 move-declaration-verb: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note move-declaration-verb: a lone enhancement note becomes a light darn task
 
 ## dobby-pass-wave-followup-a0c69b
 
@@ -159,12 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the triage line names both waits; both tasks touch lymnet/farmserve
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: lone bug note farm-vet-truncated-cgo-file becomes a darn task by the board entry-types bug rule; solid because a trim racing a running build is a data risk
 - 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
-
-## move-declaration-verb
-
-- 12-20 09:06 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:06 board-write by ly:triage: changed T8 move-declaration-verb: released, status draft → none, because triage: release of the darn task made from note move-declaration-verb
-- 12-20 09:05 board-write by ly:triage: changed T8 move-declaration-verb: handle E3 → T8, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note move-declaration-verb: a lone enhancement note becomes a light darn task
 
 ## T6 beam-ready-own-squash-merge
 
