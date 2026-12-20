@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-c21aa2-decisions
 
+- 12-20 09:21 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:21 settle by ly:RELAY: batched the held-turn notice #10541 of ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer works on its question #10540
 - 12-20 09:21 settle by ly:RELAY: started an answerer for question #10540 from ly:dobby-pass-wave-c21aa2-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 09:08 run-start by ly:DOBBY: started the run's first pass
