@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:24:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:25:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 machine-start-fa-followup-a9db22
 
+- 12-20 10:25 board-write by ly:triage: changed T9 machine-start-fa-followup-a9db22: released, status draft → none, because Triage: release of the task made from note machine-start-fa-followup-a9db22; no feature label and no operator hold.
 - 12-20 10:24 board-write by ly:triage: changed T9 machine-start-fa-followup-a9db22: depends_on, because Triage: the waits the triage line names for note machine-start-fa-followup-a9db22.
 - 12-20 10:24 board-write by ly:triage: changed T9 machine-start-fa-followup-a9db22: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage: lone enhancement note machine-start-fa-followup-a9db22 becomes a darn task of profile light by lym board entry-types.
 - 12-20 10:24 board-write by operator: created E2 machine-start-fa-followup-a9db22 (note)
@@ -1607,7 +1608,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 10:25 settle by ly:RELAY: batched the held-turn notice #9866 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
 
 ## peer-approve-hubs-slots
 
