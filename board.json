@@ -798,7 +798,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #526](https://github.com/Knatte18/loomyard/issues/526).\n\n## What happened\n\nA step's stderr, quoted in a halt note, shows a session launching without its heddle file entries:\n\n\u003e level=WARN msg=\"heddle: the file entries cannot be read, so the session launches with its passages and the launch manifest lists no heddle file entry; way forward: inspect the store with `lym heddle list`\"\n\nwith the error:\n\n\u003e error=\"the Bolt checkout stayed locked for 30s, so heddle.json was not read; way forward: run `lym heddle render` again\"\n\n## Why it is abnormal\n\nThe agent starts with part of its context missing, and only a WARN line records it.\nA lock held for 30s on the Bolt checkout also points at a holder that runs too long or a lock that is never released.\nThe note does not show which.\n\n## What to do\n\nFind what holds the Bolt checkout lock for that long.\nRead `heddle.json` without that lock if possible, or retry before launching a session without the entries.\n\nProvenance: test-cut-dobby-batten/loom-halt.md\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-20T09:03:58Z",
       "revised": "2026-12-20T09:06:20Z",
       "released": "2026-12-20T09:06:39Z",
