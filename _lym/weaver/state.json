@@ -1,7 +1,7 @@
 {
   "runGuid": "179a84554ecbc1710efd88c00e984209",
   "planRecordsCommit": "ecc7ad447f055b1bb814c6b3f204402d3b3368ff",
-  "planFingerprint": "fc9ec55c88e7a32ba1c942780752518694ee0a1b3aea676ef38f12f193ac427f",
+  "planFingerprint": "28c0d976b777867f60b464888228686a86a549357325deaba517757e64d064a9",
   "planFileHashes": {
     "00-overview.md": "914a7e85bdfd6c53bdc89b5f8b3c03a88eafdd29603a0211f7e0f17cfe94c387",
     "01-measure-before.md": "34930416b6aca815a633ea3d9782f296b4eb893c45218d818ba366e9f4d4d050",
@@ -39,8 +39,8 @@
     "33-shedadapters-cap-rules.md": "d9cdd81a9ddb562fe214ff29fd9e315b72bb5a77ddb697bb96e9d3b3c9f230d1",
     "34-shedadapters-decision-rules.md": "80d695b335757e00b97343883367afd654865334ebcaeefbd050db3fbe606553",
     "35-shedadapters-entry-rules.md": "47ab68f4b30d6cc560489a551ce0f85fec64f58ae6783c2697a72adef1821940",
-    "36-shedadapters-producer-rules.md": "8c77bc0ac68b7eecec68ab5a55ad93b4ebc2fe75671d2f38ca35fd57a692805a",
-    "37-shedadapters-flows.md": "b9468d64ed9a471c5e1757a0e0129f3b39ace59ce5a9d607e34d3dcb6b5134ef",
+    "36-shedadapters-producer-rules.md": "78ebc7e840da909541db27f4749b828cdcb54f94eb535ddd349f8a93986aacf6",
+    "37-shedadapters-flows.md": "12e58a277ef4ef49f374db051824f632f40cc371dde8a7e4929795e585884d47",
     "38-shedadapters-cut.md": "4ff87dff04994eccf0610174ad7eeedcaaa66d9e6c2c608ddc4ac1938bfe43c8",
     "39-measure-after.md": "fcd2117182a728977a5a9ee16215e6bdd8a389bedce59b3ec072be94af8e0e17"
   },
@@ -1826,6 +1826,35 @@
         "8db89959e992797ad471249b3a62d287ccdf4dd0"
       ]
     },
+    "36": {
+      "slug": "shedadapters-producer-rules",
+      "cards": [
+        "36-shedadapters-producer-rules",
+        "37-shedadapters-flows"
+      ],
+      "cardHashes": {
+        "36-shedadapters-producer-rules": "78ebc7e840da909541db27f4749b828cdcb54f94eb535ddd349f8a93986aacf6",
+        "37-shedadapters-flows": "12e58a277ef4ef49f374db051824f632f40cc371dde8a7e4929795e585884d47"
+      },
+      "startSha": "8db89959e992797ad471249b3a62d287ccdf4dd0",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T08:31:57Z",
+      "begunAt": "2026-12-20T08:31:57Z",
+      "endedAt": "2026-12-20T08:49:48Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "36-shedadapters-producer-rules",
+        "status": "done",
+        "head_sha": "86885f2d499893a94647e5a3aaa2d7b628266bed",
+        "deviations": [
+          "internal/shedadapters/bouncer_clear_test.go"
+        ]
+      },
+      "cardShas": [
+        "86885f2d499893a94647e5a3aaa2d7b628266bed"
+      ]
+    },
     "5": {
       "slug": "sheddriver-cut",
       "cards": [
@@ -2154,6 +2183,16 @@
       "strandName": "ly:test-cut-shed:weaver",
       "outcome": "done",
       "beganAt": "2026-12-20T08:03:03Z"
+    },
+    {
+      "batch": 36,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-shed/_lym/weaver/reports/36-shedadapters-producer-rules-a1.yaml",
+      "strandGuid": "ed0da248e7ee6cac1d663bd6b984633a",
+      "strandName": "ly:test-cut-shed:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-20T08:31:57Z"
     }
   ],
   "batchEnds": {
@@ -2172,10 +2211,11 @@
     "33": "e516edc9cc6a127c8a49df5d131917258b22dac4",
     "34": "d448c096505e9f0a8b2e1ed408120fafd9a46f6d",
     "35": "8db89959e992797ad471249b3a62d287ccdf4dd0",
+    "36": "86885f2d499893a94647e5a3aaa2d7b628266bed",
     "5": "d811841dbc1e6ebc9b43f15a649ef1b584c43ccb",
     "6": "952873ef43118879b94fdba2fee9b141a6879690",
     "7": "dc79245e124b14a0c7f71d962397b3d1a4a50017",
     "9": "850726d9dc890ecdee491ca82578911ae64830ce"
   },
-  "lastEnd": "8db89959e992797ad471249b3a62d287ccdf4dd0"
+  "lastEnd": "86885f2d499893a94647e5a3aaa2d7b628266bed"
 }

@@ -268,3 +268,21 @@ The card gate's cold fixer again rewrapped new doc comments: end each comment li
 
 Reads:
 - `internal/shedadapters/bouncerentryrules.go`: the fact structs, step types and decide functions of the entry, judge-end and settled-verdict rules
+
+## Batch 36-shedadapters-producer-rules, attempt 1
+
+Cards 36 and 37 are committed and the batch gate passed.
+New rules are in internal/shedadapters/outcomerules.go (decideWebster, decideLead, decideHalf);
+tables TestDecideWebster, TestDecideLead, TestDecideHalf in outcomerules_test.go are for the cut card to keep.
+New flows to keep: TestBouncer_Flow (end of bouncer_clear_test.go) and TestProducers_Flow (end of multillm_test.go).
+TestProducers_Flow holds the probe-before-archive row; the header of internal/loomshed/planwrite_test.go no longer
+points at multillm_test.go, so that pointer needs no upkeep.
+A settle record is written only over a Subject seam, and a live one keeps a re-entry from clearing:
+TestBouncer_Flow's converged round sets none, its escalating rounds set one.
+The shared recordDecision helper accepts only the decision cause.
+The package's test files total 18784 lines after card 37 (merge base 18051, cut budget 15000).
+
+Reads:
+- `internal/shedadapters/outcomerules.go`: the fact structs, step types and decide functions of the webster, lead and half outcome rules
+- `internal/shedadapters/bouncer_fixture_test.go` lines 30-420: the Bouncer rig: fixture options, decision, escalation and circling builders
+- `internal/shedadapters/bouncer_clear_test.go` lines 404-517: TestBouncer_Flow and its two helpers

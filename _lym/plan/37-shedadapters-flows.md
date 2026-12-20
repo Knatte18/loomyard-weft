@@ -1,8 +1,8 @@
 # Card 37 — shedadapters-flows
 
 **Create:**
-- `plan:internal/shedadapters#TestBouncer_Flow` -> `func TestBouncer_Flow(t *testing.T)`
-- `plan:internal/shedadapters#TestProducers_Flow` -> `func TestProducers_Flow(t *testing.T)`
+- `internal/shedadapters#TestBouncer_Flow`
+- `internal/shedadapters#TestProducers_Flow`
 
 **Uses:**
 - `internal/shedadapters#newBouncerFixture`

@@ -2,18 +2,18 @@
 
 **Create:**
 - `internal/shedadapters/outcomerules.go`
-- `plan:internal/shedadapters#websterFacts` -> `type websterFacts struct`
-- `plan:internal/shedadapters#websterStep` -> `type websterStep int`
-- `plan:internal/shedadapters#decideWebster` -> `func decideWebster(facts websterFacts) websterStep`
-- `plan:internal/shedadapters#leadFacts` -> `type leadFacts struct`
-- `plan:internal/shedadapters#leadStep` -> `type leadStep int`
-- `plan:internal/shedadapters#decideLead` -> `func decideLead(facts leadFacts) leadStep`
-- `plan:internal/shedadapters#halfFacts` -> `type halfFacts struct`
-- `plan:internal/shedadapters#halfStep` -> `type halfStep int`
-- `plan:internal/shedadapters#decideHalf` -> `func decideHalf(facts halfFacts) halfStep`
-- `plan:internal/shedadapters#TestDecideWebster` -> `func TestDecideWebster(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideLead` -> `func TestDecideLead(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideHalf` -> `func TestDecideHalf(t *testing.T)`
+- `internal/shedadapters#websterFacts`
+- `internal/shedadapters#websterStep`
+- `internal/shedadapters#decideWebster`
+- `internal/shedadapters#leadFacts`
+- `internal/shedadapters#leadStep`
+- `internal/shedadapters#decideLead`
+- `internal/shedadapters#halfFacts`
+- `internal/shedadapters#halfStep`
+- `internal/shedadapters#decideHalf`
+- `internal/shedadapters#TestDecideWebster`
+- `internal/shedadapters#TestDecideLead`
+- `internal/shedadapters#TestDecideHalf`
 
 **Edit:**
 - `internal/shedadapters#WebsterProducer.Call`
