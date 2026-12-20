@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:34:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:34:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-long-lived-heap-cut
@@ -1672,10 +1672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 11:06 landing by ly:DOBBY: tent-policy-lag-claude-notice: landed as 989001895953
 - 12-19 11:06 board-write by operator: removed T4 tent-policy-lag-claude-notice
-- 12-19 10:34 board-write by ly:orch: changed T4 tent-policy-lag-claude-notice: depends_on, because Both change internal/tenting and its shipped agent policy; T6 rewrites that policy
-- 12-19 10:34 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:34 board-write by ly:orch: changed T4 tent-policy-lag-claude-notice: released, status draft → none, because Full auto: settled findings with a narrow change, released at once
-- 12-19 10:34 board-write by ly:orch: created T4 tent-policy-lag-claude-notice (task), because Open findings of trial-step3-rer-c9a015-decisions (515d574d5), settled at full auto: the orch writes sandbox policy and the operator approves, so the orch must learn a lag; a notice on every call is noise
 
 ## farm-probe-wsl-o-followup-c9700c
 
@@ -1715,6 +1711,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:34 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 10:34 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T9 machine-start-fa-followup-a9db22: depends_on; removed T21 farm-gate-drops-update-files
 - 12-20 10:33 board-write by operator: changed T14 heddle-launch-la-followup-a3d1c9: depends_on; removed T10 heddle-launch-lacks-file-entries
 - 12-20 10:33 board-write by operator: changed T2 farm-faults-are-infra-faults: depends_on; changed T9 machine-start-fa-followup-a9db22: depends_on; removed T38 farm-ram-root-from-memory; removed T13 machine-start-farm-on-non-farm
