@@ -60,7 +60,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | Drift-Await | neve |  | 22h<br>1m | shuttle, dobby |
+| T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | Drift-Expect | neve |  | 22h<br>1m | shuttle, dobby |
 
 ## [P0 Root: entries under no project](project-root.md) (22)
 
@@ -72,7 +72,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | Darn-Write | neve | `B [2]` | 8m<br>8m | fabric |
 | T8 | **No verb moves a declaration between files while shell edits are refused** | [`move-declaration-verb`](design-move-declaration-verb.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 45m<br>43m | process, webster, quarry |
-| T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 45m<br>42m | heddle, shuttle |
+| T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 45m<br>43m | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `B [2]` | 13h<br>41m |  |
 | T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | Darn-Write | neve | `B [2]` | 7m<br>7m | farm |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 19h<br>12h | gate, farm |
@@ -102,7 +102,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid | T3<br>T39<br>T14<br>T22 |  |  | 52m<br>51m | landing, loom |
+| T1 | **Batch the landings that still land ahead of waiting runs** | [`landing-batch-ke-followup-377eee`](design-landing-batch-ke-followup-377eee.md) | darn · solid | T3<br>T39<br>T14<br>T22 |  |  | 52m<br>52m | landing, loom |
 | T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T38<br>T14 |  |  | 2h<br>42m | farm, gate |
 | T18 | **gate cost budget finding does not say what the baseline was measured on** | [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md) | darn · light | T21<br>T3<br>T41<br>T14 |  |  | 2h<br>2h | gate |
 
