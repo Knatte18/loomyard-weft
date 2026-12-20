@@ -2,6 +2,7 @@
   "fix_scope": "source",
   "target_paths": null,
   "target_id": "d1e08ea5bb128f78519f4d082daa36c6eaf4026a",
+  "post_fix_target_id": "d1e08ea5bb128f78519f4d082daa36c6eaf4026a",
   "added_decisions": [
     {
       "title": "Deletion goes by the redundancy report, one card per package",
