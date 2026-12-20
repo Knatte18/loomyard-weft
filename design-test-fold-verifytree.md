@@ -2,8 +2,6 @@
 
 `test-fold-verifytree` · Task · enhancement, testkit · starting · Worktree-Create
 
-Depends on: [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md)
-
 ## Why
 
 `docs/benchmarks/test-package-cost-ranking.md` ranks `internal/verifytree` among the costliest Go test packages by processes and git calls its tests start.

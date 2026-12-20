@@ -2,7 +2,7 @@
 
 `finalize-unrun-gate-escalation` · Task · bug, landing, gate, farm
 
-Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md), [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`gate-test-output-hint`](design-gate-test-output-hint.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`test-fold-verifytree`](design-test-fold-verifytree.md)
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`gate-test-output-hint`](design-gate-test-output-hint.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`test-fold-verifytree`](design-test-fold-verifytree.md)
 
 Imported from [issue #521](https://github.com/Knatte18/loomyard/issues/521).
 
