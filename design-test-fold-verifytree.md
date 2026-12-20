@@ -1,6 +1,6 @@
 # Fold verifytree tests into a few broad flows that build fixtures once
 
-`test-fold-verifytree` · Task · enhancement, testkit · running · Record-Write
+`test-fold-verifytree` · Task · enhancement, testkit · running · Drift-Baseline
 
 ## Why
 
