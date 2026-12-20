@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:44:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:49:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-start-label-attribution
+
+- 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
+- 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
+- 12-20 10:41 settle by ly:RELAY: handed question #10595 on to ly:orch, because the answerer escalated: The records do not answer it. Neither the board entry tenter-start-label-attribution nor its decision record (whose Scope, Decisions and Constraints sections are empty) names a verify gate host or allows --host local or auto. The timed-host rule covers only timed calls whose times are compared, not the verify gate, and for those it says a --host farm call refused for no connected farm is run again once one is, or reported to the parent. The asker's other option, connecting septim's farm to the farm listener, needs a view and action beyond this run's records. The asker reports that the verify command failed twice and three reruns of 'lym gate test --gate code-burler-fix' were refused with 'the peer septim: no farm is connected to the farm listener', so no test ran over the whole-tree scope; it reports all review fixes committed and go vet passing on tenting, dobbyengine and shuttleengine. The orch needs to either get septim's farm connected or decide that the gate may run with --host local or auto.
+- 12-20 10:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
+- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
+- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -18,19 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 10:42 board-write by ly:orch: changed F1 gitshim-commit-speed: parked, because Operator asked to park F1
 - 12-20 10:42 board-write by ly:orch: created F1 gitshim-commit-speed (note), because Operator asked to file the orch's ideas for speeding up shim commits as an F note
-
-## tenter-start-label-attribution
-
-- 12-20 10:41 settle by ly:RELAY: relayed ly:orch's answer to question #10595 to ly:tenter-start-label-attribution:code-burler-fix, because the orch answered the forward of the question
-- 12-20 10:41 settle by ly:RELAY: handed question #10595 on to ly:orch, because the answerer escalated: The records do not answer it. Neither the board entry tenter-start-label-attribution nor its decision record (whose Scope, Decisions and Constraints sections are empty) names a verify gate host or allows --host local or auto. The timed-host rule covers only timed calls whose times are compared, not the verify gate, and for those it says a --host farm call refused for no connected farm is run again once one is, or reported to the parent. The asker's other option, connecting septim's farm to the farm listener, needs a view and action beyond this run's records. The asker reports that the verify command failed twice and three reruns of 'lym gate test --gate code-burler-fix' were refused with 'the peer septim: no farm is connected to the farm listener', so no test ran over the whole-tree scope; it reports all review fixes committed and go vet passing on tenting, dobbyengine and shuttleengine. The orch needs to either get septim's farm connected or decide that the gate may run with --host local or auto.
-- 12-20 10:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
-- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
-- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## lym-long-lived-heap-cut
 
@@ -1695,12 +1696,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 10:58 landing by ly:DOBBY: farm-probe-wsl-o-followup-c9700c: landed as afbe0439bf92
 - 12-19 10:58 board-write by operator: removed T11 farm-probe-wsl-o-followup-c9700c
-- 12-19 10:48 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: released, status draft → none, because Full auto: a mechanical recording fix, released to start after T17
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on, because The file and its sources.yaml entry land with T17
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: recipe none → darn, touches, triage_skip, because Promoted from E4 with the real recording in its body
-- 12-19 10:47 board-write by ly:orch: changed T11 farm-probe-wsl-o-followup-c9700c: handle E4 → T11, kind note → task, status none → draft
-- 12-19 10:46 board-write by ly:orch: changed E4 farm-probe-wsl-o-followup-c9700c: body, because The orch recorded the output on Septim through the operator-opened link, so the note holds the real bytes
 
 ## F1 recurring-friction-one-entry
 
@@ -1709,10 +1704,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 bench-tier-time-b4678b-decisions
 
 - 12-19 10:50 board-write by ly:orch: removed F2 bench-tier-time-b4678b-decisions, because Operator: F2 can be taken. Finding 1 folded into T3 gate-report-slowest-tests; 2 dropped, since no run waits for a quiet machine; 3 is covered by T9 gatecli-test-cost-cut, T10 farmlive-release-only and the landed farmlive-test-sleep, and the gate baseline check catches cmd/lym; 4 dropped as not needed for gate speed
-
-## farm-probe-wsl-only-on-wsl
-
-- 12-19 10:48 landing by ly:DOBBY: farm-probe-wsl-only-on-wsl: landed as 57c226c714c4
 
 ## Events with no entry
 
@@ -1894,6 +1885,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:08 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-19 11:04 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-19 11:04 settle by ly:AUTONOMY: started the triage agent ly:triage over tenter-start-label-attribution, because the note-to-task row gives the module the line's notes
-- 12-19 10:48 board-write by operator: changed T11 farm-probe-wsl-o-followup-c9700c: depends_on; changed T7 peer-approve-hubs-slots: depends_on; removed T17 farm-probe-wsl-only-on-wsl
-- 12-19 10:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
