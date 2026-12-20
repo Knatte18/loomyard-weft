@@ -86,7 +86,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine<br>• `beam: land_notice on` | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 11h<br>1h | loom, gate, landing |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | starting · Open-IDE | neve |  | 17h<br>11h | gate, farm |
-| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Drift-Baseline | neve |  | 11h<br>11h | preflight, fabric |
+| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Drift-Await | neve |  | 11h<br>11h | preflight, fabric |
 
 ### Ready (1)
 
