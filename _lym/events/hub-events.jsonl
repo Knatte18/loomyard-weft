@@ -11268,3 +11268,4 @@
 {"time":"2026-12-20T07:28:07.426788822Z","id":"7034d4acbe184bd4","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-tendercli","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-20T07:28:09.884417139Z","id":"3c3cc3519768c760","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-heddleengine","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-20T07:30:55.827049437Z","id":"1f2ddcd9dacb70e1","machine":"neve","actor":"operator","handle":"T9","slug":"test-cut-webster","kind":"board-write","what":"removed T9 test-cut-webster","why":""}
+{"time":"2026-12-20T07:31:05.435816712Z","id":"3268d6a669ffd678","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-hardencli","kind":"run-start","what":"started the run's first pass","why":""}
