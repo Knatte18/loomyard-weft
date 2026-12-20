@@ -25,6 +25,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-20): Repeat the after measurement once after a farm build fault
+
+Decision: Repeat the one tier2 farm measurement call once. A call that starts no test binary because the farm's build of a dependency failed produced no figure and does not count as the one call. If the repeat also fails the same way, land with the after figures named unmeasured and the failure log cited.
+
+Rationale: The failure is a truncated cgo file in a third-party package the diff never touches, a farm build-cache fault rather than a measurement; the Measure rule is about one figure, not one attempt at one.
+
 ## Constraints
 
 ## Auto-mode assumptions
