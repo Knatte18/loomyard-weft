@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:25:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:26:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-lacks-file-entries
+
+- 12-20 10:26 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter at round 2 (decision, hard cap, no BLOCKING finding, green gate). Ruling F2: accept the gap that the Bolt lock's holder is not named, as rulings arbiter-r1-827d24 and parent-cdd87b already do; naming it needs internal/lock to record a holder, outside the entry's touches; the follow-up note is filed again with valid labels fsutil, heddle, since the first filing was refused over label lock. F1 (design, doc comment of Renderer.read) is answered by the fix in place, commits 2c0523b25 and 3f79c2fef.
+- 12-20 10:08 settle by ly:orch: resume, because Round 1 settled by ruling F2 and F3
+- 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:08 settle by ly:RELAY: dropped the run-watch item of heddle-launch-lacks-file-entries, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-20 10:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-20 10:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round.
+- 12-20 09:30 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
+- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T9 machine-start-fa-followup-a9db22
 
@@ -57,19 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:05 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: released, status draft → none, because triage agent: releasing the darn task it made from the line's notes
 - 12-20 10:05 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: depends_on, because triage agent: waits the line's items name for card-gate-stale-fixer-reply and the notes bundled into it, less waits that would close a cycle
 - 12-20 10:04 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: body, handle B1 → T8, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B2 cold-fixer-unformatted-file into card-gate-stale-fixer-reply; merged B7 card-gate-test-count-early into card-gate-stale-fixer-reply, because triage agent: notes card-gate-stale-fixer-reply, cold-fixer-unformatted-file, card-gate-test-count-early bundled by the same-packages rule of lym board entry-types
-
-## heddle-launch-lacks-file-entries
-
-- 12-20 10:08 settle by ly:orch: resume, because Round 1 settled by ruling F2 and F3
-- 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:08 settle by ly:RELAY: dropped the run-watch item of heddle-launch-lacks-file-entries, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-20 10:08 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-20 10:07 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 takes choice (a), accept the mid-replay window and have the fixer rewrite read's doc comment in internal/heddleengine/render.go to drop the claim that a whole read saw the old store or the new, saying it can also see a Bolt pull's mid-replay checkout (origin's store before the local commits are re-applied) and a heddle.yaml caught mid-rewrite; choice (b) reaches into internal/fabricengine, beyond the entry's touches. F3 accepts the gap: the lock-free read keeps a long-held lock from blocking the launch, and naming the holder needs internal/lock to record one, which it does not, outside the entry's touches; filed as a follow-up note. F1's fix is re-reviewed in the next round.
-- 12-20 09:30 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: released, status draft → none, because triage: release of the darn task made from note heddle-launch-lacks-file-entries
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: depends_on, because triage: the wait the line names for heddle-launch-lacks-file-entries
-- 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
 
 ## T6 beam-ready-own-squash-merge
 
@@ -1682,7 +1683,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:42 landing by ly:DOBBY: peer-machines-live-trial: landed as c854015eb968
 - 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-e65dc38c, because the run moved on from where its agent asked for the operator's step
 - 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-862009c9, because the run moved on from where its agent asked for the operator's step
-- 12-19 10:26 settle by ly:RELAY: closed the user note step-peer-machines-live-77bf6d4b, because the run moved on from where its agent asked for the operator's step
 
 ## run-scripts-in-repo-language
 
