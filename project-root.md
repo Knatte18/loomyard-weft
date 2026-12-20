@@ -53,9 +53,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T14<br>T1 |  |  | 23m<br>22m | landing, gate |
+| T4 | **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T14<br>T1 |  |  | 23m<br>23m | landing, gate |
 | T6 | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39<br>T14<br>T1 |  |  | 58m<br>55m | landing |
-| T9 | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) | darn · solid | T21<br>T3<br>T38<br>T41<br>T14<br>T18<br>T2 |  |  | 57m<br>54m | farm, gate |
+| T9 | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) | darn · solid | T21<br>T3<br>T38<br>T41<br>T14<br>T18<br>T2 |  |  | 58m<br>54m | farm, gate |
 
 ## Layer F (1)
 
