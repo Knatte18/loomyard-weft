@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:27:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:27:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T14 heddle-launch-la-followup-a3d1c9
 
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
 - 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
