@@ -15,9 +15,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | **PrimeOfHub takes a foreign clone in the hub directory for the prime** | [`prime-of-hub-picks-foreign-clone`](design-prime-of-hub-picks-foreign-clone.md) | darn | halted · Code-Bouncer | neve | `B [2]` | 46m<br>46m | fabric |
-| T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | Describe | neve | `B [2]` | 1h<br>1h | heddle, shuttle |
+| T10 | **Session launches without heddle file entries when the Bolt checkout stays locked for 30s** | [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md) | darn · light | PR-Review | neve | `B [2]` | 1h<br>1h | heddle, shuttle |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `B [2]` | 13h<br>1h |  |
-| T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | landing · Finalize | neve | `B [2]` | 45m<br>45m | farm |
+| T13 | **Machine start runs the farm server and its swap probe on a machine that serves no farm** | [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md) | darn | landing · Finalize | neve | `B [2]` | 46m<br>46m | farm |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | Describe | neve | `B [2]` | 19h<br>13h | gate, farm |
 
 ## Layer A (2)
@@ -47,7 +47,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T3<br>T39<br>T2 |  |  | 1h<br>18m | landing, gate, loom |
 | T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T21<br>T3<br>T2 |  |  | 13h<br>18m | gate, loom, dotnet |
-| T9 | **Gate peer start and the boot unit on an accepted hub** | [`machine-start-fa-followup-a9db22`](design-machine-start-fa-followup-a9db22.md) | darn · light | T21<br>T13<br>T2 |  |  | 2m<br>2m | farm |
+| T9 | **Gate peer start and the boot unit on an accepted hub** | [`machine-start-fa-followup-a9db22`](design-machine-start-fa-followup-a9db22.md) | darn · light | T21<br>T13<br>T2 |  |  | 3m<br>2m | farm |
 
 ## Layer E (1)
 
