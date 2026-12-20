@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:13:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:13:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## stale-branch-baseline-halt
 
+- 12-20 07:13 settle by ly:RELAY: relayed ly:orch's answer to question #10425 to ly:stale-branch-baseline-halt:code-burler-fix, because the orch answered the forward of the question
 - 12-20 07:13 settle by ly:RELAY: handed question #10425 on to ly:orch, because the answerer escalated: The case that holds is a design choice the record leaves open, and I am in doubt about the sites. The decision record's "What to do" says to merge and re-run "when a verify step of its own ends budget-only with `BudgetBaselinesBehind` set", and to halt "when the merge does not succeed". That wording covers verify steps generally, so options A (partial) and C (only the loom verify gate) would each leave some of them halting, and recording C would narrow the stated goal. The record does not say whether a conflict-free-only merge (abort on conflict, halt) is an acceptable form at the webster run gate, weaver plan verify, weaver batch gate and PR-Review head check. It also states no exclusion of the mid-batch weaver batch gate: the design decision it quotes says only that "the gate does not merge, and does not judge against the merge base's baseline". The asker recommends A; its full options are A (conflict-free-only merge at the webster run gate and weaver plan verify), B (A plus the weaver batch gate and PR-Review head check) and C (no more sites). B is the only option that reaches all the sites the asker lists as still halting, and it is new code with tests in webster, weaver and landingshed. The asker reports F2-F7 fixed and committed, and waits on F1 only.
 - 12-20 07:13 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:13 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
