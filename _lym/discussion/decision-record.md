@@ -252,6 +252,14 @@ Rationale: The branch choice is behaviour only this test holds, and no row or fl
   - missing-farmcore-case-untested-while-note-waits (class design, severity MEDIUM, open in rounds 1, 2)
 <!-- /lym:carry-over Discussion-Review -->
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F2 (class decision, severity MEDIUM, open in rounds 1)
+  - removed-assertions-without-measured-cause (class decision, severity MEDIUM, open in rounds 1)
+  - uncommitted-edit-during-run-untested (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: neither package has more test lines or top-level tests than at the merge base the landing has (D7), `internal/gatecli` has fewer of both, and every gate passes.
