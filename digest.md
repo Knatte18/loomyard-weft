@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:47:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:47:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 tenter-start-label-attribution
 
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
 - 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
 - 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
@@ -1640,8 +1641,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:48 board-write by ly:orch: changed T12 peer-machines-live-trial: recipe none → darn, touches, triage_skip, because Trial report lands under docs/research.
 - 12-19 09:47 run-start by ly:DOBBY: started the run's first pass
 - 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: released, status draft → none, because Operator said go; R note runs as a task.
-- 12-19 09:47 board-write by ly:orch: changed T12 peer-machines-live-trial: handle R2 → T12, kind note → task, status none → draft
-- 12-19 09:47 board-write by ly:orch: changed R2 peer-machines-live-trial: parked, because The operator is home with Septim and said go (2026-12-19).
 
 ## run-scripts-in-repo-language
 
@@ -1668,7 +1667,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
 - 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
-- 12-19 09:47 settle by ly:RELAY: started an answerer for question #9826 from ly:farmlive-test-sleep:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## U4 step-peer-machines-live-862009c9
 
@@ -1863,6 +1861,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:52 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-peer-machines-live-e65dc38c`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a user note, which is never a task, and records a step only the operator can take (`lym peer start`), so I set a triage_skip on it and made no task.
 - 12-19 09:51 settle by ly:AUTONOMY: started the triage agent ly:triage over step-peer-machines-live-e65dc38c, because the note-to-task row gives the module the line's notes
 - 12-19 09:48 settle by ly:triage: the triage agent settled its line: tasks made: `anchor-root-fallback` (`anchor-root-fallback`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `anchor-root-fallback`, because Made bug note anchor-root-fallback a darn task of profile solid, set its wait on tent-policy-agent-cache and released it.
-- 12-19 09:47 settle by ly:AUTONOMY: started the triage agent ly:triage over anchor-root-fallback, because the note-to-task row gives the module the line's notes
-- 12-19 09:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 
