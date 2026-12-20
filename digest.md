@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:29:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:30:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
@@ -1708,6 +1708,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:30 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-pass-wave-followup-ac39a7, because the note-to-task row gives the module the line's notes
 - 12-20 10:27 settle by ly:triage: the triage agent settled its line: tasks made: `heddle-launch-la-followup-a3d1c9` (`heddle-launch-la-followup-a3d1c9`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `heddle-launch-la-followup-a3d1c9`, because Made the enhancement note a darn task of profile solid, since it changes the shared internal/lock package, and released it waiting on heddle-launch-lacks-file-entries.
 - 12-20 10:26 settle by ly:AUTONOMY: started the triage agent ly:triage over heddle-launch-la-followup-a3d1c9, because the note-to-task row gives the module the line's notes
 - 12-20 10:25 settle by ly:triage: the triage agent settled its line: tasks made: `machine-start-fa-followup-a9db22` (`machine-start-fa-followup-a9db22`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `machine-start-fa-followup-a9db22`, because Made the lone enhancement note machine-start-fa-followup-a9db22 a darn task of profile light and released it behind the three waits the triage line names.
