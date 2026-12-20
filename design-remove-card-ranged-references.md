@@ -1,6 +1,6 @@
 # loom remove-card leaves ranged and mixed-list card references wrong
 
-`remove-card-ranged-references` · Task · bug, loom, parsers · draft
+`remove-card-ranged-references` · Task · bug, loom, parsers
 
 Depends on: [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md)
 
