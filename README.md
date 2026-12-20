@@ -108,7 +108,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T14<br>T1 |  |  | 26m<br>25m | landing, gate |
+| T4 | **Hold the landing lock through a farm outage instead of halting the batch leader** | [`landing-lock-held-through-outage`](design-landing-lock-held-through-outage.md) | darn · solid | T14<br>T1 |  |  | 26m<br>26m | landing, gate |
 | T6 | **lym beam ready asks for a merge-in after the beam's own pull request is squash-merged** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39<br>T14<br>T1 |  |  | 1h<br>58m | landing |
 | T9 | **Farm build skew refuses a gate run after the slot wait, and its way forward omits --host local** | [`farm-skew-refusal-way-forward`](design-farm-skew-refusal-way-forward.md) | darn · solid | T21<br>T3<br>T38<br>T41<br>T14<br>T18<br>T2 |  |  | 1h<br>57m | farm, gate |
 
@@ -118,11 +118,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 1h<br>56m | landing, dobby |
 
-### Draft (1)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | `draft` **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid |  |  |  | 1m<br>0m | gate, webster |
+| T15 | `draft` **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) | darn · light |  |  |  | 1m<br>0m | loom, quarry, gate |
 
 ### Operator steps (1)
 
@@ -130,11 +131,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: let WSL use 48 GB** | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>13h |  |
 
-### Bugs (4)
+### Bugs (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B3 |  | **validate-plan falls back to the import-path scan when no gate slot frees within a minute** | [`validate-plan-slot-wait-fallback`](design-validate-plan-slot-wait-fallback.md) |  | 1m<br>1m | loom, quarry, gate |
 | B4 |  | **remove-card leaves stale card numbers in ranges and table cells** | [`remove-card-table-cell-numbers`](design-remove-card-table-cell-numbers.md) |  | 1m<br>1m | loom, parsers |
 | B5 |  | **Bad build-cache entry on a farm machine fails a gate as if the tree were broken** | [`farm-bad-build-cache-entry`](design-farm-bad-build-cache-entry.md) |  | 1m<br>1m | farm, gate |
 | B6 |  | **Farm machine septim runs short of free space during gate runs** | [`farm-short-of-space-mid-run`](design-farm-short-of-space-mid-run.md) |  | 1m<br>1m | farm, gate |
