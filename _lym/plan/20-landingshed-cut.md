@@ -1,8 +1,8 @@
 # Card 20 — landingshed-cut
 
 **Create:**
-- `plan:internal/landingshed_test#builderCallCap` -> `const builderCallCap = 0`
-- `plan:internal/landingshed_test#TestLandingshedTests_StayWithinTheBuilderCallCap` -> `func TestLandingshedTests_StayWithinTheBuilderCallCap(t *testing.T)`
+- `internal/landingshed_test#builderCallCap`
+- `internal/landingshed_test#TestLandingshedTests_StayWithinTheBuilderCallCap`
 
 **Edit:**
 - `internal/landingshed#`

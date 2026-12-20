@@ -229,3 +229,20 @@ Reads:
 - `internal/gitrepo/pushrules.go`: the push destination, record and tracking ref choices with their facts
 - `internal/gitrepo/pushdestination.go`: resolvePushDestination, recordPush and moveTrackingRef reading facts and asking the rules
 - `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the Baseline rises lines
+
+## Batch 18-gitrepo-rig-flows, attempt 1
+
+The farm refused every gate call (septim runs another lym build); every card and batch gate passed with --host local, so tier2 to tier5 did not run.
+gitrepo's rig is internal/gitrepo/broadrig_test.go and its five flows are in flows_integration_test.go.
+The flows use helpers that still sit in older test files: awaitQueuedPushes, pushUnderHeldLock, remoteRefsHeldWindow,
+requireNoRebaseInProgress, checkOutInto, storePack and the child-body env constants of push_test.go. Card 23 must move each before deleting its file.
+The flows skip the reads parity_test.go holds, push retry, the trace line and the host-wait and pause gate under the remote-refs lock.
+The redundancy tool finds no coverage for a test that runs git, so the candidate lists are short; the saved files are under .scratch/.
+Card 20 deleted only TestVerifyGate_Cancellation: the other candidates and core-row tests each assert something no row or flow holds,
+and the figures file's landingshed part says why each is kept. builderCallCap is 44, the exact count.
+Card 20's commit carries a Loosened-Check line for that fold, although no assertion was loosened.
+
+Reads:
+- `internal/gitrepo/broadrig_test.go`: the gitrepo rig: NewRigRepo, NewRigRemote, RigClone, RigCommit, RigRefSHA
+- `internal/gitrepo/flows_integration_test.go`: the five family flows, for deciding which per-operation tests they hold
+- `docs/benchmarks/test-cut-landing-fabric.md`: the figures file, with the redundancy candidates, Deleted tests and Baseline rises

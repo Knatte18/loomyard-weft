@@ -3,16 +3,16 @@
 **Create:**
 - `internal/gitrepo/broadrig_test.go`
 - `internal/gitrepo/flows_integration_test.go`
-- `plan:internal/gitrepo#NewRigRepo` -> `func NewRigRepo(t testing.TB) string`
-- `plan:internal/gitrepo#NewRigRemote` -> `func NewRigRemote(t testing.TB) (remote, clone string)`
-- `plan:internal/gitrepo#RigClone` -> `func RigClone(t testing.TB, remote string) string`
-- `plan:internal/gitrepo#RigCommit` -> `func RigCommit(t testing.TB, dir, rel, content string) string`
-- `plan:internal/gitrepo#RigRefSHA` -> `func RigRefSHA(t testing.TB, dir, ref string) string`
-- `plan:internal/gitrepo_test#TestReadsFlow` -> `func TestReadsFlow(t *testing.T)`
-- `plan:internal/gitrepo_test#TestLocalWritesFlow` -> `func TestLocalWritesFlow(t *testing.T)`
-- `plan:internal/gitrepo_test#TestPushAndFetchFlow` -> `func TestPushAndFetchFlow(t *testing.T)`
-- `plan:internal/gitrepo_test#TestRemoteRefsLockFlow` -> `func TestRemoteRefsLockFlow(t *testing.T)`
-- `plan:internal/gitrepo_test#TestTreeStreamFlow` -> `func TestTreeStreamFlow(t *testing.T)`
+- `internal/gitrepo#NewRigRepo`
+- `internal/gitrepo#NewRigRemote`
+- `internal/gitrepo#RigClone`
+- `internal/gitrepo#RigCommit`
+- `internal/gitrepo#RigRefSHA`
+- `internal/gitrepo_test#TestReadsFlow`
+- `internal/gitrepo_test#TestLocalWritesFlow`
+- `internal/gitrepo_test#TestPushAndFetchFlow`
+- `internal/gitrepo_test#TestRemoteRefsLockFlow`
+- `internal/gitrepo_test#TestTreeStreamFlow`
 
 **Uses:**
 - `internal/gitrepo/doc.go`
