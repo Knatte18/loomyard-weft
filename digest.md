@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:41:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:46:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## machine-start-farm-on-non-farm
@@ -1531,11 +1531,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 10:25 settle by ly:RELAY: batched the held-turn notice #9866 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
-- 12-19 09:44 settle by ly:RELAY: batched the held-turn notice #9807 of ly:tent-session-bytes-overrun:darn, because its last question was answered at 2026-12-19T09:42:09Z and it has posted nothing since
-- 12-19 09:42 settle by ly:RELAY: relayed ly:orch's answer to question #9791 to ly:tent-session-bytes-overrun:darn, because the orch answered the forward of the question
-- 12-19 09:42 settle by ly:orch: decision add: Budget change rides on a tenter v0.13.2 fixture, because Option (a): the pin test stays honest, T5 lands before T6 which depends on it, and T6's later bump takes tenter main, which carries the same figure.
-- 12-19 09:41 settle by ly:RELAY: handed question #9791 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record of tent-session-bytes-overrun has only a Goal; its Scope, Decisions and Constraints are empty, it has no "Added after Discussion" entry, and the run has no plan. The board entry says only that "a fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless"; it names no figure and no route. Four hand-on cases hold. The choice between a tenter fixture change with a release, carrying the budget change on tent-policy-agent-cache (T6), or another figure or route is a design choice the record leaves open. Option (a) widens the run's scope into the tenter hub (the entry's touches are internal/tenting/agentpolicy and docs/tenter-network.md). Option (b) changes T6's D9 "budgets unchanged", which needs a view across runs. The asker also wants the answer recorded with `lym loom decision add`, and the answerer records no decision. Asker's findings, not verified here: the overruns come from tented .NET restores on cs (about 1.9k sent on each of 16 parallel CONNECTs), and it proposes session_bytes 1048576; TestAgentPolicy_MatchesTenterLymAgentTestData pins grants.yaml to tenter's fixture at the go.mod version (v0.13.1), and every tenter tag through v0.15.0 says 16384.
-- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## peer-approve-hubs-slots
 
@@ -1663,23 +1658,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:16 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F4 (decision): keep 528fa1c38, the clihelp nil-args fix, with its test from 1dd1c3000. It is a narrow, correct fix that no production caller reaches (all pass explicit lists), now pinned by a red-checked test, and the report's Method rests on it. The ruling leaves no fixer work (F7 is already fixed), the round holds no BLOCKING finding and its live gate is green.
-- 12-19 09:45 settle by ly:RELAY: relayed the answerer's answer to question #9810 to ly:git-call-census:darn, because the answerer answered within the run's records
-- 12-19 09:45 settle by ly:RELAY: started an answerer for question #9810 from ly:git-call-census:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:41 board-write by ly:orch: changed T7 git-call-census: released, status draft → none, because Full auto: research task in the fast-lane gate-speed project, on the operator's question.
 
 ## trial-step3-rer-c9a015-decisions
 
 - 12-19 10:18 landing by ly:DOBBY: trial-step3-rer-c9a015-decisions: landed as 515d574d5783
 - 12-19 09:59 settle by ly:RELAY: closed the user note step-trial-step3-rer-c9-531fcad3, because the run moved on from where its agent asked for the operator's step
 - 12-19 09:47 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:46 settle by ly:orch: hold lift, because The operator approved local_tcp: allow in the cs, lyt and sbone tents.
-- 12-19 09:45 settle by ly:RELAY: relayed ly:orch's answer to question #9804 to ly:trial-step3-rer-c9a015-decisions:darn, because the orch answered the forward of the question
-- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:44 settle by ly:orch: hold: waits for the operator's lym tenter approve of cs's local_tcp: allow, because cs's approved grants still deny local_tcp, so the trial would fail to bind.
-- 12-19 09:44 settle by ly:RELAY: handed question #9804 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: editing cs's approved policy outside the run's worktree and approving it with `lym tenter approve` from a host shell. The policy /home/knatte/Code/lym-csharp-LYMHUB/_bolt/_tenter/grants.yaml still holds `local_tcp: deny` at line 466, and commit e9d520791 says each hub must set `allow` there and approve it, so step 3 rerun before that would be expected to fail as before.
-- 12-19 09:44 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:44 settle by ly:RELAY: filed the user note step-trial-step3-rer-c9-531fcad3 for trial-step3-rer-c9a015-decisions, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-19 09:43 settle by ly:RELAY: started an answerer for question #9804 from ly:trial-step3-rer-c9a015-decisions:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## farmlive-test-sleep
 
@@ -1703,37 +1687,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:49 landing by ly:DOBBY: answerer-records-decision: landed as ede59689a073
 - 12-19 09:49 board-write by operator: removed T10 answerer-records-decision
-- 12-19 09:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:45 settle by ly:orch: resume, because Baseline raised for relayengine's one hub-backed decide test; rerun Finalize.
-- 12-19 09:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:45 settle by ly:orch: goto Finalize, because Baseline raised for the one broad hub-backed test the answerer's decide path needs.
-- 12-19 09:45 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:45 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:43 settle by lym: driver landing-rerun at blocked of Finalize: a landing halt of a transient kind, the first of its row's visit and short of the row's knock-off: re-run the landing once
-- 12-19 09:43 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## U2 approve-local-tcp-sandboxes
-
-- 12-19 09:46 board-write by ly:orch: removed U2 approve-local-tcp-sandboxes, because The operator approved all three.
-- 12-19 09:45 board-write by ly:orch: changed U2 approve-local-tcp-sandboxes: body, because The operator approves from a terminal of their own, not inline.
-- 12-19 09:45 board-write by ly:triage: changed U2 approve-local-tcp-sandboxes: triage_skip, because note U2 holds type user, which lym board entry-types never makes a task
-- 12-19 09:44 board-write by ly:orch: created U2 approve-local-tcp-sandboxes (note), because lym tenter approve needs the operator's terminal; the trial rerun waits on it.
-
-## U1 step-trial-step3-rer-c9-531fcad3
-
-- 12-19 09:44 board-write by ly:triage: changed U1 step-trial-step3-rer-c9-531fcad3: triage_skip, because triage of step-trial-step3-rer-c9-531fcad3: entry-types makes a user note never a task
-
-## T3 hub-templates-loomcli
-
-- 12-19 09:41 board-write by ly:orch: removed T3 hub-templates-loomcli, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
-- 12-19 09:41 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-
-## T9 hub-templates-boardengine
-
-- 12-19 09:41 board-write by ly:orch: removed T9 hub-templates-boardengine, because Overtaken by 2fe07ecf7 and 7aa097684; run cancelled.
 
 ## Events with no entry
 
+- 12-20 09:46 board-write by operator: changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; changed T22 remove-card-ranged-references: depends_on; changed T1 landing-batch-ke-followup-377eee: depends_on; changed T6 beam-ready-own-squash-merge: depends_on; changed T9 farm-skew-refusal-way-forward: depends_on; changed T4 landing-lock-held-through-outage: depends_on; removed T40 preflight-untracked-dot-lym; removed T11 landing-batch-keeps-place
 - 12-20 09:30 board-write by operator: changed T10 heddle-launch-lacks-file-entries: depends_on; removed T13 beam-orch-strand-unlisted-name; removed T7 loop-exited-names-finished-step
 - 12-20 09:24 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; removed T17 test-cut-loom-plan
 - 12-20 09:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
@@ -1909,11 +1866,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:47 settle by ly:AUTONOMY: started the triage agent ly:triage over anchor-root-fallback, because the note-to-task row gives the module the line's notes
 - 12-19 09:47 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
 - 12-19 09:47 settle by ly:AUTONOMY: started the intake agent ly:intake over #511, because the intake row gives the module the timed intake
-- 12-19 09:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
-- 12-19 09:45 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `approve-local-tcp-sandboxes`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note, approve-local-tcp-sandboxes (U2), has type user, which is never a task, so I set a triage_skip on it; the lym tenter approve runs it records are the operator's to take.
-- 12-19 09:45 settle by ly:AUTONOMY: started the triage agent ly:triage over approve-local-tcp-sandboxes, because the note-to-task row gives the module the line's notes
-- 12-19 09:44 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-trial-step3-rer-c9-531fcad3`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is a `user` note, which the entry types never make a task and which records a step only the operator can take, so I set a triage_skip on it and made no task.
-- 12-19 09:44 settle by ly:AUTONOMY: started the triage agent ly:triage over step-trial-step3-rer-c9-531fcad3, because the note-to-task row gives the module the line's notes
-- 12-19 09:43 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
-- 12-19 09:43 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
