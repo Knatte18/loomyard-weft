@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:36:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:36:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loop-exited-names-finished-step
+
+- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: released, status draft → none, because triage of note loop-exited-names-finished-step: released by the triage agent's release write
+- 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: depends_on, because triage of note loop-exited-names-finished-step: the wait its line item names
+- 12-20 07:09 board-write by ly:triage: changed T7 loop-exited-names-finished-step: handle B1 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note loop-exited-names-finished-step: a lone bug note, darn light by board entry-types
 
 ## farm-refuses-during-deploy-gap
 
@@ -399,12 +406,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:10 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: depends_on, because triage of note finalize-unrun-gate-escalation: the board notice asks a chain after test-fold-verifytree on internal/verifytree
 - 12-20 07:10 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: depends_on, because triage of note finalize-unrun-gate-escalation: the waits its line item names
 - 12-20 07:09 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note finalize-unrun-gate-escalation: a lone bug note, darn solid since it changes how a landing halts
-
-## T7 loop-exited-names-finished-step
-
-- 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: released, status draft → none, because triage of note loop-exited-names-finished-step: released by the triage agent's release write
-- 12-20 07:10 board-write by ly:triage: changed T7 loop-exited-names-finished-step: depends_on, because triage of note loop-exited-names-finished-step: the wait its line item names
-- 12-20 07:09 board-write by ly:triage: changed T7 loop-exited-names-finished-step: handle B1 → T7, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note loop-exited-names-finished-step: a lone bug note, darn light by board entry-types
 
 ## test-fold-adoptcli
 
