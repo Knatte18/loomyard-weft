@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-launch-lacks-file-entries",
+  "handle": "T10",
+  "title": "Session launches without heddle file entries when the Bolt checkout stays locked for 30s",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c226c4f6bce3b01965b1afc91e7bc6afaa121036",
+  "landing_time": "2026-12-20T10:29:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
