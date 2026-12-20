@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-gate-drops-update-files
 
+- 12-20 09:48 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 09:48 settle by ly:RELAY: filed the user note step-farm-gate-drops-up-f6c4fe7f for farm-gate-drops-update-files, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-20 09:48 settle by ly:RELAY: started an answerer for question #10569 from ly:farm-gate-drops-update-files:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
