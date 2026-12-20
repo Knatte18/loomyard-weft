@@ -1,0 +1,166 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index db971e68a..3ac9fe0d6 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -41,7 +41,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/decision.go":            1953,
+ 	"internal/loomcli/landingdeps.go":         1061,
+ 	"internal/loomcli/wiring.go":              1611,
+-	"internal/orchcli/start.go":               1029,
++	"internal/orchcli/start.go":               1017,
+ 	"internal/orchengine/watcher.go":          1153,
+ 	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1063,
+diff --git a/internal/orchcli/beam_integration_test.go b/internal/orchcli/beam_integration_test.go
+index c2342d7bf..5df32bfa5 100644
+--- a/internal/orchcli/beam_integration_test.go
++++ b/internal/orchcli/beam_integration_test.go
+@@ -90,6 +90,10 @@ func TestOrchInBeam(t *testing.T) {
+ 		if got, err := agentname.Format(geom.NameShortname, geom.NameSlug, agentname.RoleOrch); err != nil || got != orchName {
+ 			t.Errorf("orch strand name in the beam = %q, %v; want %q", got, err, orchName)
+ 		}
++		// Reed listed no orch strand, so both withdraw rounds address the beam's own fixed name.
++		if want := []string{"withdraw:" + orchName, "withdraw:" + orchName, "release:" + orchName}; !slices.Equal(creel.calls, want) {
++			t.Errorf("creel calls = %v; want %v", creel.calls, want)
++		}
+ 		stateDir := filepath.Join(beam.AnchorPath(), lymdirs.DotLymDirName, orchDirName)
+ 		if c.paths.Dir != stateDir {
+ 			t.Errorf("orch dir of the beam = %q; want %q", c.paths.Dir, stateDir)
+diff --git a/internal/orchcli/cli.go b/internal/orchcli/cli.go
+index ac4548e19..ba6886183 100644
+--- a/internal/orchcli/cli.go
++++ b/internal/orchcli/cli.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/orchroute"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -151,6 +152,9 @@ type orchCLI struct {
+ 	reapInherited func()
+ 	// machineName answers this machine's name, which the remote session's name carries.
+ 	machineName func() (string, error)
++	// fixedOrchStrandName answers the name creel addresses this worktree's orch strand by while reed lists none.
++	// A beam's name carries its slug.
++	fixedOrchStrandName func() (string, error)
+ 	// injectRemoteControl queues creel's remote-control command with name into the strand receiver and returns its id.
+ 	// It signs as the strand signer, or as the program when signer is empty.
+ 	injectRemoteControl func(signer, receiver, name string) (int64, error)
+@@ -325,6 +329,7 @@ func wireCLI(c *orchCLI, location *lymcwd.Location) error {
+ 		return creelSeam{client: client}, nil
+ 	}
+ 	c.machineName = machinename.Name
++	c.fixedOrchStrandName = func() (string, error) { return orchroute.FixedStrandName(location) }
+ 	c.injectRemoteControl = func(signer, receiver, name string) (int64, error) {
+ 		return injectRemoteControlCommand(location, signer, receiver, name)
+ 	}
+diff --git a/internal/orchcli/harness_test.go b/internal/orchcli/harness_test.go
+index 767765c00..3b4945788 100644
+--- a/internal/orchcli/harness_test.go
++++ b/internal/orchcli/harness_test.go
+@@ -110,6 +110,8 @@ func newTestCLI(t *testing.T, fake *fakeStrands) *orchCLI {
+ 		newCreel:        func() (orchengine.Creel, error) { return &fakeCreel{}, nil },
+ 		spawnWatcher:    func() error { return nil },
+ 		reapInherited:   func() {},
++		// The synthetic location holds no git worktree list to tell the prime by, so the prime's fixed name stands in.
++		fixedOrchStrandName: func() (string, error) { return "tst:orch", nil },
+ 		// A short wait keeps a stop that finds start.lock held from waiting out the production minute.
+ 		startLockWait: 100 * time.Millisecond,
+ 		paths: orchengine.Paths{
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 6cec9def9..c3164596d 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -257,27 +257,15 @@ const withdrawWayForward = "way forward: repair what the error names, such as a
+ 	"when creel refused the ORCHWATCH program claim from a non-orch strand's pane, run `lym beam start` from the orch's pane or from a terminal outside every strand pane; " +
+ 	"when the error names a strand whose pane process is unknown, restart or remove that strand; then run `lym beam start` again"
+ 
+-// orchStrandFullName returns the full name creel addresses the orch strand by.
+-// It is the listed strand's name, or else `<shortname>:orch` built from shortname.
+-func orchStrandFullName(listed reedengine.StrandStatus, hasStrand bool, shortname string) string {
+-	if hasStrand {
+-		return listed.Name
+-	}
+-	return agentname.Name{Shortname: shortname, Role: orchStrandName}.String()
+-}
+-
+ // orchReceiver returns the name of the orch strand creel is addressed by.
+-// A listed strand needs no shortname record.
+-// An unlisted one fails when the hub records none, because creel cannot serve such a hub either.
++// A listed strand goes by its listed name and needs no shortname record.
++// An unlisted one takes the fixed name of this worktree's orch, which carries a beam's slug.
++// It fails when that name cannot be formed, as for a hub with no shortname record, which creel cannot serve either.
+ func (c *orchCLI) orchReceiver(listed reedengine.StrandStatus, hasStrand bool) (string, error) {
+ 	if hasStrand {
+-		return orchStrandFullName(listed, true, ""), nil
+-	}
+-	shortname, found := fabricengine.ReadShortname(fabriclayout.BoltDir(c.location.HubPath))
+-	if !found {
+-		return "", fmt.Errorf("orch: the hub of %s has no usable shortname record to name the orch strand; way forward: run `lym fabric shortname <shortname>`, then run `lym beam start` again", c.location.WorktreePath())
++		return listed.Name, nil
+ 	}
+-	return orchStrandFullName(listed, false, shortname), nil
++	return c.fixedOrchStrandName()
+ }
+ 
+ // withdrawFirst runs the round before a fresh launch.
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 9c76d07ba..2269a0679 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -746,13 +746,13 @@ func TestStart_Refusals(t *testing.T) {
+ 			wantNothingStarted: true,
+ 		},
+ 		{
+-			name: "a hub with no shortname record fails before any round",
++			name: "an orch strand name that cannot be formed fails before any round",
+ 			seed: func(t *testing.T, h *startHarness) {
+-				if err := os.Remove(filepath.Join(fabriclayout.BoardDir(h.cli.location.HubPath), fabriclayout.ShortnameFileName)); err != nil {
+-					t.Fatal(err)
++				h.cli.fixedOrchStrandName = func() (string, error) {
++					return "", errors.New("orch: the hub has no usable shortname record to name the orch strand")
+ 				}
+ 			},
+-			wantIn: []string{"shortname record", "lym fabric shortname"},
++			wantIn: []string{"no usable shortname record"},
+ 		},
+ 	}
+ 	for _, c := range cases {
+diff --git a/internal/orchroute/asker_integration_test.go b/internal/orchroute/asker_integration_test.go
+index 711442486..d4e0efab9 100644
+--- a/internal/orchroute/asker_integration_test.go
++++ b/internal/orchroute/asker_integration_test.go
+@@ -1,13 +1,17 @@
+ // asker_integration_test.go proves Asker over a real hub: the walk starts at a beam or the prime itself and at a pair's recorded parent.
+ // The worktree it starts at keeps the notice while reed holds its orch strand, live or not.
++// Over the same hub it proves that FixedStrandName refuses a hub with no shortname record.
+ 
+ package orchroute
+ 
+ import (
++	"os"
+ 	"path/filepath"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -91,4 +95,13 @@ func TestAsker(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	// The table's rows read the shortname record, so it is removed only after them.
++	if err := os.Remove(filepath.Join(fabriclayout.BoltDir(h.Location.HubPath), fabriclayout.ShortnameFileName)); err != nil {
++		t.Fatalf("remove the shortname record: %v", err)
++	}
++	_, err := FixedStrandName(h.Location)
++	if err == nil || !strings.Contains(err.Error(), "no usable shortname record") || !strings.Contains(err.Error(), "lym fabric shortname") {
++		t.Errorf("FixedStrandName() with no shortname record: err = %v; want the missing record and the `lym fabric shortname` way forward", err)
++	}
+ }
