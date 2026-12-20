@@ -864,6 +864,7 @@
       "isolated": false,
       "brief": "",
       "body": "Agent `ly:farm-gate-drops-update-files:code-burler-fix` of run `farm-gate-drops-update-files` asked, in its question #10569, for a step only the operator can take.\n\nThe step: `lym peer start`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-farm-gate-drops-up-f6c4fe7f\",\"status\":\"done\"}'`.\n",
+      "status": "done",
       "created": "2026-12-20T09:48:39Z",
       "revised": "2026-12-20T09:48:39Z",
       "triage_skip": "triage agent 2026-12-20: an operator-only step (lym peer start) asked by run farm-gate-drops-update-files; a user note is never a task"

@@ -62,7 +62,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | Darn-Write | neve | `B [2]` | 22h<br>6m | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (22)
+## [P0 Root: entries under no project](project-root.md) (21)
 
 Owner `neve`
 
@@ -120,12 +120,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 50m<br>45m | landing, dobby |
 
-### Operator steps (2)
+### Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: let WSL use 48 GB** | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>13h |  |
-| U2 |  | **Operator step for farm-gate-drops-update-files, asked in question #10569** | [`step-farm-gate-drops-up-f6c4fe7f`](design-step-farm-gate-drops-up-f6c4fe7f.md) |  | 5m<br>5m |  |
 
 ### Enhancements (1)
 

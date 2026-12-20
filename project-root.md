@@ -64,12 +64,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T19 | **Finalize a beam once its recorded pull request is merged** | [`beam-ready-auto-finalize`](design-beam-ready-auto-finalize.md) | darn | T6 |  |  | 50m<br>45m | landing, dobby |
 
-## Operator steps (2)
+## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: let WSL use 48 GB** | [`septim-wsl-memory-48gb`](design-septim-wsl-memory-48gb.md) |  | 13h<br>13h |  |
-| U2 |  | **Operator step for farm-gate-drops-update-files, asked in question #10569** | [`step-farm-gate-drops-up-f6c4fe7f`](design-step-farm-gate-drops-up-f6c4fe7f.md) |  | 5m<br>5m |  |
 
 ## Enhancements (1)
 
