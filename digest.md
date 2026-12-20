@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-start-label-attribution
 
+- 12-20 10:53 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:53 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:53 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 10:52 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F8: keep the code and accept the gap; a budget event with no label still reaches every hub's prime under the may-be-another-hub wording, since its hub cannot be told. The host git policy (internal/tenting/hostgitpolicy/grants.yaml) sets network access none with no proxy, so a host git child writes no budget event to the shared events file; every start that can write one carries a label. Round 2 is at the hard cap with no BLOCKING finding, verdict CONVERGED and no red live gate, and the ruling leaves no fixer work.
