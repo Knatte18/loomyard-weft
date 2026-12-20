@@ -2,7 +2,7 @@
 
 `remove-card-ranged-references` · Task · bug, loom, parsers
 
-Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md)
+Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md)
 
 Imported from [issue #518](https://github.com/Knatte18/loomyard/issues/518).
 
