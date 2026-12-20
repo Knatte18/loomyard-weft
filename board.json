@@ -443,71 +443,6 @@
       "profile": "light"
     },
     {
-      "id": 3191,
-      "handle": "T40",
-      "slug": "preflight-untracked-dot-lym",
-      "title": "Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "preflight",
-        "fabric"
-      ],
-      "issues": [
-        515
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/preflight",
-        "internal/preflightshed",
-        "internal/fabricengine/warpclean.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #515](https://github.com/Knatte18/loomyard/issues/515).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `.lym/`.\n\nA run halted at Preflight, its first row, before any work, because the worktree-clean check counted lym's own `.lym/` directory as an uncommitted code change.\n\nHalt note, quoted:\n\n```\nloom halted blocked at Preflight\npreconditions not met: worktree-clean: uncommitted code changes: ?? .lym/; way forward: commit or stash the code changes with git, and commit the _lym changes with `lym fabric commit`, then re-step; a session lym refuses the verb from reports status: FAILED and the orch runs it\nanomaly: escalation-to-human\nhistory: Preflight / stuck\n```\n\nWhy abnormal: `.lym/` holds lym's records, logs and traces, which lym itself writes into the worktree.\nNo agent or task change made it.\nA freshly stepped run should not need a human to commit or ignore lym's own state before Preflight passes.\nThe way forward offered (commit code changes with git) does not fit either, since `.lym/` is not code.\n\nWhat to do: have the worktree-clean check ignore `.lym/` (and the other lym-owned directories), or make lym ensure they are ignored in the worktree before the check runs.\nIf the directory can legitimately be untracked in some setup, make the refusal name that cause and its fix instead of the generic code-changes advice.\n\nProvenance: frosk-c1-replica-fix/loom-halt.md",
-      "status": "done",
-      "created": "2026-12-19T20:51:05Z",
-      "revised": "2026-12-19T20:51:56Z",
-      "released": "2026-12-19T20:52:53Z",
-      "profile": "light"
-    },
-    {
-      "id": 3193,
-      "handle": "T11",
-      "slug": "landing-batch-keeps-place",
-      "title": "Landing batch keeps its place when its gate fails without a test failure",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "gate",
-        "landing"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/landingshed",
-        "internal/landingqueue",
-        "internal/loomcli",
-        "internal/gatecli"
-      ],
-      "isolated": false,
-      "brief": "A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine",
-      "body": "## Seen\n\nOn 2026-12-19, test-fold-hubreconcile and land-notice-missing-on-landing joined the landing queue of `main` together at 22:20.\nTheir batch landing gate ended `failed` for both, with no test failing in it:\nthe farm refused the hub build during the deploy gap after the landing of 3b0b54f7f.\nEach run then dropped out of the queue, and its Finalize ran its own landing gate again from scratch:\n`lym gate test --gate finalize --host local`, a full tier2 on this machine.\nEach landing of another run before them had already forced a rebase and a fresh landing gate.\n\n## Idea\n\n- A run that reaches Finalize holds its place in the landing queue until it lands or a test of its own fails.\n  A batch gate that ends without a test failure, such as a farm refusal, keeps the batch and its gate mark,\n  and the leader reruns the same batch gate on the farm, with no rebase and no new gate per run.\n- A landing that moves `main` while runs wait in the queue takes the waiting runs into its batch,\n  never lands ahead of them and leaves them to rebase and gate again.\n- Finalize never falls back to `--host local` for its landing gate.\n",
-      "status": "done",
-      "created": "2026-12-19T21:28:41Z",
-      "revised": "2026-12-20T07:07:05Z",
-      "released": "2026-12-19T13:13:43Z",
-      "run_settings": {
-        "beam": {
-          "land_notice": "on"
-        }
-      },
-      "profile": "solid"
-    },
-    {
       "id": 3195,
       "handle": "T14",
       "slug": "finalize-unrun-gate-escalation",
@@ -528,8 +463,7 @@
         "lym-long-lived-heap-cut",
         "farm-ram-root-from-memory",
         "merge-in-landing-old-commit",
-        "gate-test-output-hint",
-        "landing-batch-keeps-place"
+        "gate-test-output-hint"
       ],
       "touches": [
         "internal/landingshed",
@@ -562,7 +496,6 @@
         "farm-gate-drops-update-files",
         "lym-long-lived-heap-cut",
         "gate-test-output-hint",
-        "landing-batch-keeps-place",
         "finalize-unrun-gate-escalation"
       ],
       "touches": [
@@ -594,8 +527,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "lym-long-lived-heap-cut",
-        "landing-batch-keeps-place"
+        "lym-long-lived-heap-cut"
       ],
       "touches": [
         "internal/planparser",
@@ -658,7 +590,6 @@
       "depends_on": [
         "lym-long-lived-heap-cut",
         "merge-in-landing-old-commit",
-        "landing-batch-keeps-place",
         "finalize-unrun-gate-escalation",
         "remove-card-ranged-references"
       ],
@@ -691,7 +622,6 @@
       "recipe": "darn",
       "depends_on": [
         "merge-in-landing-old-commit",
-        "landing-batch-keeps-place",
         "finalize-unrun-gate-escalation",
         "landing-batch-ke-followup-377eee"
       ],
@@ -757,7 +687,6 @@
         "lym-long-lived-heap-cut",
         "farm-ram-root-from-memory",
         "gate-test-output-hint",
-        "landing-batch-keeps-place",
         "finalize-unrun-gate-escalation",
         "cost-finding-baseline-provenance",
         "farm-vet-truncated-cgo-file"
@@ -846,7 +775,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "landing-batch-keeps-place",
         "finalize-unrun-gate-escalation",
         "landing-batch-ke-followup-377eee"
       ],
