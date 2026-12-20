@@ -19,7 +19,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T13 | **A beam bring-up acts on the prime orch strand name when its own strand is unlisted** | [`beam-orch-strand-unlisted-name`](design-beam-orch-strand-unlisted-name.md) | darn · light | Darn-Write | neve | `B [2]` | 11h<br>11h | orch, creel |
 | T21 | **lym gate test -update on the farm reports a pass and drops the written files** | [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md) | darn · light | Darn-Write | neve | `B [2]` | 18h<br>11h | gate, farm |
 | T38 | **Size the farm RAM root from the machine memory instead of a fixed 16 GB**<br>• The 16 GB RAM root caps the farm while septim has 64 GB; size it from memory with a per-machine override<br>• `beam: land_notice on` | [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md) | darn | Darn-Write | neve | `A [1]` | 12h<br>12h | farm |
-| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Drift-Verify | neve | `B [2]` | 12h<br>12h | preflight, fabric |
+| T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light | Code-Bouncer | neve | `B [2]` | 12h<br>12h | preflight, fabric |
 
 ## Layer A (1)
 
