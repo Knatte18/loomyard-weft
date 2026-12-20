@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:08:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:08:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-outputs-agents-guess-at
+
+- 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
 
 ## T1 landing-solo-paths-and-outage
 
