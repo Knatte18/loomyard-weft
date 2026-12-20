@@ -1,6 +1,6 @@
 # PrimeOfHub takes a foreign clone in the hub directory for the prime
 
-`prime-of-hub-picks-foreign-clone` · Task · bug, fabric · running · Drift-Expect
+`prime-of-hub-picks-foreign-clone` · Task · bug, fabric · running · Darn-Write
 
 ## Seen
 
