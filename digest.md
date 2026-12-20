@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dobby-pass-wave-followup-a0c69b
 
+- 12-20 11:06 settle by ly:RELAY: handed question #10640 on to ly:orch, because the answerer escalated: The run's records do not answer this: the decision record and board entry say nothing about the farm, a farm connection or running tier1 on another host. Getting a farm connected changes state outside the run (the farm listener and the peer septim), so it needs a view across runs and machines. code-burler-fix reports that tier1 cannot run because no farm is connected (only peer: septim; 'no farm is connected to the farm listener'), that verify-8, verify-9 and three retries failed this way, each starting a farm over SSH that never dialled in, and that the failed start probe is named in the start log on septim (see lym gate status). It reports that round 2 review has no findings, go vet of the 4 changed packages passes and no tests ran. It asks for a reply once a farm is connected, so it can rerun the gate.
 - 12-20 11:06 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 11:05 settle by ly:RELAY: started an answerer for question #10640 from ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-20 10:54 settle by ly:RELAY: relayed ly:orch's answer to question #10609 to ly:dobby-pass-wave-followup-a0c69b:code-burler-fix, because the orch answered the forward of the question
