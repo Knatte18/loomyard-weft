@@ -28,7 +28,7 @@ in the root's file for the root and in a beam's own file for that beam.
 | `adopt` | take runs over from another machine with `lym adopt`, never `--take-hold` | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `other-hub` | set up another hub, write its board, or ask its orch by mail to start work | operator | orch, reports | text: contracts/orchrole/orch-role.md |
 | `orch-choice` | pick among the options the orch would put to the operator, such as the design of a fix for a finding of its own or the task to file for it, where an option another row covers keeps that row's cell, and take a step no other row covers; never a step that needs the operator's terminal or hands, such as `lym tenter approve`, the release of a task that runs in the operator's own pane, or a choice that widens what an agent may reach, such as a grant or a weaker start guard | operator | orch, reports | text: contracts/orchrole/orch-role.md |
-| `intake` | list the hub's open issues and start the intake agent on a timer | operator | module | code |
+| `intake` | list the hub's open issues and start the intake agent on a timer | operator | operator (set in /home/knatte/Code/loomyard-LYMHUB/_bolt/_lym/config/beam.yaml; shipped module) | code |
 | `intake-by-orch` | the orch starts the intake agent over the hub's open issues | operator | orch, reports | text: contracts/orchrole/role-intake.md |
 | `vet-issue` | vet an issue an account the hub does not trust wrote to, which lets intake import it, or set board.intake_trusted_logins, which trusts an account | operator | operator | text: contracts/specs/board-intake-spec.md |
 
