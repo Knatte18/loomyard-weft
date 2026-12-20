@@ -1,0 +1,17 @@
+{
+  "slug": "farm-ram-root-from-memory",
+  "handle": "T38",
+  "title": "Size the farm RAM root from the machine memory instead of a fixed 16 GB",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4b1d202c895c744b62bf60202a439143ef7f1951",
+  "landing_time": "2026-12-20T10:19:32Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
