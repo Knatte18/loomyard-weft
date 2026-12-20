@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-20T08:56:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 landing-batch-ke-followup-377eee
-
-- 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
-
 ## landing-batch-keeps-place
 
+- 12-20 08:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 08:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 08:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: the three remaining solo landings (a landing that takes or drops a pull request, a fixer change not judged at the task head, a failed queue read in othersQueued) are accepted as exceptions to Goal point 2; the fixer names them in the change description. F1-F3 are verified closed; round 2 also reviews round 1's fixes, as the judge's CONTINUE verdict asked.
 - 12-20 07:12 run-start by ly:DOBBY: started the run's first pass
@@ -20,6 +17,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
+
+## E3 landing-batch-ke-followup-377eee
+
+- 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
 
 ## test-fold-preflightshed
 
