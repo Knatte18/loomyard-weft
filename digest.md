@@ -1,7 +1,40 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:51:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:52:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-20 10:52 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-19 19:32 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 19:32 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
+- 12-19 19:32 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
+- 12-19 19:32 settle by arbiter: circling accept: Plan-Bouncer round 2, because Plan round 2 at the hard cap holds no open BLOCKING finding: the verifier closed F15 (core-cannot-reach-names-in-moved-texts). The one open key, F16 (gitrepo-cards-overlap-7fb00112a, MEDIUM, design-wrong), is answered by the round 2 fix in place, checked against the code: card 23 step 3 keeps newBareRemote, newRepoWithRemote and cloneFromBare as bindings to rig members, so the call lines 7fb00112a rewrites or sits beside in TestOwnBranchPlumbing (ownbranch_integration_test.go:287-292) and TestPush stay byte for byte. The commit's other hunks lie in push_test.go's import block, which the card leaves alone, and push_destination_integration_test.go:141-160, five lines past the publishedClone call at 133 that the card changes. branchSHA is kept. The review's unraised card 21 step 3 gap is recorded as an arbiter decision.
+- 12-19 19:32 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
+- 12-19 19:32 settle by arbiter: decision add: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule, because The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
+- 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
+- 12-19 19:09 settle by ly:orch: decision add: F11: no second redundancy run, because Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
+- 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
+- 12-19 19:09 settle by ly:orch: decision add: F10: per-file accounting at run time, because Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
+- 12-19 19:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
+- 12-19 18:30 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
+- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
+- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
+- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
+- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
+- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
+- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
+- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
+- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -1006,38 +1039,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 15:54 board-write by ly:triage: changed U1 test-cut-second-wave: triage_skip, because Note test-cut-second-wave: lym board entry-types says a user note is never a task, and it needs a decision on test-cut-shuttle's result.
 - 12-19 15:53 board-write by ly:orch: changed U1 test-cut-second-wave: depends_on
 - 12-19 15:53 board-write by ly:orch: created U1 test-cut-second-wave (note)
-
-## test-cut-landing-fabric
-
-- 12-19 19:32 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 19:32 settle by arbiter: driver restep at awaiting of Plan-Bouncer: arbiter resume
-- 12-19 19:32 settle by arbiter: driver spawn at awaiting of Plan-Bouncer: arbiter spawned, to attempt-3
-- 12-19 19:32 settle by arbiter: circling accept: Plan-Bouncer round 2, because Plan round 2 at the hard cap holds no open BLOCKING finding: the verifier closed F15 (core-cannot-reach-names-in-moved-texts). The one open key, F16 (gitrepo-cards-overlap-7fb00112a, MEDIUM, design-wrong), is answered by the round 2 fix in place, checked against the code: card 23 step 3 keeps newBareRemote, newRepoWithRemote and cloneFromBare as bindings to rig members, so the call lines 7fb00112a rewrites or sits beside in TestOwnBranchPlumbing (ownbranch_integration_test.go:287-292) and TestPush stay byte for byte. The commit's other hunks lie in push_test.go's import block, which the card leaves alone, and push_destination_integration_test.go:141-160, five lines past the publishedClone call at 133 that the card changes. branchSHA is kept. The review's unraised card 21 step 3 gap is recorded as an arbiter decision.
-- 12-19 19:32 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-19 19:32 settle by arbiter: decision add: Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule, because The board entry's Done when says no rule is left untested and each sits in a table row or a kept flow, and its Method deletes only the narrow tests the rows and flows cover. The plan review's round 2 found that card 21 step 3 deletes these two tests unconditionally while card 15 moves no choice of theirs beyond settledForSessionDown and card 16's flow has neither step.
-- 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-19 19:09 settle by ly:orch: decision add: F11: no second redundancy run, because Each redundancy run is costly in time and memory, and the kept rows and flows already carry the proof.
-- 12-19 19:09 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-19 19:09 settle by ly:orch: decision add: F10: per-file accounting at run time, because Deletion goes per package from the report, never one card per test; the cards cannot list tests before the report runs.
-- 12-19 19:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 18:30 board-write by operator: changed T16 test-cut-landing-fabric: discussed, record_body_sha256
-- 12-19 18:30 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 18:30 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 18:30 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-19 18:29 settle by arbiter: circling accept: Discussion-Bouncer round 2, because Hard-cap round 2 holds no open BLOCKING finding (F14 closed by the verifier). The two open MEDIUM keys are answered by the round 2 fix in place, checked against the code: F15 (D8 now raises on the first card that raises the test count by top-level test or subtest call, and raises internal/landingcore by import path, which baselineraise.go requires); F16 (D4 now keeps fakeSubstrates only for TestTeardown_CallSequence and TestEndForCancel, which assert the close order through closePRs, and names recordingParentMerger, the git closures and fakeVerifyTree under the files that build them).
-- 12-19 18:17 settle by ly:RELAY: dropped the run-watch item of test-cut-landing-fabric, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-19 18:17 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-19 18:17 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-19 18:17 settle by arbiter: circling continue: Discussion-Bouncer round 1
-- 12-19 18:17 settle by arbiter: decision add: D9's redundancy runs go ahead serially with no wait (F9), because The record's open risk asked whether D9's runs wait for that fix. It has since landed and its entry is gone from the board, so there is nothing left to wait for and no depends_on to set. D9 already decides the serial order and puts one large run's growth on that bug. The runs here are of landingshed, pairteardown, fabriccli, fabriccore, fabricengine and gitrepo, each one alone, never the loomcli run that grew.
-- 12-19 18:17 settle by arbiter: decision add: D3's push-destination moves stand over the landed push tracking writes (F3), because The record's open risk asked whether to wait for that run or drop the move. The run has since landed, so there is nothing left to wait for and no depends_on to set: its entry is gone from the board. D3 already decides the move, and the board entry's method and touches list ask for it in internal/gitrepo. Dropping it would narrow D3 for an overlap that no longer exists.
-- 12-19 17:43 run-start by ly:DOBBY: started the run's first pass
-- 12-19 15:18 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:59 board-write by ly:orch: changed T16 test-cut-landing-fabric: body
-- 12-19 14:22 board-write by ly:orch: changed T16 test-cut-landing-fabric: profile none → light
-- 12-19 14:21 board-write by ly:orch: changed T16 test-cut-landing-fabric: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
-- 12-19 14:20 board-write by ly:orch: changed T16 test-cut-landing-fabric: depends_on
-- 12-19 14:20 board-write by ly:orch: created T16 test-cut-landing-fabric (task)
 
 ## lym-idle-process-memory
 
