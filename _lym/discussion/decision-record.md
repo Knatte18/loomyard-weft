@@ -38,3 +38,9 @@ Rationale: The entry's Measure section asks for the package's processes, git cal
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-50385c -->
+- Ruled by arbiter on 2026-12-20, on finding F1, at round 1 at Code-Bouncer of run test-fold-preflight: Accept the gap. Each failure row's restore stays unchecked, because every restore is traced complete and fails its step on any I/O error, and the Reconcile step's closing OK assertion catches leftover drift. A check after each restore would cut the measured drop and need a farm call the decision record does not allow.
+<!-- /lym:ruling arbiter-r1-50385c -->
