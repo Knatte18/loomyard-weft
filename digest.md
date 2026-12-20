@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:06:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:06:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-skew-refusal-way-forward
+
+- 12-20 09:06 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: depends_on, because triage: the waits the line names for farm-skew-refusal-way-forward, less the one on a note that became no task
+- 12-20 09:05 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: handle B3 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note farm-skew-refusal-way-forward: a bug note with several faults becomes a solid darn task
 
 ## T6 beam-ready-own-squash-merge
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T10 heddle-launch-lacks-file-entries
 
 - 12-20 09:06 board-write by ly:triage: changed T10 heddle-launch-lacks-file-entries: handle B4 → T10, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-lacks-file-entries: a lone bug note becomes a light darn task
-
-## T9 farm-skew-refusal-way-forward
-
-- 12-20 09:05 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: handle B3 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note farm-skew-refusal-way-forward: a bug note with several faults becomes a solid darn task
 
 ## T8 move-declaration-verb
 
