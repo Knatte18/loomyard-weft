@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:24:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:27:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-webster
@@ -1667,6 +1667,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 07:27 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 07:24 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; changed T39 merge-in-landing-old-commit: depends_on; changed T41 gate-test-output-hint: depends_on; changed T7 loop-exited-names-finished-step: depends_on; changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; removed T2 land-notice-missing-on-landing; removed T20 cold-restore-bytes-in-lym
 - 12-20 07:17 board-write by operator: changed T5 dobby-pass-wave-followup-a0c69b: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; removed T12 test-cut-dobby-batten; removed T8 test-fold-machinecli
 - 12-20 07:11 settle by ly:triage: the triage agent settled its line: tasks made: `loop-exited-names-finished-step` (`loop-exited-names-finished-step`), `finalize-unrun-gate-escalation` (`finalize-unrun-gate-escalation`), `cost-finding-baseline-provenance` (`cost-finding-baseline-provenance`), `remove-card-ranged-references` (`remove-card-ranged-references`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `loop-exited-names-finished-step`, `finalize-unrun-gate-escalation`, `cost-finding-baseline-provenance`, `remove-card-ranged-references`, because Each of the four notes became its own darn task and was released, since their work touches different packages (T14 is solid as it changes how a landing halts, the rest light). Waits are those the line names, plus test-fold-verifytree on T14 for a board notice; T7 also shares internal/shedverbs with test-cut-shed and dobby-pass-wave-followup-a0c69b, which the line named no wait for and which I did not add.
