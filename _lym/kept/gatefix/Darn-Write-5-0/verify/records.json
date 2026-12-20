@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "b0321d2b46d4ad59ca9fbeb38adbec55",
+    "sessionId": "4b8533d6-02cb-42ad-b8f8-d624e7a99e81",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T09:48:12Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/.lym/shuttle/b8bf536aad0dbaa666242acd2261b94f",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/.lym/shuttle/b8bf536aad0dbaa666242acd2261b94f/events.jsonl",
+    "eventsOffset": 2284,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/prime-of-hub-picks-foreign-clone/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-20T09:51:57Z",
+    "verdict": "passed"
+  }
+]
