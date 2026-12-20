@@ -1,6 +1,6 @@
 # Fold forkaudit tests into a few broad flows that build fixtures once
 
-`test-fold-forkaudit` · Task · enhancement, testkit · halted · Code-Bouncer
+`test-fold-forkaudit` · Task · enhancement, testkit · running · Code-Bouncer
 
 ## Why
 
