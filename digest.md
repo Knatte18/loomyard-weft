@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:02:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:02:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-forkaudit
 
+- 12-20 08:02 settle by ly:orch: decision add: One more after call on the fixed tip, because The earlier after call failed on a test-count budget finding, and the tip has changed since, so its figure no longer measures the branch tip the record names.
 - 12-20 08:02 settle by ly:RELAY: handed question #10494 on to ly:orch, because the answerer escalated: The question asks for a gate call beyond the limit the record states, so it widens the run's scope. The "Measure" text of the board entry and of the decision record (line 20) says "after is one call, `lym gate test --tier tier2 --host farm <package>`, on the branch tip", and the asker says its allowed calls are done. `lym gate timed-host-rule` says a repeat that would pass the limit "is reported to the parent instead". For the orch's decision: the asker reports the after figure (276 processes, 240 git calls, baseline 317 and 268) came from tip 4d6110a7e, in a call that failed on a test-count budget finding. The branch log shows e7f0057c3 on top of it, so that figure is not from the branch tip the record names. One more call, `lym gate test --tier tier2 --host farm ./tools/forkaudit`, would measure the current tip. `lym gate timed-host-rule` gives `--host farm` when a farm peer serves the package's language.
 - 12-20 08:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 08:02 settle by ly:RELAY: started an answerer for question #10494 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
