@@ -1,6 +1,6 @@
 # No verb moves a declaration between files while shell edits are refused
 
-`move-declaration-verb` · Task · enhancement, process, webster, quarry · landing · Finalize
+`move-declaration-verb` · Task · enhancement, process, webster, quarry · done
 
 Imported from [issue #525](https://github.com/Knatte18/loomyard/issues/525).
 
