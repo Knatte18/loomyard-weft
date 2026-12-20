@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:39:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:40:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-ram-root-from-memory
+
+- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
+- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## test-fold-configcli
 
@@ -566,13 +574,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 20:47 board-write by ly:triage: changed U1 septim-wsl-memory-48gb: triage_skip, because note septim-wsl-memory-48gb is type user (entry-types: never a task) and waits on another machine
 - 12-19 20:46 board-write by ly:orch: created U1 septim-wsl-memory-48gb (note), because The farm RAM root and twelve slots share 32 GB while septim has 64 GB
-
-## T38 farm-ram-root-from-memory
-
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
-- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## dobby-pass-wave-followup-004f87
 
