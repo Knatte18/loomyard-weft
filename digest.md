@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:42:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:43:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## unattended-nights
+
+- 12-20 10:43 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## F1 gitshim-commit-speed
 
@@ -1656,9 +1660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:12 settle by ly:RELAY: started an answerer for question #9909 from ly:tent-session-bytes-overrun:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 11:11 settle by ly:orch: hold lift, because The tenter release the hold waited for, v0.16.0 with session_bytes 1048576, is tagged.
 - 12-19 10:56 settle by ly:orch: decision add: Bump to the next tenter release, not v0.13.2, because ten:orch moved past v0.13 without the fixture change; a v0.13.2 tag on an old branch would leave loomyard behind tenter's current releases.
-- 12-19 10:43 settle by ly:orch: hold: waiting for tenter v0.13.2 tag from ten:orch (#9796), because The run cannot proceed until the tag exists; holding stops idle turns
-- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-19 10:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## peer-approve-hubs-slots
 
@@ -1671,7 +1672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-19 10:50 run-start by ly:DOBBY: started the run's first pass
 - 12-19 10:50 board-write by ly:orch: changed T7 peer-approve-hubs-slots: released, status draft → none, because Release left undone when the operator stopped the call; a clear bug fix from the R2 trial
-- 12-19 10:42 board-write by ly:orch: created T7 peer-approve-hubs-slots (task), because R2 (c854015eb) found the hub-less approve and low default slots; the operator called the setup a knot; full auto files it at once
 
 ## dobby-reexec-hold-bound
 
@@ -1711,10 +1711,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## farm-probe-wsl-only-on-wsl
 
 - 12-19 10:48 landing by ly:DOBBY: farm-probe-wsl-only-on-wsl: landed as 57c226c714c4
-
-## dobby-pass-pause-gate
-
-- 12-19 10:42 landing by ly:DOBBY: dobby-pass-pause-gate: landed as 0d862c4088d3
 
 ## Events with no entry
 
