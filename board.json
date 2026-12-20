@@ -695,6 +695,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\n`orchStrandFullName` in `internal/orchcli/start.go` names an unlisted orch strand `\u003cshortname\u003e:orch`, with no slug, also inside a beam.\nA beam bring-up therefore withdraws and releases creel steps on the prime orch name; a test showed `withdraw:tst:orch` where the beam is `b`.\n`OrchStrandOf` (through `orchroute.StrandOf`) answers `\u003cshortname\u003e:\u003cslug\u003e:orch` for a beam, so the two disagree.\nNo test pins either behaviour. Found by the test-cut-cli-misc weaver.\n\n## Idea\n\nBuild the unlisted name through `orchroute.StrandOf`, so a beam bring-up acts on its own orch strand, and pin the beam case in a test.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-19T21:08:27Z",
       "revised": "2026-12-19T21:09:09Z",
       "released": "2026-12-19T21:09:14Z",
