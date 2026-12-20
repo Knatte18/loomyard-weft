@@ -1,6 +1,6 @@
 # Replace the shed packages' narrow tests with broad flows
 
-`test-cut-shed` · Task · enhancement, testkit · running · Code-Burler-Fix
+`test-cut-shed` · Task · enhancement, testkit · running · Code-Bouncer
 
 Decision record: [Sketch](decision-test-cut-shed.md)
 
