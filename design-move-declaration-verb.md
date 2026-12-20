@@ -1,6 +1,6 @@
 # No verb moves a declaration between files while shell edits are refused
 
-`move-declaration-verb` · Task · enhancement, process, webster, quarry · running · Code-Bouncer
+`move-declaration-verb` · Task · enhancement, process, webster, quarry · running · Code-Burler-Review
 
 Imported from [issue #525](https://github.com/Knatte18/loomyard/issues/525).
 
