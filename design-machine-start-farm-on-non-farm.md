@@ -1,6 +1,6 @@
 # Machine start runs the farm server and its swap probe on a machine that serves no farm
 
-`machine-start-farm-on-non-farm` · Task · bug, farm · starting · Open-Window
+`machine-start-farm-on-non-farm` · Task · bug, farm · starting · Seed-IDE
 
 ## Seen
 
