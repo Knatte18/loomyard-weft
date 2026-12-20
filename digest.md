@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:43:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:44:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 dobby-pass-wave-followup-b9e723
+
+- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Chain on the shared paths the autonomy offer names before release
+- 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
+- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## unattended-nights
 
@@ -53,11 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
 - 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
 - 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
-
-## T17 dobby-pass-wave-followup-b9e723
-
-- 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
-- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## dobby-pass-wave-followup-a0c69b
 
