@@ -1690,6 +1690,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 09:46 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-20 09:46 board-write by operator: changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; changed T22 remove-card-ranged-references: depends_on; changed T1 landing-batch-ke-followup-377eee: depends_on; changed T6 beam-ready-own-squash-merge: depends_on; changed T9 farm-skew-refusal-way-forward: depends_on; changed T4 landing-lock-held-through-outage: depends_on; removed T40 preflight-untracked-dot-lym; removed T11 landing-batch-keeps-place
 - 12-20 09:30 board-write by operator: changed T10 heddle-launch-lacks-file-entries: depends_on; removed T13 beam-orch-strand-unlisted-name; removed T7 loop-exited-names-finished-step
 - 12-20 09:24 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; removed T17 test-cut-loom-plan
