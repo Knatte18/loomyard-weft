@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:27:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:30:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-preflightshed
+
+- 12-20 08:30 settle by ly:RELAY: started an answerer for question #10518 from ly:test-fold-preflightshed:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
+- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-preflight
 
@@ -481,12 +488,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T37 test-fold-configcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:28 board-write by ly:orch: changed T37 test-fold-configcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:27 board-write by ly:orch: created T37 test-fold-configcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## T36 test-fold-preflightshed
-
-- 12-19 21:02 board-write by ly:orch: changed T36 test-fold-preflightshed: body, because Name the measure calls so no run asks for them
-- 12-19 20:28 board-write by ly:orch: changed T36 test-fold-preflightshed: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:27 board-write by ly:orch: created T36 test-fold-preflightshed (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-machinecli
 
