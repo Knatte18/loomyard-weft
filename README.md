@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-20 07:50 UTC; every age below is as of then.
+Rendered 2026-12-20 07:51 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -54,7 +54,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T24 | **Fold hubgeom tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/hubgeom processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-hubgeom`](design-test-fold-hubgeom.md) | darn | landing · Finalize | neve | `B [2]` | 11h<br>10h | testkit |
 | T26 | **Fold tendercli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/tendercli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-tendercli`](design-test-fold-tendercli.md) | darn | Code-Burler-Fix | neve | `B [2]` | 11h<br>10h | testkit |
 | T27 | **Fold heddleengine tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/heddleengine processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-heddleengine`](design-test-fold-heddleengine.md) | darn | Code-Bouncer | neve | `B [2]` | 11h<br>10h | testkit |
-| T28 | **Fold hardencli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/hardencli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-hardencli`](design-test-fold-hardencli.md) | darn | Drift-Verify | neve | `B [2]` | 11h<br>10h | testkit |
+| T28 | **Fold hardencli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/hardencli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-hardencli`](design-test-fold-hardencli.md) | darn | Code-Bouncer | neve | `B [2]` | 11h<br>10h | testkit |
 | T29 | **Fold runpusher tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/runpusher processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-runpusher`](design-test-fold-runpusher.md) | darn | Code-Burler-Review | neve | `A [1]` | 11h<br>10h | testkit |
 | T30 | **Fold shedcli tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/shedcli processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-shedcli`](design-test-fold-shedcli.md) | darn | Darn-Write | neve | `A [1]` | 11h<br>10h | testkit |
 | T31 | **Fold preflight tests into a few broad flows that build fixtures once**<br>• Second test-cut wave: cut internal/preflight processes and git setups by folding per-test fixture builds into a few flows<br>• `beam: land_notice off` | [`test-fold-preflight`](design-test-fold-preflight.md) | darn | Darn-Write | neve | `B [2]` | 11h<br>10h | testkit |
@@ -127,7 +127,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T22 | **loom remove-card leaves ranged and mixed-list card references wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T6<br>T3<br>T11 |  |  | 42m<br>40m | loom, parsers |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | T5<br>T3 |  |  | 11h<br>10h | landing, dobby |
-| T41 | **lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint** | [`gate-test-output-hint`](design-gate-test-output-hint.md) | darn · light | T21<br>T6<br>T1<br>T3 |  |  | 10h<br>10h | gate, dotnet |
+| T41 | **lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint** | [`gate-test-output-hint`](design-gate-test-output-hint.md) | darn · light | T21<br>T6<br>T1<br>T3 |  |  | 11h<br>10h | gate, dotnet |
 
 ### Layer D (1)
 
