@@ -907,15 +907,19 @@
       "issues": [
         528
       ],
+      "recipe": "darn",
       "depends_on": [
         "beam-ready-own-squash-merge"
+      ],
+      "touches": [
+        "internal/beamcli"
       ],
       "isolated": false,
       "brief": "",
       "body": "Comment on [issue #528](https://github.com/Knatte18/loomyard/issues/528):\n\n\u003e The same holds for `lym beam ready` itself: once the beam's recorded pull request is merged on GitHub, the beam's work is in its parent, so closing the beam (recording the landing, removing the pair, marking the project done) needs no separate ready step. lym should detect the merged pull request and finalize the beam on its own.\n",
       "status": "draft",
       "created": "2026-12-20T09:04:03Z",
-      "revised": "2026-12-20T09:08:09Z"
+      "revised": "2026-12-20T09:08:15Z"
     }
   ],
   "prime_owner": "neve",
