@@ -11344,3 +11344,4 @@
 {"time":"2026-12-20T08:14:56.376634099Z","id":"e9af641fee7c736c","machine":"neve","actor":"ly:RELAY","slug":"test-fold-shedcli","kind":"settle","what":"relayed the answerer's answer to question #10504 to ly:test-fold-shedcli:describe","why":"the answerer answered within the run's records","class":"lym-settle"}
 {"time":"2026-12-20T08:17:20.408304547Z","id":"9fef5cb3d92120fe","machine":"neve","actor":"operator","kind":"board-write","what":"removed T27 test-fold-heddleengine; removed T28 test-fold-hardencli","why":""}
 {"time":"2026-12-20T08:17:26.130590102Z","id":"c14c45c74e11ce7e","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-heddlecli","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T08:24:33.850492206Z","id":"8e1f33d13cd90f5f","machine":"neve","actor":"arbiter","slug":"test-fold-forkaudit","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":"","class":"lym-settle"}
