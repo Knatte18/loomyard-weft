@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:58:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:02:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-launch-la-followup-a3d1c9
@@ -1673,13 +1673,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 12:10 landing by ly:DOBBY: tenter-bytes-notice-names-no-run: landed as 6ff74f0f3627
 - 12-19 12:10 board-write by operator: removed T8 tenter-bytes-notice-names-no-run
-- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9884 to ly:tenter-bytes-notice-names-no-run:darn, because the orch answered the forward of the question
-- 12-19 11:01 settle by ly:orch: decision add: Scope: sender, start id and shared file; no daily cap, because Tenter already writes one session_bytes event per start, which is what the entry asked for, so a per-day cap goes beyond the entry and changes a stated behaviour; per-start attribution needs a tenter release, so it waits for its own note rather than this run.
-- 12-19 11:01 settle by ly:RELAY: handed question #9884 on to ly:orch, because the answerer escalated: The records do not settle the scope darn asks to have recorded. Three of the cases for handing on apply. 1. Design choice left open. The decision record's Scope and Decisions sections are empty. The entry's Idea says "send one notice per start rather than one per overrun". Darn reports that tenter already writes one session_bytes event per start, so its item 3, one line per destination per UTC day for session_bytes and daily_bytes, goes further than the entry. It also changes a stated behaviour: internal/dobbyengine/doc.go says "A destination gets one line for each session_bytes and daily_bytes event", and tenterbudget_test.go asserts that a second start's session_bytes event that day sends its own line. 2. Scope change. The entry's Idea asks for the strand or run slug and hub in the notice, sent only to the orch of the hub whose start it is. Darn says that needs a tenter release plus a lym bump, and proposes to deliver only the reading dobby's hub, the start id and the events file, moving attribution and routing to a board note. Neither the entry nor the record allows that split. 3. View across repositories and accounts. The claim about what tenter v0.13.1 stamps on events and what its policy path accepts, and the need for a tenter release, lie outside this run's records. I did not verify them. Darn's plan for the orch to decide on: (1) name the dobby's program as sender on relay forwards of lines the dobby hands in process, which have no Item.Sender; (2) the budget line names the hub whose dobby read it, the tenter start id and the events file, and says every hub on the policy shares that file; (3) cap session_bytes and daily_bytes lines at one per destination per UTC day, counting later events in the dobby's log and naming the count in the next day's line; (4) a board note for a tenter caller-set label and lym-side attribution and routing, with no dependency on this run.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: batched the held-turn notice #9886 of ly:tenter-bytes-notice-names-no-run:darn, because an answerer works on its question #9884
-- 12-19 11:00 settle by ly:RELAY: started an answerer for question #9884 from ly:tenter-bytes-notice-names-no-run:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## tent-session-bytes-overrun
 
@@ -1696,12 +1689,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## peer-approve-hubs-slots
 
 - 12-19 11:34 landing by ly:DOBBY: peer-approve-hubs-slots: landed as d9be30dfa759
-- 12-19 11:01 settle by ly:RELAY: relayed ly:orch's answer to question #9885 to ly:peer-approve-hubs-slots:darn, because the orch answered the forward of the question
-- 12-19 11:01 settle by ly:orch: decision add: Approve's default slots: shown and confirmed, never silent, because Every source of a default can still be 1 or 2 and silently cut a farm that ran 8 gates, which the finding forbids; showing the figure for confirmation and refusing a silent non-interactive default closes that, and the retired setting is the figure the farm actually ran on. One Command() subtree per module is the repository's CLI pattern. Not re-admitting a declined hub keeps the operator's earlier answer.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: handed question #9885 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and I am in doubt about the choice made. The entry says an approve with no `--slots` "takes the machine's own slot capacity, the figure the farm sized its pool from before the peer link," and "record the chosen figure as a decision". It names no replacement source, and the decision record's Decisions section is empty. Before 1c88a7589 that figure was `gate.farm.slots`, else two per 16 hardware threads. The committed choice (57cbf65b5), the largest `gate.slots` of the live hubs, is a different setting: the hub's own gate concurrency, whose template default is 2 (internal/gateslot/template.yaml). It may therefore still give the cut the Finding warns of ("a default of 1 or 2 slots would silently cut a farm that ran 8 gates to 1 or 2"). docs/research/peer-machines-live-trial.md says the 8 slots match the farm link Septim served before the peer link. At least one other source exists: a machine file may still hold the retired `gate.farm.slots`, which loads with a warning (internal/gateslot/config.go). Whether to read it, use `gate.slots`, or take another figure (for example require `--slots`) is for the orch. The two smaller calls (the `internal/versioncli` module, and the empty `--hubs` answer leaving out hubs declined before) were given for the record only. The entry asks for `lym version` to be proved by rows in the `internal/peercli` tables, so the first departs from that line and the orch should see it.
-- 12-19 11:01 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 11:01 settle by ly:RELAY: started an answerer for question #9885 from ly:peer-approve-hubs-slots:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## dobby-reexec-hold-bound
 
@@ -1717,6 +1704,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 11:02 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-20 10:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `step-dobby-pass-wave-c2-73038ac1`; notes waiting: none; notes gone: none; tasks released: none, because The one listed note is type user, which lym board entry-types never makes a task, so I set a triage_skip on it and made no task.
 - 12-20 10:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-dobby-pass-wave-c2-73038ac1, because the note-to-task row gives the module the line's notes
 - 12-20 10:38 settle by ly:RELAY: dropped ly:lym-long-lived-heap-cut:darn's reply #10594, because its forward has no entry in the relay record
