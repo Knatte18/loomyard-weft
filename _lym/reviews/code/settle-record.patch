@@ -1,0 +1,1756 @@
+diff --git a/cmd/lym/farmjob.go b/cmd/lym/farmjob.go
+index 1bae21ef9..780484beb 100644
+--- a/cmd/lym/farmjob.go
++++ b/cmd/lym/farmjob.go
+@@ -4,6 +4,7 @@ package main
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"io"
+ 	"strings"
+ 
+@@ -21,6 +22,7 @@ type gateJobs struct{}
+ 
+ // Run implements farmjob.Jobs.
+ // The job's logs name its tier alone, and no directory, path or command line.
++// The result names the files the commands wrote in the tree up to the bounds of its Written, and counts the rest.
+ func (gateJobs) Run(ctx context.Context, job farmjob.Job, output io.Writer) farmwire.RunResult {
+ 	commands := make([]gaterun.Command, len(job.Commands))
+ 	for i, command := range job.Commands {
+@@ -39,6 +41,7 @@ func (gateJobs) Run(ctx context.Context, job farmjob.Job, output io.Writer) farm
+ 		},
+ 		Timeout:      job.Timeout,
+ 		Root:         job.Tree,
++		ListWritten:  true,
+ 		Final:        gaterun.FinalEnv{Set: job.Final.Set, Unset: job.Final.Unset, GoFlags: job.Final.GoFlags},
+ 		TierOnlyLogs: true,
+ 		FirstPassed:  job.FirstPassed,
+@@ -60,20 +63,39 @@ func (gateJobs) Run(ctx context.Context, job farmjob.Job, output io.Writer) farm
+ 			Binary: kill.Killed.Binary, PID: kill.Killed.PID, Dir: kill.Killed.Dir, Filter: kill.Killed.Filter, HeldMB: kill.Killed.HeldMB,
+ 		})
+ 	}
++	named := countNamedWritten(ran.Written)
+ 	return farmwire.RunResult{
+-		Started:         ran.Started,
+-		ExitCode:        ran.ExitCode,
+-		GuardKills:      kills,
+-		ProcessCap:      ran.Stops.ProcessCap,
+-		MemoryCap:       ran.Stops.MemoryCap,
+-		TimedOut:        ran.TimedOut,
+-		StrayFiles:      ran.StrayLine,
+-		Refusal:         ran.Refusal,
+-		PrebuildSeconds: ran.PrebuildSeconds,
+-		CommandSeconds:  ran.CommandSeconds,
++		Started:          ran.Started,
++		ExitCode:         ran.ExitCode,
++		GuardKills:       kills,
++		ProcessCap:       ran.Stops.ProcessCap,
++		MemoryCap:        ran.Stops.MemoryCap,
++		TimedOut:         ran.TimedOut,
++		StrayFiles:       ran.StrayLine,
++		Refusal:          ran.Refusal,
++		PrebuildSeconds:  ran.PrebuildSeconds,
++		CommandSeconds:   ran.CommandSeconds,
++		Written:          ran.Written[:named],
++		WrittenUnnamed:   len(ran.Written) - named,
++		WrittenUncarried: ran.WrittenUncarried,
++		WrittenUnknown:   ran.WrittenUnknown,
+ 	}
+ }
+ 
++// countNamedWritten returns how many of written, from the first, a run's result can name.
++func countNamedWritten(written []string) int {
++	size := 0
++	for i, name := range written {
++		// A string always marshals.
++		encoded, _ := json.Marshal(name)
++		size += len(encoded) + 1
++		if i == farmwire.MaxWrittenNamed || size > farmwire.MaxWrittenNamedBytes {
++			return i
++		}
++	}
++	return len(written)
++}
++
+ // RemovePrebuilt implements farmjob.Jobs.
+ func (gateJobs) RemovePrebuilt(path string) bool {
+ 	return gaterun.RemoveUnheldPrebuilt(path)
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 837a0b01f..00b17a4c7 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -776,6 +776,16 @@ A vstest tier that asks for a TRX results file, or runs more than one invocation
+ So does a tier with `gate.tiers.<tier>.results` junit that runs more than one invocation.
+ A `nextest` tier's JUnit file path lives in a tool config file, which the run's request carries and the farm writes beside its JUnit file.
+ A JUnit file over 32 MiB leaves the farm attempt with no verdict, and the tier runs again on the hub's machine.
++The files a farm run's tests write in the tree, new or changed and not ignored, come back to the worktree,
++and a stderr line names those whose content or executable bits changed.
++A file is dropped when the files together pass 32 MiB, when the run writes more files than its result names,
++or when the worktree cannot take it.
++Deletions and entries that are no regular file never come back.
++A stderr line, also a cause of the call, names or counts what was dropped, and another says when the farm could not list the run's files.
++The way forward of both is `--host local`.
++A write to a git-ignored path neither comes back nor shows in any stderr line,
++and that covers a tracked file that an ignore pattern matches.
++A run with `--host local` leaves such a write in the worktree.
+ A call whose farm runs skipped tests closes with a line of its own counting them,
+ and how many of them did not run on the hub's machine either, which the call's verdict does not cover.
+ A `shared_build` tier's run goes to the farm.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 16859de51..ecd0ee8f2 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -530,6 +530,8 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // A tier with `results: junit` has no verdict either when the farm sent no whole JUnit XML file.
+ // A whole file is at most farmwire.MaxResultsFileBytes long.
+ // A whole file goes to the tier's counter kind with the farm's exit code, and the code it judges is the run's.
++// The files the run's commands wrote in the farm's tree are copied into the worktree, as a run here leaves them.
++// A line names those the farm dropped.
+ // The caller releases the lease.
+ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []string, request testRequest, build farmBuildStep, lease farmLease, tree farmTree) tierResult {
+ 	granted := time.Now()
+@@ -626,7 +628,6 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	if err != nil {
+ 		return tierResult{refusal: fmt.Sprintf("gate test: %v; way forward: fix the counter of %s with \"lym config gate\" from the prime%s", err, tierName(run.number), roleClause)}
+ 	}
+-	var output io.Writer = counter
+ 	var results *farmResultsFile
+ 	kind := counterKindOf(run.tier)
+ 	if run.tier.ResultsFormat() == langtable.ResultsJUnit && kind.readInvocation != nil {
+@@ -635,8 +636,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 			return tierResult{fallback: err.Error()}
+ 		}
+ 		defer results.discard()
+-		output = farmResultsOutput{counter: counter, farmResultsFile: results}
+ 	}
++	written := &farmWrittenFiles{}
++	output := farmRunOutput{counter: counter, results: results, written: written}
+ 	tierEnv := slices.Concat(env, renderTierEnv(run.tier))
+ 	envLine, trimpathNote := "", ""
+ 	if len(run.invocations) > 0 {
+@@ -764,6 +766,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		farm.log = append(farm.log, line+"\n"...)
+ 		farm.causes = append(farm.causes, line)
+ 	}
++	if finished {
++		copyBackWritten(&farm, request.stderr, request.root, tierName(run.number), answer.Machine, written, result)
++	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
+ 	farm.farmExtraToolchains = result.ExtraToolchains
+diff --git a/internal/gatecli/farmattempt_integration_linux_test.go b/internal/gatecli/farmattempt_integration_linux_test.go
+index 14d4564d3..ba19a6c14 100644
+--- a/internal/gatecli/farmattempt_integration_linux_test.go
++++ b/internal/gatecli/farmattempt_integration_linux_test.go
+@@ -308,13 +308,44 @@ func runAttemptRows(t *testing.T, rig *farmRig) {
+ 			},
+ 		},
+ 		{
+-			name:    "a stray file fails a passing run",
+-			prepare: func(_ *testing.T, c *attemptCase) { c.command(": > left.txt") },
+-			check: func(t *testing.T, _ *attemptCase, got tierResult, stderr string) {
++			name: "a file the run rewrites in the tree comes back to the worktree",
++			prepare: func(t *testing.T, c *attemptCase) {
++				c.rig.write(t, "golden.txt", "old\n")
++				t.Cleanup(func() {
++					if err := os.Remove(filepath.Join(c.rig.prime, "golden.txt")); err != nil {
++						t.Error(err)
++					}
++				})
++				c.command("echo regenerated > golden.txt")
++			},
++			check: func(t *testing.T, c *attemptCase, got tierResult, stderr string) {
++				content, err := os.ReadFile(filepath.Join(c.rig.prime, "golden.txt"))
++				if err != nil || string(content) != "regenerated\n" || got.record.Outcome != "passed" {
++					t.Errorf("golden.txt = %q, %v, record %+v; want the farm's rewrite in a passing run", content, err, got.record)
++				}
++				if !strings.Contains(stderr, `copied back to the worktree: "golden.txt"`) {
++					t.Errorf("stderr %q; want the line naming the file copied back", stderr)
++				}
++			},
++		},
++		{
++			name: "a stray file fails a passing run and comes back to the worktree",
++			prepare: func(t *testing.T, c *attemptCase) {
++				t.Cleanup(func() {
++					if err := os.Remove(filepath.Join(c.rig.prime, "left.txt")); err != nil && !errors.Is(err, os.ErrNotExist) {
++						t.Error(err)
++					}
++				})
++				c.command(": > left.txt")
++			},
++			check: func(t *testing.T, c *attemptCase, got tierResult, stderr string) {
+ 				line := got.strayLine
+ 				if got.record.ExitCode != 1 || got.record.Outcome != "failed" || !strings.Contains(line, `"left.txt"`) {
+ 					t.Fatalf("result = exit %d, %q, stray %q; want a failed run with the stray line", got.record.ExitCode, got.record.Outcome, line)
+ 				}
++				if _, err := os.Stat(filepath.Join(c.rig.prime, "left.txt")); err != nil {
++					t.Errorf("stat of the stray file in the worktree = %v; want it copied back, as a run on this machine leaves it", err)
++				}
+ 				if !strings.Contains(stderr, line) || !strings.Contains(string(got.log), line) || !slices.Contains(got.causes, line) {
+ 					t.Errorf("stderr %q, causes %q; want the stray line in stderr, log and causes", stderr, got.causes)
+ 				}
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 74876fc06..a628bbe90 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -218,6 +218,16 @@
+ // A `vstest` tier asks for no TRX file and runs one invocation at most.
+ // A `pytest`, `vitest` or `nextest` tier runs one invocation at most, and its JUnit XML file comes back from the farm.
+ // A `nextest` run's request carries the tool config file that names that JUnit file, which the farm writes.
++// The files a farm run's commands write in its tree, new or changed and not ignored, come back to the worktree.
++// A run on this machine leaves them there too, and a stderr line names those whose content or executable bits changed.
++// A file the farm drops, such as one past `farmwire.MaxWrittenBytes`, goes in a stderr line that is a cause too.
++// So is a path through a `.git` entry, and one where the worktree holds something other than a regular file.
++// The line counts the files the run deleted and the entries it wrote that are no regular file.
++// A run whose written files the farm could not list gets a line of its own.
++// Each such line's way forward is `--host local`.
++// Bound: a farm run's write to a git-ignored path neither comes back nor is named.
++// That covers a tracked file that an ignore pattern matches.
++// A run on this machine leaves such a write in the worktree.
+ // The tier must not set `gate.tiers.<tier>.memory_mb`, and a `shared_build` run of the build alone stays local.
+ // The hub's `gate.scoper` names the language of its farm runs through its row of the language table:
+ // Go, .NET, Python, TypeScript or Rust.
+diff --git a/internal/gatecli/farmresults.go b/internal/gatecli/farmresults.go
+index 22dbe94ec..651a18679 100644
+--- a/internal/gatecli/farmresults.go
++++ b/internal/gatecli/farmresults.go
+@@ -1,13 +1,21 @@
+-// farmresults.go holds the JUnit XML file a farm attempt receives from the farm in chunks,
+-// and the output that takes both the run's console output and those chunks.
++// farmresults.go holds the JUnit XML file and the written files a farm attempt receives from the farm in chunks.
++// It also holds the output that takes the run's console output and those chunks.
++// It copies the written files into the worktree.
+ 
+ package gatecli
+ 
+ import (
++	"bytes"
+ 	"fmt"
++	"io"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/lymnet/farmwire"
+@@ -104,9 +112,208 @@ func (f *farmResultsFile) discard() {
+ 	}
+ }
+ 
+-// farmResultsOutput is the output of a farm run of a tier with a results file.
+-// The counter takes the run's console output, and the file takes its results chunks.
+-type farmResultsOutput struct {
++// farmWrittenFiles is the files a farm run's commands wrote in its tree, joined from the chunks the farm sends.
++// A file is dropped once a chunk of it does not start where its earlier ones ended.
++// It is dropped too once its chunks would take the files past farmwire.MaxWrittenBytes together.
++// The zero value is ready to use. It is not safe for concurrent use.
++type farmWrittenFiles struct {
++	// files holds each file by the slash path its chunks name.
++	files map[string]*farmWrittenFile
++	// received is the number of bytes the files hold together.
++	received int64
++}
++
++// farmWrittenFile is one file of farmWrittenFiles.
++type farmWrittenFile struct {
++	data []byte
++	mode fs.FileMode
++	// ended says the chunk marked Last arrived, and broken that the file is dropped.
++	ended, broken bool
++}
++
++// ReceiveWritten implements farmlisten.FarmWrittenReceiver by joining chunk to the file it names.
++// A chunk that breaks its file is dropped and gives no error, so the run still finishes with its result.
++func (w *farmWrittenFiles) ReceiveWritten(chunk farmwire.WrittenChunk) error {
++	if w.files == nil {
++		w.files = map[string]*farmWrittenFile{}
++	}
++	file := w.files[chunk.Path]
++	if file == nil {
++		file = &farmWrittenFile{mode: fs.FileMode(chunk.Mode).Perm()}
++		w.files[chunk.Path] = file
++	}
++	if file.broken || file.ended {
++		return nil
++	}
++	if chunk.Offset != int64(len(file.data)) || w.received+int64(len(chunk.Data)) > farmwire.MaxWrittenBytes {
++		file.broken = true
++		return nil
++	}
++	file.data = append(file.data, chunk.Data...)
++	w.received += int64(len(chunk.Data))
++	file.ended = chunk.Last
++	return nil
++}
++
++// copyBack writes each file of names, slash paths below root, that the chunks made whole into the worktree at root.
++// A file the worktree already holds with the same content and executable bits is left as it is.
++// It returns the names whose content or executable bits it changed, and those it dropped.
++// A dropped file is one the chunks did not make whole, one whose path goes through a `.git` entry or one not written.
++// A path where the worktree holds something other than a regular file is among those not written.
++// The last two kinds are logged.
++// No write leaves root, whatever links the worktree holds.
++func (w *farmWrittenFiles) copyBack(root string, names []string) (copied, dropped []string) {
++	worktree, err := os.OpenRoot(root)
++	if err != nil {
++		logger.Warn("gate test: could not open the worktree to copy back the files a farm run wrote", "root", root, "cause", err)
++		return nil, names
++	}
++	defer worktree.Close()
++	for _, name := range names {
++		// The farm is another machine, and a write into git's own files could run its code here.
++		if slices.ContainsFunc(strings.Split(name, "/"), func(part string) bool { return strings.EqualFold(part, ".git") }) {
++			logger.Warn("gate test: a farm run names a file of git's own, which is not copied back", "root", root, "path", name)
++			dropped = append(dropped, name)
++			continue
++		}
++		file := w.files[name]
++		if file == nil || !file.ended || file.broken {
++			dropped = append(dropped, name)
++			continue
++		}
++		changed, err := writeBackFile(worktree, filepath.FromSlash(name), file)
++		if err != nil {
++			logger.Warn("gate test: could not copy back a file a farm run wrote", "root", root, "path", name, "cause", err)
++			dropped = append(dropped, name)
++			continue
++		}
++		if changed {
++			copied = append(copied, name)
++		}
++	}
++	return copied, dropped
++}
++
++// writeBackFile brings the file at path in worktree to the content and executable bits of file.
++// It reports whether either changed.
++// It returns an error for a path that holds something other than a regular file.
++// It does not open such a path, since opening a FIFO would wait for its other end.
++func writeBackFile(worktree *os.Root, path string, file *farmWrittenFile) (bool, error) {
++	changed := true
++	if held, err := worktree.Lstat(path); err == nil {
++		if !held.Mode().IsRegular() {
++			return false, fmt.Errorf("%s is no regular file", path)
++		}
++		if content, err := worktree.ReadFile(path); err == nil && bytes.Equal(content, file.data) {
++			changed = false
++		}
++	}
++	if changed {
++		if err := worktree.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			return false, err
++		}
++		if err := worktree.WriteFile(path, file.data, file.mode); err != nil {
++			return false, err
++		}
++	}
++	held, err := worktree.Lstat(path)
++	if err != nil {
++		return false, err
++	}
++	// The other permission bits follow each machine's umask, so only the executable ones are the run's own.
++	mode := held.Mode().Perm()&^0o111 | file.mode&0o111
++	if mode == held.Mode().Perm() {
++		return changed, nil
++	}
++	return true, worktree.Chmod(path, mode)
++}
++
++// copyBackWritten copies into the worktree at root the files that a farm run of tier on machine wrote in its tree.
++// result names the files, and written holds those the farm sent.
++// The line naming the files that changed goes to stderr and farm's log.
++// A file is dropped when the farm did not send it whole, when it could not be written, or when result leaves it unnamed.
++// The line naming those, with the changes result says it cannot carry, goes to stderr, farm's log and its causes.
++// So does a line of its own when result says the run's written files are unknown.
++// Both lines give a run on this machine as their way forward.
++func copyBackWritten(farm *tierResult, stderr io.Writer, root, tier, machine string, written *farmWrittenFiles, result farmwire.RunResult) {
++	copied, dropped := written.copyBack(root, result.Written)
++	if len(copied) > 0 {
++		line := fmt.Sprintf("gate test: %s on the farm machine %s wrote files in its tree, copied back to the worktree: %s",
++			tier, machine, quotedPaths(copied))
++		printLine(stderr, line)
++		farm.log = append(farm.log, line+"\n"...)
++	}
++	wayForward := fmt.Sprintf("way forward: pass --%s %s to run the tier on this machine, which keeps the files its tests write%s",
++		hostFlag, beamsetting.GateHostLocal, timedHostCaveat)
++	fail := func(line string) {
++		printLine(stderr, line)
++		farm.log = append(farm.log, line+"\n"...)
++		farm.causes = append(farm.causes, line)
++	}
++	if lost := lostWrites(dropped, result); lost != "" {
++		fail(fmt.Sprintf("gate test: %s on the farm machine %s wrote files in its tree that the farm dropped, "+
++			"so the worktree lacks what the run wrote there: %s; %s", tier, machine, lost, wayForward))
++	}
++	if result.WrittenUnknown {
++		fail(fmt.Sprintf("gate test: %s on the farm machine %s: the farm could not list the files the run wrote in its tree, "+
++			"so the worktree may lack what the run wrote there; %s", tier, machine, wayForward))
++	}
++}
++
++// lostWrites names the writes of a farm run that did not reach the worktree:
++// the files of dropped by name, then those result only counts.
++// It returns "" when there are none.
++func lostWrites(dropped []string, result farmwire.RunResult) string {
++	var items []string
++	if len(dropped) > 0 {
++		items = append(items, quotedPaths(dropped))
++	}
++	switch unnamed := result.WrittenUnnamed; {
++	case unnamed == 0:
++	case len(dropped) > 0:
++		items = append(items, fmt.Sprintf("%d more it did not name", unnamed))
++	case unnamed == 1:
++		items = append(items, "1 file it did not name")
++	default:
++		items = append(items, fmt.Sprintf("%d files it did not name", unnamed))
++	}
++	switch uncarried := result.WrittenUncarried; uncarried {
++	case 0:
++	case 1:
++		items = append(items, "1 deletion or non-regular file it did not carry")
++	default:
++		items = append(items, fmt.Sprintf("%d deletions or non-regular files it did not carry", uncarried))
++	}
++	return strings.Join(items, " and ")
++}
++
++// quotedPaths returns paths as quoted strings joined by commas, so a path with a newline or comma stays one item.
++func quotedPaths(paths []string) string {
++	quoted := make([]string, len(paths))
++	for i, path := range paths {
++		quoted[i] = strconv.Quote(path)
++	}
++	return strings.Join(quoted, ", ")
++}
++
++// farmRunOutput is the output of a farm run of a tier.
++// The counter takes the run's console output, results its results chunks and written the chunks of its written files.
++type farmRunOutput struct {
+ 	counter
+-	*farmResultsFile
++	// results is the run's results file, nil for a tier with none, whose results chunks are then dropped.
++	results *farmResultsFile
++	written *farmWrittenFiles
++}
++
++// ReceiveResults implements farmlisten.FarmResultsReceiver.
++func (o farmRunOutput) ReceiveResults(chunk farmwire.ResultsChunk) error {
++	if o.results == nil {
++		return nil
++	}
++	return o.results.ReceiveResults(chunk)
++}
++
++// ReceiveWritten implements farmlisten.FarmWrittenReceiver.
++func (o farmRunOutput) ReceiveWritten(chunk farmwire.WrittenChunk) error {
++	return o.written.ReceiveWritten(chunk)
+ }
+diff --git a/internal/gatecli/farmresults_test.go b/internal/gatecli/farmresults_test.go
+index 6555565ff..31174f570 100644
+--- a/internal/gatecli/farmresults_test.go
++++ b/internal/gatecli/farmresults_test.go
+@@ -1,10 +1,17 @@
+-// farmresults_test.go covers how a farm attempt joins the chunks of the farm's results file.
++// farmresults_test.go covers how a farm attempt joins the chunks of the farm's results file and written files.
++// It also covers how the attempt copies the written files into the worktree and reports those it could not.
+ 
+ package gatecli
+ 
+ import (
++	"bytes"
++	"errors"
++	"io/fs"
++	"maps"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -54,3 +61,220 @@ func TestFarmResultsFile(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestFarmWrittenFilesCopyBack(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	whole := func(path, content string) farmwire.WrittenChunk {
++		return farmwire.WrittenChunk{Path: path, Mode: 0o644, Data: []byte(content), Last: true}
++	}
++	tests := []struct {
++		name string
++		// held are the worktree's files before the copy, by slash path.
++		held   map[string]string
++		chunks []farmwire.WrittenChunk
++		// names are the files the run's result names as written.
++		names       []string
++		wantCopied  []string
++		wantDropped []string
++		// want are the worktree's files after the copy, by slash path.
++		want map[string]string
++		// wantExecutable, when set, is the file that must be executable after the copy.
++		wantExecutable string
++	}{
++		{
++			name: "AFileInTwoChunksReplacesTheWorktreesCopy",
++			held: map[string]string{"pkg/golden.txt": "old\n"},
++			chunks: []farmwire.WrittenChunk{
++				{Path: "pkg/golden.txt", Mode: 0o644, Data: []byte("regen")},
++				{Path: "pkg/golden.txt", Mode: 0o644, Offset: 5, Data: []byte("erated\n"), Last: true},
++			},
++			names: []string{"pkg/golden.txt"}, wantCopied: []string{"pkg/golden.txt"},
++			want: map[string]string{"pkg/golden.txt": "regenerated\n"},
++		},
++		{
++			name:   "ANewFileIsMadeWithItsDirectories",
++			chunks: []farmwire.WrittenChunk{whole("new/dir/file.txt", "x")},
++			names:  []string{"new/dir/file.txt"}, wantCopied: []string{"new/dir/file.txt"},
++			want: map[string]string{"new/dir/file.txt": "x"},
++		},
++		{
++			name:   "AFileTheWorktreeHoldsUnchangedIsLeftAsItIs",
++			held:   map[string]string{"same.txt": "same\n"},
++			chunks: []farmwire.WrittenChunk{whole("same.txt", "same\n")},
++			names:  []string{"same.txt"},
++			want:   map[string]string{"same.txt": "same\n"},
++		},
++		{
++			name: "AFileWithAGapIsDropped",
++			held: map[string]string{"golden.txt": "old\n"},
++			chunks: []farmwire.WrittenChunk{
++				{Path: "golden.txt", Data: []byte("ab")},
++				{Path: "golden.txt", Offset: 5, Data: []byte("cd"), Last: true},
++			},
++			names: []string{"golden.txt"}, wantDropped: []string{"golden.txt"},
++			want: map[string]string{"golden.txt": "old\n"},
++		},
++		{
++			name:  "ANamedFileTheFarmDidNotSendIsDropped",
++			names: []string{"missing.txt"}, wantDropped: []string{"missing.txt"},
++			want: map[string]string{},
++		},
++		{
++			name:   "AFilePastTheCapIsDropped",
++			chunks: []farmwire.WrittenChunk{{Path: "big.bin", Data: make([]byte, farmwire.MaxWrittenBytes+1), Last: true}},
++			names:  []string{"big.bin"}, wantDropped: []string{"big.bin"},
++			want: map[string]string{},
++		},
++		{
++			name:   "APathOutsideTheWorktreeIsDropped",
++			chunks: []farmwire.WrittenChunk{whole("../outside.txt", "x")},
++			names:  []string{"../outside.txt"}, wantDropped: []string{"../outside.txt"},
++			want: map[string]string{},
++		},
++		{
++			name:   "AGitHookIsDropped",
++			chunks: []farmwire.WrittenChunk{whole(".git/hooks/pre-commit", "x")},
++			names:  []string{".git/hooks/pre-commit"}, wantDropped: []string{".git/hooks/pre-commit"},
++			want: map[string]string{},
++		},
++		{
++			name:   "ALinkedWorktreesGitFileIsDropped",
++			chunks: []farmwire.WrittenChunk{whole(".git", "x")},
++			names:  []string{".git"}, wantDropped: []string{".git"},
++			want: map[string]string{},
++		},
++		{
++			name:   "AnExecutableBitAloneIsCopied",
++			held:   map[string]string{"run.sh": "x\n"},
++			chunks: []farmwire.WrittenChunk{{Path: "run.sh", Mode: 0o755, Data: []byte("x\n"), Last: true}},
++			names:  []string{"run.sh"}, wantCopied: []string{"run.sh"},
++			want:           map[string]string{"run.sh": "x\n"},
++			wantExecutable: "run.sh",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			parent := t.TempDir()
++			root := filepath.Join(parent, "worktree")
++			for name, content := range tt.held {
++				path := filepath.Join(root, filepath.FromSlash(name))
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if err := os.MkdirAll(root, 0o755); err != nil {
++				t.Fatal(err)
++			}
++			var written farmWrittenFiles
++			for _, chunk := range tt.chunks {
++				if err := written.ReceiveWritten(chunk); err != nil {
++					t.Fatalf("ReceiveWritten(%s at %d) error = %v; want nil", chunk.Path, chunk.Offset, err)
++				}
++			}
++
++			copied, dropped := written.copyBack(root, tt.names)
++
++			if !slices.Equal(copied, tt.wantCopied) || !slices.Equal(dropped, tt.wantDropped) {
++				t.Errorf("copyBack(%q) = copied %q, dropped %q; want %q, %q", tt.names, copied, dropped, tt.wantCopied, tt.wantDropped)
++			}
++			got := map[string]string{}
++			err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
++				if err != nil || entry.IsDir() {
++					return err
++				}
++				content, err := os.ReadFile(path)
++				if err != nil {
++					return err
++				}
++				relative, err := filepath.Rel(root, path)
++				got[filepath.ToSlash(relative)] = string(content)
++				return err
++			})
++			if err != nil || !maps.Equal(got, tt.want) {
++				t.Errorf("worktree after copyBack() = %q, %v; want %q", got, err, tt.want)
++			}
++			if _, err := os.Stat(filepath.Join(parent, "outside.txt")); !errors.Is(err, fs.ErrNotExist) {
++				t.Errorf("stat of the file beside the worktree = %v; want it absent", err)
++			}
++			if tt.wantExecutable != "" {
++				info, err := os.Stat(filepath.Join(root, tt.wantExecutable))
++				if err != nil || info.Mode().Perm()&0o111 != 0o111 {
++					t.Errorf("stat %s = %v, %v; want it executable", tt.wantExecutable, info, err)
++				}
++			}
++		})
++	}
++
++	const (
++		dropped = "gate test: tier0 on the farm machine box wrote files in its tree that the farm dropped, " +
++			"so the worktree lacks what the run wrote there: "
++		wayForward = "; way forward: pass --host local to run the tier on this machine, which keeps the files its tests write" +
++			"; a call whose times are compared with farm runs is not repeated that way alone, as lym gate timed-host-rule says"
++	)
++	reports := []struct {
++		name   string
++		chunks []farmwire.WrittenChunk
++		result farmwire.RunResult
++		// wantLines are the lines on stderr and in the log, in order.
++		wantLines []string
++		// wantCauses are the lines among them that are causes too.
++		wantCauses []string
++	}{
++		{
++			name:       "AFileNotSentAndTheUnnamedOnesAreNamedAsDropped",
++			result:     farmwire.RunResult{Written: []string{"missing.txt"}, WrittenUnnamed: 3},
++			wantLines:  []string{dropped + `"missing.txt" and 3 more it did not name` + wayForward},
++			wantCauses: []string{dropped + `"missing.txt" and 3 more it did not name` + wayForward},
++		},
++		{
++			name:      "ACopiedFileIsNoCause",
++			chunks:    []farmwire.WrittenChunk{whole("new.txt", "x")},
++			result:    farmwire.RunResult{Written: []string{"new.txt"}},
++			wantLines: []string{`gate test: tier0 on the farm machine box wrote files in its tree, copied back to the worktree: "new.txt"`},
++		},
++		{
++			name:       "TheCountedOnesAreNamedAsDropped",
++			result:     farmwire.RunResult{WrittenUnnamed: 1, WrittenUncarried: 2},
++			wantLines:  []string{dropped + "1 file it did not name and 2 deletions or non-regular files it did not carry" + wayForward},
++			wantCauses: []string{dropped + "1 file it did not name and 2 deletions or non-regular files it did not carry" + wayForward},
++		},
++		{
++			name:   "UnknownWritesAreSaidSo",
++			result: farmwire.RunResult{WrittenUnknown: true},
++			wantLines: []string{"gate test: tier0 on the farm machine box: the farm could not list the files the run wrote in its tree, " +
++				"so the worktree may lack what the run wrote there" + wayForward},
++			wantCauses: []string{"gate test: tier0 on the farm machine box: the farm could not list the files the run wrote in its tree, " +
++				"so the worktree may lack what the run wrote there" + wayForward},
++		},
++	}
++	for _, tt := range reports {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var written farmWrittenFiles
++			for _, chunk := range tt.chunks {
++				if err := written.ReceiveWritten(chunk); err != nil {
++					t.Fatalf("ReceiveWritten(%s) error = %v; want nil", chunk.Path, err)
++				}
++			}
++			var farm tierResult
++			farm.record.Outcome = "passed"
++			var stderr bytes.Buffer
++
++			copyBackWritten(&farm, &stderr, t.TempDir(), "tier0", "box", &written, tt.result)
++
++			want := strings.Join(tt.wantLines, "\n") + "\n"
++			if stderr.String() != want || string(farm.log) != want {
++				t.Errorf("copyBackWritten() stderr = %q, log = %q; want both %q", stderr.String(), farm.log, want)
++			}
++			if !slices.Equal(farm.causes, tt.wantCauses) || farm.record.Outcome != "passed" {
++				t.Errorf("copyBackWritten() causes = %q, outcome %q; want %q, passed", farm.causes, farm.record.Outcome, tt.wantCauses)
++			}
++		})
++	}
++}
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index 1d93c6340..6907be1a4 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -1546,7 +1546,8 @@ func main() {
+ 
+ // seeTheWorktree checks that a farm run sees the prime's edited, removed, untracked and linked files.
+ // It checks that the run sees the prime's ignore rules.
+-// It also checks that the run leaves nothing in the caller's worktree and removes its run directory.
++// It also checks that the run's new file comes back to the caller's worktree, as a run there leaves it.
++// The run's ignored files do not come back, and the run removes its run directory.
+ func (r *farmRig) seeTheWorktree(t *testing.T) {
+ 	t.Helper()
+ 	r.write(t, "data.txt", "committed\n")
+@@ -1622,8 +1623,16 @@ func TestSeesTheWorktree(t *testing.T) {
+ 	if !strings.Contains(out, want) {
+ 		t.Errorf("gate test = %s; want %q, naming that file alone", out, want)
+ 	}
+-	if _, err := os.Stat(filepath.Join(r.prime, "wt", "left.txt")); !errors.Is(err, fs.ErrNotExist) {
+-		t.Errorf("stat of the stray file in the caller's worktree = %v; want it absent", err)
++	if _, err := os.Stat(filepath.Join(r.prime, "wt", "left.txt")); err != nil {
++		t.Errorf("stat of the stray file in the caller's worktree = %v; want it copied back, as a run there leaves it", err)
++	}
++	if err := os.Remove(filepath.Join(r.prime, "wt", "left.txt")); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		t.Error(err)
++	}
++	for _, ignored := range []string{"left.by-info", "left.by-global"} {
++		if _, err := os.Stat(filepath.Join(r.prime, "wt", ignored)); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("stat of the ignored file %s in the caller's worktree = %v; want it absent", ignored, err)
++		}
+ 	}
+ 	if records := r.records(t); records[len(records)-1].Host != r.machine || records[len(records)-1].Passed != 1 {
+ 		t.Errorf("last record = %+v; want a run on %s with its test passed; the gate call printed:\n%s", records[len(records)-1], r.machine, out)
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index 849d529a4..382df2089 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -32,6 +32,8 @@ type Attempt struct {
+ 	Timeout time.Duration
+ 	// Root is the worktree whose new untracked files fail the stray-file check.
+ 	Root string
++	// ListWritten asks for the root's untracked, non-ignored files that the commands wrote, which the result names.
++	ListWritten bool
+ 	// BuildRoot is the directory whose `cmd/lym` is built before the commands; empty builds nothing.
+ 	BuildRoot string
+ 	// GoBinary builds it.
+@@ -70,6 +72,15 @@ type AttemptResult struct {
+ 	TimedOut bool
+ 	// StrayLine names the untracked files the commands left under the root, empty when they left none.
+ 	StrayLine string
++	// Written are the root-relative slash paths of the untracked, non-ignored files the commands made or changed, sorted.
++	// It is empty for an attempt that did not ask for them, and when git could not list the root's files.
++	Written []string
++	// WrittenUncarried counts the changes under the root that Written cannot hold, for an attempt that asked:
++	// the files the commands deleted, and the new or changed entries that are no regular file.
++	WrittenUncarried int
++	// WrittenUnknown reports, for an attempt that asked for the written files, that git could not list the root's files.
++	// A failed listing before the commands or after them sets it.
++	WrittenUnknown bool
+ 	// PrebuildSeconds and CommandSeconds are the time spent on the build and in the commands.
+ 	PrebuildSeconds float64
+ 	CommandSeconds  float64
+@@ -84,11 +95,17 @@ type AttemptResult struct {
+ // A failed build and a shell that could not start are reported as a Refusal.
+ // When git cannot list the root's untracked files, before or after the commands, no stray file is checked for.
+ // UncheckedLine's warning then goes to output.
++// An attempt that asks for them lists the files the commands wrote under the root:
++// those new after the commands, and those whose size, modification time or mode changed.
+ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptResult {
+ 	before, listErr := UntrackedFiles(attempt.Root)
+ 	if listErr != nil {
+ 		warnUnchecked(output, attempt, listErr)
+ 	}
++	var stamps map[string]fileStamp
++	if attempt.ListWritten && listErr == nil {
++		stamps = stampFiles(attempt.Root, before)
++	}
+ 	bounded, cancel := context.WithTimeout(ctx, attempt.Timeout)
+ 	defer cancel()
+ 	// timedOut reports that the attempt's own bound ended the context, not the caller.
+@@ -96,7 +113,7 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 		return ctx.Err() == nil && errors.Is(bounded.Err(), context.DeadlineExceeded)
+ 	}
+ 
+-	var result AttemptResult
++	result := AttemptResult{WrittenUnknown: attempt.ListWritten && listErr != nil}
+ 	var prebuiltBin string
+ 	if attempt.BuildRoot != "" {
+ 		buildEnv := attempt.BuildEnv
+@@ -179,11 +196,16 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 		result.ExitCode = 1
+ 	}
+ 	if listErr == nil {
+-		line, err := StrayLine(before, attempt.Root, attempt.Tier)
++		after, err := UntrackedFiles(attempt.Root)
+ 		if err != nil {
+ 			warnUnchecked(shared, attempt, err)
++			result.WrittenUnknown = attempt.ListWritten
++			return result
++		}
++		result.StrayLine = strayLineOf(before, after, attempt.Tier)
++		if attempt.ListWritten {
++			result.Written, result.WrittenUncarried = writtenFiles(attempt.Root, stamps, after)
+ 		}
+-		result.StrayLine = line
+ 	}
+ 	return result
+ }
+diff --git a/internal/gaterun/attempt_integration_test.go b/internal/gaterun/attempt_integration_test.go
+index 777e4f028..adc436960 100644
+--- a/internal/gaterun/attempt_integration_test.go
++++ b/internal/gaterun/attempt_integration_test.go
+@@ -66,6 +66,8 @@ func TestRunAttempt(t *testing.T) {
+ 		name string
+ 		// lines are the shell lines, run in the repository root.
+ 		lines []string
++		// files are written under the root, by slash path, before the attempt.
++		files map[string]string
+ 		// dir, when set, is the commands' directory in place of the root.
+ 		dir string
+ 		// mainSource, when set, asks for the prebuild of a module whose cmd/lym it is.
+@@ -84,6 +86,10 @@ func TestRunAttempt(t *testing.T) {
+ 		wantStray []string
+ 		// wantAbsent names files under the root that no command may have made.
+ 		wantAbsent []string
++		// wantWritten, when set, has the attempt list the files it wrote, which must be these.
++		wantWritten []string
++		// wantUncarried is how many changes the attempt counts as ones its list cannot hold.
++		wantUncarried int
+ 		// cancelOnOutput has the caller cancel the attempt as the first output arrives.
+ 		cancelOnOutput bool
+ 		// guardKill has the memory guard report a kill as each command ends.
+@@ -99,6 +105,16 @@ func TestRunAttempt(t *testing.T) {
+ 		{name: "TimeoutKillsTheCommand", lines: []string{"sleep 30"}, timeout: 200 * time.Millisecond, wantExit: 1, wantTimedOut: true},
+ 		{name: "CrashSignalReadsAsItsShellCode", lines: []string{"kill -ABRT $$"}, wantExit: 134},
+ 		{name: "NewFileUnderTheRootIsStray", lines: []string{"echo x > left.txt; echo x > ../beside.txt"}, wantStray: []string{`"left.txt"`}},
++		{
++			name:  "NewAndChangedFilesAreTheWrittenOnes",
++			files: map[string]string{"golden.txt": "old\n", "kept.txt": "kept\n", "sub/data.txt": "old\n", "gone.txt": "x\n"},
++			lines: []string{"echo regenerated > golden.txt; echo regenerated > sub/data.txt; echo x > fresh.txt; rm gone.txt; ln -s kept.txt link; echo kept.txt >> .git/info/exclude"},
++			// The new file and link are stray as well, while the changed ones were in the listing before the attempt.
++			wantStray:   []string{`"fresh.txt"`, `"link"`},
++			wantWritten: []string{"fresh.txt", "golden.txt", "sub/data.txt"},
++			// The deleted file and the new link, not the file the command had git ignore.
++			wantUncarried: 2,
++		},
+ 		{name: "MissingDirIsARefusal", lines: []string{"echo ran"}, dir: "/nonexistent/attempt", wantRefusal: []string{"could not start the shell for tier1 in /nonexistent/attempt"}},
+ 		{name: "RootWithoutCommandBuildsNothing", lines: []string{`echo "[$` + gateslot.PrebuiltLymEnv + `]"`}, noCommandModule: true, wantOutput: "[]\n"},
+ 		{name: "BrokenBuildRunsNoCommand", lines: []string{"touch marker"}, mainSource: "package main\n\nfunc main() { undefinedName() }\n", wantRefusal: []string{"cannot build lym", "undefinedName"}, wantAbsent: []string{"marker"}},
+@@ -114,6 +130,15 @@ func TestRunAttempt(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 			gitkit.MustRun(t, root, "git", "init")
++			for name, content := range tt.files {
++				path := filepath.Join(root, filepath.FromSlash(name))
++				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			}
+ 			dir := root
+ 			if tt.dir != "" {
+ 				dir = tt.dir
+@@ -130,6 +155,8 @@ func TestRunAttempt(t *testing.T) {
+ 				GoBinary:   "go",
+ 				Parallel:   1,
+ 				BuildFlags: tt.buildFlags,
++				// A row that names no written files still checks that an attempt that does not ask lists none.
++				ListWritten: tt.wantWritten != nil,
+ 			}
+ 			if attempt.Timeout == 0 {
+ 				attempt.Timeout = time.Minute
+@@ -187,6 +214,12 @@ func TestRunAttempt(t *testing.T) {
+ 					t.Errorf("RunAttempt() stray line = %q; want it to name %q and no file beside the root", result.StrayLine, want)
+ 				}
+ 			}
++			if !slices.Equal(result.Written, tt.wantWritten) {
++				t.Errorf("RunAttempt() written = %q; want %q", result.Written, tt.wantWritten)
++			}
++			if result.WrittenUncarried != tt.wantUncarried || result.WrittenUnknown {
++				t.Errorf("RunAttempt() = (uncarried %d, unknown %t); want (%d, false)", result.WrittenUncarried, result.WrittenUnknown, tt.wantUncarried)
++			}
+ 			if tt.wantOutput != "" && output.String() != tt.wantOutput {
+ 				t.Errorf("RunAttempt() output = %q; want %q", output.String(), tt.wantOutput)
+ 			}
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 9b9b7c94e..808f027b7 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -32,6 +32,17 @@
+ // A worktree git cannot list is not checked, and UncheckedLine renders the warning that says so, which fails no run.
+ // Bound: a file another process makes in the worktree while the attempt runs is reported as well.
+ //
++// An attempt may also ask for the files its commands wrote under its root:
++// the untracked, non-ignored files that are new after them or whose size, modification time or mode changed.
++// A farm run asks for them, since its tree's repository tracks no file, and sends them back to its caller.
++// The attempt counts the files the commands deleted, and the entries they wrote that are no regular file.
++// It marks the written files unknown when git cannot list them.
++// Bound: a write that leaves a file's size, modification time and mode as they were is not seen.
++// Bound: the written files leave out git-ignored ones, which the attempt neither lists nor counts.
++// A farm run's writes to ignored paths are therefore neither copied back nor named.
++// The farm tree's repository tracks no file, so a tracked file that an ignore pattern matches is ignored there too.
++// A run on this machine leaves such writes in its worktree.
++//
+ // # Child lifetime
+ //
+ // A tier's shell runs through `internal/proc`'s tied child.
+diff --git a/internal/gaterun/strayfiles.go b/internal/gaterun/strayfiles.go
+index 1b2b67584..bb901ad1b 100644
+--- a/internal/gaterun/strayfiles.go
++++ b/internal/gaterun/strayfiles.go
+@@ -1,9 +1,12 @@
+-// strayfiles.go lists a worktree's untracked, non-ignored files and names those a tier attempt left new there.
++// strayfiles.go lists a worktree's untracked, non-ignored files and names those an attempt left new or wrote there.
+ 
+ package gaterun
+ 
+ import (
+ 	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -39,6 +42,13 @@ func StrayLine(before map[string]bool, root, tier string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
++	return strayLineOf(before, after, tier), nil
++}
++
++// strayLineOf returns the line naming each file of after that before does not hold, for a run of the tier named tier.
++// after is the listing taken after the run, and before the one taken ahead of it.
++// It returns "" when there is no such file.
++func strayLineOf(before, after map[string]bool, tier string) string {
+ 	var stray []string
+ 	for path := range after {
+ 		if !before[path] {
+@@ -46,10 +56,67 @@ func StrayLine(before map[string]bool, root, tier string) (string, error) {
+ 		}
+ 	}
+ 	if len(stray) == 0 {
+-		return "", nil
++		return ""
+ 	}
+ 	sort.Strings(stray)
+-	return strayFilesLine(tier, stray), nil
++	return strayFilesLine(tier, stray)
++}
++
++// fileStamp is what a listing records of one file, by which a later listing tells that the file was written.
++type fileStamp struct {
++	size int64
++	// modified is the modification time in nanoseconds since the epoch.
++	modified int64
++	mode     fs.FileMode
++}
++
++// stampOf returns the stamp of the file that info describes.
++func stampOf(info fs.FileInfo) fileStamp {
++	return fileStamp{size: info.Size(), modified: info.ModTime().UnixNano(), mode: info.Mode()}
++}
++
++// stampFiles returns the stamp of each of files, root-relative slash paths under root.
++// A file whose stat fails is left out, so a later listing counts it as written.
++func stampFiles(root string, files map[string]bool) map[string]fileStamp {
++	stamps := make(map[string]fileStamp, len(files))
++	for path := range files {
++		if info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(path))); err == nil {
++			stamps[path] = stampOf(info)
++		}
++	}
++	return stamps
++}
++
++// writtenFiles returns, sorted, the regular files of after, root-relative slash paths under root, written since stamps:
++// those stamps holds no stamp of, and those whose size, modification time or mode changed.
++// uncarried counts the other changes: the entries of after written that way that are no regular file,
++// and the files of stamps that after lacks and that are gone from root.
++// A file that only left the listing, such as one the commands had git ignore, is not counted.
++func writtenFiles(root string, stamps map[string]fileStamp, after map[string]bool) (written []string, uncarried int) {
++	for path := range after {
++		info, err := os.Lstat(filepath.Join(root, filepath.FromSlash(path)))
++		if err != nil {
++			continue
++		}
++		if stamp, held := stamps[path]; held && stamp == stampOf(info) {
++			continue
++		}
++		if !info.Mode().IsRegular() {
++			uncarried++
++			continue
++		}
++		written = append(written, path)
++	}
++	for path := range stamps {
++		if after[path] {
++			continue
++		}
++		if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(path))); err != nil {
++			uncarried++
++		}
++	}
++	sort.Strings(written)
++	return written, uncarried
+ }
+ 
+ // UncheckedLine returns the warning that a run of the tier named tier is not checked for the files it leaves under root.
+diff --git a/lymnet/farmlisten/channel.go b/lymnet/farmlisten/channel.go
+index 675693014..ba9761066 100644
+--- a/lymnet/farmlisten/channel.go
++++ b/lymnet/farmlisten/channel.go
+@@ -58,7 +58,7 @@ func (l *HeldLink) Report(ready bool, down string) {
+ var listenerFrames = []farmwire.FrameType{
+ 	farmwire.FrameHello, farmwire.FrameHeartbeat, farmwire.FrameRunData, farmwire.FrameRunEnd,
+ 	farmwire.FrameLeaseAnswer, farmwire.FrameQueueReport, farmwire.FrameProvisionState, farmwire.FrameResultsChunk,
+-	farmwire.FrameReleaseOffer, farmwire.FrameReleaseChunk,
++	farmwire.FrameWrittenChunk, farmwire.FrameReleaseOffer, farmwire.FrameReleaseChunk,
+ }
+ 
+ // checkChannels returns an error for two channels of one name.
+diff --git a/lymnet/farmlisten/doc.go b/lymnet/farmlisten/doc.go
+index f42757d39..aa2ca3693 100644
+--- a/lymnet/farmlisten/doc.go
++++ b/lymnet/farmlisten/doc.go
+@@ -154,13 +154,13 @@
+ // # Runs
+ //
+ // A run is leased from the held farm, sent to it with its tree, and its output relayed back to the gate client.
+-// The relay carries the run's results chunks with the output, in the order they came.
+-// A client that takes no results chunks drops them.
++// The relay carries the run's results and written chunks with the output, in the order they came.
++// A client that takes no chunks of a kind drops them.
+ // A lease request carries the dependencies a run needs.
+ // The run's data opens with those the grant names as missing, one stream per language.
+ // A farm that speaks another protocol version is held but given no lease.
+-// The output and results chunks a client has not yet taken are buffered per run, each under its own bound.
+-// The results chunks' bound holds a whole results file, which a finished run sends at once.
++// The output and the chunks a client has not yet taken are buffered per run, each under its own bound.
++// The chunks' bound holds a whole results file and the written files, which a finished run sends at once.
+ // A run whose buffer passes its bound is cancelled, so one stalled client never stalls the connection.
+ // A lost connection ends every run on it with no result.
+ // A run whose tree was still being sent is refused instead, since the farm had started nothing of it.
+diff --git a/lymnet/farmlisten/lease.go b/lymnet/farmlisten/lease.go
+index c0c257766..55026981e 100644
+--- a/lymnet/farmlisten/lease.go
++++ b/lymnet/farmlisten/lease.go
+@@ -102,6 +102,14 @@ type FarmResultsReceiver interface {
+ 	ReceiveResults(chunk farmwire.ResultsChunk) error
+ }
+ 
++// FarmWrittenReceiver is an output of FarmLease.Run that takes the files the run's commands wrote in its tree.
++// Each file arrives as chunks in order from offset 0, the last marked, all before Run returns the run's result.
++type FarmWrittenReceiver interface {
++	// ReceiveWritten takes one chunk of one file.
++	// An error ends the run, and Run returns it as the output's error.
++	ReceiveWritten(chunk farmwire.WrittenChunk) error
++}
++
+ // farmRunEnd is how the listener's side of a run ended; its zero value is a connection that just ended.
+ type farmRunEnd struct {
+ 	result  *farmwire.RunResult
+@@ -115,6 +123,8 @@ type farmRunEnd struct {
+ // It copies the run's output to output and returns the farm's result with true.
+ // A run whose request asks for its results file receives it ahead of the result.
+ // An output that implements FarmResultsReceiver takes the file; any other output drops its chunks.
++// The files a run's commands wrote in its tree arrive ahead of the result too.
++// An output that implements FarmWrittenReceiver takes them; any other output drops them.
+ // It reports false with no error for a run that ended with no result.
+ // A *FarmRefusal says the lease was withdrawn before the run started.
+ // An error of tree's own is returned as it is, with no result.
+@@ -176,9 +186,10 @@ func (l *FarmLease) receive(output io.Writer) farmRunEnd {
+ }
+ 
+ // readRun copies the run's output to output until the run ends, and returns how it ended.
+-// It hands the run's results chunks to output when output takes them.
++// It hands the run's results and written chunks to output when output takes them.
+ func (l *FarmLease) readRun(output io.Writer) farmRunEnd {
+ 	receiver, takesResults := output.(FarmResultsReceiver)
++	writtenReceiver, takesWritten := output.(FarmWrittenReceiver)
+ 	for {
+ 		var message farmwire.SocketMessage
+ 		if err := l.decoder.Decode(&message); err != nil {
+@@ -195,6 +206,12 @@ func (l *FarmLease) readRun(output io.Writer) farmRunEnd {
+ 					return farmRunEnd{outputErr: err}
+ 				}
+ 			}
++		case farmwire.FrameWrittenChunk:
++			if takesWritten && message.WrittenChunk != nil {
++				if err := writtenReceiver.ReceiveWritten(*message.WrittenChunk); err != nil {
++					return farmRunEnd{outputErr: err}
++				}
++			}
+ 		case farmwire.FrameRunEnd:
+ 			return farmRunEnd{result: message.RunResult}
+ 		case farmwire.FrameRunCancel:
+diff --git a/lymnet/farmlisten/relay.go b/lymnet/farmlisten/relay.go
+index 4ab9e8121..b957f576a 100644
+--- a/lymnet/farmlisten/relay.go
++++ b/lymnet/farmlisten/relay.go
+@@ -30,7 +30,7 @@ func (w farmSendWriter) Write(p []byte) (int, error) {
+ 	return n, err
+ }
+ 
+-// relayFrame is one buffered frame of a run: its output or one piece of its results file.
++// relayFrame is one buffered frame of a run: its output, or one piece of its results file or of a file it wrote.
+ type relayFrame struct {
+ 	frameType farmwire.FrameType
+ 	body      []byte
+@@ -42,10 +42,21 @@ type resultsChunkSender interface {
+ 	sendResultsChunk(body []byte) error
+ }
+ 
++// writtenChunkSender is a client that takes the chunks of the files a run's commands wrote in its tree.
++type writtenChunkSender interface {
++	// sendWrittenChunk sends the client the written chunk that body encodes.
++	sendWrittenChunk(body []byte) error
++}
++
++// isChunk reports whether frameType is a results or written chunk frame, which the buffer bounds apart from output.
++func isChunk(frameType farmwire.FrameType) bool {
++	return frameType == farmwire.FrameResultsChunk || frameType == farmwire.FrameWrittenChunk
++}
++
+ // runRelay is one lease on the held farm, and the runs under it one after another.
+-// It sends each run to the farm and hands the run's output and results chunks to the gate client, in the order they came.
++// It sends each run to the farm and hands the run's output and chunks to the gate client, in the order they came.
+ // It buffers what the client has not yet taken, so a client that stalls never stalls the farm's connection.
+-// A client that takes no results chunks drops them.
++// A client that takes no chunks of a kind drops them.
+ type runRelay struct {
+ 	hub    *hub
+ 	farm   *heldFarm
+@@ -61,9 +72,9 @@ type runRelay struct {
+ 	// mu guards the fields below.
+ 	mu     sync.Mutex
+ 	buffer []relayFrame
+-	// buffered and resultsBuffered count the bytes of the buffered output and results chunk frames, each under its own bound.
+-	buffered        int
+-	resultsBuffered int
++	// buffered and chunksBuffered count the bytes of the buffered output and chunk frames, each under its own bound.
++	buffered       int
++	chunksBuffered int
+ 	// ended is set once the farm ended the run, after which over closes when the buffer is drained.
+ 	ended  bool
+ 	closed bool
+@@ -231,7 +242,7 @@ func (r *runRelay) sendCancel() {
+ 	}
+ }
+ 
+-// receive takes the run's data, results chunk and end frames from the connection's reader, which it never blocks.
++// receive takes the run's data, chunk and end frames from the connection's reader, which it never blocks.
+ func (r *runRelay) receive(frame farmwire.Frame) {
+ 	if frame.Type == farmwire.FrameRunEnd {
+ 		r.end(frame.Body)
+@@ -244,10 +255,10 @@ func (r *runRelay) receive(frame farmwire.Frame) {
+ 	}
+ 	r.buffer = append(r.buffer, relayFrame{frameType: frame.Type, body: frame.Body})
+ 	var overflowed bool
+-	// A finished run sends its whole results file at once, which the output's bound would cut short.
+-	if frame.Type == farmwire.FrameResultsChunk {
+-		r.resultsBuffered += len(frame.Body)
+-		overflowed = r.resultsBuffered > farmwire.ResultsBufferBytes
++	// A finished run sends its whole results file and written files at once, which the output's bound would cut short.
++	if isChunk(frame.Type) {
++		r.chunksBuffered += len(frame.Body)
++		overflowed = r.chunksBuffered > farmwire.ResultsBufferBytes
+ 	} else {
+ 		r.buffered += len(frame.Body)
+ 		overflowed = r.buffered > farmwire.RunBufferBytes
+@@ -311,11 +322,11 @@ func (r *runRelay) close() {
+ 		return
+ 	}
+ 	r.closed = true
+-	r.buffer, r.buffered, r.resultsBuffered = nil, 0, 0
++	r.buffer, r.buffered, r.chunksBuffered = nil, 0, 0
+ 	close(r.over)
+ }
+ 
+-// drain writes the buffered output and results chunks to the client until the relay is over.
++// drain writes the buffered output and chunks to the client until the relay is over.
+ func (r *runRelay) drain() {
+ 	for {
+ 		select {
+@@ -341,16 +352,22 @@ func (r *runRelay) drain() {
+ 	}
+ }
+ 
+-// deliver hands frame to the client: output as a write, a results chunk to a client that takes one.
++// deliver hands frame to the client: output as a write, and a chunk to a client that takes chunks of its kind.
+ func (r *runRelay) deliver(frame relayFrame) error {
+-	if frame.frameType != farmwire.FrameResultsChunk {
+-		_, err := r.client.Write(frame.body)
+-		return err
+-	}
+-	if sender, takesChunks := r.client.(resultsChunkSender); takesChunks {
+-		return sender.sendResultsChunk(frame.body)
++	switch frame.frameType {
++	case farmwire.FrameResultsChunk:
++		if sender, takesChunks := r.client.(resultsChunkSender); takesChunks {
++			return sender.sendResultsChunk(frame.body)
++		}
++		return nil
++	case farmwire.FrameWrittenChunk:
++		if sender, takesChunks := r.client.(writtenChunkSender); takesChunks {
++			return sender.sendWrittenChunk(frame.body)
++		}
++		return nil
+ 	}
+-	return nil
++	_, err := r.client.Write(frame.body)
++	return err
+ }
+ 
+ // next takes the oldest buffered frame, and reports false when none is buffered.
+@@ -362,8 +379,8 @@ func (r *runRelay) next() (frame relayFrame, ended, ok bool) {
+ 		return relayFrame{}, r.ended, false
+ 	}
+ 	frame, r.buffer = r.buffer[0], r.buffer[1:]
+-	if frame.frameType == farmwire.FrameResultsChunk {
+-		r.resultsBuffered -= len(frame.body)
++	if isChunk(frame.frameType) {
++		r.chunksBuffered -= len(frame.body)
+ 	} else {
+ 		r.buffered -= len(frame.body)
+ 	}
+diff --git a/lymnet/farmlisten/socket.go b/lymnet/farmlisten/socket.go
+index 032d43e73..a67801782 100644
+--- a/lymnet/farmlisten/socket.go
++++ b/lymnet/farmlisten/socket.go
+@@ -98,6 +98,17 @@ func (c *socketClient) sendResultsChunk(body []byte) error {
+ 	return c.send(farmwire.SocketMessage{Kind: farmwire.FrameResultsChunk, ResultsChunk: &chunk})
+ }
+ 
++// sendWrittenChunk sends the client the written chunk that body encodes, in order with the run's output.
++// A body that does not decode is dropped with a log line, and the client then reads its file as dropped.
++func (c *socketClient) sendWrittenChunk(body []byte) error {
++	var chunk farmwire.WrittenChunk
++	if err := json.Unmarshal(body, &chunk); err != nil {
++		netlog.Warn("farmlisten: a written chunk does not decode and is dropped", "err", err)
++		return nil
++	}
++	return c.send(farmwire.SocketMessage{Kind: farmwire.FrameWrittenChunk, WrittenChunk: &chunk})
++}
++
+ // answer sends the client the answer to its lease request.
+ func (c *socketClient) answer(answer farmwire.LeaseAnswer) error {
+ 	return c.send(farmwire.SocketMessage{Kind: farmwire.FrameLeaseAnswer, LeaseAnswer: &answer})
+diff --git a/lymnet/farmserve/connection.go b/lymnet/farmserve/connection.go
+index 3a3c6cf48..f44c39f5d 100644
+--- a/lymnet/farmserve/connection.go
++++ b/lymnet/farmserve/connection.go
+@@ -738,6 +738,11 @@ func (c *connection) startRun(runID uint32, body []byte) {
+ 				c.send(farmwire.FrameResultsChunk, runID, chunk)
+ 			}
+ 		},
++		sendWritten: func(chunks []farmwire.WrittenChunk) {
++			for _, chunk := range chunks {
++				c.send(farmwire.FrameWrittenChunk, runID, chunk)
++			}
++		},
+ 	}
+ 	c.dialer.running.Go(func() {
+ 		defer cancel()
+diff --git a/lymnet/farmserve/doc.go b/lymnet/farmserve/doc.go
+index eb0055224..69a5765f9 100644
+--- a/lymnet/farmserve/doc.go
++++ b/lymnet/farmserve/doc.go
+@@ -488,6 +488,9 @@
+ // The file travels in results chunks ahead of the run's end frame.
+ // The file is junit.xml in the run's temporary directory, outside its tree,
+ // and a file that is missing, linked, of another kind than a regular file or larger sends nothing.
++// A result that names files the commands wrote in the tree sends them back in written chunks.
++// The farm reads them as the run's identity and sends at most farmwire.MaxWrittenBytes of them.
++// A file that is missing, linked, of another kind than a regular file or past that bound sends nothing.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+ // or the run was cancelled.
+ // A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
+diff --git a/lymnet/farmserve/results_test.go b/lymnet/farmserve/results_test.go
+index 8bed045e2..4bc66a4d8 100644
+--- a/lymnet/farmserve/results_test.go
++++ b/lymnet/farmserve/results_test.go
+@@ -1,4 +1,4 @@
+-// results_test.go covers how a run's JUnit results file is split into the chunks sent back to the caller.
++// results_test.go covers how a run's JUnit results file and written files are split into chunks for the caller.
+ 
+ package farmserve
+ 
+@@ -123,4 +123,44 @@ func TestResultsFileChunks(t *testing.T) {
+ 			t.Errorf("resultsFileChunks() = %+v, nil; want an error", got)
+ 		}
+ 	})
++
++	content := bytes.Repeat([]byte("x"), 33<<10)
++	written := []struct {
++		name string
++		// link has the named path be a symlink to the file.
++		link  bool
++		limit int64
++		// wantSizes are the chunks' data lengths; none means an error.
++		wantSizes []int
++	}{
++		{name: "AWrittenFileSplitsIntoChunksNamingItsPathAndMode", limit: farmwire.MaxWrittenBytes, wantSizes: []int{32 << 10, 1 << 10}},
++		{name: "AWrittenFileOverTheLimitIsRefused", limit: 33<<10 - 1},
++		{name: "ALinkAsAWrittenFileIsRefused", link: true, limit: farmwire.MaxWrittenBytes},
++	}
++	for _, tt := range written {
++		tree := t.TempDir()
++		path := "golden.txt"
++		if err := os.WriteFile(filepath.Join(tree, path), content, 0o600); err != nil {
++			t.Fatal(err)
++		}
++		if tt.link {
++			if err := os.Symlink(path, filepath.Join(tree, "link")); err != nil {
++				t.Fatal(err)
++			}
++			path = "link"
++		}
++
++		got, err := writtenFileChunks(tree, path, tt.limit)
++
++		if (err != nil) != (tt.wantSizes == nil) || len(got) != len(tt.wantSizes) {
++			t.Errorf("%s: writtenFileChunks(%s, %d) = %d chunks, %v; want %d chunks", tt.name, path, tt.limit, len(got), err, len(tt.wantSizes))
++			continue
++		}
++		for i, chunk := range got {
++			if chunk.Path != path || chunk.Mode != 0o600 || chunk.Offset != int64(i)*(32<<10) || len(chunk.Data) != tt.wantSizes[i] || chunk.Last != (i == len(got)-1) {
++				t.Errorf("%s: chunk %d = path %q, mode %o, offset %d, %d bytes, last %v; want %q, 600, %d, %d bytes",
++					tt.name, i, chunk.Path, chunk.Mode, chunk.Offset, len(chunk.Data), chunk.Last, path, i*(32<<10), tt.wantSizes[i])
++			}
++		}
++	}
+ }
+diff --git a/lymnet/farmserve/runsession.go b/lymnet/farmserve/runsession.go
+index 95460465e..e70089cde 100644
+--- a/lymnet/farmserve/runsession.go
++++ b/lymnet/farmserve/runsession.go
+@@ -1,4 +1,5 @@
+ // runsession.go carries one granted run from its tree's tar stream to its result, and ends the runner's processes.
++// It also sends back the run's results file and the files its commands wrote.
+ 
+ package farmserve
+ 
+@@ -54,48 +55,91 @@ func writeResultsConfig(runDir string, config farmwire.ResultsConfig) (string, s
+ 	return file, "", nil
+ }
+ 
+-// resultsFileChunks reads the JUnit results file of the run in runDir.
+-// It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
+-// an empty file gives one chunk with no data.
+-// It opens a regular file alone, below runDir:
+-// the run's commands own the file's directory, and opening a FIFO there blocks until a writer comes.
++// readRegularFile reads the file at name below root, of at most limit bytes, and returns it with its permission bits.
++// It opens a regular file alone, below root:
++// the run's commands own the directories there, and opening a FIFO there blocks until a writer comes.
+ // It returns an error for a file that is missing, is a link or another kind than a regular file, or is over limit bytes.
+-func resultsFileChunks(runDir string, limit int64) ([]farmwire.ResultsChunk, error) {
+-	linked, err := os.Lstat(junitFilePath(runDir))
++func readRegularFile(root, name string, limit int64) ([]byte, fs.FileMode, error) {
++	dir, err := os.OpenRoot(root)
++	if err != nil {
++		return nil, 0, fmt.Errorf("farmserve: open %s: %w", root, err)
++	}
++	defer dir.Close()
++	linked, err := dir.Lstat(name)
+ 	if err != nil {
+-		return nil, fmt.Errorf("farmserve: stat the results file: %w", err)
++		return nil, 0, fmt.Errorf("farmserve: stat %s: %w", name, err)
+ 	}
+ 	if !linked.Mode().IsRegular() {
+-		return nil, fmt.Errorf("farmserve: the results file is no regular file, its mode is %s", linked.Mode())
++		return nil, 0, fmt.Errorf("farmserve: %s is no regular file, its mode is %s", name, linked.Mode())
+ 	}
+-	file, err := os.OpenInRoot(runDir, filepath.Join(netdirs.FarmRunTmpName, junitFileName))
++	file, err := dir.Open(name)
+ 	if err != nil {
+-		return nil, fmt.Errorf("farmserve: open the results file: %w", err)
++		return nil, 0, fmt.Errorf("farmserve: open %s: %w", name, err)
+ 	}
+ 	defer file.Close()
+ 	info, err := file.Stat()
+ 	if err != nil {
+-		return nil, fmt.Errorf("farmserve: stat the results file: %w", err)
++		return nil, 0, fmt.Errorf("farmserve: stat %s: %w", name, err)
+ 	}
+ 	if !info.Mode().IsRegular() {
+-		return nil, fmt.Errorf("farmserve: the results file is no regular file, its mode is %s", info.Mode())
++		return nil, 0, fmt.Errorf("farmserve: %s is no regular file, its mode is %s", name, info.Mode())
+ 	}
+ 	if info.Size() > limit {
+-		return nil, fmt.Errorf("farmserve: the results file is %d bytes, over the limit of %d", info.Size(), limit)
++		return nil, 0, fmt.Errorf("farmserve: %s is %d bytes, over the limit of %d", name, info.Size(), limit)
+ 	}
+-	var chunks []farmwire.ResultsChunk
+-	for offset := int64(0); offset < info.Size(); {
+-		data := make([]byte, min(farmwire.MaxChunkBytes, info.Size()-offset))
+-		if _, err := io.ReadFull(file, data); err != nil {
+-			return nil, fmt.Errorf("farmserve: read the results file: %w", err)
+-		}
+-		chunks = append(chunks, farmwire.ResultsChunk{Offset: offset, Data: data})
+-		offset += int64(len(data))
++	data := make([]byte, info.Size())
++	if _, err := io.ReadFull(file, data); err != nil {
++		return nil, 0, fmt.Errorf("farmserve: read %s: %w", name, err)
++	}
++	return data, info.Mode().Perm(), nil
++}
++
++// chunkPieces splits data into pieces of at most farmwire.MaxChunkBytes, in order; empty data gives one empty piece.
++func chunkPieces(data []byte) [][]byte {
++	var pieces [][]byte
++	for offset := 0; offset < len(data); offset += farmwire.MaxChunkBytes {
++		pieces = append(pieces, data[offset:min(offset+farmwire.MaxChunkBytes, len(data))])
+ 	}
+-	if len(chunks) == 0 {
+-		chunks = append(chunks, farmwire.ResultsChunk{})
++	if len(pieces) == 0 {
++		pieces = append(pieces, nil)
++	}
++	return pieces
++}
++
++// resultsFileChunks reads the JUnit results file of the run in runDir.
++// It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
++// an empty file gives one chunk with no data.
++// It returns an error for a file that readRegularFile refuses.
++func resultsFileChunks(runDir string, limit int64) ([]farmwire.ResultsChunk, error) {
++	data, _, err := readRegularFile(runDir, filepath.Join(netdirs.FarmRunTmpName, junitFileName), limit)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read the results file: %w", err)
++	}
++	pieces := chunkPieces(data)
++	chunks := make([]farmwire.ResultsChunk, len(pieces))
++	for i, piece := range pieces {
++		chunks[i] = farmwire.ResultsChunk{Offset: int64(i * farmwire.MaxChunkBytes), Data: piece, Last: i == len(pieces)-1}
++	}
++	return chunks, nil
++}
++
++// writtenFileChunks reads the file at the slash path below tree that a run's commands wrote, of at most limit bytes.
++// It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
++// an empty file gives one chunk with no data.
++// Each chunk names path and the file's permission bits.
++// It returns an error for a path that leaves tree and for a file that readRegularFile refuses.
++func writtenFileChunks(tree, path string, limit int64) ([]farmwire.WrittenChunk, error) {
++	data, mode, err := readRegularFile(tree, filepath.FromSlash(path), limit)
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: read a file the run wrote: %w", err)
++	}
++	pieces := chunkPieces(data)
++	chunks := make([]farmwire.WrittenChunk, len(pieces))
++	for i, piece := range pieces {
++		chunks[i] = farmwire.WrittenChunk{
++			Path: path, Mode: uint32(mode), Offset: int64(i * farmwire.MaxChunkBytes), Data: piece, Last: i == len(pieces)-1,
++		}
+ 	}
+-	chunks[len(chunks)-1].Last = true
+ 	return chunks, nil
+ }
+ 
+@@ -126,6 +170,8 @@ type runSession struct {
+ 	release func(emptied bool)
+ 	// sendResults sends the chunks of the run's results file to the caller; nil sends none.
+ 	sendResults func([]farmwire.ResultsChunk)
++	// sendWritten sends the chunks of one file the run's commands wrote in its tree to the caller; nil sends none.
++	sendWritten func([]farmwire.WrittenChunk)
+ }
+ 
+ // run unpacks tree into the run directory, runs request there and returns the runner's result.
+@@ -137,6 +183,7 @@ type runSession struct {
+ // A build key that is no single name, or one beside no command, is dropped, so the run neither reuses nor keeps a build.
+ // A request that asks for the JUnit results file has it sent through sendResults once the runner gave a result.
+ // A file that is missing, linked, of another kind or over farmwire.MaxResultsFileBytes sends nothing and is logged.
++// A result that names files the commands wrote in the tree has them sent through sendWritten, after the results file.
+ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree io.Reader) (farmwire.RunResult, bool) {
+ 	defer func() {
+ 		err := s.dir.empty()
+@@ -177,11 +224,38 @@ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree
+ 			s.sendResults(chunks)
+ 		}
+ 	}
++	if ok && len(result.Written) > 0 && s.sendWritten != nil {
++		s.sendWrittenFiles(result.Written)
++	}
+ 	result.UnpackSeconds = unpacked
+ 	result.BuildReused = reused
+ 	return result, ok
+ }
+ 
++// sendWrittenFiles sends the caller the files of written, slash paths below the run's tree, through sendWritten.
++// It reads them as the run's identity, one after another, until they would pass farmwire.MaxWrittenBytes together.
++// A file that is missing, linked, of another kind or past that bound sends nothing and is logged.
++func (s *runSession) sendWrittenFiles(written []string) {
++	tree := filepath.Join(s.dir.path, netdirs.FarmRunTreeName)
++	left := int64(farmwire.MaxWrittenBytes)
++	for _, path := range written {
++		var chunks []farmwire.WrittenChunk
++		err := s.dir.peer.as.act(func() error {
++			var err error
++			chunks, err = writtenFileChunks(tree, path, left)
++			return err
++		})
++		if err != nil {
++			netlog.Warn("farmserve: a file a run wrote in its tree is not sent", "dir", s.dir.path, "err", err)
++			continue
++		}
++		for _, chunk := range chunks {
++			left -= int64(len(chunk.Data))
++		}
++		s.sendWritten(chunks)
++	}
++}
++
+ // keepBuild keeps the copy of the tree the run's build left under key, when the runner made one.
+ // Only a directory is kept, never a symlink or file in its place, since the run's user owns the run directory.
+ func (s *runSession) keepBuild(key string) {
+diff --git a/lymnet/farmwire/conn_test.go b/lymnet/farmwire/conn_test.go
+index 0263828c1..7f5a14046 100644
+--- a/lymnet/farmwire/conn_test.go
++++ b/lymnet/farmwire/conn_test.go
+@@ -441,6 +441,7 @@ func TestMux(t *testing.T) {
+ 		{Type: farmwire.FrameRunData, RunID: 1, Body: []byte("a")},
+ 		{Type: farmwire.FrameRunEnd, RunID: 2, Body: []byte("b")},
+ 		{Type: farmwire.FrameResultsChunk, RunID: 2, Body: []byte("f")},
++		{Type: farmwire.FrameWrittenChunk, RunID: 2, Body: []byte("w")},
+ 		{Type: farmwire.FrameCandidates, Body: []byte("c")},
+ 		{Type: farmwire.FrameRunData, RunID: 3, Body: []byte("d")},
+ 	} {
+@@ -456,7 +457,7 @@ func TestMux(t *testing.T) {
+ 	got = append(got, next())
+ 	c.farm.Close()
+ 
+-	if want := []string{"one:a", "two:b", "two:f", "control:c", "control:d", "control:e"}; !slices.Equal(got, want) {
++	if want := []string{"one:a", "two:b", "two:f", "two:w", "control:c", "control:d", "control:e"}; !slices.Equal(got, want) {
+ 		t.Errorf("deliveries = %q; want %q", got, want)
+ 	}
+ 	if err := <-served; err == nil {
+diff --git a/lymnet/farmwire/doc.go b/lymnet/farmwire/doc.go
+index 7817be851..15460215a 100644
+--- a/lymnet/farmwire/doc.go
++++ b/lymnet/farmwire/doc.go
+@@ -40,12 +40,16 @@
+ // An end that sent nothing for a heartbeat period sends an empty heartbeat frame, which the peer's Receive consumes.
+ // A Receive that gets no whole frame within the silence bound ends the connection.
+ //
+-// A Mux shares one connection between runs by the run id of their data, results chunk and end frames.
++// A Mux shares one connection between runs by the run id of their data, results chunk, written chunk and end frames.
+ // A run that asked for its JUnit results file gets it back in FrameResultsChunk frames ahead of its end frame.
+ // Such a run's request may carry a ResultsConfig, which the farm writes beside the JUnit file before the first command.
+ // A test runner that reads the JUnit file's path from a config file alone reads it.
+ // Each holds a ResultsChunk of at most MaxChunkBytes, in order from offset 0, and the last chunk is marked.
+ // The farm sends a file of at most MaxResultsFileBytes only.
++// A run whose commands wrote files in its tree names them in its RunResult's Written.
++// The farm sends those files back in FrameWrittenChunk frames ahead of the end frame, one file after another.
++// Each holds a WrittenChunk of at most MaxChunkBytes of one file, in order from offset 0, and its last chunk is marked.
++// The farm sends at most MaxWrittenBytes of them, so a named file the caller did not get whole is one the farm dropped.
+ // Every other frame is a control frame, which goes to one receiver whatever its run id.
+ //
+ // The handshake's byte layout and the frame layout never change in a later build.
+diff --git a/lymnet/farmwire/messages.go b/lymnet/farmwire/messages.go
+index ddacf3d06..e00e08ec5 100644
+--- a/lymnet/farmwire/messages.go
++++ b/lymnet/farmwire/messages.go
+@@ -5,7 +5,7 @@ package farmwire
+ import "time"
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 17
++const ProtocolVersion = 18
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+@@ -21,6 +21,10 @@ const MaxReleasePartBytes = 512 << 20
+ // A frame body is capped at MaxFrameBytes, so the file travels in ResultsChunk frames, not in a RunResult.
+ const MaxResultsFileBytes = 32 << 20
+ 
++// MaxWrittenBytes is the most bytes of the files a run's commands wrote in its tree that a farm sends back.
++// The files travel in WrittenChunk frames, not in a RunResult.
++const MaxWrittenBytes = 32 << 20
++
+ // UpdateProbeBound bounds a probe of a new binary before it replaces an installed one.
+ const UpdateProbeBound = 2 * time.Minute
+ 
+@@ -81,6 +85,8 @@ const (
+ 	// Each goes in both directions, only to a side whose PeerLink says it takes mail, and carries no run id.
+ 	FramePeerMail    FrameType = 28
+ 	FramePeerMailAck FrameType = 29
++	// FrameWrittenChunk goes from farm to caller, with the run's id, ahead of the run's end frame.
++	FrameWrittenChunk FrameType = 30
+ )
+ 
+ // Hello is the farm's first message after the proofs: what it runs and what it offers.
+diff --git a/lymnet/farmwire/mux.go b/lymnet/farmwire/mux.go
+index 9e4aaf80d..9ec1878b2 100644
+--- a/lymnet/farmwire/mux.go
++++ b/lymnet/farmwire/mux.go
+@@ -7,9 +7,10 @@ import "sync"
+ // RunBufferBytes is how many bytes of one run's incoming output frames are buffered for a reader that lags behind.
+ const RunBufferBytes = 8 << 20
+ 
+-// ResultsBufferBytes is how many bytes of one run's incoming results chunk frames are buffered for a lagging reader.
+-// It holds a whole results file of MaxResultsFileBytes, whose chunks carry their data base64-encoded in JSON.
+-const ResultsBufferBytes = 2 * MaxResultsFileBytes
++// ResultsBufferBytes bounds the bytes of one run's incoming results and written chunks buffered for a lagging reader.
++// It holds a whole results file of MaxResultsFileBytes and written files of MaxWrittenBytes.
++// Their chunks carry their data base64-encoded in JSON.
++const ResultsBufferBytes = 2 * (MaxResultsFileBytes + MaxWrittenBytes)
+ 
+ // Mux multiplexes runs over one connection.
+ // Register and Unregister are safe to call while Serve runs.
+@@ -40,7 +41,7 @@ func (m *Mux) Unregister(runID uint32) {
+ }
+ 
+ // Serve reads frames until the connection fails, and returns that failure.
+-// A run's data, results chunk and end frames go to the receiver registered for their run id.
++// A run's data, results chunk, written chunk and end frames go to the receiver registered for their run id.
+ // Every other frame goes to control, a run frame of an unregistered run id included.
+ // Both are called from Serve's goroutine, in the order the frames arrived.
+ func (m *Mux) Serve(control func(Frame)) error {
+@@ -50,7 +51,8 @@ func (m *Mux) Serve(control func(Frame)) error {
+ 			return err
+ 		}
+ 		deliver := control
+-		if frame.Type == FrameRunData || frame.Type == FrameResultsChunk || frame.Type == FrameRunEnd {
++		switch frame.Type {
++		case FrameRunData, FrameResultsChunk, FrameWrittenChunk, FrameRunEnd:
+ 			m.mu.Lock()
+ 			if registered := m.runs[frame.RunID]; registered != nil {
+ 				deliver = registered
+diff --git a/lymnet/farmwire/pairing_test.go b/lymnet/farmwire/pairing_test.go
+index 3fbb21b10..57941a1b6 100644
+--- a/lymnet/farmwire/pairing_test.go
++++ b/lymnet/farmwire/pairing_test.go
+@@ -41,6 +41,7 @@ func handoffJSON(t *testing.T, version int, pairing farmwire.Pairing) string {
+ //lym:seam lymnet/farmwire#UpdateRequest
+ //lym:seam lymnet/farmwire#UpdateChunk
+ //lym:seam lymnet/farmwire#ResultsChunk
++//lym:seam lymnet/farmwire#WrittenChunk
+ //lym:seam lymnet/farmwire#Handoff
+ //lym:seam lymnet/farmwire#HandoffAnswer
+ //lym:seam lymnet/farmwire#LeaseRequest
+@@ -176,8 +177,9 @@ func TestDecodePairing(t *testing.T) {
+ 			farmwire.FrameResultsChunk, farmwire.FrameReleaseOffer, farmwire.FrameReleaseFetch, farmwire.FrameReleaseChunk,
+ 			farmwire.FrameReleaseHeld, farmwire.FrameReleasePush, farmwire.FrameReleasePushChunk, farmwire.FrameRepin,
+ 			farmwire.FramePeerHello, farmwire.FramePeerOffer, farmwire.FramePeerLink, farmwire.FramePeerMail, farmwire.FramePeerMailAck,
++			farmwire.FrameWrittenChunk,
+ 		}
+-		want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29}
++		want := []farmwire.FrameType{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30}
+ 		if !slices.Equal(got, want) {
+ 			t.Errorf("frame type values = %v; want %v", got, want)
+ 		}
+@@ -216,6 +218,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.UpdateRequest{}, []string{"sha256"}},
+ 			{farmwire.UpdateChunk{}, []string{"offset", "data", "last"}},
+ 			{farmwire.ResultsChunk{}, []string{"offset", "data", "last"}},
++			{farmwire.WrittenChunk{}, []string{"path", "mode", "offset", "data", "last"}},
+ 			{farmwire.Handoff{}, []string{"handshake_version", "pairing", "slots,omitempty"}},
+ 			{farmwire.HandoffAnswer{}, []string{"joined", "draining", "refusal,omitempty"}},
+ 			{farmwire.LeaseRequest{}, []string{
+@@ -236,14 +239,15 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.RunResult{}, []string{
+ 				"started", "exit_code", "guard_kills", "process_cap", "memory_cap", "timed_out", "stray_files",
+ 				"low_free_space", "refusal", "unpack_seconds", "prebuild_seconds", "command_seconds", "build_reused,omitempty",
+-				"crash_reports,omitempty", "extra_toolchains,omitempty",
++				"crash_reports,omitempty", "extra_toolchains,omitempty", "written,omitempty", "written_unnamed,omitempty",
++				"written_uncarried,omitempty", "written_unknown,omitempty",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+ 			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty", "refusal,omitempty", "pool,omitempty"}},
+ 			{farmwire.SocketMessage{}, []string{
+ 				"kind", "protocol_version", "lease_request,omitempty", "lease_answer,omitempty",
+ 				"run_request,omitempty", "run_result,omitempty", "queue_report,omitempty", "results_chunk,omitempty",
+-				"data,omitempty",
++				"written_chunk,omitempty", "data,omitempty",
+ 			}},
+ 		} {
+ 			shape := reflect.TypeOf(row.message)
+diff --git a/lymnet/farmwire/runmessages.go b/lymnet/farmwire/runmessages.go
+index 7fea65f07..07c9ad3d2 100644
+--- a/lymnet/farmwire/runmessages.go
++++ b/lymnet/farmwire/runmessages.go
+@@ -30,6 +30,29 @@ const ResultsConfigEnv = "LYM_RESULTS_CONFIG_FILE"
+ // JUnitFilePlaceholder stands, in the text of a results config file, for the path of the run's JUnit file on the farm.
+ const JUnitFilePlaceholder = "{junit_file}"
+ 
++// The bounds on the files a RunResult names in Written, which keep the result inside the one frame it travels in.
++const (
++	// MaxWrittenNamed is the most files the result names.
++	MaxWrittenNamed = 200
++	// MaxWrittenNamedBytes is the most bytes the names take together.
++	// Each name counts as its JSON string and the comma after it.
++	MaxWrittenNamedBytes = 16 << 10
++)
++
++// WrittenChunk carries one piece of a file a run's commands wrote in its tree, of at most MaxChunkBytes.
++// A file of no bytes travels as one chunk with no data and Last set.
++type WrittenChunk struct {
++	// Path is the file's slash path below the run's tree, as the run's RunResult names it in Written.
++	Path string `json:"path"`
++	// Mode holds the file's permission bits.
++	Mode uint32 `json:"mode"`
++	// Offset is where Data starts in the file.
++	Offset int64  `json:"offset"`
++	Data   []byte `json:"data"`
++	// Last marks the file's final piece.
++	Last bool `json:"last"`
++}
++
+ // ResultsConfig is a config file the farm writes beside a run's JUnit file before the run's first command.
+ // A test runner that takes its JUnit file's path from a config file alone, as cargo-nextest does, reads it.
+ type ResultsConfig struct {
+@@ -231,6 +254,18 @@ type RunResult struct {
+ 	// ExtraToolchains are the toolchains of other languages whose programs the run's PATH held beside its own toolchain's.
+ 	// The caller judges by them which programs a skipped test found missing though the run had them.
+ 	ExtraToolchains []Toolchain `json:"extra_toolchains,omitempty"`
++	// Written are the slash paths below the tree of the files the commands wrote there, sorted:
++	// the files that are new or changed and that the run's exclude patterns do not ignore.
++	// It names at most MaxWrittenNamed files, and their names take at most MaxWrittenNamedBytes together.
++	// WrittenUnnamed counts the rest.
++	// The farm sends the files it names in WrittenChunk frames ahead of the run's end frame.
++	Written        []string `json:"written,omitempty"`
++	WrittenUnnamed int      `json:"written_unnamed,omitempty"`
++	// WrittenUncarried counts the changes in the tree that Written cannot hold:
++	// the files the commands deleted, and the new or changed entries that are no regular file.
++	WrittenUncarried int `json:"written_uncarried,omitempty"`
++	// WrittenUnknown reports that the tree's files could not be listed, so what the commands wrote there is not known.
++	WrittenUnknown bool `json:"written_unknown,omitempty"`
+ }
+ 
+ // QueueHolder is one run that holds or waits for slots on the farm.
+@@ -278,6 +313,8 @@ type SocketMessage struct {
+ 	QueueReport  *QueueReport  `json:"queue_report,omitempty"`
+ 	// ResultsChunk is a piece of a run's results file.
+ 	ResultsChunk *ResultsChunk `json:"results_chunk,omitempty"`
++	// WrittenChunk is a piece of a file the run's commands wrote in its tree.
++	WrittenChunk *WrittenChunk `json:"written_chunk,omitempty"`
+ 	// Data is a piece of a run's raw output or of its tree.
+ 	Data []byte `json:"data,omitempty"`
+ }
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index 2286aa578..c5437e057 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -66,6 +66,9 @@ Each clause below names what holds it.
+   Under the SSH transport the farm dials a port on its own loopback,
+   which the reverse forward of the SSH session the hub's listener keeps carries to the listener.
+ - Which of the caller's files travel: held by review alone; no test enforces it.
++- What travels back: the run's output, its result, its JUnit file and the files its commands wrote in the tree.
++  The caller copies those files into its worktree through an `os.Root` of it, so no write leaves the worktree;
++  held by review alone.
+ 
+ ## Tented gate calls
+ 
