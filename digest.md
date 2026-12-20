@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:57:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:58:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 landing-batch-ke-followup-377eee
@@ -1755,6 +1755,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 08:58 settle by ly:triage: the triage agent settled its line: tasks made: `landing-batch-ke-followup-377eee` (`landing-batch-ke-followup-377eee`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `landing-batch-ke-followup-377eee`, because Made the lone enhancement note a darn task with profile solid, since it changes how landings reach the parent branch, set the five waits the line names and released it.
 - 12-20 08:56 settle by ly:AUTONOMY: started the triage agent ly:triage over landing-batch-ke-followup-377eee, because the note-to-task row gives the module the line's notes
 - 12-20 08:42 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 08:40 board-write by operator: changed T4 driftcli-repeats-engine-cases: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; changed T38 farm-ram-root-from-memory: depends_on; changed T13 beam-orch-strand-unlisted-name: depends_on; changed T2 farm-vet-truncated-cgo-file: depends_on; removed T19 test-cut-cli-misc; removed T29 test-fold-runpusher; removed T31 test-fold-preflight
