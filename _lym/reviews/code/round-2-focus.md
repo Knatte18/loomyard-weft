@@ -1,0 +1,7 @@
+---
+round: 2
+focus:
+  - "Untracked code-side .lym after Preflight: the exemption was made in internal/fabricengine/warpclean.go (Clean, called from Preflight's CheckResolved in internal/preflight/preflight.go). verifytree.DirtyPaths (internal/verifytree/verify.go) reads git status separately and feeds verifytree.Verify, internal/loomshed/cleangate.go, internal/loomshed/verifygate.go, internal/loomcli/landingdeps.go, internal/loomcli/samplerwiring.go and internal/websterengine/gitwrap.go. Settle whether a run whose .lym exclude line is missing now gets past all of these, including a .lym under a subpath anchor, and whether namesWiredInSiblingWorktrees in internal/fabricengine/junction.go can still drop that line while a sibling's .lym is a real directory."
+  - "Other lym-owned entries: the board entry names .lym/ and the other lym-owned directories, and asks that a setup where one can be untracked be ignored or refused with its cause named. Settle what the check does for an untracked _lym link, .scratch link (internal/fabricengine/scratchlink.go) or configured pathspec junction whose info/exclude line is missing, that a tracked change at such a path still counts, and that the _lym/landing/summary.md design bullet agrees with the behaviour."
+  - "assertCodeSideDotLymIsExempt in internal/preflight/preflight_integration_test.go: settle whether the stripped exclude file is restored on every exit path, as its doc comment says, and whether the rows would fail if the untracked .lym were counted again by any check the change claims to cover."
+---

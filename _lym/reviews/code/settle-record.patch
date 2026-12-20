@@ -1,0 +1,454 @@
+diff --git a/internal/fabriccli/pushsyncstatus_integration_test.go b/internal/fabriccli/pushsyncstatus_integration_test.go
+index 0dbc42e0d..242287a28 100644
+--- a/internal/fabriccli/pushsyncstatus_integration_test.go
++++ b/internal/fabriccli/pushsyncstatus_integration_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -232,6 +233,7 @@ func TestCommand_PushAndSyncFlow(t *testing.T) {
+ 	// Both bare upstreams sit at their local checkout's HEAD, and nothing is reported as skipped.
+ 	// Bare "lym fabric unwire" in the pair then exits 0 with "applied":false and no mutation.
+ 	// "unwire --apply" then reports "applied":true, and removing the unwired pair exits 0.
++	// The unwire keeps git ignoring the prime's `.lym`, a real directory by then.
+ 	// The step copies a hub of its own that already holds the pair, so the later steps never see it.
+ 	t.Run("PushAndUnwireATaskPair", func(t *testing.T) {
+ 		const slug = hubforge.TemplatePairSlug
+@@ -272,6 +274,17 @@ func TestCommand_PushAndSyncFlow(t *testing.T) {
+ 			t.Errorf("bare unwire envelope mutations = %v; want none\noutput: %s", mutations, output)
+ 		}
+ 
++		primeDotLym := filepath.Join(h.PrimeWorktree(), lymdirs.DotLymDirName)
++		if err := fslink.Remove(primeDotLym); err != nil {
++			t.Fatalf("remove link %s: %v", primeDotLym, err)
++		}
++		if err := os.Mkdir(primeDotLym, 0o755); err != nil {
++			t.Fatalf("mkdir %s: %v", primeDotLym, err)
++		}
++		if err := os.WriteFile(filepath.Join(primeDotLym, "record"), []byte("record\n"), 0o644); err != nil {
++			t.Fatalf("WriteFile: %v", err)
++		}
++
+ 		code, output = runFabric(t, pairWarp, "unwire", "--apply")
+ 		if code != 0 {
+ 			t.Fatalf("Execute(unwire --apply) = %d; want 0\noutput: %s", code, output)
+@@ -279,6 +292,9 @@ func TestCommand_PushAndSyncFlow(t *testing.T) {
+ 		if applied, _ := envelope.RequireOK(t, output).Raw["applied"].(bool); !applied {
+ 			t.Errorf("unwire --apply envelope applied = false; want true\noutput: %s", output)
+ 		}
++		if status := strings.TrimSpace(gitkit.GitStatusPorcelain(t, h.PrimeWorktree())); status != "" {
++			t.Errorf("prime git status --porcelain after the pair's unwire = %q; want empty", status)
++		}
+ 
+ 		if code, output := runFabric(t, h.PrimeWorktree(), "remove", slug); code != 0 {
+ 			t.Fatalf("Execute(remove) of the unwired pair = %d; want 0\noutput: %s", code, output)
+diff --git a/internal/fabriccore/cleanreason.go b/internal/fabriccore/cleanreason.go
+index 27cacb980..6c18a35ef 100644
+--- a/internal/fabriccore/cleanreason.go
++++ b/internal/fabriccore/cleanreason.go
+@@ -4,10 +4,12 @@ package fabriccore
+ 
+ import "strings"
+ 
+-// CleanReason words why a pair is not clean from the dirty status of each side.
++// CleanReason words why a pair is not clean from the dirty status of each side and the code side's unexcluded links.
++// unexcludedLinks holds the repository-relative paths of lym's own links that git lists as untracked.
++// Their reason names the exclude lines to add, since committing or deleting a link would be wrong.
+ // An empty status means that side is clean, and an empty result means the pair is clean.
+-// Both reasons join with "; ", code first, so an operator reads them as one line.
+-func CleanReason(codeDirty, recordsDirty string) string {
++// The reasons join with "; ", code first and links last, so an operator reads them as one line.
++func CleanReason(codeDirty, recordsDirty string, unexcludedLinks []string) string {
+ 	var reasons []string
+ 	if codeDirty != "" {
+ 		reasons = append(reasons, "uncommitted code changes: "+codeDirty)
+@@ -15,5 +17,13 @@ func CleanReason(codeDirty, recordsDirty string) string {
+ 	if recordsDirty != "" {
+ 		reasons = append(reasons, "uncommitted state changes under `_lym`: "+recordsDirty)
+ 	}
++	if len(unexcludedLinks) > 0 {
++		lines := make([]string, len(unexcludedLinks))
++		for i, link := range unexcludedLinks {
++			lines[i] = "/" + link
++		}
++		reasons = append(reasons, "lym's own links that git does not ignore: "+strings.Join(unexcludedLinks, ", ")+
++			"; add the lines "+strings.Join(lines, ", ")+" to the repository's info/exclude, neither commit nor delete the links, then re-step")
++	}
+ 	return strings.Join(reasons, "; ")
+ }
+diff --git a/internal/fabriccore/cleanreason_test.go b/internal/fabriccore/cleanreason_test.go
+index 2674941cc..2252659ba 100644
+--- a/internal/fabriccore/cleanreason_test.go
++++ b/internal/fabriccore/cleanreason_test.go
+@@ -16,22 +16,29 @@ func TestCleanReason(t *testing.T) {
+ 	tests := []struct {
+ 		name                string
+ 		codeDirty, recDirty string
++		links               []string
+ 		want                string
+ 	}{
+-		{"BothCleanGivesNoReason", "", "", ""},
+-		{"CodeSideOnly", "?? untracked.txt", "", "uncommitted code changes: ?? untracked.txt"},
+-		{"StateSideOnly", "", "?? untracked.txt", "uncommitted state changes under `_lym`: ?? untracked.txt"},
++		{"BothCleanGivesNoReason", "", "", nil, ""},
++		{"CodeSideOnly", "?? untracked.txt", "", nil, "uncommitted code changes: ?? untracked.txt"},
++		{"StateSideOnly", "", "?? untracked.txt", nil, "uncommitted state changes under `_lym`: ?? untracked.txt"},
+ 		{
+ 			"BothJoinCodeFirst",
+-			"?? a.txt", "?? b.txt",
++			"?? a.txt", "?? b.txt", nil,
+ 			"uncommitted code changes: ?? a.txt; uncommitted state changes under `_lym`: ?? b.txt",
+ 		},
++		{
++			"LinksJoinLastWithTheirExcludeLines",
++			"?? a.txt", "", []string{"sub/.scratch", "sub/_lym"},
++			"uncommitted code changes: ?? a.txt; lym's own links that git does not ignore: sub/.scratch, sub/_lym; " +
++				"add the lines /sub/.scratch, /sub/_lym to the repository's info/exclude, neither commit nor delete the links, then re-step",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := fabriccore.CleanReason(tt.codeDirty, tt.recDirty); got != tt.want {
+-				t.Errorf("CleanReason(%q, %q) = %q; want %q", tt.codeDirty, tt.recDirty, got, tt.want)
++			if got := fabriccore.CleanReason(tt.codeDirty, tt.recDirty, tt.links); got != tt.want {
++				t.Errorf("CleanReason(%q, %q, %q) = %q; want %q", tt.codeDirty, tt.recDirty, tt.links, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/fabriccore/excludelines.go b/internal/fabriccore/excludelines.go
+index 2e94ab0ec..43ef96d87 100644
+--- a/internal/fabriccore/excludelines.go
++++ b/internal/fabriccore/excludelines.go
+@@ -22,16 +22,16 @@ type SiblingFacts struct {
+ 	// AnchorError is the failure to read the worktree's anchor, empty when AnchorRel was read.
+ 	AnchorError string
+ 	AnchorRel   string
+-	// Linked holds the names that stand as links in the worktree's own anchored directory.
+-	Linked map[string]bool
++	// Needed holds the names whose exclude line the worktree's own anchored directory still needs.
++	Needed map[string]bool
+ 	// ScratchPresent reports that an entry, a link or not, stands at the census's anchored `.scratch` path.
+ 	// ScratchError is the failure to inspect that path.
+ 	ScratchPresent bool
+ 	ScratchError   string
+ }
+ 
+-// NamesWiredInSiblings returns the names among names that another worktree still links at anchorRel.
+-// A sibling at another anchor links at another path, so it holds no line of anchorRel.
++// NamesWiredInSiblings returns the names among names whose line another worktree still needs at anchorRel.
++// A sibling at another anchor has its entries at other paths, so it holds no line of anchorRel.
+ // A census that could not list the worktrees reports every name as wired.
+ // So does a census that holds a sibling whose anchor could not be read.
+ // Keeping a dead line costs a stale line in a file only lym writes.
+@@ -41,7 +41,7 @@ func NamesWiredInSiblings(census SiblingCensus, anchorRel string, names []string
+ 	wired := make(map[string]bool, len(names))
+ 	for _, name := range names {
+ 		wired[name] = unread || slices.ContainsFunc(census.Siblings, func(sibling SiblingFacts) bool {
+-			return filepath.Clean(sibling.AnchorRel) == filepath.Clean(anchorRel) && sibling.Linked[name]
++			return filepath.Clean(sibling.AnchorRel) == filepath.Clean(anchorRel) && sibling.Needed[name]
+ 		})
+ 	}
+ 	return wired
+@@ -102,7 +102,7 @@ func WithoutExcludeLines(content string, strip map[string]bool) string {
+ }
+ 
+ // ExcludeLinesToStrip returns the exclude lines an unwire of names at anchorRel may remove.
+-// sameAnchor holds the names another worktree still links at the same anchored path.
++// sameAnchor holds the names whose line another worktree still needs at the same anchored path.
+ // Their lines stay, because the exclude file is shared by every worktree of the repository.
+ func ExcludeLinesToStrip(anchorRel string, names []string, sameAnchor map[string]bool) map[string]bool {
+ 	strip := make(map[string]bool)
+diff --git a/internal/fabriccore/excludelines_test.go b/internal/fabriccore/excludelines_test.go
+index 198cab2ab..f8d319b0d 100644
+--- a/internal/fabriccore/excludelines_test.go
++++ b/internal/fabriccore/excludelines_test.go
+@@ -55,7 +55,7 @@ func TestExcludeLines(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+ 			name, anchorRel string
+-			// sameAnchor is the names a sibling still links at the same anchored path.
++			// sameAnchor is the names whose line a sibling still needs at the same anchored path.
+ 			sameAnchor    map[string]bool
+ 			content, want string
+ 		}{
+@@ -75,9 +75,9 @@ func TestExcludeLines(t *testing.T) {
+ 	t.Run("SiblingCensus", func(t *testing.T) {
+ 		t.Parallel()
+ 		linked := func(anchorRel string, names ...string) fabriccore.SiblingFacts {
+-			sibling := fabriccore.SiblingFacts{AnchorRel: anchorRel, Linked: map[string]bool{}}
++			sibling := fabriccore.SiblingFacts{AnchorRel: anchorRel, Needed: map[string]bool{}}
+ 			for _, name := range names {
+-				sibling.Linked[name] = true
++				sibling.Needed[name] = true
+ 			}
+ 			return sibling
+ 		}
+diff --git a/internal/fabricengine/junction.go b/internal/fabricengine/junction.go
+index d024a5c03..23130f324 100644
+--- a/internal/fabricengine/junction.go
++++ b/internal/fabricengine/junction.go
+@@ -6,8 +6,10 @@ package fabricengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -442,21 +444,31 @@ func unseedGitExclude(rec *Mutations, reader *snapshotReader, l *lymcwd.Location
+ 	return changed, nil
+ }
+ 
+-// namesWiredInSiblingWorktrees returns the names another worktree of this repo still links, each read at its own anchor.
++// namesWiredInSiblingWorktrees returns the names whose exclude line another worktree of this repo still needs.
++// Each name is read at that worktree's own anchor.
++// A junction's line is needed while the worktree links it.
++// A never-committed structural name's line is needed while any entry stands there.
++// lym writes a real directory at that path before wiring links it.
+ // It keeps one worktree's unwire from dirtying every sibling, since the exclude file is repo-wide.
+ func namesWiredInSiblingWorktrees(l *lymcwd.Location, slug string, names []string) map[string]bool {
+ 	siblings, err := siblingWorktreePaths(l, slug)
+ 	census := fabriccore.SiblingCensus{ListFailed: err != nil}
+ 	for _, entryPath := range siblings {
+-		sibling := fabriccore.SiblingFacts{Linked: map[string]bool{}}
++		sibling := fabriccore.SiblingFacts{Needed: map[string]bool{}}
+ 		named, err := lymcwd.NamedWorktree(l.HubPath, filepath.Base(entryPath))
+ 		if err != nil {
+ 			sibling.AnchorError = err.Error()
+ 		} else {
+ 			sibling.AnchorRel = named.AnchorRel
+ 			for _, name := range names {
+-				isLink, linkErr := fslink.IsLink(filepath.Join(entryPath, named.AnchorRel, name))
+-				sibling.Linked[name] = linkErr == nil && isLink
++				entry := filepath.Join(entryPath, named.AnchorRel, name)
++				if slices.Contains(fabriclayout.StructuralNeverCommittedDirs(), name) {
++					_, statErr := os.Lstat(entry)
++					sibling.Needed[name] = !errors.Is(statErr, fs.ErrNotExist)
++					continue
++				}
++				isLink, linkErr := fslink.IsLink(entry)
++				sibling.Needed[name] = linkErr == nil && isLink
+ 			}
+ 		}
+ 		census.Siblings = append(census.Siblings, sibling)
+diff --git a/internal/fabricengine/warpclean.go b/internal/fabricengine/warpclean.go
+index 05c28e2db..e8198fd29 100644
+--- a/internal/fabricengine/warpclean.go
++++ b/internal/fabricengine/warpclean.go
+@@ -5,22 +5,33 @@ package fabricengine
+ import (
+ 	"fmt"
+ 	"os"
++	"path"
+ 	"path/filepath"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ )
+ 
+ // Clean reports whether both the warp and weft worktrees have no dirty paths, including untracked files.
++// The warp check ignores the never-committed structural directories at the anchor and everything beneath them:
++// lym writes them itself, and a missing exclude line must not make them read as code changes.
++// An untracked link at the anchor into the pair's weft worktree is dirty, with a reason naming its missing exclude line.
+ // The weft-side check is skipped when the weft worktree does not exist.
+ // weftExempt names anchor-relative weft paths, or git pathspec globs.
+ // The weft check ignores them and everything beneath them.
+ // It returns a non-empty reason when dirty, and a non-nil error for a system failure.
+ func Clean(l *lymcwd.Location, weftExempt ...string) (clean bool, reason string, err error) {
+ 	reader := newSnapshotReader(l.HubPath, nil)
+-	warpReason, err := dirtyReason(reader.repo(l.WorktreePath()), "git status --porcelain", l.WorktreePath())
++	warpExempt := exemptPathspec(l.AnchorRel, fabriclayout.StructuralNeverCommittedDirs())
++	warpReason, err := dirtyReason(reader.repo(l.WorktreePath()), "git status --porcelain", l.WorktreePath(), warpExempt...)
++	if err != nil {
++		return false, "", err
++	}
++	warpReason, unexcluded, err := splitUntrackedRecordsLinks(l, warpReason)
+ 	if err != nil {
+ 		return false, "", err
+ 	}
+@@ -35,10 +46,40 @@ func Clean(l *lymcwd.Location, weftExempt ...string) (clean bool, reason string,
+ 		return false, "", statErr
+ 	}
+ 
+-	reason = fabriccore.CleanReason(warpReason, weftReason)
++	reason = fabriccore.CleanReason(warpReason, weftReason, unexcluded)
+ 	return reason == "", reason, nil
+ }
+ 
++// splitUntrackedRecordsLinks splits the warp's `git status --porcelain` output.
++// links holds the path of each untracked entry that is a link at the anchor into the pair's weft worktree.
++// rest holds every other entry.
++// A tracked change at such a path is no untracked entry, so it stays in rest.
++func splitUntrackedRecordsLinks(l *lymcwd.Location, status string) (rest string, links []string, err error) {
++	var kept []string
++	for _, line := range strings.Split(status, "\n") {
++		rel, untracked := strings.CutPrefix(line, "?? ")
++		if untracked && path.Dir(rel) == filepath.ToSlash(filepath.Clean(l.AnchorRel)) {
++			link := filepath.Join(l.WorktreePath(), filepath.FromSlash(rel))
++			isLink, err := fslink.IsLink(link)
++			if err != nil {
++				return "", nil, fmt.Errorf("islink %s: %w", link, err)
++			}
++			if isLink {
++				owned, err := linkIsFabricOwned(l, filepath.Base(l.WorktreePath()), link)
++				if err != nil {
++					return "", nil, err
++				}
++				if owned {
++					links = append(links, rel)
++					continue
++				}
++			}
++		}
++		kept = append(kept, line)
++	}
++	return strings.Join(kept, "\n"), links, nil
++}
++
+ func exemptPathspec(anchorRel string, exempt []string) []string {
+ 	if len(exempt) == 0 {
+ 		return nil
+diff --git a/internal/preflight/doc.go b/internal/preflight/doc.go
+index 116610398..c6474348b 100644
+--- a/internal/preflight/doc.go
++++ b/internal/preflight/doc.go
+@@ -20,6 +20,8 @@
+ // and the friction directory's reflection archives.
+ // Counting them would make a run refuse its own bookkeeping on every re-step.
+ // Everything else under `_lym` still counts.
++// On the code side it skips the anchor's `.lym`, which git never tracks, even when no exclude line hides it.
++// lym's other links that no exclude line hides still fail the check, with a reason naming the lines to add.
+ //
+ // A composing orchestrator reads this doc instead of repeating the contract in its own package doc.
+ //
+diff --git a/internal/preflight/preflight_integration_test.go b/internal/preflight/preflight_integration_test.go
+index 404cec6ac..89f2ce31c 100644
+--- a/internal/preflight/preflight_integration_test.go
++++ b/internal/preflight/preflight_integration_test.go
+@@ -20,6 +20,7 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+@@ -445,6 +446,59 @@ func assertLymOwnStateIsExempt(t *testing.T, h *hubforge.Hub) {
+ 	}
+ }
+ 
++// assertCodeSideLymEntriesAreJudged removes the code side's exclude lines of lym's own entries at the anchor.
++// Git then lists each of them as untracked.
++// It asserts that the worktree-clean check refuses the links with the lines to add, and never names `.lym`.
++// It restores the exclude file when the test ends, whether or not the assertions hold.
++func assertCodeSideLymEntriesAreJudged(t *testing.T, h *hubforge.Hub) {
++	t.Helper()
++	l := h.Location
++
++	excludePath := gitkit.Git(t, h.PrimeWorktree(), "rev-parse", "--git-path", "info/exclude")
++	if !filepath.IsAbs(excludePath) {
++		excludePath = filepath.Join(h.PrimeWorktree(), excludePath)
++	}
++	original, err := os.ReadFile(excludePath)
++	if err != nil {
++		t.Fatalf("read %s: %v", excludePath, err)
++	}
++	// In git status's own order.
++	names := []string{".lym", ".scratch", "_extra", lymdirs.LymDirName}
++	strip := map[string]bool{}
++	var untracked []string
++	for _, name := range names {
++		strip[fabriccore.ExcludePattern(l.AnchorRel, name)] = true
++		untracked = append(untracked, "?? "+filepath.ToSlash(filepath.Join(l.AnchorRel, name)))
++	}
++	if err := os.WriteFile(excludePath, []byte(fabriccore.WithoutExcludeLines(string(original), strip)), 0o644); err != nil {
++		t.Fatalf("write %s: %v", excludePath, err)
++	}
++	t.Cleanup(func() {
++		if err := os.WriteFile(excludePath, original, 0o644); err != nil {
++			t.Errorf("restore %s: %v", excludePath, err)
++		}
++	})
++	want := strings.Join(untracked, "\n")
++	if status := strings.TrimSpace(gitkit.GitStatusPorcelain(t, h.PrimeWorktree())); status != want {
++		t.Fatalf("git status --porcelain = %q; want %q with the exclude lines gone", status, want)
++	}
++	report, err := preflight.CheckResolved(l)
++	if err != nil {
++		t.Fatalf("CheckResolved: %v", err)
++	}
++	assertCheckSet(t, report, preflight.CheckWorktreeClean)
++	prefix := ""
++	if l.AnchorRel != "." {
++		prefix = filepath.ToSlash(l.AnchorRel) + "/"
++	}
++	wantReason := "lym's own links that git does not ignore: " + prefix + ".scratch, " + prefix + "_extra, " + prefix + "_lym; " +
++		"add the lines /" + prefix + ".scratch, /" + prefix + "_extra, /" + prefix + "_lym " +
++		"to the repository's info/exclude, neither commit nor delete the links, then re-step"
++	if len(report.Failures) == 1 && report.Failures[0].Reason != wantReason {
++		t.Errorf("Reason = %q; want %q", report.Failures[0].Reason, wantReason)
++	}
++}
++
+ // writeFile writes a file at path, creating its directory.
+ func writeFile(t *testing.T, path string) {
+ 	t.Helper()
+@@ -642,7 +696,10 @@ func TestHub(t *testing.T) {
+ 		},
+ 		{
+ 			name: "lym's own state is exempt from worktree-clean",
+-			run:  func(t *testing.T) { assertLymOwnStateIsExempt(t, h) },
++			run: func(t *testing.T) {
++				assertLymOwnStateIsExempt(t, h)
++				assertCodeSideLymEntriesAreJudged(t, h)
++			},
+ 		},
+ 		{
+ 			// A subpath-anchored hub is validated on its merits rather than short-circuited.
+@@ -687,6 +744,7 @@ func TestCheckResolved_LymOwnStateIsExemptBelowASubpathAnchor(t *testing.T) {
+ 
+ 	h, _ := setupAnchoredFixture(t, "backend")
+ 	assertLymOwnStateIsExempt(t, h)
++	assertCodeSideLymEntriesAreJudged(t, h)
+ }
+ 
+ // TestOutsideAHub pins Check and ResolveMode where no hub geometry is reachable.
+diff --git a/internal/preflightshed/preflight.go b/internal/preflightshed/preflight.go
+index 9ffcda85b..102220663 100644
+--- a/internal/preflightshed/preflight.go
++++ b/internal/preflightshed/preflight.go
+@@ -45,6 +45,10 @@ func wayForward(report preflight.Report) string {
+ 	for _, f := range report.Failures {
+ 		switch f.Check {
+ 		case preflight.CheckWorktreeClean:
++			// A reason that names only lym's own links carries its own fix, and committing them would be wrong.
++			if strings.Contains(f.Reason, "lym's own links") && !strings.Contains(f.Reason, "uncommitted ") {
++				continue
++			}
+ 			add("commit or stash the code changes with git, and commit the _lym changes with `lym fabric commit`, then re-step")
+ 		case preflight.CheckFabricSync:
+ 			add("`lym fabric checkout` re-checks out the current branch and re-syncs the _lym side, then re-step")
+diff --git a/internal/preflightshed/wayforward_test.go b/internal/preflightshed/wayforward_test.go
+index de74feffd..0d9a86a04 100644
+--- a/internal/preflightshed/wayforward_test.go
++++ b/internal/preflightshed/wayforward_test.go
+@@ -21,6 +21,7 @@ func TestWayForward(t *testing.T) {
+ 		want    string
+ 	}{
+ 		{"WorktreeClean", preflight.Failure{Check: preflight.CheckWorktreeClean, Reason: "dirty"}, "lym fabric commit"},
++		{"WorktreeCleanOnlyLinks", preflight.Failure{Check: preflight.CheckWorktreeClean, Reason: "lym's own links that git does not ignore: _lym"}, ""},
+ 		{"FabricSync", preflight.Failure{Check: preflight.CheckFabricSync, Reason: "off branch"}, "lym fabric checkout"},
+ 		{"FabricReady", preflight.Failure{Check: preflight.CheckFabricReady, Reason: "no _lym worktree"}, "lym fabric reconcile"},
+ 		{"Junction", preflight.Failure{Check: preflight.CheckJunction, Reason: "broken link"}, "lym fabric reconcile"},
