@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:42:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:42:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 gitshim-commit-speed
 
+- 12-20 10:42 board-write by ly:orch: changed F1 gitshim-commit-speed: parked, because Operator asked to park F1
 - 12-20 10:42 board-write by ly:orch: created F1 gitshim-commit-speed (note), because Operator asked to file the orch's ideas for speeding up shim commits as an F note
 
 ## tenter-start-label-attribution
