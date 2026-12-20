@@ -1,0 +1,30 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "d1e08ea5bb128f78519f4d082daa36c6eaf4026a",
+  "added_decisions": [
+    {
+      "title": "Deletion goes by the redundancy report, one card per package",
+      "digest": "7a96d97767cd46767419be8c3995ffc92fa625cb3a51157ae05dde5af4dcd5b4"
+    },
+    {
+      "title": "The redundancy-report deletion runs per tier range, off the tracked report, and is proved by the before-cut list",
+      "digest": "33bf6f9f7022a52e062b16bc99865decd6abc6cec8a1386bae2bc095b35865ec"
+    },
+    {
+      "title": "The redundancy report runs per task with tier tags into its own scratch file",
+      "digest": "8117e488a225cca3eb6e283aa9e4adc8abb222160efec246f6119d3fea3e9289"
+    },
+    {
+      "title": "D2 moves no function for the configured-dir, parent-orch and root-hold families",
+      "digest": "0fb74607fd228638228c40d56c006e5afb7392359f377225835fcb3c8dd00cd2"
+    },
+    {
+      "title": "No test seam for a granted or waited lease through farmserve's Run in tier0",
+      "digest": "3b396694382dd44c89c8f0ae02c95bf13ae962d04d3f07ba92540239fe9bac8b"
+    }
+  ],
+  "ruling_digests": [
+    "18b60c64e8d82b946d241453a24eb6268f2deba4470a4abdc4575c3cad01a563"
+  ]
+}
