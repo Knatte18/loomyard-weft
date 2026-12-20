@@ -1,0 +1,17 @@
+{
+  "slug": "test-cut-shed",
+  "handle": "T15",
+  "title": "Replace the shed packages' narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "1c56e8f40146a4a90b9e4dc90f046d643ac95aa9",
+  "landing_time": "2026-12-20T09:56:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
