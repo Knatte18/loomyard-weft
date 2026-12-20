@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:49:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:49:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-start-label-attribution
 
+- 12-20 10:49 settle by ly:RELAY: dropped the run-watch item of tenter-start-label-attribution, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-20 10:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 10:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-20 10:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F5: keep the code; a start with no label, such as an older lym's, is still alerted on by every hub's prime under the may-be-another-hub wording, since its hub cannot be told and dropping it would hide a spent budget. The ruling leaves no fixer work, but the judge's round-1 verdict is CONTINUE on gating F1, the fixer's F1-F7 fixes are unreviewed and the verify gate has not run, so the round is not accepted; round 2 re-reviews them.
