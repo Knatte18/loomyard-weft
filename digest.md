@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:30:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:30:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-launch-lacks-file-entries
@@ -1766,6 +1766,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 09:30 board-write by operator: changed T10 heddle-launch-lacks-file-entries: depends_on; removed T13 beam-orch-strand-unlisted-name; removed T7 loop-exited-names-finished-step
 - 12-20 09:24 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; removed T17 test-cut-loom-plan
 - 12-20 09:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-20 09:04 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
