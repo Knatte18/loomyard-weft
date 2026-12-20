@@ -843,7 +843,19 @@
         532
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "farm-gate-drops-update-files",
+        "lym-long-lived-heap-cut",
+        "gate-test-output-hint",
+        "finalize-unrun-gate-escalation",
+        "cost-finding-baseline-provenance",
+        "farm-vet-truncated-cgo-file",
+        "farm-skew-refusal-way-forward",
+        "landing-lock-held-through-outage",
+        "remove-card-ranged-references",
+        "landing-batch-ke-followup-377eee",
+        "card-gate-stale-fixer-reply"
+      ],
       "touches": [
         "internal/planglyph",
         "internal/loomcli/validate.go"
@@ -853,7 +865,7 @@
       "body": "Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).\n\n**What happened.** From the note: \"`lym loom validate-plan` could not get a gate slot within its one-minute wait on two tries and fell back to the import-path scan for caller-uncovered.\"\n\n**Why it is abnormal.** On a busy hub the caller-uncovered check silently depends on load: the plan is judged by the weaker scan instead of the intended one, and a retry hits the same limit.\n\n**What to do.** Queue for the slot longer, or run the check without a gate slot, and make the result say clearly that it is the weaker one.\n\nProvenance: test-cut-cli-misc/burler-plan-r1.md\n",
       "status": "draft",
       "created": "2026-12-20T10:03:23Z",
-      "revised": "2026-12-20T10:04:49Z",
+      "revised": "2026-12-20T10:05:17Z",
       "profile": "light"
     },
     {
