@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:47:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:47:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## test-fold-preflight
-
-- 12-20 07:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-shedcli
 
+- 12-20 07:47 settle by ly:orch: decision add: Repeat the after measurement once after a farm build fault, because The failure is a truncated cgo file in a third-party package the diff never touches, a farm build-cache fault rather than a measurement; the Measure rule is about one figure, not one attempt at one.
 - 12-20 07:47 settle by ly:RELAY: handed question #10464 on to ly:orch, because the answerer escalated: The records do not allow a second measurement call, and do not say whether the change may land without after figures. The entry's Measure section (decision-record.md line 20) allows that "after is one call" and bars any call on this machine, and the decision record adds no entry that changes this. The timed-host rule (`lym gate timed-host-rule`, --host farm) says a repeat counts among the allowed calls, and one that would pass the limit is reported to the parent instead. So a repeat would widen the run's scope, and landing with the after figures unmeasured would drop what line 20 requires. The choice is the parent's. The asker reports the one call ran on farm:septim and exited 1 with 0 test binaries started, on a vet failure of the cgo package github.com/tree-sitter/tree-sitter-typescript/bindings/go (log _bolt/.lym/gate/runs/20261220T074658Z-tier2-303682.log), so it produced no figures.
 - 12-20 07:47 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-20 07:47 settle by ly:RELAY: started an answerer for question #10464 from ly:test-fold-shedcli:darn, because an answerer reads the run's records before its question reaches the orch
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T30 test-fold-shedcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T30 test-fold-shedcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T30 test-fold-shedcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
+
+## test-fold-preflight
+
+- 12-20 07:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-runpusher
 
