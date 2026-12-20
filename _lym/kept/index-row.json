@@ -1,0 +1,16 @@
+{
+  "slug": "test-fold-hubgeom",
+  "handle": "T24",
+  "title": "Fold hubgeom tests into a few broad flows that build fixtures once",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ccb5d1ad596db0594f1287b9096716bda72546f9",
+  "landing_time": "2026-12-20T07:50:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
