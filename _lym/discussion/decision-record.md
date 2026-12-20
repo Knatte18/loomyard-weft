@@ -28,3 +28,9 @@ The ten hub holds `loomyard-frozen`, a standalone clone of the loomyard reposito
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-71d0b8 -->
+- Ruled by arbiter on 2026-12-20, on finding F2, at round 1 at Code-Bouncer of run prime-of-hub-picks-foreign-clone: Option (b). The records-sibling test, with a main worktree inside the hub, meets the first Wanted bullet, and the registry route is not built. A route matching the hub's registry repository would admit a frozen clone of that same repository, which the bullet asks to skip. The accepted gap: a prime with no records sibling now gets the zero-prime refusal, and that refusal names the restore.
+<!-- /lym:ruling arbiter-r1-71d0b8 -->
