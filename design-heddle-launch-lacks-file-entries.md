@@ -2,6 +2,8 @@
 
 `heddle-launch-lacks-file-entries` · Task · bug, heddle, shuttle · draft
 
+Depends on: [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md)
+
 Imported from [issue #526](https://github.com/Knatte18/loomyard/issues/526).
 
 ## What happened
