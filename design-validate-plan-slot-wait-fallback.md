@@ -1,6 +1,6 @@
 # validate-plan falls back to the import-path scan when no gate slot frees within a minute
 
-`validate-plan-slot-wait-fallback` · Note · bug, loom, quarry, gate
+`validate-plan-slot-wait-fallback` · Task · bug, loom, quarry, gate · draft
 
 Imported from [issue #532](https://github.com/Knatte18/loomyard/issues/532).
 
