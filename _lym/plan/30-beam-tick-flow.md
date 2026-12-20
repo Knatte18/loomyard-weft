@@ -1,7 +1,7 @@
 # Card 30 — beam-tick-flow
 
 **Create:**
-- `plan:internal/beamcli#TestHubDobbyDeps_TickFlow` -> `func TestHubDobbyDeps_TickFlow(t *testing.T)`
+- `internal/beamcli#TestHubDobbyDeps_TickFlow`
 
 **Delete:**
 - `internal/beamcli#TestHubDobbyDeps_TicksStartThePrimesPushersAndRunEveryModule`

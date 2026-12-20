@@ -203,3 +203,18 @@ For card 33's list, the four deleted tests are each held by rows of that flow.
 
 Reads:
 - `internal/beamcli/cli_integration_test.go`: the tier1 refusal flow over the BeamHub and TaskHub templates, one row per verb case
+
+## Batch 30-beam-tick-flow, attempt 1
+
+Card 30: TestHubDobbyDeps_TickFlow (internal/beamcli/dobbydeps_integration_test.go) holds the five deleted tests and TestHubDobbyDeps_RunLinesGoOutThroughTheRelay as subtests.
+Its run-settings step uses task1 as the beam on the task hub, where the deleted test used beam b.
+orchMailHub is deleted from the rig: the flow starts the prime orch only after its no-daemon tenting case, and nothing else used it.
+creel takes mail for a program only after it has posted or read, so the flow has the Slack relay read once before the reminder posts.
+Card 31: TestHubLandDeps_Flow (deps_integration_test.go) holds the five deps tests and TestHubDobbyDeps_LandingSeamsOverOneRig.
+It resets the conflicting and lost-landing commits between steps so the dobby can still land the beam.
+A card gate can start a cold fixer that leaves its edit uncommitted: check the diff and run gofmt -l before committing.
+
+Reads:
+- `internal/beamcli/dobbydeps_integration_test.go`: TestHubDobbyDeps_TickFlow and the package's other tier1 dobby tests
+- `internal/beamcli/deps_integration_test.go`: TestHubLandDeps_Flow, the landing seams flow over landingHub
+- `internal/beamcli/hubtemplates_integration_test.go`: the tier1 rig: hub templates, creel daemon, prime orch, mail readers and hub file helpers

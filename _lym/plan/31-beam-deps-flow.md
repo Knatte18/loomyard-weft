@@ -1,7 +1,7 @@
 # Card 31 — beam-deps-flow
 
 **Create:**
-- `plan:internal/beamcli#TestHubLandDeps_Flow` -> `func TestHubLandDeps_Flow(t *testing.T)`
+- `internal/beamcli#TestHubLandDeps_Flow`
 
 **Delete:**
 - `internal/beamcli#TestHubLandDeps_PushBeamRefusesWhileTheBeamHoldsLandings`

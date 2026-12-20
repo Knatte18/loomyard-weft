@@ -1,7 +1,7 @@
 {
   "runGuid": "89cd42b86f457f4359d7f1bf39b00dea",
   "planRecordsCommit": "addc9b27a9412dcf76703e1031b04446c448c733",
-  "planFingerprint": "d52f0454fcc0f23faf3f90f44777b4305072ded2a0a7e817c86946e9058158ae",
+  "planFingerprint": "977abce5e0b00487ef12c6003438ab4285f2ce47a6ee8bb7097974f6d710eb45",
   "planFileHashes": {
     "00-overview.md": "8e59048ecb035bc90e271b36891f332f929c4efc8b03869202ff6df615193275",
     "01-cmd-wiring-table.md": "89105962321020184aa639fdfa550f85e767d3387cad40e81d374fd872e2856c",
@@ -33,8 +33,8 @@
     "27-beam-dobby-rules.md": "869f92bb5ce20d0fb8b38fc2a139f6d58600ee3985e7d5b59b8cca2c413fe7ac",
     "28-beam-land-rules.md": "1b25f81fe39ae3aff47e6092ce0a93051b24da495f95ed6a1cf237489e6ebda8",
     "29-beam-cli-flow.md": "b5c48ae6654706d768bb3365e9fe7a96e624990ae8e16786bed53b3591b0b22e",
-    "30-beam-tick-flow.md": "c5a40c9fedcd009f876ad331b0e43e181dc529c42677b2dafb9d7564cd836b09",
-    "31-beam-deps-flow.md": "1529724df4030182cbb0ce6eefedd4f8546865fceb11bd9fe5fedfc3b4cd7673",
+    "30-beam-tick-flow.md": "e866893e60497869fd4a989ada31c7385b5e0fe76081b5c0bdab9e0858a37e3a",
+    "31-beam-deps-flow.md": "5d9367a31789ef987925a960e86021cda22927f8dbc9feb7081e59a3aa55e251",
     "32-beam-teardown-flow.md": "26a54472d90d53c7789053cab10eb3e6ef7c59ab3608937bbaf0fe6adc2d9d32",
     "33-beam-cut.md": "dbd8629db114421d062b56fa74cfd6f9cf076f0641b4d9b5ef876672eb46cfd8"
   },
@@ -1430,6 +1430,35 @@
         "756d0bcf294a9923a5968fdf934311a0d870b359"
       ]
     },
+    "30": {
+      "slug": "beam-tick-flow",
+      "cards": [
+        "30-beam-tick-flow",
+        "31-beam-deps-flow"
+      ],
+      "cardHashes": {
+        "30-beam-tick-flow": "e866893e60497869fd4a989ada31c7385b5e0fe76081b5c0bdab9e0858a37e3a",
+        "31-beam-deps-flow": "5d9367a31789ef987925a960e86021cda22927f8dbc9feb7081e59a3aa55e251"
+      },
+      "startSha": "612e74ea7e3cb0d328143944450680448672e3ae",
+      "kind": "strand",
+      "spawnedAt": "2026-12-19T21:28:20Z",
+      "begunAt": "2026-12-19T21:28:20Z",
+      "endedAt": "2026-12-20T07:26:07Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "30-beam-tick-flow",
+        "status": "done",
+        "head_sha": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288",
+        "deviations": [
+          "internal/beamcli/hubtemplates_integration_test.go"
+        ]
+      },
+      "cardShas": [
+        "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288"
+      ]
+    },
     "7": {
       "slug": "farm-rig",
       "cards": [
@@ -1668,6 +1697,16 @@
       "strandName": "ly:test-cut-cli-misc:weaver",
       "outcome": "done",
       "beganAt": "2026-12-19T21:25:08Z"
+    },
+    {
+      "batch": 30,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-cli-misc/_lym/weaver/reports/30-beam-tick-flow-a1.yaml",
+      "strandGuid": "583319610ea76cd09b22532e6ef6e021",
+      "strandName": "ly:test-cut-cli-misc:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-19T21:28:20Z"
     }
   ],
   "batchEnds": {
@@ -1684,8 +1723,9 @@
     "28": "2690ef980be15b1e03851419616515c074a4df9b",
     "29": "612e74ea7e3cb0d328143944450680448672e3ae",
     "3": "756d0bcf294a9923a5968fdf934311a0d870b359",
+    "30": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288",
     "7": "a6ea45368c3a588533992b5e787b68b811dd2dd7",
     "8": "0461aa3c91c723704f2b1585b447bd84bd1dfa10"
   },
-  "lastEnd": "612e74ea7e3cb0d328143944450680448672e3ae"
+  "lastEnd": "2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288"
 }

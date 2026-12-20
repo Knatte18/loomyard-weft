@@ -1,0 +1,17 @@
+status: OK
+head_sha: 2f479bb8ce1bb4ebab9a16b1d57c75ff8fbf5288
+journal: |
+  Card 30: TestHubDobbyDeps_TickFlow (internal/beamcli/dobbydeps_integration_test.go) holds the five deleted tests and TestHubDobbyDeps_RunLinesGoOutThroughTheRelay as subtests.
+  Its run-settings step uses task1 as the beam on the task hub, where the deleted test used beam b.
+  orchMailHub is deleted from the rig: the flow starts the prime orch only after its no-daemon tenting case, and nothing else used it.
+  creel takes mail for a program only after it has posted or read, so the flow has the Slack relay read once before the reminder posts.
+  Card 31: TestHubLandDeps_Flow (deps_integration_test.go) holds the five deps tests and TestHubDobbyDeps_LandingSeamsOverOneRig.
+  It resets the conflicting and lost-landing commits between steps so the dobby can still land the beam.
+  A card gate can start a cold fixer that leaves its edit uncommitted: check the diff and run gofmt -l before committing.
+reads:
+  - path: internal/beamcli/dobbydeps_integration_test.go
+    holds: "TestHubDobbyDeps_TickFlow and the package's other tier1 dobby tests"
+  - path: internal/beamcli/deps_integration_test.go
+    holds: "TestHubLandDeps_Flow, the landing seams flow over landingHub"
+  - path: internal/beamcli/hubtemplates_integration_test.go
+    holds: "the tier1 rig: hub templates, creel daemon, prime orch, mail readers and hub file helpers"
