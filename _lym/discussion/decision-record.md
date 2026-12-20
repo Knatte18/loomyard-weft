@@ -49,3 +49,7 @@ Provenance: test-cut-dobby-batten/loom-halt.md
 - Ruled by arbiter on 2026-12-20, on finding F3, at round 1 at Code-Bouncer of run heddle-launch-lacks-file-entries: Accept the gap: the lock-free read and the post-wait read keep a long-held Bolt lock from failing the launch, and naming the holder needs internal/lock to record one, outside this entry's touches.
   Follow-up work outside the run, filed as the board note heddle-launch-la-followup-827d24 (Name the Bolt checkout lock's holder).
 <!-- /lym:ruling arbiter-r1-827d24 -->
+
+<!-- lym:ruling parent-f673c6 -->
+- Ruled by parent on 2026-12-20, on finding F2: Option (a): rewrite read's doc comment in internal/heddleengine/render.go to say a whole read can see a Bolt pull's mid-replay checkout; no new lock across fabricengine.
+<!-- /lym:ruling parent-f673c6 -->
