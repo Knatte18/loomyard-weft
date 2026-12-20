@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:39:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:43:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-shedcli
 
+- 12-20 07:43 settle by ly:RELAY: started an answerer for question #10461 from ly:test-fold-shedcli:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-20 07:39 run-start by ly:DOBBY: started the run's first pass
 - 12-19 21:02 board-write by ly:orch: changed T30 test-fold-shedcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T30 test-fold-shedcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
