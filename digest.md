@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:06:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:06:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 heddle-launch-lacks-file-entries
@@ -1762,6 +1762,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 09:06 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-20 09:04 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 09:04 settle by ly:AUTONOMY: started the triage agent ly:triage over beam-ready-own-squash-merge, move-declaration-verb, farm-vet-empty-cgo-tier1, farm-skew-refusal-way-forward, heddle-launch-lacks-file-entries, because the note-to-task row gives the module the line's notes
 - 12-20 09:04 settle by ly:AUTONOMY: mailed ly:orch the intake item with its orch instruction, because the orch verdict of the item's row
