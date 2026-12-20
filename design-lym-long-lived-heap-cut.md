@@ -1,6 +1,6 @@
 # Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live
 
-`lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate · running · Drift-Expect
+`lym-long-lived-heap-cut` · Task · enhancement, loom, dobby, gate · running · Darn-Write
 
 ## Why
 
