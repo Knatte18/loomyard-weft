@@ -1,6 +1,6 @@
 # Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback
 
-`gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet · draft
+`gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet
 
 Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
