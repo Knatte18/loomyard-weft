@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:12:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:13:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## stale-branch-baseline-halt
+
+- 12-20 07:13 settle by ly:RELAY: batched the held-turn notice #10430 of ly:stale-branch-baseline-halt:code-burler-fix, because an answerer works on its question #10425
+- 12-20 07:12 settle by ly:RELAY: started an answerer for question #10425 from ly:stale-branch-baseline-halt:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
+- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## landing-batch-keeps-place
 
@@ -14,15 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## stale-branch-baseline-halt
-
-- 12-20 07:12 settle by ly:RELAY: started an answerer for question #10425 from ly:stale-branch-baseline-halt:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
-- 12-19 20:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:28 board-write by ly:orch: changed T6 stale-branch-baseline-halt: depends_on, because Deps audit: shares no path with farm-gate-drops-update-files and needs nothing it makes
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: released, status draft → none, because triage of note stale-branch-baseline-halt: a bug task with no operator hold is released by the triage agent
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: depends_on, because triage of note stale-branch-baseline-halt: the waits its triage-line item names
-- 12-19 18:51 board-write by ly:triage: changed T6 stale-branch-baseline-halt: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note stale-branch-baseline-halt: a bug note alone makes one darn task, profile solid as a wide change
 
 ## cold-restore-bytes-in-lym
 
