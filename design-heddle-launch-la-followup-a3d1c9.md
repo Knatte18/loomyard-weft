@@ -1,6 +1,6 @@
 # Name the Bolt checkout lock's holder
 
-`heddle-launch-la-followup-a3d1c9` · Task · enhancement, fsutil, heddle · draft
+`heddle-launch-la-followup-a3d1c9` · Task · enhancement, fsutil, heddle
 
 Depends on: [`heddle-launch-lacks-file-entries`](design-heddle-launch-lacks-file-entries.md)
 
