@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:37:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:37:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-batch-keeps-place
 
+- 12-20 09:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-20 09:37 settle by ly:orch: circling accept: Code-Bouncer round 2, the arbiter's attempt 2 ended, because Hard cap: accept is the only option; F12 and F13 are ruled and built by the next fix round.
 - 12-20 08:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-20 08:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -1514,7 +1515,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:42 settle by ly:orch: decision add: Budget change rides on a tenter v0.13.2 fixture, because Option (a): the pin test stays honest, T5 lands before T6 which depends on it, and T6's later bump takes tenter main, which carries the same figure.
 - 12-19 09:41 settle by ly:RELAY: handed question #9791 on to ly:orch, because the answerer escalated: The records do not answer this. The decision record of tent-session-bytes-overrun has only a Goal; its Scope, Decisions and Constraints are empty, it has no "Added after Discussion" entry, and the run has no plan. The board entry says only that "a fix sets the budget from what a tented session sends in a normal run, or names why the overrun is expected and harmless"; it names no figure and no route. Four hand-on cases hold. The choice between a tenter fixture change with a release, carrying the budget change on tent-policy-agent-cache (T6), or another figure or route is a design choice the record leaves open. Option (a) widens the run's scope into the tenter hub (the entry's touches are internal/tenting/agentpolicy and docs/tenter-network.md). Option (b) changes T6's D9 "budgets unchanged", which needs a view across runs. The asker also wants the answer recorded with `lym loom decision add`, and the answerer records no decision. Asker's findings, not verified here: the overruns come from tented .NET restores on cs (about 1.9k sent on each of 16 parallel CONNECTs), and it proposes session_bytes 1048576; TestAgentPolicy_MatchesTenterLymAgentTestData pins grants.yaml to tenter's fixture at the go.mod version (v0.13.1), and every tenter tag through v0.15.0 says 16384.
 - 12-19 09:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-approve-hubs-slots
 
@@ -1670,7 +1670,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:17 landing by ly:DOBBY: farmlive-test-sleep: landed as d86250301c9a
 - 12-19 09:47 settle by ly:RELAY: relayed the answerer's answer to question #9826 to ly:farmlive-test-sleep:darn, because the answerer answered within the run's records
 - 12-19 09:47 settle by ly:RELAY: started an answerer for question #9826 from ly:farmlive-test-sleep:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 09:37 run-start by ly:DOBBY: started the run's first pass
 
 ## U4 step-peer-machines-live-862009c9
 
@@ -1724,7 +1723,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
 - 12-19 09:37 settle by ly:RELAY: handed question #9772 on to ly:orch, because the answerer escalated: The question asks to choose between narrowing hub-templates-boardengine to parts (a) and (c) and closing it as overtaken. That is a design choice the record leaves open: the Scope and Decisions sections of decision-record.md are empty, and neither it nor the board entry says what to do if the work has already landed. It also needs an orch call on the board (closing the entry, and the same for hub-templates-battencli and hub-templates-fabriccli, which are other runs' entries). Facts checked for the orch: commit 2fe07ecf7 (2026-12-18) predates the entry (created 2026-12-19), added internal/boardengine/hubtemplates_integration_test.go, and reports boardengine git processes falling from 5,773 to 5,197, short of its target of 1,100 fewer, with the remaining per-test hubs listed as having one user or needing a second clone. The entry's goal still reads "Cut the git processes `internal/boardengine`'s tests start by copying their start hubs from shared `internal/hubforge` templates". Part (c) would move tests from package boardengine to boardengine_test behind export_test hooks; the entry neither asks for nor rules out that move. The savings estimates in (a) and (c) and the latest package_costs row were not checked.
 - 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 09:37 settle by ly:RELAY: started an answerer for question #9772 from ly:hub-templates-boardengine:darn, because an answerer reads the run's records before its question reaches the orch
 
 ## bench-tier-times-neve-septim
 
@@ -1742,7 +1740,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:41 board-write by ly:orch: removed T15 hub-templates-fabriccli, because Overtaken by 2fe07ecf7; run cancelled.
 - 12-19 09:38 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 09:38 settle by ly:orch: cancel --remove, because Overtaken: 2fe07ecf7 and 7aa097684 already moved this package's tests onto shared hubforge templates; the orch filed the task without checking.
-- 12-19 09:37 board-write by operator: changed T15 hub-templates-fabriccli: status running · Darn-Write → draft
 
 ## cost-baseline-gate-noise-floor
 
