@@ -1,0 +1,241 @@
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index a4104880f..14b0bfd46 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -31,6 +31,9 @@
+ // SetAutonomy writes a worktree's `beam.autonomy` through one `lym config` child, which it waits on.
+ // PrimeOfHub is the resolver from a hub path to its prime's location, which the hub-wide verbs share.
+ // It is no teller: it reads the hub directory and its worktrees.
++// It asks only a worktree with its records sibling beside it,
++// so another checkout in the hub directory with no records sibling never passes for the prime.
++// An answer counts only when the main worktree it names lies in the hub directory.
+ // ReconcileBeforeLoad is no teller: it serves a verb about to load a reconciled config.
+ // It runs the hub reconcile over ReconcileGeometry, and that reconcile writes, commits and spawns.
+ // BurlerGeometry tells the shortname and slug as ReedGeometry does, from the same prime test.
+diff --git a/internal/hubgeom/geometry_integration_test.go b/internal/hubgeom/geometry_integration_test.go
+index 423cbcc28..e10221692 100644
+--- a/internal/hubgeom/geometry_integration_test.go
++++ b/internal/hubgeom/geometry_integration_test.go
+@@ -1,5 +1,6 @@
+-// geometry_integration_test.go runs ReedGeometry and WebsterGeometry over one real hub built by hubforge.
+-// It pins the shortname, slug and parent names the geometries derive, including a hub with no shortname record.
++// geometry_integration_test.go runs ReedGeometry, WebsterGeometry and PrimeOfHub over one real hub built by hubforge.
++// It pins the shortname, slug and parent names the geometries derive, including a hub with no shortname record,
++// and the prime a hub resolves to with a foreign clone in its directory.
+ 
+ package hubgeom_test
+ 
+@@ -17,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -297,6 +299,33 @@ func TestGeometryOverRealHub(t *testing.T) {
+ 		return
+ 	}
+ 
++	// This step clones a foreign checkout into the hub directory and removes it, with its records sibling, when it ends.
++	if !t.Run("prime of the hub skips a foreign clone and names both primes once the clone has a records sibling", func(t *testing.T) {
++		// The name sorts before every worktree of the hub, so a read of the hub directory in name order meets it first.
++		const foreignName = "0-foreign-clone"
++		foreign := filepath.Join(h.Path, foreignName)
++		gitkit.Git(t, h.Path, "clone", "--quiet", h.CodeBare, foreign)
++		t.Cleanup(func() { _ = os.RemoveAll(foreign) })
++
++		prime, err := hubgeom.PrimeOfHub(h.Path)
++		if err != nil || prime.HubPath != h.Path || prime.WorktreeName != h.Location.WorktreeName {
++			t.Errorf("PrimeOfHub(%s) with a foreign clone = %+v, %v; want the worktree %q", h.Path, prime, err, h.Location.WorktreeName)
++		}
++
++		sibling := fabricengine.RecordsWorktreePath(h.Location, foreignName)
++		if err := os.Mkdir(sibling, 0o755); err != nil {
++			t.Fatalf("make the foreign clone's records sibling: %v", err)
++		}
++		t.Cleanup(func() { _ = os.RemoveAll(sibling) })
++
++		_, err = hubgeom.PrimeOfHub(h.Path)
++		if err == nil || !strings.Contains(err.Error(), foreignName) || !strings.Contains(err.Error(), h.Location.WorktreeName) {
++			t.Errorf("PrimeOfHub(%s) with two primes = %v; want an error naming %q and %q", h.Path, err, foreignName, h.Location.WorktreeName)
++		}
++	}) {
++		return
++	}
++
+ 	// This step removes the shortname record every earlier step read, so it runs last.
+ 	t.Run("hub with no shortname yields an empty shortname", func(t *testing.T) {
+ 		if err := os.Remove(filepath.Join(h.BoardDir(), fabriclayout.ShortnameFileName)); err != nil {
+diff --git a/internal/hubgeom/primeofhub.go b/internal/hubgeom/primeofhub.go
+index 2f4119f26..0baf03b3b 100644
+--- a/internal/hubgeom/primeofhub.go
++++ b/internal/hubgeom/primeofhub.go
+@@ -6,6 +6,8 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -13,12 +15,19 @@ import (
+ )
+ 
+ // PrimeOfHub returns the location of the prime worktree of the hub at hub.
+-// It asks the first worktree of the hub that resolves which worktree is the main one.
++// It asks each worktree of the hub that has its records sibling beside it which worktree is the main one.
++// Any other git checkout in the hub directory, such as a standalone clone, has no records sibling,
++// so it is never taken for the prime.
++// An answer counts only when the main worktree it names lies in the hub directory.
++// It fails when no answer counts.
++// It also fails on more than one named prime, with an error naming each prime and the worktrees that name it.
+ func PrimeOfHub(hub string) (*lymcwd.Location, error) {
+ 	children, err := os.ReadDir(hub)
+ 	if err != nil {
+-		return nil, fmt.Errorf("read the hub %s: %w", hub, err)
++		return nil, fmt.Errorf("read the hub %s: %w; way forward: check that the hub directory exists and can be read", hub, err)
+ 	}
++	var primeNames []string
++	claimants := map[string][]string{}
+ 	for _, child := range children {
+ 		if !child.IsDir() || child.Name() == fabriclayout.BoltDirName {
+ 			continue
+@@ -27,11 +36,55 @@ func PrimeOfHub(hub string) (*lymcwd.Location, error) {
+ 		if err != nil {
+ 			continue
+ 		}
+-		primeName, err := fabricengine.PrimeName(location)
+-		if err != nil {
++		if info, err := os.Stat(fabricengine.RecordsWorktree(location)); err != nil || !info.IsDir() {
++			continue
++		}
++		primeName, found := mainWorktreeInHub(hub, location)
++		if !found {
+ 			continue
+ 		}
+-		return lymcwd.NamedWorktree(hub, primeName)
++		if !slices.Contains(primeNames, primeName) {
++			primeNames = append(primeNames, primeName)
++		}
++		claimants[primeName] = append(claimants[primeName], location.WorktreeName)
++	}
++	switch len(primeNames) {
++	case 0:
++		return nil, fmt.Errorf("no worktree of the hub %s with a records sibling names a prime inside it, so its prime is unknown; "+
++			"way forward: check that %s is a hub and that `git worktree list` succeeds in its prime worktree, "+
++			"then restore a missing prime worktree or records sibling, or re-clone the hub", hub, hub)
++	case 1:
++		return lymcwd.NamedWorktree(hub, primeNames[0])
++	default:
++		described := make([]string, len(primeNames))
++		for i, primeName := range primeNames {
++			described[i] = fmt.Sprintf("%s (named by %s)", primeName, strings.Join(claimants[primeName], ", "))
++		}
++		return nil, fmt.Errorf("the hub %s holds more than one prime worktree with a records sibling, %s, so its prime is unknown; "+
++			"way forward: move each checkout that is not the hub's own out of %s",
++			hub, strings.Join(described, " and "), hub)
++	}
++}
++
++// mainWorktreeInHub returns the directory name of the main worktree of the repository l belongs to.
++// It reports false when that main worktree is not a child of the hub directory, or the worktree list cannot be read.
++func mainWorktreeInHub(hub string, l *lymcwd.Location) (string, bool) {
++	entries, err := fabricengine.List(l.AnchorPath())
++	if err != nil {
++		return "", false
++	}
++	mainIndex := slices.IndexFunc(entries, func(entry fabriclayout.WorktreeEntry) bool { return entry.Main })
++	if mainIndex < 0 {
++		return "", false
++	}
++	// Git may emit forward slashes.
++	mainPath := filepath.Clean(filepath.FromSlash(entries[mainIndex].Path))
++	name := filepath.Base(mainPath)
++	// Compared as files, since git reports a resolved path where hub may run through a symlink.
++	mainInfo, mainErr := os.Stat(mainPath)
++	childInfo, childErr := os.Stat(filepath.Join(hub, name))
++	if mainErr != nil || childErr != nil || !os.SameFile(mainInfo, childInfo) {
++		return "", false
+ 	}
+-	return nil, fmt.Errorf("no worktree of the hub %s resolves, so its prime is unknown", hub)
++	return name, true
+ }
+diff --git a/internal/machinesetup/report.go b/internal/machinesetup/report.go
+index 9c17a4cdf..850d48825 100644
+--- a/internal/machinesetup/report.go
++++ b/internal/machinesetup/report.go
+@@ -237,7 +237,7 @@ func Report(d Deps, req Request) (Result, error) {
+ 		hubNeeds, err := d.HubNeeds(hub.Path)
+ 		if err != nil {
+ 			result.UncheckedHubs = append(result.UncheckedHubs, hub.Shortname)
+-			result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: its config does not load, so its programs and kernel items went unchecked; way forward: %v", hub.Shortname, err))
++			result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: its config does not load, so its programs and kernel items went unchecked: %v", hub.Shortname, err))
+ 			continue
+ 		}
+ 		for _, name := range append([]string{hubNeeds.Scoper}, hubNeeds.Toolchains...) {
+diff --git a/internal/machinesetup/report_test.go b/internal/machinesetup/report_test.go
+index 7310ecbe7..345d2390b 100644
+--- a/internal/machinesetup/report_test.go
++++ b/internal/machinesetup/report_test.go
+@@ -202,7 +202,7 @@ func TestReport(t *testing.T) {
+ 				"alpha-tool":  {state: machinesetup.StatePresent, neededBy: []string{"ly"}},
+ 			},
+ 			wantAbsent:   []string{"beta-tool"},
+-			wantWarnings: []string{"hub pyt: its config does not load, so its programs and kernel items went unchecked; way forward: gate.yaml does not parse"},
++			wantWarnings: []string{"hub pyt: its config does not load, so its programs and kernel items went unchecked: gate.yaml does not parse"},
+ 		},
+ 		{
+ 			name: "AFarmToolchainThatIsNoRowIsAWarning",
+diff --git a/internal/viewcli/hubs.go b/internal/viewcli/hubs.go
+index 46bb093d7..660937759 100644
+--- a/internal/viewcli/hubs.go
++++ b/internal/viewcli/hubs.go
+@@ -61,7 +61,7 @@ func readHub(path, shortname, stateDir string, costs *costCache) hubview.Hub {
+ 	hub := hubview.Hub{Shortname: shortname, Path: path}
+ 	prime, err := hubgeom.PrimeOfHub(path)
+ 	if err != nil {
+-		hub.Cause = oneLine(fmt.Errorf("%w, then reload the page", refuseWithoutPrime(err)))
++		hub.Cause = oneLine(fmt.Errorf("%w, then reload the page", err))
+ 		return hub
+ 	}
+ 	hub.ConfigDirs, hub.ReadRuns = fabricengine.ConfigDirs(prime), runsOf(prime)
+@@ -99,7 +99,7 @@ func resolveHandedHub(path string) (string, *lymcwd.Location, string, error) {
+ 	}
+ 	prime, err := hubgeom.PrimeOfHub(absolute)
+ 	if err != nil {
+-		return "", nil, "", refuseWithoutPrime(err)
++		return "", nil, "", err
+ 	}
+ 	boltDir := fabriclayout.BoltDir(absolute)
+ 	shortname, found := fabricengine.ReadShortname(boltDir)
+@@ -110,12 +110,6 @@ func resolveHandedHub(path string) (string, *lymcwd.Location, string, error) {
+ 	return absolute, prime, shortname, nil
+ }
+ 
+-// refuseWithoutPrime adds the way forward to the cause of a hub whose prime worktree does not resolve.
+-func refuseWithoutPrime(err error) error {
+-	return fmt.Errorf("%w; way forward: check that the hub's prime worktree exists and resolves, "+
+-		"or remove the extra clone if it is not used", err)
+-}
+-
+ // oneLine returns the text of err with its line breaks replaced by spaces.
+ func oneLine(err error) string {
+ 	return strings.ReplaceAll(err.Error(), "\n", " ")
+diff --git a/internal/viewcli/hubs_test.go b/internal/viewcli/hubs_test.go
+index e069dab5e..639b19b96 100644
+--- a/internal/viewcli/hubs_test.go
++++ b/internal/viewcli/hubs_test.go
+@@ -167,8 +167,9 @@ func TestListHubs(t *testing.T) {
+ 
+ 	panel := get("/h/two/p/hubs?l=now&w=12&h=3", http.StatusOK)
+ 	wantPaths("the hubs panel", panel, []string{hubA, hubB, hubC, hubD}, []string{stale, noHub})
+-	cause := "no worktree of the hub " + noPrime + " resolves, so its prime is unknown; way forward: " +
+-		"check that the hub's prime worktree exists and resolves, or remove the extra clone if it is not used, then reload the page"
++	cause := "no worktree of the hub " + noPrime + " with a records sibling names a prime inside it, so its prime is unknown; " +
++		"way forward: check that " + noPrime + " is a hub and that `git worktree list` succeeds in its prime worktree, " +
++		"then restore a missing prime worktree or records sibling, or re-clone the hub, then reload the page"
+ 	if !strings.Contains(panel, cause) {
+ 		t.Errorf("the hubs panel = %s; want it to hold the cause %q", panel, cause)
+ 	}
