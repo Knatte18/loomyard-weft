@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:37:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:38:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## preflight-untracked-dot-lym
+
+- 12-20 09:38 settle by ly:orch: resume, because Merged main, which holds the landing that set preflightshed's cost baselines, as the gate's way forward names.
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-20 09:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
+- 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
+- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## landing-batch-keeps-place
 
@@ -24,17 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## preflight-untracked-dot-lym
-
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 09:34 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-20 09:34 settle by arbiter: driver spawn at blocked of Code-Burler-Fix: arbiter spawned, to attempt-1
-- 12-20 09:33 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
-- 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
-- 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
 
 ## heddle-launch-lacks-file-entries
 
@@ -1726,8 +1727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:40 board-write by operator: changed T9 hub-templates-boardengine: status running · Darn-Write → draft
 - 12-19 09:40 settle by ly:RELAY: batched the held-turn notice #9786 of ly:hub-templates-boardengine:darn, because its last question was answered at 2026-12-19T09:39:13Z and it has posted nothing since
 - 12-19 09:39 settle by ly:RELAY: relayed ly:orch's answer to question #9772 to ly:hub-templates-boardengine:darn, because the orch answered the forward of the question
-- 12-19 09:37 settle by ly:RELAY: handed question #9772 on to ly:orch, because the answerer escalated: The question asks to choose between narrowing hub-templates-boardengine to parts (a) and (c) and closing it as overtaken. That is a design choice the record leaves open: the Scope and Decisions sections of decision-record.md are empty, and neither it nor the board entry says what to do if the work has already landed. It also needs an orch call on the board (closing the entry, and the same for hub-templates-battencli and hub-templates-fabriccli, which are other runs' entries). Facts checked for the orch: commit 2fe07ecf7 (2026-12-18) predates the entry (created 2026-12-19), added internal/boardengine/hubtemplates_integration_test.go, and reports boardengine git processes falling from 5,773 to 5,197, short of its target of 1,100 fewer, with the remaining per-test hubs listed as having one user or needing a second clone. The entry's goal still reads "Cut the git processes `internal/boardengine`'s tests start by copying their start hubs from shared `internal/hubforge` templates". Part (c) would move tests from package boardengine to boardengine_test behind export_test hooks; the entry neither asks for nor rules out that move. The savings estimates in (a) and (c) and the latest package_costs row were not checked.
-- 12-19 09:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 
 ## bench-tier-times-neve-septim
 
