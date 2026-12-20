@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Review escalation of Code-Bouncer round 1, cause decision, scope closed, below the hard cap, Refusal none, no BLOCKING finding, live gate green (live_red false; the fixer report says the round's gates passed).
+  The one decision finding, F1, rests on a false reading of lym gate report. Its package_costs for github.com/Knatte18/loomyard/tools/forkaudit gives tier 2 latest processes 174 and git_calls 138, host septim, measured 2026-12-20T09:02:57, which is the start and host of tier2 call 1797753775128515245-524764 (gate key "tiers 2 targets", 50 passed, 0 failed). That call ran on tip e7f0057c3 (committed 09:02:03, still the branch tip). The 317/268 the finding reads as tier 2 latest is the tier 2 baseline, the before figure. The tier 1 latest of 174/138 at 09:04:56 is the later darn-write run on the same tip.
+  So the summary's after column is the figure of the one tier2 farm call the record's added entry names, and the record's Measure clause is met. Ruling: keep the summary as it is. That leaves the fixer no work, so the round is accepted.
+  The accept was recorded without --why. A second accept carrying the ruling in --why was refused because the round's decision was already recorded. The ruling is listed below for lym to record.
+verbs:
+  - |-
+    lym loom circling accept test-fold-forkaudit
+rulings:
+  - finding: F1
+    call: |-
+      Finding is wrong: package_costs tier 2 latest for tools/forkaudit is 174 processes / 138 git calls, measured 2026-12-20T09:02:57 on septim, the tier2 call 1797753775128515245-524764 on tip e7f0057c3 the record names (317/268 is the tier 2 baseline); the summary's after figures stand unchanged.
