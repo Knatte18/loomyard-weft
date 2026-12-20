@@ -1,6 +1,6 @@
 # Replace loom and plan narrow tests with broad flows
 
-`test-cut-loom-plan` · Task · enhancement, testkit · running · Drift-Verify
+`test-cut-loom-plan` · Task · enhancement, testkit · running · Code-Bouncer
 
 Decision record: [Sketch](decision-test-cut-loom-plan.md)
 
