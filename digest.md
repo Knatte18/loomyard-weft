@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:30:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:35:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-fold-verifytree
@@ -1756,6 +1756,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 08:35 board-write by operator: removed T26 test-fold-tendercli; removed T30 test-fold-shedcli
 - 12-20 08:26 board-write by operator: changed T34 test-fold-verifytree: depends_on; changed T3 lym-long-lived-heap-cut: depends_on; changed T41 gate-test-output-hint: depends_on; changed T14 finalize-unrun-gate-escalation: depends_on; changed T18 cost-finding-baseline-provenance: depends_on; changed T22 remove-card-ranged-references: depends_on; removed T6 stale-branch-baseline-halt
 - 12-20 08:17 board-write by operator: removed T27 test-fold-heddleengine; removed T28 test-fold-hardencli
 - 12-20 08:02 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
