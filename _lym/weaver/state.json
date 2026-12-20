@@ -1,7 +1,7 @@
 {
   "runGuid": "4dfe5f1d4f8445bd891a4113aa0093b3",
   "planRecordsCommit": "af67109a8d001f5f72ec900f0ef89b513660542e",
-  "planFingerprint": "75885756cebdcd38235f67039e5cef09f28f773953a1b087c59ee78a29d0be28",
+  "planFingerprint": "87057f4eca97f004dac7d03c955c500a9a149810ff2f3eb37c262c7503e424b1",
   "planFileHashes": {
     "00-overview.md": "9ede8e6bc612118db48acf39307fb3b6ff4e676932d6824a334a2fd367bad45a",
     "01-loomcli-rig.md": "c18f8bd1f0d5f4014c938ff2267d57bc84a97e6d1b495abed3bee11b8e4e9b6e",
@@ -34,7 +34,7 @@
     "28-burlerengine-conclusion-rule.md": "ea63120e61a15228a34eeab24ee1f88cb895e4c4a838b406d0bad1538f9ce23b",
     "29-burlerengine-engine-flow.md": "7d5781f4949990e754c97fb896e639f22f5e75c050f5e21bf3224f053c9e24c5",
     "30-burlerengine-prompt-table.md": "0eb633b33a1294f48d96e6a1f2087a60cbe044e14c97af4f0cd991745f0ac942",
-    "31-burlerengine-records-table.md": "700aafa71efb1837b98059e331e7b84205a5f8e5e1c096bd62546250dcc27abd",
+    "31-burlerengine-records-table.md": "fa6e54ad7f711e91811da0e498bea99fccb89725bdda390c75441877203f5dab",
     "32-burlerengine-deletion.md": "04f8ed1d466979c8601c2cc7ba37631eb279e1d9dcf4042ae527fd6c7b55e17e",
     "33-measure-after.md": "32526103cb9e5caad37243acbaa5b2194ef29071a00be1983a5d677ffcfb0627"
   },
@@ -850,7 +850,7 @@
         "33-measure-after"
       ],
       "profile": "dag",
-      "estimate": 176544,
+      "estimate": 176796,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -866,13 +866,13 @@
         },
         "position": 15,
         "startup": 78600,
-        "read_union": 22068,
+        "read_union": 22320,
         "cards": [
           {
             "card": 31,
             "card_text": 612,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 3660,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 3912,
               "file:internal/burlerengine/doc.go": 4524,
               "file:internal/burlerengine/parentask_lookup_test.go": 528,
               "package:.scratch": 2000,
@@ -887,7 +887,7 @@
             "card": 32,
             "card_text": 336,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 3660,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 3912,
               "package:.scratch": 2000,
               "package:internal/burlerengine": 2000,
               "tests:.scratch": 2000,
@@ -900,7 +900,7 @@
             "card": 33,
             "card_text": 408,
             "reads": {
-              "file:.scratch/test-cut-loom-plan-ledger.md": 3660,
+              "file:.scratch/test-cut-loom-plan-ledger.md": 3912,
               "package:.scratch": 2000,
               "package:internal/loomcli": 2000,
               "tests:.scratch": 2000,
@@ -1275,6 +1275,34 @@
         "30daee0b2b788010a30d56945f90fd9fe0ec3edd"
       ]
     },
+    "31": {
+      "slug": "burlerengine-records-table",
+      "cards": [
+        "31-burlerengine-records-table",
+        "32-burlerengine-deletion",
+        "33-measure-after"
+      ],
+      "cardHashes": {
+        "31-burlerengine-records-table": "fa6e54ad7f711e91811da0e498bea99fccb89725bdda390c75441877203f5dab",
+        "32-burlerengine-deletion": "04f8ed1d466979c8601c2cc7ba37631eb279e1d9dcf4042ae527fd6c7b55e17e",
+        "33-measure-after": "32526103cb9e5caad37243acbaa5b2194ef29071a00be1983a5d677ffcfb0627"
+      },
+      "startSha": "30daee0b2b788010a30d56945f90fd9fe0ec3edd",
+      "kind": "strand",
+      "spawnedAt": "2026-12-20T07:52:26Z",
+      "begunAt": "2026-12-20T07:52:26Z",
+      "endedAt": "2026-12-20T08:43:04Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "31-burlerengine-records-table",
+        "status": "done",
+        "head_sha": "fa4cb0601bf7dcf085a72de7daeac460bada9deb"
+      },
+      "cardShas": [
+        "fa4cb0601bf7dcf085a72de7daeac460bada9deb"
+      ]
+    },
     "7": {
       "slug": "loomcli-badreed-steps",
       "cards": [
@@ -1319,6 +1347,9 @@
       "strandGuid": "fecbb1c29c71368d12a75aa14aa661c5",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T16:06:53Z"
     },
     {
@@ -1330,6 +1361,9 @@
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "lost",
       "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T17:27:03Z"
     },
     {
@@ -1340,6 +1374,9 @@
       "strandGuid": "4a8f7dba8676b1cfa8fd1124d8dd1e09",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T17:40:12Z"
     },
     {
@@ -1350,6 +1387,9 @@
       "strandGuid": "5404468f4386b74c9557b696bd635c62",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T19:06:18Z"
     },
     {
@@ -1360,6 +1400,9 @@
       "strandGuid": "ab337502ee48ecbd590f1c6411756fe1",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T19:20:31Z"
     },
     {
@@ -1370,6 +1413,9 @@
       "strandGuid": "943e647d2f40032825e9d89d967039f6",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T19:31:53Z"
     },
     {
@@ -1380,6 +1426,9 @@
       "strandGuid": "d032b59b9da7b9d8a9157e1b3f10e462",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T19:46:34Z"
     },
     {
@@ -1390,6 +1439,9 @@
       "strandGuid": "abaa8dc416a6f9dda94414a16650916f",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T20:00:41Z"
     },
     {
@@ -1400,6 +1452,9 @@
       "strandGuid": "4cae830d60c196f1e7263fb8f04f4f96",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T20:16:38Z"
     },
     {
@@ -1410,6 +1465,9 @@
       "strandGuid": "5742d65f9d49acf7650f8c4b90d80578",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T20:26:07Z"
     },
     {
@@ -1420,6 +1478,9 @@
       "strandGuid": "4f656344acbe7a595de6be007567d25d",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T20:40:28Z"
     },
     {
@@ -1430,6 +1491,9 @@
       "strandGuid": "caa32a0ceeb5affe62617eda4bbbc1b9",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T21:05:19Z"
     },
     {
@@ -1440,6 +1504,9 @@
       "strandGuid": "69e075e3a6de3c4942e461b2d00709c1",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-19T21:13:12Z"
     },
     {
@@ -1450,6 +1517,9 @@
       "strandGuid": "22f9735c9e156e92478918e51449006e",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-20T07:10:14Z"
     },
     {
@@ -1460,7 +1530,23 @@
       "strandGuid": "66a814694d33c231fbddb8da425bc343",
       "strandName": "ly:test-cut-loom-plan:weaver",
       "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
       "beganAt": "2026-12-20T07:32:03Z"
+    },
+    {
+      "batch": 31,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/test-cut-loom-plan/_lym/weaver/reports/31-burlerengine-records-table-a1.yaml",
+      "strandGuid": "4a7318dd29f6671b21b6345a47469c9c",
+      "strandName": "ly:test-cut-loom-plan:weaver",
+      "outcome": "done",
+      "delivered": [
+        "Added after Discussion (parent, 2026-12-20): Test-cut ledger: figures and removed tests"
+      ],
+      "beganAt": "2026-12-20T07:52:26Z"
     }
   ],
   "batchEnds": {
@@ -1477,7 +1563,8 @@
     "25": "c0538b3fc0f94de48c85d8dbae818938345a4273",
     "29": "b87906efde50f3807fb8f75d8d4b7a9b23772fa7",
     "30": "30daee0b2b788010a30d56945f90fd9fe0ec3edd",
+    "31": "fa4cb0601bf7dcf085a72de7daeac460bada9deb",
     "7": "b50d33e51f5935453cab872e7c5b4b4b9a493754"
   },
-  "lastEnd": "30daee0b2b788010a30d56945f90fd9fe0ec3edd"
+  "lastEnd": "fa4cb0601bf7dcf085a72de7daeac460bada9deb"
 }

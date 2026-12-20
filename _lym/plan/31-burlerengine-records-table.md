@@ -2,8 +2,8 @@
 
 **Create:**
 - `internal/burlerengine/export_test.go`
-- `plan:internal/burlerengine#KeepAssistReports` -> `var KeepAssistReports = keepAssistReports`
-- `plan:internal/burlerengine_test#TestParentAskAndAssistRecordMoves` -> `func TestParentAskAndAssistRecordMoves(t *testing.T)`
+- `internal/burlerengine#KeepAssistReports`
+- `internal/burlerengine_test#TestParentAskAndAssistRecordMoves`
 
 **Delete:**
 - `internal/burlerengine/parentask_lookup_test.go`

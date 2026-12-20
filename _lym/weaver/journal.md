@@ -192,3 +192,14 @@ Reads:
 - `internal/burlerengine/prompt_test.go`: compose helpers, the promptRow table and its row functions, TestWarnIfFocusMarkerAbsent
 - `internal/burlerengine/rig_helper_test.go`: fake shuttle, profile and fan-config builders, stencil seeders and text assertions
 - `.scratch/test-cut-loom-plan-ledger.md`: before figures per package and the removed-test lines
+
+## Batch 31-burlerengine-records-table, attempt 1
+
+Cards 31-33 are committed and the batch gate passed; card 33's commit is empty, since builderCallCap stays 222.
+The parent recorded the figures as a decision; the removed-test lists stay in .scratch/test-cut-loom-plan-ledger.md, which must be kept until the landing.
+burlerengine's parent-ask and assist record moves are rows of TestParentAskAndAssistRecordMoves in parentreview_test.go.
+The plan's passes do not cover tiers 2-5.
+
+Reads:
+- `internal/burlerengine/parentreview_test.go`: TestParentAskAndAssistRecordMoves, its row functions and the parent-ask helpers
+- `.scratch/test-cut-loom-plan-ledger.md`: figures before and after and the removed-test lines per package

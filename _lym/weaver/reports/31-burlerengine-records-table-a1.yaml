@@ -1,0 +1,12 @@
+status: OK
+head_sha: fa4cb0601bf7dcf085a72de7daeac460bada9deb
+journal: |
+  Cards 31-33 are committed and the batch gate passed; card 33's commit is empty, since builderCallCap stays 222.
+  The parent recorded the figures as a decision; the removed-test lists stay in .scratch/test-cut-loom-plan-ledger.md, which must be kept until the landing.
+  burlerengine's parent-ask and assist record moves are rows of TestParentAskAndAssistRecordMoves in parentreview_test.go.
+  The plan's passes do not cover tiers 2-5.
+reads:
+  - path: internal/burlerengine/parentreview_test.go
+    holds: "TestParentAskAndAssistRecordMoves, its row functions and the parent-ask helpers"
+  - path: .scratch/test-cut-loom-plan-ledger.md
+    holds: "figures before and after and the removed-test lines per package"
