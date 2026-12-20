@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T11:02:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:02:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 dobby-pass-wave-followup-b9e723
+
+- 12-20 11:02 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Add the waits the triage line names for the released unattended-nights member
+- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: released, status draft → none, because Full auto: release the drafted member of unattended-nights, chained on its overlaps
+- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Chain on the shared paths the autonomy offer names before release
+- 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
+- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## heddle-launch-la-followup-a3d1c9
 
@@ -138,13 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:13 board-write by ly:orch: changed T5 dobby-pass-wave-followup-a0c69b: depends_on
 - 12-19 13:01 board-write by ly:triage: changed T5 dobby-pass-wave-followup-a0c69b: handle E4 → T5, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note E4 alone (dobby-pass-wave-followup-a0c69b): an enhancement note becomes a darn task, profile solid because it spans several packages and a session hook.
 - 12-19 13:01 board-write by operator: created E4 dobby-pass-wave-followup-a0c69b (note)
-
-## T17 dobby-pass-wave-followup-b9e723
-
-- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: released, status draft → none, because Full auto: release the drafted member of unattended-nights, chained on its overlaps
-- 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Chain on the shared paths the autonomy offer names before release
-- 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
-- 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
 
 ## unattended-nights
 
