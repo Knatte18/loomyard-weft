@@ -918,7 +918,20 @@
         529
       ],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "farm-gate-drops-update-files",
+        "lym-long-lived-heap-cut",
+        "gate-test-output-hint",
+        "finalize-unrun-gate-escalation",
+        "cost-finding-baseline-provenance",
+        "farm-vet-truncated-cgo-file",
+        "farm-skew-refusal-way-forward",
+        "landing-lock-held-through-outage",
+        "farm-ram-root-from-memory",
+        "machine-start-farm-on-non-farm",
+        "card-gate-stale-fixer-reply",
+        "validate-plan-slot-wait-fallback"
+      ],
       "touches": [
         "lymnet/farmserve",
         "lymnet/farmcore",
@@ -931,7 +944,7 @@
       "body": "Two defects where the farm machine's own state fails or repeats a gate run.\n\n## Bad build-cache entry (issue #530)\n\nA guard run failed only on the farm machine `septim`, in the third-party package `tree_sitter_typescript`.\n\n- One note: \"parse errors at line 1 of `/srv/lf/gocache/e3/e3b0c442…-d` (the cache file named after the hash of empty content)\".\n  The same tree passed the guard on the local host.\n- Another run: guard tier1 failed \"with a vet error in a truncated cgo file of a third-party tree-sitter binding;\n  the same command passed on the next call with no change\".\n\nThe second run also saw `septim` run short of free space, which may be how the cache entry got damaged (not verified).\n\nDetect a parse or vet failure inside a build-cache file or a third-party cgo file as a machine fault:\nclear the bad entry or the machine's cache, rerun elsewhere, and do not report it as a failure of the tree.\n\nThe task `farm-vet-truncated-cgo-file` covers the truncated cgo file and lands first:\nread what it built, and do only what remains.\n\n## Farm runs short of free space (issue #529)\n\nDuring a code-review fix round, two `lym gate test --guards` calls got\n`the farm ran short of free space during the run` for tier0 on `septim`, and reran it on the hub,\n\"which added minutes of slot waits\".\nCheck a farm machine's free space before placing a run on it, and reclaim or skip a machine that is short.\n\nThe task `farm-ram-root-from-memory` resizes the farm RAM root and lands first.\n\nProvenance: test-fold-runpusher/gate-fixer-darn-write.md, farm-refuses-during-deploy-gap/burler-code-r1.md\n",
       "status": "draft",
       "created": "2026-12-20T10:03:33Z",
-      "revised": "2026-12-20T10:04:59Z",
+      "revised": "2026-12-20T10:05:23Z",
       "profile": "solid"
     }
   ],
