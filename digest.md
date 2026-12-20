@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T11:08:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T11:08:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-20 11:08 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
+- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
+- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## test-cut-landing-fabric
 
@@ -92,16 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:44 board-write by ly:orch: changed T17 dobby-pass-wave-followup-b9e723: depends_on, because Chain on the shared paths the autonomy offer names before release
 - 12-20 10:32 board-write by ly:triage: changed T17 dobby-pass-wave-followup-b9e723: handle E2 → T17, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-wave-followup-b9e723: a lone enhancement note becomes its own darn task, profile solid since a wrong liveness reading affects unattended runs
 - 12-20 10:31 board-write by operator: created E2 dobby-pass-wave-followup-b9e723 (note)
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-20 10:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 10:33 run-start by ly:DOBBY: started the run's first pass
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: released, status draft → none, because triage of note heddle-launch-la-followup-a3d1c9: release by the triage agent, its wait set
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: depends_on, because triage of note heddle-launch-la-followup-a3d1c9: its line names a wait on heddle-launch-lacks-file-entries, whose run touches internal/heddleengine
-- 12-20 10:27 board-write by ly:triage: changed T14 heddle-launch-la-followup-a3d1c9: handle E2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note heddle-launch-la-followup-a3d1c9: an enhancement note becomes a darn task; profile solid because it changes the shared lock package every process uses
-- 12-20 10:26 board-write by operator: created E2 heddle-launch-la-followup-a3d1c9 (note)
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -1882,5 +1883,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:27 board-write by operator: changed T19 dobby-reexec-hol-followup-ef7bb3: depends_on; removed T12 dobby-reexec-hold-bound
 - 12-19 11:13 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `dobby-reexec-hol-followup-ef7bb3`; notes waiting: none; notes gone: none; tasks released: none, because Set triage_skip on E4 as not for now and made no task: it measures a day of hold log lines that dobby-reexec-hold-bound has not landed yet, so a darn run started on landing would find no data. Clear the skip once a day of those lines exists.
 - 12-19 11:12 settle by ly:AUTONOMY: started the triage agent ly:triage over dobby-reexec-hol-followup-ef7bb3, because the note-to-task row gives the module the line's notes
-- 12-19 11:08 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 
