@@ -1236,7 +1236,8 @@
       ],
       "touches": [
         "lymnet/farmserve",
-        "internal/gatecli"
+        "internal/gatecli/farmattempt.go",
+        "internal/gatecli/tierrun.go"
       ],
       "isolated": false,
       "brief": "Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary",
