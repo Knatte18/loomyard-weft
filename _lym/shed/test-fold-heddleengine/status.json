@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-20T07:51:22Z",
       "started_at": "2026-12-20T07:51:00Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-fold-heddleengine/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-20T07:55:58Z",
+      "started_at": "2026-12-20T07:51:25Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-20T07:55:57.983985076Z",
+          "end": "2026-12-20T07:55:57.98426503Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-20T07:55:58.056701363Z",
+          "end": "2026-12-20T07:55:58.056867454Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
