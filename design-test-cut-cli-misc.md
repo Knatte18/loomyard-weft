@@ -1,6 +1,6 @@
 # Replace cmd/lym, drift, farmserve, orch and beam narrow tests with broad flows
 
-`test-cut-cli-misc` · Task · enhancement, testkit · halted · Code-Bouncer
+`test-cut-cli-misc` · Task · enhancement, testkit · running · Code-Bouncer
 
 Decision record: [Sketch](decision-test-cut-cli-misc.md)
 
