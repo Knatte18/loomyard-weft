@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:38:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:40:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-start-label-attribution
+
+- 12-20 10:40 settle by ly:RELAY: started an answerer for question #10595 from ly:tenter-start-label-attribution:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
+- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
+- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
+- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## lym-long-lived-heap-cut
 
@@ -216,15 +226,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## U2 step-farm-gate-drops-up-f6c4fe7f
 
 - 12-20 09:49 board-write by ly:triage: changed U2 step-farm-gate-drops-up-f6c4fe7f: triage_skip, because step-farm-gate-drops-up-f6c4fe7f is a user note; lym board entry-types makes it never a task, and its step waits on the operator
-
-## tenter-start-label-attribution
-
-- 12-20 09:47 run-start by ly:DOBBY: started the run's first pass
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: labels, recipe none → darn, touches, triage_skip, because Darn: a pin bump and a label at known launch sites; module labels and touches for overlap checks
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: released, status draft → none, because Release at full auto
-- 12-20 09:47 board-write by ly:orch: changed T11 tenter-start-label-attribution: handle E2 → T11, kind note → task, status none → draft, because Tenter tag v0.17.0 carries the start label this note waited for
-- 12-20 09:47 board-write by ly:orch: changed E2 tenter-start-label-attribution: body, because Tenter v0.17.0 with --label is tagged (ten:orch #10568); the lym part can run now
-- 12-19 11:05 board-write by ly:orch: changed E2 tenter-start-label-attribution: triage_skip, because Triage escalation: the lym half needs a tenter flag that no release has yet; asked of ten:orch, so the note waits on work outside this hub.
 
 ## landing-batch-keeps-place
 
@@ -1588,7 +1589,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 11:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 11:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 11:32 settle by arbiter: circling continue: Code-Bouncer round 1, because F4 in scope as option (a): the board entry carries the bug label, whose rule asks a code fix for a test that reaches the bug, and a seam is one focused change (an unexported variant of RunPassInProcess taking the command builder, exported through export_test.go), so a No test seam entry would be false. Continue rather than accept: round 1 is below the hard cap, its judge verdict is CONTINUE over gating design findings F1 and F2, and the fixer's round-1 changes need a fresh review.
-- 12-19 10:40 run-start by ly:DOBBY: started the run's first pass
 
 ## gate-report-slowest-tests
 
