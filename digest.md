@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T09:06:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T09:06:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 beam-ready-own-squash-merge
+
+- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: released, status draft → none, because triage: release of the darn task made from note beam-ready-own-squash-merge
+- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: depends_on, because triage: the waits the line names for beam-ready-own-squash-merge
+- 12-20 09:05 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note beam-ready-own-squash-merge: a lone bug note becomes a darn task, solid for the landing data risk
 
 ## T10 heddle-launch-lacks-file-entries
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-20 09:06 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: depends_on, because triage: the waits the line names for farm-skew-refusal-way-forward, less the one on a note that became no task
 - 12-20 09:05 board-write by ly:triage: changed T9 farm-skew-refusal-way-forward: handle B3 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note farm-skew-refusal-way-forward: a bug note with several faults becomes a solid darn task
-
-## T6 beam-ready-own-squash-merge
-
-- 12-20 09:06 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: depends_on, because triage: the waits the line names for beam-ready-own-squash-merge
-- 12-20 09:05 board-write by ly:triage: changed T6 beam-ready-own-squash-merge: body, handle B1 → T6, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note beam-ready-own-squash-merge: a lone bug note becomes a darn task, solid for the landing data risk
 
 ## T8 move-declaration-verb
 
