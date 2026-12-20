@@ -11365,3 +11365,4 @@
 {"time":"2026-12-20T08:30:34.348152495Z","id":"d4e3d2461db84b46","machine":"neve","actor":"ly:RELAY","slug":"test-fold-verifytree","kind":"settle","what":"relayed the answerer's answer to question #10519 to ly:test-fold-verifytree:darn","why":"the answerer answered within the run's records","class":"lym-settle"}
 {"time":"2026-12-20T08:35:41.495112171Z","id":"a69806ac41e03aca","machine":"neve","actor":"operator","kind":"board-write","what":"removed T26 test-fold-tendercli; removed T30 test-fold-shedcli","why":""}
 {"time":"2026-12-20T08:35:43.640473212Z","id":"1a32994b15474ca6","machine":"neve","actor":"ly:DOBBY","slug":"test-fold-configcli","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-20T08:36:01.423299033Z","id":"ad1913172a0b1274","machine":"neve","actor":"ly:DOBBY","slug":"preflight-untracked-dot-lym","kind":"run-start","what":"started the run's first pass","why":""}
