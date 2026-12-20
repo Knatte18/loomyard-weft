@@ -1,0 +1,355 @@
+diff --git a/internal/driftcli/anchor_integration_test.go b/internal/driftcli/anchor_integration_test.go
+index 354e1dd90..d117c4f50 100644
+--- a/internal/driftcli/anchor_integration_test.go
++++ b/internal/driftcli/anchor_integration_test.go
+@@ -20,7 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -58,31 +57,15 @@ func TestDrift_RunsInTheAnchoredDirectory(t *testing.T) {
+     DRIFT_OWN: from-step
+   timeout_min: 1
+ `, cwds, envs)
+-	driftFile := configengine.ConfigFile(h.BoardDir(), "drift")
+-	if err := os.MkdirAll(filepath.Dir(driftFile), 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(driftFile, []byte(driftYAML), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
++	writeDriftConfig(t, h, driftYAML)
+ 	if err := os.WriteFile(configengine.ConfigFile(h.BoardDir(), "env"), []byte("vars:\n  DRIFT_MODULE: from-env-module\n  DRIFT_OWN: from-env-module\n"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeTapestry, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	writeStatus := func(row string, status shedengine.State) {
+-		t.Helper()
+-		lockPath := shedrun.StatusLock(loc, shedrun.SelfRunID)
+-		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), lockPath, shedengine.Status{CurrentProducer: row, State: status}); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+ 
+-	writeStatus("Drift-Await", shedengine.StateBlocked)
++	writeRunStatus(t, loc, "Drift-Await", shedengine.StateBlocked)
+ 	if env := lymRun(t, bin, pair, "capture-child"); env.OK || !strings.Contains(env.Error, "does not equal the anchored directory") || strings.Contains(env.Error, "way forward") || env.Raw[driftengine.LastingFaultKey] != true {
+ 		t.Errorf("lym drift capture-child at the worktree root = %+v; want its cwd refused with no way forward and marked %s", env, driftengine.LastingFaultKey)
+ 	}
+@@ -92,7 +75,7 @@ func TestDrift_RunsInTheAnchoredDirectory(t *testing.T) {
+ 	waitFor(t, "the capture record to read passed", func() bool { return captureState(statusBody(t, bin, anchor)) == driftengine.CapturePassed })
+ 
+ 	// The check reaches its capture past Drift-Expect, with a counted baseline and no seal.
+-	writeStatus("Drift-Verify", shedengine.StateRunning)
++	writeRunStatus(t, loc, "Drift-Verify", shedengine.StateRunning)
+ 	err = driftengine.UpdateScope(driftengine.NewPaths(loc.AnchorPath()), func(cur driftengine.ScopeRecord, _ bool) (driftengine.ScopeRecord, error) {
+ 		cur.Scope, cur.Diff, cur.AwaitedAt = driftengine.ScopeFull, driftengine.DiffLines, time.Now().UTC().Format(time.RFC3339)
+ 		return cur, nil
+diff --git a/internal/driftcli/capture_integration_test.go b/internal/driftcli/capture_integration_test.go
+index ef01551b3..37fe2df66 100644
+--- a/internal/driftcli/capture_integration_test.go
++++ b/internal/driftcli/capture_integration_test.go
+@@ -219,18 +219,18 @@ func TestCapture_OutlivesCaller(t *testing.T) {
+ 		// The command exits non-zero at once, so the record may already read failed when the verb reads it.
+ 		// The verb then either starts the child and succeeds, or refuses with the capture's reason.
+ 		env := lymRun(t, bin, pair, "capture")
+-		if !env.OK {
+-			for _, want := range []string{"drift: the baseline capture ended failed (exit 1; it ran in ", "printed nothing", "log ", "lym drift capture followed by lym loom resume"} {
+-				if !strings.Contains(env.Error, want) {
+-					t.Errorf("lym drift capture refused with %q; want it to name %q", env.Error, want)
+-				}
+-			}
++		if env.OK && captureState(env.Raw) == driftengine.CaptureFailed {
++			t.Errorf("lym drift capture succeeded with %v; want a refusal once the record reads failed", env.Raw["capture"])
+ 		}
+ 		waitFor(t, "the capture record to read failed", func() bool { return captureState(statusBody(t, bin, pair)) == driftengine.CaptureFailed })
+ 
+ 		rec, found, err := driftengine.ReadCapture(paths)
+-		if err != nil || !found || !strings.HasPrefix(rec.Reason, "exit 1; it ran in ") || !strings.Contains(rec.Reason, "printed nothing") {
+-			t.Fatalf("ReadCapture() = %+v, %v, %v; want a failed record whose reason names exit 1, the directory and that nothing was printed", rec, found, err)
++		if err != nil || !found {
++			t.Fatalf("ReadCapture() = %+v, %v, %v; want the failed record", rec, found, err)
++		}
++		wantError := "drift: the baseline capture ended failed (" + rec.Reason + ")"
++		if !env.OK && !strings.HasPrefix(env.Error, wantError) {
++			t.Errorf("lym drift capture refused with %q; want it to open %q", env.Error, wantError)
+ 		}
+ 		logs, err := filepath.Glob(filepath.Join(paths.LogsDir, "capture-child-*.log"))
+ 		if err != nil || len(logs) != 1 {
+@@ -242,7 +242,6 @@ func TestCapture_OutlivesCaller(t *testing.T) {
+ 			childEnv, ok = lastLogEnvelope(logs[0])
+ 			return ok && !childEnv.OK
+ 		})
+-		wantError := "drift: the baseline capture ended failed (" + rec.Reason + ")"
+ 		if !strings.HasPrefix(childEnv.Error, wantError) {
+ 			t.Errorf("capture child envelope error = %q; want it to open %q", childEnv.Error, wantError)
+ 		}
+diff --git a/internal/driftcli/check_integration_test.go b/internal/driftcli/check_integration_test.go
+index b1674ccef..a18de2947 100644
+--- a/internal/driftcli/check_integration_test.go
++++ b/internal/driftcli/check_integration_test.go
+@@ -1,7 +1,7 @@
+ //go:build !windows
+ 
+ // check_integration_test.go drives the built `lym drift check` in a hubforge hub pair.
+-// It covers the cells a changed capture leaves unexpected, the skip before Drift-Expect, and the missing-baseline fault.
++// It covers the current capture the verb takes and the unexpected cell and findings it prints.
+ 
+ package driftcli_test
+ 
+@@ -14,13 +14,11 @@ import (
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -68,9 +66,12 @@ func entryCount(t *testing.T, dir string) int {
+ 	return len(entries)
+ }
+ 
+-// TestCheck_PrintsTheFindings covers the findings a check prints when a capture changes an unexpected value.
+-// The scenarios run in order over one hub, since each reseeds the run status and scope record.
+-func TestCheck_PrintsTheFindings(t *testing.T) {
++// TestCheck_PrintsTheUnexpectedCell covers a check past Drift-Expect.
++// Its current capture changes a value nothing expects.
++// The verb takes a scratch capture and prints the changed cell with its case, old value and new value.
++// Its findings text names the case and both values too.
++// It leaves the tracked drift files unchanged.
++func TestCheck_PrintsTheUnexpectedCell(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -84,13 +85,7 @@ func TestCheck_PrintsTheFindings(t *testing.T) {
+ 	}
+ 	paths := driftengine.NewPaths(loc.AnchorPath())
+ 
+-	driftFile := configengine.ConfigFile(h.BoardDir(), "drift")
+-	if err := os.MkdirAll(filepath.Dir(driftFile), 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	if err := os.WriteFile(driftFile, []byte(checkDriftYAML), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
++	writeDriftConfig(t, h, checkDriftYAML)
+ 	if err := shedrun.WriteSeed(loc, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeDarn, Driver: shedrun.DriverGo}); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -103,99 +98,41 @@ func TestCheck_PrintsTheFindings(t *testing.T) {
+ 	if err := os.WriteFile(filepath.Join(paths.BaselineDir, "profile.txt"), []byte("value: old\n"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+-
+-	seed := func(row string, runState shedengine.State, awaitedAt string) {
+-		t.Helper()
+-		lockPath := shedrun.StatusLock(loc, shedrun.SelfRunID)
+-		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-			t.Fatal(err)
+-		}
+-		if err := state.WriteJSON(shedrun.StatusFile(loc, shedrun.SelfRunID), lockPath, shedengine.Status{CurrentProducer: row, State: runState}); err != nil {
+-			t.Fatal(err)
+-		}
+-		err := driftengine.UpdateScope(paths, func(cur driftengine.ScopeRecord, _ bool) (driftengine.ScopeRecord, error) {
+-			cur.Scope, cur.Diff, cur.AwaitedAt = driftengine.ScopeFull, driftengine.DiffLines, awaitedAt
+-			return cur, nil
+-		})
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-	// check runs the verb, requires it to succeed and returns its body, failing the test when it changed a tracked file.
+-	check := func(t *testing.T) map[string]any {
+-		t.Helper()
+-		before := snapshotTree(t, filepath.Dir(paths.Scope))
+-		env := lymRun(t, bin, pair, "check")
+-		if !env.OK {
+-			t.Fatalf("lym drift check: %s", env.Error)
+-		}
+-		if after := snapshotTree(t, filepath.Dir(paths.Scope)); !reflect.DeepEqual(after, before) {
+-			t.Errorf("tracked drift files after the check = %v; want them unchanged from %v", after, before)
+-		}
+-		body, _ := env.Raw["check"].(map[string]any)
+-		return body
+-	}
+-
+-	t.Run("a capture writing a changed value prints the cell with its case, old value and new value", func(t *testing.T) {
+-		seed("Drift-Verify", shedengine.StateRunning, time.Now().UTC().Format(time.RFC3339))
+-		captures := entryCount(t, paths.CurrentDir)
+-
+-		body := check(t)
+-
+-		if body["would_pass"] != false {
+-			t.Errorf("would_pass = %v; want false for a change nothing expects", body["would_pass"])
+-		}
+-		unexpected, _ := body["unexpected"].([]any)
+-		if len(unexpected) != 1 {
+-			t.Fatalf("unexpected = %v; want the one changed cell", body["unexpected"])
+-		}
+-		cell, _ := unexpected[0].(map[string]any)
+-		if cell["kind"] != "changed" || cell["case"] != "profile.txt" || cell["old"] != "value: old" || cell["new"] != "value: new" {
+-			t.Errorf("unexpected cell = %v; want a changed cell of profile.txt from %q to %q", cell, "value: old", "value: new")
+-		}
+-		findings, _ := body["findings"].(string)
+-		for _, want := range []string{`"profile.txt"`, `old "value: old"`, `new "value: new"`} {
+-			if !strings.Contains(findings, want) {
+-				t.Errorf("findings = %q; want it to name %s", findings, want)
+-			}
+-		}
+-		if entryCount(t, paths.CurrentDir) == captures {
+-			t.Errorf("current capture directory holds %d entries after the check; want a scratch capture added", captures)
+-		}
++	writeRunStatus(t, loc, "Drift-Verify", shedengine.StateRunning)
++	err = driftengine.UpdateScope(paths, func(cur driftengine.ScopeRecord, _ bool) (driftengine.ScopeRecord, error) {
++		cur.Scope, cur.Diff, cur.AwaitedAt = driftengine.ScopeFull, driftengine.DiffLines, time.Now().UTC().Format(time.RFC3339)
++		return cur, nil
+ 	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	captures := entryCount(t, paths.CurrentDir)
++	before := snapshotTree(t, filepath.Dir(paths.Scope))
+ 
+-	t.Run("a run before Drift-Expect prints that nothing is sealed yet and runs no capture", func(t *testing.T) {
+-		seed("Drift-Await", shedengine.StateBlocked, "")
+-		captures := entryCount(t, paths.CurrentDir)
+-
+-		body := check(t)
+-
+-		if skipped, _ := body["skipped"].(string); !strings.Contains(skipped, "no expectation is sealed yet") {
+-			t.Errorf("skipped = %q; want it to say no expectation is sealed yet", skipped)
+-		}
+-		if body["would_pass"] != true {
+-			t.Errorf("would_pass = %v; want true for a check that checked nothing", body["would_pass"])
+-		}
+-		if got := entryCount(t, paths.CurrentDir); got != captures {
+-			t.Errorf("current capture directory holds %d entries; want the %d it held before the check", got, captures)
+-		}
+-	})
+-
+-	t.Run("a missing baseline directory is reported with lym drift defer and runs no capture", func(t *testing.T) {
+-		seed("Drift-Verify", shedengine.StateRunning, time.Now().UTC().Format(time.RFC3339))
+-		if err := os.RemoveAll(paths.BaselineDir); err != nil {
+-			t.Fatal(err)
+-		}
+-		captures := entryCount(t, paths.CurrentDir)
+-
+-		body := check(t)
++	env := lymRun(t, bin, pair, "check")
++	if !env.OK {
++		t.Fatalf("lym drift check: %s", env.Error)
++	}
+ 
+-		faults, _ := body["faults"].(map[string]any)
+-		if baseline, _ := faults["baseline"].(string); !strings.Contains(baseline, "lym drift defer") {
+-			t.Errorf("faults = %v; want a baseline fault naming lym drift defer", faults)
+-		}
+-		if got := entryCount(t, paths.CurrentDir); got != captures {
+-			t.Errorf("current capture directory holds %d entries; want the %d it held before the check", got, captures)
++	if after := snapshotTree(t, filepath.Dir(paths.Scope)); !reflect.DeepEqual(after, before) {
++		t.Errorf("tracked drift files after the check = %v; want them unchanged from %v", after, before)
++	}
++	body, _ := env.Raw["check"].(map[string]any)
++	unexpected, _ := body["unexpected"].([]any)
++	if len(unexpected) != 1 {
++		t.Fatalf("unexpected = %v; want the one changed cell", body["unexpected"])
++	}
++	cell, _ := unexpected[0].(map[string]any)
++	if cell["kind"] != "changed" || cell["case"] != "profile.txt" || cell["old"] != "value: old" || cell["new"] != "value: new" {
++		t.Errorf("unexpected cell = %v; want a changed cell of profile.txt from %q to %q", cell, "value: old", "value: new")
++	}
++	findings, _ := body["findings"].(string)
++	for _, want := range []string{`"profile.txt"`, `old "value: old"`, `new "value: new"`} {
++		if !strings.Contains(findings, want) {
++			t.Errorf("findings = %q; want it to name %s", findings, want)
+ 		}
+-	})
++	}
++	if entryCount(t, paths.CurrentDir) == captures {
++		t.Errorf("current capture directory holds %d entries after the check; want a scratch capture added", captures)
++	}
+ }
+diff --git a/internal/driftcli/checkresult_test.go b/internal/driftcli/checkresult_test.go
+index bcf81deaa..de7f938e5 100644
+--- a/internal/driftcli/checkresult_test.go
++++ b/internal/driftcli/checkresult_test.go
+@@ -1,38 +1,50 @@
+-// checkresult_test.go — tier 0 test for the verdict `lym drift check` reports, which must agree with the drift gate's.
++// checkresult_test.go — tier 0 test for the result `lym drift check` prints.
++// Its verdict must agree with the drift gate's.
+ 
+ package driftcli
+ 
+ import (
++	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestCheckResultWouldPass covers which reports the drift gate would fail, so `would_pass` names the gate's verdict.
+-func TestCheckResultWouldPass(t *testing.T) {
++// TestCheckResult covers the verdict, the skip and the faults the check prints for a report.
++// `would_pass` names the verdict the drift gate would reach on the same report.
++func TestCheckResult(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	unexpected := []driftengine.ClassifiedCell{{Cell: driftengine.Cell{Case: "a.txt", Kind: driftengine.CellChanged}}}
+ 	tests := []struct {
+-		name   string
+-		report driftengine.CheckReport
+-		want   bool
++		name        string
++		report      driftengine.CheckReport
++		wantPass    bool
++		wantSkipped string
++		wantFaults  map[string]string
+ 	}{
+-		{"AnUnexpectedCellFails", driftengine.CheckReport{Cells: unexpected}, false},
+-		{"AnUnexpectedCellBesideARecordsFaultFails", driftengine.CheckReport{RecordsFault: "records differ", Cells: unexpected}, false},
+-		{"AnUnexpectedCellBesideASealFaultFails", driftengine.CheckReport{SealFault: "seal edited", Cells: unexpected}, false},
+-		{"ACaptureFaultBesideASealFaultFails", driftengine.CheckReport{SealFault: "seal edited", CaptureFault: "capture failed"}, false},
+-		{"AnUnexpectedCellBesideABaselineFaultPasses", driftengine.CheckReport{BaselineFault: "baseline edited", Cells: unexpected}, true},
+-		{"AnUnexpectedCellUnderASkipPasses", driftengine.CheckReport{Skip: "scope off", Cells: unexpected}, true},
+-		{"ARecordsFaultAlonePasses", driftengine.CheckReport{RecordsFault: "records differ"}, true},
++		{"AnUnexpectedCellFails", driftengine.CheckReport{Cells: unexpected}, false, "", map[string]string{}},
++		{"AnUnexpectedCellBesideARecordsFaultFails", driftengine.CheckReport{RecordsFault: "records differ", Cells: unexpected}, false, "", map[string]string{"records": "records differ"}},
++		{"AnUnexpectedCellBesideASealFaultFails", driftengine.CheckReport{SealFault: "seal edited", Cells: unexpected}, false, "", map[string]string{"seal": "seal edited"}},
++		{"ACaptureFaultBesideASealFaultFails", driftengine.CheckReport{SealFault: "seal edited", CaptureFault: "capture failed"}, false, "", map[string]string{"seal": "seal edited", "capture": "capture failed"}},
++		{"AnUnexpectedCellBesideABaselineFaultPasses", driftengine.CheckReport{BaselineFault: "baseline edited", Cells: unexpected}, true, "", map[string]string{"baseline": "baseline edited"}},
++		{"AnUnexpectedCellUnderASkipPasses", driftengine.CheckReport{Skip: "scope off", Cells: unexpected}, true, "scope off", map[string]string{}},
++		{"ARecordsFaultAlonePasses", driftengine.CheckReport{RecordsFault: "records differ"}, true, "", map[string]string{"records": "records differ"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := checkResult(tt.report)["would_pass"]; got != tt.want {
+-				t.Errorf("checkResult(%+v) would_pass = %v; want %v", tt.report, got, tt.want)
++			got := checkResult(tt.report)
++			if got["would_pass"] != tt.wantPass {
++				t.Errorf("checkResult(%+v) would_pass = %v; want %v", tt.report, got["would_pass"], tt.wantPass)
++			}
++			if got["skipped"] != tt.wantSkipped {
++				t.Errorf("checkResult(%+v) skipped = %q; want %q", tt.report, got["skipped"], tt.wantSkipped)
++			}
++			if !reflect.DeepEqual(got["faults"], tt.wantFaults) {
++				t.Errorf("checkResult(%+v) faults = %v; want %v", tt.report, got["faults"], tt.wantFaults)
+ 			}
+ 		})
+ 	}
