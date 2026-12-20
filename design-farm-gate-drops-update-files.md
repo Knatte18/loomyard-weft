@@ -1,6 +1,6 @@
 # lym gate test -update on the farm reports a pass and drops the written files
 
-`farm-gate-drops-update-files` · Task · bug, gate, farm · running · Drift-Await
+`farm-gate-drops-update-files` · Task · bug, gate, farm · running · Drift-Expect
 
 Imported from [issue #512](https://github.com/Knatte18/loomyard/issues/512).
 
