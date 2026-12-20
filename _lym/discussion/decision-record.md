@@ -42,3 +42,7 @@ Each landing of another run before them had already forced a rebase and a fresh 
 <!-- lym:ruling parent-c75f9c -->
 - Ruled by parent on 2026-12-20, on finding F13: Option (a): drop the chainGateReruns cap for batchGateNoFailingRun and keep gating the same chain under its gate mark with a backed-off wait until a call judges code or ctx ends, for the lone locked gate in gateStop too; the operator wants the lock held so no run rebases and gates again, and farm calls now wait for a deploy's release instead of being refused.
 <!-- /lym:ruling parent-c75f9c -->
+
+<!-- lym:ruling parent-206fde -->
+- Ruled by parent on 2026-12-20, on finding F12: Take the finding's fix: a lock-free pre-verify whose gate fails with no failed run halts nothing, drops the pre-verify and waits for the lock unverified, with the TestFinalize_GateAndFixer row it names.
+<!-- /lym:ruling parent-206fde -->
