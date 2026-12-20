@@ -1,0 +1,15 @@
+status: OK
+head_sha: 4073076a9d081a62b220a0470856e91fc52714b8
+journal: |
+  The rescue rules are in internal/fabriccore/rescue.go; the changed-config, leftover, pair-complete and code-worktree rules are in leftovers.go;
+  the archive tag and namespace rules are in ownerarchive.go. internal/fabricengine reads the facts and acts.
+  fabricengine's builder cap is 64. The fabriccore test-count baseline was raised again and named in the figures file.
+  The card gate takes about 15 to 20 minutes over several calls, mostly waiting on farm slots.
+  Its cold fixer rewords comment lines that do not end on a sentence or clause; the edits land in the uncommitted tree, so reread before editing again.
+reads:
+  - path: internal/fabriccore/leftovers.go
+    holds: "EmptiedDirs, LeftoverIgnoreFile, ChangedConfigFiles, PairIncompleteReason and CodeWorktreeSkip"
+  - path: internal/fabriccore/rescue.go
+    holds: "RescueChoice and RescuedBranch with their facts"
+  - path: internal/fabriccore/ownerarchive.go
+    holds: "ArchiveTagChoice, ArchiveTagNamespace and the owner archive rules"

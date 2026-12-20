@@ -5,24 +5,24 @@
 - `internal/fabriccore/rescue_test.go`
 - `internal/fabriccore/leftovers.go`
 - `internal/fabriccore/leftovers_test.go`
-- `plan:internal/fabriccore#RescueFacts` -> `type RescueFacts struct`
-- `plan:internal/fabriccore#RescueAnswer` -> `type RescueAnswer struct`
-- `plan:internal/fabriccore#RescueChoice` -> `func RescueChoice(f RescueFacts) RescueAnswer`
-- `plan:internal/fabriccore#RescuedBranch` -> `func RescuedBranch(codeSide, marked, stands bool, marker, checkedOut string) string`
-- `plan:internal/fabriccore#ChangedConfigFiles` -> `func ChangedConfigFiles(configRels, sinceFork, fromParent []string) []string`
-- `plan:internal/fabriccore#EmptiedDirs` -> `func EmptiedDirs(deleted, tracked []string) []string`
-- `plan:internal/fabriccore#LeftoverIgnoreFile` -> `func LeftoverIgnoreFile(path, mode string, emptied []string) bool`
-- `plan:internal/fabriccore#ArchiveTagFacts` -> `type ArchiveTagFacts struct`
-- `plan:internal/fabriccore#ArchiveTagAction` -> `type ArchiveTagAction int`
-- `plan:internal/fabriccore#ArchiveTagChoice` -> `func ArchiveTagChoice(f ArchiveTagFacts) (ArchiveTagAction, string)`
-- `plan:internal/fabriccore#ArchiveTagNamespaceFacts` -> `type ArchiveTagNamespaceFacts struct`
-- `plan:internal/fabriccore#ArchiveTagNamespace` -> `func ArchiveTagNamespace(f ArchiveTagNamespaceFacts) ArchiveTagNamespaceSource`
-- `plan:internal/fabriccore#ArchiveTagNamespaceSource` -> `type ArchiveTagNamespaceSource int`
-- `plan:internal/fabriccore#PairCompleteFacts` -> `type PairCompleteFacts struct`
-- `plan:internal/fabriccore#PairIncompleteReason` -> `func PairIncompleteReason(f PairCompleteFacts) string`
-- `plan:internal/fabriccore#CodeWorktreeSkip` -> `func CodeWorktreeSkip(prunable, dirGone, siblingMissing bool) (bool, bool)`
-- `plan:internal/fabriccore_test#TestRescueChoice` -> `func TestRescueChoice(t *testing.T)`
-- `plan:internal/fabriccore_test#TestEngineReadRules` -> `func TestEngineReadRules(t *testing.T)`
+- `internal/fabriccore#RescueFacts`
+- `internal/fabriccore#RescueAnswer`
+- `internal/fabriccore#RescueChoice`
+- `internal/fabriccore#RescuedBranch`
+- `internal/fabriccore#ChangedConfigFiles`
+- `internal/fabriccore#EmptiedDirs`
+- `internal/fabriccore#LeftoverIgnoreFile`
+- `internal/fabriccore#ArchiveTagFacts`
+- `internal/fabriccore#ArchiveTagAction`
+- `internal/fabriccore#ArchiveTagChoice`
+- `internal/fabriccore#ArchiveTagNamespaceFacts`
+- `internal/fabriccore#ArchiveTagNamespace`
+- `internal/fabriccore#ArchiveTagNamespaceSource`
+- `internal/fabriccore#PairCompleteFacts`
+- `internal/fabriccore#PairIncompleteReason`
+- `internal/fabriccore#CodeWorktreeSkip`
+- `internal/fabriccore_test#TestRescueChoice`
+- `internal/fabriccore_test#TestEngineReadRules`
 
 **Edit:**
 - `internal/fabricengine#PushRescue`

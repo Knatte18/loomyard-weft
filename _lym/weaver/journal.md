@@ -134,3 +134,16 @@ Reads:
 - `internal/fabriccore/hostgit.go`: the host git operation and routing rules with their facts
 - `internal/fabriccore/hostrun_test.go`: TestHostRunRules' refusal rows and the TestHostGitChoices table
 - `internal/fabricengine/tentrecords.go` lines 50-165: the engine's readers of the routing facts
+
+## Batch 12-fabriccore-engine-misc-rules, attempt 1
+
+The rescue rules are in internal/fabriccore/rescue.go; the changed-config, leftover, pair-complete and code-worktree rules are in leftovers.go;
+the archive tag and namespace rules are in ownerarchive.go. internal/fabricengine reads the facts and acts.
+fabricengine's builder cap is 64. The fabriccore test-count baseline was raised again and named in the figures file.
+The card gate takes about 15 to 20 minutes over several calls, mostly waiting on farm slots.
+Its cold fixer rewords comment lines that do not end on a sentence or clause; the edits land in the uncommitted tree, so reread before editing again.
+
+Reads:
+- `internal/fabriccore/leftovers.go`: EmptiedDirs, LeftoverIgnoreFile, ChangedConfigFiles, PairIncompleteReason and CodeWorktreeSkip
+- `internal/fabriccore/rescue.go`: RescueChoice and RescuedBranch with their facts
+- `internal/fabriccore/ownerarchive.go`: ArchiveTagChoice, ArchiveTagNamespace and the owner archive rules
