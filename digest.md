@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:56:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:57:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 landing-batch-ke-followup-377eee
+
+- 12-20 08:57 board-write by ly:triage: changed T1 landing-batch-ke-followup-377eee: body, handle E3 → T1, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note landing-batch-ke-followup-377eee: a lone note of type enhancement becomes a darn task, solid because it changes how landings reach the parent branch
+- 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
 
 ## landing-batch-keeps-place
 
@@ -17,10 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: depends_on, because triage of landing-batch-keeps-place: keeps every wait its note depends_on names
 - 12-19 21:29 board-write by ly:triage: changed T11 landing-batch-keeps-place: handle B1 → T11, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, touches, because triage of the lone note landing-batch-keeps-place: a bug becomes a darn task, solid because it changes how landing runs queue and gate
 - 12-19 21:28 board-write by ly:orch: created B1 landing-batch-keeps-place (note), because Operator: a run in Finalize must hold a lock so it never rebases and reruns its landing gate
-
-## E3 landing-batch-ke-followup-377eee
-
-- 12-20 08:56 board-write by operator: created E3 landing-batch-ke-followup-377eee (note)
 
 ## test-fold-preflightshed
 
@@ -1694,8 +1695,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 08:59 settle by ly:RELAY: handed question #9735 on to ly:orch, because the answerer escalated: The record does not settle either request, and both would change what it states. 1. Adding --all. The record's Question asks for "each gate tier ... over the whole tree", but its Calls section lists `lym gate test --tier N --no-carry --host local` without --all and says "Four calls, one repeat each, no other inputs." The asker's reading of the code holds: in internal/gatecli/scope.go, computeScope gives a call with no targets and no --all a diff-derived scope, not the whole tree. So the Calls contradict the Question. Changing the recorded calls is a change to the record (the asker also asks for a `lym loom decision add`), which I cannot grant. 2. An extra repeat per farm call. The record says "one repeat each". `lym gate timed-host-rule` says "A repeat counts among the calls the run is allowed to make, and one that would pass that limit is reported to the parent instead." Allowing an extra repeat would widen the limit the record states. For the orch: the host rule gives `--host farm` when a farm peer serves the package's language, and `--host local` only when none does or the record names local times. This record names both a local and a farm side, as the comparison it asks for.
 - 12-19 08:59 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-19 08:59 settle by ly:RELAY: started an answerer for question #9735 from ly:bench-tier-times-neve-septim:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-19 08:57 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:56 board-write by ly:orch: changed T12 bench-tier-times-neve-septim: released, status draft → none, because Operator asked for tier times on Neve and on Septim
 
 ## T7 hub-templates-battencli
 
@@ -1751,11 +1750,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:00 landing by ly:DOBBY: review-fix-login-file-rule: landed as da9a118ef42f
 - 12-19 09:00 board-write by operator: removed T10 review-fix-login-file-rule
-
-## tent-local-tcp-blocks-vstest
-
-- 12-19 08:57 settle by ly:RELAY: relayed ly:orch's answer to question #9728 to ly:tent-local-tcp-blocks-vstest:darn, because the orch answered the forward of the question
-- 12-19 08:57 settle by ly:orch: decision add: No test seam: the fault is in policy data the red-first overlay never swaps, because The defect is network.local_tcp: deny in grants.yaml plus go.mod's tenter version; the red-first overlay swaps only a base's non-test Go files and embedded files, so the base run reads the fixed file. The assertion does fail on the base's real tree, and embedding the policy only for the gate adds production code with no other use.
 
 ## Events with no entry
 
