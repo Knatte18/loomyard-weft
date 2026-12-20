@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T08:42:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T08:50:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-orch-strand-unlisted-name
+
+- 12-20 08:50 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: released, status draft → none, because Release of the task made from note B1 under the triage agent release write: no feature label and no operator hold.
+- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: depends_on, because The triage line makes note B1 wait on test-cut-cli-misc, which also changes internal/orchcli.
+- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note B1 (beam-orch-strand-unlisted-name): a bug note becomes a darn task of profile light under lym board entry-types.
+- 12-19 21:08 board-write by ly:orch: created B1 beam-orch-strand-unlisted-name (note), because Weaver of test-cut-cli-misc found a naming mismatch between orchStrandFullName and OrchStrandOf; code checked
 
 ## test-cut-loom-plan
 
@@ -556,13 +564,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 14:20 board-write by ly:orch: changed T11 test-cut-reed: released, status draft → none, because Operator's go-ahead 2026-12-19: ten parallel tapestry test cuts.
 - 12-19 14:20 board-write by ly:orch: created T11 test-cut-reed (task)
 
-## T13 beam-orch-strand-unlisted-name
-
-- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: released, status draft → none, because Release of the task made from note B1 under the triage agent release write: no feature label and no operator hold.
-- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: depends_on, because The triage line makes note B1 wait on test-cut-cli-misc, which also changes internal/orchcli.
-- 12-19 21:09 board-write by ly:triage: changed T13 beam-orch-strand-unlisted-name: handle B1 → T13, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note B1 (beam-orch-strand-unlisted-name): a bug note becomes a darn task of profile light under lym board entry-types.
-- 12-19 21:08 board-write by ly:orch: created B1 beam-orch-strand-unlisted-name (note), because Weaver of test-cut-cli-misc found a naming mismatch between orchStrandFullName and OrchStrandOf; code checked
-
 ## test-fold-machinecli
 
 - 12-19 21:01 settle by ly:RELAY: relayed ly:orch's answer to question #10388 to ly:test-fold-machinecli:darn, because the orch answered the forward of the question
@@ -1048,7 +1049,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 13:43 run-start by ly:DOBBY: started the run's first pass
 - 12-19 11:23 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because Gate speed first: it shares internal/gatecli and docs with the gate-speed chain, so it now runs after that chain ends.
 - 12-19 11:13 board-write by ly:orch: changed T6 tent-policy-agent-cache: body, because tent-session-bytes-overrun found tenter v0.16.0 carries this task fixture changes and the raised budget, so the budget lands with this task fixture copy.
-- 12-19 08:49 board-write by ly:orch: changed T6 tent-policy-agent-cache: depends_on, because T6 now waits on the small cost-baseline fix they share internal/gatecli with
 
 ## U2 step-cold-restore-sent-32a623a0
 
@@ -1720,16 +1720,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## cost-baseline-gate-noise-floor
 
 - 12-19 09:39 landing by ly:DOBBY: cost-baseline-gate-noise-floor: landed as 052ec8f85e5d
-- 12-19 08:49 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:49 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: released, because Cuts the most common full-auto stop
-- 12-19 08:48 board-write by ly:orch: changed T2 cost-baseline-gate-noise-floor: depends_on, because Small stop-cutting fix goes before the big T6 on their shared internal/gatecli; cost-baseline noise is the most common full-auto stop
 
 ## creel-machine-mail-link-gate
 
 - 12-19 09:28 landing by ly:DOBBY: creel-machine-mail-link-gate: landed as 775fbf87df4f
 - 12-19 08:53 settle by piecer: the piecer settled the run-notice api-error|running|1797669996164688022 with none, because The dobby stop was an API connection loss for ly:creel-machine-mail-link-gate:code-burler-review. My nudge (creel
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-19 08:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## red-first-prose-only-pass
 
@@ -1746,10 +1741,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-19 09:09 landing by ly:DOBBY: api-retry-prompt-new-wording: landed as b8a4b77543f2
 - 12-19 09:09 board-write by operator: removed T11 api-retry-prompt-new-wording
-- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, because Every API error otherwise stalls a run by hand
-- 12-19 08:50 run-start by ly:DOBBY: started the run's first pass
-- 12-19 08:50 board-write by ly:orch: changed T11 api-retry-prompt-new-wording: released, status draft → none, because Unattended runs stall on every API error until this lands
-- 12-19 08:49 board-write by ly:orch: created T11 api-retry-prompt-new-wording (task), because A revive refused ly:creel-machine-mail-link-gate:code-burler-review on 2026-12-19, so every API error now stalls a run until someone clears its pane by hand, which breaks full auto
 
 ## review-fix-login-file-rule
 
@@ -1952,5 +1943,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 09:20 board-write by operator: changed T13 dobby-pass-pause-gate: depends_on; changed T14 dobby-pass-panic-containment: depends_on; changed T1 dobby-pass-wave-followup-0ae4d0: depends_on; removed T9 beam-stop-strand-followup-637556
 - 12-19 09:09 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-19 09:05 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-19 08:46 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
