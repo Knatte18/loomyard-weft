@@ -45,7 +45,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 38m<br>32m | gate, webster |
+| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 39m<br>33m | gate, webster |
 
 ## Enhancements (1)
 
@@ -57,4 +57,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Faster forwarded commits and reads through the git shim**<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  | 0m<br>0m | git, shuttle |
+| F1 |  | `parked` **Faster forwarded commits and reads through the git shim**<br>• **Parked**: Operator parked it: the shim's cost is a few seconds per run, not a priority now<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  | 0m<br>0m | git, shuttle |
