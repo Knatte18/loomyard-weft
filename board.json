@@ -698,7 +698,8 @@
       "brief": "",
       "body": "Agent `ly:dobby-pass-wave-c21aa2-decisions:code-burler-fix` of run `dobby-pass-wave-c21aa2-decisions` asked, in its question #10610, for a step only the operator can take.\n\nThe step: `lym gate status`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-dobby-pass-wave-c2-73038ac1\",\"status\":\"done\"}'`.\n",
       "created": "2026-12-20T10:54:06Z",
-      "revised": "2026-12-20T10:54:06Z"
+      "revised": "2026-12-20T10:54:06Z",
+      "triage_skip": "triage agent 2026-12-20: a user note is never a task; it records an operator step that lym closes once the asking run has moved on"
     }
   ],
   "prime_owner": "neve",
