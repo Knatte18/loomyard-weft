@@ -25,6 +25,12 @@ The aim is a clear drop in processes and git calls, not in lines.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-20): One more after call on the fixed tip
+
+Decision: Make one more call, lym gate test --tier tier2 --host farm ./internal/heddlecli, on tip 6d32c9e82 and report its figures as the after measure. No further calls.
+
+Rationale: The earlier after call stopped on a failing step before its last two steps, so its figure is not a clean measure of the branch tip the record names.
+
 ## Constraints
 
 ## Auto-mode assumptions
