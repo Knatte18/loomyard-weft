@@ -358,9 +358,9 @@
       "isolated": false,
       "brief": "",
       "body": "Report: `docs/research/dobby-pass-wave-followup-004f87.md`, the deployed dobby measured on Neve on 2026-12-19 while it drove 13 to 15 runs.\n\n## Seen\n\nAfter the in-process passes, the dobby's direct children fell from about 3,600 starts per hour to about 270.\nAbout 161 per hour of those are `lym loom pusher` processes, one per round window per run.\n\n## Wanted\n\n- The dobby runs each run's pusher work in its own process, as it now runs the passes, so no `lym loom pusher` process starts per round window.\n- Measure the dobby's direct child starts per hour before and after on a hub driving several runs, and state both in the change description.\n\nThe dobby's own CPU, about 0.4 of a core, is left as it is: no profiling work in this task.\n",
-      "status": "draft",
       "created": "2026-12-19T20:45:42Z",
       "revised": "2026-12-20T09:08:11Z",
+      "released": "2026-12-20T09:08:23Z",
       "filed_by": "dobby-pass-wave-followup-004f87"
     },
     {
