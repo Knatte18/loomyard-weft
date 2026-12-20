@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:56:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:58:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-forkaudit
+
+- 12-20 07:58 settle by ly:RELAY: started an answerer for question #10491 from ly:test-fold-forkaudit:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:51 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## T24 test-fold-hubgeom
 
@@ -28,13 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-forkaudit
-
-- 12-20 07:51 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T32 test-fold-forkaudit: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T32 test-fold-forkaudit: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T32 test-fold-forkaudit (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-shedcli
 
