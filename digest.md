@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:51:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:53:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-preflight
+
+- 12-20 07:53 settle by ly:RELAY: started an answerer for question #10480 from ly:test-fold-preflight:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-20 07:47 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-forkaudit
 
@@ -50,13 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: depends_on, because triage agent: the triage line names both waits; both tasks touch lymnet/farmserve
 - 12-20 07:48 board-write by ly:triage: changed T2 farm-vet-truncated-cgo-file: handle B1 → T2, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage agent: lone bug note farm-vet-truncated-cgo-file becomes a darn task by the board entry-types bug rule; solid because a trim racing a running build is a data risk
 - 12-20 07:48 board-write by ly:orch: created B1 farm-vet-truncated-cgo-file (note), because A farm build fault cost a run its one measurement call; it is a lym bug and goes on the board
-
-## test-fold-preflight
-
-- 12-20 07:47 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:02 board-write by ly:orch: changed T31 test-fold-preflight: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T31 test-fold-preflight: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T31 test-fold-preflight (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-fold-runpusher
 
