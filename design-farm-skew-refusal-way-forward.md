@@ -2,6 +2,8 @@
 
 `farm-skew-refusal-way-forward` · Task · bug, farm, gate · draft
 
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`gate-test-output-hint`](design-gate-test-output-hint.md), [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md), [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md), [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md), [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md)
+
 Imported from [issue #523](https://github.com/Knatte18/loomyard/issues/523).
 
 ## What happened
