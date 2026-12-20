@@ -1,31 +1,41 @@
-# PrimeOfHub skips a checkout in the hub with no records sibling
+# PrimeOfHub no longer takes a foreign clone for the hub's prime
 
-`hubgeom.PrimeOfHub` read the hub directory in name order and returned the main worktree of the first child that resolved as a git worktree.
-A standalone clone kept in the hub directory is its own main worktree.
-When its name sorted before the prime's, it was taken for the prime,
-and every hub-wide verb that resolves a hub path, such as `lym machine start`, then failed on the records sibling the clone does not have.
+`hubgeom.PrimeOfHub` read the hub directory in name order and took the answer of the first child that resolved as a worktree.
+A standalone clone that sorted before the prime was its own main worktree, so it was taken for the prime,
+and `lym machine start` failed on the clone's missing records sibling.
 
-`PrimeOfHub` now asks only a child whose records sibling directory stands beside it, so a foreign checkout is skipped.
-It reads every such child instead of stopping at the first.
-When they name more than one prime worktree, it refuses with an error that names each of them and the way forward,
-instead of picking one by name order.
+## What changes
+
+- Only a worktree with its records sibling beside it is asked which worktree is the prime,
+  so a checkout without one, such as a standalone clone, is skipped.
+- An answer counts only when the main worktree it names is a child of the hub directory.
+- When the counted answers name different primes, the call fails and lists each prime with the worktrees that name it.
+- A prime with no records sibling of its own is still found when another worktree that has one names it.
+  When none does, the hub now resolves to no prime, where it resolved before.
+- The no-prime, two-prime and unreadable-hub errors each carry their own way forward.
+  `viewcli` no longer appends a way forward of its own:
+  the handed-hub path returns the error unchanged, and the hubs panel adds only `, then reload the page`.
+- `lym machine setup`'s warning for a hub whose config does not load drops its own `way forward:` label,
+  which doubled the label of an underlying error that carries one.
+  An underlying error without one now leaves the warning with no `way forward:`.
 
 ## Design decisions
 
-- The test for "a worktree of this hub" is the records sibling alone.
-  Every worktree a hub makes has one in both the one-repository and two-repository layouts, so the test holds offline and needs no extra input.
-  The machine's hub registry records the GitHub repository the hub works on,
-  but a frozen clone of that same repository kept in its own hub would match it, so checking the registry would not skip the case seen.
-  `PrimeOfHub`'s signature therefore stays as it is, and none of its callers change.
-- A records sibling directory is itself a git worktree, but it has no records sibling of its own, so the new test skips it too.
-- Reading every child costs one in-process worktree listing per worktree of the hub, where the old code stopped at the first.
+The records sibling is the only test of whether a worktree belongs to the hub; the hub registry is not consulted.
+Matching the registry's repository would admit a frozen clone of that same repository, which has to be skipped.
+A foreign checkout that does have a records sibling still counts,
+and as its own main worktree inside the hub it produces the two-prime error.
 
-## Tests
+## To check
 
-`TestGeometryOverRealHub` in `internal/hubgeom` gains a step.
-It clones the hub's code repository into the hub directory under a name that sorts first and checks that `PrimeOfHub` still returns the hub's prime.
-It then gives the clone a records sibling directory and checks that the error names both primes.
-The step undoes both before the next step runs.
+- A prime whose records sibling is missing, with no other paired worktree naming it, gets the no-prime error
+  (`PrimeOfHub` in `internal/hubgeom/primeofhub.go`).
+  Check that this is acceptable without a route through the hub registry.
+- The new no-prime text broke the old assertion of `TestListHubs` in `internal/viewcli/hubs_test.go`,
+  and the expected text there is rewritten with it.
+  Check that the wording reads well on the hubs panel.
+- No test covers a paired worktree whose main worktree lies outside the hub directory
+  (`mainWorktreeInHub` in `internal/hubgeom/primeofhub.go`).
 
 ## Merge danger
 
