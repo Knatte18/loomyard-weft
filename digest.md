@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:09:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:12:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-ram-root-from-memory
+
+- 12-20 10:12 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F10: keep ram-root's set form refusing neither in a tent nor under a strand; it grants no peer access, its set size is bounded by the machine's memory, and internal/peercli/doc.go already lists it among the verbs that grant nothing and refuse neither. The ruling leaves no fixer work; F1 and F2, the round's BLOCKING findings, are verified closed and the live gate is not red.
+- 12-20 09:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
+- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
+- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## T4 gate-outputs-agents-guess-at
 
@@ -175,15 +185,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: released, status draft → none, because triage agent: release of the darn task made from note preflight-untracked-dot-lym
 - 12-19 20:52 board-write by ly:triage: changed T40 preflight-untracked-dot-lym: handle B2 → T40, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage agent: note preflight-untracked-dot-lym alone; bug -> darn light, packages shared with no other listed note
-
-## farm-ram-root-from-memory
-
-- 12-20 09:27 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-20 08:40 run-start by ly:DOBBY: started the run's first pass
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, because Farm RAM caps every gate run
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: released, status draft → none, because Farm RAM is the bottleneck of the test-cut wave
-- 12-19 20:46 board-write by ly:orch: changed T38 farm-ram-root-from-memory: depends_on, because Both touch lymnet/farmserve
-- 12-19 20:46 board-write by ly:orch: created T38 farm-ram-root-from-memory (task), because Operator: septim has 64 GB RAM with much to spare; the RAM root floor holds the farm
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -1132,7 +1133,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: released, status draft → none, because release of the triaged task: no feature label, no operator hold, waits set
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: depends_on, because release of triaged note dobby-pass-pause-followup-ed4690: the waits its listed item names, which share its pass path
 - 12-19 10:12 board-write by ly:triage: changed T18 dobby-pass-pause-followup-ed4690: handle E4 → T18, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note dobby-pass-pause-followup-ed4690 alone: an enhancement note becomes a darn task, profile solid as a change across several call paths
-- 12-19 10:11 board-write by operator: created E4 dobby-pass-pause-followup-ed4690 (note)
 
 ## test-cut
 
@@ -1659,9 +1659,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-19 10:35 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: keep the rebuilt septim-osrelease bytes (6.6.87.2-microsoft-standard-WSL2, the Septim kernel release the operator recorded on 2026-11-29 in the version lines of septim-mounts and septim-wsl.conf) and correct its sources.yaml entry so command and date describe how and when it was rebuilt, not a run of cat /proc/sys/kernel/osrelease; a real recording from Septim is left to a follow-up note. F2 was fixed in round 1; F3-F7 fixes go to the next round's review.
-- 12-19 10:11 run-start by ly:DOBBY: started the run's first pass
-- 12-19 10:11 board-write by ly:orch: changed T17 farm-probe-wsl-only-on-wsl: released, status draft → none, because Full auto: a clear bug with a named fix, released at once
-- 12-19 10:11 board-write by ly:orch: created T17 farm-probe-wsl-only-on-wsl (task), because Operator hit it on Neve (Kubuntu) during R2 step 1; a full-auto bug goes straight to a task
 
 ## dobby-pass-pause-gate
 
@@ -1669,9 +1666,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 10:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-19 10:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-19 10:31 settle by arbiter: circling accept: Code-Bouncer round 2, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches stays accepted as a gap, as ruling arbiter-r1-ed4690 already decided; board task dobby-pass-gate-remaining-calls and note dobby-pass-pause-followup-ed4690 carry the remaining calls. The ruling leaves no fixer work. Round 2 is at the hard cap with no BLOCKING finding, a judge verdict of CONVERGED, no refusal and no red live gate, so the segment is accepted.
-- 12-19 10:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-19 10:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-19 10:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Ruling F1: the pass gate's narrowing to the catch-up and verdict fetches is accepted as a gap; the board task dobby-pass-gate-remaining-calls already carries the remaining calls, and a follow-up note takes the other unheld calls the change description lists. The ruling leaves no fixer work. Continue because the round's judge verdict is CONTINUE on three gating MEDIUM design findings (F3, F4, F6) whose round-1 fixes are still unreviewed, which round 2's focus targets.
 
 ## peer-machines-live-trial
 
