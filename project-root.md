@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-20 07:49 UTC; every age below is as of then.
+Rendered 2026-12-20 07:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,14 +15,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Farm gate calls are refused while a landing's release is on its way to the farm**<br>• `beam: land_notice on` | [`farm-refuses-during-deploy-gap`](design-farm-refuses-during-deploy-gap.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>10h | gate, farm, deploy |
-| T6 | **Cost gate halts a run on baselines set by landings the branch lacks** | [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md) | darn · solid | landing · Finalize | neve | `B [2]` | 12h<br>11h | gate, loom |
-| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine<br>• `beam: land_notice on` | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>42m | loom, gate, landing |
+| T6 | **Cost gate halts a run on baselines set by landings the branch lacks** | [`stale-branch-baseline-halt`](design-stale-branch-baseline-halt.md) | darn · solid | landing · Finalize | neve | `B [2]` | 13h<br>11h | gate, loom |
+| T11 | **Landing batch keeps its place when its gate fails without a test failure**<br>• A batch landing gate that fails on a farm refusal drops every queued run, and each then rebases and reruns a full landing gate on this machine<br>• `beam: land_notice on` | [`landing-batch-keeps-place`](design-landing-batch-keeps-place.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 10h<br>43m | loom, gate, landing |
 
 ## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 7 |  | 41m<br>38m | shed, shuttle |
+| T7 | **loop-exited names an already finished step as in flight** | [`loop-exited-names-finished-step`](design-loop-exited-names-finished-step.md) | darn · light |  | 7 |  | 42m<br>40m | shed, shuttle |
 | T40 | **Preflight worktree-clean blocks a run on lym's own untracked .lym/ directory** | [`preflight-untracked-dot-lym`](design-preflight-untracked-dot-lym.md) | darn · light |  | 6 |  | 10h<br>10h | preflight, fabric |
 
 ## Layer A (3)
@@ -43,7 +43,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **loom remove-card leaves ranged and mixed-list card references wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T6<br>T3<br>T11 |  |  | 40m<br>38m | loom, parsers |
+| T22 | **loom remove-card leaves ranged and mixed-list card references wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T6<br>T3<br>T11 |  |  | 42m<br>40m | loom, parsers |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | T5<br>T3 |  |  | 10h<br>10h | landing, dobby |
 | T41 | **lym gate test --tier 3 hides passing tests' output rows and refuses targets without a hint** | [`gate-test-output-hint`](design-gate-test-output-hint.md) | darn · light | T21<br>T6<br>T1<br>T3 |  |  | 10h<br>10h | gate, dotnet |
 
@@ -51,14 +51,14 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T6<br>T1<br>T3<br>T38<br>T39<br>T41<br>T11<br>T34 |  |  | 41m<br>38m | landing, gate, farm |
+| T14 | **Finalize escalates a landing gate that never ran as a missing decision** | [`finalize-unrun-gate-escalation`](design-finalize-unrun-gate-escalation.md) | darn · solid | T21<br>T6<br>T1<br>T3<br>T38<br>T39<br>T41<br>T11<br>T34 |  |  | 42m<br>39m | landing, gate, farm |
 
 ## Layer E (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T19<br>T38<br>T14 |  |  | 0m<br>0m | farm, gate |
-| T18 | **gate cost budget finding does not say what the baseline was measured on** | [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md) | darn · light | T21<br>T6<br>T1<br>T3<br>T41<br>T11<br>T14 |  |  | 40m<br>38m | gate |
+| T2 | **A farm tier2 run fails vet on a truncated cgo file of an untouched dependency**<br>• Farm vet read an empty _cgo_import.go for tree-sitter-typescript and started no test binary | [`farm-vet-truncated-cgo-file`](design-farm-vet-truncated-cgo-file.md) | darn · solid | T19<br>T38<br>T14 |  |  | 2m<br>1m | farm, gate |
+| T18 | **gate cost budget finding does not say what the baseline was measured on** | [`cost-finding-baseline-provenance`](design-cost-finding-baseline-provenance.md) | darn · light | T21<br>T6<br>T1<br>T3<br>T41<br>T11<br>T14 |  |  | 42m<br>40m | gate |
 
 ## Operator steps (1)
 
