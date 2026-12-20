@@ -1,6 +1,6 @@
 # Finalize escalates a landing gate that never ran as a missing decision
 
-`finalize-unrun-gate-escalation` · Note · bug, landing, gate, farm
+`finalize-unrun-gate-escalation` · Task · bug, landing, gate, farm · draft
 
 Imported from [issue #521](https://github.com/Knatte18/loomyard/issues/521).
 
