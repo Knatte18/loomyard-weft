@@ -1,20 +1,20 @@
 {
   "stop": {
-    "id": "20261219T200434.322945163Z-5",
+    "id": "20261220T072116.700083874Z-6",
     "stop_key": {
-      "current_producer": "Weave",
-      "history_length": 35,
-      "state": "blocked"
+      "current_producer": "Code-Bouncer",
+      "history_length": 41,
+      "state": "awaiting"
     },
-    "history_index": 34,
-    "class": "stale-build",
+    "history_index": 40,
+    "class": "review-escalation",
     "facts": {
-      "class": "stale-build",
+      "class": "review-escalation",
       "settle": "orch",
       "halts_at_row": 1,
-      "halt": "Weave/20261219T200434.322945163Z-5"
+      "halt": "Code-Bouncer/20261220T072116.700083874Z-6"
     }
   },
-  "open": false,
-  "opened": 5
+  "open": true,
+  "opened": 6
 }

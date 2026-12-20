@@ -664,7 +664,11 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-webster/_lym/reviews/code/round-1-bouncer-ledger.md",
       "at": "2026-12-20T07:21:11Z",
       "started_at": "2026-12-20T07:20:41Z",
-      "block": "Arras"
+      "block": "Arras",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261220T072116.700083874Z-6"
     }
   ],
   "product": {
