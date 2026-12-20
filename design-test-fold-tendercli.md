@@ -1,6 +1,6 @@
 # Fold tendercli tests into a few broad flows that build fixtures once
 
-`test-fold-tendercli` · Task · enhancement, testkit · running · Describe
+`test-fold-tendercli` · Task · enhancement, testkit · running · PR-Review
 
 ## Why
 
