@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:09:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:09:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-outputs-agents-guess-at
+
+- 12-20 10:09 board-write by ly:orch: changed T4 gate-outputs-agents-guess-at: released, status draft → none, because Release the merged task at full auto
+- 12-20 10:09 board-write by ly:orch: changed T4 gate-outputs-agents-guess-at: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
+- 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
 
 ## T1 landing-solo-paths-and-outage
 
@@ -21,11 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 10:05 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: released, status draft → none, because triage agent: releasing the darn task it made from the line's notes
 - 12-20 10:05 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: depends_on, because triage agent: waits the line's items name for card-gate-stale-fixer-reply and the notes bundled into it, less waits that would close a cycle
 - 12-20 10:04 board-write by ly:triage: changed T8 card-gate-stale-fixer-reply: body, handle B1 → T8, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft, title, touches; merged B2 cold-fixer-unformatted-file into card-gate-stale-fixer-reply; merged B7 card-gate-test-count-early into card-gate-stale-fixer-reply, because triage agent: notes card-gate-stale-fixer-reply, cold-fixer-unformatted-file, card-gate-test-count-early bundled by the same-packages rule of lym board entry-types
-
-## T4 gate-outputs-agents-guess-at
-
-- 12-20 10:09 board-write by ly:orch: changed T4 gate-outputs-agents-guess-at: depends_on, because Re-chain after merging the queue into larger tasks; shared paths only
-- 12-20 10:08 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on; changed T17 remove-card-table-cell-numbers: depends_on; created T4 gate-outputs-agents-guess-at (task); merged T41 gate-test-output-hint into gate-outputs-agents-guess-at; merged T18 cost-finding-baseline-provenance into gate-outputs-agents-guess-at; merged T15 validate-plan-slot-wait-fallback into gate-outputs-agents-guess-at, because Operator: merge small issues into larger tasks; three gate-output gaps
 
 ## heddle-launch-lacks-file-entries
 
