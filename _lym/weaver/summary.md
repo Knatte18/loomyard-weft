@@ -1,0 +1,70 @@
+# Plan: cut the shed packages' tests to rule tables and broad flows
+
+## Batches
+
+- `01-measure-before`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `05-sheddriver-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `06-shedrecipe-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `07-shedrecipe-construction-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedrecipe/conformance_test.go`, `internal/shedrecipe/entries_gate_test.go`
+  - Pattern departures: none
+- `09-shedrecipe-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `10-shedengine-rig`: done after 4 attempt(s)
+  - Files changed outside its targets: `PATTERN.md`, `contracts/stencils/darn/darn-fragment-bug-entry.md`, `contracts/stencils/harden/harden-rubric-review.md`, `contracts/stencils/loom/loom-fragment-test-economy.md`, `contracts/stencils/loom/loom-rubric-code-review.md`, `contracts/stencils/loom/loom-rubric-plan-review.md`, `docs/gate-farm.md`, `docs/languages.md`, `docs/overview.md`, `docs/research/README.md`, `docs/research/tent-grants-by-tool-query.md`, `docs/tenter-network.md`, `docs/typescript-hub.md`, `go.mod`, `go.sum`, `internal/beamsetting/beamsetting.go`, `internal/claudecli/machine.go`, `internal/claudecli/machine_test.go`, `internal/creelcli/smoke_broker_sandbox_test.go`, `internal/creelcli/smoke_broker_test.go`, `internal/dobbyengine/template.yaml`, `internal/dotgit/dotgit.go`, `internal/fabricengine/broadhostmerge_linux_test.go`, `internal/fabricengine/broadrig_test.go`, `internal/fabricengine/broadsquash_test.go`, `internal/fabricengine/broadsync_test.go`, `internal/fabricengine/housekeeping.go`, `internal/fabricengine/landing.go`, `internal/fabricengine/parenttips.go`, `internal/fabricengine/post-checkout.sh`, `internal/fabricengine/warpforward.go`, `internal/gatecli/baselineraise.go`, `internal/gatecli/budget.go`, `internal/gatecli/budget_integration_test.go`, `internal/gatecli/budget_test.go`, `internal/gatecli/budgetdoc.go`, `internal/gatecli/detachfixer.go`, `internal/gatecli/doc.go`, `internal/gatecli/farm_test.go`, `internal/gatecli/farmchoice.go`, `internal/gatecli/farmchoice_test.go`, `internal/gatecli/farmdoc.go`, `internal/gatecli/farmroute.go`, `internal/gatecli/farmrun_integration_linux_test.go`, `internal/gatecli/ratchet.go`, `internal/gatecli/redfirst.go`, `internal/gatecli/run.go`, `internal/gatecli/testcounts.go`, `internal/gateslot/baseline.go`, `internal/gateslot/baseline_test.go`, `internal/gateslot/budgetrecord.go`, `internal/gateslot/doc.go`, `internal/gateslot/runlog.go`, `internal/gateslot/watchdogline_test.go`, `internal/gitrepo/ancestry.go`, `internal/gitrepo/doc.go`, `internal/gitrepo/export_test.go`, `internal/gitrepo/gitrepo_test.go`, `internal/gitrepo/gogit_test.go`, `internal/gitrepo/historywrites.go`, `internal/gitrepo/historywrites_integration_test.go`, `internal/gitrepo/inprocess.go`, `internal/gitrepo/merge.go`, `internal/gitrepo/merge_integration_test.go`, `internal/gitrepo/parity_test.go`, `internal/gitrepo/push.go`, `internal/gitrepo/push_test.go`, `internal/gitrepo/refscan.go`, `internal/gitrepo/refscan_inprocess.go`, `internal/gitrepo/revwalk.go`, `internal/gitrepo/treereads.go`, `internal/gitrepo/worktreewrites.go`, `internal/impactset/derive.go`, `internal/impactset/targets.go`, `internal/landingshed/deps.go`, `internal/landingshed/doc.go`, `internal/landingshed/finalize.go`, `internal/landingshed/finalize_batch.go`, `internal/landingshed/finalize_reads.go`, `internal/landingshed/finalize_record.go`, `internal/landingshed/fixerrun_test.go`, `internal/landingshed/handback.go`, `internal/landingshed/prreview.go`, `internal/landingshed/verifygate.go`, `internal/landingshed/verifygate_test.go`, `internal/langtable/doc.go`, `internal/langtable/langtable.go`, `internal/langtable/langtable_test.go`, `internal/langtable/languages.yaml`, `internal/langtable/tent.go`, `internal/loomcli/landingrecords.go`, `internal/loomshed/verifygate.go`, `internal/loomshed/verifygate_test.go`, `internal/lymdirs/dirs.go`, `internal/lymdirs/doc.go`, `internal/peercli/approve.go`, `internal/peercli/cli.go`, `internal/peercli/cli_test.go`, `internal/peercli/doc.go`, `internal/peercli/slots.go`, `internal/peercli/verbs.go`, `internal/shedadapters/burlerfix_test.go`, `internal/shedengine/step_equivalence_test.go`, `internal/shedengine/testsupport_test.go`, `internal/shellguard/rows.go`, `internal/shuttleengine/claudeengine/testdata/settings-golden.json`, `internal/shuttleengine/codexengine/codexengine.go`, `internal/shuttleengine/codexengine/doc.go`, `internal/shuttleengine/codexengine/prepare_test.go`, `internal/shuttleengine/codexengine/template.yaml`, `internal/shuttleengine/doc.go`, `internal/shuttleengine/fixture_test.go`, `internal/shuttleengine/tentaccount.go`, `internal/shuttleengine/tentcredentials_test.go`, `internal/shuttleengine/tenter.go`, `internal/shuttleengine/tenter_test.go`, `internal/tenting/agentcache.go`, `internal/tenting/agentpolicy/grants.yaml`, `internal/tenting/agentpolicy_hub_linux_test.go`, `internal/tenting/export_test.go`, `internal/tenting/grantssections.go`, `internal/tenting/missinglayer.go`, `internal/tenting/paneline.go`, `internal/tenting/probe_test.go`, `internal/tenting/readprobe.go`, `internal/tenting/resolvedpath.go`, `internal/tenting/tenting.go`, `internal/tenting/tenting_test.go`, `internal/testreach/changedtests_test.go`, `internal/testreach/doc.go`, `internal/testreach/testcounts.go`, `internal/verifytree/doc.go`, `internal/verifytree/verify.go`, `internal/weaverengine/doc.go`, `internal/weaverengine/run_test.go`, `internal/weaverengine/strand.go`, `internal/weaverengine/verify.go`, `internal/webstercli/verify.go`, `internal/websterengine/doc.go`, `internal/websterengine/verifygate.go`, `internal/websterengine/verifygate_test.go`, `lymnet/farmcore/route.go`, `lymnet/farmcore/route_test.go`, `lymnet/farmlisten/accept.go`, `lymnet/farmlisten/deploy.go`, `lymnet/farmlisten/state.go`, `lymnet/farmlisten/update.go`, `lymnet/farmlisten/update_test.go`, `lymnet/peerengine/doc.go`, `lymnet/peerengine/peerengine_test.go`, `lymnet/peerengine/record.go`, `lymnet/testkit/farmstart/sshdinit_linux.go`, `pattern/PATTERN-gitrepo-client-boundary.md`, `pattern/PATTERN-peer-join.md`, `pattern/PATTERN-sole-parsers.md`, `pattern/PATTERN-tent-exits.md`, `pattern/PATTERN-test-speed.md`
+  - Pattern departures: none
+- `11-shedengine-outcome-rule`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedengine/takeoverrun_integration_test.go`
+  - Pattern departures: none
+- `16-shedengine-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedengine/steprules_test.go`
+  - Pattern departures: none
+- `17-shedverbs-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `18-shedverbs-step-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedverbs/loop_unix_integration_test.go`
+  - Pattern departures: none
+- `23-shedverbs-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `24-loomshed-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomshed/dependencyawait.go`, `internal/loomshed/fixture_test.go`
+  - Pattern departures: none
+- `26-loomshed-rework-rule`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomshed/discussionwrite_test.go`
+  - Pattern departures: none
+- `30-loomshed-gate-flows`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomshed/redfirstgate_test.go`, `internal/loomshed/verifygate_integration_test.go`
+  - Pattern departures: none
+- `31-loomshed-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `32-shedadapters-rig`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedadapters/bouncer_fixture_test.go`, `internal/shedadapters/bouncer_judge_test.go`
+  - Pattern departures: none
+- `33-shedadapters-cap-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `34-shedadapters-decision-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedadapters/bouncerdecision.go`
+  - Pattern departures: none
+- `35-shedadapters-entry-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `36-shedadapters-producer-rules`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedadapters/bouncer_clear_test.go`
+  - Pattern departures: none
+- `38-shedadapters-cut`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedrecipe/fixture_test.go`
+  - Pattern departures: none
+- `39-measure-after`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
