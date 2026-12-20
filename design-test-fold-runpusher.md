@@ -1,6 +1,6 @@
 # Fold runpusher tests into a few broad flows that build fixtures once
 
-`test-fold-runpusher` · Task · enhancement, testkit · running · Drift-Recheck
+`test-fold-runpusher` · Task · enhancement, testkit · running · Describe
 
 ## Why
 
