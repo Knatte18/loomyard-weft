@@ -1,0 +1,1539 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 93f7d9a62..0d8279d2a 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -51,7 +51,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/shuttleengine/send.go":          1037,
+ 	"internal/shuttleengine/wait.go":          2127,
+ 	"internal/websterengine/recoverbatch.go":  1037,
+-	"internal/websterengine/runlevel.go":      1465,
++	"internal/websterengine/runlevel.go":      1452,
+ }
+ 
+ // fileLengthMinFiles is the vacuous-scan floor for the production Go files the guard counts.
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 1f4a0bbcc..f69e11e0e 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -34,23 +34,24 @@ var _ resolver = (*mergeresolve.Resolver)(nil)
+ 
+ // newResolver builds the resolver over the task pair deps opens; its errors open with the constructor named caller.
+ // The conflict session it spawns is recorded under rowName, the recipe row the resolver serves.
+-func newResolver(deps Deps, caller, rowName string) (resolver, error) {
++func newResolver(deps Deps, caller, rowName string, refuseConflicts bool) (resolver, error) {
+ 	fabricHandle, err := deps.OpenFabric()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("landingshed: %s: open pair: %w", caller, err)
+ 	}
+ 	res, err := mergeresolve.New(mergeresolve.Deps{
+-		Fabric:         fabricHandle,
+-		Shuttle:        deps.Shuttle,
+-		WorktreeRoot:   deps.WorktreeRoot,
+-		ScratchDir:     deps.ScratchDir,
+-		StencilsDir:    deps.StencilsDir,
+-		ParentName:     deps.ParentName,
+-		LanguageSkills: deps.LanguageSkills,
+-		RowName:        rowName,
+-		ConflictSpec:   deps.Config.Conflict,
+-		Registry:       deps.Registry,
+-		Timeout:        time.Duration(deps.Config.ConflictTimeoutMin) * time.Minute,
++		RefuseConflicts: refuseConflicts,
++		Fabric:          fabricHandle,
++		Shuttle:         deps.Shuttle,
++		WorktreeRoot:    deps.WorktreeRoot,
++		ScratchDir:      deps.ScratchDir,
++		StencilsDir:     deps.StencilsDir,
++		ParentName:      deps.ParentName,
++		LanguageSkills:  deps.LanguageSkills,
++		RowName:         rowName,
++		ConflictSpec:    deps.Config.Conflict,
++		Registry:        deps.Registry,
++		Timeout:         time.Duration(deps.Config.ConflictTimeoutMin) * time.Minute,
+ 	})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("landingshed: %s: build resolver: %w", caller, err)
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 4846d67ad..44a8c4af4 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -39,6 +39,9 @@
+ // It runs neither the landing gate nor the merge fixer, and it writes the merge record.
+ // A task worktree with uncommitted changes before the merge is refused, naming the paths.
+ // A task head that is not an ancestor of that tip is refused, naming its commits by kind, each with its way forward.
++// MergeParentIntoWork is the same step for a task branch holding work of its own:
++// it takes no ancestry check, and a conflict-resolution session clears its conflicts.
++// MergeParentCleanIntoWork takes the same step but aborts a conflicting merge.
+ // BranchPoint is the one rule a drift capture's branch point is read by:
+ // the merge record's merged tip when it names one, and otherwise the merge base with the local parent branch.
+ //
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index c6e80ad5e..b31b5a2a3 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -152,7 +152,7 @@ func NewFinalize(deps Deps) (*Finalize, error) {
+ 		return nil, fmt.Errorf("landingshed: NewFinalize: Deps.ReadParentTips must not be nil")
+ 	}
+ 
+-	res, err := newResolver(deps, "NewFinalize", finalizeName)
++	res, err := newResolver(deps, "NewFinalize", finalizeName, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/landingshed/parentmerge.go b/internal/landingshed/parentmerge.go
+index 4b5271e20..1a628b49f 100644
+--- a/internal/landingshed/parentmerge.go
++++ b/internal/landingshed/parentmerge.go
+@@ -1,5 +1,6 @@
+ // parentmerge.go exports the parent merge step alone, with neither the landing gate nor the merge fixer.
+-// It serves a row that merges the parent into a task branch holding no work of its own.
++// It serves a row that merges the parent into a task branch holding no work of its own,
++// and a verify site that merges it into a branch holding work.
+ // It holds the parent tip choice and the pre-merge reads that this step and Finalize's merges share.
+ // It also holds the merge record's aligned-tip write and the branch point rule the drift capture readers share.
+ 
+@@ -7,12 +8,14 @@ package landingshed
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/mergeresolve"
++	"github.com/Knatte18/loomyard/internal/parentlock"
+ )
+ 
+ // mergeBefore is what a landing row reads before it merges the parent into the task, which the merge record carries.
+@@ -139,12 +142,7 @@ func parentMergeTip(ctx context.Context, deps Deps, guard parentGuard, producer
+ // That reason is a refusal above, a paused parent lock wait or the merge's Stuck.
+ // A paused parent lock wait's reason comes with parentlock.ErrPaused.
+ func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, stuckReason string, err error) {
+-	if deps.CommitStatus != nil {
+-		if err := deps.CommitStatus(); err != nil {
+-			return "", "", fmt.Errorf("landingshed: %s: commit status file: %w", producer, err)
+-		}
+-	}
+-	tip, lockReason, err := parentMergeTip(ctx, deps, newParentGuard(deps), producer, false, false)
++	tip, lockReason, err := commitStatusAndPickTip(ctx, deps, producer)
+ 	if err != nil || lockReason != "" {
+ 		return "", lockReason, err
+ 	}
+@@ -160,7 +158,60 @@ func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, st
+ 		reason, err := headAheadReason(deps, producer, tip)
+ 		return "", reason, err
+ 	}
++	return mergeTipIn(ctx, deps, producer, tip, false)
++}
++
++// MergeParentIntoWork merges the parent into a task branch that holds work of its own, for the row producer.
++// It serves a verify site whose cost findings were judged against baselines set by landings the branch lacks.
++// It commits the status file, then takes the parent's upstream tip after a fetch, never an owed local tip.
++// It clears the row's own parked merge-in and refuses a task worktree with uncommitted changes, naming the paths.
++// Otherwise it merges the tip in, clearing conflicts through a conflict-resolution session, and writes the merge record.
++// That record keeps the earlier record's aligned tip.
++// It returns the tip merged, or the reason it did not merge.
++// That reason is a refusal above, a paused parent lock wait or the merge's Stuck, which aborts the merge.
++// A paused parent lock wait comes back as its reason alone, with no error, so the caller halts on it as on a refusal.
++// Its caller spends no pause, so the reason says the pause still stands and names the step that clears it.
++func MergeParentIntoWork(ctx context.Context, deps Deps, producer string) (mergedTip, stuckReason string, err error) {
++	return mergeIntoWork(ctx, deps, producer, false)
++}
++
++// MergeParentCleanIntoWork makes a conflict-free merge of the parent into a task branch holding work of its own.
++// It serves the row producer.
++// It serves a verify site whose commit checks accept a parent merge only when it is the conflict-free one.
++// A conflicting merge is aborted and comes back as its reason, and no session runs.
++// Every other outcome is as for a merge that resolves its conflicts.
++func MergeParentCleanIntoWork(ctx context.Context, deps Deps, producer string) (mergedTip, stuckReason string, err error) {
++	return mergeIntoWork(ctx, deps, producer, true)
++}
++
++// mergeIntoWork is the merge of the parent into a task branch holding work of its own.
++func mergeIntoWork(ctx context.Context, deps Deps, producer string, refuseConflicts bool) (mergedTip, stuckReason string, err error) {
++	tip, lockReason, err := commitStatusAndPickTip(ctx, deps, producer)
++	if errors.Is(err, parentlock.ErrPaused) {
++		return "", fmt.Sprintf("halted while waiting for the parent lock on %q, as \"lym loom pause --after %s\" asked, and that pause still stands; way forward: run \"lym loom pause --clear\", then \"lym loom resume\", which waits in the queue again; --clear also removes a \"--before\" pause, so record that one again if it should stand", deps.ParentBranch, producer), nil
++	}
++	if err != nil || lockReason != "" {
++		return "", lockReason, err
++	}
++	return mergeTipIn(ctx, deps, producer, tip, refuseConflicts)
++}
++
++// commitStatusAndPickTip commits the status file, then picks the parent's upstream tip after a fetch.
++// It returns that tip, or a Stuck reason of the parent lock wait.
++func commitStatusAndPickTip(ctx context.Context, deps Deps, producer string) (tip, lockReason string, err error) {
++	if deps.CommitStatus != nil {
++		if err := deps.CommitStatus(); err != nil {
++			return "", "", fmt.Errorf("landingshed: %s: commit status file: %w", producer, err)
++		}
++	}
++	return parentMergeTip(ctx, deps, newParentGuard(deps), producer, false, false)
++}
+ 
++// mergeTipIn merges tip into the task for producer and writes the merge record.
++// It first clears the row's own parked merge-in, then refuses a task worktree with uncommitted changes.
++// With refuseConflicts set, a conflicting merge is aborted rather than resolved.
++// It returns tip once merged, or the reason it did not merge.
++func mergeTipIn(ctx context.Context, deps Deps, producer, tip string, refuseConflicts bool) (mergedTip, stuckReason string, err error) {
+ 	before, err := readMergeBefore(deps, producer)
+ 	if err != nil {
+ 		return "", "", err
+@@ -173,10 +224,11 @@ func MergeParent(ctx context.Context, deps Deps, producer string) (mergedTip, st
+ 		return "", "", err
+ 	}
+ 	if len(dirty) > 0 {
+-		// A commit would make the head hold work of its own, which is refused, so the way forward is removal.
++		// The merge guard refuses uncommitted changes, and a commit made here would mix them into the merge,
++		// so the way forward is removal.
+ 		return "", fmt.Sprintf("the task worktree has uncommitted changes before the merge-in: %s; way forward: remove them from the task worktree, keeping them elsewhere, then run \"lym loom resume\" in the task worktree", listShown(dirty)), nil
+ 	}
+-	res, err := newResolver(deps, producer, producer)
++	res, err := newResolver(deps, producer, producer, refuseConflicts)
+ 	if err != nil {
+ 		return "", "", err
+ 	}
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 1c4b465b4..b7dc4d361 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -168,6 +168,8 @@ var intentionallyNil = map[string]string{
+ 	"AheadCheck.SnapshotWait":             "filled by the AheadCheck entry from the setting its row names",
+ 	"AheadCheck.Now":                      "filled by the AheadCheck entry from Env.Now",
+ 	"DependencyAwait.MergeParent":         "filled by the DependencyAwait entry from Env.Landing",
++	"WebsterDeps.MergeParent":             "filled by the Webster entry from Env.Landing",
++	"WeaverDeps.MergeParent":              "filled by the Weaver entry from Env.Landing",
+ 	"DependencyAwait.AlignTip":            "filled by the DependencyAwait entry from Env.Landing",
+ 	"DependencyAwait.Recapture":           "filled by the DependencyAwait entry from Env.Drift",
+ 	"DependencyAwait.PlanGate":            "filled by the DependencyAwait entry from Env.PlanIndex",
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 006189933..ea76e11d3 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -77,6 +77,7 @@
+ // Finalize's whole run catches it for every diff touching production code.
+ // In the darn form a failed run naming failed tests alone keeps them, and the next arrival runs them alone first.
+ // A told VerifyBudget notices the run's parent once the gate has run past its limit, and stops nothing.
++// Told a parent merge, a budget-only result behind its cost baselines merges the parent once and arrives again.
+ // Bound: the kept tests and the budget's clock live in the gate, so a restarted driver starts both afresh.
+ //
+ // The red-first gate (NewRedFirstGate) holds a darn writer's handoff on a bug fix until its test is shown red first.
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index 247023f0d..3d7f95773 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -108,20 +108,29 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // That is the time budget, the cost baseline or the test count.
+ // It names the packages with each finding's measured counts from the log.
+ // Cutting tests to a time is a call for the run's parent to send back.
++// mergeParent is the told merge of the run's parent branch, and nil merges nothing.
++// Told one, the gate merges the parent once on a budget-only result that names packages behind their baselines.
++// Those are packages judged against cost baselines set by landings the branch lacks.
++// A merge that moves HEAD's tree makes the gate arrive again at once on the merged tree, with no further merge.
++// That arrival's failure opens with the tip merged.
++// A refused or failed merge fails terminally, opening with why the merge did not help.
++// So does a merge that leaves HEAD's tree as it was.
+ // A headroom finding or a comment lint finding fails with its file and line or its bytes and the way forward.
+ // A notebook finding fails with each notebook and the strip command over the merge base.
+ // Comment lint findings also name the `lym loom lint-comments --base` call that checks a fix from the lint's own base.
+ // A command, merge base, tree scope or comment extension read error is a returned error.
+ // So is a failure to read git, a lint run error or a cancelled verify.
+ // None is a defect the writer can fix.
+-func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget, recordsUnrun bool) shuttleengine.Gate {
++func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, command, mergeBase func() (string, error), treeScope func() (string, bool, error), hold *verifytree.PauseHold, commentExtensions func() ([]string, error), budget VerifyBudget, mergeParent verifytree.ParentMerge, recordsUnrun bool) shuttleengine.Gate {
+ 	attempt := 0
+ 	darnForm := treeScope != nil
+ 	paths := verifytree.NewPaths(worktreeRoot, verifyDir)
+ 	clock := &budgetClock{budget: budget, site: siteLabel}
+ 	// failedBefore holds the failed tests of the darn form's latest failed run, nil when it named none.
+ 	var failedBefore []gateslot.FailedTest
+-	return func() (shuttleengine.GateResult, error) {
++	// arrive runs one arrival; mayMerge lets a budget-only result behind its baselines merge the parent and arrive again.
++	var arrive func(mayMerge bool) (shuttleengine.GateResult, error)
++	arrive = func(mayMerge bool) (shuttleengine.GateResult, error) {
+ 		attempt++
+ 		clock.arrive(attempt)
+ 		told, err := command()
+@@ -252,9 +261,25 @@ func NewVerifyGate(worktreeRoot, anchorPath, verifyDir, siteLabel string, comman
+ 			}
+ 			findings := verifyFailureFindings(res, res.Log)
+ 			logger.Warn("loomshed: verify gate failed", "gate", siteLabel, "attempt", attempt, "exitCode", res.ExitCode, "runnerCrash", res.RunnerCrash, "memoryPressure", res.MemoryPressure, "log", res.Log)
++			if mayMerge && mergeParent != nil && res.BudgetOnly() && res.BudgetBaselinesBehind != "" {
++				moved, note, err := verifytree.MergeForBaselines(worktreeRoot, siteLabel, attempt, mergeParent)
++				if err != nil {
++					return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: %w", err)
++				}
++				if !moved {
++					return shuttleengine.GateResult{Passed: false, Findings: note + findings, Terminal: true}, nil
++				}
++				again, err := arrive(false)
++				if err != nil || again.Passed {
++					return again, err
++				}
++				again.Findings = note + again.Findings
++				return again, nil
++			}
+ 			return shuttleengine.GateResult{Passed: false, Findings: findings, Terminal: res.Unjudged() || res.BudgetOnly()}, nil
+ 		}
+ 	}
++	return func() (shuttleengine.GateResult, error) { return arrive(true) }
+ }
+ 
+ // recordUnrunTests records in verifyDir the changed tests that the passing run's log at logPath names as left unrun.
+diff --git a/internal/loomshed/verifygate_budget_integration_test.go b/internal/loomshed/verifygate_budget_integration_test.go
+index 91b864cd2..7c2bfaa79 100644
+--- a/internal/loomshed/verifygate_budget_integration_test.go
++++ b/internal/loomshed/verifygate_budget_integration_test.go
+@@ -40,7 +40,7 @@ func TestVerifyGate_NoticesTheParentOnceItsBudgetIsSpent(t *testing.T) {
+ 			return func() { cancelled++ }
+ 		},
+ 	}
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget, false)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", func() (string, error) { return "exit 1", nil }, nil, nil, nil, goComments, budget, nil, false)
+ 	requireFailure := func(t *testing.T) {
+ 		t.Helper()
+ 		if got, err := gate(); err != nil || got.Passed {
+diff --git a/internal/loomshed/verifygate_crash_integration_test.go b/internal/loomshed/verifygate_crash_integration_test.go
+index 55e3f1178..87c943193 100644
+--- a/internal/loomshed/verifygate_crash_integration_test.go
++++ b/internal/loomshed/verifygate_crash_integration_test.go
+@@ -41,7 +41,7 @@ func TestVerifyGate_TerminalOnlyForARunnerCrash(t *testing.T) {
+ 			}
+ 			command := "cat '" + logSource + "'; exit " + tt.exit
+ 
+-			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{}, false)()
++			got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return command, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, false)()
+ 
+ 			if err != nil {
+ 				t.Fatalf("gate() error = %v; want nil", err)
+diff --git a/internal/loomshed/verifygate_integration_test.go b/internal/loomshed/verifygate_integration_test.go
+index 123763a33..421dd3884 100644
+--- a/internal/loomshed/verifygate_integration_test.go
++++ b/internal/loomshed/verifygate_integration_test.go
+@@ -54,7 +54,7 @@ func TestVerifyGate_Scenario(t *testing.T) {
+ 	}
+ 	runGate := func(t *testing.T) (passed bool, findings string) {
+ 		t.Helper()
+-		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{}, true)()
++		got, err := NewVerifyGate(worktree, worktree, verifyDir, "Webster-Burler gate", func() (string, error) { return told, nil }, nil, nil, nil, goComments, VerifyBudget{}, nil, true)()
+ 		if err != nil {
+ 			t.Fatalf("gate() error = %v; want nil", err)
+ 		}
+@@ -205,7 +205,7 @@ func (f roundGateFixture) commitFiles(t *testing.T, files map[string]string) str
+ // runGate runs the round form of the gate once, told the fixture's command and the given merge base reader, which may be nil.
+ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)) (passed bool, findings string) {
+ 	t.Helper()
+-	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{}, false)()
++	got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Code-Burler-Fix gate", func() (string, error) { return f.command, nil }, mergeBase, nil, nil, goComments, VerifyBudget{}, nil, false)()
+ 	if err != nil {
+ 		t.Fatalf("gate() error = %v; want nil", err)
+ 	}
+@@ -214,7 +214,7 @@ func (f roundGateFixture) runGate(t *testing.T, mergeBase func() (string, error)
+ 
+ // diffGate runs the darn form of the gate once, told the given command source, merge base reader and tree scope reader.
+ func (f roundGateFixture) diffGate(command, mergeBase func() (string, error), treeScope func() (string, bool, error)) (shuttleengine.GateResult, error) {
+-	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{}, false)()
++	return NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", command, mergeBase, treeScope, nil, goComments, VerifyBudget{}, nil, false)()
+ }
+ 
+ // TestVerifyGate_RoundScenario drives NewVerifyGate over a repo holding a small Go module and its gate.yaml, through the told command, the lint and the refusals.
+@@ -399,7 +399,7 @@ func TestVerifyGate_RoundScenario(t *testing.T) {
+ 			{"TreeScopeError", toldCommand, baseOf(firstPass.Commit), func() (string, bool, error) { return "", false, errors.New("tree scope unreadable") }, "tree scope unreadable"},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{}, false)()
++			got, err := NewVerifyGate(f.worktree, f.worktree, f.verifyDir, "Darn-Write gate", tt.command, tt.mergeBase, tt.treeScope, nil, goComments, VerifyBudget{}, nil, false)()
+ 			if err == nil || !strings.Contains(err.Error(), tt.want) {
+ 				t.Errorf("%s: gate() error = %v; want it to contain %q", tt.name, err, tt.want)
+ 			}
+diff --git a/internal/loomshed/verifygate_rerun_integration_test.go b/internal/loomshed/verifygate_rerun_integration_test.go
+index 9295a792e..8d7459dbf 100644
+--- a/internal/loomshed/verifygate_rerun_integration_test.go
++++ b/internal/loomshed/verifygate_rerun_integration_test.go
+@@ -64,7 +64,7 @@ func TestVerifyGate_DarnFormRunsTheFailedTestsAloneFirst(t *testing.T) {
+ 		return "echo full >> '" + fullRuns + "'; cat '" + fullReport + "'; exit " + fullExit, true, nil
+ 	}
+ 	told := func() (string, error) { return "lym gate test --wait --gate darn-write --stop-on-fail", nil }
+-	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{}, false)
++	gate := NewVerifyGate(worktree, worktree, verifyDir, "Darn-Write gate", told, func() (string, error) { return base, nil }, scoped, nil, goComments, VerifyBudget{}, nil, false)
+ 	wantAlone := "gate test --wait --stop-on-fail --tier 1 example.com/m/a -- -run ^(TestA)$"
+ 
+ 	if !t.Run("a failed full run names its failed tests and runs nothing alone", func(t *testing.T) {
+diff --git a/internal/mergeresolve/deps.go b/internal/mergeresolve/deps.go
+index 092cba24f..32c2f8101 100644
+--- a/internal/mergeresolve/deps.go
++++ b/internal/mergeresolve/deps.go
+@@ -86,6 +86,9 @@ type Deps struct {
+ 	// LanguageSkills are the hub's language skills the conflict session loads after its own; empty for none.
+ 	// The caller supplies it.
+ 	LanguageSkills []string
++	// RefuseConflicts makes a merge that conflicts be aborted and reported stuck, with no session run.
++	// A caller that accepts only a conflict-free merge commit sets it.
++	RefuseConflicts bool
+ }
+ 
+ // Outcome is the two-value verdict of a conflict resolution.
+diff --git a/internal/mergeresolve/doc.go b/internal/mergeresolve/doc.go
+index 908bb077e..30cff7ae3 100644
+--- a/internal/mergeresolve/doc.go
++++ b/internal/mergeresolve/doc.go
+@@ -1,6 +1,8 @@
+ // Package mergeresolve merges a source branch into the current pair.
+ // On conflict it resolves the merge through a fresh, higher-capability LLM session in a clean context.
+ // It never switches `/model` inside a polluted one.
++// A caller that accepts only a conflict-free merge sets Deps.RefuseConflicts,
++// and a conflicting merge is then aborted and reported stuck with no session.
+ //
+ // It is a plain package, not a shedengine.ShedProducer.
+ // Finalize, in internal/landingshed, needs this merge-in step,
+diff --git a/internal/mergeresolve/mergeresolve.go b/internal/mergeresolve/mergeresolve.go
+index 239957e3e..913f09a20 100644
+--- a/internal/mergeresolve/mergeresolve.go
++++ b/internal/mergeresolve/mergeresolve.go
+@@ -24,6 +24,7 @@ const maxConflictAttempts = 2
+ 
+ // Resolve merges source into the current pair.
+ // If the merge produces conflicts, it drives at most two conflict-resolution sessions to clear them.
++// A resolver that refuses conflicts aborts the merge instead.
+ // A non-empty tip is the commit merged in place of source's own tip; an empty tip merges source by name.
+ //
+ // The mechanical marker re-scan (markers.go), not the session's own verdict, decides that a conflict is resolved.
+@@ -73,6 +74,9 @@ func (r *Resolver) Resolve(ctx context.Context, source, tip string) (Result, err
+ 		return Result{Outcome: OutcomeResolved}, nil
+ 	}
+ 
++	if r.deps.RefuseConflicts {
++		return r.abortAndStuck(ctx, fmt.Sprintf("the merge-in conflicts in %s and was aborted, since this merge takes no conflict resolution; way forward: send the run back to merge the parent branch, resolving the conflicts, then resume it", strings.Join(mergeRes.Conflicts, ", ")))
++	}
+ 	return r.resolveConflicts(ctx, mergeRes.Conflicts)
+ }
+ 
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 30c57d580..ffe022c6f 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -6,6 +6,7 @@
+ package shedrecipe
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"regexp"
+ 	"strings"
+@@ -15,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // gateEntryKeys are the keys one element of a row's "gates" list may carry.
+@@ -58,6 +60,8 @@ const gateVerify = "verify"
+ // env.VerifyTreeScope alone selects the darn form;
+ // it requires env.VerifyMergeBase, the base of all three lints in that form;
+ // otherwise env.VerifyMergeBase is the base of the headroom lint and the notebook lint;
++// its parent merge is landingshed.MergeParentIntoWork over env.Landing, with the row's name as the producer;
++// an env.Landing naming no parent branch merges nothing;
+ // "drift" requires the env.Drift seams Config, Status, Head, CaptureCurrent, TrailerCommit, FileAt and Compare;
+ // it returns driftengine.NewDriftGate over them;
+ // "expectation" requires the env.Drift seams Config, TrailerCommit and FileAt;
+@@ -308,8 +312,9 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
++		mergeParent := parentMergeOf(env.Landing, row, landingshed.MergeParentIntoWork)
+ 		// The writer's and the fix rounds' verify calls record the changed tests they leave unrun, which the review reads.
+-		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget, true), nil
++		return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget, mergeParent, true), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+@@ -343,6 +348,15 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 	}
+ }
+ 
++// parentMergeOf binds merge to landing and to the row that serves as its producer.
++// It returns nil for a landing that names no parent branch, so the verify site merges nothing.
++func parentMergeOf(landing landingshed.Deps, row string, merge func(context.Context, landingshed.Deps, string) (string, string, error)) verifytree.ParentMerge {
++	if landing.ParentBranch == "" {
++		return nil
++	}
++	return func(ctx context.Context) (string, string, error) { return merge(ctx, landing, row) }
++}
++
+ // resolveRedFirstGate checks the Env the "red-first" gate requires and returns its closures.
+ // They run the call env.RedFirstCommand renders for gateKey, labelled "<row> red-first gate" and held by env.VerifyHold.
+ // They pass a diff from the base env.VerifyMergeBase reads that changes only prose; a nil reader skips that pass.
+diff --git a/internal/shedrecipe/entries_gatefixer.go b/internal/shedrecipe/entries_gatefixer.go
+index 5edc32afa..34046cac6 100644
+--- a/internal/shedrecipe/entries_gatefixer.go
++++ b/internal/shedrecipe/entries_gatefixer.go
+@@ -188,5 +188,5 @@ func resolveGuardsGate(row, key string, env Env) (shuttleengine.Gate, error) {
+ 	}
+ 	command := func() (string, error) { return env.GuardCommand(key) }
+ 	// The guard pass runs marked tests alone, so it leaves the verify call's record of unrun changed tests as it is.
+-	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}, false), nil
++	return loomshed.NewVerifyGate(env.WorktreeRoot, env.AnchorPath, env.VerifyDir, row+" guards gate", command, nil, nil, env.VerifyHold, nil, loomshed.VerifyBudget{}, nil, false), nil
+ }
+diff --git a/internal/shedrecipe/entries_simple.go b/internal/shedrecipe/entries_simple.go
+index 79f956a75..1e6d90a7a 100644
+--- a/internal/shedrecipe/entries_simple.go
++++ b/internal/shedrecipe/entries_simple.go
+@@ -93,6 +93,7 @@ func stubEntry(row RowIdentity, cfg Config, _ Env) (shedengine.ShedProducer, err
+ // it also validates the Starter, Stopper, Engines and RefMatcher fields of Env.WebsterDeps.
+ // It returns loomshed.NewWebsterProducer over the row's name and the gated deps.
+ // It also hands it Env.ConfigDirs, Env.WebsterRun, Env.CommitWebster and Env.ImplementerSeam.
++// The deps' parent merge is the conflict-free one over Env.Landing, and none when that names no parent branch.
+ //
+ // The gate is resolved here for the same reason the other gated rows resolve theirs here:
+ // one key means one thing at every gated site,
+@@ -137,5 +138,6 @@ func websterEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer
+ 	}
+ 	deps := env.WebsterDeps
+ 	deps.Gate = gate
++	deps.MergeParent = parentMergeOf(env.Landing, row.Name, landingshed.MergeParentCleanIntoWork)
+ 	return loomshed.NewWebsterProducer(row.Name, env.ConfigDirs, env.WebsterRun, deps, env.CommitWebster, env.ImplementerSeam), nil
+ }
+diff --git a/internal/shedrecipe/entries_simple_test.go b/internal/shedrecipe/entries_simple_test.go
+index c77d199c2..7fa3f98e1 100644
+--- a/internal/shedrecipe/entries_simple_test.go
++++ b/internal/shedrecipe/entries_simple_test.go
+@@ -423,6 +423,7 @@ func TestWebsterEntry_GateKeys(t *testing.T) {
+ 
+ 	t.Run("DriftGateReachesTheRunLevelGate", func(t *testing.T) {
+ 		env := newTestEnv(t)
++		env.Landing = validLandingDeps(t)
+ 		env.ImplementerSeam = weaverengine.ActiveDeps{AnchorRoot: t.TempDir()}
+ 		var received []websterengine.RunDeps
+ 		env.WebsterRun = func(deps websterengine.RunDeps, _ websterengine.RunOptions) (websterengine.RunResult, error) {
+@@ -437,6 +438,9 @@ func TestWebsterEntry_GateKeys(t *testing.T) {
+ 		if len(received) != 1 || len(received[0].Gate) != 1 || received[0].Gate[0].Name != "drift" || received[0].Gate[0].Attempts != 3 || received[0].Gate[0].Gate == nil {
+ 			t.Errorf("Webster run was handed gates %+v; want the one drift entry with 3 attempts and its closure", received)
+ 		}
++		if len(received) == 1 && received[0].MergeParent == nil {
++			t.Error("Webster run was handed no parent merge; want the one over the landing deps")
++		}
+ 	})
+ 
+ 	t.Run("UnknownValidatorRejected", func(t *testing.T) {
+diff --git a/internal/shedrecipe/entries_verifymerge_integration_test.go b/internal/shedrecipe/entries_verifymerge_integration_test.go
+new file mode 100644
+index 000000000..afb2503c8
+--- /dev/null
++++ b/internal/shedrecipe/entries_verifymerge_integration_test.go
+@@ -0,0 +1,171 @@
++// entries_verifymerge_integration_test.go covers the verify gate's parent merge over a real task and parent pair.
++// The gate is built through the recipe's gate entry, so the merge it runs is the production one.
++
++package shedrecipe
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/parentlock"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestVerifyGateEntry_MergesTheParentForItsCostBaselines drives the "verify" gate entry on one kind of result.
++// That is a budget-only result whose cost baselines the task branch lacks.
++// The steps run in order over one pair and share its verify record, so none is parallel.
++func TestVerifyGateEntry_MergesTheParentForItsCostBaselines(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, "task")
++	hubforge.AddPair(t, h, "parent")
++	task, parent := h.PairCodeWorktree("task"), h.PairCodeWorktree("parent")
++	// The steps commit to the parent and push nothing, so the parent branch tracks no upstream.
++	gitkit.Git(t, parent, "branch", "--unset-upstream")
++	gitkit.CommitFile(t, parent, "landed.txt", "baselines\n", "land the baselines")
++
++	report := filepath.Join(t.TempDir(), "budget.txt")
++	budgetLine := gateslot.BudgetLine([]string{"example.com/m/a"}, nil, []string{"example.com/m/a"}, false)
++	if err := os.WriteFile(report, []byte(budgetLine+"\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	failsBehind := "cat '" + filepath.ToSlash(report) + "'; exit 1"
++
++	open := func() (*fabricengine.Fabric, error) {
++		location, err := lymcwd.ResolveWorktree(task)
++		if err != nil {
++			return nil, err
++		}
++		return fabricengine.Open(location)
++	}
++	landing := validLandingDeps(t)
++	landing.WorktreeRoot = task
++	landing.TaskBranch = "task"
++	landing.ParentBranch = "parent"
++	landing.OpenFabric = open
++	landing.TaskHead = func() (string, error) { return gitkit.RevParse(t, task, "HEAD"), nil }
++	landing.MergeBase = nil
++	landing.ReadParentTips = func(fetch bool) (fabriclayout.ParentTips, error) {
++		fabric, err := open()
++		if err != nil {
++			return fabriclayout.ParentTips{}, err
++		}
++		return fabric.ReadParentTips("parent", fetch)
++	}
++
++	env := Env{WorktreeRoot: task, AnchorPath: task, VerifyDir: t.TempDir(), Landing: landing}
++	// run arrives once at a gate built over env, told command as the hub's gate call.
++	run := func(t *testing.T, command string) shuttleengine.GateResult {
++		t.Helper()
++		env.VerifyCommand = func(string) (string, error) { return command, nil }
++		spec, err := resolveGateSpec("Code-Burler-Fix", Config{"gates": []any{map[string]any{"name": "verify", "attempts": 1}}}, env)
++		if err != nil {
++			t.Fatalf("resolveGateSpec() error = %v; want nil", err)
++		}
++		got, err := spec[0].Gate()
++		if err != nil {
++			t.Fatalf("gate() error = %v; want nil", err)
++		}
++		return got
++	}
++	landed := func() bool {
++		_, err := os.Stat(filepath.Join(task, "landed.txt"))
++		return err == nil
++	}
++	verifyRuns := func(t *testing.T) int {
++		t.Helper()
++		logs, err := filepath.Glob(filepath.Join(env.VerifyDir, "verify-*.log"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		return len(logs)
++	}
++	const tried = "The gate tried to merge the parent branch"
++	const mergeAdvice = "merge its parent branch"
++	// requireHalt asserts a terminal failure that opens with opening and names want, with nothing merged.
++	requireHalt := func(t *testing.T, got shuttleengine.GateResult, want string) {
++		t.Helper()
++		if got.Passed || !got.Terminal || !strings.HasPrefix(got.Findings, tried) || !strings.Contains(got.Findings, want) || !strings.Contains(got.Findings, mergeAdvice) || landed() {
++			t.Errorf("gate() = %+v, landed %v; want a terminal failure naming %q and the merge as its way forward, nothing landed", got, landed(), want)
++		}
++	}
++
++	if !t.Run("halts naming a merge that fails", func(t *testing.T) {
++		origin := gitkit.Git(t, task, "remote", "get-url", "origin")
++		gitkit.Git(t, task, "remote", "set-url", "origin", filepath.Join(t.TempDir(), "gone"))
++		t.Cleanup(func() { gitkit.Git(t, task, "remote", "set-url", "origin", origin) })
++		requireHalt(t, run(t, failsBehind), "the merge failed")
++	}) {
++		return
++	}
++
++	if !t.Run("halts naming a refused merge", func(t *testing.T) {
++		t.Cleanup(func() {
++			if err := os.Remove(filepath.Join(task, "stray.txt")); err != nil {
++				t.Error(err)
++			}
++		})
++		requireHalt(t, run(t, "echo x > stray.txt; "+failsBehind), "uncommitted changes before the merge-in: stray.txt")
++	}) {
++		return
++	}
++
++	if !t.Run("halts on a paused parent lock wait, naming the step that clears the pause", func(t *testing.T) {
++		store := &parentlock.Store{Dir: t.TempDir(), Alive: func(int, string) bool { return true }}
++		if _, err := store.Acquire(context.Background(), "parent", parentlock.Owner{Slug: "other", RunID: "other"}, parentlock.Waiter{}); err != nil {
++			t.Fatalf("Acquire() error = %v; want nil", err)
++		}
++		free := env.Landing.Lock
++		t.Cleanup(func() { env.Landing.Lock = free })
++		env.Landing.Lock.Store = store
++		env.Landing.Lock.PauseRequested = func() (bool, error) { return true, nil }
++		requireHalt(t, run(t, failsBehind), `run "lym loom pause --clear", then "lym loom resume"`)
++	}) {
++		return
++	}
++
++	if !t.Run("merges the parent and passes on the merged tree", func(t *testing.T) {
++		if got := run(t, "test -f landed.txt || { "+failsBehind+"; }"); !got.Passed || !landed() {
++			t.Errorf("gate() = %+v, landed %v; want a pass with landed.txt merged in", got, landed())
++		}
++	}) {
++		return
++	}
++
++	if !t.Run("halts without a second run when the merge leaves the tree as it was", func(t *testing.T) {
++		before := verifyRuns(t)
++		got := run(t, failsBehind)
++		if got.Passed || !got.Terminal || !strings.Contains(got.Findings, "left the tree as it was") || !strings.Contains(got.Findings, mergeAdvice) {
++			t.Errorf("gate() = %+v; want a terminal failure naming the unchanged tree, with the merge the verify still asks for", got)
++		}
++		if runs := verifyRuns(t); runs != before+1 {
++			t.Errorf("verify runs = %d after %d; want one more", runs, before)
++		}
++	}) {
++		return
++	}
++
++	t.Run("halts opening with the merged tip when the finding stands on the merged tree", func(t *testing.T) {
++		tip := gitkit.CommitFile(t, parent, "later.txt", "later\n", "land a later change")
++		before := verifyRuns(t)
++		got := run(t, failsBehind)
++		if got.Passed || !got.Terminal || !strings.HasPrefix(got.Findings, "The gate merged the parent branch's tip "+tip) || !strings.Contains(got.Findings, mergeAdvice) {
++			t.Errorf("gate() = %+v; want a terminal failure opening with the merged tip %s, with the merge the verify still asks for", got, tip)
++		}
++		if runs := verifyRuns(t); runs != before+2 {
++			t.Errorf("verify runs = %d after %d; want two more, before and after the one merge", runs, before)
++		}
++	})
++}
+diff --git a/internal/shedrecipe/entries_weaver.go b/internal/shedrecipe/entries_weaver.go
+index 5deed5618..f0f3d2eb9 100644
+--- a/internal/shedrecipe/entries_weaver.go
++++ b/internal/shedrecipe/entries_weaver.go
+@@ -6,6 +6,7 @@ package shedrecipe
+ import (
+ 	"fmt"
+ 
++	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+@@ -23,6 +24,7 @@ const weaverConfigWayForward = "way forward: fix weaver.yaml with `lym config we
+ // An empty ladder, a spec that does not resolve and a config that does not load each refuse when the row builds.
+ // Each refusal names `lym config weaver`.
+ // The returned producer wraps the row's name, Env.ConfigDirs, Env.WeaverRun, the filled deps and Env.ImplementerSeam.
++// The deps' parent merge is the conflict-free one over Env.Landing, and none when that names no parent branch.
+ //
+ // It checks none of WeaverDeps' other nil-able fields.
+ // Batcher is overwritten by the producer on every Call.
+@@ -70,5 +72,6 @@ func weaverEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer,
+ 	deps.DriftGate = gateDrift
+ 	deps.Config = weaverCfg
+ 	deps.Ladder = ladder
++	deps.MergeParent = parentMergeOf(env.Landing, row.Name, landingshed.MergeParentCleanIntoWork)
+ 	return loomshed.NewWeaverProducer(row.Name, env.ConfigDirs, env.WeaverRun, deps, env.ImplementerSeam), nil
+ }
+diff --git a/internal/shedrecipe/entries_weaver_test.go b/internal/shedrecipe/entries_weaver_test.go
+index 455636ed8..afe7c86d6 100644
+--- a/internal/shedrecipe/entries_weaver_test.go
++++ b/internal/shedrecipe/entries_weaver_test.go
+@@ -98,6 +98,7 @@ func TestWeaverEntry(t *testing.T) {
+ 	t.Run("GatesEntryReachesTheRunDeps", func(t *testing.T) {
+ 		t.Parallel()
+ 		env := newTestEnv(t)
++		env.Landing = validLandingDeps(t)
+ 		env.ImplementerSeam = weaverengine.ActiveDeps{AnchorRoot: t.TempDir()}
+ 		var received []weaverengine.RunDeps
+ 		env.WeaverRun = func(deps weaverengine.RunDeps) (weaverengine.RunResult, error) {
+@@ -112,6 +113,9 @@ func TestWeaverEntry(t *testing.T) {
+ 		if len(received) != 1 || len(received[0].Gate) != 1 || received[0].Gate[0].Name != "drift" || received[0].Gate[0].Attempts != 3 || received[0].Gate[0].Gate == nil {
+ 			t.Errorf("Weaver run was handed gates %+v; want the one drift entry with 3 attempts and its closure", received)
+ 		}
++		if len(received) == 1 && received[0].MergeParent == nil {
++			t.Error("Weaver run was handed no parent merge; want the one over the landing deps")
++		}
+ 		if len(received) == 1 && len(received[0].Ladder) == 0 {
+ 			t.Error("Weaver run was handed an empty ladder; want the resolved weaver.yaml ladder")
+ 		}
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 6fe594284..b78a5d511 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -248,7 +248,7 @@ type Env struct {
+ 	Models modelspec.Registry
+ 	// WebsterRun is the injected shedadapters.WebsterRunner seam.
+ 	WebsterRun shedadapters.WebsterRunner
+-	// WebsterDeps is the already-resolved websterengine.RunDeps value passed through unchanged.
++	// WebsterDeps is the already-resolved websterengine.RunDeps value; the Webster entry fills the gate and parent merge.
+ 	// It is passed through to shedadapters.NewWebsterProducer.
+ 	WebsterDeps websterengine.RunDeps
+ 	// CommitWebster is the injected closure committing webster's run directory;
+@@ -257,16 +257,16 @@ type Env struct {
+ 	CommitWebster func() error
+ 	// WeaverRun is the injected shedadapters.WeaverRunner seam.
+ 	WeaverRun shedadapters.WeaverRunner
+-	// WeaverDeps is the already-resolved weaverengine.RunDeps value; the Weaver entry fills the gate, config and ladder.
++	// WeaverDeps is the already-resolved weaverengine.RunDeps value.
++	// The Weaver entry fills the gate, config, ladder and parent merge.
+ 	// Its Batcher stays nil, since the producer resolves it on every Call.
+ 	WeaverDeps weaverengine.RunDeps
+ 	// ImplementerSeam is the active-implementer seam's deps, handed to the implementer rows' guard.
+ 	// The guard refuses a zero AnchorRoot when the row runs.
+ 	ImplementerSeam weaverengine.ActiveDeps
+-	// Landing is the landing rows' whole-struct passthrough: each row's entry hands a copy to its landingshed constructor.
+-	// It is not flattened into fields, since landingshed.Deps is one value the caller fills as a unit.
+-	// The caller of the registry fills it;
+-	// no field of it is read here.
++	// Landing is the landing deps, which the caller of the registry fills as a unit, so it is not flattened into fields.
++	// Each landing row's entry hands a copy to its landingshed constructor.
++	// The verify gate entry and the implementer entries read its ParentBranch and hand a copy to their parent merge.
+ 	Landing landingshed.Deps
+ 	// Now is the injected clock.
+ 	// Nil is legal and defaults to time.Now inside the underlying constructors.
+diff --git a/internal/shedrecipe/seam_enforcement_test.go b/internal/shedrecipe/seam_enforcement_test.go
+index fd880fb80..c2cc40a1a 100644
+--- a/internal/shedrecipe/seam_enforcement_test.go
++++ b/internal/shedrecipe/seam_enforcement_test.go
+@@ -50,7 +50,7 @@ var shedrecipeAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
+ 	// internal/agentname is imported to validate a row's role_prefix; it forms no name here.
+ 	"github.com/Knatte18/loomyard/internal/agentname",
+-	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold.
++	// internal/verifytree is imported for the told PauseHold type of Env.VerifyHold and for the ParentMerge the entries bind.
+ 	// It also reads the unrun-tests record in the told Env.VerifyDir, and it resolves no geometry.
+ 	"github.com/Knatte18/loomyard/internal/verifytree",
+ 	// internal/darnengine is imported for the setting naming the darn writer's model; it resolves no geometry.
+diff --git a/internal/testkit/mergekit/mergekit.go b/internal/testkit/mergekit/mergekit.go
+new file mode 100644
+index 000000000..4ee8fd70a
+--- /dev/null
++++ b/internal/testkit/mergekit/mergekit.go
+@@ -0,0 +1,58 @@
++// Package mergekit builds the landing deps a test merges a parent branch over, on a real task pair.
++// The merge it serves is the production one: every seam of the deps reads the pair through its real code.
++package mergekit
++
++import (
++	"context"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++)
++
++// CleanMerge returns the conflict-free merge of parentBranch into a task pair, for the row producer.
++// task is the pair's code worktree.
++// A conflicting merge is aborted, so no conflict session runs.
++func CleanMerge(t testing.TB, task, taskBranch, parentBranch, producer string) func(context.Context) (string, string, error) {
++	t.Helper()
++	deps := LandingDeps(t, task, taskBranch, parentBranch)
++	return func(ctx context.Context) (string, string, error) {
++		return landingshed.MergeParentCleanIntoWork(ctx, deps, producer)
++	}
++}
++
++// LandingDeps returns the landing deps a parent merge reads, over the task pair whose code worktree is task.
++// No lock store is wired, so a merge waits on no other run.
++func LandingDeps(t testing.TB, task, taskBranch, parentBranch string) landingshed.Deps {
++	t.Helper()
++	open := func() (*fabricengine.Fabric, error) {
++		location, err := lymcwd.ResolveWorktree(task)
++		if err != nil {
++			return nil, err
++		}
++		return fabricengine.Open(location)
++	}
++	scratch := t.TempDir()
++	return landingshed.Deps{
++		WorktreeRoot:    task,
++		TaskBranch:      taskBranch,
++		ParentBranch:    parentBranch,
++		ScratchDir:      scratch,
++		StencilsDir:     scratch,
++		OpenFabric:      open,
++		Shuttle:         &shedfake.MergeShuttle{},
++		MergeRecordPath: landingshed.MergeRecordPath(scratch),
++		TaskHead:        func() (string, error) { return gitrepo.New(task).CurrentSHA() },
++		ReadParentTips: func(fetch bool) (fabriclayout.ParentTips, error) {
++			fabric, err := open()
++			if err != nil {
++				return fabriclayout.ParentTips{}, err
++			}
++			return fabric.ReadParentTips(parentBranch, fetch)
++		},
++	}
++}
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 3ff9e3a7f..0b3667975 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -23,6 +23,8 @@
+ // Their way forward is a merge of the parent branch.
+ // Result.BudgetOnly reports a result whose only failures they are.
+ // A site halts on such a result with no rerun, bisection or fixer, since cutting tests to a time is the writer's call.
++// A site told a ParentMerge first merges the parent once for findings behind their baselines.
++// It does so through MergeForBaselines, and verifies again when the merge moved HEAD's tree.
+ // A site reruns a failed result whose budget findings stand beside other failures.
+ // It judges a passing rerun as the first result's budget findings alone, Result.CarriedBudget.
+ // When that rerun was the whole command, its pass recorded the tree;
+diff --git a/internal/verifytree/parentmerge.go b/internal/verifytree/parentmerge.go
+new file mode 100644
+index 000000000..a48dd0792
+--- /dev/null
++++ b/internal/verifytree/parentmerge.go
+@@ -0,0 +1,47 @@
++// parentmerge.go merges the parent branch for a budget-only result whose cost baselines the worktree's branch lacks.
++// The merge itself is told by the caller.
++
++package verifytree
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// ParentMerge merges the run's parent branch into the worktree's branch.
++// It returns the parent tip merged, or the reason it did not merge, which names its own way forward.
++type ParentMerge func(ctx context.Context) (mergedTip, refusal string, err error)
++
++// MergeForBaselines runs merge once for the call site labelled siteLabel, over the worktree at worktreeRoot.
++// moved reports whether the merge moved HEAD's tree, so the verify command can run again on what it brought in.
++// note words the outcome for the findings: the tip merged, or why the merge did not help.
++// The merged tip is the parent's upstream one, which can lack a landing the local parent branch holds,
++// so the caller takes the way forward from what its next verify reports.
++// A merge that is refused or fails is no error, so the caller still halts on its own findings.
++func MergeForBaselines(worktreeRoot, siteLabel string, attempt int, merge ParentMerge) (moved bool, note string, err error) {
++	before, err := HeadTree(worktreeRoot)
++	if err != nil {
++		return false, "", fmt.Errorf("verifytree: read HEAD's tree before the parent merge: %w", err)
++	}
++	tip, refusal, err := merge(context.Background())
++	if err != nil {
++		logger.Warn("verifytree: the parent merge failed", "gate", siteLabel, "attempt", attempt, "error", err)
++		return false, fmt.Sprintf("The gate tried to merge the parent branch, which holds the landings that set those cost baselines, and the merge failed: %v.\n\n", err), nil
++	}
++	if refusal != "" {
++		logger.Warn("verifytree: could not merge the parent branch for its cost baselines", "gate", siteLabel, "attempt", attempt, "reason", refusal)
++		return false, fmt.Sprintf("The gate tried to merge the parent branch, which holds the landings that set those cost baselines, and did not: %s.\n\n", refusal), nil
++	}
++	after, err := HeadTree(worktreeRoot)
++	if err != nil {
++		return false, "", fmt.Errorf("verifytree: read HEAD's tree after the parent merge: %w", err)
++	}
++	if after == before {
++		logger.Warn("verifytree: the parent merge left the tree as it was", "gate", siteLabel, "attempt", attempt, "tip", tip)
++		return false, fmt.Sprintf("The gate merged the parent branch's tip %s, which left the tree as it was, so the findings stand.\n\n", tip), nil
++	}
++	logger.Info("verifytree: merged the parent branch for its cost baselines and the verify runs again", "gate", siteLabel, "attempt", attempt, "tip", tip)
++	return true, fmt.Sprintf("The gate merged the parent branch's tip %s and ran again on the merged tree.\n\n", tip), nil
++}
+diff --git a/internal/weaverengine/export_test.go b/internal/weaverengine/export_test.go
+index c5df7d601..96f44802f 100644
+--- a/internal/weaverengine/export_test.go
++++ b/internal/weaverengine/export_test.go
+@@ -4,7 +4,15 @@ package weaverengine
+ 
+ import (
+ 	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
++// RunVerify runs one evaluation of the plan-level verify over a fresh run state.
++func RunVerify(deps RunDeps) (passed, halts bool, findings string, err error) {
++	var spans []shuttleengine.GateSpan
++	out, err := runVerify(deps, &State{}, 1, &spans)
++	return out.Passed, out.Halts, out.Findings, err
++}
++
+ // RunPlanOf returns the shared machinery's view of g.
+ func RunPlanOf(g Geometry) runplan.Geometry { return g.runPlan() }
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 47da70a80..5c6bbe211 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -83,6 +83,10 @@ type RunDeps struct {
+ 	RecordsHead func() (string, error)
+ 	// ParentBranch names the parent branch a clean merge-in comes from.
+ 	ParentBranch websterengine.ParentBranchFunc
++	// MergeParent merges the parent branch for the plan-level verify.
++	// The verify calls it when its only failures are cost findings judged against baselines the branch lacks.
++	// It takes a conflict-free merge alone, since the head checks accept no other; nil merges nothing.
++	MergeParent verifytree.ParentMerge
+ 	// Deliver sends a strand the decision entries recorded since it began whose headings delivered lacks.
+ 	// It returns the headings it sent; nil sends nothing.
+ 	Deliver func(strandName string, delivered []string) ([]string, error)
+@@ -172,8 +176,41 @@ type verifyOutcome struct {
+ // A rerun that passes halts on the first run's budget findings alone.
+ // It first drops the call's verified-tree entry the pass wrote, so the verify runs again after the stop.
+ // A failure writes the verify-failure record and returns its findings.
++// A budget-only result judged against baselines the branch lacks first merges the parent once,
++// and a merge that moves HEAD's tree verifies again.
+ // Each run of the verify appends one gate span to spans.
+ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan) (verifyOutcome, error) {
++	return verifyOnce(deps, st, evaluation, spans, true)
++}
++
++// haltOnBudget settles res, a budget-only result: it halts, unless mayMerge is set and a parent merge can help.
++// flaky holds the identities already found flaky in this evaluation.
++func haltOnBudget(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan, res verifytree.Result, mayMerge bool, flaky []string) (verifyOutcome, error) {
++	if !mayMerge || deps.MergeParent == nil || res.BudgetBaselinesBehind == "" {
++		return verifyOutcome{Halts: true, Findings: budgetFindings(res)}, nil
++	}
++	moved, note, err := verifytree.MergeForBaselines(deps.Geom.WorktreeRoot, verifySite, evaluation, deps.MergeParent)
++	if err != nil {
++		return verifyOutcome{}, fmt.Errorf("weaver: plan-level verify: %w", err)
++	}
++	note = strings.TrimSpace(note)
++	if !moved {
++		return verifyOutcome{Halts: true, Findings: budgetFindings(res) + "\n\n" + note}, nil
++	}
++	again, err := verifyOnce(deps, st, evaluation, spans, false)
++	if err != nil {
++		return verifyOutcome{}, err
++	}
++	if again.Passed {
++		again.Flaky = append(flaky, again.Flaky...)
++		return again, nil
++	}
++	again.Findings += "\n\n" + note
++	return again, nil
++}
++
++// verifyOnce is one evaluation of the plan-level verify, which merges the parent only when mayMerge is set.
++func verifyOnce(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.GateSpan, mayMerge bool) (verifyOutcome, error) {
+ 	if deps.Geom.GateConfig == nil {
+ 		return verifyOutcome{}, errors.New("weaver: the geometry carries no gate config reader; way forward: the CLI layer must set Geometry.GateConfig")
+ 	}
+@@ -225,7 +262,7 @@ func runVerify(deps RunDeps, st *State, evaluation int, spans *[]shuttleengine.G
+ 		return verifyOutcome{Halts: true, Findings: unjudgedFindings(res)}, nil
+ 	}
+ 	if res.BudgetOnly() {
+-		return verifyOutcome{Halts: true, Findings: budgetFindings(res)}, nil
++		return haltOnBudget(deps, st, evaluation, spans, res, mayMerge, flaky)
+ 	}
+ 	report := runplan.VerifyGateReport{Attempt: evaluation, Cap: len(deps.Ladder), Command: call, Fixer: "verify fixer"}
+ 	if res.Status == verifytree.StatusDirty {
+diff --git a/internal/weaverengine/verifymerge_integration_test.go b/internal/weaverengine/verifymerge_integration_test.go
+new file mode 100644
+index 000000000..c723a6d97
+--- /dev/null
++++ b/internal/weaverengine/verifymerge_integration_test.go
+@@ -0,0 +1,81 @@
++// verifymerge_integration_test.go covers the plan-level verify's parent merge over a real task and parent pair.
++
++package weaverengine_test
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/mergekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++	"github.com/Knatte18/loomyard/internal/weaverengine"
++)
++
++// TestRunVerify_MergesTheParentForItsCostBaselines drives the plan-level verify on one kind of result.
++// That is a budget-only result whose cost baselines the task branch lacks.
++// The steps run in order over one pair, so none is parallel.
++func TestRunVerify_MergesTheParentForItsCostBaselines(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, "task")
++	hubforge.AddPair(t, h, "parent")
++	task, parent := h.PairCodeWorktree("task"), h.PairCodeWorktree("parent")
++	// The steps commit to the parent and push nothing, so the parent branch tracks no upstream.
++	gitkit.Git(t, parent, "branch", "--unset-upstream")
++	gitkit.CommitFile(t, parent, "landed.txt", "baselines\n", "land the baselines")
++
++	report := filepath.Join(t.TempDir(), "budget.txt")
++	budgetLine := gateslot.BudgetLine([]string{"example.com/m/a"}, nil, []string{"example.com/m/a"}, false)
++	if err := os.WriteFile(report, []byte(budgetLine+"\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	failsBehind := "cat '" + filepath.ToSlash(report) + "'; exit 1"
++	paths := verifytree.NewPaths(task, t.TempDir())
++	reports := t.TempDir()
++	// run evaluates the plan-level verify once, running command in place of the hub's gate call.
++	run := func(t *testing.T, command string) (passed, halts bool, findings string) {
++		t.Helper()
++		deps := weaverengine.RunDeps{
++			Geom: weaverengine.Geometry{
++				PaneCwd: task, WorktreeRoot: task, ReportsDir: reports,
++				GateConfig: func() (gateslot.Config, error) { return testGateConfig(), nil },
++			},
++			Config: weaverengine.Config{VerifyGate: "webster"},
++			Verify: func(site verifytree.Site, _ string) (verifytree.Result, error) {
++				return verifytree.Verify(context.Background(), paths, site, command)
++			},
++			MergeParent: mergekit.CleanMerge(t, task, "task", "parent", "Implementer"),
++		}
++		passed, halts, findings, err := weaverengine.RunVerify(deps)
++		if err != nil {
++			t.Fatalf("RunVerify() error = %v; want nil", err)
++		}
++		return passed, halts, findings
++	}
++
++	if !t.Run("merges the parent and passes on the merged tree", func(t *testing.T) {
++		passed, _, findings := run(t, "test -f landed.txt || { "+failsBehind+"; }")
++		if _, err := os.Stat(filepath.Join(task, "landed.txt")); !passed || err != nil {
++			t.Errorf("RunVerify() passed = %v, findings %q, landed.txt: %v; want a pass with landed.txt merged in", passed, findings, err)
++		}
++	}) {
++		return
++	}
++
++	t.Run("halts with the merged tip when the finding stands on the merged tree", func(t *testing.T) {
++		tip := gitkit.CommitFile(t, parent, "later.txt", "later\n", "land a later change")
++		passed, halts, findings := run(t, failsBehind)
++		if passed || !halts || !strings.Contains(findings, "merged the parent branch's tip "+tip) || !strings.Contains(findings, "merge its parent branch") {
++			t.Errorf("RunVerify() = passed %v, halts %v, findings %q; want a halt naming the merged tip %s, with the merge the verify still asks for", passed, halts, findings, tip)
++		}
++	})
++}
+diff --git a/internal/webstercli/verify_parity_integration_test.go b/internal/webstercli/verify_parity_integration_test.go
+index b6d6cd2da..df212a622 100644
+--- a/internal/webstercli/verify_parity_integration_test.go
++++ b/internal/webstercli/verify_parity_integration_test.go
+@@ -99,7 +99,7 @@ func TestGateParity_VerifyGate(t *testing.T) {
+ 			if got, err := finalCall(); err != nil || got != "lym gate test --wait --gate webster" {
+ 				t.Fatalf("webster verify call = (%q, %v); want (%q, nil)", got, err, "lym gate test --wait --gate webster")
+ 			}
+-			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.PaneCwd, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{}, false)())
++			burler := gateVerdict(loomshed.NewVerifyGate(geom.WorktreeRoot, geom.PaneCwd, geom.VerifyDir, "Webster-Burler gate", finalCall, nil, nil, nil, nil, loomshed.VerifyBudget{}, nil, false)())
+ 
+ 			websterFx := prepare()
+ 			wgeom := websterFx.CLI.geom
+@@ -109,7 +109,7 @@ func TestGateParity_VerifyGate(t *testing.T) {
+ 			if err := os.WriteFile(websterengine.OutcomePath(wgeom.WebsterDir), []byte("outcome: done\nstuck_reason: null\nbatches_done: 1\n"), 0o644); err != nil {
+ 				t.Fatalf("write outcome.yaml: %v", err)
+ 			}
+-			gate, _ := websterengine.NewVerifyGate(wgeom, 3, nil, nil, "", "/prompts/verify-fix.md")
++			gate, _ := websterengine.NewVerifyGate(wgeom, 3, nil, nil, nil, "", "/prompts/verify-fix.md")
+ 			webster := gateVerdict(gate())
+ 
+ 			if verb != tc.want || burler != tc.want || webster != tc.want {
+diff --git a/internal/websterengine/doc.go b/internal/websterengine/doc.go
+index f22435dac..dd4ed181f 100644
+--- a/internal/websterengine/doc.go
++++ b/internal/websterengine/doc.go
+@@ -289,6 +289,8 @@
+ // a hang (classifyHang) or a run that judged no code is never rerun, since neither is flakiness.
+ // Nor is a run whose only failures are test packages over their time budget, cost baseline or test count.
+ // It stops the run with no fixer, since cutting tests to a time is the writer's design call.
++// Findings judged against baselines the branch lacks first get one parent merge with no conflict resolution.
++// A merge that moved HEAD's tree makes the gate arrive again.
+ // A rerun that passes a failure beside budget findings stops the run on those findings alone.
+ // It first drops the command's verified-tree entry, so the reentry runs the gate again.
+ // Tests that fail once and pass on the rerun are reported as flaky, not failed.
+diff --git a/internal/websterengine/export_test.go b/internal/websterengine/export_test.go
+index 152488f36..3946f1fe3 100644
+--- a/internal/websterengine/export_test.go
++++ b/internal/websterengine/export_test.go
+@@ -9,9 +9,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
++// NewVerifyGateRunning is the production verify gate, running command in place of the hub's `webster` gate call.
++func NewVerifyGateRunning(geom Geometry, command string, parentBranch ParentBranchFunc, mergeParent verifytree.ParentMerge) shuttleengine.Gate {
++	seams := productionVerifyGateSeams(geom, nil, parentBranch, mergeParent)
++	seams.verifyCommand = func() (string, error) { return command, nil }
++	return newVerifyGate(geom.ReportsDir, 3, &VerifyGateNotes{}, "verify-fix.md", seams)
++}
++
+ // ImplementerBodyTemplate returns the shared implementer job body read from stencilsDir, worded for Claude.
+ func ImplementerBodyTemplate(stencilsDir string) ([]byte, error) {
+ 	return stencilstore.ReadForEngine(stencilsDir, "claude", "webster-body-implementer")
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index 40c2ad08a..6989d12ff 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+ // runLockName is the exclusive-lease file name inside the webster scratch dir.
+@@ -145,6 +146,12 @@ type RunDeps struct {
+ 	// The fix commit check's clean-parent-merge rule reads it; nil in standalone mode accepts no merge commit.
+ 	ParentBranch ParentBranchFunc
+ 
++	// MergeParent merges the parent branch for the verify gate.
++	// The gate calls it when its only failures are cost findings judged against baselines the branch lacks.
++	// It takes a conflict-free merge alone, since the fix commit check accepts no other.
++	// Nil, as in standalone mode, merges nothing.
++	MergeParent verifytree.ParentMerge
++
+ 	// ReentryStep is the plain step that re-enters the run after accept-audit.
+ 	// Empty means `lym webster run`; the shed adapter sets "re-step the <row> row", and the reset route uses it too.
+ 	// It closes every pending-findings and run-exit way forward; the reset route archives the run record first.
+@@ -753,7 +760,7 @@ func Run(deps RunDeps, opts RunOptions) (_ RunResult, err error) {
+ 	// The state-mutation lease acquired above is held across this call.
+ 	// It spans the provider's startup window, bounded by shuttle.startup_timeout_s.
+ 	// At run entry no batch forks exist yet, so the hold stalls nothing in practice.
+-	verifyGate, gateNotes := NewVerifyGate(deps.Geom, deps.Config.VerifyGateAttempts, batches, deps.ParentBranch, deps.FrictionDir, verifyFixPromptPath)
++	verifyGate, gateNotes := NewVerifyGate(deps.Geom, deps.Config.VerifyGateAttempts, batches, deps.ParentBranch, deps.MergeParent, deps.FrictionDir, verifyFixPromptPath)
+ 	gate := make(shuttleengine.GateSpec, 0, len(deps.Gate)+1)
+ 	for _, entry := range deps.Gate {
+ 		gate = append(gate, wrapRunLevelEntry(entry, verifyGateReportPath, verifyFixPromptPath, gateNotes))
+@@ -1443,23 +1450,3 @@ func appendRecordedSections(deps RunDeps, batches []batcher.Batch, summaryPath s
+ 	}
+ 	return AppendBatchGateFailures(deps.Geom.WebsterDir, batches, st)
+ }
+-
+-// accumulatedCardSHAs walks batches in execution order and collects the CardSHAs of every terminal batch.
+-// Each SHA gets a matching "NN-slug" label.
+-// The two slices run in parallel: they let a failure name the cards that touched a failing package.
+-// A batch with no persisted record contributes nothing;
+-// the case should not arise once every batch is confirmed terminal-done, so it is handled rather than assumed.
+-func accumulatedCardSHAs(batches []batcher.Batch, st *State) (shas, labels []string) {
+-	for _, b := range batches {
+-		number, slug := runplan.BatchIdentity(b)
+-		bs, ok := st.Batches[number]
+-		if !ok || bs == nil {
+-			continue
+-		}
+-		for _, sha := range bs.CardSHAs {
+-			shas = append(shas, sha)
+-			labels = append(labels, fmt.Sprintf("%02d-%s", number, slug))
+-		}
+-	}
+-	return shas, labels
+-}
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index 2e0d56d21..603e83ff0 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -203,6 +203,9 @@ type verifyGateSeams struct {
+ 	recordPreFix func(head string) error
+ 	// recordPass clears state.json's PreFixHead and, when fixedHead is set, records it with its fixedBase.
+ 	recordPass func(fixedBase, fixedHead string) error
++	// mergeForBaselines merges the parent branch once, nil when the run merges nothing.
++	// moved reports that HEAD's tree changed, and note words the outcome.
++	mergeForBaselines func(attempt int) (moved bool, note string, err error)
+ }
+ 
+ // NewVerifyGate returns the must-pass shuttleengine.Gate for Master's spec, and the notes to apply after the wait.
+@@ -211,6 +214,7 @@ type verifyGateSeams struct {
+ // batches is the run's execution order, which orders the card hint.
+ // parentBranch lets a clean parent merge made while fixing pass the commit check.
+ // It is nil in standalone mode, where no merge is accepted.
++// mergeParent is the told conflict-free merge of the parent branch, and nil merges nothing.
+ // frictionDir is where the flaky note goes, empty when friction is off.
+ // fixPromptPath is the absolute path of the verify-fix prompt, which the findings name in their way forward.
+ //
+@@ -229,6 +233,10 @@ type verifyGateSeams struct {
+ // and no fixer gets it, no attempt is spent and no report is written.
+ // A run whose only failures are test packages over time, cost or test count fails `Terminal` the same way.
+ // Its findings name them.
++// Findings judged against baselines the branch lacks first get one parent merge.
++// A merge that moves HEAD's tree makes the gate arrive again at once on the merged tree.
++// A merge that is refused, fails or leaves HEAD's tree as it was keeps the halt.
++// The findings then close with what the merge did.
+ // A failure whose budget findings stand beside other failures is rerun.
+ // When the rerun passes, the gate fails `Terminal` on the first run's budget findings alone.
+ // It first drops the command's verified-tree entry the pass wrote, so the reentry runs the gate again.
+@@ -246,7 +254,13 @@ type verifyGateSeams struct {
+ // and every commit above it passes the commit check; otherwise it starts with none.
+ // A passing evaluation clears it;
+ // when HEAD has moved above the pre-fix head, the pass also records the two as state.json's FixedBase and FixedHead.
+-func NewVerifyGate(geom Geometry, attempts int, batches []batcher.Batch, parentBranch ParentBranchFunc, frictionDir, fixPromptPath string) (shuttleengine.Gate, *VerifyGateNotes) {
++func NewVerifyGate(geom Geometry, attempts int, batches []batcher.Batch, parentBranch ParentBranchFunc, mergeParent verifytree.ParentMerge, frictionDir, fixPromptPath string) (shuttleengine.Gate, *VerifyGateNotes) {
++	notes := &VerifyGateNotes{frictionDir: frictionDir}
++	return newVerifyGate(geom.ReportsDir, attempts, notes, fixPromptPath, productionVerifyGateSeams(geom, batches, parentBranch, mergeParent)), notes
++}
++
++// productionVerifyGateSeams returns the reads and runs of a verify gate over geom's repository and hub.
++func productionVerifyGateSeams(geom Geometry, batches []batcher.Batch, parentBranch ParentBranchFunc, mergeParent verifytree.ParentMerge) verifyGateSeams {
+ 	paths := verifytree.NewPaths(geom.PaneCwd, geom.VerifyDir)
+ 	seams := verifyGateSeams{
+ 		outcome: func() (string, error) {
+@@ -307,8 +321,32 @@ func NewVerifyGate(geom Geometry, attempts int, batches []batcher.Batch, parentB
+ 			return recordGatePass(geom, parentBranch, fixedBase, fixedHead)
+ 		},
+ 	}
+-	notes := &VerifyGateNotes{frictionDir: frictionDir}
+-	return newVerifyGate(geom.ReportsDir, attempts, notes, fixPromptPath, seams), notes
++	if mergeParent != nil {
++		seams.mergeForBaselines = func(attempt int) (bool, string, error) {
++			return verifytree.MergeForBaselines(geom.WorktreeRoot, verifyGateSite, attempt, mergeParent)
++		}
++	}
++	return seams
++}
++
++// accumulatedCardSHAs walks batches in execution order and collects the CardSHAs of every terminal batch.
++// Each SHA gets a matching "NN-slug" label.
++// The two slices run in parallel: they let a failure name the cards that touched a failing package.
++// A batch with no persisted record contributes nothing;
++// the case should not arise once every batch is confirmed terminal-done, so it is handled rather than assumed.
++func accumulatedCardSHAs(batches []batcher.Batch, st *State) (shas, labels []string) {
++	for _, b := range batches {
++		number, slug := runplan.BatchIdentity(b)
++		bs, ok := st.Batches[number]
++		if !ok || bs == nil {
++			continue
++		}
++		for _, sha := range bs.CardSHAs {
++			shas = append(shas, sha)
++			labels = append(labels, fmt.Sprintf("%02d-%s", number, slug))
++		}
++	}
++	return shas, labels
+ }
+ 
+ // setPreFixHead sets state.json's PreFixHead to head.
+@@ -528,15 +566,47 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		return shuttleengine.GateResult{Passed: false, Terminal: true, Findings: findings}
+ 	}
+ 
+-	// failBudget fails the gate terminally for res, a verify with no failure but test packages over budget.
+-	// Cutting tests to meet a time is the writer's design call, so no fixer gets it and it is never rerun.
+-	failBudget := func(res verifytree.Result) shuttleengine.GateResult {
++	// arrive runs one arrival; mayMerge lets a budget-only result behind its baselines merge the parent and arrive again.
++	var arrive func(mayMerge bool) (shuttleengine.GateResult, error)
++
++	// haltBudget fails the gate terminally for res, closing the findings with note.
++	// The note closes them, since the stuck reason reads their opening.
++	haltBudget := func(res verifytree.Result, note string) shuttleengine.GateResult {
+ 		logger.Warn("websterengine: verify gate's only failures are test packages over their time budget, cost baseline or test count, so no fixer runs", "attempt", attempt, "packages", res.BudgetFindings, "log", res.Log)
+ 		findings := fmt.Sprintf("%s: the verify command's %s. No rerun or fixer mends it, so the run stops here; way forward: %s; output: %s.", verifyGateBudgetFindingsPrefix, res.BudgetStop(), res.BudgetAdvice(), res.Log)
++		if note != "" {
++			findings += "\n\n" + strings.TrimSpace(note)
++		}
+ 		return shuttleengine.GateResult{Passed: false, Terminal: true, Findings: findings}
+ 	}
+ 
+-	return func() (shuttleengine.GateResult, error) {
++	// failBudget ends the arrival for res, a verify with no failure but test packages over budget.
++	// Cutting tests to meet a time is the writer's design call, so no fixer gets it and it is never rerun.
++	// Findings judged against baselines the branch lacks first get one parent merge and one more arrival.
++	failBudget := func(res verifytree.Result, mayMerge bool) (shuttleengine.GateResult, error) {
++		if !mayMerge || s.mergeForBaselines == nil || res.BudgetBaselinesBehind == "" {
++			return haltBudget(res, ""), nil
++		}
++		moved, note, err := s.mergeForBaselines(attempt)
++		if err != nil {
++			return shuttleengine.GateResult{}, fmt.Errorf("websterengine: verify gate: %w", err)
++		}
++		if !moved {
++			return haltBudget(res, note), nil
++		}
++		// The merge commit is no fixer's, so it must not read as one the latest fixer added.
++		if preFix != "" {
++			lastFixCommits++
++		}
++		again, err := arrive(false)
++		if err != nil || again.Passed {
++			return again, err
++		}
++		again.Findings += "\n\n" + strings.TrimSpace(note)
++		return again, nil
++	}
++
++	arrive = func(mayMerge bool) (shuttleengine.GateResult, error) {
+ 		attempt++
+ 		command = ""
+ 
+@@ -605,7 +675,7 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 			return failUnjudged(res), nil
+ 		}
+ 		if res.BudgetOnly() {
+-			return failBudget(res), nil
++			return failBudget(res, mayMerge)
+ 		}
+ 
+ 		firstOutput, err := readOutput(res)
+@@ -635,7 +705,7 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 				if err := s.dropPass(command); err != nil {
+ 					return shuttleengine.GateResult{}, fmt.Errorf("websterengine: verify gate: drop the rerun's pass: %w", err)
+ 				}
+-				return failBudget(firstRes.CarriedBudget()), nil
++				return failBudget(firstRes.CarriedBudget(), mayMerge)
+ 			}
+ 			return pass()
+ 		case verifytree.StatusDirty:
+@@ -648,7 +718,7 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 			return failUnjudged(res), nil
+ 		}
+ 		if res.BudgetOnly() {
+-			return failBudget(res), nil
++			return failBudget(res, mayMerge)
+ 		}
+ 		rerunOutput, err := readOutput(res)
+ 		if err != nil {
+@@ -665,6 +735,7 @@ func newVerifyGate(reportsDir string, attempts int, notes *VerifyGateNotes, fixP
+ 		}
+ 		return fail(report)
+ 	}
++	return func() (shuttleengine.GateResult, error) { return arrive(true) }
+ }
+ 
+ // readVerifyGateReport reads the verify-gate report at path.
+diff --git a/internal/websterengine/verifygate_integration_test.go b/internal/websterengine/verifygate_integration_test.go
+index 0e4210518..b4cb4a0e7 100644
+--- a/internal/websterengine/verifygate_integration_test.go
++++ b/internal/websterengine/verifygate_integration_test.go
+@@ -107,7 +107,7 @@ func TestVerifyGate_DirtyTreeFailsWithPathsAndRunsNoVerify(t *testing.T) {
+ 	if err := os.WriteFile(filepath.Join(r.geom.WorktreeRoot, "loose.txt"), []byte("x"), 0o644); err != nil {
+ 		t.Fatalf("write loose file: %v", err)
+ 	}
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, nil, "", testFixPromptPath)
+ 
+ 	res, err := gate()
+ 	if err != nil {
+@@ -127,7 +127,7 @@ func TestVerifyGate_DirtyTreeFailsWithPathsAndRunsNoVerify(t *testing.T) {
+ func TestVerifyGate_CleanTreePassesAndRecordsTheTree(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	r := newVerifyGateRepo(t)
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, nil, "", testFixPromptPath)
+ 
+ 	res, err := gate()
+ 	if err != nil || !res.Passed {
+@@ -163,7 +163,7 @@ func failFirstThenFixerMerge(t *testing.T, r verifyGateRepo, gate shuttleengine.
+ func TestVerifyGate_MergeAboveTheFixBaseOtherThanACleanParentMergeFailsTerminal(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	r := newVerifyGateRepo(t)
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, gitwrapParent, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, gitwrapParent, nil, "", testFixPromptPath)
+ 
+ 	res := failFirstThenFixerMerge(t, r, gate, func() {
+ 		gitwrapParentCommit(t, r.geom.WorktreeRoot, "p.txt", "p")
+@@ -183,7 +183,7 @@ func TestVerifyGate_MergeAboveTheFixBaseOtherThanACleanParentMergeFailsTerminal(
+ func TestVerifyGate_CleanParentMergeAboveTheFixBasePasses(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	r := newVerifyGateRepo(t)
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, gitwrapParent, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, gitwrapParent, nil, "", testFixPromptPath)
+ 
+ 	res := failFirstThenFixerMerge(t, r, gate, func() {
+ 		gitkit.CommitFile(t, r.geom.WorktreeRoot, "fix.txt", "fix", "fix")
+@@ -229,7 +229,7 @@ func TestVerifyGate_TakesOverAnEarlierRunsPreFixHead(t *testing.T) {
+ 			if err := SaveState(r.geom.WebsterDir, r.geom.ScratchDir, st); err != nil {
+ 				t.Fatalf("SaveState: %v", err)
+ 			}
+-			gate, _ := NewVerifyGate(r.geom, 3, nil, nil, "", testFixPromptPath)
++			gate, _ := NewVerifyGate(r.geom, 3, nil, nil, nil, "", testFixPromptPath)
+ 
+ 			if res, err := gate(); err != nil || !res.Passed {
+ 				t.Fatalf("gate() = %+v, %v; want a pass", res, err)
+@@ -274,7 +274,7 @@ func TestVerifyGate_TellsTheGeometryHoldOnTheFirstRunAndTheRerun(t *testing.T) {
+ 		},
+ 		Poll: time.Hour,
+ 	}
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, nil, "", testFixPromptPath)
+ 
+ 	res, err := gate()
+ 	if err != nil || !res.Passed {
+@@ -288,7 +288,7 @@ func TestVerifyGate_TellsTheGeometryHoldOnTheFirstRunAndTheRerun(t *testing.T) {
+ func TestVerifyGate_NoParentBranchAcceptsNoMerge(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	r := newVerifyGateRepo(t)
+-	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, "", testFixPromptPath)
++	gate, _ := NewVerifyGate(r.geom, 3, nil, nil, nil, "", testFixPromptPath)
+ 
+ 	res := failFirstThenFixerMerge(t, r, gate, func() {
+ 		gitwrapMergeSide(t, r.geom.WorktreeRoot, gitwrapParentBranch)
+diff --git a/internal/websterengine/verifymerge_integration_test.go b/internal/websterengine/verifymerge_integration_test.go
+new file mode 100644
+index 000000000..f0e58863f
+--- /dev/null
++++ b/internal/websterengine/verifymerge_integration_test.go
+@@ -0,0 +1,83 @@
++// verifymerge_integration_test.go covers the verify gate's parent merge over a real task and parent pair.
++
++package websterengine_test
++
++import (
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/testkit/mergekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/websterengine"
++)
++
++// TestVerifyGate_MergesTheParentForItsCostBaselines drives the gate on a budget-only result the branch cannot judge yet.
++// The steps run in order over one pair, so none is parallel.
++func TestVerifyGate_MergesTheParentForItsCostBaselines(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, h, "task")
++	hubforge.AddPair(t, h, "parent")
++	task, parent := h.PairCodeWorktree("task"), h.PairCodeWorktree("parent")
++	// The steps commit to the parent and push nothing, so the parent branch tracks no upstream.
++	gitkit.Git(t, parent, "branch", "--unset-upstream")
++	gitkit.CommitFile(t, parent, "landed.txt", "baselines\n", "land the baselines")
++
++	websterDir := t.TempDir()
++	if err := os.WriteFile(websterengine.OutcomePath(websterDir), []byte("outcome: done\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	geom := websterengine.Geometry{PaneCwd: task, WorktreeRoot: task, WebsterDir: websterDir, ScratchDir: t.TempDir(), ReportsDir: t.TempDir(), VerifyDir: t.TempDir()}
++
++	report := filepath.Join(t.TempDir(), "budget.txt")
++	budgetLine := gateslot.BudgetLine([]string{"example.com/m/a"}, nil, []string{"example.com/m/a"}, false)
++	if err := os.WriteFile(report, []byte(budgetLine+"\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	failsBehind := "cat '" + filepath.ToSlash(report) + "'; exit 1"
++	merge := mergekit.CleanMerge(t, task, "task", "parent", "Implementer")
++	parentBranch := func() (string, error) { return "parent", nil }
++	const mergeAdvice = "merge its parent branch"
++	present := func(name string) bool {
++		_, err := os.Stat(filepath.Join(task, name))
++		return err == nil
++	}
++
++	if !t.Run("merges the parent and passes on the merged tree", func(t *testing.T) {
++		got, err := websterengine.NewVerifyGateRunning(geom, "test -f landed.txt || { "+failsBehind+"; }", parentBranch, merge)()
++		if err != nil || !got.Passed || !present("landed.txt") {
++			t.Errorf("gate() = %+v, %v; want a pass with landed.txt merged in", got, err)
++		}
++	}) {
++		return
++	}
++
++	if !t.Run("halts with the merged tip when the finding stands on the merged tree", func(t *testing.T) {
++		tip := gitkit.CommitFile(t, parent, "later.txt", "later\n", "land a later change")
++		got, err := websterengine.NewVerifyGateRunning(geom, failsBehind, parentBranch, merge)()
++		if err != nil || got.Passed || !got.Terminal || !strings.Contains(got.Findings, "merged the parent branch's tip "+tip) || !strings.Contains(got.Findings, mergeAdvice) || !present("later.txt") {
++			t.Errorf("gate() = %+v, %v; want a terminal failure naming the merged tip %s, with the merge the verify still asks for", got, err, tip)
++		}
++	}) {
++		return
++	}
++
++	t.Run("halts and leaves the branch alone on a conflicting merge", func(t *testing.T) {
++		gitkit.CommitFile(t, parent, "conflict.txt", "parent\n", "parent: add conflict.txt")
++		head := gitkit.CommitFile(t, task, "conflict.txt", "task\n", "task: add conflict.txt")
++		got, err := websterengine.NewVerifyGateRunning(geom, failsBehind, parentBranch, merge)()
++		if err != nil || got.Passed || !got.Terminal || !strings.Contains(got.Findings, "conflicts in conflict.txt") || !strings.Contains(got.Findings, mergeAdvice) {
++			t.Errorf("gate() = %+v, %v; want a terminal failure naming the conflict and the merge as its way forward", got, err)
++		}
++		if now, status := gitkit.RevParse(t, task, "HEAD"), gitkit.Git(t, task, "status", "--porcelain"); now != head || status != "" {
++			t.Errorf("task HEAD = %s, status %q; want %s and a clean tree, the merge aborted", now, status, head)
++		}
++	})
++}
