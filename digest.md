@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:54:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:54:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-c21aa2-decisions
@@ -1707,6 +1707,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-20 10:54 settle by ly:AUTONOMY: started the triage agent ly:triage over step-dobby-pass-wave-c2-73038ac1, because the note-to-task row gives the module the line's notes
 - 12-20 10:38 settle by ly:RELAY: dropped ly:lym-long-lived-heap-cut:darn's reply #10594, because its forward has no entry in the relay record
 - 12-20 10:34 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-20 10:34 board-write by operator: changed T3 lym-long-lived-heap-cut: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T9 machine-start-fa-followup-a9db22: depends_on; removed T21 farm-gate-drops-update-files
