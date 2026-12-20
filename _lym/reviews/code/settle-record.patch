@@ -1,0 +1,749 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 77ebad51d..837a0b01f 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -387,9 +387,16 @@ it installs only a release the trusted key signed, and runs nothing else.
+ 
+ A peer whose `lym` is another build than the sender's takes none of its runs until a release has made the two alike.
+ The sender's gate runs then go to another peer or stay on its own machine, and `lym gate status` names both builds.
+-Under `beam.gate_host: farm` such runs fail, bar one call: the release gate a deploy runs before it signs a release.
+-That call runs on the sender's machine while every listed peer lacks only the release of the sender's own `lym`,
++Under `beam.gate_host: farm` such runs fail, bar while a deploy carries the sender's own `lym` to the peers.
++The release gate that deploy runs before it signs a release runs on the sender's machine
++while every listed peer lacks only the release of the sender's own `lym`,
+ since that release is signed once the call passes, and the listeners the deploy restarts then carry it to the peers.
++Every other call waits for that release while a peer lacks only it and a production deploy runs on the sender's machine,
++up to `farmcore.ReleaseWait` from when the peer's cause was set.
++Past that bound the deploy counts as stuck, and the call fails naming it.
++With no deploy running, the lack is waited out no longer than any other cause.
++A call with no local candidate, bar the release gate, then waits out the peer's update to the signed release,
++up to `farmcore.ReleaseWait` from the update's start.
+ 
+ On a farm-user machine the link reaches the farm user's server, never the operator's own `lym`.
+ That `lym` takes releases over the links of the operator's own hubs there.
+diff --git a/docs/overview.md b/docs/overview.md
+index 77ba30f4b..caab5b361 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -422,7 +422,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+ ├── internal/peercli/             the `lym peer` command: `start`, `offer`, `approve`, `slots`, which changes an approved peer's slot cap alone, `join`, which is groundwork that approves nothing, `revoke`, `keep-off`, `list`, `serve on|off` and the forced command `link`, which lists the hubs an own-user runner may link to and relays its session to a hub's listener, thin calls into `lymnet/peerengine`
+ ├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+-├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages
++├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the running-deploy lock there
+ ├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token, the Claude accounts and tenter's kernel checks, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+ ├── internal/lymdirs/             the two directory-name tokens (`_lym` durable, `.lym` ephemeral), a leaf that imports only the network module's names
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index 344e73af0..4ce96670e 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -26,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -736,17 +737,49 @@ func TestListenerLeaserFarm_AConnectedFarmThatTakesNoRunIsRefused(t *testing.T)
+ 	}
+ 
+ 	// A farm-host call of the release gate runs here while its peer lacks only the release of this machine's lym.
+-	// A farm-host call of any other key still fails.
+-	record.Farms[0] = farmlisten.Farm{Machine: "farm-one", Peer: "farm-b", Slots: 2, Since: time.Now().Add(-time.Hour),
+-		BuildDown: "the farm runs another build", AwaitsOwnRelease: true}
+-	if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
+-		t.Fatal(err)
+-	}
+-	_, err = listenerLeaser{location: location, peer: "farm-b", now: time.Now}.Farm()
+-	for gate, want := range map[string]farmcore.Route{gateslot.ReleaseGateKey: farmcore.RouteHere, "verify": farmcore.RouteFail} {
+-		e := &execution{placeOn: beamsetting.GateHostFarm, request: testRequest{gate: gate}}
+-		if got := e.decideRoute([]peerFarm{{peer: "farm-b", err: err}}, map[string]string{}, "", 0); got.Route != want {
+-			t.Errorf("decideRoute() of a farm-host call of the %q key = route %d over %v; want %d", gate, got.Route, err, want)
++	// A farm-host call of any other key waits for that release while a deploy here runs to sign it.
++	// It fails past that bound or with no deploy running.
++	// It also waits out the farm's update to the signed release for longer than a farm-first run does.
++	deployLock := filepath.Join(dir, "deploy", "running.lock")
++	lacking := farmlisten.Farm{BuildDown: "the farm runs another build", AwaitsOwnRelease: true}
++	for _, lack := range []struct {
++		down      farmlisten.Farm
++		age       time.Duration
++		deploying bool
++		want      map[string]farmcore.Route
++	}{
++		{lacking, 2 * farmlisten.RedialGrace, true,
++			map[string]farmcore.Route{gateslot.ReleaseGateKey: farmcore.RouteHere, "verify": farmcore.RouteWait}},
++		{lacking, time.Hour, true, map[string]farmcore.Route{gateslot.ReleaseGateKey: farmcore.RouteHere, "verify": farmcore.RouteFail}},
++		{lacking, 2 * farmlisten.RedialGrace, false,
++			map[string]farmcore.Route{gateslot.ReleaseGateKey: farmcore.RouteHere, "verify": farmcore.RouteFail}},
++		{farmlisten.Farm{Down: "the farm takes a release", Updating: true}, 2 * farmcore.FarmFirstWait, false,
++			map[string]farmcore.Route{"verify": farmcore.RouteWait}},
++	} {
++		record.Farms[0] = lack.down
++		record.Farms[0].Machine, record.Farms[0].Peer, record.Farms[0].Slots = "farm-one", "farm-b", 2
++		record.Farms[0].Since, record.Farms[0].DownSince = time.Now().Add(-time.Hour), time.Now().Add(-lack.age)
++		if err := state.WriteJSON(paths.State, paths.State+".lock", record); err != nil {
++			t.Fatal(err)
++		}
++		release := func() error { return nil }
++		if lack.deploying {
++			held, err := netstate.HoldDeployLock(deployLock)
++			if err != nil {
++				t.Fatal(err)
++			}
++			release = held.Release
++		}
++		_, err = listenerLeaser{location: location, peer: "farm-b", deployLock: deployLock, now: time.Now}.Farm()
++		if releaseErr := release(); releaseErr != nil {
++			t.Fatal(releaseErr)
++		}
++		for gate, want := range lack.want {
++			e := &execution{placeOn: beamsetting.GateHostFarm, request: testRequest{gate: gate}}
++			if got := e.decideRoute([]peerFarm{{peer: "farm-b", err: err}}, map[string]string{}, "", 0); got.Route != want {
++				t.Errorf("decideRoute() of a farm-host call of the %q key, down for %v with a deploy running %v, = route %d over %v; want %d",
++					gate, lack.age, lack.deploying, got.Route, err, want)
++			}
+ 		}
+ 	}
+ 
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 6c6fbf7b6..7af4b1112 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
++	"github.com/Knatte18/loomyard/internal/netstate"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/lymnet/farmcaller"
+ 	"github.com/Knatte18/lymnet/farmcore"
+@@ -73,6 +74,8 @@ type farmRefusal struct {
+ 	updating bool
+ 	// awaitsRelease says the cause's one lack is a release of this machine's own lym, which this machine has yet to sign.
+ 	awaitsRelease bool
++	// deploying says a production deploy of this machine ran as such a lack was read, so the release is still coming.
++	deploying bool
+ }
+ 
+ // Error implements error with the refusal's cause.
+@@ -117,6 +120,8 @@ func (g machineGrant) granted() bool {
+ // So does a farm-first run, until its waits for peers, which spent holds and gains, reach farmcore.FarmFirstWait.
+ // A peer lost a moment ago, a draining listener and a first dial that is due each count.
+ // So does a refusal no older than the redial grace, or an update's or deploy's no older than farmcore.FarmFirstWait.
++// A run with no local candidate holds an update's or deploy's up to farmcore.ReleaseWait, bar to a release gate call.
++// So does a lack of only the release of this machine's own lym while a deploy here runs, bar to a release gate call.
+ // With no peer to wait for, a run with this machine as a candidate returns the farms' cause with nothing held,
+ // so it waits locally exactly as with no farm, and a run with none fails, naming each peer's cause and the way forward.
+ // While it waits it weighs the candidates once each choice period.
+@@ -345,10 +350,14 @@ func (e *execution) peerFarms() []peerFarm {
+ 	if e.farmLeaser != nil {
+ 		farms = []peerFarm{{peer: e.peer.Name, leaser: e.farmLeaser}}
+ 	} else {
++		deployLock, err := netstate.DeployLockPath()
++		if err != nil {
++			logger.Warn("gate test: could not name the deploy lock, so no deploy counts as running", "cause", err)
++		}
+ 		for _, live := range e.peer.Live {
+ 			var leaser farmLeaser = listenerLeaser{
+ 				location: e.location, peer: live.Name, chosen: live.Name == e.peer.Name,
+-				asksForFarm: e.asksForFarm() || len(e.keptOff) > 0 || e.farmFirst(), now: time.Now,
++				asksForFarm: e.asksForFarm() || len(e.keptOff) > 0 || e.farmFirst(), deployLock: deployLock, now: time.Now,
+ 			}
+ 			if seam, set := e.peerLeasers[live.Name]; set {
+ 				leaser = seam
+@@ -395,6 +404,8 @@ func candidateFarms(farms []peerFarm, decision farmcore.RouteDecision) []peerFar
+ // For a farm-first run it also counts as up while its listener is draining or not running.
+ // A refusal past farmlisten.RedialGrace counts as the peer being unable to take the run.
+ // An update's or deploy's refusal has farmcore.FarmFirstWait instead.
++// In a run with no local candidate, bar to the release gate, it has farmcore.ReleaseWait.
++// So has a refusal for lack of this machine's own release while a deploy here runs, bar to the release gate.
+ // A listener that is draining or not yet running counts as a peer expected to dial.
+ // A run with no local candidate waits for such a peer.
+ // So does a farm-first run while waited, the time it has waited for one, is under farmcore.FarmFirstWait.
+@@ -412,7 +423,11 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ 			standing.Expected = true
+ 		case errors.As(farm.err, &refusal):
+ 			grace := farmlisten.RedialGrace
+-			if refusal.updating {
++			switch {
++			case e.waitsOutRelease(refusal),
++				refusal.updating && e.noLocalCandidate() && e.request.gate != gateslot.ReleaseGateKey:
++				grace = farmcore.ReleaseWait
++			case refusal.updating:
+ 				grace = farmcore.FarmFirstWait
+ 			}
+ 			standing.Refused, standing.RefusedPastGrace, standing.AwaitsRelease = true, now.Sub(refusal.since) > grace, refusal.awaitsRelease
+@@ -425,6 +440,13 @@ func (e *execution) decideRoute(farms []peerFarm, failed map[string]string, keep
+ 	})
+ }
+ 
++// waitsOutRelease reports whether the call waits up to farmcore.ReleaseWait for a peer that refusal keeps from it.
++// It does when the refusal's one lack is the release of this machine's own lym and a deploy here runs to sign it.
++// The release gate call that release waits on does not.
++func (e *execution) waitsOutRelease(refusal *farmRefusal) bool {
++	return refusal.awaitsRelease && refusal.deploying && e.request.gate != gateslot.ReleaseGateKey
++}
++
+ // farmPinned reports whether the call's host is farm, so its runs wait for a peer.
+ // The exception is a release gate call while every listed peer lacks only the release of this machine's own lym.
+ // An upkeep call with no --host is not: its runs go to a peer while one is up, and run here otherwise.
+@@ -506,6 +528,8 @@ func farmsCause(farms []peerFarm) string {
+ // failPlacement fails run, which no listed peer can take while this machine is no candidate, and returns its exit code.
+ // The cause names each unable peer's own cause and the way forward.
+ // That is the step each peer's cause names on that peer, or connecting a listed peer.
++// A peer refusing for lack of this machine's own release also names the deploy:
++// one stuck short of signing it, or none running to sign it.
+ // For a row this machine keeps off, it is also removing that keep-off here.
+ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[string]string, decision farmcore.RouteDecision) placement {
+ 	causes := make([]string, 0, len(decision.Unable))
+@@ -513,6 +537,16 @@ func (e *execution) failPlacement(run tierRun, farms []peerFarm, failed map[stri
+ 		cause := failed[name]
+ 		if farm := farmNamed(farms, name); cause == "" && farm.err != nil {
+ 			cause = farm.err.Error()
++			var refusal *farmRefusal
++			if errors.As(farm.err, &refusal) && refusal.awaitsRelease && e.request.gate != gateslot.ReleaseGateKey {
++				lack := "no production deploy is running on this machine to sign a release of its lym; " +
++					"a release already signed reaches the peer once its farm reconnects, and with none signed"
++				if refusal.deploying {
++					lack = fmt.Sprintf("no release of this machine's lym came within %s of that cause, "+
++						"so the running deploy is stuck short of signing it, and", farmcore.ReleaseWait)
++				}
++				cause += "; " + lack + " a production deploy here whose release gate passes signs it"
++			}
+ 		}
+ 		causes = append(causes, fmt.Sprintf("the peer %s: %s", name, cause))
+ 	}
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index fb2704872..74876fc06 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -235,6 +235,10 @@
+ // A call of the `gateslot.ReleaseGateKey` key runs here instead while every listed peer lacks only one release.
+ // That is the release of this machine's own lym, which a deploy signs once the call passes.
+ // The listeners the deploy restarts then carry the release to the peers.
++// A call of any other key waits for that release instead while a production deploy runs on this machine.
++// It waits up to `farmcore.ReleaseWait` from when the peer's cause was set.
++// Past that bound it fails, naming the deploy stuck short of signing.
++// With no deploy running, the lack has only the redial grace, and the failure says none is signing the release.
+ // farm-first sends a tier run, tier0 included, to the first peer with free slots for it, with no weighing.
+ // Its queue report then shows those slots free, no hold and no request queued ahead of the run.
+ // Otherwise farm-first weighs the candidates as auto does.
+@@ -255,7 +259,9 @@
+ // A listener that drains, or is not yet running, counts as such a peer.
+ // The run starts the listener again once the drain has ended.
+ // A peer whose refusal cause has stood longer than `farmlisten.RedialGrace` counts as unable to take it.
+-// An update's or a deploy's cause has `farmcore.FarmFirstWait` instead.
++// An update's or a deploy's cause has `farmcore.ReleaseWait` instead.
++// So has a lack of only the release of this machine's own lym while a deploy here runs.
++// In a release gate call the former has `farmcore.FarmFirstWait`, and the latter the redial grace.
+ // So a short stop of serving holds the run and fails none.
+ // A request that fails while its peer is expected to dial marks no peer failed.
+ // Nor does one that fails once the peer holds a newer connection or reports a refusal.
+@@ -285,6 +291,9 @@
+ // So however old the connection is, a run that waits for peers waits out a young cause.
+ // Such a run is a farm-first run or one with no local candidate.
+ // A cause is young up to `farmlisten.RedialGrace`, and an update's or a deploy's up to `farmcore.FarmFirstWait`.
++// To a run with no local candidate an update's or a deploy's is young up to `farmcore.ReleaseWait`.
++// So is a lack of only the release of this machine's own lym while a deploy here runs.
++// Neither longer bound holds for a release gate call.
+ // A call that expects the farm also expects a dial in two more cases.
+ // It expects the farm by its `--host` or `beam.gate_host` of farm, its `beam.gate_host` of farm-first, or its upkeep key.
+ // One is a listener that started less than `farmlisten.FirstDialGrace` ago and has held no farm since:
+diff --git a/internal/gatecli/farmleaser.go b/internal/gatecli/farmleaser.go
+new file mode 100644
+index 000000000..7383202de
+--- /dev/null
++++ b/internal/gatecli/farmleaser.go
+@@ -0,0 +1,166 @@
++// farmleaser.go reads a peer's farm from the hub's farm listener and asks it for slots.
++
++package gatecli
++
++import (
++	"cmp"
++	"context"
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/netstate"
++	"github.com/Knatte18/lymnet/farmcore"
++	"github.com/Knatte18/lymnet/farmlisten"
++	"github.com/Knatte18/lymnet/farmwire"
++)
++
++// farmLeaser asks for slots on the farm.
++type farmLeaser interface {
++	// Farm returns the farm a request would wait for, or why no farm can take one now.
++	Farm() (farmView, error)
++	// Request waits for the slots request names.
++	Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error)
++}
++
++// farmView is the connected farm as a caller sees it: its machine name, its last queue report and its thread count.
++type farmView struct {
++	machine string
++	queue   farmwire.QueueReport
++	// threads is the farm machine's hardware thread count, 0 when the farm names none.
++	threads int
++	// since is when the farm's held connection was made.
++	since time.Time
++}
++
++// errFarmExpected says no farm is connected but one is expected to dial the listener soon.
++var errFarmExpected = errors.New("a farm is expected to dial the listener soon")
++
++// errListenerPending says the hub's farm listener is draining or not running.
++// A farm of the hub dials again once the drain has ended and a new listener has started.
++var errListenerPending = errors.New("the farm listener is to be replaced by a new one")
++
++// listenerLeaser is the farmLeaser of the farm listener of the hub of location.
++type listenerLeaser struct {
++	location *lymcwd.Location
++	// peer is the name of the live peer whose farm the leaser asks.
++	peer string
++	// chosen says peer is the hub's chosen peer, whose server a gate call starts over SSH.
++	chosen bool
++	// asksForFarm says the call expects the farm, so it also waits for the dial awaitedDial names.
++	asksForFarm bool
++	// deployLock is the lock a running deploy of this machine holds, empty when the call could not name it.
++	deployLock string
++	// now is the clock the wait cases read.
++	now func() time.Time
++}
++
++// Farm implements farmLeaser from the listener's state record.
++// A farm that has sent no queue report yet reads as its slot count with nothing held.
++// A farm of another peer than the one the leaser asks is an error naming both.
++// A farm may take no run of the hub for another build or a cause of its own, such as an update it takes.
++// It is then a *farmRefusal naming that cause and dated from when the cause was set.
++// A record that dates no cause dates it from the connection.
++// A farm whose last queue report names a refusal is a *farmRefusal naming that refusal and when it was first reported.
++// A call with this machine as a candidate then places its run here at once, unless its host is farm-first.
++// With no farm connected, an error wrapping errFarmExpected says a farm is expected to dial the listener soon:
++// the farm lost less than farmlisten.RedialGrace ago, or, for a call that expects the farm, the one awaitedDial names.
++// A listener that is draining gives an error wrapping errListenerPending.
++// So does one that is not running with no bind failure recorded.
++func (l listenerLeaser) Farm() (farmView, error) {
++	paths := farmPaths(l.location)
++	record, live, err := readListener(paths)
++	record = record.For(l.peer)
++	now := l.now()
++	switch {
++	case err != nil:
++		return farmView{}, fmt.Errorf("read the farm listener's state: %w", err)
++	case !live && record.BindCause != "":
++		return farmView{}, errors.New(record.BindCause)
++	case !live:
++		return farmView{}, fmt.Errorf("no farm listener is running: %w", errListenerPending)
++	case record.SocketCause != "":
++		return farmView{}, errors.New(record.SocketCause)
++	case record.Draining:
++		return farmView{}, fmt.Errorf("the farm listener is draining: %s: %w", record.DrainCause, errListenerPending)
++	case record.Redialing(now):
++		return farmView{}, fmt.Errorf("the connection to the farm on %s was lost at %s: %w",
++			record.Lost.Machine, record.Lost.At.Format(time.RFC3339), errFarmExpected)
++	case len(record.Farms) == 0:
++		if l.asksForFarm {
++			if awaited := awaitedDial(paths, record, now, l.chosen); awaited != "" {
++				return farmView{}, fmt.Errorf("%s: %w", awaited, errFarmExpected)
++			}
++		}
++		return farmView{}, errors.New("no farm is connected to the farm listener")
++	case record.Farms[0].Peer == "" && l.peer != "":
++		return farmView{}, fmt.Errorf("the farm connected on %s names no peer, as one of an earlier build does; "+
++			"way forward: it takes runs once it runs this hub's build, which happens when %s, and a start hands it its name, which `lym gate farm start` does",
++			record.Farms[0].Machine, farmlisten.LymWaysForward)
++	case record.Farms[0].Peer != l.peer:
++		machine := record.Farms[0].Machine
++		return farmView{}, fmt.Errorf("the farm connected on %s was started as peer %q, and the run asks the peer %s; "+
++			"way forward: a later call reaches %s once the listener has drained; when it stays, stop the farm server on %s as the farm user",
++			machine, record.Farms[0].Peer, l.peer, l.peer, machine)
++	case record.Farms[0].ReleaseDown == "" && (record.Farms[0].BuildDown != "" || record.Farms[0].Down != ""):
++		since := cmp.Or(record.Farms[0].DownSince, record.Farms[0].Since)
++		awaitsRelease := record.Farms[0].AwaitsOwnRelease && record.Farms[0].Down == ""
++		deploying := false
++		if awaitsRelease {
++			if deploying, err = netstate.DeployRunning(l.deployLock); err != nil {
++				logger.Warn("gate test: could not read whether a deploy is running, so none counts as running", "cause", err)
++			}
++		}
++		return farmView{}, &farmRefusal{since: since, cause: record.DownReason(live), updating: record.Farms[0].Updating,
++			awaitsRelease: awaitsRelease, deploying: deploying}
++	case record.Queue != nil && record.Queue.Refusal != "":
++		return farmView{}, &farmRefusal{since: record.RefusedSince, cause: record.DownReason(live)}
++	}
++	farm := record.Farms[0]
++	// The Hello's slot count is the farm's pool, which stands for both counts until the farm's first queue report.
++	view := farmView{machine: farm.Machine, queue: farmwire.QueueReport{Slots: farm.Slots, Pool: farm.Slots}, threads: farm.Threads, since: farm.Since}
++	if record.Queue != nil {
++		view.queue = *record.Queue
++	}
++	return view, nil
++}
++
++// awaitedDial returns why a farm is expected to dial the listener of paths soon, or "" when none is.
++// record is that listener's state.
++// A listener that has held no farm since it started less than farmlisten.FirstDialGrace before now awaits its first dial:
++// a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one.
++// A start of the farm's server over SSH less than the start retry span before now awaits the server it started.
++// That counts only when chosen says the peer is the one whose server a call starts.
++// That server dials once its start probe passes, and a start that failed leaves the wait to run out.
++func awaitedDial(paths farmlisten.Paths, record farmlisten.State, now time.Time, chosen bool) string {
++	if record.AwaitsFirstDial(now) {
++		return fmt.Sprintf("the farm listener started at %s, and no farm has dialled it yet", record.Started.Format(time.RFC3339))
++	}
++	if started := lastFarmStart(paths); chosen && now.Sub(started) < farmcore.StartRetry {
++		return fmt.Sprintf("a start of the farm's server over SSH began at %s, and no farm has dialled since", started.Format(time.RFC3339))
++	}
++	return ""
++}
++
++// Request implements farmLeaser over the listener's unix socket.
++func (l listenerLeaser) Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error) {
++	request.Peer = l.peer
++	lease, err := farmlisten.RequestFarmLease(ctx, farmPaths(l.location).Socket, request)
++	if err != nil {
++		return nil, err
++	}
++	return lease, nil
++}
++
++// readListener returns the state record in paths and whether the listener that wrote it is running and bound.
++// With no record it returns the zero State and false.
++func readListener(paths farmlisten.Paths) (farmlisten.State, bool, error) {
++	record, found, err := farmlisten.ReadState(paths)
++	if err != nil || !found {
++		return farmlisten.State{}, false, err
++	}
++	live, err := liveListener(paths, record)
++	return record, live, err
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 883f0636e..b96b331ae 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -6,9 +6,7 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"cmp"
+-	"context"
+ 	"encoding/json"
+-	"errors"
+ 	"fmt"
+ 	"slices"
+ 	"strings"
+@@ -27,152 +25,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/lymnet/farmcaller"
+ 	"github.com/Knatte18/lymnet/farmcore"
+-	"github.com/Knatte18/lymnet/farmlisten"
+ 	"github.com/Knatte18/lymnet/farmwire"
+ )
+ 
+ // hostFlag is the `lym gate test` flag, without its dashes, that replaces beam.gate_host for one call.
+ const hostFlag = "host"
+ 
+-// farmLeaser asks for slots on the farm.
+-type farmLeaser interface {
+-	// Farm returns the farm a request would wait for, or why no farm can take one now.
+-	Farm() (farmView, error)
+-	// Request waits for the slots request names.
+-	Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error)
+-}
+-
+-// farmView is the connected farm as a caller sees it: its machine name, its last queue report and its thread count.
+-type farmView struct {
+-	machine string
+-	queue   farmwire.QueueReport
+-	// threads is the farm machine's hardware thread count, 0 when the farm names none.
+-	threads int
+-	// since is when the farm's held connection was made.
+-	since time.Time
+-}
+-
+-// errFarmExpected says no farm is connected but one is expected to dial the listener soon.
+-var errFarmExpected = errors.New("a farm is expected to dial the listener soon")
+-
+-// errListenerPending says the hub's farm listener is draining or not running.
+-// A farm of the hub dials again once the drain has ended and a new listener has started.
+-var errListenerPending = errors.New("the farm listener is to be replaced by a new one")
+-
+-// listenerLeaser is the farmLeaser of the farm listener of the hub of location.
+-type listenerLeaser struct {
+-	location *lymcwd.Location
+-	// peer is the name of the live peer whose farm the leaser asks.
+-	peer string
+-	// chosen says peer is the hub's chosen peer, whose server a gate call starts over SSH.
+-	chosen bool
+-	// asksForFarm says the call expects the farm, so it also waits for the dial awaitedDial names.
+-	asksForFarm bool
+-	// now is the clock the wait cases read.
+-	now func() time.Time
+-}
+-
+-// Farm implements farmLeaser from the listener's state record.
+-// A farm that has sent no queue report yet reads as its slot count with nothing held.
+-// A farm of another peer than the one the leaser asks is an error naming both.
+-// A farm may take no run of the hub for another build or a cause of its own, such as an update it takes.
+-// It is then a *farmRefusal naming that cause and dated from when the cause was set.
+-// A record that dates no cause dates it from the connection.
+-// A farm whose last queue report names a refusal is a *farmRefusal naming that refusal and when it was first reported.
+-// A call with this machine as a candidate then places its run here at once, unless its host is farm-first.
+-// With no farm connected, an error wrapping errFarmExpected says a farm is expected to dial the listener soon:
+-// the farm lost less than farmlisten.RedialGrace ago, or, for a call that expects the farm, the one awaitedDial names.
+-// A listener that is draining gives an error wrapping errListenerPending.
+-// So does one that is not running with no bind failure recorded.
+-func (l listenerLeaser) Farm() (farmView, error) {
+-	paths := farmPaths(l.location)
+-	record, live, err := readListener(paths)
+-	record = record.For(l.peer)
+-	now := l.now()
+-	switch {
+-	case err != nil:
+-		return farmView{}, fmt.Errorf("read the farm listener's state: %w", err)
+-	case !live && record.BindCause != "":
+-		return farmView{}, errors.New(record.BindCause)
+-	case !live:
+-		return farmView{}, fmt.Errorf("no farm listener is running: %w", errListenerPending)
+-	case record.SocketCause != "":
+-		return farmView{}, errors.New(record.SocketCause)
+-	case record.Draining:
+-		return farmView{}, fmt.Errorf("the farm listener is draining: %s: %w", record.DrainCause, errListenerPending)
+-	case record.Redialing(now):
+-		return farmView{}, fmt.Errorf("the connection to the farm on %s was lost at %s: %w",
+-			record.Lost.Machine, record.Lost.At.Format(time.RFC3339), errFarmExpected)
+-	case len(record.Farms) == 0:
+-		if l.asksForFarm {
+-			if awaited := awaitedDial(paths, record, now, l.chosen); awaited != "" {
+-				return farmView{}, fmt.Errorf("%s: %w", awaited, errFarmExpected)
+-			}
+-		}
+-		return farmView{}, errors.New("no farm is connected to the farm listener")
+-	case record.Farms[0].Peer == "" && l.peer != "":
+-		return farmView{}, fmt.Errorf("the farm connected on %s names no peer, as one of an earlier build does; "+
+-			"way forward: it takes runs once it runs this hub's build, which happens when %s, and a start hands it its name, which `lym gate farm start` does",
+-			record.Farms[0].Machine, farmlisten.LymWaysForward)
+-	case record.Farms[0].Peer != l.peer:
+-		machine := record.Farms[0].Machine
+-		return farmView{}, fmt.Errorf("the farm connected on %s was started as peer %q, and the run asks the peer %s; "+
+-			"way forward: a later call reaches %s once the listener has drained; when it stays, stop the farm server on %s as the farm user",
+-			machine, record.Farms[0].Peer, l.peer, l.peer, machine)
+-	case record.Farms[0].ReleaseDown == "" && (record.Farms[0].BuildDown != "" || record.Farms[0].Down != ""):
+-		since := cmp.Or(record.Farms[0].DownSince, record.Farms[0].Since)
+-		return farmView{}, &farmRefusal{since: since, cause: record.DownReason(live), updating: record.Farms[0].Updating,
+-			awaitsRelease: record.Farms[0].AwaitsOwnRelease && record.Farms[0].Down == ""}
+-	case record.Queue != nil && record.Queue.Refusal != "":
+-		return farmView{}, &farmRefusal{since: record.RefusedSince, cause: record.DownReason(live)}
+-	}
+-	farm := record.Farms[0]
+-	// The Hello's slot count is the farm's pool, which stands for both counts until the farm's first queue report.
+-	view := farmView{machine: farm.Machine, queue: farmwire.QueueReport{Slots: farm.Slots, Pool: farm.Slots}, threads: farm.Threads, since: farm.Since}
+-	if record.Queue != nil {
+-		view.queue = *record.Queue
+-	}
+-	return view, nil
+-}
+-
+-// awaitedDial returns why a farm is expected to dial the listener of paths soon, or "" when none is.
+-// record is that listener's state.
+-// A listener that has held no farm since it started less than farmlisten.FirstDialGrace before now awaits its first dial:
+-// a farm server whose earlier listener ended, as a replaced lym binary ends it, dials the new one.
+-// A start of the farm's server over SSH less than the start retry span before now awaits the server it started.
+-// That counts only when chosen says the peer is the one whose server a call starts.
+-// That server dials once its start probe passes, and a start that failed leaves the wait to run out.
+-func awaitedDial(paths farmlisten.Paths, record farmlisten.State, now time.Time, chosen bool) string {
+-	if record.AwaitsFirstDial(now) {
+-		return fmt.Sprintf("the farm listener started at %s, and no farm has dialled it yet", record.Started.Format(time.RFC3339))
+-	}
+-	if started := lastFarmStart(paths); chosen && now.Sub(started) < farmcore.StartRetry {
+-		return fmt.Sprintf("a start of the farm's server over SSH began at %s, and no farm has dialled since", started.Format(time.RFC3339))
+-	}
+-	return ""
+-}
+-
+-// Request implements farmLeaser over the listener's unix socket.
+-func (l listenerLeaser) Request(ctx context.Context, request farmwire.LeaseRequest) (farmLease, error) {
+-	request.Peer = l.peer
+-	lease, err := farmlisten.RequestFarmLease(ctx, farmPaths(l.location).Socket, request)
+-	if err != nil {
+-		return nil, err
+-	}
+-	return lease, nil
+-}
+-
+-// readListener returns the state record in paths and whether the listener that wrote it is running and bound.
+-// With no record it returns the zero State and false.
+-func readListener(paths farmlisten.Paths) (farmlisten.State, bool, error) {
+-	record, found, err := farmlisten.ReadState(paths)
+-	if err != nil || !found {
+-		return farmlisten.State{}, false, err
+-	}
+-	live, err := liveListener(paths, record)
+-	return record, live, err
+-}
+-
+ // farmLanguage returns the language of the hub's farm runs, which the config's language row names.
+ // It is empty for a row whose runs the farm does not take.
+ func farmLanguage(cfg gateslot.Config) farmwire.Language {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index eea4dca6a..037557ca6 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -358,6 +358,13 @@ const TestTimingDirName = "testtiming"
+ // One redundancy measurement of the machine holds it at a time.
+ const TestTimingRedundancyLockName = "redundancy.lock"
+ 
++// DeployDirName is the directory under the per-user lym state directory of the lock a production deploy holds.
++const DeployDirName = "deploy"
++
++// DeployLockName is the lock in that directory.
++// A deploy that signs releases holds it shared while it runs.
++const DeployLockName = "running.lock"
++
+ // PeerPortFirst is the lowest loopback port the peer record pins for a hub a peer sends work from.
+ const PeerPortFirst = netdirs.PeerPortFirst
+ 
+diff --git a/internal/netstate/doc.go b/internal/netstate/doc.go
+index 37321d46b..8959abece 100644
+--- a/internal/netstate/doc.go
++++ b/internal/netstate/doc.go
+@@ -1,4 +1,5 @@
+ // doc.go carries the package-level doc comment for internal/netstate.
+ 
+ // Package netstate is lym's resolver of the per-user state directory it hands to the release and peer packages.
++// It also owns the lock there that says a production deploy is running.
+ package netstate
+diff --git a/internal/netstate/netstate.go b/internal/netstate/netstate.go
+index e052e66bb..34dc7fa23 100644
+--- a/internal/netstate/netstate.go
++++ b/internal/netstate/netstate.go
+@@ -1,10 +1,17 @@
+ // netstate.go returns the release and peer places of the current user.
++// It also holds and probes the lock that says a production deploy is running.
+ 
+ package netstate
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/lymnet/lymrelease"
+ 	"github.com/Knatte18/lymnet/peerengine"
+@@ -29,3 +36,40 @@ func PeerDirs() (peerengine.Dirs, error) {
+ 	}
+ 	return peerengine.UserDirs(state), nil
+ }
++
++// DeployLockPath returns the current user's lock that a running production deploy holds.
++// It returns an error when the environment names no state directory.
++func DeployLockPath() (string, error) {
++	state, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("resolve the deploy lock: %w", err)
++	}
++	return filepath.Join(state, lymdirs.DeployDirName, lymdirs.DeployLockName), nil
++}
++
++// HoldDeployLock takes the deploy lock at path shared, so that deploys running at once each hold it.
++// The lock is free again once it is released or its process ends.
++func HoldDeployLock(path string) (*lock.FileLock, error) {
++	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
++		return nil, fmt.Errorf("make the deploy lock's directory: %w", err)
++	}
++	return lock.AcquireReadLock(path)
++}
++
++// DeployRunning reports whether a deploy holds the deploy lock at path.
++// A path with no lock file, the empty path among them, has no holder.
++func DeployRunning(path string) (bool, error) {
++	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	} else if err != nil {
++		return false, fmt.Errorf("stat the deploy lock: %w", err)
++	}
++	probe, free, err := lock.TryAcquireWriteLock(path)
++	if err != nil {
++		return false, fmt.Errorf("probe the deploy lock: %w", err)
++	}
++	if !free {
++		return true, nil
++	}
++	return false, probe.Release()
++}
+diff --git a/lymnet/farmcore/route.go b/lymnet/farmcore/route.go
+index 60bf737b0..57501ec40 100644
+--- a/lymnet/farmcore/route.go
++++ b/lymnet/farmcore/route.go
+@@ -62,6 +62,12 @@ type RouteFacts struct {
+ // Past it the run runs here, naming each peer's cause.
+ const FarmFirstWait = 2 * time.Minute
+ 
++// ReleaseWait bounds each of the two waits a run has for a release of this machine's own lym to reach a peer.
++// One is the peer's lack of it while a deploy here runs, which signs it once its release gate passes.
++// The other is the peer's update to it, for a run with no local candidate.
++// Past it the peer counts as unable to take the run.
++const ReleaseWait = 30 * time.Minute
++
+ // Route is the way a tier run goes.
+ type Route int
+ 
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index db46ecf83..8385170a4 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -97,6 +97,9 @@ and its start is refused when a write grant covers the directory that holds that
+   which a confined session on that account runs on and writes.
+   Each holds a stand-in login and links to `~/.claude`'s shared entries, never the account's real login.
+   No unconfined session runs on it, and its name matches no grant on a hub's directory pattern.
++- The deploy directory `lymdirs.DeployDirName` holds the lock `lymdirs.DeployLockName`,
++  which a production deploy that signs releases holds shared while it runs.
++  A gate call probes it to learn whether a release is still coming.
+ - The host wait directory `lymdirs.HostWaitDirName` holds one wait record per remote host.
+   A network failure against the host starts its wait, which every hub's git network calls to that host wait out.
+ - Each directory of a worktree's state a confined session must not reach holds one directory per anchor.
+diff --git a/tools/deploy/doc.go b/tools/deploy/doc.go
+index a9b8f1392..66ee6b260 100644
+--- a/tools/deploy/doc.go
++++ b/tools/deploy/doc.go
+@@ -14,6 +14,8 @@
+ //
+ // On a machine holding a release key, a production deploy runs the hub's release gate key with the lym it installed.
+ // Under a farm gate host that call runs on this machine while every listed peer lacks only the release it precedes.
++// From before the install until it exits, such a deploy holds the machine's deploy lock.
++// A farm call that lacks only that release waits for it while the lock is held.
+ // When that call passes, it signs a release:
+ // a manifest naming the commit, lym's digest and the `ly` plugin's tree hash, with the plugin's files.
+ // The deploy reads that commit and those files before it builds lym,
+diff --git a/tools/deploy/main.go b/tools/deploy/main.go
+index 25312031d..0f1974b63 100644
+--- a/tools/deploy/main.go
++++ b/tools/deploy/main.go
+@@ -63,6 +63,17 @@ func run(dev bool) error {
+ 			return err
+ 		}
+ 		if signing {
++			// Held from before the install until the deploy ends on any path:
++			// a farm call waits out a peer's lack of the installed lym's release only while this lock says one is coming.
++			deployLock, err := netstate.DeployLockPath()
++			if err != nil {
++				return err
++			}
++			held, err := netstate.HoldDeployLock(deployLock)
++			if err != nil {
++				return err
++			}
++			defer held.Release()
+ 			// The hubs are read before the install: a new lym drains every running listener,
+ 			// and a drained listener's record no longer holds its farm.
+ 			if hubs, err = readHubFarms(); err != nil {
