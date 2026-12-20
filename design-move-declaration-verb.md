@@ -1,6 +1,6 @@
 # No verb moves a declaration between files while shell edits are refused
 
-`move-declaration-verb` · Task · enhancement, process, webster, quarry · running · Darn-Write
+`move-declaration-verb` · Task · enhancement, process, webster, quarry · running · Drift-Verify
 
 Imported from [issue #525](https://github.com/Knatte18/loomyard/issues/525).
 
