@@ -2,6 +2,8 @@
 
 `farm-faults-are-infra-faults` · Task · bug, farm, gate, landing · draft
 
+Depends on: [`farm-gate-drops-update-files`](design-farm-gate-drops-update-files.md), [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`farm-ram-root-from-memory`](design-farm-ram-root-from-memory.md), [`machine-start-farm-on-non-farm`](design-machine-start-farm-on-non-farm.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md)
+
 A farm machine's own state, or a farm that cannot take the run, fails a gate as if the tree were wrong.
 Runs then spend fixers, bounces and halts on faults no branch change can mend.
 This task makes every such case an infrastructure fault: retried on the farm, never handed to a fixer, never reported as a failed gate.
