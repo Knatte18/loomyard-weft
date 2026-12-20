@@ -1,6 +1,6 @@
 # Fold configcli tests into a few broad flows that build fixtures once
 
-`test-fold-configcli` · Task · enhancement, testkit · starting · Seed-IDE
+`test-fold-configcli` · Task · enhancement, testkit · starting · Open-IDE
 
 ## Why
 
