@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:08:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-fold-adoptcli
+
+- 12-20 07:08 settle by ly:RELAY: started an answerer for question #10417 from ly:test-fold-adoptcli:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-19 21:37 run-start by ly:DOBBY: started the run's first pass
+- 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
+- 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
+- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## farm-refuses-during-deploy-gap
 
@@ -50,13 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-19 21:01 board-write by ly:orch: changed T22 test-fold-cleanupcli: body, because Name the measure calls so no run asks for them
 - 12-19 20:27 board-write by ly:orch: changed T22 test-fold-cleanupcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
 - 12-19 20:26 board-write by ly:orch: created T22 test-fold-cleanupcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
-
-## test-fold-adoptcli
-
-- 12-19 21:37 run-start by ly:DOBBY: started the run's first pass
-- 12-19 21:01 board-write by ly:orch: changed T23 test-fold-adoptcli: body, because Name the measure calls so no run asks for them
-- 12-19 20:27 board-write by ly:orch: changed T23 test-fold-adoptcli: released, status draft → none, because Second test-cut wave after the ideengine pilot cut 44 percent
-- 12-19 20:26 board-write by ly:orch: created T23 test-fold-adoptcli (task), because The ideengine pilot cut processes and git calls by 44 percent; the wave goes on down the cost ranking as darn tasks
 
 ## test-cut-webster
 
