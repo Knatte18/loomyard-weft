@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T10:24:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T10:24:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 machine-start-fa-followup-a9db22
+
+- 12-20 10:24 board-write by ly:triage: changed T9 machine-start-fa-followup-a9db22: handle E2 → T9, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage: lone enhancement note machine-start-fa-followup-a9db22 becomes a darn task of profile light by lym board entry-types.
+- 12-20 10:24 board-write by operator: created E2 machine-start-fa-followup-a9db22 (note)
 
 ## machine-start-farm-on-non-farm
 
@@ -11,10 +16,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-20 09:41 run-start by ly:DOBBY: started the run's first pass
 - 12-20 09:41 board-write by ly:orch: changed T13 machine-start-farm-on-non-farm: released, status draft → none, because Full auto: release the bug task at once.
 - 12-20 09:41 board-write by ly:orch: created T13 machine-start-farm-on-non-farm (task), because Operator report: lym machine start failed on Neve over the farm server swap probe, though Neve serves no farm.
-
-## E2 machine-start-fa-followup-a9db22
-
-- 12-20 10:24 board-write by operator: created E2 machine-start-fa-followup-a9db22 (note)
 
 ## farm-ram-root-from-memory
 
