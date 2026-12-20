@@ -257,3 +257,14 @@ The card gate's cold fixer rewrapped new doc comments: end each comment line at 
 Reads:
 - `internal/shedadapters/bouncerdecisionrules.go`: the fact structs, step types and decide functions of the decision routing, accept and continue rules
 - `internal/shedadapters/bouncerdecision.go` lines 160-340: routeDecisions, escalateUndecided, settleDecisionContinue, settleDecisionAccept and haltHeldAccept
+
+## Batch 35-shedadapters-entry-rules, attempt 1
+
+Card 35 is committed and the batch gate passed. New rules are in internal/shedadapters/bouncerentryrules.go
+(decideEntry, decideJudgeEnd, decideSettleVerdict); tables TestDecideEntry, TestDecideJudgeEnd,
+TestDecideSettleVerdict in bouncerentryrules_test.go are for the cut card to keep.
+internal/shedadapters/bouncer.go and its ratchet entry are now 2208 lines.
+The card gate's cold fixer again rewrapped new doc comments: end each comment line at a sentence or clause end.
+
+Reads:
+- `internal/shedadapters/bouncerentryrules.go`: the fact structs, step types and decide functions of the entry, judge-end and settled-verdict rules

@@ -1,0 +1,11 @@
+status: OK
+head_sha: 8db89959e992797ad471249b3a62d287ccdf4dd0
+journal: |
+  Card 35 is committed and the batch gate passed. New rules are in internal/shedadapters/bouncerentryrules.go
+  (decideEntry, decideJudgeEnd, decideSettleVerdict); tables TestDecideEntry, TestDecideJudgeEnd,
+  TestDecideSettleVerdict in bouncerentryrules_test.go are for the cut card to keep.
+  internal/shedadapters/bouncer.go and its ratchet entry are now 2208 lines.
+  The card gate's cold fixer again rewrapped new doc comments: end each comment line at a sentence or clause end.
+reads:
+  - path: internal/shedadapters/bouncerentryrules.go
+    holds: "the fact structs, step types and decide functions of the entry, judge-end and settled-verdict rules"

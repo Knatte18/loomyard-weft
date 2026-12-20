@@ -2,18 +2,18 @@
 
 **Create:**
 - `internal/shedadapters/bouncerentryrules.go`
-- `plan:internal/shedadapters#entryFacts` -> `type entryFacts struct`
-- `plan:internal/shedadapters#entryStep` -> `type entryStep int`
-- `plan:internal/shedadapters#decideEntry` -> `func decideEntry(facts entryFacts) entryStep`
-- `plan:internal/shedadapters#judgeEndFacts` -> `type judgeEndFacts struct`
-- `plan:internal/shedadapters#judgeEndStep` -> `type judgeEndStep int`
-- `plan:internal/shedadapters#decideJudgeEnd` -> `func decideJudgeEnd(facts judgeEndFacts) judgeEndStep`
-- `plan:internal/shedadapters#settleVerdictFacts` -> `type settleVerdictFacts struct`
-- `plan:internal/shedadapters#settleVerdictStep` -> `type settleVerdictStep int`
-- `plan:internal/shedadapters#decideSettleVerdict` -> `func decideSettleVerdict(facts settleVerdictFacts) settleVerdictStep`
-- `plan:internal/shedadapters#TestDecideEntry` -> `func TestDecideEntry(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideJudgeEnd` -> `func TestDecideJudgeEnd(t *testing.T)`
-- `plan:internal/shedadapters#TestDecideSettleVerdict` -> `func TestDecideSettleVerdict(t *testing.T)`
+- `internal/shedadapters#entryFacts`
+- `internal/shedadapters#entryStep`
+- `internal/shedadapters#decideEntry`
+- `internal/shedadapters#judgeEndFacts`
+- `internal/shedadapters#judgeEndStep`
+- `internal/shedadapters#decideJudgeEnd`
+- `internal/shedadapters#settleVerdictFacts`
+- `internal/shedadapters#settleVerdictStep`
+- `internal/shedadapters#decideSettleVerdict`
+- `internal/shedadapters#TestDecideEntry`
+- `internal/shedadapters#TestDecideJudgeEnd`
+- `internal/shedadapters#TestDecideSettleVerdict`
 
 **Edit:**
 - `internal/shedadapters#Bouncer.settledEntry`
