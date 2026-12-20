@@ -1,6 +1,6 @@
 # Batch the landings that still land alone, and hold the landing lock through a farm outage
 
-`landing-solo-paths-and-outage` · Task · enhancement, bug, landing, gate, loom · draft
+`landing-solo-paths-and-outage` · Task · enhancement, bug, landing, gate, loom
 
 Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md), [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md), [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
