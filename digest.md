@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-20T07:09:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-20T07:09:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 finalize-unrun-gate-escalation
+
+- 12-20 07:09 board-write by ly:triage: changed T14 finalize-unrun-gate-escalation: handle B2 → T14, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note finalize-unrun-gate-escalation: a lone bug note, darn solid since it changes how a landing halts
 
 ## T7 loop-exited-names-finished-step
 
