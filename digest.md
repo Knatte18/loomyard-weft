@@ -47,6 +47,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
+- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:20 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:20 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
