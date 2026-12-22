@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:38:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:39:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 test-cut-landing-second-round
+
+- 12-22 15:39 board-write by ly:orch: created T23 test-cut-landing-second-round (task), because Operator 2026-12-22: the test cut shall cut; Weaver takes no added cards, so the second cut is its own task
 
 ## tent-out-3-code-runs
 
