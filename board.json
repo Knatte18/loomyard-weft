@@ -110,37 +110,6 @@
       "lane": "fast"
     },
     {
-      "id": 3115,
-      "handle": "T11",
-      "slug": "tenter-start-label-attribution",
-      "title": "Name the program, run and hub of a tenter budget alert, and send it only to that hub orch",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "go.mod",
-        "internal/tenting",
-        "internal/shuttleengine",
-        "internal/hubgeom/coderun.go",
-        "internal/dobbyengine"
-      ],
-      "isolated": false,
-      "brief": "Needs a tenter release whose events carry a label the caller sets per start",
-      "body": "A tenter budget alert names the start id, the events file and the hub whose dobby read it, and says the start may be another hub's. It cannot name the program, run or hub of the start itself.\n\nEvery hub on the shipped agent policy shares `~/.local/state/tenter/lym-agent-events.jsonl`, so every hub's prime dobby alerts its own orch on every hub's starts.\n\nTenter v0.17.0 (tag on 364662b) adds `tenter run --label \u003ctext\u003e`, written into every event of the start.\n\n## What to do\n\n1. Bump lym's tenter pin from v0.16.0 to v0.17.0, in `go.mod` and every place that names the pinned version.\n2. Set the label to `\u003chub\u003e/\u003crun slug or strand\u003e` at each tented launch, revival and code run.\n3. A prime dobby alerts only on its own hub's starts, and the alert names the run or strand from the label.\n",
-      "status": "draft",
-      "created": "2026-12-19T11:03:53Z",
-      "revised": "2026-12-20T09:47:45Z",
-      "released": "2026-12-20T09:47:30Z",
-      "project": "closed-area",
-      "filed_by": "tenter-bytes-notice-names-no-run"
-    },
-    {
       "id": 3123,
       "handle": "T5",
       "slug": "dobby-pass-wave-followup-a0c69b",
