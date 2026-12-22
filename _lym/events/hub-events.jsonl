@@ -9344,3 +9344,4 @@
 {"time":"2026-12-22T13:33:07.79253523Z","id":"e38704efee7f7cb3","machine":"neve","actor":"ly:model-bench-sonnet-5-6:darn","kind":"config-change","what":"loom.code.reviewer_model changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-22T13:33:08.16946986Z","id":"072b59ac5e5f85c6","machine":"neve","actor":"ly:model-bench-sonnet-5-6:darn","kind":"config-change","what":"loom.code.reviewer_fan changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-22T13:33:08.600370974Z","id":"8356db654d761652","machine":"neve","actor":"ly:model-bench-sonnet-5-6:darn","kind":"config-change","what":"loom.code.reviewer_model changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-22T13:33:09.018813615Z","id":"8eab948d3bda556c","machine":"neve","actor":"ly:model-bench-sonnet-5-6:darn","kind":"config-change","what":"loom.code.reviewer_fan changed in the local layer; its value is not recorded","why":""}
