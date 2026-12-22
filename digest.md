@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:39:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:39:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-22 15:39 settle by ly:orch: decision add: Cards 25 to 29 leave this plan: the second cut is a task of its own, because The finished cards are kept, and the second cut follows at once as a task with the withdrawn cards' text as its body.
+- 12-22 15:37 knock-off by ly:DOBBY: knock-off test-cut-landing-fabric Weave/20261222T153722.127029541Z-7: blocked at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-; way forward: reply here with how to settle it
+- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
+- 12-22 15:37 settle by ly:RELAY: held test-cut-landing-fabric: the halt Weave/20261222T153722.127029541Z-7 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume test-cut-landing-fabric`, because the halt is stamped settle: operator, so the run waits for the operator
+- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 15:28 settle by ly:orch: resume, because Operator 2026-12-22: let it run; the net-cut decision is recorded and the run stands at plan review
+- 12-22 15:28 settle by ly:orch: hold lift, because Operator 2026-12-22: let it run on Neve
+- 12-22 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 15:28 settle by ly:orch: goto Plan-Burler-Review, because Operator 2026-12-22: the task must cut test code; the plan needs second deletion cards
+- 12-22 15:28 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
+- 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
+- 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
+- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## B1 weaver-takes-added-cards
 
@@ -39,23 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
 - 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
 - 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
-
-## test-cut-landing-fabric
-
-- 12-22 15:37 knock-off by ly:DOBBY: knock-off test-cut-landing-fabric Weave/20261222T153722.127029541Z-7: blocked at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-; way forward: reply here with how to settle it
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:37 settle by ly:RELAY: held test-cut-landing-fabric: the halt Weave/20261222T153722.127029541Z-7 waits for the operator (settle: operator); way forward: the operator settles the halt, then lifts the hold with `lym tender resume test-cut-landing-fabric`, because the halt is stamped settle: operator, so the run waits for the operator
-- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:28 settle by ly:orch: resume, because Operator 2026-12-22: let it run; the net-cut decision is recorded and the run stands at plan review
-- 12-22 15:28 settle by ly:orch: hold lift, because Operator 2026-12-22: let it run on Neve
-- 12-22 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 15:28 settle by ly:orch: goto Plan-Burler-Review, because Operator 2026-12-22: the task must cut test code; the plan needs second deletion cards
-- 12-22 15:28 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
-- 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
-- 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## E3 comment-cleanup
 
