@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 13:10 UTC; every age below is as of then.
+Rendered 2026-12-22 13:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -46,6 +46,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 2d<br>2d | gate, webster |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research |  |  |  | 0m<br>0m | claude |
 
 ## Operator steps (1)
 
