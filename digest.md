@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T19:15:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T19:15:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 tent-out-5-rest
+
+- 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
+- 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
+- 12-22 15:38 board-write by ly:orch: changed T21 tent-out-5-rest: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## lym-long-lived-heap-cut
 
@@ -69,11 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:09 run-start by ly:DOBBY: started the run's first pass
 - 12-22 17:04 board-write by ly:orch: changed T10 landing-fabric-gate-bench: released, status draft → none, because The operator ordered this bench on 2026-12-22
 - 12-22 17:04 board-write by ly:orch: created T10 landing-fabric-gate-bench (task), because The operator asked on 2026-12-22 for a bench of the gates of T16 before and after it, before T7 is released
-
-## T21 tent-out-5-rest
-
-- 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
-- 12-22 15:38 board-write by ly:orch: changed T21 tent-out-5-rest: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T7 landing-fabric-cut
 
