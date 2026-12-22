@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:50:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:50:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-landing-fabric
 
+- 12-22 16:50 settle by ly:orch: resume, because Code-Bouncer round 1 is settled: F6 ruled, round accepted
 - 12-22 16:50 settle by ly:orch: circling accept: Code-Bouncer round 1, because No finding is BLOCKING. The fixer fixed every other finding with red checks and disputed F1 with a clean three-way merge; F6, the only decision finding, concerns narrower tests alone and is ruled: the planned removals stand
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
