@@ -1,27 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:57:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:02:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## tent-out-3-code-runs
-
-- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## tent-out-1-exits
-
-- 12-22 15:42 settle by ly:RELAY: relayed ly:orch's answer to question #10853 to ly:tent-out-1-exits:darn, because the orch answered the forward of the question
-- 12-22 15:42 settle by ly:orch: decision add: Delete the host git with the shim and the broker, because All tenting leaves Loomyard, so the code has no later use, and leaving it needs about 100 temporary allowlist entries. The branch test-cut-landing-fabric changes some of these files; it resolves the conflicts by deleting them when it merges main.
-- 12-22 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:41 settle by ly:RELAY: handed question #10853 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, needs a view across runs and is a design choice the record leaves open. The entry's Remove list, which the decision record repeats as its Goal, names neither internal/fabricengine, internal/fabriccore nor internal/gitrepo, and it limits the other removals to what internal/tenting, internal/shuttleengine, internal/lymcwd, internal/lymdirs and cmd/lym hold only for the shim or the broker. The decision record's Scope and Decisions sections are empty, so nothing chooses between deleting the host git (A) and allowlisting it (B). Per the asker, tent-out-5-rest lists hostgit.go and hostgitrequest.go as its own and waits for test-cut-landing-fabric, whose halted branch changes files that A would delete. I did not verify that state. The asker recommends A, and also asks for the outcome to be recorded as a decision, since both options go past the entry's text.
-- 12-22 15:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T11 tent-out-1-exits: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## test-cut-landing-fabric
 
+- 12-22 16:02 settle by ly:orch: hold lift, because Operator 2026-12-22: let the run go on with its own plan, cards 1 to 24; the orch's added cards 25 to 29 are withdrawn
 - 12-22 15:39 settle by ly:orch: goto Plan-Burler-Review, because Weaver takes no added cards: the plan goes back to its 24 cards, the second cut is its own task
 - 12-22 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:39 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
@@ -40,6 +24,23 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 - 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+
+## tent-out-3-code-runs
+
+- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
+
+## tent-out-1-exits
+
+- 12-22 15:42 settle by ly:RELAY: relayed ly:orch's answer to question #10853 to ly:tent-out-1-exits:darn, because the orch answered the forward of the question
+- 12-22 15:42 settle by ly:orch: decision add: Delete the host git with the shim and the broker, because All tenting leaves Loomyard, so the code has no later use, and leaving it needs about 100 temporary allowlist entries. The branch test-cut-landing-fabric changes some of these files; it resolves the conflicts by deleting them when it merges main.
+- 12-22 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:41 settle by ly:RELAY: handed question #10853 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, needs a view across runs and is a design choice the record leaves open. The entry's Remove list, which the decision record repeats as its Goal, names neither internal/fabricengine, internal/fabriccore nor internal/gitrepo, and it limits the other removals to what internal/tenting, internal/shuttleengine, internal/lymcwd, internal/lymdirs and cmd/lym hold only for the shim or the broker. The decision record's Scope and Decisions sections are empty, so nothing chooses between deleting the host git (A) and allowlisting it (B). Per the asker, tent-out-5-rest lists hostgit.go and hostgitrequest.go as its own and waits for test-cut-landing-fabric, whose halted branch changes files that A would delete. I did not verify that state. The asker recommends A, and also asks for the outcome to be recorded as a decision, since both options go past the entry's text.
+- 12-22 15:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T11 tent-out-1-exits: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## B1 weaver-takes-added-cards
 
