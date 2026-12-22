@@ -1,6 +1,6 @@
 # Price the 5.6 models, and record the whole span of every session
 
-`session-prices-and-spans` · Task · bug, claude, shuttle, webster · running · Code-Bouncer
+`session-prices-and-spans` · Task · bug, claude, shuttle, webster · running · Drift-Recheck
 
 Two faults in what lym records about its own sessions, both found in the 5.6 model benches on 2026-12-22.
 
