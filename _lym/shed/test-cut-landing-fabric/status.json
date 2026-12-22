@@ -1,11 +1,11 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
+  "state": "done",
   "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "PR-Review → done",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -913,6 +913,14 @@
       "output": "",
       "at": "2026-12-22T16:52:59Z",
       "started_at": "2026-12-22T16:52:59Z",
+      "block": "Arras"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-22T17:09:22Z",
+      "started_at": "2026-12-22T16:53:02Z",
       "block": "Arras"
     }
   ],
