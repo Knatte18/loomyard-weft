@@ -634,7 +634,11 @@
       "at": "2026-12-22T15:37:20Z",
       "started_at": "2026-12-22T15:37:20Z",
       "budget_exempt": true,
-      "block": "Arras"
+      "block": "Arras",
+      "class": "unnamed",
+      "settle": "operator",
+      "halts_at_row": 3,
+      "halt": "Weave/20261222T153722.127029541Z-7"
     }
   ],
   "product": {
