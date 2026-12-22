@@ -7,5 +7,6 @@
       "title": "Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays",
       "digest": "3bdd1cb91cac0ddf40ecc957611affeca9438c72d618c7ab1503c3b088dc83d7"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
