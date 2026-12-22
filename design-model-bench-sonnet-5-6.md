@@ -1,6 +1,6 @@
 # Bench Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out
 
-`model-bench-sonnet-5-6` · Task · research, claude · running · PR-Review
+`model-bench-sonnet-5-6` · Task · research, claude · landing · Finalize
 
 Anthropic released Claude Sonnet 5.6 (`claude-sonnet-5-6`) on 2026-12-21.
 This bench compares it with `claude-sonnet-5-5` alone, on speed, quality and fan-out, and never ranks it against Opus.
