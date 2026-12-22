@@ -33,18 +33,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | shuttle, git, cli, docs |
+| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | cli, docs |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid |  | 1 |  | 0m<br>0m | cli, docs |
-| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid |  | 2 |  | 0m<br>0m | gate, cli, docs |
+| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid |  | 1 |  | 0m<br>0m | gate, cli, docs |
 
 ### Layer A (1)
 
@@ -95,7 +95,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 18m<br>18m | board, docs |
+| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 19m<br>19m | board, docs |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
