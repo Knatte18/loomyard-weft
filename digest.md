@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:37:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:37:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## session-prices-and-spans
 
+- 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
 - 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
