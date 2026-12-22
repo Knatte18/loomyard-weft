@@ -1,6 +1,6 @@
 # Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent
 
-`tent-out-5-rest` · Task · enhancement, shuttle, git, cli, docs · draft
+`tent-out-5-rest` · Task · enhancement, shuttle, git, cli, docs
 
 Depends on: [`tent-out-1-exits`](design-tent-out-1-exits.md), [`tent-out-2-machine`](design-tent-out-2-machine.md), [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md), [`tent-out-4-sessions`](design-tent-out-4-sessions.md), [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)
 
