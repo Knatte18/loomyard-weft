@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:29:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:31:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-out-3-code-runs
+
+- 12-22 16:31 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## F1 peer-one-opt-in
 
@@ -38,12 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 - 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## tent-out-3-code-runs
-
-- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## tent-out-1-exits
 
