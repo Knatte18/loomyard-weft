@@ -1,6 +1,6 @@
 # Revert the landing, fabric and git test cut
 
-`revert-landing-fabric-cut` · Task · enhancement, testkit, landing, fabric, git · starting · Seed-Child
+`revert-landing-fabric-cut` · Task · enhancement, testkit, landing, fabric, git · starting · Open-Window
 
 ## Goal
 
