@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:45:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:09:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## decision-rule-at-describe
+
+- 12-22 15:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
+- 12-22 14:32 settle by ly:RELAY: relayed ly:orch's answer to question #10791 to ly:decision-rule-at-describe:darn, because the orch answered the forward of the question
+- 12-22 14:32 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
+- 12-22 14:32 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 14:31 settle by ly:RELAY: handed question #10791 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and decision-record.md (Goal filled; Scope, Decisions and Constraints empty; no `Added after Discussion` entry) say nothing about a farm or the gate's host, and the run has no plan. Connecting the farm on septim changes state outside this run and needs a view across runs and machines, and settling the gate's host setting for the run is a choice the record leaves open. `lym gate timed-host-rule` covers only timed comparison calls, so it does not settle the host for the darn-write verify gate. The asker reports that commit ae95df219 is untested, that the gate's call host is farm with peer septim and no farm connected, that its SSH start and a cold fixer re-run both failed, and that lym gate status shows farms: []; I did not verify these. It asks for the farm to be connected (lym gate farm start, or lym machine start on septim if it serves as its own user; lym farm --probe there lists causes) or the host setting settled, then a reply so it can hand off again and rerun the gate.
+- 12-22 14:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 14:31 settle by ly:RELAY: started an answerer for question #10791 from ly:decision-rule-at-describe:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
+- 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
+- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## session-prices-and-spans
 
@@ -17,21 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
 - 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
 - 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-
-## decision-rule-at-describe
-
-- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
-- 12-22 14:32 settle by ly:RELAY: relayed ly:orch's answer to question #10791 to ly:decision-rule-at-describe:darn, because the orch answered the forward of the question
-- 12-22 14:32 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
-- 12-22 14:32 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 14:31 settle by ly:RELAY: handed question #10791 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and decision-record.md (Goal filled; Scope, Decisions and Constraints empty; no `Added after Discussion` entry) say nothing about a farm or the gate's host, and the run has no plan. Connecting the farm on septim changes state outside this run and needs a view across runs and machines, and settling the gate's host setting for the run is a choice the record leaves open. `lym gate timed-host-rule` covers only timed comparison calls, so it does not settle the host for the darn-write verify gate. The asker reports that commit ae95df219 is untested, that the gate's call host is farm with peer septim and no farm connected, that its SSH start and a cold fixer re-run both failed, and that lym gate status shows farms: []; I did not verify these. It asks for the farm to be connected (lym gate farm start, or lym machine start on septim if it serves as its own user; lym farm --probe there lists causes) or the host setting settled, then a reply so it can hand off again and rerun the gate.
-- 12-22 14:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:31 settle by ly:RELAY: started an answerer for question #10791 from ly:decision-rule-at-describe:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
-- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## F2 tent-commit-mailbox
 
