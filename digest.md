@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T18:36:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T18:36:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 landing-fabric-cut-redo
+## landing-fabric-cut-redo
 
+- 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
 - 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
 - 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
 - 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
