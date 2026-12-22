@@ -1,0 +1,58 @@
+[
+  {
+    "strandGuid": "a041eb009e05ce7257bd54eb1d55a7d3",
+    "sessionId": "58ee38b4-002a-4b7d-b9a1-91ced491e02f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-22T17:19:37Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/f5888779dcc3b394cd65321bd2cecf67",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/f5888779dcc3b394cd65321bd2cecf67/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-22T17:23:29Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "ca6e2e92486985bcc8df336ced7ed9f7",
+    "sessionId": "0c8f5e5a-ebfa-4e4a-b72a-e8c1da7c3e12",
+    "engine": "claude",
+    "spawnedAt": "2026-12-22T17:23:53Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/a9db08f7b90929e22ab58281498b71f9",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/a9db08f7b90929e22ab58281498b71f9/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/report-2.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-2.md",
+    "status": "done",
+    "endedAt": "2026-12-22T17:27:40Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "edf90677e3b989e014f606800c239a37",
+    "sessionId": "ba945f56-5c23-42f6-a330-2dc37b7271d0",
+    "engine": "claude",
+    "spawnedAt": "2026-12-22T17:28:10Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/de592dd3f6622d8a4a5ee969ebd85a84",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/de592dd3f6622d8a4a5ee969ebd85a84/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/report-3.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-3.md",
+    "status": "done",
+    "endedAt": "2026-12-22T17:31:34Z",
+    "verdict": "passed"
+  },
+  {
+    "strandGuid": "6026e89ef4303db2df34b9e5be69f8de",
+    "sessionId": "41df7012-9a5e-4aa4-abeb-2e8ce143c2c7",
+    "engine": "claude",
+    "spawnedAt": "2026-12-22T17:31:54Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/35fdc9b73eebd2d4fa76cf27c5815969",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/.lym/shuttle/35fdc9b73eebd2d4fa76cf27c5815969/events.jsonl",
+    "eventsOffset": 2228,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/report-4.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-4.md",
+    "status": "done",
+    "endedAt": "2026-12-22T17:32:36Z",
+    "verdict": "passed"
+  }
+]
