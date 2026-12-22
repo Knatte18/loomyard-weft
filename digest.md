@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:58:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:58:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 session-span-gaps
+
+- 12-22 13:58 board-write by ly:orch: created B4 session-span-gaps (note), because Found by the Opus 5.6 review in the bench and confirmed by its judge, still on main
 
 ## E2 paused-run-window-after-restart
 
