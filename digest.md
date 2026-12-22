@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:51:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:54:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## model-bench-5-6
 
+- 12-22 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #10709 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
