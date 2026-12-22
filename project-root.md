@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Record-Write | neve |  | 1m<br>1m | board, docs |
+| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Drift-Baseline | neve |  | 1m<br>1m | board, docs |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
