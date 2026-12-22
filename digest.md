@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:14:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:17:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 scribe-reminder-switch
+
+- 12-22 14:17 board-write by ly:orch: created E3 scribe-reminder-switch (note), because The operator pointed out that scribe must not know lym
 
 ## T13 model-bench-sonnet-5-6
 
