@@ -38,7 +38,7 @@ Out:
 
 Measured on 2026-12-22 on commit `f760f6bab`, host `neve`.
 Lines are `wc -l` over the package's own directory, and top-level tests leave out `TestMain`.
-Git calls are the latest tier1 `git_calls` of `package_costs` in `lym gate report`.
+Git calls are the latest tier1 `git_calls` of `package_costs` in `lym gate report --slug revert-landing-fabric-cut`.
 Each part measures its own before figures again, since the tent tasks land first.
 
 | Package | Production lines | Test lines | Top-level tests | Tier1 git calls |
@@ -105,9 +105,11 @@ That holds also when an assertion about call order, wording, a log line, an enve
 - Parsers of files an agent writes, and pure rule tables under about 100 lines that need no fake, may stay; they cost little.
 - A pure rule of `internal/fabriccore` that no other test in the repository reaches keeps one table with a row per outcome,
   since `PATTERN-fabric-core` has rules tested there.
+  A test of these packages counts as reaching a rule only when D3 to D8 keep it.
 - A writer who finds that a test listed for deletion alone guards W, G, P or U keeps it,
   and names it and the risk in the change description.
-  Nothing else extends the kept lists.
+
+Only the bullets above extend the kept lists of D3 to D8.
 
 Bound: after the cut, a changed wording, call order, log line or flag default in these packages can land unseen by a test.
 A break of W, G, P or U is meant not to; the review of each deletion against this standard is what holds that.
@@ -128,8 +130,12 @@ It gains these steps on the same hub, with a real shell command as the gate, run
 3. A parent that moves while the run merges without the lock is merged again under it.
    The gate runs over a tree that holds the parent's new commit, and only that tree lands.
    The test moves the parent from a wrapper that then calls the real seam.
-4. A parent ahead of its upstream, and one diverged from it, stops the landing before any merge.
-   The step sets the parent's upstream, which the flow unsets at its start, and undoes both states after it.
+4. A parent ahead of its upstream, and one diverged from it, stops the landing before any merge into the parent.
+   The step asserts that the parent's head is unchanged.
+   It sets the parent's upstream, which the flow unsets at its start, and undoes both states after it.
+   For a diverged parent, the pass without the lock first merges the upstream tip into the task branch.
+   The step therefore runs on a task pair no later step lands,
+   or resets that task branch to its earlier tip as it undoes the parent's states.
 5. Ignored leftovers of a directory the parent deleted are removed, also on a resume after a stop.
    A file no rule ignores and a nested repository stay.
    The directory is committed before the first pair is added, so both pairs hold it.
@@ -179,7 +185,7 @@ The one flow that already lands for real is the cheapest place to add a real gat
 **Broad tests.** The existing tier2 flows are extended on the hubs they already build:
 
 - `TestRun_RemovalsEndTheSessionAndRemoveThePair` also asserts, for a landed pair, that the claim is done
-  and that the ledger entry, run mail and account row are gone.
+  and that the ledger entry and account row are gone.
   It also deletes a cancelled run record and keeps a running one, each written under a slug of its own.
 - `TestRun_RefusalsLeaveTheSessionAndStrandsLive` also refuses for a live strand when the caller refuses a busy pair,
   for a run lock that stays held, and for a landing still owed.
@@ -199,6 +205,11 @@ The one flow that already lands for real is the cheapest place to add a real gat
 - `TestEndForCancel`, `TestEndBeforeSessionDown`, `TestLoopTeardown_LockMarkAndRunLockWait`, `TestHoldRecordsWriteLocks`,
   `TestRegisteredBattenAlive_ReadsADobbyDrivenRun`, `TestAllAtQuestion`, `TestRunLockHolderPasses`,
   `TestAwaitRunLockOrPass` and `TestTeardown_OriginSeams` (U, G, W).
+- `TestCancelUnderWay`, trimmed to `NoRecordAndNoLockIsNotUnderWay`, `FinishedIntentIsNotUnderWay`
+  and `UnfinishedIntentIsUnderWay` (U).
+  A cancel wrongly read as under way makes a run dobby drives between two passes read as not alive.
+  After its Finalize is done, that skips the busy refusal.
+  `TestRegisteredBattenAlive_ReadsADobbyDrivenRun` scripts that reading, so it does not hold this.
 - `TestReadRun`: parked and past-the-parent-merge rows, which `PATTERN-run-fsm` says it holds (G, U).
 - `TestClaimReads`: a stuck against a done Finalize (U).
 - `TestRemovePair_ClearStray`: the refused removal (W).
@@ -207,13 +218,17 @@ The one flow that already lands for real is the cheapest place to add a real gat
 
 **Goes:**
 
-- Into the flows or the claim table: `TestRemovalSeams`, `TestRemovePair_DropsTheRemovedPairsAccountRow`, the run-mail test,
+- Into the flows or the claim table: `TestRemovalSeams`, `TestRemovePair_DropsTheRemovedPairsAccountRow`,
   `TestSettleClaim_DraftEntryOfFinalizeLessRun`.
 - With nothing in its place: `TestRemoveThrough_HandsTheRequestToTheOriginRemoval`,
-  `TestSettleBoardClaim_RunningBattenRecordWayForward`, `TestCancelUnderWay`, `TestCloseOpenPullRequest`,
+  `TestSettleBoardClaim_RunningBattenRecordWayForward`, `TestCloseOpenPullRequest`,
   `TestLiveStrandGUIDs`, `TestSessionsOfOtherPairs`, `TestLogArchive`, `TestReadRun_ListingAndCache`,
   `TestNewReadsAnAgentRunAtAQuestion`, `TestProbeQuietSeesTheGoDriverLock`,
-  and every order, warning and ledger row of `TestTeardown_CallSequence`.
+  `TestDropPairRunMail_InstalledDropper`,
+  and every order, warning and ledger row of `TestTeardown_CallSequence`,
+  bar the ledger row the removal flow replaces (D11).
+  A lost drop of run mail leaves stale mail, which is none of W, G, P or U.
+  The flow cannot show the drop, since the package's tests install no dropper but that test's fakes.
 
 Rationale: the flows already build the hubs, so assertions there cost few calls, and deleting tier1 tests lowers tier1 calls.
 The fakes under the kept rows stay, since a live process, a hung lock and a spent wait
@@ -225,6 +240,11 @@ cannot be provoked cheaply for every stop.
 
 - `TestCommand_PushAndSyncFlow` becomes the add, push and sync flow on one hub.
   It takes the `--parent` assertion and the adoption of a live pair from origin.
+  It also takes two steps of `TestCommand_AdoptRemoteWeftScenario`,
+  `CheckoutRefusesUnreachableOrigin` and `ReconcileRefusesUnreachableOrigin` (W).
+  With the records origin unreachable, each verb refuses and leaves no local records branch.
+  Both stay, since checkout stops at a probe of its own, before the function reconcile relies on, `resolveWeftBranch`.
+  Each step restores the origin's URL after it.
 - `TestCommand_Anchor` keeps the pair move and the second clone.
 - `TestCommand_CleanupRemoveScenario` keeps the unreachable-GitHub, open-pull-request and origin-only steps.
 - `TestCommand_RemoveScenario` keeps the refusal of an owed landing and the dropped landing.
@@ -253,6 +273,8 @@ the argument-arity, help, early-refusal, envelope, remove-field, verb-decision a
 
 Rationale: `internal/fabricengine`'s broad flows hold add, checkout, removal, prune, push classes, merge and clone behaviour,
 and `internal/fabriccore` holds the refusals.
+Neither holds the refusal of checkout and reconcile to fork a records branch while origin is unreachable,
+so this package's push flow does.
 What is left for this package is its own wiring and the few guards it owns.
 The anchor refusals do not move into the core: each is read, check, stop.
 
@@ -288,9 +310,21 @@ The cut is within the tier0 tables:
 **Cut to one row per outcome:** commit, checkout, records-side landing, reconcile, clone flow, records layout and reads,
 origin targets, housekeeping, trailer, correspondence, pair branch, tree anchor, exclude lines and `TestPrimaryWeftBranch`.
 
-**Goes, unless D2's rule for an otherwise unreached rule keeps one table:** health, hub workspace, name sets, origin record,
-refusal text, clean reason, code-tip read and settle, head answer, clone checks, add preflight, takeover slugs,
-teardown result texts, push-lock holder text and landing listings.
+**Kept as one table with a row per outcome, under D2's rule for an otherwise unreached rule:**
+`CleanReason`, `CodeTipSettleVerdict`, `CodeTipFromTransition`, `HeadAnswerKept`, `JudgePairHealth`, `JudgePairSync`,
+`ScanFailurePollution`, `StaleBeamWorkspaces`, `RemoteOnly`, `MarkBeamVerdict`, `NewPairAnchor`, `DescribePushLockHolder`,
+`NewestLandingOf`, `LandingShortSHAsByRun` and `FailedTeardownSteps`.
+All but `CodeTipFromTransition` had 0% tier1 coverage from the `internal/fabricengine` tests
+and from the `internal/fabriccli` tests D5 keeps, run before their trimming.
+Of those tests, only `TestInstallRequiredSeams` reaches `CodeTipFromTransition`, in a step D5 trims away.
+The tests over real git that D4 keeps as they are reach none of the list.
+No other package's tests were measured; the list stands whatever they reach.
+
+**Goes:** name sets, refusal text, clone checks, `ReadOriginForVerdict`, `CodeTipReadKept`, `TakeoverSlugs`,
+junction health, hub workspace layout, the other landing listings, the parent and adopt preflight refusals
+and the other teardown result texts.
+`RefuseAddParent` is then reached by the `--parent` assertion D5 keeps,
+and `CodeTipReadKept` and `TakeoverSlugs` by the tests of `internal/pairteardown` that D4 keeps as they are.
 
 Rationale: the tests are tables already, so the lines sit in repeated snapshots, order rows and spelled-out action lists.
 
@@ -339,7 +373,9 @@ Rationale: about 260 repositories are built today, most for one assertion, and e
   The entry `pushWithRebaseRetry` in `cmd/lym/gitrepoboundary_test.go` goes with it.
 - `internal/gitrepo`: the `pushSleep` field, with the exhausted-retry test, its one user.
 - `internal/fabriccore`: the field `CodeHasOrigin`, set in `internal/fabricengine/pairbranch.go` and never read,
-  and the field `SeedDropped`, set and read only by a test.
+  and the field `SeedDropped`,
+  set in `internal/fabriccore/replay.go` and read only by `internal/fabriccore/replay_test.go`.
+  The assignment of `SeedDropped` goes with the field, and `Dropped` still takes the seed commits.
 - `internal/landingshed`: `queueUpkeepOrder` and its step type, a list walked by a switch, become two calls in a row.
   A comment there keeps the reason for the order.
   No test holds the order afterwards; reversed, it would lose a dead run's queue outcome, not its landing,
@@ -357,6 +393,7 @@ Rationale: each of these exists for a test that goes, or for nothing.
 **Moves:** the choice of which changed config keys Finalize's notice names, now inside `configChangeNotice`.
 It becomes `namedConfigKeys` in `internal/landingshed`, over the keys `configengine.ChangedKeys` returns.
 It goes in a file other than `internal/landingshed/finalize.go`, which may only shrink under `PATTERN-file-length`.
+That file then falls below its entry in `cmd/lym/filelength_test.go`, so L5 lowers the entry to its new length.
 Its outcomes: named; a beam key the worktree owns; an autonomy cell;
 an account key, left out for a beam and named for a task; a key only the beam added.
 It has several outcomes over plain values, and today each is tested by running a whole faked landing.
@@ -427,26 +464,32 @@ The operator approves this record first.
 The hub orch then promotes the Sketch on the operator's word, with these parts and waits.
 
 Every part is one `darn` task; none needs a plan of its own.
-The design is settled per test here, and a part leaves its package only for the one-line edits D9 names and stale mentions.
+The design is settled per test here.
+A part leaves its package only for the one-line edits D9 names, stale mentions,
+and the lowered entry in `cmd/lym/filelength_test.go` of a file it shrinks.
 
 | Part | Content | After |
 |---|---|---|
 | G1 | gitrepo: dead push code, `pushSleep`, their tests, fixtures onto `PushRebaseFree`; shared fixtures to a helper file | — |
 | G2 | gitrepo: reads, parity, object store, tree stream | G1 |
 | G3 | gitrepo: local writes, push and fetch, lock | G2 |
-| C1 | fabriccore: shared helpers and one walk driver to a helper file; add, commit, checkout, clone, reconcile, records layout, warp binding, housekeeping, health and the other small tables; the two unread fields | — |
+| C1 | fabriccore: shared helpers and one walk driver to a helper file; add, commit, checkout, clone, reconcile, records layout, warp binding, housekeeping, health and the other small tables; the two fields D9 names | — |
 | C2 | fabriccore: push, pull, replay, Bolt, failed-push record, origin judge and targets, ended runs, records reads | C1 |
 | C3 | fabriccore: merge, landing, removal, teardown, takeover, anchor | C1 |
 | F1 | fabriccli: tier0 tests | — |
 | F2 | fabriccli: hub flows | F1 |
-| T1 | pairteardown: the three tier2 flows and the narrow tests they replace | — |
-| T2 | pairteardown: the tables over fakes, the claim table | T1 |
-| L1 | landingshed: shared fixtures to a helper file; the real-gate steps and leftovers in `TestFinalize_OverRealHub`; every Finalize, pre-merge and commit-status test no later part names | — |
+| T1 | pairteardown: the three tier2 flows and the narrow tests they replace, with the row `SuccessfulRemovalDropsThePairsLedgerEntry` of `TestTeardown_CallSequence` | — |
+| T2 | pairteardown: the tables over fakes, with the rest of `TestTeardown_CallSequence`; `TestCancelUnderWay`; `TestDropPairRunMail_InstalledDropper`; the claim table; the `pairRemover` interface with `TestRemoveThrough_HandsTheRequestToTheOriginRemoval` | T1 |
+| L1 | landingshed: shared fixtures to a helper file; the real-gate steps and leftovers in `TestFinalize_OverRealHub`; the rows those steps replace in the tests listed below; every Finalize, pre-merge and commit-status test no later part names | — |
 | L2 | landingshed: gate, verify, fixer, fix review, realign | L1 |
-| L3 | landingshed: batch, queue, gather, join, pre-verify, parent lock | L2 |
+| L3 | landingshed: batch, queue, gather, join, pre-verify, parent lock; `queueUpkeepOrder` and its step type with their order test | L2 |
 | L4 | landingshed: pull-request landing and PR-Review | L2 |
 | L5 | landingshed: descriptions, config, config notice (D10) | L1 |
 
+- L1 takes the rows D3's steps 1 to 3 replace in `TestFinalizeVerify_DirtyTreeHalts`,
+  `TestFinalizeVerify_RetryMergeInIsBracketedAgain`, `TestFinalize_PreVerifiesWhileAnotherRunHoldsTheLock`,
+  `TestFinalize_MergesWithNoLockAndGatesUnderTheLock` and `TestFinalize_MergeJudgement`.
+  L2 and L3 take what L1 leaves of those tests.
 - The packages do not wait on each other, so the first part of each may run at the same time.
 - C2 with C3, L3 with L4, and L5 with any of L2 to L4 may run at the same time.
   The others run in order, since they edit the same files or fixtures.
@@ -462,10 +505,16 @@ The design is settled per test here, and a part leaves its package only for the 
 
 Each part states in its change description, for the package it cuts, before and after:
 production lines, test lines, top-level tests and tier1 git calls.
-The git calls are the `package_costs` row of `lym gate report`
-after a whole-package `lym gate test --no-carry --tier 1` run.
-That run executes every tier1 test of the package afresh, and the row's `measured` time shows it is the new one.
+The git calls, before and after alike, are the package's `package_costs` row
+of `lym gate report --slug <the part's slug>`,
+read after a whole-package `lym gate test ./internal/<package> --no-carry --tier 1` run in the part's own worktree.
+The before run comes ahead of the part's first edit.
+Without `--slug` the row is the newest run of any worktree on the hub.
+The run carries no `-run` filter, since a filtered run records no cost.
+It executes every tier1 test of the package afresh.
+The row counts only when its `measured` time is, to the second, the `start` of that run in the report's `tier_runs`.
 T1 and T2 state the tier2 row of `internal/pairteardown` as well, which covers all its tiers up to tier2.
+They read it the same way, after a `--tier 2` run of the package.
 
 - A part whose package ends with more test lines, or more git calls in a row it states, does not land as it is.
   The writer cuts further.
@@ -505,7 +554,8 @@ Rationale: the first try measured only at its end, when its figures had already 
 
 ## Open risks
 
-- The verdicts come from reading the tests and flows, not from trial deletion or coverage.
+- The verdicts come from reading the tests and flows, not from trial deletion.
+  Only D7's unreached rules rest on coverage.
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 - `beam-ready-own-squash-merge` or `landing-solo-paths-and-outage` may add tests that these lists do not name.
@@ -515,17 +565,18 @@ Rationale: the first try measured only at its end, when its figures had already 
 
 - Review: each part adds no facts struct, step enum or read-naming loop, and moves no rule but D10's (D1, D10).
 - Review: each narrow test a part leaves standing in the files it owns is on its package's kept list,
-  or is named with its risk in the change description (D2, D3, D4, D5, D7, D8).
+  or is named in the change description with its risk or with the D2 bullet it stays under (D2, D3, D4, D5, D7, D8).
 - Review: the narrow tests a broad step replaces are gone in the same landing as the step,
   and the part holds the content and waits D11 gives it (D1, D11).
 - `TestFinalize_OverRealHub` (tier1) lands nothing when its real gate fails or dirties the tree,
   gates and lands only a tree holding the parent's new commit when the parent moved,
-  stops on a parent ahead of or diverged from its upstream,
+  stops before any merge into the parent when the parent is ahead of or diverged from its upstream,
   and removes ignored leftovers while keeping other files (D3).
 - The three tier2 flows of `internal/pairteardown` assert the additions D4 lists;
   a tier0 table covers every settlement of `settleClaim` (D4).
 - `TestCommand_PushAndSyncFlow` (tier1) covers adding with a parent, adopting a live pair from origin,
-  pushing and syncing on one hub (D5).
+  pushing and syncing on one hub,
+  and a checkout and a reconcile that each refuse while the records origin is unreachable (D5).
 - No test file of `internal/fabricengine` changes, and its flows pass (D6).
 - The merge, removal, force-push and wrong-target rows D7 keeps pass at tier0 (D7).
 - The six flows of `internal/gitrepo` hold every row D8 says must survive, at tier1 (D8).
