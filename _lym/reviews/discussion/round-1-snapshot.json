@@ -4,5 +4,6 @@
     "_lym/discussion/decision-record.md",
     "_lym/discussion/support-log.md"
   ],
-  "target_id": "d85ddb3ea7e0594db9b9c45f5b6e1a79143b7c8a35cfbc8b92c4e59581fdbdf3"
+  "target_id": "d85ddb3ea7e0594db9b9c45f5b6e1a79143b7c8a35cfbc8b92c4e59581fdbdf3",
+  "decisions_routed": true
 }
