@@ -1,0 +1,17 @@
+{
+  "slug": "tent-out-4-sessions",
+  "handle": "T20",
+  "title": "Remove the tent around LLM sessions and retire shuttle.tenting",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "60beb0e38a9c128a58297dcdbca1a4e447dce197",
+  "landing_time": "2026-12-22T19:19:08Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
