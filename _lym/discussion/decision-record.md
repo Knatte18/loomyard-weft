@@ -35,6 +35,12 @@ The tree builds, its gates pass, and no code or current doc names the shim or th
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-22): Delete the host git with the shim and the broker
+
+Decision: This run also deletes the host git code that nothing in production calls once the shim and the broker are gone: the hostgit, hostgitrequest, hostrecords, hostbolt, hostmerge, hostreset and tentrecords files of internal/fabricengine, internal/fabriccore/hostrun.go, the unreachable part of internal/gitrepo/ownbranch.go, their tests, and the check at session start that the host git policy is approved. Code in those files that an untented command still reaches stays, with unchanged behaviour. No temporary allowlist entries are added to the PATTERN-test-only-code guard. The rest of internal/tenting stays for the later tasks.
+
+Rationale: All tenting leaves Loomyard, so the code has no later use, and leaving it needs about 100 temporary allowlist entries. The branch test-cut-landing-fabric changes some of these files; it resolves the conflicts by deleting them when it merges main.
+
 ## Constraints
 
 ## Auto-mode assumptions
