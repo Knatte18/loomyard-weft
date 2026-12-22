@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 14:11 UTC; every age below is as of then.
+Rendered 2026-12-22 14:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -57,17 +57,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 13m<br>13m | loom, orch |
-| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 13m<br>13m | claude, shuttle |
-| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 13m<br>13m | reed, shuttle |
-| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 13m<br>13m | webster, shuttle |
+| B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 14m<br>14m | loom, orch |
+| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 14m<br>14m | claude, shuttle |
+| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 14m<br>14m | reed, shuttle |
+| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 14m<br>14m | webster, shuttle |
 
 ## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 13m<br>13m | reed, tender |
+| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 14m<br>14m | reed, tender |
 
 ## Features (1)
 
