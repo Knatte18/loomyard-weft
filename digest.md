@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:37:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:38:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## model-bench-5-6
+
+- 12-22 13:38 settle by ly:RELAY: started an answerer for question #10709 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
+- 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
+- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
+- 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
+- 12-22 13:22 settle by ly:orch: decision add: This run benches Opus 5.6 against 5.5 only, because The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
+- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:22 settle by ly:RELAY: handed question #10662 on to ly:orch, because the answerer escalated: Both parts fall under cases the answerer hands on. 1. Account pins: the question concerns an account and needs a command that changes config. The decision record (line 14, same text in the board entry) says "Pin each bench pair with `lym claude account set B` in it before its first session." The refusal in internal/claudecli/cli.go:158 says "the operator or the hub orch runs" it, so the orch can run it and no operator-only step is involved. The command the asker requests, from the prime: for n in 1 2 3 4 5 6 7 8 9; do env -C /home/knatte/Code/loomyard-LYMHUB/model-bench-5-6-b$n lym claude account set B; done The pairs -b1 to -b9 are as the asker reports them; I did not check that they exist. The asker reports B at 86%, with the stop at 96% (record lines 50-51); I did not read the usage. 2. Python: a design choice the record leaves open, and doubt. The record says the sessions "run through `lym shuttle run --prompt-file` with their own output directory" (line 73) and "Running Python for the grader and the sessions' own small tests is allowed for this task" (line 74). It states neither --interactive nor who runs the grader or from where. internal/shellguard/rows.go:31-32 confirms that an interactive session keeps every interpreter and a run session does not. Starting the six coding sessions with --interactive would use that to get Python past the guard, which is the orch's or operator's call. docs/benchmarks/haiku-5-5.md:16 says its runs were interactive sessions, which bears on the choice for 2a. For 2b the asker proposes that the orch runs the grader from the run's worktree, once against the reference before any coding session and once over the six outputs. Record line 71 requires the check against the reference.
+- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:21 settle by ly:RELAY: started an answerer for question #10662 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
+- 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
+- 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
 
 ## model-bench-sonnet-5-6
 
@@ -20,24 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
 - 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
-
-## model-bench-5-6
-
-- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
-- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
-- 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:22 settle by ly:orch: decision add: This run benches Opus 5.6 against 5.5 only, because The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
-- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:22 settle by ly:RELAY: handed question #10662 on to ly:orch, because the answerer escalated: Both parts fall under cases the answerer hands on. 1. Account pins: the question concerns an account and needs a command that changes config. The decision record (line 14, same text in the board entry) says "Pin each bench pair with `lym claude account set B` in it before its first session." The refusal in internal/claudecli/cli.go:158 says "the operator or the hub orch runs" it, so the orch can run it and no operator-only step is involved. The command the asker requests, from the prime: for n in 1 2 3 4 5 6 7 8 9; do env -C /home/knatte/Code/loomyard-LYMHUB/model-bench-5-6-b$n lym claude account set B; done The pairs -b1 to -b9 are as the asker reports them; I did not check that they exist. The asker reports B at 86%, with the stop at 96% (record lines 50-51); I did not read the usage. 2. Python: a design choice the record leaves open, and doubt. The record says the sessions "run through `lym shuttle run --prompt-file` with their own output directory" (line 73) and "Running Python for the grader and the sessions' own small tests is allowed for this task" (line 74). It states neither --interactive nor who runs the grader or from where. internal/shellguard/rows.go:31-32 confirms that an interactive session keeps every interpreter and a run session does not. Starting the six coding sessions with --interactive would use that to get Python past the guard, which is the orch's or operator's call. docs/benchmarks/haiku-5-5.md:16 says its runs were interactive sessions, which bears on the choice for 2a. For 2b the asker proposes that the orch runs the grader from the run's worktree, once against the reference before any coding session and once over the six outputs. Record line 71 requires the check against the reference.
-- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: started an answerer for question #10662 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
-- 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
 
 ## test-cut-landing-fabric
 
