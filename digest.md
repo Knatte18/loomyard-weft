@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:38:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:39:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## model-bench-5-6
 
+- 12-22 13:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:38 settle by ly:RELAY: started an answerer for question #10709 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
