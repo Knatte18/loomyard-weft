@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:37:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:37:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-landing-fabric
@@ -193,6 +193,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-22 15:37 board-write by ly:orch: created T11 tent-out-1-exits (task); created T18 tent-out-2-machine (task); created T19 tent-out-3-code-runs (task); created T20 tent-out-4-sessions (task); created T21 tent-out-5-rest (task), because Operator 2026-12-22: start E2, the removal of tenting from Loomyard, as five tasks run on Neve
 - 12-22 15:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:10 board-write by operator: removed T7 decision-rule-at-describe; removed U2 step-session-prices-and-dcfed26c
 - 12-22 14:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
