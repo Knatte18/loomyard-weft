@@ -1,0 +1,22 @@
+# Relevant files
+
+- `internal/landingshed/finalize_integration_test.go` `TestFinalize_OverRealHub`, `TestFinalize_RemovesIgnoredLeftoversOfADeletedDirectory`, `newFinalizeAt` — the real-hub landing flow to extend, and the test it absorbs
+- `internal/landingshed/verifygate_integration_test.go` `TestVerifyGate_RealVerifytreeScenario`, `newGateScratch` — shows a real shell command run through the real verify code
+- `internal/landingshed/finalize_test.go` `TestFinalize_StuckReasons`, `TestFinalize_ConfigChangeNotice`, `TestFinalize_LockFirstAndFastForward` — narrow landing tests to trim, and the shared fake parent merger
+- `internal/landingshed/finalize_gate_test.go` `TestFinalize_GateAndFixer` — the gate and fixer rows that mostly stay
+- `internal/landingshed/finalize.go` `Finalize.syncParent` — the example of code that stays straight
+- `internal/landingshed/finalize_queue.go` `queueUpkeepOrder` — the list walked by a switch that becomes two calls
+- `internal/landingshed/fixerrun.go` `fixerEnd` — the ends of a fixer run that the kept rows cover
+- `internal/loomcli/finalize_queue_integration_test.go` `TestFinalizeQueue_RunsLandOverOneHub`, `beforeSync` — holds batch, bisection and gate paths over a real hub, and how to act inside a real seam
+- `internal/loomcli/landlocally_integration_test.go` `TestLocalLanding_FlowOverOneHub` — holds owed pushes, resume and an unreachable origin over a real hub
+- `internal/pairteardown/teardown_test.go` `fakeSubstrates`, `TestTeardown_CallSequence` — the largest table over fakes in that package
+- `internal/pairteardown/teardown.go` `Teardown`, `New` — the injected fields and their one production wiring
+- `internal/pairteardown/claim.go` `settleClaim` — the pure rule that needs only a full table
+- `internal/pairteardown/removal.go` `pairRemover` — the interface with one implementation
+- `internal/fabriccli/spawn.go` `spawnPairPush` — the replaceable variable that stays, since the package's `TestMain` sets it
+- `internal/loomcli/finalize_queue_bisect_test.go` `queueHub.failingGate` — a shell gate that prints a failed tier summary
+- `internal/fabriccore/mergeflow_test.go` `TestMergeLifecycleFlows` — shows flow and verdict tables over the same snapshots
+- `internal/fabriccore/removal_test.go` `TestRefuseRemoval` — a kept refusal table that also asserts read order
+- `internal/fabriccore/failedpush_test.go` `TestFailedPushWayForward` — a table of whole wordings
+- `internal/gitrepo/push.go` `Repo.Push`, `Repo.PushCoalesced`, `Repo.pushWithRebaseRetry` — the push code with no production caller
+- `cmd/lym/gitrepoboundary_test.go` `gitrepoPinnedRunBoundMethods` — the guard list that names the removed push method
