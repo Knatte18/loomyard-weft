@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:22:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:22:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 model-bench-sonnet-5-6
 
+- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
 - 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## model-bench-5-6
