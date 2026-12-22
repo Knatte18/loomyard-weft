@@ -2,6 +2,8 @@
 
 `landing-fabric-cut-redo` · Task · enhancement, testkit, landing, fabric, git · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-landing-fabric-cut-redo.md)
+
 Depends on: [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md)
 
 ## Goal

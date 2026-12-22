@@ -837,6 +837,8 @@
       },
       "profile": "solid",
       "project": "test-cut",
+      "discussed": true,
+      "record_body_sha256": "0edfe566dc9497506715b206118b9a245681492801a9e63e5fdeee4796c4ed3a",
       "motif_reason": "The operator ordered a motif on 2026-12-22: the first try added code where it should have cut, so the design is reviewed with the operator before anything is built."
     }
   ],
