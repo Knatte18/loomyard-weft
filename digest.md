@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:16:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:16:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dobby-pass-wave-followup-a0c69b
 
+- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:10 settle by ly:RELAY: dropped the forward of question #10640, because its original is settled
 
