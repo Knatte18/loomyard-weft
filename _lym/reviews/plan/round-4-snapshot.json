@@ -1,0 +1,37 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "f184af04dd06c3cfa5b09c3fed25709b06c8558e0bf6b090f8a0834cb65a4626",
+  "added_decisions": [
+    {
+      "title": "D3's push-destination moves stand over the landed push tracking writes (F3)",
+      "digest": "299aa2098606c9129d70df07fff031106eef8cf933a9451021178d6d873e59d2"
+    },
+    {
+      "title": "D9's redundancy runs go ahead serially with no wait (F9)",
+      "digest": "fbe78165553b3d0071abee9605e558190ee45007afb892980566af5b5033d5ac"
+    },
+    {
+      "title": "F10: per-file accounting at run time",
+      "digest": "b9c53730954cd0955dc2fb6fb2291a8778d8c8c2f3a7c09d63a89fe64e97de04"
+    },
+    {
+      "title": "F11: no second redundancy run",
+      "digest": "1b3ada98f0919b65f7c5b20a4fd37fd18c6f18afa2ca6ddc03f7b78062086423"
+    },
+    {
+      "title": "Card 21 (21-pairteardown-cut) step 3 deletes a fakeSubstrates test only once a row or the flow holds its rule",
+      "digest": "0f8961c9267290e0136f4b3eb210757860fed5aba48824b693fb001aa32774ca"
+    },
+    {
+      "title": "The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo",
+      "digest": "be6a4a72926cf751e65361873d1a05923753b0b5b8910c251933c38c8dea1262"
+    },
+    {
+      "title": "Cards 25 to 29 leave this plan: the second cut is a task of its own",
+      "digest": "4ecbad69194735e9467fdfaa3e004e53a6899e3d495659c80635085ffd5d889b"
+    }
+  ]
+}
