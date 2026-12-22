@@ -1,6 +1,6 @@
 # Remove the tent around LLM sessions and retire shuttle.tenting
 
-`tent-out-4-sessions` · Task · enhancement, shuttle, cli, docs · running · Describe
+`tent-out-4-sessions` · Task · enhancement, shuttle, cli, docs · running · PR-Review
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes the tent around LLM sessions.
