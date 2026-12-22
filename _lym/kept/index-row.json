@@ -1,0 +1,18 @@
+{
+  "slug": "test-cut-landing-fabric",
+  "handle": "T16",
+  "title": "Replace landing, fabric and git layer narrow tests with broad flows",
+  "recipe": "tapestry",
+  "parent_branch": "main",
+  "landing_commit": "77ef2fb2f2b8ef5212e58d42778fcab87f59d24b",
+  "landing_time": "2026-12-22T17:09:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
