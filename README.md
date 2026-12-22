@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 15:23 UTC; every age below is as of then.
+Rendered 2026-12-22 15:24 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -26,6 +26,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (0)
 
 [`peer-machines`](design-peer-machines.md) · Age 6d · Owner `neve`
+
+## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (0)
+
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 0m · Owner `neve`
+
+Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
