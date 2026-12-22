@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:31:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:31:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenting-removal
+
+- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## decision-rule-at-describe
 
