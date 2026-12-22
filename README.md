@@ -47,7 +47,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (1)
 
-[`test-cut`](design-test-cut.md) · Age 2d · Owner `neve`
+[`test-cut`](design-test-cut.md) · Age 3d · Owner `neve`
 
 ### Running (1)
 
@@ -67,18 +67,17 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | halted · Finalize | neve | `B [2]` | 3d<br>2d | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (22)
+## [P0 Root: entries under no project](project-root.md) (21)
 
 Owner `neve`
 
-### Running (5)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T10 | **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research | landing · Finalize | neve | `B [2]` | 53m<br>53m | claude |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
-| T13 | **Bench Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out**<br>• Both models write and review one landed task from its base, on account B, at the same time as the Opus bench | [`model-bench-sonnet-5-6`](design-model-bench-sonnet-5-6.md) | darn · research | landing · Finalize | neve | `B [2]` | 48m<br>48m | claude |
+| T13 | **Bench Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out**<br>• Both models write and review one landed task from its base, on account B, at the same time as the Opus bench | [`model-bench-sonnet-5-6`](design-model-bench-sonnet-5-6.md) | darn · research | landing · Finalize | neve | `B [2]` | 49m<br>49m | claude |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
 ### Layer A (2)
@@ -122,15 +121,15 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 13m<br>13m | loom, orch |
 | B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 13m<br>13m | claude, shuttle |
-| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 12m<br>12m | reed, shuttle |
-| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 12m<br>12m | webster, shuttle |
+| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 13m<br>13m | reed, shuttle |
+| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 13m<br>13m | webster, shuttle |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 12m<br>12m | reed, tender |
+| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 13m<br>13m | reed, tender |
 
 ### Features (1)
 
