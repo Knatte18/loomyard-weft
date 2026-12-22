@@ -261,6 +261,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-22 16:52 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 16:50 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T18 tent-out-2-machine; removed T19 tent-out-3-code-runs
 - 12-22 16:39 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 15:48 board-write by operator: removed T10 session-prices-and-spans; removed T7 board-skill-without-policy
