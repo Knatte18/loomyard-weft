@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | halted · Finalize | neve | `B [2]` | 3d<br>2d | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (19)
+## [P0 Root: entries under no project](project-root.md) (20)
 
 Owner `neve`
 
@@ -122,12 +122,13 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
 
-### Enhancements (2)
+### Enhancements (3)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  | 0m<br>0m | shuttle, gate, git, cli, docs |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 0m<br>0m | shuttle, gate, git, cli, docs |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 0m<br>0m | lint, docs |
 
 ### Features (1)
 
