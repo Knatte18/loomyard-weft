@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T19:21:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T21:43:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 no-llm-line-in-commits
+
+- 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
 
 ## T21 tent-out-5-rest
 
