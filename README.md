@@ -27,11 +27,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 [`peer-machines`](design-peer-machines.md) · Age 6d · Owner `neve`
 
-## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (0)
+## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (1)
 
 [`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 0m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
+
+### Enhancements (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 52m<br>0m | shuttle, gate, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -61,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | halted · Weave · Weaver | neve | `B [2]` | 3d<br>3d | testkit |
 
-## [P0 Root: entries under no project](project-root.md) (19)
+## [P0 Root: entries under no project](project-root.md) (18)
 
 Owner `neve`
 
@@ -115,12 +121,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
 
-### Enhancements (3)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 52m<br>43m | shuttle, gate, git, cli, docs |
 | E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 52m<br>52m | lint, docs |
 
 ### Features (1)
