@@ -15,10 +15,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research | Darn-Write | neve |  | 5m<br>5m | testkit |
-
-## Draft (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Cut the narrow tests and doubled code left in the landing, fabric and git layers**<br>• Removes what the restructuring in test-cut-landing-fabric made removable. | [`landing-fabric-cut`](design-landing-fabric-cut.md) | darn · solid | T21<br>T10 |  |  | 15m<br>5m | testkit, landing, fabric, git |
+| T10 | **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 6m<br>6m | testkit |
