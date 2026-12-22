@@ -784,6 +784,38 @@
       "body": "Agents write many comments that say how another package, tool or caller behaves.\nThey go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.\nFrom GitHub issue #536, and step 4 of the plan in #537.\n\nMeasured on `528af50ab`, Go files without tests:\n\n- 149,628 comment lines against 464,093 code lines, about one to three.\n- 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.\n  The longest, `internal/dobbyengine/doc.go`, is 999 lines.\n\nExamples, each stating what another part does:\n\n- `internal/creelengine/doc.go:101`: \"No orch starts under tenter, so the refusal of an inject into an orch names a post to it instead.\"\n- `internal/gaterun/doc.go:58`: \"With its namespaces layer, tenter ends every process in its PID namespace once the line ends.\"\n\nScribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,\nand names no other package, tool or caller.\nNothing in Loomyard enforces it: `lym loom lint-comments` checks wrapped breaks and line length only,\nand `docs/code-comment-conventions.md` says no mechanical check of the cross-reference rule exists.\n\n## What to do\n\n1. Add a length check to `lint-comments`: a finding for a new or grown comment block over a fixed number of lines,\n   `doc.go` included with a limit of its own.\n2. Add a check that does not wait for `quarry`: a finding for a new comment line that names another package or tool of the repository.\n3. Cut the existing comments to the rule, one package first.\n   Let a program pick the comments over the limit or naming another package, and leave the rest alone.\n   An earlier rewrite of every comment took thousands of agents; this must not become another.\n\nItems 1 and 2 are a task of their own, and item 3 follows it.\nItem 3 comes after the tenting code is gone, so nobody rewrites comments on code that is about to go.\n\n## The operator decides\n\nWhether item 3 covers every docstring in the repository or only the ones the checks pick.\nRecommended: only the picked ones, one package first, and a wider pass only if that package shows a need for it.\n",
       "created": "2026-12-22T14:31:21Z",
       "revised": "2026-12-22T14:31:21Z"
+    },
+    {
+      "id": 3234,
+      "handle": "T7",
+      "slug": "board-skill-without-policy",
+      "title": "Take the policy and the rare detail out of the ly:board skill",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "board",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "plugins/ly/skills/board/SKILL.md",
+        "contracts/specs",
+        "internal/boardcli"
+      ],
+      "isolated": false,
+      "brief": "Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail",
+      "body": "The operator approved this change in chat on 2026-12-22.\n\nEvery orch, triage agent and board session loads two board skills:\n`ly:board` (`plugins/ly/skills/board/SKILL.md`), how `lym board` is used,\nand `board-policy`, rendered by heddle, which rules to follow and when.\nThe two stay apart: a hub adds its own rules to the rendered one only, and the intake agent and the default `agent` role load `ly:board` alone.\nBut `ly:board` breaks `internal/heddleengine/placement-rules.md`, which says no skill body holds a job's rules, and it is far too long for a text loaded in full every time.\n\n## What to do\n\n1. Take the policy out of `ly:board`.\n   Policy is who may take a step and when to take it, such as who makes a task, who moves the queue or sets a park,\n   when to chain tasks on shared paths, and what an entry's body holds.\n   Each such rule moves to the topic spec under `contracts/specs/board-policy-*-spec.md`, or `board-entry-types-spec.md`, that fits it.\n   Where a spec, a stencil or the orch role already states the rule, delete it from the skill in place of moving it.\n   What the board refuses on its own needs no rule in the skill: the refusal names the way forward.\n2. Take the rare detail out of `ly:board`: what each warning says, which cases a flag refuses, and how to repair a half-done rename.\n   What the command's own message already says is deleted.\n   What a caller has to know before the call goes to `lym board \u003cverb\u003e --help`, unless it stands there already.\n3. What remains in `ly:board` is what a session needs in almost every use:\n   the kinds, handles and labels in short, one example per common verb, and a pointer to `lym board \u003cverb\u003e --help` and `lym board policy`.\n4. Check that each agent which loads `ly:board` without `board-policy` still meets every moved rule it needs,\n   through its own stencil or the verb that prints the spec. `internal/agentconfig/template.yaml` lists who loads what.\n\n## Limits\n\n- Lose no rule: the change description lists each rule taken out of the skill, with where it stands now, or why it is deleted.\n- Change no behaviour of `lym board`; only texts and `--help` change.\n- State each rule in one place, and write no list of wrong examples.\n- Set no target for the length. Judge each sentence by whether a session would act differently without it.\n",
+      "status": "draft",
+      "created": "2026-12-22T15:19:40Z",
+      "revised": "2026-12-22T15:19:40Z",
+      "run_settings": {
+        "beam": {
+          "gate_host": "local"
+        }
+      },
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
