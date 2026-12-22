@@ -16,7 +16,7 @@ The code took long to get right and is needed again:
 
 | What | Where | Needed for |
 | --- | --- | --- |
-| The git shim and its tests | `internal/gitshim`, `internal/gitshimcli` | the starting point for the new tenter's own shim |
+| The git shim and its tests | `internal/gitshim`, `internal/gitshimcli` | reference only: the new tenter has no git door in its first version |
 | The rules for git and the other requests from a tent, with their tests | `internal/strandbroker`, `hostgit.go` and `hostgitrequest.go` in `internal/fabricengine` | Loomyard's own guard, should it use tents again |
 | The policies, which show what agents and tools turned out to need | `internal/tenting/agentpolicy`, `internal/tenting/hostgitpolicy`, `_tenter/` in Bolt | the new tenter's tool table |
 | What each language needs in a tent | `internal/langtable/tent.go` | the new tenter's tool table |
