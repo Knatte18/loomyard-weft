@@ -37,7 +37,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 57m<br>5m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 58m<br>5m | shuttle, gate, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -76,7 +76,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Drift-Verify | neve | `A [1]` | 9m<br>9m | board, docs |
+| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 9m<br>9m | board, docs |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
