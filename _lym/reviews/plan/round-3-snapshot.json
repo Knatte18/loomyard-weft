@@ -29,5 +29,6 @@
       "title": "The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo",
       "digest": "be6a4a72926cf751e65361873d1a05923753b0b5b8910c251933c38c8dea1262"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
