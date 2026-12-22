@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Darn-Write → stuck",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -122,6 +121,47 @@
       ],
       "budget_exempt": true,
       "stuck_cause": "gate-attempts"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/landing/summary.md",
+      "at": "2026-12-22T18:12:55Z",
+      "started_at": "2026-12-22T18:09:51Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-22T18:09:51.403024065Z",
+          "end": "2026-12-22T18:09:51.461933433Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-22T18:09:51.485490838Z",
+          "end": "2026-12-22T18:12:54.576993605Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-22T18:12:54.588261785Z",
+          "end": "2026-12-22T18:12:54.591381668Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-22T18:12:54.602906027Z",
+          "end": "2026-12-22T18:12:54.733279664Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-22T18:12:54.74485588Z",
+          "end": "2026-12-22T18:12:54.745057507Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {

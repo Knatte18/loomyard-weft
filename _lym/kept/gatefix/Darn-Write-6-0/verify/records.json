@@ -8,6 +8,22 @@
     "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/.lym/shuttle/9b87dd6df818aa8806495528266f6d31/events.jsonl",
     "eventsOffset": 2212,
     "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/report-1.md",
-    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md"
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md",
+    "status": "dead",
+    "deadReason": "interrupted",
+    "endedAt": "2026-12-22T18:09:51Z"
+  },
+  {
+    "strandGuid": "de14e4d9964a42678f7b5c75df3693c6",
+    "sessionId": "6a1f11e3-e6b2-499e-b86c-5b2e6cf854d2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-22T18:09:52Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/.lym/shuttle/1f03f095e7859d17f7d9cc24d1a8d0ae",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/.lym/shuttle/1f03f095e7859d17f7d9cc24d1a8d0ae/events.jsonl",
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-22T18:12:15Z",
+    "verdict": "passed"
   }
 ]
