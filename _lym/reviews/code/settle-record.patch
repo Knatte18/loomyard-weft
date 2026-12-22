@@ -1,0 +1,411 @@
+diff --git a/contracts/specs/loom-final-summary-spec.md b/contracts/specs/loom-final-summary-spec.md
+index 84d7366f7..5309958de 100644
+--- a/contracts/specs/loom-final-summary-spec.md
++++ b/contracts/specs/loom-final-summary-spec.md
+@@ -123,7 +123,7 @@ The artifact never holds that section itself,
+ so it reaches the pull request and the landing commit whichever producer wrote the artifact last.
+ After the regression check both consumers append the run's rulings, when it received any:
+ a `## Rulings` section listing each ruling block of the decision record's `## Rulings` section, which `internal/loomcli` renders.
+-The landing so keeps every call made on the run once its scope closed.
++The landing so keeps every ruling the run received.
+ `Finalize` also appends, after those sections, a `## Flaky test failures` section to its landing commit and its GitHub merge.
+ It lists each failure of its landing gate that passed when run once more on the same head, and it is absent when there was none.
+ 
+diff --git a/contracts/specs/loom-run-calls-spec.md b/contracts/specs/loom-run-calls-spec.md
+index 507018f14..1db345b83 100644
+--- a/contracts/specs/loom-run-calls-spec.md
++++ b/contracts/specs/loom-run-calls-spec.md
+@@ -82,6 +82,11 @@ While the scope is closed:
+   The run's parent records it with `lym loom decision rule <slug> --by parent` before it accepts the round,
+   and no `Decision for <slug>:` note records it.
+   The arbiter lists its rulings in its verdict, and lym records them.
++- Once the run stands at Describe, nothing in the work can be changed, and feedback from there on is a new task.
++  `lym loom decision rule` refuses there, and a change to the work is filed as the next bullet says.
++  A call that asks for no change, such as accepting a gap, is recorded with `--no-change`, and no agent is notified of it.
++  PR-Review has fixers that can act on a ruling, so that row takes rulings as before.
++  On a recipe whose scope never closes, such as the hardener's, the same holds at Describe.
+ - Work the run does not do is filed as a board note in the task's project with `lym board upsert` and kind note,
+   titled by the work and with the module labels of what it changes, never as a change to this task.
+   That holds for the operator's feedback after the scope closed, and for a folded call a send-back would have recorded again.
+diff --git a/docs/overview.md b/docs/overview.md
+index 3ca6a20f5..fc0aa1b15 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1755,6 +1755,7 @@ User-facing modules each get one `lym <module>` namespace:
+   or once that segment has run, until its Finalize row; a later call on how the run goes on becomes a ruling recorded with `decision rule`,
+   and work outside the run becomes a board note in the task's project.
+   `decision rule` sends each live agent one notice quoting the ruling.
++  At the Describe row, where no agent can change the work any more, it takes only a call with `--no-change`, and sends no notice.
+   `decision add` still takes a `bug` entry's record titled `No test seam` or `No bug fixed` that changes nothing else.
+   At a Code-Review decision escalation, `lym loom circling continue --in-scope <finding-id>` rules a finding the record already asks for in scope,
+   and the next round's fixer takes it.
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index e7e5af321..481147f10 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -101,7 +101,7 @@ const (
+ 	decisionWayNoticeTooLong   = "way forward: shorten the decision or rationale, put the detail in a file and name that file in the entry"
+ 	decisionWayLock            = `way forward: re-run the verb; nothing was written`
+ 	decisionWayJudgeOpen       = `way forward: re-run the call once Drift-Verify has ended its judge session: wait for a running judge, or run "lym loom resume" when the row is halted; or record the decision now without --amends-plan and without a PATTERN change; nothing was written`
+-	decisionWayScopeClosed     = `way forward: record a call on how the run goes on with "lym loom decision rule", and file only work the run does not do as a board note in the task's project with "lym board upsert" and kind note; at a Code-Review decision escalation, rule a finding the record already asks for in scope with "lym loom circling continue --in-scope <finding-id>"; nothing was written`
++	decisionWayScopeClosed     = `way forward: record a call on how the run goes on with "lym loom decision rule", and file only work the run does not do as a board note in the task's project with "lym board upsert" and kind note; at a Code-Review decision escalation, rule a finding the record already asks for in scope with "lym loom circling continue --in-scope <finding-id>"; at the Describe row "lym loom decision rule" takes only a call that asks for no change, with --no-change, and a change to the work is a board note for a new task; nothing was written`
+ 
+ 	replaceWayRebuild   = `way forward: re-read the record, rebuild the --from file from it and re-run "lym loom decision replace" with the sha256 of the record you read as --base-sha256`
+ 	replaceWayAdd       = `way forward: record the call with "lym loom decision add"`
+diff --git a/internal/loomcli/decisioncmd.go b/internal/loomcli/decisioncmd.go
+index 03e64208a..a9c6656a7 100644
+--- a/internal/loomcli/decisioncmd.go
++++ b/internal/loomcli/decisioncmd.go
+@@ -17,8 +17,8 @@ func (c *loomCLI) decisionCmd() *cobra.Command {
+ 		Long: `decision holds the verbs through which a design call made after the Discussion
+ ended is recorded in the decision record. "decision add" records it,
+ "decision replace" folds, changes or withdraws earlier calls, "decision rule"
+-records a call made once the task's scope closed, and "decision store"
+-re-copies the committed record onto the run's board entry.
++records a ruling on how the run goes on, and "decision store" re-copies the
++committed record onto the run's board entry.
+ 
+ The verb takes an optional slug naming the task worktree. A task worktree
+ addresses itself; from the prime the slug is required. On a beam,
+@@ -71,7 +71,9 @@ name that narrower run.
+ From the first Code-Review round until Finalize only a bug's "No test seam" or
+ "No bug fixed" entry that changes nothing else is taken: record any other call
+ with "decision rule", or rule an asked-for finding in with
+-"lym loom circling continue --in-scope <id>".
++"lym loom circling continue --in-scope <id>". At the Describe row "decision
++rule" takes only a call with --no-change, and a change to the work is a board
++note for a new task.
+ 
+ --amends-plan also records the title in the plan amendment record; it needs an
+ approved plan. Then run "lym loom goto --to Plan-Burler-Review", then resume.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 5d671c643..5d04b0c94 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -64,6 +64,9 @@
+ // `decision rule` takes the callers `decision add` takes with `--by parent` or `--by operator`;
+ // the arbiter call writes an arbiter's own rulings.
+ // `decision rule` posts a notice quoting the ruling to the run's live agents.
++// At the Describe row, where no agent can change the work any more, it refuses a call without `--no-change`.
++// It records one with the flag there and posts no notice.
++// Both hold at that row whether or not the task's scope is closed.
+ // A chain that cannot be read still admits the orch the run's notices go to, here and at `parent-review answer`.
+ // `decision add`, `replace` and `store` refuse a raddle run, naming the goto or the filed parts.
+ // Some recipes write the record in a Record-Write row, or in a Record-Seed row in place of a record row.
+diff --git a/internal/loomcli/parentreview.go b/internal/loomcli/parentreview.go
+index 5a55d5bd4..1659e7dcb 100644
+--- a/internal/loomcli/parentreview.go
++++ b/internal/loomcli/parentreview.go
+@@ -156,7 +156,7 @@ func parentReviewWayDecision(slug string, parent hubgeom.Parent, parentErr error
+ 	if parentErr == nil && parent.Name != "" {
+ 		who = "the run's parent orch " + parent.Name
+ 	}
+-	return fmt.Sprintf(`way forward: a call the parent still wants made goes in with "lym loom decision add %s --by parent", run by %s; once the task's scope is closed, as from Code-Review on, record it instead as a ruling with "lym loom decision rule %[1]s --by parent", and file only work the run does not do as a board note in the task's project`, slug, who)
++	return fmt.Sprintf(`way forward: a call the parent still wants made goes in with "lym loom decision add %s --by parent", run by %s; once the task's scope is closed, as from Code-Review on, record it instead as a ruling with "lym loom decision rule %[1]s --by parent", and file only work the run does not do as a board note in the task's project; at the Describe row "lym loom decision rule" takes only a call that asks for no change, with --no-change, and a change to the work is a board note for a new task`, slug, who)
+ }
+ 
+ // parentAnswerRefusalText returns the refusal text of an answer to the ask numbered number that refusal turned down.
+@@ -369,7 +369,8 @@ answer refused. A call the parent still wants made after a refusal goes in with
+ "lym loom decision add <slug> --by parent"; once the task's scope is closed, as
+ from Code-Review on, it is recorded instead as a ruling with "lym loom decision
+ rule <slug> --by parent", and only work the run does not do is filed as a board
+-note in the task's project.
++note in the task's project. At the Describe row "decision rule" takes only a
++call with --no-change, and a change to the work is a board note for a new task.
+ 
+ The callers are every orch on the run's beam chain, read at call time, the
+ orch strand the ask went to, and the operator's own unnamed shell; the strand
+diff --git a/internal/loomcli/ruling.go b/internal/loomcli/ruling.go
+index ea8fdd312..17c199888 100644
+--- a/internal/loomcli/ruling.go
++++ b/internal/loomcli/ruling.go
+@@ -1,7 +1,7 @@
+-// ruling.go implements `lym loom decision rule`, which records a call made on a run once its task's scope closed.
++// ruling.go implements `lym loom decision rule`, which records a ruling on how a run goes on.
+ // It also holds the recorder the arbiter call writes its rulings through, and the landing's section that lists them.
+ // Every write goes into the decision record's `## Rulings` section under the run's decision lock.
+-// A `decision rule` call also sends the run's live agents a notice quoting the ruling.
++// A `decision rule` call also sends the run's live agents a notice quoting the ruling, except at the Describe row.
+ 
+ package loomcli
+ 
+@@ -20,17 +20,21 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+ // rulingInput holds the flag values of one `decision rule` call.
++// noChange says the call asks for no change to the work.
+ type rulingInput struct {
+ 	by       string
+ 	call     string
+ 	finding  string
+ 	followUp string
++	noChange bool
+ }
+ 
+ // decisionWayRuleOpenScope is the way forward of a ruling on a run whose scope is still open.
+@@ -101,7 +105,8 @@ func rulingID(by, finding, call string) string {
+ // It then sends the run's live agents a notice quoting the ruling, and reports who got it on the envelope.
+ // It refuses a --by other than parent or operator, an empty call and a caller the decision verbs refuse.
+ // It also refuses a call too long for the notice.
+-// It refuses a run whose scope is still open, where the call is a decision instead.
++// At the Describe row it refuses a call without in.noChange, and records one with it without a notice.
++// At every other row it refuses a run whose scope is still open, where the call is a decision instead.
+ func decisionRuleVerb(out io.Writer, slug string, deps decisionDeps, in rulingInput) int {
+ 	refuse := func(format string, args ...any) int {
+ 		return output.Err(out, fmt.Sprintf("loom: %s rule: ", decisionGroup)+fmt.Sprintf(format, args...))
+@@ -131,11 +136,15 @@ func decisionRuleVerb(out io.Writer, slug string, deps decisionDeps, in rulingIn
+ 	if found {
+ 		currentRow = st.CurrentProducer
+ 	}
++	row := loomcore.JudgeRulingRow(currentRow, loomshed.NameDescribe, in.noChange)
++	if row.Refusal != "" {
++		return refuse("%s", row.Refusal)
++	}
+ 	closed, err := deps.scopeClosed(currentRow)
+ 	if err != nil {
+ 		return refuse("read where the run's scope closes: %s; %s", err, decisionWayLock)
+ 	}
+-	if !closed {
++	if !closed && row.Notify {
+ 		return refuse("the run stands at %s, where the task's scope is open; %s", cmp.Or(currentRow, "no row"), decisionWayRuleOpenScope)
+ 	}
+ 
+@@ -149,7 +158,7 @@ func decisionRuleVerb(out io.Writer, slug string, deps decisionDeps, in rulingIn
+ 		FollowUp: strings.TrimSpace(in.followUp),
+ 	}
+ 	line := decisionRuleNoticeLine(deps.recordPath, ruling)
+-	if !noticeFits(deps, line) {
++	if row.Notify && !noticeFits(deps, line) {
+ 		return refuse("the ruling notice would pass the line creel delivers in one hook field; %s", decisionWayRuleTooLong)
+ 	}
+ 	if err := writeRulings(deps.recordPath, []discussionparser.Ruling{ruling}, deps.commit); err != nil {
+@@ -161,14 +170,17 @@ func decisionRuleVerb(out io.Writer, slug string, deps decisionDeps, in rulingIn
+ 		}
+ 		return refuse("%s; %s", err, decisionWayRuleWrite)
+ 	}
+-	var halted shedengine.State
+-	if found && st.State != shedengine.StateRunning {
+-		halted = st.State
+-	}
+-	notified, heldBack, noticeErrors := notifyLiveRuns(deps, halted, nil, func(string, bool) []string { return []string{line} })
+-	// The shared reasons promise that a re-entry delivers added entries, which no re-entry does for a ruling.
+-	for i := range heldBack {
+-		heldBack[i].Reason = fmt.Sprintf("the run is %s, so this strand's run has ended and waking it would start work no run owns", halted)
++	notified, heldBack, noticeErrors := []string{}, []decisionNoticeHeldBack{}, []decisionNoticeError{}
++	if row.Notify {
++		var halted shedengine.State
++		if found && st.State != shedengine.StateRunning {
++			halted = st.State
++		}
++		notified, heldBack, noticeErrors = notifyLiveRuns(deps, halted, nil, func(string, bool) []string { return []string{line} })
++		// The shared reasons promise that a re-entry delivers added entries, which no re-entry does for a ruling.
++		for i := range heldBack {
++			heldBack[i].Reason = fmt.Sprintf("the run is %s, so this strand's run has ended and waking it would start work no run owns", halted)
++		}
+ 	}
+ 	return output.Ok(out, noticeOutcome(map[string]any{
+ 		"slug":          slug,
+@@ -184,11 +196,12 @@ func decisionRuleCmd(st *decisionState) *cobra.Command {
+ 	var in rulingInput
+ 	cmd := &cobra.Command{
+ 		Use:         "rule [<slug>]",
+-		Short:       "record a call made on the run once its task's scope closed",
++		Short:       "record a ruling on how the run goes on",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `rule records a call on how the run goes on once its task's scope closed, from
+-its first Code-Review round on, such as keeping a change, reverting one or
+-accepting a gap. It writes the call as a block of the decision record's
++		Long: `rule records a call on how the run goes on, such as keeping a change,
++reverting one or accepting a gap, once its task's scope closed at its first
++Code-Review round, or with --no-change at the Describe row.
++It writes the call as a block of the decision record's
+ "## Rulings" section, which the run's agents and reviewers read, and commits
+ the record. It then sends the run's live agents a notice quoting the ruling,
+ and refuses a --call too long for that notice.
+@@ -198,8 +211,14 @@ task's project, titled by the work, with the module labels of what it changes;
+ --follow-up names that note in the ruling. A second call with the same --by,
+ --finding and --call rewrites the first.
+ 
++At the Describe row no agent can change the work any more, so the call is
++refused: a change to the work is a board note for a new task. --no-change says
++the call asks for no change, such as accepting a gap; at Describe it is then
++recorded and no agent is notified. At every other row the flag changes nothing.
++
+ It refuses while the scope is open, where "decision add" records the call,
+-and takes the callers "add" takes, with --by parent or operator.
++except at the Describe row, which answers as above whether or not the scope
++is open. It takes the callers "add" takes, with --by parent or operator.
+ 
+ Example:
+   lym loom decision rule <slug> --by parent --finding D2 --call "keep the guard the diff adds"`,
+@@ -216,6 +235,7 @@ Example:
+ 	cmd.Flags().StringVar(&in.call, "call", "", "the ruling, in one line")
+ 	cmd.Flags().StringVar(&in.finding, "finding", "", "the id of the review finding the ruling settles, when it settles one")
+ 	cmd.Flags().StringVar(&in.followUp, "follow-up", "", "the slug and title of the board note that carries the work the ruling leaves outside the run")
++	cmd.Flags().BoolVar(&in.noChange, "no-change", false, "the ruling asks for no change to the work, which the Describe row requires")
+ 	return cmd
+ }
+ 
+@@ -234,6 +254,6 @@ func rulingsSection(recordPath string) func() (string, error) {
+ 		if err != nil || len(lines) == 0 {
+ 			return "", err
+ 		}
+-		return "## Rulings\n\nThe calls made on the run once its scope closed:\n\n" + strings.Join(lines, "\n"), nil
++		return "## Rulings\n\nThe rulings made on the run:\n\n" + strings.Join(lines, "\n"), nil
+ 	}
+ }
+diff --git a/internal/loomcli/ruling_test.go b/internal/loomcli/ruling_test.go
+index 82cf1ddb2..6c57b4848 100644
+--- a/internal/loomcli/ruling_test.go
++++ b/internal/loomcli/ruling_test.go
+@@ -2,6 +2,7 @@ package loomcli
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"os"
+ 	"slices"
+ 	"strings"
+@@ -12,7 +13,7 @@ import (
+ )
+ 
+ // TestDecisionRuleVerb pins that a ruling on a closed scope lands in the record's Rulings section and is committed.
+-// The run's live agent gets a notice quoting it, and the landing's Rulings section lists it.
++// The run's live agent gets a notice quoting it, except at Describe, and the landing's Rulings section lists it.
+ // It also pins each refusal, which writes, commits and posts nothing.
+ // A refused write names no commit way forward.
+ func TestDecisionRuleVerb(t *testing.T) {
+@@ -25,14 +26,23 @@ func TestDecisionRuleVerb(t *testing.T) {
+ 		in   rulingInput
+ 		// record, when set, replaces the decision record the run starts from.
+ 		record string
++		// row is the row the run stands at, reviewRow when empty.
++		row string
+ 		// openScope leaves the run's scope open at its row.
+ 		openScope bool
+ 		// wantErr is the refusal the verb answers, empty for a recorded ruling.
+ 		wantErr string
+ 		// wantNot is text the refusal must not contain.
+ 		wantNot string
++		// wantSilent expects a recorded ruling to notify no agent.
++		wantSilent bool
+ 	}{
+ 		{name: "ParentRulesOnAClosedScope", in: rulingInput{by: "parent", call: "keep  the guard", finding: " D2 "}},
++		{name: "PRReviewStillTakesARuling", in: rulingInput{by: "parent", call: "keep the guard", finding: "D2"}, row: "PR-Review"},
++		{name: "DescribeRefusesACallThatMayAskForAChange", in: rulingInput{by: "parent", call: "keep the guard"}, row: "Describe", wantErr: "the run stands at Describe, where no agent can change the work any more; way forward: file a change"},
++		{name: "DescribeRecordsANoChangeCallSilently", in: rulingInput{by: "parent", call: "keep the guard", finding: "D2", noChange: true}, row: "Describe", wantSilent: true},
++		{name: "DescribeRefusesOnAnOpenScope", in: rulingInput{by: "parent", call: "keep the guard"}, row: "Describe", openScope: true, wantErr: "the run stands at Describe, where no agent can change the work any more; way forward: file a change"},
++		{name: "DescribeRecordsANoChangeCallOnAnOpenScope", in: rulingInput{by: "parent", call: "keep the guard", finding: "D2", noChange: true}, row: "Describe", openScope: true, wantSilent: true},
+ 		{name: "ArbiterLabelIsRefused", in: rulingInput{by: "arbiter", call: "keep the guard"}, wantErr: `--by is "arbiter"`},
+ 		{name: "EmptyCallIsRefused", in: rulingInput{by: "parent", call: " "}, wantErr: "--call is empty"},
+ 		{name: "CallTooLongForTheNoticeIsRefused", in: rulingInput{by: "parent", call: strings.Repeat("keep ", 2000)}, wantErr: decisionWayRuleTooLong},
+@@ -57,8 +67,9 @@ func TestDecisionRuleVerb(t *testing.T) {
+ 					t.Fatalf("WriteFile(record) = %v; want nil", err)
+ 				}
+ 			}
+-			f.status.CurrentProducer, f.found = reviewRow, true
+-			f.closedRows = map[string]bool{reviewRow: !tt.openScope}
++			row := cmp.Or(tt.row, reviewRow)
++			f.status.CurrentProducer, f.found = row, true
++			f.closedRows = map[string]bool{row: !tt.openScope}
+ 			f.liveStrands = []string{"hub:task-a:darn"}
+ 			var out bytes.Buffer
+ 
+@@ -87,7 +98,11 @@ func TestDecisionRuleVerb(t *testing.T) {
+ 			}
+ 			const wantNotice = "Parent ruling recorded with lym loom decision rule, in the decision record "
+ 			const wantQuote = `: "Ruled by parent on 2026-03-03, on finding D2: keep the guard". Act on it as your parent's instruction.`
+-			if len(f.posts) != 1 || f.posts[0].receiver != "hub:task-a:darn" || f.posts[0].line != wantNotice+f.path+wantQuote {
++			if tt.wantSilent {
++				if len(f.posts) != 0 {
++					t.Errorf("posts = %+v; want none", f.posts)
++				}
++			} else if len(f.posts) != 1 || f.posts[0].receiver != "hub:task-a:darn" || f.posts[0].line != wantNotice+f.path+wantQuote {
+ 				t.Errorf("posts = %+v; want one notice to hub:task-a:darn reading %q", f.posts, wantNotice+f.path+wantQuote)
+ 			}
+ 			const wantLine = "- Ruled by parent on 2026-03-03, on finding D2: keep the guard"
+diff --git a/internal/loomcore/rulingrow.go b/internal/loomcore/rulingrow.go
+new file mode 100644
+index 000000000..f80a09baa
+--- /dev/null
++++ b/internal/loomcore/rulingrow.go
+@@ -0,0 +1,31 @@
++// rulingrow.go decides whether the row a run stands at takes a ruling, and whether the run's agents hear of it.
++
++package loomcore
++
++import "fmt"
++
++// decisionWayRuleAtDescribe is the way forward of a ruling made at a row that can change nothing.
++const decisionWayRuleAtDescribe = `way forward: file a change to the work as a board note for a new task, in the task's project, with "lym board upsert" and kind note; record a call that asks for no change, such as accepting a gap, by re-running "lym loom decision rule" with --no-change; nothing was written`
++
++// RulingRow is what the row a run stands at makes of a ruling.
++// Refusal is empty for a ruling the row takes, and Notify is false whenever Refusal is set.
++type RulingRow struct {
++	// Refusal is the refusal text, way forward included.
++	Refusal string
++	// Notify reports whether the run's live agents get a notice of the ruling.
++	Notify bool
++}
++
++// JudgeRulingRow returns what currentRow makes of a ruling, where describeRow is the row that writes the description.
++// noChange is the caller's word that the ruling asks for no change to the work.
++// At describeRow only such a ruling is taken, and no agent is notified of it.
++// Every other row takes any ruling and notifies.
++func JudgeRulingRow(currentRow, describeRow string, noChange bool) RulingRow {
++	if currentRow != describeRow {
++		return RulingRow{Notify: true}
++	}
++	if noChange {
++		return RulingRow{}
++	}
++	return RulingRow{Refusal: fmt.Sprintf("the run stands at %s, where no agent can change the work any more; %s", currentRow, decisionWayRuleAtDescribe)}
++}
+diff --git a/internal/loomcore/rulingrow_test.go b/internal/loomcore/rulingrow_test.go
+new file mode 100644
+index 000000000..63330ecc9
+--- /dev/null
++++ b/internal/loomcore/rulingrow_test.go
+@@ -0,0 +1,34 @@
++// rulingrow_test.go covers which rows take a ruling and which notify the run's agents of it.
++
++package loomcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestJudgeRulingRow pins that the Describe row takes only a ruling that asks for no change, and notifies nobody.
++// A row on either side of it takes every ruling and notifies.
++func TestJudgeRulingRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const refusal = `the run stands at Describe, where no agent can change the work any more; way forward: file a change to the work as a board note for a new task, in the task's project, with "lym board upsert" and kind note; record a call that asks for no change, such as accepting a gap, by re-running "lym loom decision rule" with --no-change; nothing was written`
++	tests := []struct {
++		row      string
++		noChange bool
++		want     loomcore.RulingRow
++	}{
++		{"Describe", false, loomcore.RulingRow{Refusal: refusal}},
++		{"Describe", true, loomcore.RulingRow{}},
++		{"Code-Bouncer", false, loomcore.RulingRow{Notify: true}},
++		{"PR-Review", false, loomcore.RulingRow{Notify: true}},
++		{"PR-Review", true, loomcore.RulingRow{Notify: true}},
++	}
++	for _, tt := range tests {
++		if got := loomcore.JudgeRulingRow(tt.row, "Describe", tt.noChange); got != tt.want {
++			t.Errorf("JudgeRulingRow(%q, Describe, %v) = %+v; want %+v", tt.row, tt.noChange, got, tt.want)
++		}
++	}
++}
