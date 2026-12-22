@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:17:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:17:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 model-bench-5-6
+
+- 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
 
 ## test-cut-landing-fabric
 
