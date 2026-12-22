@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | Discussion-Write | neve | `B [2]` | 39m<br>39m | testkit, landing, fabric, git |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (17)
 
 Owner `neve`
 
@@ -138,10 +138,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) |  | 2h<br>2h | loom, webster |
 
-### Enhancements (3)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>59m | codex, shuttle |
 | E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 3h<br>59m | lint, docs |
-| E4 |  | **Remove lymtemp.writeSessionOwner with SessionDir or give it a caller**<br>• no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir | [`lymtemp-writeowner-unused`](design-lymtemp-writeowner-unused.md) |  |  | 58m<br>58m | cwd |

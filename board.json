@@ -761,24 +761,6 @@
       "project": "peer-machines"
     },
     {
-      "id": 3245,
-      "handle": "E4",
-      "slug": "lymtemp-writeowner-unused",
-      "title": "Remove lymtemp.writeSessionOwner with SessionDir or give it a caller",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "cwd"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir",
-      "body": "`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) reports that no main package reaches\n`internal/lymtemp.writeSessionOwner` (`internal/lymtemp/session.go`).\nIts one caller is `lymtemp.SessionDir`, which no main reaches either.\n\nRemove it, together with `SessionDir`, or give it its first caller.\n",
-      "created": "2026-12-22T16:52:51Z",
-      "revised": "2026-12-22T16:52:51Z"
-    },
-    {
       "id": 3248,
       "handle": "T7",
       "slug": "revert-landing-fabric-cut",
