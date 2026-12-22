@@ -1,60 +1,55 @@
-# Admit a run's agent by what its row spent on earlier runs
+# A fresh auto launch waits for an account with room for its whole session
 
-Until now, account admission judged a fresh launch by the account's forecast burn over the pacing horizon: the used percentage plus every running session's measured rate, the new one's included, over the next hour.
-That forecast says nothing about how much the agent being admitted will use before it finishes.
-An agent admitted late in a five-hour or weekly window could hit the usage limit partway through its row.
+Account admission judged a fresh launch by the account's forecast burn over `claude.pacing.horizon`, one hour by default.
+An agent admitted late in a five-hour or weekly window could therefore meet the usage limit partway through its work and stop mid-row.
+A fresh launch in a task worktree on `auto` is now also judged by how long its own session is expected to run.
 
-Each spawned agent of a run is now judged on its own, by what earlier agents of the same row spent:
+## Behaviour
 
-- Every status line sample shares the five-hour window's rise among the sessions active on the account, as the measured rates already do.
-  Each share is added to the session's entry in a new machine-wide agent usage log (`agent-usage.json` beside the session ledger).
-  The entry records the session's account, kind (its row name), run recipe and run profile, and is kept for 30 days.
-- To get the recipe and profile to the status line, the engine is told the worktree's run identity through a new `shuttleengine.Worktree.Run`.
-  `hubgeom.EngineWorktree` reads it from the run's `_lym/usage/run.json`.
-  A launch of a run passes it to `lym claude statusline` as `--recipe` and `--profile`, and the session ledger entry carries both.
-- Before a launch, each candidate account looks up the ended earlier sessions of the same row that ran on it in runs of the same recipe and profile.
-  If there are at least `claude.pacing.estimate_minimum_runs` of them (default 3), the estimate is the mean points and mean duration of the newest of them, at least ten.
-  The new session then adds that estimate in place of its rate.
-  If the session is estimated to run past a window's reset, only the share it spends before the reset counts.
-- With an estimate, the five-hour forecast must stay within `claude.pacing.five_hour_target`.
-  The seven-day forecast must also stay within its limit, after converting the estimate at the account's measured seven-day points per five-hour point.
-  The refusal names the estimate, such as `five_hour forecasts 100% with the session estimated at 50 points from 3 earlier runs, over the target of 95%`.
-- A row with fewer earlier sessions, a session of no run and a run with no identity record yet fall back to the old rate forecast.
-  A launch refused on every account waits for room exactly as a refused launch did before, through the existing launch-room wait.
+- Each session of a run that ends done adds its span, start to end, to the hub's session history.
+  A span is keyed by the run's recipe and profile, the row the run was at and the session's role.
+  The history keeps the ten newest spans per key.
+- Before a fresh launch asks for account room, the runner's launch estimate reads the median span of the launch's key.
+  With fewer than three spans the time is unknown and admission is unchanged.
+- With a known time, `ReserveLaunchRoom` forecasts each window of an account to the session's expected end, or to the window's reset when that comes first.
+  The session's rate is added to the burn of the active launches and open reservations.
+  The five-hour window may reach at most `claude.pacing.five_hour_target`, and the seven-day window at most its limit of 100 %.
+- An account that admits by the horizon forecast but lacks that room is refused with a reason such as
+  `five_hour forecasts 114% by the end of the session's expected 4h00m, over the target of 95%`.
+  It ranks among the refusing accounts, so the pick takes another account with room.
+  With none, the launch waits for room as a refused launch already does, and the wait shows in the account overview with that reason.
+
+At 50 % used, four hours to the five-hour reset, 8 points an hour per session and one session running,
+the one-hour forecast admits a new session at 66 %.
+A session expected to run four hours forecasts 114 % and now waits.
 
 ## Design decisions
 
-- **Points are kept per account.** One agent spends a different share of each plan's window, so an account's estimate counts only sessions that ran on that account.
-  This means each account has to build up its own history before estimates apply there.
-- **The estimate is a mean, not a maximum.** A maximum over the newest runs would let one outlier refuse a row for a month.
-  The five-hour target's margin under the limit absorbs ordinary spread.
-- **The share is measured from the existing samples.** It is not converted from the run usage records' token counts or cost.
-  The window's limit is in percentage points, and no measured conversion from tokens or dollars to points exists.
-  The sample log already attributes points to active sessions, so the log reuses that sharing rule.
-- **A session counts as ended once its newest sample is older than the ten-minute active span.**
-  So a running session never counts toward its own row's estimate.
-- **The pick order's `window_room` factor still scores by rate.** The estimate decides admission and the shown forecast; it does not reorder admitting accounts.
-- Dobby's reservation at a run's start usually comes before the run's identity record is written, so that first judgment uses the rate.
-  Every later launch in the run is judged by its row's estimate.
+- The estimate is a time, not a percentage.
+  The usage records hold tokens and cost, which do not convert to window points;
+  the account's sample log already measures points an hour per kind and model.
+  Expected time multiplied by that rate gives the session's points in the account's own measure.
+- The spans are wall-clock time, including idle waits such as a session waiting for a reply.
+  That overstates a session's burn, so the check errs towards waiting rather than towards a stop at the limit.
+- The fit check is added to the horizon forecast, never put in its place.
+  A session shorter than the horizon is judged as today, so the change never admits a launch today's forecast refuses.
+- The key adds the session's role to the row, recipe and profile, because a row's producer and its fixers run for different lengths.
+  The row is the run's current row as the run's status names it, the same value the session usage record stores.
+- Only sessions that ended done add a span: a stopped, timed-out or died session tells nothing of how long its work takes.
+- The history lives under the hub's board-level `.lym`, at `usage/session-history.json`, as a cache a fresh machine starts without.
+  It is per hub, since one project's rows run for other lengths than another's.
+  It is written at session end, so judging a launch reads one small file and no archived records.
+- `shuttleengine` gains `Runner.SetLaunchEstimate`, and `LaunchRoomKeeper.ReserveLaunchRoom` takes the expected time.
+  Every runner that records session usage also sets the estimate, from `shedadapters.LaunchEstimator`.
+- The run's first launch still takes the reservation made when its run started, unjudged by its expected time, as before.
+  A launch under a letter, a resume, and orch or operator sessions still never wait.
 
-## Not run
+## To check by hand
 
-No test of this change has been run.
-The new and changed cases are rows or assertions in existing tests:
-
-- `TestAccountForecast_Refusal`: estimate refuses, estimate admits, too few runs of the kind, share before the reset, seven-day limit.
-- `TestClaude_RecordStatusLineStampsTheLedger`: the agent usage log's points, first and last sample, and the ledger entry's recipe and profile.
-- `TestClaude_ReserveLaunchRoom`: a new subtest where an account with no room for the row's estimate is passed over, and another profile's runs estimate nothing.
-- `TestLoadConfig`: the template value.
-
-To check by hand:
-
-- After deploying, look at `agent-usage.json` under `claude-accounts` in the per-user lym state directory once a run has worked for a few minutes.
-  Its entries should carry the run's recipe and profile.
-- A session launched by this build passes `--recipe` and `--profile` to its status line.
-  An older binary taking over a running session's status line after a revert rejects those flags until the session is relaunched.
+- `fitOrder` in `internal/shuttleengine/claudeengine/pickorder.go` moves accounts refused by the fit check behind the admitting ones with a stable sort.
+  Check that blocked accounts stay last and that the pick record lists the fit refusal as the candidate's reason.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** claudeengine
+**Blast radius:** shuttle
