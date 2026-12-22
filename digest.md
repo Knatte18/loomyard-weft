@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:37:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:37:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## session-prices-and-spans
 
+- 12-22 14:37 settle by ly:RELAY: handed question #10801 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: connect a farm to the farm listener of peer septim, from the farm machine or a shell there, so that the darn verify gate of session-prices-and-spans can run again. The run reports that go vet passed, no tier1 test ran and there is no code finding to fix. Neither the board entry nor the decision record says anything about farms, so the records give nothing to answer with.
 - 12-22 14:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
