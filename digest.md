@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:21:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:21:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 session-prices-and-spans
+
+- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## T7 decision-rule-at-describe
 
