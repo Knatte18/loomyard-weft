@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 16:22 UTC; every age below is as of then.
+Rendered 2026-12-22 16:23 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (5)
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 58m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 59m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -39,7 +39,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | Darn-Write | neve | `B [2]` | 45m<br>45m | shuttle, git, cli, docs |
 | T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 45m<br>45m | cli, docs |
-| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 45m<br>45m | gate, cli, docs |
+| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 45m<br>45m | gate, cli, docs |
 
 ### Layer A (1)
 
