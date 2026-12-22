@@ -1,6 +1,6 @@
 # Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks
 
-`tent-out-3-code-runs` · Task · enhancement, gate, cli, docs · running · Darn-Write
+`tent-out-3-code-runs` · Task · enhancement, gate, cli, docs · running · Drift-Verify
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes the tent around code that lym runs.

@@ -1,6 +1,6 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-22 15:48 UTC; every age below is as of then.
+Rendered 2026-12-22 16:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-cut`](design-test-cut.md) · Age 3d · Owner `neve`
@@ -21,4 +21,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | `draft` **Cut the landing and fabric tests a second time, below their size before the first round**<br>• `beam: gate_host local` | [`test-cut-landing-second-round`](design-test-cut-landing-second-round.md) | darn · solid | T16 |  |  | 9m<br>9m | testkit |
+| T23 | `draft` **Cut the landing and fabric tests a second time, below their size before the first round**<br>• `beam: gate_host local` | [`test-cut-landing-second-round`](design-test-cut-landing-second-round.md) | darn · solid | T16 |  |  | 21m<br>21m | testkit |
