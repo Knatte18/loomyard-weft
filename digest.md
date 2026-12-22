@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:02:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:03:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 gitshim-commit-speed
+
+- 12-22 16:03 board-write by ly:orch: removed F1 gitshim-commit-speed, because Operator 2026-12-22: delete it now; the git shim it would speed up is being removed from Loomyard
 
 ## test-cut-landing-fabric
 
