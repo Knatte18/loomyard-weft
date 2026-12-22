@@ -1,60 +1,65 @@
-# Remove the git shim, the strand broker and the host git
+# Remove the git shim, the strand broker and the host git behind them
 
-Tenting is leaving Loomyard, and this change removes the way out of a tent.
-A session inside a tent reached git's write commands, the terminal server, a sandbox hub and a host-run merge through three parts that existed for it alone:
+All tenting is leaving LoomYard, and a new tenter is being designed in a repository of its own.
+This change removes the ways a tented session had of getting work done on the host.
+Nothing replaces them.
+The removed code stays readable at the tag `before-tenting-removal`.
 
-- the git shim: `internal/gitshim`, `internal/gitshimcli` and the `shim` value of `shuttle.tenting`;
-- the strand broker: `internal/strandbroker`, creel's `broker-*` verbs, `lym loom broker-run`, `lym shuttle join`, and the tented branches of the loom, webster, reed, orch, shuttle, fabric and sandbox commands;
-- the host git the broker ran: the `host*` and `tentrecords` files of `internal/fabricengine`, `internal/fabriccore/hostrun.go`, the own-branch code of `internal/gitrepo`, the file access in `internal/fsx` and `internal/lock` that follows no symlink, and the check at a session's start that the host git policy is approved.
+Set `tenting` to `off`, and end or restart every session started under `shim` or `true`, before installing this build.
+A hub that goes on using `tenting: true` must also install the shipped policy as its `_tenter/grants.yaml` and approve it.
+The installed one declares `git_shim_dir`, which `lym` no longer fills,
+and tenter refuses a declared placeholder with no value, so sessions and code runs under it do not start.
 
-The removed code is readable at the tag `before-tenting-removal`.
+## What goes
 
-## What is kept
+- `internal/gitshim`, `internal/gitshimcli` and `lym gitshim`.
+- `internal/strandbroker`, the broker requests over creel's socket, `lym shuttle join`,
+  and the tented branches of the commands that sent those requests.
+- The host git that only the shim and the broker reached, in `internal/fabricengine`, `internal/fabriccore`,
+  `internal/gitrepo` and `internal/gitexec`, and the session-start check that the host git policy is approved.
+- The `shim` value of the `tenting` switch, on reed's status bar and in the hub view too.
 
-Nothing outside a tent used the broker or the shim, so no part of either is kept.
-The broker's one use in the farm listener placed tented callers only.
+No use of the broker was found outside a tent or the shim, so no part of it is kept.
+Outside a tent, commands are meant to behave as before.
+The rest of `internal/tenting` stays for later removal, as does tenting of the code that `lym` itself runs.
 
-Two functions shared a file with the removed code and still have a use, so they moved to files of their own with unchanged behaviour:
+## What changes in behaviour
 
-- `MergeTreeStages`, now in `internal/gitrepo/mergetree.go`, which the landing chain in `internal/fabricengine` uses.
-- `InCodeStore`, now in `internal/tenting/codestore.go`, which `lym fabric` uses to refuse writes to the code store inside a tent.
+- A config that still holds `tenting: shim` loads and reads as `off`, without rewriting the file or warning.
+  Those sessions lose the shim's rules on what their git may write.
+- `tenting: true` still starts sessions inside tenter, but such a session can do much less.
+  It cannot write the code store or the records store, and nothing on the host writes them for it,
+  so it cannot commit its code or its records.
+- Commands that reach reed's tmux server no longer go through the broker from inside a tent,
+  and are no longer refused up front with a message naming the host shell.
+  A tented session therefore cannot start a session (`lym shuttle run`, `lym webster run`, `lym loom start`)
+  or end one (`lym reed remove`, `lym orch stop`).
+- Some of those commands now act before they fail.
+  `lym reed down`, `lym batten cancel`, a pair's teardown and `lym beam stop --all` belong in a host shell.
+  Run inside a tent, reed's down ignores a failed kill and can delete the worktree's `reed.json`
+  while the session keeps running, and report success.
+  This is read from the code; no tent was started.
+- `lym sandbox` inside a tent runs its row in the tent instead of on the host.
+- The farm listener refuses every gate call from a tented process, including one for that process's own worktree.
 
-Their tests, `TestMergeTreeStages` and `TestInCodeStore`, moved with them.
+## Check by hand
 
-## What changes outside a tent
+None of these was run.
 
-A command that had a tented and a plain branch keeps the plain one, with the same behaviour. The differences are:
-
-- `shuttle.tenting` takes `true` or `false`. A config that still holds `shim` reads as off, so an old file does not stop a session. The status bar and the hub view lose their `shim` button.
-- git started by the creel daemon creates reflogs as git does everywhere else. They were off only because a confined session could plant a symlink where a new one would go.
-- A session that started with `shim` and is resumed after this change still has the old shim directory first on its PATH, where `git` now fails. Start such a session anew.
-
-## What changes inside a tent
-
-`shuttle.tenting: true` still starts sessions in a tent, but such a session has no way left to write git or reach the terminal server:
-
-- The merge steps of `lym fabric` are refused there, like its other verbs that write the code store.
-- The reed, loom, orch, beam, batten and burler verbs that used the broker, or were refused by name, now take the plain path and fail where the tent blocks the terminal server's socket.
-- The farm listener refuses every tented gate call.
-- The shipped agent policy no longer declares `git_shim_dir`. A hub whose approved copy still declares it is refused at a tented start until the operator installs and approves the shipped policy.
-
-The rest of `internal/tenting`, `lym tenter` and the wrap around sessions and code runs stay for later changes.
-So does what protects without a tent: the overrides of a repository's hooks and program-naming config keys in `gitexec`, and the refusal of executable files in the worktree config layer.
-
-## The hardener sandbox test
-
-`TestSandboxVerbs` in `internal/hardencli` checks its refusals on the worktree the rest of the flow uses, instead of making a second one.
-The package had outgrown its cost baseline before this change, and now starts 313 processes instead of 340. Every assertion is kept.
-
-## Left on disk
-
-Nothing deletes the directories `git-shim`, `tenter-git` and `lym-host` under lym's per-user state directory, or the broker's run directories there. They are unused and can be removed by hand.
-
-## Not run
-
-No live LLM session was started inside a tent on this change.
+- Sessions already running with the shim on `PATH`, under `shim` or `true`:
+  their `git` script runs `lym gitshim`, which no longer exists, so every `git` call in them should fail.
+  Turning the switch from `shim` to `off` restarts none of them,
+  and a revival of a pane line stored under `shim` replays it with the shim still on `PATH`.
+- In a tented session, try the commands that end a session (`internal/reedcli`, `internal/orchcli`,
+  `internal/beamcli/hubstop.go`) and see what each does and leaves behind.
+- A hub that keeps `tenting: true`: after installing and approving the shipped policy, confirm that a session starts.
+- The board pull: confirm that no `HEAD` comparison made only for pulls run on the host remains
+  in `internal/fabricengine`.
+- `docs/design/gui/spec.md`: confirm that the tenting switch it describes offers no `shim` state.
+- `pattern/PATTERN-lym-files.md`: confirm that its summary line and temp-root rule name only the exception that remains.
+- `docs/overview.md`: confirm that each package in the tree has a line of its own.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** sessions
+**Blast radius:** fabric
