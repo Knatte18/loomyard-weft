@@ -1,6 +1,6 @@
 # Remove the tent around LLM sessions and retire shuttle.tenting
 
-`tent-out-4-sessions` · Task · enhancement, shuttle, cli, docs · draft
+`tent-out-4-sessions` · Task · enhancement, shuttle, cli, docs
 
 Depends on: [`tent-out-1-exits`](design-tent-out-1-exits.md), [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md)
 
