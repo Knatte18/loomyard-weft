@@ -79,12 +79,6 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 [`test-cut`](design-test-cut.md) · Age 3d · Owner `neve`
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 6m<br>6m | testkit |
-
 ### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -96,6 +90,12 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | T7 |  |  | 0m<br>0m | testkit, landing, fabric, git |
+
+### Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research |  |  |  | 7m<br>7m | testkit |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
