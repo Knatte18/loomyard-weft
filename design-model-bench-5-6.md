@@ -1,6 +1,6 @@
 # Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out
 
-`model-bench-5-6` · Task · research, claude · running · Drift-Baseline
+`model-bench-5-6` · Task · research, claude · running · Drift-Await
 
 Anthropic released Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`) on 2026-12-21.
 The aliases `opus` and `sonnet` in `models.yaml` follow the newest model, so lym's roles move to 5.6 unless they are pinned.
