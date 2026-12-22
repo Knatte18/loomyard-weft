@@ -1,6 +1,6 @@
 # Design a proper test cut of the landing, fabric and git packages
 
-`landing-fabric-cut-redo` · Task · enhancement, testkit, landing, fabric, git · starting · Seed-Child
+`landing-fabric-cut-redo` · Task · enhancement, testkit, landing, fabric, git · starting · Open-Window
 
 Depends on: [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md)
 
