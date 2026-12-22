@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T18:31:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T18:36:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 landing-fabric-cut-redo
+
+- 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
+- 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
+- 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
+- 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
 
 ## tent-out-4-sessions
 
@@ -32,12 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 lymtemp-sessiondir-unused
 
 - 12-22 17:51 board-write by ly:orch: removed E2 lymtemp-sessiondir-unused, because Operator approved 2026-12-22: tent-out-1-exits (5afef6179) already removed both functions
-
-## landing-fabric-cut-redo
-
-- 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
-- 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
 
 ## revert-landing-fabric-cut
 
