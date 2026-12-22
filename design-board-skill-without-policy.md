@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs · running · Darn-Write
+`board-skill-without-policy` · Task · enhancement, board, docs · running · Drift-Verify
 
 The operator approved this change in chat on 2026-12-22.
 
