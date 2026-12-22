@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 15:39 UTC; every age below is as of then.
+Rendered 2026-12-22 15:40 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 8d 4h left, until Dec 30 19:48 UTC; `B [2]` 5d 18h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 8d 4h left, until Dec 30 19:48 UTC; `B [2]` 5d 17h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -39,7 +39,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | Darn-Write | neve | `A [1]` | 2m<br>2m | shuttle, git, cli, docs |
 | T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | Darn-Write | neve | `A [1]` | 2m<br>2m | cli, docs |
-| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | starting · Open-Window | neve |  | 2m<br>2m | gate, cli, docs |
+| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | starting · Seed-IDE | neve |  | 2m<br>2m | gate, cli, docs |
 
 ### Layer A (1)
 
