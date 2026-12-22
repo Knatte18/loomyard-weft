@@ -827,12 +827,40 @@
       "body": "Agent `ly:session-prices-and-spans:darn` of run `session-prices-and-spans` asked, in its question #10801, for a step only the operator can take.\n\nThe step: `lym farm --probe (on the farm machine; fix what it lists), or connect the farm with: lym gate farm start (for a peer that serves as its own user: lym machine start). Then reply to ly:session-prices-and-spans:darn that a farm is connected, so it can run the gate again.`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-session-prices-and-dcfed26c\",\"status\":\"done\"}'`.\n",
       "created": "2026-12-22T14:37:20Z",
       "revised": "2026-12-22T14:37:20Z"
+    },
+    {
+      "id": 3235,
+      "handle": "F2",
+      "slug": "tent-commit-mailbox",
+      "title": "Lym commits for an agent in a tent, asked through a mailbox of files",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "shuttle",
+        "git",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [
+        "ten:tent-core"
+      ],
+      "isolated": false,
+      "brief": "The agent writes a request file in a listed directory; lym checks it, commits outside the tent and writes the answer back",
+      "body": "An agent in a tent of the new tenter can read git data and never write it, so lym makes its commits outside the tent.\nThe operator approved the way the agent asks for one on 2026-12-22: a mailbox of files.\n\n## How it works\n\n1. The policy lists a small mailbox directory under `write`, outside the repository, so it is never committed.\n2. The agent runs one command, such as `lym commit -m \"\u003cmessage\u003e\" \u003cpaths\u003e`, which writes a request file there and waits.\n3. Lym watches the directory from outside, checks the request and commits.\n4. Lym writes the answer beside it: the commit hash, or why it refused.\n5. The agent reads the answer and works on, so it can commit several times in one turn.\n\nTenter needs nothing new for this, since the mailbox is an ordinary writable directory.\n\n## What lym must hold to\n\n- A request is untrusted data: a message and paths inside the project, never free git arguments.\n- Lym opens a request only when it is a regular file, and follows no link, in the mailbox or in the paths.\n- Git outside the tent runs no hook, filter or nested repository of the tree the agent wrote.\n\n## Open until Loomyard takes the new tenter into use\n\n- Whether the agent's other lym commands, such as creel posts and board writes, go through the same mailbox.\n- Whether a request can also ask for a reset.\n",
+      "created": "2026-12-22T14:40:54Z",
+      "revised": "2026-12-22T14:40:54Z"
     }
   ],
   "prime_owner": "neve",
   "machines": {
     "14834fdb4adf6d09b6ec812ed05eb818": {
       "name": "neve"
+    }
+  },
+  "foreign_waits": {
+    "ten:tent-core": {
+      "handle": "F1",
+      "state": "open"
     }
   },
   "draft_status": true
