@@ -734,7 +734,7 @@
       "isolated": false,
       "brief": "",
       "body": "Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).\nThis task removes the machine side.\n\n## Remove\n\n- Tenter in `lym machine`: its install, check and setup steps in `internal/machinesetup` and `internal/machinecli`.\n- The restore-bytes measurement, `internal/restorebytes`, with its command.\n- The network document `docs/tenter-network.md` and its test package `internal/tenternetdoc`.\n- The tent judge of the sandbox hubs in `internal/sandboxhub`.\n- What only these parts use, in `internal/tenting` too.\n\n## Rules\n\n- Delete; build nothing in its place. Every other step of `lym machine` keeps its behaviour.\n- A machine that already has tenter installed keeps it: lym neither uninstalls it nor warns about it.\n- Before deleting a package, check that nothing outside tenting uses it; keep and name in the change description what something does use.\n- Delete from `internal/tenting` only what this cut leaves unused. The rest goes later.\n- Delete the tests, docs, PATTERN entries, contracts and stencil passages that describe the removed part. Add no test that something is gone.\n- Research records under `docs/research` and `docs/benchmarks` stay as they are.\n- The removed code stays readable at the tag `before-tenting-removal`.\n\n## Done when\n\nThe tree builds, its gates pass, and no code or current doc names the removed parts.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-22T15:37:44Z",
       "revised": "2026-12-22T15:37:44Z",
       "released": "2026-12-22T15:38:01Z",
