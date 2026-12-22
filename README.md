@@ -43,7 +43,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | starting · Worktree-Create | neve |  | 1h<br>1h | shuttle, cli, docs |
+| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | starting · Seed-Child | neve |  | 1h<br>1h | shuttle, cli, docs |
 
 ### Layer A (1)
 
@@ -148,7 +148,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>37m | codex, shuttle |
-| E2 |  | **Remove lymtemp.SessionDir or give it a caller**<br>• no main reaches lymtemp.SessionDir since the tent removals | [`lymtemp-sessiondir-unused`](design-lymtemp-sessiondir-unused.md) |  |  | 36m<br>36m | cwd |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>37m | lint, docs |
-| E4 |  | **Remove lymtemp.writeSessionOwner with SessionDir or give it a caller**<br>• no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir | [`lymtemp-writeowner-unused`](design-lymtemp-writeowner-unused.md) |  |  | 36m<br>36m | cwd |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>38m | codex, shuttle |
+| E2 |  | **Remove lymtemp.SessionDir or give it a caller**<br>• no main reaches lymtemp.SessionDir since the tent removals | [`lymtemp-sessiondir-unused`](design-lymtemp-sessiondir-unused.md) |  |  | 37m<br>37m | cwd |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>38m | lint, docs |
+| E4 |  | **Remove lymtemp.writeSessionOwner with SessionDir or give it a caller**<br>• no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir | [`lymtemp-writeowner-unused`](design-lymtemp-writeowner-unused.md) |  |  | 37m<br>37m | cwd |
