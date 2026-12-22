@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T19:14:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T19:15:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lym-long-lived-heap-cut
+
+- 12-22 19:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 18:09 settle by ly:orch: resume, because The halt is the step lym itself ended when the machine stopped on 2026-12-20; the operator lifted the hold on 2026-12-22 and the run is meant to go on, with a local gate
+- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 18:09 settle by ly:orch: hold lift, because Operator 2026-12-22: finish this run on Neve while the farm is away
+- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
+- 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## landing-fabric-cut-redo
 
@@ -20,15 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
 - 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
 - 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## lym-long-lived-heap-cut
-
-- 12-22 18:09 settle by ly:orch: resume, because The halt is the step lym itself ended when the machine stopped on 2026-12-20; the operator lifted the hold on 2026-12-22 and the run is meant to go on, with a local gate
-- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 18:09 settle by ly:orch: hold lift, because Operator 2026-12-22: finish this run on Neve while the farm is away
-- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## T22 remove-card-ranged-references
 
