@@ -14,10 +14,9 @@ Measured on `528af50ab`, Go files without tests:
 - 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.
   The longest, `internal/dobbyengine/doc.go`, is 999 lines.
 
-Examples, each stating what another part does:
+An example, stating what another part does:
 
 - `internal/creelengine/doc.go:101`: "No orch starts under tenter, so the refusal of an inject into an orch names a post to it instead."
-- `internal/gaterun/doc.go:58`: "With its namespaces layer, tenter ends every process in its PID namespace once the line ends."
 
 Scribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,
 and names no other package, tool or caller.
