@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:29:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:41:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## tent-out-4-sessions
-
-- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## revert-landing-fabric-cut
 
+- 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
 - 12-22 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10893 to ly:revert-landing-fabric-cut:darn, because the answerer answered within the run's records
 - 12-22 17:14 settle by ly:RELAY: recorded the answerer's decision "Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays" on question #10893 from ly:revert-landing-fabric-cut:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and decision record, Goal: 'It is reverted whole, and the work is redone from the code as it was before.' Method: 'Change nothing else: no clean-up, no rewording, no new test.' Done when: '`internal/landingcore` is gone, and nothing names it.', 'Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.' and 'Every gate passes.'
 - 12-22 17:14 settle by ly:RELAY: batched the held-turn notice #10894 of ly:revert-landing-fabric-cut:darn, because an answerer works on its question #10893
@@ -18,6 +14,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
 - 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
 - 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
+
+## tent-out-4-sessions
+
+- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## landing-fabric-gate-bench
 
