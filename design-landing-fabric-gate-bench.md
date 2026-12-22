@@ -1,6 +1,6 @@
 # Bench the gate time of the landing, fabric and git packages before and after their test cut
 
-`landing-fabric-gate-bench` · Task · research, testkit · starting · Worktree-Create
+`landing-fabric-gate-bench` · Task · research, testkit · starting · Seed-Child
 
 Depends on: [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)
 
