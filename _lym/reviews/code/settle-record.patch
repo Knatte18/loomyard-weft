@@ -1,0 +1,1234 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 3ca6a20f5..cdaa5eac3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1218,6 +1218,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
+   It also splits the same runs' spend by session role, by model and by role and model together.
++  Each model with sessions of unknown cost gives a warning.
+   Each fork or subagent a session's usage record lists counts there under its own role, the session's role with `-fork` or `-subagent`.
+   A session with no role gives them the roles `fork` and `subagent`.
+   The digest summarizes a span of the hub's event record, grouped by entry.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index 758912f5c..338f1b85a 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -219,6 +219,7 @@ With a known time it is judged afresh as the paragraph below describes: a refusa
+ Such a launch is also judged by how long its session is expected to run.
+ Each session of a run that ends done adds its span to the hub's session history,
+ under the run's recipe and profile, the row it ran in and its role.
++A resumed session's span starts at its first start, not at the resume.
+ A launch's expected time is the median span of the newest sessions of its recipe, profile, row and role, ten at most;
+ with fewer than three such sessions it is unknown, and the launch is judged by the forecast alone.
+ With a known time an account also needs room for the session to its end:
+diff --git a/internal/gatefixer/await.go b/internal/gatefixer/await.go
+index e0224efb8..2a04b0801 100644
+--- a/internal/gatefixer/await.go
++++ b/internal/gatefixer/await.go
+@@ -132,7 +132,7 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 	}
+ 	result.EndedAt = now
+ 
+-	if err := shuttleengine.IgnoreStrandNotListed(deps.Stopper.StopStrand(rec.StrandGUID)); err != nil {
++	if err := StopEnded(deps.Stopper, rec.StrandGUID); err != nil {
+ 		result.Warnings = append(result.Warnings, fmt.Sprintf("stop strand %s: %v", rec.StrandGUID, err))
+ 	}
+ 	if status == StatusDone {
+diff --git a/internal/gatefixer/await_test.go b/internal/gatefixer/await_test.go
+index 19d4bab8f..734917bff 100644
+--- a/internal/gatefixer/await_test.go
++++ b/internal/gatefixer/await_test.go
+@@ -285,6 +285,9 @@ func TestAwait(t *testing.T) {
+ 			if !slices.Equal(fx.stopper.guids, wantStops) {
+ 				t.Errorf("stopped = %v; want %v", fx.stopper.guids, wantStops)
+ 			}
++			if !slices.Equal(fx.stopper.finished, wantStops) {
++				t.Errorf("stopped as ended runs = %v; want %v", fx.stopper.finished, wantStops)
++			}
+ 			_, statErr := os.Stat(rec.ShuttleRunDir)
+ 			if removed := os.IsNotExist(statErr); removed != (tt.wantStatus == StatusDone) {
+ 				t.Errorf("run dir removed = %v; want removed only on done", removed)
+diff --git a/internal/gatefixer/fixture_test.go b/internal/gatefixer/fixture_test.go
+index b6bf73d8f..b7a85b4c6 100644
+--- a/internal/gatefixer/fixture_test.go
++++ b/internal/gatefixer/fixture_test.go
+@@ -56,10 +56,19 @@ func (s *recordingStarter) WaitedWithin(run shuttleengine.RunState, from, to tim
+ }
+ 
+ // recordingStopper records every guid it was asked to stop and fails with err when set.
++// finished holds those it was asked to stop as ended runs.
+ type recordingStopper struct {
+-	mu    sync.Mutex
+-	guids []string
+-	err   error
++	mu       sync.Mutex
++	guids    []string
++	finished []string
++	err      error
++}
++
++func (s *recordingStopper) StopFinishedStrand(guid string) error {
++	s.mu.Lock()
++	s.finished = append(s.finished, guid)
++	s.mu.Unlock()
++	return s.StopStrand(guid)
+ }
+ 
+ func (s *recordingStopper) StopStrand(guid string) error {
+diff --git a/internal/gatefixer/spawn.go b/internal/gatefixer/spawn.go
+index 022dcb803..335caf75a 100644
+--- a/internal/gatefixer/spawn.go
++++ b/internal/gatefixer/spawn.go
+@@ -47,6 +47,24 @@ type Stopper interface {
+ 	StopStrand(guid string) error
+ }
+ 
++// FinishedStopper is an optional capability of a Stopper.
++// It stops the strand of a run no one waited on, and records that run done when its output files all exist.
++type FinishedStopper interface {
++	StopFinishedStrand(guid string) error
++}
++
++var _ FinishedStopper = (*shuttleengine.Runner)(nil)
++
++// StopEnded stops the strand guid names of a run nothing waits on any more.
++// A stopper with the FinishedStopper capability records that run done when its output files all exist.
++// A strand no longer listed is stopped already.
++func StopEnded(stopper Stopper, guid string) error {
++	if finished, ok := stopper.(FinishedStopper); ok {
++		return shuttleengine.IgnoreStrandNotListed(finished.StopFinishedStrand(guid))
++	}
++	return shuttleengine.IgnoreStrandNotListed(stopper.StopStrand(guid))
++}
++
+ // Engines is the engine lookup a fixer's recorded engine name is resolved through.
+ // An empty name resolves the default engine, and DefaultName names that engine.
+ // EngineName names the engine a model choice launches on, which a caller renders the fixer's prompt for.
+diff --git a/internal/reportcli/cost.go b/internal/reportcli/cost.go
+index 11c09bd6b..7106429e9 100644
+--- a/internal/reportcli/cost.go
++++ b/internal/reportcli/cost.go
+@@ -39,7 +39,9 @@ with no role); a record with no forks list counts wholly under its role. A
+ known cost adds its dollars even when another cost of the same run is unknown,
+ while such a run gives the cells no dollar figure, so the split can total more
+ than the cells over the same window. A part of unknown cost adds no dollars
+-and counts its session as unpriced.
++and counts its session as unpriced. Each model with unpriced sessions gives a
++warning: the price table lacks the model, its engine prices no message or a
++transcript was not read.
+ 
+   --since <date>      UTC date (YYYY-MM-DD) the window opens at
+                       (default: seven days ago)
+@@ -99,6 +101,7 @@ Example:
+ 				"by_role":       report.ByRole,
+ 				"by_model":      report.ByModel,
+ 				"by_role_model": report.ByRoleModel,
++				"warnings":      report.Warnings,
+ 				"findings":      report.Findings,
+ 			}))
+ 			return nil
+diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
+index 4a8b0b63d..2ca240509 100644
+--- a/internal/reportcli/doc.go
++++ b/internal/reportcli/doc.go
+@@ -70,7 +70,7 @@
+ //   - `convergence` holds `selection`, `runs`, `partial`, `landings`, `weeks`, `orch_settles`, `absent` and `findings`.
+ //     `convergence` reads `beam.halt_chase_min` from the prime worktree as the threshold of a slow orch settle.
+ //   - `timing` holds `selection`, `runs`, `phases`, `buckets`, `sleep_note` and `findings`.
+-//   - `cost` holds `selection`, `cells`, `by_role`, `by_model`, `by_role_model` and `findings`.
++//   - `cost` holds `selection`, `cells`, `by_role`, `by_model`, `by_role_model`, `warnings` and `findings`.
+ //   - `raddle` holds `selection`, `rows` and `findings`.
+ //   - `fixers` holds `selection`, `runs`, `total` and `findings`.
+ //   - `digest` holds `since`, `record_start`, `predates_record`, `deliveries`, `entries` and `no_entry`.
+diff --git a/internal/reportengine/cost.go b/internal/reportengine/cost.go
+index 6c49e6402..bc3b0349b 100644
+--- a/internal/reportengine/cost.go
++++ b/internal/reportengine/cost.go
+@@ -79,6 +79,7 @@ type CostCell struct {
+ // CostReport is the result of ComputeCost.
+ // ByRole, ByModel and ByRoleModel split the landed runs' spend by session role, by model and by both.
+ // Each lists the highest cost first.
++// Warnings holds one line per model of ByModel with sessions of unknown cost, in ByModel's order, and is never nil.
+ // Days is the cost of every session of every run read, landed or not, by UTC day and model, oldest day first.
+ // Unpriced lists the sessions of unknown cost the days count, and Undated counts the sessions with no day.
+ // Runs is the cost of each landed run, the latest landed first.
+@@ -89,6 +90,7 @@ type CostReport struct {
+ 	ByRole      []CostShare       `json:"by_role"`
+ 	ByModel     []CostShare       `json:"by_model"`
+ 	ByRoleModel []CostShare       `json:"by_role_model"`
++	Warnings    []string          `json:"warnings"`
+ 	Findings    []Finding         `json:"findings"`
+ 	Days        []CostDay         `json:"days"`
+ 	Unpriced    []UnpricedSession `json:"unpriced"`
+@@ -217,6 +219,7 @@ func ComputeCost(src Sources, opts CostOptions) (CostReport, error) {
+ 	report.ByRole = split.shares(split.byRole)
+ 	report.ByModel = split.shares(split.byModel)
+ 	report.ByRoleModel = split.shares(split.byRoleModel)
++	report.Warnings = unpricedModelWarnings(report.ByModel)
+ 
+ 	keys := make([]costCellKey, 0, len(groups))
+ 	for key := range groups {
+diff --git a/internal/reportengine/cost_test.go b/internal/reportengine/cost_test.go
+index 52de06891..4557c5be2 100644
+--- a/internal/reportengine/cost_test.go
++++ b/internal/reportengine/cost_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"path"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -337,7 +338,11 @@ func buildRoleAndModelSpend(w *world) {
+ }
+ 
+ // checkRoleAndModelSpend checks the shares, means and order of the three spend splits.
++// It also checks that the one model with sessions of unknown cost, and no other, gives a warning naming it.
+ func checkRoleAndModelSpend(t *testing.T, got CostReport) {
++	if len(got.Warnings) != 1 || !strings.Contains(got.Warnings[0], "model sonnet:") {
++		t.Errorf("ComputeCost() Warnings = %q; want one, naming sonnet", got.Warnings)
++	}
+ 	splits := []struct {
+ 		name string
+ 		got  []CostShare
+diff --git a/internal/reportengine/costmarkdown.go b/internal/reportengine/costmarkdown.go
+index 1efd78dfc..438edec38 100644
+--- a/internal/reportengine/costmarkdown.go
++++ b/internal/reportengine/costmarkdown.go
+@@ -17,6 +17,7 @@ const (
+ )
+ 
+ // RenderCostMarkdown renders report as one document: the selection it was computed over, then one table row per cell.
++// Each of the report's warnings stands on a line of its own between the two.
+ // Tables of the spend by role, by model and by both follow, one row per group.
+ // A figure the report holds as nil renders as no data, and a cell under the minimum shows its note in place of every figure.
+ func RenderCostMarkdown(report CostReport) string {
+@@ -28,6 +29,9 @@ func RenderCostMarkdown(report CostReport) string {
+ 	fmt.Fprintf(&b, "- minimum runs per cell: %d\n", s.MinRuns)
+ 	fmt.Fprintf(&b, "- snapshot: %s\n", s.SnapshotAt.UTC().Format(time.RFC3339))
+ 	fmt.Fprintf(&b, "- cells: %d, findings: %d\n", len(report.Cells), len(report.Findings))
++	for _, warning := range report.Warnings {
++		fmt.Fprintf(&b, "\n**Warning:** %s\n", warning)
++	}
+ 
+ 	b.WriteString("\n" + HeadingCostCells + "\n\n")
+ 	header := []string{"Recipe", "Profile", "Stored record", "Runs", "Mean USD", "Mean hours", "USD fixed", "USD per 100 lines", "USD correlation", "Hours fixed", "Hours per 100 lines", "Hours correlation", "Note"}
+diff --git a/internal/reportengine/costsplit.go b/internal/reportengine/costsplit.go
+index b09325a8d..30ef78aa4 100644
+--- a/internal/reportengine/costsplit.go
++++ b/internal/reportengine/costsplit.go
+@@ -5,6 +5,7 @@
+ package reportengine
+ 
+ import (
++	"fmt"
+ 	"sort"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -199,6 +200,24 @@ func tallyOf(tallies map[costShareKey]*costShareTally, key costShareKey) *costSh
+ 	return tally
+ }
+ 
++// unpricedModelWarnings returns one line per share of byModel that holds sessions of unknown cost, in byModel's order.
++// Each line names the model and its number of such sessions.
++// It returns an empty list, never nil, when every session is priced.
++func unpricedModelWarnings(byModel []CostShare) []string {
++	warnings := []string{}
++	for _, share := range byModel {
++		if share.UnpricedSessions == 0 {
++			continue
++		}
++		model := share.Model
++		if model == "" {
++			model = "(none recorded)"
++		}
++		warnings = append(warnings, fmt.Sprintf("model %s: sessions of unknown cost, left out of the dollar figures: %d; the price table lacks the model, its engine prices no message or a transcript was not read", model, share.UnpricedSessions))
++	}
++	return warnings
++}
++
+ // shares returns the groups of tallies as CostShares over the window's known spend.
+ // They come highest cost first and, among equal costs, by role and then model.
+ func (s *costSplit) shares(tallies map[costShareKey]*costShareTally) []CostShare {
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 0f902cbe1..60ef5b93c 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -200,6 +200,8 @@
+ // That mean is the group's known cost over every run it appears in, unpriced sessions included.
+ // Each model part of a session adds its own known cost, and a part of unknown cost adds no dollars.
+ // A group holding such a part counts its session among its unpriced sessions.
++// Each model with unpriced sessions also gives the report a warning, so a model the price table lacks shows up.
++// A model of an engine that prices no message warns too, as does a session whose transcript was not read.
+ // The split's window total can therefore include dollars of runs the cells give no dollar figure.
+ // No minimum run count hides a group.
+ //
+diff --git a/internal/shedadapters/sessionusage.go b/internal/shedadapters/sessionusage.go
+index 995b85872..7fc2bda29 100644
+--- a/internal/shedadapters/sessionusage.go
++++ b/internal/shedadapters/sessionusage.go
+@@ -68,14 +68,36 @@ func RecordSessionUsage(dir, row string, end shuttleengine.SessionEnd, reads shu
+ // A session's transcripts are read with the capabilities readers holds for its engine;
+ // an engine with no entry is recorded from the counts shuttle read, its cost unknown.
+ // A session that ended done also adds its span to the hub's session history at historyPath.
++// A session already recorded in the usage directory keeps the earlier of its two starts, in the record and in the span.
+ func UsageRecorder(l *lymcwd.Location, historyPath string, readers map[string]shuttleengine.RecordReads) func(shuttleengine.SessionEnd) {
+ 	return func(end shuttleengine.SessionEnd) {
+ 		row := currentRunRow(l)
+-		RecordSessionUsage(shedrun.UsageDir(l), row, end, readers[end.Engine])
++		dir := shedrun.UsageDir(l)
++		end.StartedAt = firstStart(dir, end)
++		RecordSessionUsage(dir, row, end, readers[end.Engine])
+ 		recordSessionSpan(l, historyPath, row, end)
+ 	}
+ }
+ 
++// firstStart returns the earlier of end's start and the start that dir's usage record of end's session holds.
++// A recorded start that is absent or does not parse counts as none.
++// A failed read is logged at Warn and gives end's start.
++func firstStart(dir string, end shuttleengine.SessionEnd) time.Time {
++	record, found, err := shedrun.ReadSessionUsage(dir, end.SessionID)
++	if err != nil {
++		logger.Warn("shedadapters: read the session's earlier usage record failed; its start is not kept", "sessionID", end.SessionID, "error", err)
++		return end.StartedAt
++	}
++	if !found {
++		return end.StartedAt
++	}
++	recorded, err := time.Parse(time.RFC3339, record.Started)
++	if err != nil || (!end.StartedAt.IsZero() && !recorded.Before(end.StartedAt)) {
++		return end.StartedAt
++	}
++	return recorded
++}
++
+ // recordSessionSpan adds the span of the session end describes to the session history at historyPath.
+ // The span is keyed by the recipe and profile of the run in l's worktree, the row and the session's role.
+ // Only a session that ended done adds a span.
+diff --git a/internal/shedadapters/sessionusage_test.go b/internal/shedadapters/sessionusage_test.go
+index 91f94e05f..ca3beabed 100644
+--- a/internal/shedadapters/sessionusage_test.go
++++ b/internal/shedadapters/sessionusage_test.go
+@@ -187,6 +187,7 @@ func TestRecordSessionUsage(t *testing.T) {
+ // TestUsageRecorder pins the session-end hook of a run.
+ // A session end writes the record under the status file's current row; an absent status gives an empty row.
+ // An engine with no readers entry is recorded unpriced.
++// A session recorded before keeps its earlier start.
+ func TestUsageRecorder(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -203,10 +204,14 @@ func TestUsageRecorder(t *testing.T) {
+ 		engine     string
+ 		wantRow    string
+ 		wantCost   *float64
++		// seedStarted is the start of an earlier record of the session, none when empty.
++		seedStarted string
++		wantStarted string
+ 	}{
+-		{name: "StatusRowNamesTheRecord", seedStatus: true, engine: "claude", wantRow: "Implement", wantCost: floatPointer(115)},
+-		{name: "AbsentStatusWritesAnEmptyRow", engine: "claude", wantRow: "", wantCost: floatPointer(115)},
+-		{name: "EngineWithoutReadersIsUnpriced", seedStatus: true, engine: "codex", wantRow: "Implement"},
++		{name: "StatusRowNamesTheRecord", seedStatus: true, engine: "claude", wantRow: "Implement", wantCost: floatPointer(115), wantStarted: "2026-11-05T09:00:00Z"},
++		{name: "AbsentStatusWritesAnEmptyRow", engine: "claude", wantRow: "", wantCost: floatPointer(115), wantStarted: "2026-11-05T09:00:00Z"},
++		{name: "EngineWithoutReadersIsUnpriced", seedStatus: true, engine: "codex", wantRow: "Implement", wantStarted: "2026-11-05T09:00:00Z"},
++		{name: "EarlierRecordedStartIsKept", seedStatus: true, engine: "claude", wantRow: "Implement", wantCost: floatPointer(115), seedStarted: "2026-11-05T08:00:00Z", wantStarted: "2026-11-05T08:00:00Z"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -218,6 +223,11 @@ func TestUsageRecorder(t *testing.T) {
+ 					t.Fatalf("seed the status file: %v", err)
+ 				}
+ 			}
++			if tt.seedStarted != "" {
++				if err := shedrun.WriteSessionUsage(shedrun.UsageDir(location), shedrun.SessionUsageRecord{SessionID: "sess-1", Started: tt.seedStarted}); err != nil {
++					t.Fatalf("seed the earlier record: %v", err)
++				}
++			}
+ 			end := shuttleengine.SessionEnd{
+ 				SessionID: "sess-1", Engine: tt.engine, Role: "implementer", Model: "m1", Worktree: "/wt",
+ 				StartedAt: started, EndedAt: started.Add(time.Minute), Outcome: shuttleengine.OutcomeDone,
+@@ -235,6 +245,9 @@ func TestUsageRecorder(t *testing.T) {
+ 				t.Fatalf("ParseRunUsage() = %+v, %v; want one session", usage, err)
+ 			}
+ 			got := usage.Sessions[0]
++			if got.Started != tt.wantStarted {
++				t.Errorf("record start = %q; want %q", got.Started, tt.wantStarted)
++			}
+ 			if got.Row != tt.wantRow {
+ 				t.Errorf("record row = %q; want %q", got.Row, tt.wantRow)
+ 			}
+diff --git a/internal/shedrun/usage.go b/internal/shedrun/usage.go
+index 310c82230..48d678cf3 100644
+--- a/internal/shedrun/usage.go
++++ b/internal/shedrun/usage.go
+@@ -1,6 +1,7 @@
+ // usage.go declares the usage records a run keeps under its worktree's _lym/usage.
+ // They are one file per agent session, the run's identity and its landed diff size.
+-// It holds each record's writer, the one parser of the directory and a reader of the run's identity.
++// It holds each record's writer and the one parser of the directory.
++// It also reads one session record, or the run's identity, on its own.
+ 
+ package shedrun
+ 
+@@ -179,6 +180,24 @@ func ReadRunUsageRecord(dir string) (RunUsageRecord, bool, error) {
+ 	return usage.Run, true, nil
+ }
+ 
++// ReadSessionUsage reads the record session-<sessionID>.json in dir and reports whether it was found.
++// A record that does not decode is an error naming it.
++func ReadSessionUsage(dir, sessionID string) (SessionUsageRecord, bool, error) {
++	name := sessionUsageFilePrefix + sessionID + usageFileSuffix
++	data, err := os.ReadFile(filepath.Join(dir, name))
++	if errors.Is(err, fs.ErrNotExist) {
++		return SessionUsageRecord{}, false, nil
++	}
++	if err != nil {
++		return SessionUsageRecord{}, false, fmt.Errorf("shedrun: read usage record %s: %w", name, err)
++	}
++	usage, err := ParseRunUsage(map[string][]byte{name: data})
++	if err != nil {
++		return SessionUsageRecord{}, false, err
++	}
++	return usage.Sessions[0], true, nil
++}
++
+ // ParseRunUsage reads a usage directory's files, given as a map from file name to bytes the way a git tree read hands them.
+ // A file of another name is ignored, and a key a record does not declare is accepted.
+ // A file that does not decode is an error naming it.
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index cb4321d68..cf9bbcfb0 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -318,6 +318,9 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 	eventsOffset := eventsSize(run.state.EventsPath)
+ 	stopped, err = run.updateRelaunchRecord(func(rs *RunState) {
+ 		rs.SessionID = launched.SessionID
++		if spec.ResumeSessionID == "" {
++			rs.SessionStartedAt = ""
++		}
+ 		rs.PromptLine = launched.PromptLine
+ 		rs.Started = false
+ 		rs.RecordsSessionStarts = launched.RecordsSessionStarts
+diff --git a/internal/shuttleengine/claudeengine/pricing.go b/internal/shuttleengine/claudeengine/pricing.go
+index d75502efd..ca51b81c4 100644
+--- a/internal/shuttleengine/claudeengine/pricing.go
++++ b/internal/shuttleengine/claudeengine/pricing.go
+@@ -27,6 +27,8 @@ type modelPrice struct {
+ // Cache reads come from shared/models.md where it names a price, and are 0.1x input elsewhere.
+ // Cache writes come from shared/prompt-caching.md's "Economics":
+ // 1.25x input for the five-minute lifetime and 2x for the one-hour one.
++// The Opus 5.6, Sonnet 5.6 and Sonnet 5.5 rows come from Anthropic's own price page instead, read 2026-12-22:
++// https://platform.claude.com/docs/en/about-claude/pricing.
+ // Haiku 5.5 is the one model with a long-prompt rate card.
+ // Its source is shared/model-migration.md, "Migrating to Claude Haiku 5.5".
+ // The long-prompt card applies to prompts over 100K tokens and keeps the same cache multipliers.
+@@ -35,10 +37,12 @@ type modelPrice struct {
+ var prices = map[string]modelPrice{
+ 	"claude-fable-5-1":  {Input: 10, CacheWrite5m: 12.5, CacheWrite1h: 20, CacheRead: 0.25, Output: 50},
+ 	"claude-fable-5":    {Input: 10, CacheWrite5m: 12.5, CacheWrite1h: 20, CacheRead: 1, Output: 50},
++	"claude-opus-5-6":   {Input: 4, CacheWrite5m: 5, CacheWrite1h: 8, CacheRead: 0.20, Output: 20},
+ 	"claude-opus-5-5":   {Input: 4, CacheWrite5m: 5, CacheWrite1h: 8, CacheRead: 0.20, Output: 20},
+ 	"claude-opus-5":     {Input: 5, CacheWrite5m: 6.25, CacheWrite1h: 10, CacheRead: 0.50, Output: 25},
+ 	"claude-opus-4-8":   {Input: 5, CacheWrite5m: 6.25, CacheWrite1h: 10, CacheRead: 0.50, Output: 25},
+-	"claude-sonnet-5-5": {Input: 2, CacheWrite5m: 2.5, CacheWrite1h: 4, CacheRead: 0.20, Output: 10},
++	"claude-sonnet-5-6": {Input: 2, CacheWrite5m: 2.5, CacheWrite1h: 4, CacheRead: 0.10, Output: 10},
++	"claude-sonnet-5-5": {Input: 2, CacheWrite5m: 2.5, CacheWrite1h: 4, CacheRead: 0.10, Output: 10},
+ 	"claude-sonnet-5":   {Input: 2, CacheWrite5m: 2.5, CacheWrite1h: 4, CacheRead: 0.20, Output: 10},
+ 	"claude-haiku-5-5": {Input: 0.10, CacheWrite5m: 0.125, CacheWrite1h: 0.20, CacheRead: 0.01, Output: 0.50,
+ 		LongPromptAbove: 100_000, LongPrompt: &modelPrice{Input: 0.50, CacheWrite5m: 0.625, CacheWrite1h: 1, CacheRead: 0.05, Output: 2.50}},
+diff --git a/internal/shuttleengine/claudeengine/pricing_test.go b/internal/shuttleengine/claudeengine/pricing_test.go
+index 56f4544ad..077f13b08 100644
+--- a/internal/shuttleengine/claudeengine/pricing_test.go
++++ b/internal/shuttleengine/claudeengine/pricing_test.go
+@@ -23,6 +23,17 @@ func TestPriceMessage(t *testing.T) {
+ 			shuttleengine.MessageUsage{Input: 1e6, CacheWrite: 3e6, CacheWriteOneHour: 1e6, CacheRead: 1e6, Output: 1e6},
+ 			4 + 2*5 + 8 + 0.2 + 20, true,
+ 		},
++		{
++			"Opus56", "claude-opus-5-6",
++			shuttleengine.MessageUsage{Input: 1e6, CacheWrite: 3e6, CacheWriteOneHour: 1e6, CacheRead: 1e6, Output: 1e6},
++			4 + 2*5 + 8 + 0.2 + 20, true,
++		},
++		{
++			"Sonnet56", "claude-sonnet-5-6",
++			shuttleengine.MessageUsage{Input: 1e6, CacheWrite: 3e6, CacheWriteOneHour: 1e6, CacheRead: 1e6, Output: 1e6},
++			2 + 2*2.5 + 4 + 0.1 + 10, true,
++		},
++		{"Sonnet55CacheRead", "claude-sonnet-5-5", shuttleengine.MessageUsage{CacheRead: 1e6}, 0.1, true},
+ 		{
+ 			"PromptAtLongPromptThreshold_LowerCard", "claude-haiku-5-5",
+ 			shuttleengine.MessageUsage{Input: 10_000, CacheRead: 90_000, Output: 1e6},
+diff --git a/internal/shuttleengine/completionsignal_enforcement_test.go b/internal/shuttleengine/completionsignal_enforcement_test.go
+index a37b4b828..e4ce766dd 100644
+--- a/internal/shuttleengine/completionsignal_enforcement_test.go
++++ b/internal/shuttleengine/completionsignal_enforcement_test.go
+@@ -99,6 +99,8 @@ var negativeVerdictMarkers = map[string]bool{
+ //     stop, not a verdict on whether the run finished; the write itself goes through stopOutcome.
+ //   - recordStop [Errorf] — the failed locked read-modify-write of the record, returned before
+ //     any strand removal. It is a refusal to stop, with the write behind stopOutcome.
++//   - recordFinish [Errorf] — the failed locked read-modify-write of a finished run's record, returned before
++//     any strand removal. Its write is done, behind the allOutputFilesExist call in the same hold.
+ //   - RecordInterruptedStop [Errorf] — the failed search for the strand's run record, returned with nothing written.
+ //     It is a refusal to record a stop, not a verdict on whether the run finished.
+ //   - removeStrandIfPresent [Errorf] — the failed reed probe and the failed removal, after the record was
+@@ -173,6 +175,7 @@ var auditedNegativeVerdictReturns = map[string]int{
+ 	"Stop [Errorf]":                                   1,
+ 	"stopOutcome [runOutcomeStopped]":                 1,
+ 	"recordStop [Errorf]":                             1,
++	"recordFinish [Errorf]":                           1,
+ 	"RecordInterruptedStop [Errorf]":                  1,
+ 	"stopForRelaunch [Errorf]":                        2,
+ 	"relaunchUnderAccount [Errorf]":                   3,
+@@ -204,6 +207,7 @@ var auditedNegativeVerdictReturns = map[string]int{
+ //   - pollEventsTick, third site: a gated waiting turn end on a non-awaited shell waits while an output file is missing;
+ //     otherwise the Done goes to expiredTurnEnd, which consults the files.
+ //   - stopOutcome, whose stopped answer consults the files first.
++//   - recordFinish, which records done only for a run whose files are all there.
+ //
+ // checkLivenessTick holds a third site, its gone-session branch, which consults the files before answering died.
+ // attach holds a site that skips the requirements check for a run whose files are all on disk.
+@@ -220,6 +224,7 @@ var auditedFileContractCallSites = map[string]int{
+ 	"pollEventsTick":                  3,
+ 	"soleFinishedCandidate":           1,
+ 	"stopOutcome":                     1,
++	"recordFinish":                    1,
+ }
+ 
+ // TestCompletionSignal_NegativeVerdictReturnSites trips when a negative-verdict return is added or removed.
+diff --git a/internal/shuttleengine/crashresume.go b/internal/shuttleengine/crashresume.go
+index 2c0d9c586..633d7a1a5 100644
+--- a/internal/shuttleengine/crashresume.go
++++ b/internal/shuttleengine/crashresume.go
+@@ -5,6 +5,7 @@
+ package shuttleengine
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -125,6 +126,25 @@ func (r *Runner) resumeInterrupted(spec Spec, engine Engine, pred predecessor, f
+ 	return interruptedResume{spec: resumed, warning: warning, copied: copied}, true
+ }
+ 
++// resumedSessionStart returns the RFC 3339 time the session spec resumes first started.
++// It takes the time from the record in spec.ResumeRunDir.
++// It is empty for a spec that resumes no session or names no run directory.
++// It is also empty when the record is absent, cannot be read, which is logged, or names another session.
++func resumedSessionStart(spec Spec) string {
++	if spec.ResumeSessionID == "" || spec.ResumeRunDir == "" {
++		return ""
++	}
++	rs, _, err := loadRunState(spec.ResumeRunDir)
++	if err != nil {
++		logger.Warn("shuttle: could not read when the resumed session started, so its span starts at the resume", "runDir", spec.ResumeRunDir, "sessionID", spec.ResumeSessionID, "error", err)
++		return ""
++	}
++	if rs.SessionID != spec.ResumeSessionID {
++		return ""
++	}
++	return cmp.Or(rs.SessionStartedAt, rs.CreatedAt)
++}
++
+ // setAside marks the run in runDir so that no later start resumes its session.
+ // A run directory that is gone has nothing to mark.
+ // A failed write is logged, since it can only let a later start resume the session.
+diff --git a/internal/shuttleengine/crashresume_test.go b/internal/shuttleengine/crashresume_test.go
+index 4c627ee15..6241f4826 100644
+--- a/internal/shuttleengine/crashresume_test.go
++++ b/internal/shuttleengine/crashresume_test.go
+@@ -24,6 +24,7 @@ const interruptedSession = "11111111-2222-3333-4444-555555555555"
+ // A resumed start prepares that session with the continue preamble and no skill-load turn;
+ // any other start prepares a fresh session with the prompt as given.
+ // The earlier run is set aside once a start of its output files is up, resumed or fresh.
++// The end of a resumed session reports its first start, over every run that resumed it.
+ func TestStart_ResumesAnInterruptedRunsSession(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -42,6 +43,7 @@ func TestStart_ResumesAnInterruptedRunsSession(t *testing.T) {
+ 	}{
+ 		{name: "a run that died is resumed", predecessor: died, wantResumed: true},
+ 		{name: "a resumed run keeps its carried instructions out of the prompt and tells no one", predecessor: died, wantResumed: true, carried: []string{"keep the branch"}},
++		{name: "a run that itself resumed the session is resumed", predecessor: RunState{Outcome: string(OutcomeDied), SessionID: interruptedSession, SessionStartedAt: "2026-11-22T20:00:00Z"}, wantResumed: true},
+ 		{name: "a run whose stop was recorded as interrupted is resumed", predecessor: RunState{Outcome: runOutcomeStopped, Interrupted: true, SessionID: interruptedSession}, wantResumed: true},
+ 		{name: "a run reading running with its waiter gone is resumed", predecessor: RunState{Outcome: runOutcomeRunning, PID: deadPID, SessionID: interruptedSession}, wantResumed: true},
+ 		{name: "a run stopped on purpose starts fresh", predecessor: RunState{Outcome: runOutcomeStopped, SessionID: interruptedSession}},
+@@ -69,6 +71,8 @@ func TestStart_ResumesAnInterruptedRunsSession(t *testing.T) {
+ 				notices = append(notices, line)
+ 				return nil
+ 			})
++			var ends []SessionEnd
++			fx.Runner.SetSessionEnd(func(end SessionEnd) { ends = append(ends, end) })
+ 			outputFile := filepath.Join(t.TempDir(), "out.md")
+ 			predecessor := tt.predecessor
+ 			predecessor.CarriedInstructions = tt.carried
+@@ -110,13 +114,26 @@ func TestStart_ResumesAnInterruptedRunsSession(t *testing.T) {
+ 			if wantSetAside := !tt.otherOutputs; record.NoResume != wantSetAside {
+ 				t.Errorf("earlier run NoResume = %v; want %v", record.NoResume, wantSetAside)
+ 			}
+-			if !tt.wantResumed {
+-				return
+-			}
+ 			started, _, err := loadRunState(run.RunDir())
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
++			if _, err := run.finalize(OutcomeDied); err != nil {
++				t.Fatalf("finalize(died) error = %v; want nil", err)
++			}
++			wantStart := started.CreatedAt
++			if tt.wantResumed {
++				wantStart = "2026-11-23T08:00:00Z"
++				if tt.predecessor.SessionStartedAt != "" {
++					wantStart = tt.predecessor.SessionStartedAt
++				}
++			}
++			if len(ends) != 1 || ends[0].StartedAt.Format(time.RFC3339) != wantStart {
++				t.Errorf("session ends = %+v; want one, started %s", ends, wantStart)
++			}
++			if !tt.wantResumed {
++				return
++			}
+ 			if !slices.Equal(started.CarriedInstructions, tt.carried) {
+ 				t.Errorf("new record CarriedInstructions = %q; want %q", started.CarriedInstructions, tt.carried)
+ 			}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 0e7cd0863..e1545b941 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -359,6 +359,8 @@
+ // Its ResumeRunDir names the run directory whose record holds the account the session ran under.
+ // The resume stays on that account, and the start's orphan sweep keeps that directory.
+ // Once the resumed session is up, the run that directory holds is set aside.
++// The new run's record keeps the session's first start, so the session's end reports its whole span.
++// That span includes the time between the interruption and the resume.
+ //
+ // # Stop verb
+ //
+@@ -367,6 +369,8 @@
+ // A record already terminal keeps its outcome,
+ // and a record still reading running whose output files all exist keeps running, so a stop never hides finished work.
+ // The record is written first; a failed write leaves the strand untouched.
++// Runner.StopFinishedStrand is for a run no Wait finalizes.
++// In process it records such a run done when its output files all exist, and reports the session's end.
+ // Runner.StopStepRuns and Runner.StopOrphanedStepRuns apply the same record-then-remove order to every run of a step.
+ // They record each stop as interrupted, since the step ended before the run's work did.
+ // Runner.RecordInterruptedStop records such a stop and leaves the strand to its caller.
+diff --git a/internal/shuttleengine/refusedresume_test.go b/internal/shuttleengine/refusedresume_test.go
+index 28fa497ed..a17290c9b 100644
+--- a/internal/shuttleengine/refusedresume_test.go
++++ b/internal/shuttleengine/refusedresume_test.go
+@@ -56,6 +56,9 @@ func TestWait_RefusedResumeStartsFresh(t *testing.T) {
+ 		if got := h.reed.RelaunchStrandCalls[0].Spec.SessionID; got != "session-fresh" || h.record.SessionID != "session-fresh" || h.record.TranscriptCopied {
+ 			t.Errorf("relaunched session %q, record %q, copied %v; want session-fresh in both and no copy", got, h.record.SessionID, h.record.TranscriptCopied)
+ 		}
++		if h.record.SessionStartedAt != "" {
++			t.Errorf("record SessionStartedAt = %q; want none, since the fresh session started in this run", h.record.SessionStartedAt)
++		}
+ 		if slices.ContainsFunc(h.reed.SendTextCalls, func(call struct {
+ 			GUID   string
+ 			Text   string
+@@ -68,7 +71,10 @@ func TestWait_RefusedResumeStartsFresh(t *testing.T) {
+ 	}
+ 
+ 	tests := []refusedRow{
+-		{waitRelaunchRow: waitRelaunchRow{name: "ACopiedResumesFirstTurnEndOnAnAPIErrorStartsFreshInTheSameRun", events: firstAPIError, copied: true, retries: 2, finishes: true, check: startedFresh}},
++		{waitRelaunchRow: waitRelaunchRow{
++			name: "ACopiedResumesFirstTurnEndOnAnAPIErrorStartsFreshInTheSameRun", events: firstAPIError, copied: true, retries: 2, finishes: true,
++			setup: func(h *waitRelaunchHarness) { h.run.state.SessionStartedAt = "2026-11-22T20:00:00Z" }, check: startedFresh,
++		}},
+ 		{waitRelaunchRow: waitRelaunchRow{name: "AResumeThatCopiedNothingReSendsAsToday", events: "START\nAPIERR:a\nAPIERR:b\n", retries: 1, check: notRelaunched}},
+ 		{waitRelaunchRow: waitRelaunchRow{
+ 			name: "ACopiedResumesFirstTurnEndOnTheUsageLimitIsNotRefused", events: "START\n" + limitAPIError + "\nAPIERR:b\n", copied: true, retries: 1,
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index a2efa0f85..cd068f609 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -716,8 +716,7 @@ func (r *Runner) start(spec Spec, gate GateSpec) (*Run, Result, error) {
+ const startRetryDelay = 5 * time.Second
+ 
+ // launch makes one attempt to start a run.
+-// It creates a run directory, prepares the engine's launch, and registers the strand with reed.
+-// It then persists run.json.
++// It creates a run directory, prepares the engine's launch, registers the strand with reed and persists run.json.
+ // It then blocks on the new *Run's awaitStartup and, for a deferred prompt, its skill loading and prompt delivery.
+ // carried holds the operator instructions the run carries over from a predecessor; run.json records them.
+ // transcriptCopied is whether the resume check copied the resumed session's transcript; run.json records it.
+@@ -788,6 +787,7 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 		SettingsPath:         filepath.Join(runDir, settingsFileName),
+ 		EventsPath:           filepath.Join(runDir, eventsFileName),
+ 		CreatedAt:            time.Now().UTC().Format(time.RFC3339),
++		SessionStartedAt:     resumedSessionStart(spec),
+ 		Outcome:              runOutcomeRunning,
+ 		PID:                  os.Getpid(),
+ 		RecordsSessionStarts: launch.RecordsSessionStarts,
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index 9d7dada89..446a04f28 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -7,6 +7,7 @@
+ package shuttleengine
+ 
+ import (
++	"cmp"
+ 	"crypto/rand"
+ 	"encoding/hex"
+ 	"errors"
+@@ -106,6 +107,9 @@ type RunState struct {
+ 	SettingsPath string   `json:"settingsPath"`
+ 	EventsPath   string   `json:"eventsPath"`
+ 	CreatedAt    string   `json:"createdAt"`
++	// SessionStartedAt is the RFC 3339 time the run's session first started, in the earlier run this one resumed it from.
++	// Empty means the session started with the run, at CreatedAt.
++	SessionStartedAt string `json:"sessionStartedAt,omitempty"`
+ 	// Outcome holds one of two kinds of value.
+ 	// Start writes the sentinel runOutcomeRunning ("running") when it first persists the record.
+ 	// Run.finalize overwrites it with the classification (done, died, timeout, api-error) for every terminal outcome.
+@@ -234,6 +238,16 @@ type APIErrorResend struct {
+ 	Excluded time.Duration `json:"excluded,omitempty"`
+ }
+ 
++// sessionStart returns when rs's session first started, over every run that resumed it.
++// It is zero when the recorded time does not parse.
++func (rs RunState) sessionStart() time.Time {
++	startedAt, err := time.Parse(time.RFC3339, cmp.Or(rs.SessionStartedAt, rs.CreatedAt))
++	if err != nil {
++		return time.Time{}
++	}
++	return startedAt
++}
++
+ // relaunchBound is how long a record's relaunching mark holds its run live: twice the startup timeout.
+ // A relaunched session gets that long to come up before its record reads by its pid again.
+ func relaunchBound(cfg Config) time.Duration {
+diff --git a/internal/shuttleengine/sessionend.go b/internal/shuttleengine/sessionend.go
+index d4d8dad17..fb2c01e42 100644
+--- a/internal/shuttleengine/sessionend.go
++++ b/internal/shuttleengine/sessionend.go
+@@ -16,7 +16,8 @@ type SessionEnd struct {
+ 	Model string
+ 	// Worktree is the pane cwd the provider's transcripts derive from.
+ 	Worktree string
+-	// StartedAt is when the session's run was created, zero when its record's time does not parse.
++	// StartedAt is when the session's first run was created, zero when the recorded time does not parse.
++	// A session resumed in a later run keeps the start of the run it was resumed from.
+ 	StartedAt time.Time
+ 	// EndedAt is when the session ended.
+ 	EndedAt time.Time
+@@ -27,7 +28,8 @@ type SessionEnd struct {
+ }
+ 
+ // SetSessionEnd sets the function called once for each session that ends.
+-// The hook runs at every terminal outcome of a run, and when the stop verb ends an unfinished run's record.
++// The hook runs at every terminal outcome of a run.
++// It also runs when a stop ends an unfinished run's record and when StopFinishedStrand records a run done.
+ // A session that never started, with no session id, is not reported.
+ // A nil fn, the default, reports nothing.
+ // fn runs synchronously and its panics are not recovered, so it must never block and must report its own failures.
+diff --git a/internal/shuttleengine/sessionend_test.go b/internal/shuttleengine/sessionend_test.go
+index 026f46ad0..f70316ed6 100644
+--- a/internal/shuttleengine/sessionend_test.go
++++ b/internal/shuttleengine/sessionend_test.go
+@@ -12,9 +12,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestRunner_SessionEnd covers the hook StopStrand calls for an unawaited record it moves to stopped.
++// TestRunner_SessionEnd covers the hook StopStrand calls for an unawaited record it moves to stopped,
++// and the one StopFinishedStrand calls for a record it moves to done.
+ // The hook receives the record's session, engine, role, model and start, the stop time, and the engine's reading.
+ // An engine without the capability gives the unknown reading, and a record already terminal gets no call.
++// A second stop reports nothing.
+ func TestRunner_SessionEnd(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -24,15 +26,26 @@ func TestRunner_SessionEnd(t *testing.T) {
+ 	stopped := started.Add(12 * time.Minute)
+ 
+ 	tests := []struct {
+-		name      string
+-		reader    bool
+-		recorded  string
++		name     string
++		reader   bool
++		recorded string
++		// resumed makes the record's run a later one that resumed the session.
++		resumed bool
++		// finishedStop ends the run through StopFinishedStrand, over a record naming one output file.
++		finishedStop bool
++		// written writes that output file before the stop.
++		written   bool
+ 		wantCalls int
++		wantDone  bool
+ 		wantUsage SessionUsage
+ 	}{
+ 		{name: "RunningRecordOnAReaderEngine", reader: true, recorded: runOutcomeRunning, wantCalls: 1, wantUsage: reading},
+ 		{name: "RunningRecordOnAnEngineWithoutTheCapability", recorded: runOutcomeRunning, wantCalls: 1},
++		{name: "ResumedSessionReportsItsFirstStart", recorded: runOutcomeRunning, resumed: true, wantCalls: 1},
+ 		{name: "TerminalRecordIsNotReportedAgain", reader: true, recorded: string(OutcomeDied)},
++		{name: "FinishedRunIsReportedDone", reader: true, recorded: runOutcomeRunning, finishedStop: true, written: true, wantCalls: 1, wantDone: true, wantUsage: reading},
++		{name: "UnfinishedRunOfAFinishedStopIsReportedStopped", recorded: runOutcomeRunning, finishedStop: true, wantCalls: 1},
++		{name: "TerminalRecordOfAFinishedStopIsNotReported", recorded: string(OutcomeDied), finishedStop: true, written: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -48,6 +61,19 @@ func TestRunner_SessionEnd(t *testing.T) {
+ 				RunID: "run-1", StrandGUID: "strand-1", SessionID: "session-1", Engine: "fake", Role: "sampler", Model: "opus",
+ 				CreatedAt: started.Format(time.RFC3339), Outcome: tt.recorded,
+ 			}
++			if tt.resumed {
++				record.SessionStartedAt = record.CreatedAt
++				record.CreatedAt = started.Add(5 * time.Minute).Format(time.RFC3339)
++			}
++			if tt.finishedStop {
++				output := filepath.Join(t.TempDir(), "report.yaml")
++				record.OutputFiles = []string{output}
++				if tt.written {
++					if err := os.WriteFile(output, []byte("status: OK\n"), 0o644); err != nil {
++						t.Fatalf("write output file: %v", err)
++					}
++				}
++			}
+ 			runDir := filepath.Join(fx.RunRoot, "run-1")
+ 			if err := os.MkdirAll(runDir, 0o755); err != nil {
+ 				t.Fatalf("mkdir run dir: %v", err)
+@@ -58,8 +84,14 @@ func TestRunner_SessionEnd(t *testing.T) {
+ 			var ends []SessionEnd
+ 			fx.Runner.SetSessionEnd(func(end SessionEnd) { ends = append(ends, end) })
+ 
+-			if err := fx.Runner.StopStrand("strand-1"); err != nil {
+-				t.Fatalf("StopStrand() error = %v; want nil", err)
++			stop := fx.Runner.StopStrand
++			if tt.finishedStop {
++				stop = fx.Runner.StopFinishedStrand
++			}
++			for range 2 {
++				if err := stop("strand-1"); err != nil {
++					t.Fatalf("stop error = %v; want nil", err)
++				}
+ 			}
+ 
+ 			if len(ends) != tt.wantCalls {
+@@ -73,7 +105,11 @@ func TestRunner_SessionEnd(t *testing.T) {
+ 				t.Errorf("session end times = %v to %v; want %v to %v", got.StartedAt, got.EndedAt, started, stopped)
+ 			}
+ 			got.StartedAt, got.EndedAt = time.Time{}, time.Time{}
+-			want := SessionEnd{SessionID: "session-1", Engine: "fake", Role: "sampler", Model: "opus", Worktree: fx.Runner.paneCwd, Outcome: Outcome(runOutcomeStopped), Usage: tt.wantUsage}
++			wantOutcome := Outcome(runOutcomeStopped)
++			if tt.wantDone {
++				wantOutcome = OutcomeDone
++			}
++			want := SessionEnd{SessionID: "session-1", Engine: "fake", Role: "sampler", Model: "opus", Worktree: fx.Runner.paneCwd, Outcome: wantOutcome, Usage: tt.wantUsage}
+ 			if got != want {
+ 				t.Errorf("session end = %+v; want %+v", got, want)
+ 			}
+diff --git a/internal/shuttleengine/stop.go b/internal/shuttleengine/stop.go
+index 2cc805b7e..df2ed9f77 100644
+--- a/internal/shuttleengine/stop.go
++++ b/internal/shuttleengine/stop.go
+@@ -1,5 +1,6 @@
+ // stop.go is shuttle's stop verb: it ends a run's strand after recording the stop in run.json.
+-// It has two forms, the handle form (Run.Stop) and the guid form (Runner.StopStrand).
++// It has two forms, the handle form (Run.Stop) and the guid form (Runner.StopStrand),
++// and a third for a finished run no Wait finalizes (Runner.StopFinishedStrand).
+ 
+ package shuttleengine
+ 
+@@ -197,6 +198,49 @@ func (r *Runner) StopStrand(guid string) error {
+ 	return r.stopRecorded(runDir, guid, false)
+ }
+ 
++// StopFinishedStrand stops the strand guid names of a run that no Wait finalizes.
++// A record still reading running whose output files all exist reads done,
++// and its session is reported once to the session-end hook.
++// Any other record, and a guid with none, is stopped as an unfinished run.
++// A brokered runner only stops the strand.
++func (r *Runner) StopFinishedStrand(guid string) error {
++	if r.toldErr != nil {
++		return r.toldErr
++	}
++	if r.broker == nil {
++		// A guid whose run is not found has no record to finish.
++		if _, runDir, err := FindRun(r.cfg, r.anchorPath, guid); err == nil {
++			if err := r.recordFinish(runDir, guid); err != nil {
++				return err
++			}
++		}
++	}
++	return r.StopStrand(guid)
++}
++
++// recordFinish moves the record at runDir of the strand guid names from running to done.
++// It does so only when the run's output files all exist, and it then reports the run's session as ended.
++// Any other record is left as it is.
++func (r *Runner) recordFinish(runDir, guid string) error {
++	var finished RunState
++	recorded := false
++	err := updateRunState(runDir, func(rs RunState, found bool) (RunState, error) {
++		if !found || rs.Outcome != runOutcomeRunning || !allOutputFilesExist(rs.OutputFiles) {
++			return rs, errLeaveRunRecord
++		}
++		rs.Outcome = string(OutcomeDone)
++		finished, recorded = rs, true
++		return rs, nil
++	})
++	if err != nil {
++		return fmt.Errorf("shuttle: stop strand %s: record the finished run in %s: %w", guid, runDir, err)
++	}
++	if recorded {
++		r.reportRecordedSession(finished, OutcomeDone)
++	}
++	return nil
++}
++
+ // RecordInterruptedStop records the run of the strand guid names as stopped and interrupted, and leaves the strand alone.
+ // It serves a caller that removes the strand itself and resumes the run's session later:
+ // the record keeps the run's directory, and the account its session ran under, until that resume.
+@@ -256,15 +300,15 @@ func (r *Runner) recordStop(runDir, guid string, interrupted bool) error {
+ 		return fmt.Errorf("shuttle: stop strand %s: record the stop in %s: %w", guid, runDir, err)
+ 	}
+ 	if recorded {
+-		r.reportStoppedSession(stopped)
++		r.reportRecordedSession(stopped, Outcome(runOutcomeStopped))
+ 	}
+ 	return nil
+ }
+ 
+-// reportStoppedSession reports the session of rs, a record the stop verb moved to stopped, to the session-end hook.
++// reportRecordedSession reports the session of the run record rs, ended with outcome, to the session-end hook.
+ // The usage is what the record's engine reads for the session.
+ // It is the unknown reading when the set no longer holds the engine, or the engine has no UsageReader.
+-func (r *Runner) reportStoppedSession(rs RunState) {
++func (r *Runner) reportRecordedSession(rs RunState, outcome Outcome) {
+ 	engine, engineName, err := r.engineFor(rs)
+ 	usage := SessionUsage{}
+ 	if err != nil {
+@@ -272,19 +316,15 @@ func (r *Runner) reportStoppedSession(rs RunState) {
+ 	} else if reader, ok := engine.(UsageReader); ok {
+ 		usage = reader.SessionUsage(rs.SessionID, r.paneCwd)
+ 	}
+-	var startedAt time.Time
+-	if createdAt, err := time.Parse(time.RFC3339, rs.CreatedAt); err == nil {
+-		startedAt = createdAt
+-	}
+ 	r.reportSessionEnd(SessionEnd{
+ 		SessionID: rs.SessionID,
+ 		Engine:    engineName,
+ 		Role:      rs.Role,
+ 		Model:     rs.Model,
+ 		Worktree:  r.paneCwd,
+-		StartedAt: startedAt,
++		StartedAt: rs.sessionStart(),
+ 		EndedAt:   r.clock.Now(),
+-		Outcome:   Outcome(runOutcomeStopped),
++		Outcome:   outcome,
+ 		Usage:     usage,
+ 	})
+ }
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index cf9c2b1f9..95edba792 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -2031,7 +2031,7 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 		Role:      role,
+ 		Model:     model,
+ 		Worktree:  run.runner.paneCwd,
+-		StartedAt: result.StartedAt,
++		StartedAt: run.state.sessionStart(),
+ 		EndedAt:   result.EndedAt,
+ 		Outcome:   outcome,
+ 		Usage:     result.Usage,
+diff --git a/internal/webstercli/doc.go b/internal/webstercli/doc.go
+index 22f5d339f..8fcd619ce 100644
+--- a/internal/webstercli/doc.go
++++ b/internal/webstercli/doc.go
+@@ -11,6 +11,10 @@
+ // `--target-dir` is standalone-only; hub mode refuses it, since the worktree is the target.
+ // In standalone mode run boots its own private reed session, since `lym reed up` is a hub verb.
+ //
++// In hub mode each session that ends is recorded in the run's usage, and one that ends done in the hub's session history.
++// Each launch takes its expected session time from that history.
++// Standalone mode belongs to no hub, so it records no session and expects no time.
++//
+ // # Tents
+ //
+ // Hub wiring takes its reed, runner and engine set from `shuttleengines.Access`.
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 6d6e5a42d..686ad411a 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -32,6 +32,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/preflight"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/secretpath"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+@@ -217,6 +218,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 		return err
+ 	})
+ 	runner.SetReplyProbe(creelcli.AwaitsReplyProbe(loc, websterProgram))
++	shedadapters.TrackSessionUsage(runner, loc, hubgeom.UsageHistoryPath(loc), shuttleengines.RecordReaders(fabricengine.ConfigDirs(loc)))
+ 
+ 	c.setRunner(runner, engines, access.Reed)
+ 	c.shuttleCfg = shuttleCfg
+diff --git a/internal/webstercli/wiring_test.go b/internal/webstercli/wiring_test.go
+index 83e971e7f..9aba1123e 100644
+--- a/internal/webstercli/wiring_test.go
++++ b/internal/webstercli/wiring_test.go
+@@ -23,6 +23,7 @@
+ package webstercli
+ 
+ import (
++	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -38,7 +39,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/preflight"
++	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+@@ -103,6 +107,7 @@ func seedStandalonePlanDir(t *testing.T, dir string) {
+ // Keying mode on whether a location is wired would send every one of these to standalone mode.
+ // None of them may be refused, and none of them may land in standalone.
+ // Each wired CLI also holds the sync skips and the strand name of the environment it was wired in.
++// Its runner records a session that ends in the run's usage directory.
+ // It sets those variables, so it is not parallel.
+ func TestWire_ModeHubSelectsHubMode(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -196,10 +201,42 @@ func TestWire_ModeHubSelectsHubMode(t *testing.T) {
+ 			} else if !strings.Contains(err.Error(), "fabricengine:") {
+ 				t.Errorf("c.openFabric() error = %v; want a fabricengine error naming the missing path", err)
+ 			}
++
++			checkEndedSessionIsRecorded(t, c, loc)
+ 		})
+ 	}
+ }
+ 
++// checkEndedSessionIsRecorded ends a seeded run of c's runner and fails unless its session has a usage record in loc.
++// The run names an engine the runner does not hold, so ending it reads no transcript.
++func checkEndedSessionIsRecorded(t *testing.T, c *websterCLI, loc *lymcwd.Location) {
++	t.Helper()
++	runRecord := filepath.Join(shuttleengine.RunDirRoot(c.shuttleCfg, loc.AnchorPath()), "run-1", "run.json")
++	seeded := shuttleengine.RunState{
++		RunID: "run-1", StrandGUID: "strand-1", SessionID: "wired", Engine: "unregistered", Role: "master",
++		Outcome: "running", CreatedAt: "2026-12-01T08:00:00Z",
++	}
++	if err := state.WriteJSON(runRecord, runRecord+".lock", seeded); err != nil {
++		t.Fatalf("seed the run record: %v", err)
++	}
++
++	if err := c.runner.RecordInterruptedStop("strand-1"); err != nil {
++		t.Fatalf("RecordInterruptedStop() = %v; want nil", err)
++	}
++
++	data, err := os.ReadFile(filepath.Join(shedrun.UsageDir(loc), "session-wired.json"))
++	if err != nil {
++		t.Fatalf("read the session's usage record: %v; want one written as the session ended", err)
++	}
++	var recorded shedrun.SessionUsageRecord
++	if err := json.Unmarshal(data, &recorded); err != nil {
++		t.Fatalf("decode the session's usage record: %v", err)
++	}
++	if recorded.SessionID != "wired" || recorded.Role != "master" || recorded.Started != "2026-12-01T08:00:00Z" {
++		t.Errorf("usage record = %+v; want session wired of role master, started 2026-12-01T08:00:00Z", recorded)
++	}
++}
++
+ // hash8For returns the hash8 that standalone state derivation computes for target.
+ // The caller must first redirect the state home with t.Setenv("XDG_STATE_HOME", ...) or the per-OS equivalent.
+ func hash8For(t *testing.T, target string) string {
+diff --git a/internal/websterengine/beginbatch.go b/internal/websterengine/beginbatch.go
+index f9f8ee5f6..370e88a08 100644
+--- a/internal/websterengine/beginbatch.go
++++ b/internal/websterengine/beginbatch.go
+@@ -18,10 +18,10 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/friction"
++	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+@@ -386,7 +386,7 @@ func BeginBatch(deps BeginDeps, batchNumber int) (*BeginResult, error) {
+ 	// so the respawn path reclaims the kept strand first.
+ 	// A plain fork batch's record has an empty StrandGUID, which the reclaim skips.
+ 	if prior, ok := deps.State.Batches[number]; ok && prior != nil && prior.StrandGUID != "" {
+-		if err := shuttleengine.IgnoreStrandNotListed(deps.Stopper.StopStrand(prior.StrandGUID)); err != nil {
++		if err := gatefixer.StopEnded(deps.Stopper, prior.StrandGUID); err != nil {
+ 			return nil, fmt.Errorf("websterengine: stop prior recovery strand %s before respawn: %w", prior.StrandGUID, err)
+ 		}
+ 	}
+diff --git a/internal/websterengine/recoverbatch.go b/internal/websterengine/recoverbatch.go
+index a061bf8db..28fc3ddf3 100644
+--- a/internal/websterengine/recoverbatch.go
++++ b/internal/websterengine/recoverbatch.go
+@@ -992,7 +992,7 @@ func awaitTerminal(deps RecoverDeps, batch batcher.Batch, bs *BatchState, wait t
+ 
+ 	// The strand is removed before the refusals below,
+ 	// so a terminal digest that then refuses leaves no live strand.
+-	if err := shuttleengine.IgnoreStrandNotListed(deps.Stopper.StopStrand(bs.StrandGUID)); err != nil {
++	if err := gatefixer.StopEnded(deps.Stopper, bs.StrandGUID); err != nil {
+ 		warnings = append(warnings, fmt.Sprintf("recover-batch: stop strand %s: %v", bs.StrandGUID, err))
+ 	}
+ 
+diff --git a/internal/websterengine/recoverbatch_test.go b/internal/websterengine/recoverbatch_test.go
+index c58b47650..9c089606a 100644
+--- a/internal/websterengine/recoverbatch_test.go
++++ b/internal/websterengine/recoverbatch_test.go
+@@ -260,6 +260,9 @@ func TestRecoverBatch_SecondCall(t *testing.T) {
+ 		}
+ 	}
+ 
++	// ended holds the session ends the runner of the landed-report case reports.
++	var ended []shuttleengine.SessionEnd
++
+ 	cases := []struct {
+ 		name string
+ 		// config edits the deps before the first call.
+@@ -275,6 +278,7 @@ func TestRecoverBatch_SecondCall(t *testing.T) {
+ 			// the head_sha cross-check refuses a report whose SHA disagrees with the worktree it left behind.
+ 			name: "a landed report attaches and persists the done digest",
+ 			afterFirst: func(t *testing.T, fx *recoverFixture, clk *recoverFakeClock) secondCall {
++				fx.Deps.Starter.(*shuttleengine.Runner).SetSessionEnd(func(end shuttleengine.SessionEnd) { ended = append(ended, end) })
+ 				return secondCall{head: seedReportAtHead(t, fx)}
+ 			},
+ 			check: func(t *testing.T, fx *recoverFixture, a attempt) {
+@@ -313,6 +317,10 @@ func TestRecoverBatch_SecondCall(t *testing.T) {
+ 					t.Errorf("State.CurrentBatch = %d; want 0 (cleared)", fx.Deps.State.CurrentBatch)
+ 				}
+ 
++				if len(ended) != 1 || ended[0].Outcome != shuttleengine.OutcomeDone {
++					t.Errorf("session ends = %+v; want one, ended done", ended)
++				}
++
+ 				// done-substrate release: strand removed, run dir removed.
+ 				if !slices.Contains(fx.Reed.RemovedGUIDs, a.strandGUID) {
+ 					t.Errorf("RemoveStrand calls = %v; want the done strand %q removed", fx.Reed.RemovedGUIDs, a.strandGUID)
+diff --git a/internal/websterengine/runlevel.go b/internal/websterengine/runlevel.go
+index f0bf49999..4089306ac 100644
+--- a/internal/websterengine/runlevel.go
++++ b/internal/websterengine/runlevel.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/friction"
++	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+@@ -264,8 +265,7 @@ func clearRenderedPrompts(promptsDir string) error {
+ }
+ 
+ // reclaimEntryTimeStrands stops the only strands a crashed or killed `run` process can leave live.
+-// It stops Master's recorded strand and every recorded, non-terminal recovery-batch strand.
+-// It also stops every non-terminal cold verify-gate fixer or plan fixer strand.
++// It stops Master's strand and every non-terminal recovery-batch, cold verify-gate fixer and plan fixer strand.
+ // Forks die with Master, in the same process, so there is never an orphaned fork implementer to reclaim.
+ // A nil st (no run has ever started) is a no-op.
+ // A stopped cold fixer or plan fixer record turns terminal, with status dead and reason died,
+@@ -284,7 +284,7 @@ func reclaimEntryTimeStrands(stopper StrandStopper, st *State) (stateChanged boo
+ 
+ 	for _, bs := range st.Batches {
+ 		if bs != nil && bs.Kind == "recovery" && !bs.Terminal && bs.StrandGUID != "" {
+-			if err := stopper.StopStrand(bs.StrandGUID); err != nil {
++			if err := gatefixer.StopEnded(stopper, bs.StrandGUID); err != nil {
+ 				return false, fmt.Errorf("websterengine: stop leftover recovery strand %s before respawn: %w", bs.StrandGUID, err)
+ 			}
+ 		}
+@@ -292,7 +292,7 @@ func reclaimEntryTimeStrands(stopper StrandStopper, st *State) (stateChanged boo
+ 
+ 	for _, rec := range st.VerifyFixers {
+ 		if rec.Status == "" {
+-			if err := stopper.StopStrand(rec.StrandGUID); err != nil {
++			if err := gatefixer.StopEnded(stopper, rec.StrandGUID); err != nil {
+ 				return stateChanged, fmt.Errorf("websterengine: stop leftover cold verify-gate fixer strand %s before respawn: %w", rec.StrandGUID, err)
+ 			}
+ 			rec.Status = DigestStatusDead
+@@ -303,7 +303,7 @@ func reclaimEntryTimeStrands(stopper StrandStopper, st *State) (stateChanged boo
+ 
+ 	for _, rec := range st.PlanFixers {
+ 		if rec.Status == "" {
+-			if err := stopper.StopStrand(rec.StrandGUID); err != nil {
++			if err := gatefixer.StopEnded(stopper, rec.StrandGUID); err != nil {
+ 				return stateChanged, fmt.Errorf("websterengine: stop leftover plan fixer strand %s before respawn: %w", rec.StrandGUID, err)
+ 			}
+ 			rec.Status = DigestStatusDead
+diff --git a/internal/websterengine/stopper_test.go b/internal/websterengine/stopper_test.go
+index f5643b250..fd50d5250 100644
+--- a/internal/websterengine/stopper_test.go
++++ b/internal/websterengine/stopper_test.go
+@@ -12,6 +12,17 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
++// finishingStopper is a recordingStopper that also records in Finished the guids it is asked to stop as ended runs.
++type finishingStopper struct {
++	recordingStopper
++	Finished []string
++}
++
++func (s *finishingStopper) StopFinishedStrand(guid string) error {
++	s.Finished = append(s.Finished, guid)
++	return s.StopStrand(guid)
++}
++
+ // TestRemoveRecoveryStrands pins which recorded strands are stopped, in batch-number order.
+ // It also pins that the first stop failure is reported with its guid.
+ func TestRemoveRecoveryStrands(t *testing.T) {
+@@ -32,13 +43,17 @@ func TestRemoveRecoveryStrands(t *testing.T) {
+ 
+ 	t.Run("stops every recorded recovery strand in batch order, then every cold fixer and plan fixer strand", func(t *testing.T) {
+ 		t.Parallel()
+-		stopper := &recordingStopper{}
++		stopper := &finishingStopper{}
+ 		if err := websterengine.RemoveRecoveryStrands(stopper, st); err != nil {
+ 			t.Fatalf("RemoveRecoveryStrands() error = %v; want nil", err)
+ 		}
+-		if want := []string{"recovery-1", "recovery-3", "fixer-1", "fixer-2", "plan-fixer-1"}; !reflect.DeepEqual(stopper.Stopped, want) {
++		want := []string{"recovery-1", "recovery-3", "fixer-1", "fixer-2", "plan-fixer-1"}
++		if !reflect.DeepEqual(stopper.Stopped, want) {
+ 			t.Errorf("stopped = %v; want %v", stopper.Stopped, want)
+ 		}
++		if !reflect.DeepEqual(stopper.Finished, want) {
++			t.Errorf("stopped as ended runs = %v; want %v", stopper.Finished, want)
++		}
+ 	})
+ 
+ 	t.Run("a nil state stops nothing", func(t *testing.T) {
+diff --git a/internal/websterengine/strand.go b/internal/websterengine/strand.go
+index 72922a3e2..2d1e807c5 100644
+--- a/internal/websterengine/strand.go
++++ b/internal/websterengine/strand.go
+@@ -4,6 +4,7 @@
+ package websterengine
+ 
+ import (
++	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+@@ -30,7 +31,7 @@ type listedStopper struct {
+ 
+ // StopStrand implements StrandStopper.
+ func (s listedStopper) StopStrand(guid string) error {
+-	return shuttleengine.IgnoreStrandNotListed(s.stopper.StopStrand(guid))
++	return gatefixer.StopEnded(s.stopper, guid)
+ }
+ 
+ // RemoveRecoveryStrands stops every recovery strand the state records.
