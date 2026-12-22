@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T18:09:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T18:09:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 remove-card-ranged-references
+
+- 12-22 18:09 board-write by ly:orch: changed T22 remove-card-ranged-references: run_settings, because Operator 2026-12-22: runs on Neve after lym-long-lived-heap-cut while the farm is away
 
 ## E4 lymtemp-writeowner-unused
 
