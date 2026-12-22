@@ -1,9 +1,9 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 15:28 UTC; every age below is as of then.
+Rendered 2026-12-22 15:29 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 4m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 5m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -17,4 +17,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 57m<br>4m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 57m<br>5m | shuttle, gate, git, cli, docs |
