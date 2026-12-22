@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T15:23:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 tenter-start-label-attribution
+## tenter-start-label-attribution
 
+- 12-22 15:23 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:23 board-write by ly:orch: removed T11 tenter-start-label-attribution, because Operator 2026-12-22: dropped, since tenter is being removed from Loomyard
 - 12-22 15:23 settle by ly:orch: cancel --remove, because Operator 2026-12-22: drop it; tenter is being removed from Loomyard, and this run labels starts of the old tenter
 - 12-22 15:23 board-write by operator: changed T11 tenter-start-label-attribution: status halted · Finalize → draft
