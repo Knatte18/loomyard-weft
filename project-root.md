@@ -67,7 +67,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 9m<br>9m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 9m<br>0m | shuttle, gate, git, cli, docs |
 | E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 9m<br>9m | lint, docs |
 
 ## Features (2)
