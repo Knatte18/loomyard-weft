@@ -710,88 +710,6 @@
       "project": "tenter-out-of-loomyard"
     },
     {
-      "id": 3237,
-      "handle": "T18",
-      "slug": "tent-out-2-machine",
-      "title": "Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "cli",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/machinesetup",
-        "internal/machinecli",
-        "internal/restorebytes",
-        "internal/tenternetdoc",
-        "internal/sandboxhub",
-        "docs/tenter-network.md"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).\nThis task removes the machine side.\n\n## Remove\n\n- Tenter in `lym machine`: its install, check and setup steps in `internal/machinesetup` and `internal/machinecli`.\n- The restore-bytes measurement, `internal/restorebytes`, with its command.\n- The network document `docs/tenter-network.md` and its test package `internal/tenternetdoc`.\n- The tent judge of the sandbox hubs in `internal/sandboxhub`.\n- What only these parts use, in `internal/tenting` too.\n\n## Rules\n\n- Delete; build nothing in its place. Every other step of `lym machine` keeps its behaviour.\n- A machine that already has tenter installed keeps it: lym neither uninstalls it nor warns about it.\n- Before deleting a package, check that nothing outside tenting uses it; keep and name in the change description what something does use.\n- Delete from `internal/tenting` only what this cut leaves unused. The rest goes later.\n- Delete the tests, docs, PATTERN entries, contracts and stencil passages that describe the removed part. Add no test that something is gone.\n- Research records under `docs/research` and `docs/benchmarks` stay as they are.\n- The removed code stays readable at the tag `before-tenting-removal`.\n\n## Done when\n\nThe tree builds, its gates pass, and no code or current doc names the removed parts.",
-      "status": "done",
-      "created": "2026-12-22T15:37:44Z",
-      "revised": "2026-12-22T15:37:44Z",
-      "released": "2026-12-22T15:38:01Z",
-      "run_settings": {
-        "beam": {
-          "gate_host": "local"
-        }
-      },
-      "profile": "solid",
-      "project": "tenter-out-of-loomyard"
-    },
-    {
-      "id": 3238,
-      "handle": "T19",
-      "slug": "tent-out-3-code-runs",
-      "title": "Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "cli",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/gatecli",
-        "internal/gaterun",
-        "internal/cardverify",
-        "internal/driftengine",
-        "internal/hardencli",
-        "internal/languageconfig",
-        "internal/langtable",
-        "internal/sourceformat",
-        "internal/unusedimports",
-        "internal/verifytree",
-        "docs/languages.md",
-        "docs/gate-farm.md",
-        "pattern/PATTERN-gate-farm.md"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).\nThis task removes the tent around code that lym runs.\n\n## Remove\n\nThe wrap in a tent, and the grants, probes and settings that serve only it, around:\n\n- gate tiers and build steps: `internal/gatecli`, `internal/gaterun`;\n- a card's Verify lines: `internal/cardverify`, `internal/verifytree`;\n- drift: `internal/driftengine`;\n- the hardener's dev deploy: `internal/hardencli`;\n- what each language needs in a tent: `internal/languageconfig`, `internal/langtable` (`tent.go`);\n- the rename and format checks: `internal/sourceformat`, `internal/unusedimports`.\n\n## Rules\n\n- Delete; build nothing in its place. Each run keeps the command, environment, limits and output it has today with tenting off.\n- A config key that serves only the wrap is retired the way lym retires other keys, so a hub that still sets it loads.\n- In `internal/gatecli/farm.go`, leave the strand broker's use alone; another change takes it.\n- Leave the wrap around LLM sessions, and `shuttle.tenting` itself, in place.\n- Delete from `internal/tenting` only what this cut leaves unused. The rest goes later.\n- Keep what protects without a tent, as `docs/research/llm-code-run-unconfined.md` lists it, `GOTOOLCHAIN=local` and `-mod=readonly` included.\n- Delete the tests, docs, PATTERN entries, contracts and stencil passages that describe the removed part. Add no test that something is gone.\n- Research records under `docs/research` and `docs/benchmarks` stay as they are.\n- The removed code stays readable at the tag `before-tenting-removal`.\n\n## Done when\n\nThe tree builds, its gates pass, and no code run of lym can enter a tent.",
-      "status": "done",
-      "created": "2026-12-22T15:37:44Z",
-      "revised": "2026-12-22T15:37:44Z",
-      "released": "2026-12-22T15:38:05Z",
-      "run_settings": {
-        "beam": {
-          "gate_host": "local"
-        }
-      },
-      "profile": "solid",
-      "project": "tenter-out-of-loomyard"
-    },
-    {
       "id": 3239,
       "handle": "T20",
       "slug": "tent-out-4-sessions",
@@ -806,8 +724,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tent-out-1-exits",
-        "tent-out-3-code-runs"
+        "tent-out-1-exits"
       ],
       "touches": [
         "internal/shuttleengine",
@@ -847,8 +764,6 @@
       "recipe": "darn",
       "depends_on": [
         "tent-out-1-exits",
-        "tent-out-2-machine",
-        "tent-out-3-code-runs",
         "tent-out-4-sessions",
         "test-cut-landing-fabric"
       ],
