@@ -1,1 +1,1 @@
-{deny_python: false}
+{deny_python: false, tenting: true}
