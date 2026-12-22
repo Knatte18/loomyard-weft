@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:21:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:21:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## model-bench-5-6
 
+- 12-22 13:21 settle by ly:RELAY: started an answerer for question #10662 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
 - 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
