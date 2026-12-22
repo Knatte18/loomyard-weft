@@ -657,7 +657,7 @@
       "isolated": false,
       "brief": "",
       "body": "Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).\nThis task removes the tent around LLM sessions.\n\n## Remove\n\n- The wrap around each session in `internal/shuttleengine`, its engines and `internal/shuttleengines`.\n- The account and login placeholders a tented session gets, in `internal/claudecli` and the Claude engine.\n- The tent's use in `internal/beamcli` and `internal/websterengine`.\n- `shuttle.tenting` and every value of it.\n\n## Rules\n\n- Delete; build nothing in its place. A session starts, resumes and logs in as it does today with `shuttle.tenting` `false`.\n- Retire `shuttle.tenting` the way lym retires other keys: a hub or worktree whose config still sets it, to any value, loads and starts sessions.\n- Delete from `internal/tenting` only what this cut leaves unused. The rest goes later.\n- Keep what protects without a tent, as `docs/research/llm-code-run-unconfined.md` lists it.\n- Delete the tests, docs, PATTERN entries, contracts and stencil passages that describe the removed part. Add no test that something is gone, beyond the retired key's load.\n- Research records under `docs/research` and `docs/benchmarks` stay as they are.\n- The removed code stays readable at the tag `before-tenting-removal`.\n\n## Done when\n\nThe tree builds, its gates pass, and no session of lym can start in a tent.",
-      "status": "running · Drift-Baseline",
+      "status": "running · Drift-Await",
       "created": "2026-12-22T15:37:44Z",
       "revised": "2026-12-22T15:37:44Z",
       "released": "2026-12-22T15:38:10Z",
