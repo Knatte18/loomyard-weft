@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:31:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:31:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## decision-rule-at-describe
+
+- 12-22 14:31 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 14:31 settle by ly:RELAY: started an answerer for question #10791 from ly:decision-rule-at-describe:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
+- 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
+- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## E3 comment-cleanup
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 tenting-removal
 
 - 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
-
-## decision-rule-at-describe
-
-- 12-22 14:31 settle by ly:RELAY: started an answerer for question #10791 from ly:decision-rule-at-describe:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
-- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## session-prices-and-spans
 
