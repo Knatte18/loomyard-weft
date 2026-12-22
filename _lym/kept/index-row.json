@@ -1,0 +1,17 @@
+{
+  "slug": "board-skill-without-policy",
+  "handle": "T7",
+  "title": "Take the policy and the rare detail out of the ly:board skill",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "86e71c552fd4a63bfd4934eed1122170decf7c93",
+  "landing_time": "2026-12-22T15:47:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
