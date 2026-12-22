@@ -1,6 +1,6 @@
 # Design a proper test cut of the landing, fabric and git packages
 
-`landing-fabric-cut-redo` · Task · enhancement, testkit, landing, fabric, git · running · Discussion-Burler-Review
+`landing-fabric-cut-redo` · Task · enhancement, testkit, landing, fabric, git · running · Discussion-Burler-Fix
 
 Depends on: [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md)
 
