@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:51:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:51:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 lymtemp-writeowner-unused
+
+- 12-22 17:51 board-write by ly:orch: removed E4 lymtemp-writeowner-unused, because Operator approved 2026-12-22: tent-out-1-exits (5afef6179) already removed both functions
 
 ## E2 lymtemp-sessiondir-unused
 
