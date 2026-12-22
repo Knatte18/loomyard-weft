@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs · starting · Open-IDE
+`board-skill-without-policy` · Task · enhancement, board, docs · running · Preflight
 
 The operator approved this change in chat on 2026-12-22.
 
