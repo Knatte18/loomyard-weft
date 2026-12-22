@@ -341,3 +341,9 @@ No operator answered; the design's choices are the writer's picks, listed in the
 - `internal/landingshed/finalize_integration_test.go` is the start of `landingshed`'s flow.
 - `internal/fabriccli/hubtemplates_integration_test.go` holds the package's one shared template.
 - `pattern/PATTERN-loom-core.md` sends `loomcli` deletions to `landingshed`'s tests; `landingcore`'s rows count as those.
+
+## Rulings
+
+<!-- lym:ruling parent-0c4da8 -->
+- Ruled by parent on 2026-12-22, on finding F6: The removals stand: the approved plan asks for them, and D7 of the decision record deletes assertions on message wording and rules a row or flow covers; nothing is restored
+<!-- /lym:ruling parent-0c4da8 -->
