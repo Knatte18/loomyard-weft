@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## revert-landing-fabric-cut
 
+- 12-22 17:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 17:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
 - 12-22 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10893 to ly:revert-landing-fabric-cut:darn, because the answerer answered within the run's records
