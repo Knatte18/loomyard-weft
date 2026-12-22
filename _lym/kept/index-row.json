@@ -1,0 +1,17 @@
+{
+  "slug": "revert-landing-fabric-cut",
+  "handle": "T7",
+  "title": "Revert the landing, fabric and git test cut",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f760f6bab8e07b932beb2bbf0133cf896c2119aa",
+  "landing_time": "2026-12-22T17:49:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
