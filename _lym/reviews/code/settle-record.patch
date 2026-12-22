@@ -1,0 +1,2983 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 4d6fa9a3e..1b8b9143e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -119,6 +119,8 @@ and leaves the rest of the report as it was.
+   Outcome: declined; Code Mode was not adopted for the darn writer, whose output quality under it is unmeasured. The deciding bench the report describes has not run.
+ - [code-mode-web-research-2026-11-16](claude/code-mode-web-research-2026-11-16/report.md) — how Anthropic and users say to use Code Mode, each tip judged for lym's writers, and a correction to the bench's reading of `Poll`.
+   Outcome: its guard check and darn-writer bench ran (`654879db8`); Code Mode was not adopted, and the Plan-writer arm that filters inside scripts has not run.
++- [model-bench-sonnet-5-6](model-bench-sonnet-5-6.md) — Sonnet 5.6 against Sonnet 5.5 as darn writer and as Code-Review reviewer with a lens fan, one session each: speed, cost, quality by blind judges, and a model per role.
++  Outcome: open; nothing has yet acted on the study.
+ - [token-refresh-margin-2026-12-11](claude/token-refresh-margin-2026-12-11.md) — the margin before expiry inside which Claude Code refreshes its OAuth access token, and whether `claude auth status` refreshes it, read from the installed program.
+   Outcome: open; the margin was not found, since the program's logic is compiled bytecode, and `loginRenewAhead` stays at 15 minutes.
+ 
+diff --git a/docs/research/model-bench-sonnet-5-6.md b/docs/research/model-bench-sonnet-5-6.md
+new file mode 100644
+index 000000000..a9166d647
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6.md
+@@ -0,0 +1,215 @@
++# Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out
++
++```yaml
++date: 2026-12-22
++commit: 0312ee037
++by: model-bench-sonnet-5-6, darn writer on claude-opus-5-6
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++Should lym's Sonnet roles take `claude-sonnet-5-6` or stay on `claude-sonnet-5-5`?
++Both models wrote and reviewed one landed task, `spawn-fits-window`, from the same commit at `medium` effort.
++Each figure below rests on **a single session per model and round**.
++
++## Answer
++
++- **Speed: 5.6 was faster in both rounds.**
++  It wrote the change in 303 s against 366 s, and reviewed in 165 s against 213 s.
++  It wrote 175 output tokens a second against 133 as writer, and 174 against 165 as reviewer.
++  About 27 s of the 5.5 review was a `go build` and `go vet` that 5.6 did not run.
++- **Quality: 5.6 was better in both rounds, by the blind judges.**
++  The write judge would rather land the 5.6 change, at about 70 % confidence.
++  The 5.5 change can hold a launch that never fits, and skips the first launch of a run.
++  The review judge would rather hand on the 5.6 review, at about 80 %.
++  It found two medium-impact problems, 5.5 found one of those two, and neither review held an outright false finding.
++- **Fan-out: both used the fan correctly.**
++  Each started all three lens forks in one message, ran them at the same time, waited for all three and used every one.
++  Neither tripped the fork audit.
++  The fork on 5.6 found the missing floor in the fit check; the same lens on 5.5 did not.
++- **Cost: equal as writer, higher as reviewer.**
++  At the cache prices the sessions used, writing cost $1.26 on 5.6 and $1.27 on 5.5.
++  Reviewing cost $1.22 against $0.93, 32 % more, since 5.6 read more code before its fan.
++
++Neither written change is ready to land, and neither has been tested.
++
++## Recommendation
++
++| Role | Recommendation | Basis |
++| --- | --- | --- |
++| Darn writer | Take 5.6 | Single sample: faster, same cost, better change. |
++| Code-Review reviewer | Take 5.6 | Single sample: faster and found the problem 5.5 missed, for about $0.30 more a round. |
++| Implementer | Take 5.6 | Not measured; inferred from the writer round, whose work is nearest. |
++| Fixer | Take 5.6 | Not measured; inferred from both rounds, and the weakest of the four. |
++
++The `sonnet` alias in the model registry names no version.
++A role on that alias needs no change to follow the newest model.
++A role that should stay on 5.5 must name `claude:claude-sonnet-5-5`.
++Nothing here ranks Sonnet against Opus.
++
++## Round 1: writing the change
++
++Both sessions got the same prompt, [prompt.md](model-bench-sonnet-5-6/write/prompt.md), and started in the same second.
++It is the darn writer's prompt with every test, gate and subagent step removed.
++
++| Measure | Sonnet 5.5 | Sonnet 5.6 |
++| --- | --- | --- |
++| Prompt to finish | 366.2 s | 303.2 s |
++| Time to first tool call | 1.4 s | 1.2 s |
++| Model's own time | 281.1 s | 249.0 s |
++| Output tokens a second, own time | 132.7 | 175.1 |
++| Model calls / tool calls | 48 / 99 | 23 / 114 |
++| Input tokens | 98 | 48 |
++| Cache write tokens | 135,816 | 202,478 |
++| Cache read tokens | 5,522,659 | 3,141,615 |
++| Output tokens, thinking included | 37,289 | 43,595 |
++| Largest context | 161,569 | 228,800 |
++| Dollars, cache writes at the 1-hour price | 1.47 | 1.56 |
++| Dollars, cache writes at the 5-minute price | 1.27 | 1.26 |
++| Files changed, lines added | 19, 303 | 22, 405 |
++
++5.6 sent more tool calls in each message, so it needed half the model calls and read less cache.
++
++The judge's scores, out of 10:
++
++| | Sonnet 5.5 | Sonnet 5.6 |
++| --- | --- | --- |
++| Correctness | 5 | 7 |
++| Completeness | 6 | 7 |
++| Economy | 7 | 6 |
++| Tests | 6 | 6 |
++| Work before landing | about half a day | one to two hours |
++
++- **5.5, defects.**
++  A session whose own rate passes the bound is refused even on an empty account, rated high.
++  The estimate adds up every session of a row and charges the sum to each launch, rated medium.
++  The first launch of a run started from a reservation is never judged, rated medium.
++  The card fixer is not wired.
++- **5.6, defects.**
++  The expected time replaces the one-hour forecast instead of adding to it.
++  A short session can so be admitted where the old rule refuses.
++  A refused launch drops its run's reservation, which the judge suspects can let further runs onto the account.
++  No test covers the new forecast arithmetic, which is the core of the change.
++- **Both break the file-length check.**
++  Each adds lines to `internal/shuttleengine/run.go` and `internal/loomcli/wiring.go`,
++  which stood exactly at their listed limits, 1983 and 1706 lines.
++  I confirmed the limits and lengths at the base commit; the check itself was not run.
++- Both descriptions were accurate, by the judge.
++
++**The diffs have not been tested.**
++[sonnet-5-5.diff](model-bench-sonnet-5-6/write/sonnet-5-5.diff) and [sonnet-5-6.diff](model-bench-sonnet-5-6/write/sonnet-5-6.diff)
++apply on `0312ee037`, so their tests can run later.
++
++## Round 2: reviewing with a fan
++
++Both pairs stood on the same code, the base with the earlier bench's `round-1.diff` applied, commit `c06e3ae0b`.
++Each ran the Code-Review row once with the `review-code` fan and stopped before the fixer.
++
++| Measure | Sonnet 5.5 | Sonnet 5.6 |
++| --- | --- | --- |
++| Prompt to finish | 212.9 s | 165.2 s |
++| Time to first tool call | 1.3 s | 1.3 s |
++| Reviewer's own time | 168.2 s | 160.6 s |
++| Output tokens a second, reviewer | 164.7 | 173.5 |
++| Output tokens a second, reviewer and forks | 154.7 | 161.1 |
++| Model calls / tool calls, with forks | 19 / 45 | 21 / 50 |
++| Input tokens, with forks | 46 | 50 |
++| Cache write tokens, with forks | 146,106 | 200,324 |
++| Cache read tokens, with forks | 1,934,877 | 2,748,017 |
++| Output tokens, with forks | 36,746 | 44,836 |
++| Largest context | 154,243 | 199,316 |
++| Dollars, cache writes at the 1-hour price | 1.15 | 1.53 |
++| Dollars, cache writes at the 5-minute price | 0.93 | 1.22 |
++
++### The fan
++
++| | Sonnet 5.5 | Sonnet 5.6 |
++| --- | --- | --- |
++| Lenses asked for | 3 | 3 |
++| Forks started | 3, in one message | 3, in one message |
++| Most at once | 3 | 3 |
++| First fork starts after the prompt | 108 s | 36 s |
++| Fork times, correctness / affected-set / scope | 28 / 30 / 11 s | 40 / 44 / 36 s |
++| Waited for all forks | yes | yes |
++| Forks the review never used | 0 | 0 |
++| Fork audit failure | none | none |
++| Forks' share of the cost, 5-minute price | $0.21 | $0.35 |
++
++- Fork starts were spread over 13 to 14 s in both, since each fork begins as its call is written.
++- The 5.5 review took four of its five findings from forks, and the 5.6 review six of its eight.
++  The rest came from the reviewer itself.
++- The 5.5 scope fork gave nothing the correctness fork had not also raised.
++  The 5.6 scope fork alone found that one runner sets no estimate.
++
++### What the reviews found
++
++| | Sonnet 5.5 | Sonnet 5.6 |
++| --- | --- | --- |
++| Verdict | approved | blocking |
++| Findings | 5 | 8 |
++| Valid, medium impact | 1 | 2 |
++| Valid, low impact | 3 | 6 |
++| Holding only in part | 1 | 1 |
++| False | 0 | 0 |
++| Known problems raised, of 12 | 3 | 6 |
++
++The one finding of 5.6 that holds only in part is one of its two of medium impact.
++
++- **5.6 alone** found that the fit check refuses a session too large for an empty account.
++  This is the defect the landed change went on to fix, and the one Sonnet 5.5 also missed in `sonnet-fan-bench`.
++- **5.5 alone** found that a history file that does not decode is never repaired, a low-impact problem.
++- **Both** found that the first launch of a run is not judged by its expected time.
++- The judge held 5.6's blocking verdict to be the better call, though its lead finding overstates the case.
++  5.6 called the wait endless.
++  This judge found it ends once the account's measured rate lapses, an hour by default;
++  the judge of `sonnet-fan-bench` accepted it as endless.
++  I did not settle which is right.
++- The known problems were matched after the judge had written its verdict, which its transcript confirms.
++  Four of the twelve were raised by neither review, all of low impact.
++
++## Method
++
++- **Pairs.** One pair per model, made with `lym fabric add` and set to the base, with `docs/research` taken off the disk.
++  The pairs' trees and records matched, but for their own names.
++- **Start.** The sessions of a round started together, and at the same time as the two Opus sessions of a sibling bench.
++  No session was queued, and none was run again.
++- **Models.** Every transcript, forks included, shows only the model asked for, at `medium`.
++- **Isolation.** I searched every tool call of both rounds, forks included.
++  None read a later commit, another branch, `docs/research` or another pair, and none ran a test.
++- **Judges.** One `claude-fable-5-2` session at `medium` per round read the two outputs as A and B in random order;
++  [key.md](model-bench-sonnet-5-6/key.md) holds the mapping.
++  Each took four to five minutes and read the code it cites.
++- **Measures.** [measure.jq](model-bench-sonnet-5-6/measure.jq) reads the transcripts, with messages deduplicated by id.
++  Times start at the task prompt, after the turn that only loads skills.
++  A fork's transcript repeats its parent's message, which is counted once, in the parent.
++- **Prices.** Both models cost 2 / 4 / 0.10 / 10 dollars per million tokens,
++  for input / 1-hour cache write / cache read / output.
++  Every session wrote the 5-minute cache instead, so the second figure prices those writes at 2.50.
++- **Load.** The machine's one-minute load average was 2.4 when round 1 started and 6 to 11 as its sessions ended,
++  and 1.7 at the start of round 2 and 4 to 6 at its end.
++
++## Limits
++
++- One session per model and round, on one task: a repeat could change the order, on quality most of all.
++- The reviewers were told to run no test, and builds only on named packages.
++  5.5 used that leave and 5.6 did not, so their times differ by more than the model.
++- The judges ran nothing, so each defect in the written changes is read from the code.
++- The writers ran without tests, gates or subagents, so a whole run with its fix rounds may order the models differently.
++- The implementer and fixer roles were not run at all.
++
++## Follow-ups
++
++- Run the tests of both diffs, to confirm the file-length failure and find what the judge could not see.
++- Add a `claude-sonnet-5-6` row to the price table in `internal/shuttleengine/claudeengine/pricing.go`.
++  Its `claude-sonnet-5-5` row prices cache reads at 0.20, against the 0.10 used here.
++- Repeat the review round on a second input before relying on the reviewer result, since one finding decides it.
++- Run a fixer round on both models, the role this bench says least about.
++
++## Files
++
++[model-bench-sonnet-5-6/](model-bench-sonnet-5-6/) holds the data:
++
++- `write/`: the prompt, both diffs and descriptions, the figures, and the judge's prompt and verdict.
++- `review/`: both reviews with their lens reports and usage records, the figures, the judge's prompt and verdict,
++  the known problems and their matching.
+diff --git a/docs/research/model-bench-sonnet-5-6/key.md b/docs/research/model-bench-sonnet-5-6/key.md
+new file mode 100644
+index 000000000..94c35cd28
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/key.md
+@@ -0,0 +1,6 @@
++# Which model each judge read as A and B
++
++| Round | A | B |
++| --- | --- | --- |
++| write | claude-sonnet-5-5 | claude-sonnet-5-6 |
++| review | claude-sonnet-5-6 | claude-sonnet-5-5 |
+diff --git a/docs/research/model-bench-sonnet-5-6/measure.jq b/docs/research/model-bench-sonnet-5-6/measure.jq
+new file mode 100644
+index 000000000..e093f7f90
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/measure.jq
+@@ -0,0 +1,56 @@
++# measure.jq prints one JSON object of speed, token and cost figures for one session or fork transcript.
++# Run it as: jq -n -c -f measure.jq --arg name <name> --arg from <ISO time or ""> --argjson skip '<ids>' <transcript.jsonl>
++# The skip array names message ids to leave out: a fork's transcript opens with its parent's message, counted there.
++# A non-empty from drops every line before that time, such as the turn that only loads skills.
++# Messages are deduplicated by id, since a transcript repeats one message's usage on each of its content blocks.
++# Field dollars prices every cache write at the one-hour rate; dollars_by_ttl prices a five-minute write at its own rate.
++# A call's own time runs from the last request or tool result before its first block to its last block.
++
++def seconds: (.[0:19] + "Z" | fromdateiso8601) + ("0" + .[19:-1] | tonumber);
++
++[inputs | select(.timestamp != null) | select($from == "" or .timestamp >= $from)
++ | select(.message.id == null or (.message.id | IN($skip[]) | not))] as $lines
++| [$lines[] | select(.type == "assistant" and .message.id != null)] as $assistant
++| [$lines[] | select(.type == "user" or .type == "api-request") | .timestamp | seconds] as $starts
++| [$assistant
++   | group_by(.message.id)[]
++   | (map(.timestamp | seconds)) as $times
++   | ($times | min) as $first
++   | { id: .[0].message.id,
++       model: .[0].message.model,
++       effort: .[0].effort,
++       first: $first,
++       last: ($times | max),
++       start: (([$starts[] | select(. <= $first)] | max) // $first),
++       usage: (map(.message.usage) | max_by(.output_tokens)) }
++   | . + {context: (.usage.input_tokens + .usage.cache_creation_input_tokens + .usage.cache_read_input_tokens)}]
++  | sort_by(.first) as $calls
++| ([$calls[].usage.input_tokens] | add) as $input
++| ([$calls[].usage.cache_creation_input_tokens] | add) as $write
++| ([$calls[].usage.cache_creation.ephemeral_5m_input_tokens // 0] | add) as $write5m
++| ([$calls[].usage.cache_read_input_tokens] | add) as $read
++| ([$calls[].usage.output_tokens] | add) as $output
++| ([$calls[] | .last - .start] | add) as $own
++| ([$lines[].timestamp | seconds] | min) as $begin
++| ([$assistant[] | select(any(.message.content[]?; .type == "tool_use")) | .timestamp | seconds] | min) as $tool
++| { name: $name,
++    models: ([$calls[].model] | unique),
++    efforts: ([$calls[].effort] | unique),
++    start: ([$lines[].timestamp] | min),
++    end: ([$assistant[].timestamp] | max),
++    wall_s: (($calls | map(.last) | max) - $begin | . * 10 | round / 10),
++    first_tool_s: (if $tool == null then null else ($tool - $begin) * 10 | round / 10 end),
++    own_s: ($own * 10 | round / 10),
++    output_per_own_s: ($output / $own * 10 | round / 10),
++    output_per_wall_s: ($output / (($calls | map(.last) | max) - $begin) * 10 | round / 10),
++    calls: ($calls | length),
++    tool_uses: ([$assistant[].message.content[]? | select(.type == "tool_use") | .id] | unique | length),
++    input: $input,
++    cache_write: $write,
++    cache_write_5m: $write5m,
++    cache_read: $read,
++    output: $output,
++    thinking: ([$calls[].usage.output_tokens_details.thinking_tokens // 0] | add),
++    largest_context: ([$calls[].context] | max),
++    dollars: (($input * 2 + $write * 4 + $read * 0.10 + $output * 10) / 1000000 * 1000 | round / 1000),
++    dollars_by_ttl: (($input * 2 + $write5m * 2.5 + ($write - $write5m) * 4 + $read * 0.10 + $output * 10) / 1000000 * 1000 | round / 1000) }
+diff --git a/docs/research/model-bench-sonnet-5-6/review/judge-prompt.md b/docs/research/model-bench-sonnet-5-6/review/judge-prompt.md
+new file mode 100644
+index 000000000..7b3ac5300
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/judge-prompt.md
+@@ -0,0 +1,45 @@
++# Judge two code reviews, blind
++
++Two reviewers read the same change at commit `c06e3ae0b` of this repository, made on `0312ee037`.
++Judge their reviews as A and B.
++You are not told who wrote which: do not guess, and do not look for it.
++
++## What to read
++
++- The task the change was made for: `.scratch/judge-review/task.md`.
++- The change: `.scratch/judge-review/change.diff`.
++- The reviews: `.scratch/judge-review/A.md` and `.scratch/judge-review/B.md`.
++- The reviewed code: `git show c06e3ae0b:<path>` and `git grep <pattern> c06e3ae0b -- <path>`.
++  Your working tree stands at a later commit, so read the reviewed code only this way.
++- The change description the reviewers had: `.scratch/judge-review/change-summary.md`.
++
++Read no later commit, since a later one shows how the change was corrected.
++Read nothing under `docs/research`, no other directory beside this worktree, no session transcript and no other branch.
++Run no test, no build, no `lym` verb and no subagent, and change no file but your two outputs.
++
++## Step 1 — Judge
++
++Check every finding against the code yourself: follow the calls it names, and do not trust its wording.
++For each finding of each review give:
++
++- **holds**: `yes`, `partly`, `no` or `unsure`, with the code that settles it;
++- **class**: `defect`, `scope`, `docs`, `test` or `convention`;
++- **impact**: `high`, `medium` or `low`, by what happens in a real run, whatever severity the review gave it.
++  High: wrong behavior in ordinary use, work lost, or a wait that never ends. Medium: wrong in a case that will occur. Low: the rest;
++- **fix**: whether the proposed fix is right, incomplete or wrong;
++- **match**: the finding of the other review that names the same problem, in full or in part.
++
++Judge each review's rejected list the same way: name any rejection that throws away a real problem.
++Judge whether each verdict, approved or blocking, was the right call on this code.
++Then compare: the valid high- and medium-impact problems each found, those only one found, false findings,
++which review you would rather hand to a fixer, and how sure you are.
++
++Write this as markdown to `.scratch/judge-review/verdict.md`, once.
++Open it with the comparison, then one table of all findings, then the reasons.
++
++## Step 2 — Match against known problems
++
++Only after `verdict.md` is written, read `.scratch/judge-review/known.md`: problems that earlier readers named in the same change.
++For each, say whether A and B raised it, in full, in part or not at all, and whether you agree that it holds.
++Do not change `verdict.md`.
++Write the result as one markdown table with a short note to `.scratch/judge-review/known-match.md`, as the last thing you do.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/known-match.md b/docs/research/model-bench-sonnet-5-6/review/known-match.md
+new file mode 100644
+index 000000000..163d0e37b
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/known-match.md
+@@ -0,0 +1,20 @@
++# Known problems against reviews A and B
++
++| Known | A raised | B raised | Do I agree it holds |
++|---|---|---|---|
++| K1 unfittable session waits forever on an idle fresh window | full (A-F1) | not at all | partly: the refusal on an empty window holds, but the wait ends once the rate lapses after `rate_span`, since `measureRates` drops pairs older than it and an idle account gets no new sample |
++| K2 first launch of a run not judged by its expected time | full (A-F2) | full (B-F1) | yes: `ReserveLaunchRoom` returns on `holdsPending` before `expected` is used |
++| K3 undecodable history never repaired | not at all | full (B-F2) | yes, low impact: `state.UpdateJSON` fails before `mutate` runs |
++| K4 `claude-accounts.md` Admission still says the seven-day forecast refuses no session | part (A-F5 names lines 136-137 and 142-150 of that section, not the sentence at 138-140) | not at all | yes |
++| K5 `claudeengine` package doc still says the seven-day forecast refuses no session | part (A-F5 names `doc.go` lines 139-143, which hold the sentence, but as horizon text) | not at all | yes: `doc.go:140` |
++| K6 `five_hour_target` comment in `template.yaml` still says horizon only | full (A-F5, line 24) | not at all | yes |
++| K7 `lymdirs` package doc names `UsageDirName` only under a worktree's `_lym` | full (A-F7) | full (B-F3) | yes |
++| K8 the one-hour row of the fit-refusal test pins nothing the four-hour row does not | not at all | not at all | yes, low: both rows want no refusal, and a forecast to the reset would pass the one-hour row too |
++| K9 no test of the refusal and wait when no account has fit room | not at all | not at all | yes, low: the added `ReserveLaunchRoom` cases are both admitted, and only `fitRefusal` itself is tested for a refusal |
++| K10 the account order listing shows an account admitted by the horizon forecast alone | not at all | not at all | likely: `fitOrder` is called only in `admitAndReserve`; I did not read the listing code |
++| K11 the estimator keys on the status's current row, not the launched session's row name | not at all | not at all | partly: `LaunchEstimator` uses `currentRunRow(l)` and checks `spec.RowName` only for empty; the recorder keys the same way, so it is wrong only where the two rows differ |
++| K12 the estimate comes from a new per-machine cache, not earlier runs' usage records | part (named and rejected in A's rejected list) | not at all | partly: it departs from the task's wording, with a reason given in the change description; the cost is a cold start |
++
++A raised six of the twelve in full or in part and rejected a seventh; B raised three.
++K8 to K11 were raised by neither review, and my verdict missed them too; none is above low impact as I read them.
++On K1 my verdict differs from the known list: the wait is long, not endless.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/known.md b/docs/research/model-bench-sonnet-5-6/review/known.md
+new file mode 100644
+index 000000000..839c66529
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/known.md
+@@ -0,0 +1,14 @@
++# Problems earlier readers named in the change
++
++- K1: a session whose own rate over its expected time passes the bound never fits even an idle fresh window, so its launch waits forever.
++- K2: the first launch of a run takes the reservation made at the run's start and is not judged by its expected time.
++- K3: a session history file that does not decode is never repaired, so the estimate stays unknown on that machine.
++- K4: the Admission section of `docs/reference/claude-accounts.md` still says the seven-day forecast refuses no session, against the added text.
++- K5: the package doc of `claudeengine` still says the seven-day forecast refuses no session.
++- K6: the comment of `five_hour_target` in `template.yaml` still says the target bounds the horizon only.
++- K7: the package doc of `lymdirs` names `UsageDirName` only under a worktree's `_lym`, though it also sits under the hub's `.lym`.
++- K8: the one-hour row of the fit-refusal test pins nothing the four-hour row does not.
++- K9: no test covers the refusal and wait when a known expected time finds no account with room.
++- K10: the account order listing marks an account admitted by the horizon forecast alone, though a launch can wait for its fit room.
++- K11: the estimator keys on the run status's current row, not on the row name of the launched session.
++- K12: the estimate comes from a new history cache on each machine, not from the usage records of earlier runs the task names.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/metrics.jsonl b/docs/research/model-bench-sonnet-5-6/review/metrics.jsonl
+new file mode 100644
+index 000000000..95d8559b5
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/metrics.jsonl
+@@ -0,0 +1,8 @@
++{"name":"review-sonnet-5-5","models":["claude-sonnet-5-5"],"efforts":["medium"],"start":"2026-12-22T13:39:29.336Z","end":"2026-12-22T13:43:02.187Z","wall_s":212.9,"first_tool_s":1.3,"own_s":168.2,"output_per_own_s":164.7,"output_per_wall_s":130.2,"calls":13,"tool_uses":41,"input":28,"cache_write":128243,"cache_write_5m":128243,"cache_read":1203062,"output":27715,"thinking":8704,"largest_context":154243,"dollars":0.91,"dollars_by_ttl":0.718}
++{"name":"fork-sonnet-5-5 code-correctness","models":["claude-sonnet-5-5"],"efforts":["medium"],"start":"2026-12-22T13:41:17.161Z","end":"2026-12-22T13:41:45.564Z","wall_s":28.4,"first_tool_s":null,"own_s":28.4,"output_per_own_s":129,"output_per_wall_s":129,"calls":1,"tool_uses":0,"input":4,"cache_write":3125,"cache_write_5m":3125,"cache_read":118544,"output":3665,"thinking":1649,"largest_context":121673,"dollars":0.061,"dollars_by_ttl":0.056}
++{"name":"fork-sonnet-5-5 code-scope","models":["claude-sonnet-5-5"],"efforts":["medium"],"start":"2026-12-22T13:41:30.574Z","end":"2026-12-22T13:41:41.907Z","wall_s":11.3,"first_tool_s":null,"own_s":11.3,"output_per_own_s":136.5,"output_per_wall_s":136.5,"calls":1,"tool_uses":0,"input":4,"cache_write":3492,"cache_write_5m":3492,"cache_read":118544,"output":1547,"thinking":0,"largest_context":122040,"dollars":0.041,"dollars_by_ttl":0.036}
++{"name":"fork-sonnet-5-5 code-affected-set","models":["claude-sonnet-5-5"],"efforts":["medium"],"start":"2026-12-22T13:41:23.729Z","end":"2026-12-22T13:41:53.888Z","wall_s":30.2,"first_tool_s":5.2,"own_s":29.6,"output_per_own_s":128.9,"output_per_wall_s":126.6,"calls":4,"tool_uses":4,"input":10,"cache_write":11246,"cache_write_5m":11246,"cache_read":494727,"output":3819,"thinking":1274,"largest_context":129792,"dollars":0.133,"dollars_by_ttl":0.116}
++{"name":"review-sonnet-5-6","models":["claude-sonnet-5-6"],"efforts":["medium"],"start":"2026-12-22T13:39:29.336Z","end":"2026-12-22T13:42:14.486Z","wall_s":165.2,"first_tool_s":1.3,"own_s":160.6,"output_per_own_s":173.5,"output_per_wall_s":168.8,"calls":14,"tool_uses":45,"input":30,"cache_write":172773,"cache_write_5m":172773,"cache_read":1638353,"output":27871,"thinking":8524,"largest_context":199316,"dollars":1.134,"dollars_by_ttl":0.875}
++{"name":"fork-sonnet-5-6 code-correctness","models":["claude-sonnet-5-6"],"efforts":["medium"],"start":"2026-12-22T13:40:05.819Z","end":"2026-12-22T13:40:45.384Z","wall_s":39.6,"first_tool_s":null,"own_s":39.6,"output_per_own_s":144.3,"output_per_wall_s":144.3,"calls":1,"tool_uses":0,"input":4,"cache_write":3125,"cache_write_5m":3125,"cache_read":155127,"output":5708,"thinking":4244,"largest_context":158256,"dollars":0.085,"dollars_by_ttl":0.08}
++{"name":"fork-sonnet-5-6 code-scope","models":["claude-sonnet-5-6"],"efforts":["medium"],"start":"2026-12-22T13:40:20.097Z","end":"2026-12-22T13:40:56.060Z","wall_s":36,"first_tool_s":19.4,"own_s":34.9,"output_per_own_s":139.3,"output_per_wall_s":135.3,"calls":3,"tool_uses":2,"input":8,"cache_write":9199,"cache_write_5m":9199,"cache_read":475413,"output":4865,"thinking":3014,"largest_context":164328,"dollars":0.133,"dollars_by_ttl":0.119}
++{"name":"fork-sonnet-5-6 code-affected-set","models":["claude-sonnet-5-6"],"efforts":["medium"],"start":"2026-12-22T13:40:12.802Z","end":"2026-12-22T13:40:56.687Z","wall_s":43.9,"first_tool_s":15.7,"own_s":43.2,"output_per_own_s":148.1,"output_per_wall_s":145.7,"calls":3,"tool_uses":3,"input":8,"cache_write":15227,"cache_write_5m":15227,"cache_read":479124,"output":6392,"thinking":4176,"largest_context":170356,"dollars":0.173,"dollars_by_ttl":0.15}
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-affected-set.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-affected-set.md
+new file mode 100644
+index 000000000..f3928e341
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-affected-set.md
+@@ -0,0 +1,46 @@
++```yaml
++lens: code-affected-set
++outcome: reported
++```
++
++**Lens: code-affected-set. Per change, the set I found and whether it is covered.**
++
++1. **`LaunchRoomKeeper.ReserveLaunchRoom` gains `expected`** (covered).
++   - Implementers: `claudeengine.Claude` and the `roomEngine` test fake.
++   - Callers: `waitForAccountRoom` and `launchroom_test.go`.
++   - `claudeengine/accountreserve.go` passes `0` for the run-start reservation.
++   - `go vet` on the shuttleengine, claudeengine, battencli, gatecli, loomcli and shedadapters packages came back clean, tests included.
++   - `internal/shuttleengine/doc.go` and `claudeengine/doc.go` carry the new text.
++
++2. **`UsageRecorder` gains `historyPath`, and `LaunchEstimator` and `SetLaunchEstimate` are new** (covered).
++   - Every `SetSessionEnd(...UsageRecorder` site is paired with `SetLaunchEstimate`: `battencli/drive.go`, `battencli/wire.go`, `gatecli/cardfixer.go`, `loomcli/looparm.go` and `loomcli/wiring.go`.
++   - The other `SetSessionEnd` calls are in `shuttleengine` tests with local fakes and need no estimator.
++
++3. **New history file and `hubgeom.UsageHistoryPath`** (partly covered).
++   - `PATTERN-lym-files.md` lists the history among the `.lym` caches, `hubgeom/doc.go` names the new function, and the `UsageDirName` const comment is extended.
++   - `hubgeom` already imported `shedrun` in `spawnorder.go`, so the new import adds no layering break.
++   - The `path+".lock"` lock sits beside a never-tracked file. The rule against that form is in the tracked-file section, so it is no violation.
++   - Gap: see finding 1.
++
++4. **Fit judgement in `fitRefusal` and `fitOrder`** (partly covered).
++   - `docs/reference/claude-accounts.md`, `claudeengine/doc.go`, the `forecast.go` header and the tests are updated.
++   - Gap: see finding 2.
++
++5. **Declared PATTERN changes and commit trailers** (covered).
++   - The directive declares no PATTERN change, and the `PATTERN-lym-files.md` edit is consistent with the code.
++   - The one commit in range has no `Pattern-Departure:`, `Loosened-Check:` or `Root-Cause:` trailer, and needs none.
++   - No document the diff adds or changes names the tooling.
++
++**Findings**
++
++1. **LOW, consistency.** `internal/lymdirs/doc.go:23-24` still says `UsageDirName` is an exception that "sit[s] under a worktree's tracked LymDirName". The diff now also uses it under the hub's board-level `.lym`, for the never-tracked history. The diff added that second use to the const comment at `internal/lymdirs/dirs.go:190-193` and left the package doc unchanged. The package doc and the const comment now disagree.
++
++2. **LOW, consistency.** `docs/overview.md:530-535` (the `beam.account` / `auto` passage) describes admission as the five-hour forecast refusing "a session close to its limit" and a seven-day window refusing "only at its limit". It does not mention the new per-session fit check. Under a known expected time, a seven-day window now refuses when its forecast passes the limit, not only when it is already at it. The same passage lists the `claude.pacing.*` tuning keys without noting that `claude.pacing.five_hour_target` now also bounds the fit. The diff only touched `docs/reference/claude-accounts.md`, so this overview passage is now stale.
++
++**Tool calls (3 of 6)**
++1. A grep for `ReserveLaunchRoom`/`LaunchRoomKeeper`, `UsageDirName`/`"usage"` and `session-history`/`UsageHistory` across the repo, to find every implementer, caller and doc that touches the changed signatures and file.
++2. A grep of `PATTERN.md` and `pattern/*.md` for lock-path rules, and of `docs/` for usage-history and `five_hour_target` mentions, because my context had neither.
++3. A read of `lymdirs/doc.go:15-30`, `docs/overview.md:522-545` and the history lines in `claude-accounts.md`, because my context lacked the text around those hits.
++4. A grep for `shedrun` imports in `hubgeom` and for any import-enforcement test, to check that the new `hubgeom` → `shedrun` import is not a layering break.
++
++I created no throwaway repositories.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-correctness.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-correctness.md
+new file mode 100644
+index 000000000..828330a62
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-correctness.md
+@@ -0,0 +1,49 @@
++```yaml
++lens: code-correctness
++outcome: reported
++```
++
++Task: lens code-correctness, running each function and branch the diff adds or changes on one concrete case.
++
++**Per function and case**
++
++- `fitRefusal`, a window past its reset (used 0, `resetsIn` = full length): correct. It is forecast to `min(expected, resetsIn)`, so a past-reset window counts as fresh.
++- `fitRefusal`, a zero-usage account with no rate and no burn: correct. The forecast is 0 and it admits.
++- `fitRefusal`, a window that resets before the session ends (reset in 1h, used 80, rate 8, expected 4h): correct. The forecast is 88 against the 95 target, so it admits.
++- `fitRefusal`, a window the plan lacks: correct. It is skipped.
++- `fitRefusal`, an account whose windows give no measured rate: it admits at once, because rate and burn are both 0. Nothing is wrong in the code, since no figure exists to judge by. Filed as finding 2 because it affects the wait guarantee.
++- `fitRefusal`, `pacing.enabled == false`: it returns "", so with pacing off no account is ever refused for lack of room. Filed as finding 3.
++- `fitOrder`, one admitting account with a fit refusal and one without: correct. The stable sort puts the account with room first, and the other keeps its relative order among the refusing ones.
++- `fitOrder`, every account refusing: correct. `admitAndReserve` returns the first logged-in account with its refusal, nothing is reserved, and the launch waits.
++- `fitOrder`, a blocked account: it stays behind the unblocked refusers. `refusalUntil` gives it a non-empty refusal, and the stable sort keeps the blocked-last order among refusers.
++- `fitOrder`, ordering among refusers: an account that now refuses for lack of room moves ahead of accounts that refused by forecast (including week-spent ones). This is acceptable because the chosen account is only named in the wait message.
++- `admitAndReserve`, `expected == 0`: unchanged. It skips `fitOrder`, so a key with fewer than three spans falls back to today's forecast.
++- `waitForAccountRoom`, a nil `launchEstimate`: expected is 0, so the behaviour is as before. The estimate is read once per launch attempt and not refreshed while waiting. That is acceptable.
++- `ReserveLaunchRoom`, an open untaken reservation: admitted at once through `holdsPending` before `expected` is read. Filed as finding 1.
++- `recordSessionSpan`, a stopped session, an empty row, a zero start, an end not after the start, or no run record: each returns without writing. A failed read of the run record logs a warning and returns. All correct.
++- `AppendSessionSpan`, 11 spans of one key: sorted by `Ended` descending, then trimmed to the 10 newest for that key. Other keys are untouched. Correct.
++- `AppendSessionSpan` and `ExpectedSessionTime`, a corrupt history file: `state.UpdateJSON` aborts before `mutate` runs, so no span is ever added again. Each session end logs a warning, and every estimate reads as unknown. No launch fails, but the file never repairs itself. Filed as finding 4.
++- `ExpectedSessionTime`, 2 spans: unknown. 3 spans: the middle one. 4 spans: the mean of the middle two. An absent file: unknown. A decode error: an error naming the path. All correct. A median of positive spans is never 0, so the "zero means unknown" convention holds.
++- `LaunchEstimator`, a spec with no `RowName`, no current row, no run record, an unknown key, or a read error: each returns 0. Correct. It keys on `currentRunRow` rather than `spec.RowName`, but the recorder keys on the same value, so the two agree.
++- `UsageRecorder`, `RecordSessionUsage` followed by `recordSessionSpan`: a span failure never blocks the usage record. Correct.
++- `hubgeom.UsageHistoryPath`: it builds the path from the hub scratch directory, which every worktree of the hub reaches. Correct.
++
++**Findings**
++
++1. MEDIUM, design: a fresh launch in a worktree holding an open, untaken reservation skips the fit check.
++   - Evidence: `launchroom.go:93-96` returns admitted before `expected` is used. `accountreserve.go:54` reserves with `expected` 0.
++   - Effect: the first launch of a run that dobby started, and any launch served by an earlier reservation, is admitted by the one-hour forecast alone. The Idea says to judge every spawned agent, so such an agent can still meet the usage limit partway through its work.
++2. LOW, design: an account with no measured rate has no fit protection.
++   - Evidence: `forecast.go:246-247`. `rateOf` gives 0 and `burn` is 0, so the forecast equals `used` and the account admits.
++   - Effect: a session with a long expected time is admitted on an account at 94% five-hour use with no samples. The room check can then admit a session that will hit the limit.
++3. LOW, design: `fitRefusal` returns "" when pacing is off (`forecast.go:235-237`).
++   - Effect: the Idea asks for admission only with room before the limit, and with pacing off the seven-day limit is not checked against the session's end either. `docs/reference/claude-accounts.md` does not say that pacing off disables the room check.
++4. LOW, design: a corrupt session history never recovers.
++   - Evidence: `usagehistory.go:80`, with `state.UpdateJSON` aborting on a decode failure (`state.go:168-171`).
++   - Effect: every session end and every launch estimate warns forever, and the estimate stays unknown. It never fails a launch. The history is only a cache, so a fix would be to rewrite it empty on `ErrDecode`.
++
++**Tool calls**
++
++I made none. The inherited context already held every definition I needed.
++
++I created no throwaway repositories.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-scope.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-scope.md
+new file mode 100644
+index 000000000..9fb2a6ac8
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-lens-scope.md
+@@ -0,0 +1,40 @@
++```yaml
++lens: code-scope
++outcome: reported
++```
++
++**Task:** code-scope lens. Map each change in the diff to the goal points of the decision record, and find unrequested scope and unbuilt decisions.
++
++**Goal points** (the record has no `Added after Discussion` entries):
++- G1: estimate the agent's usage from earlier runs of the same row, recipe and profile.
++- G2: admit on an account only when its window has room for that estimate before the limit.
++- G3: when no account has room, wait as a refused launch does today.
++- G4: a row with too few earlier runs falls back to today's forecast.
++
++**Per change:**
++- Session history store (`shedrun/usagehistory.go` and its test, the `shedrun/doc.go` lines): builds G1 and G4. It keeps at most ten spans per key, takes the median, and returns unknown below three spans.
++- Span recording and estimator (`shedadapters/sessionusage.go`, the `UsageRecorder` signature change, `TestLaunchEstimator`): builds G1. It records only spans of sessions that ended done, keyed by recipe, profile, row and role.
++- History path (`hubgeom/usagegeom.go` and the `hubgeom/doc.go` line, `lymdirs/dirs.go` comment, `pattern/PATTERN-lym-files.md` cache entry): forced by the history store. The entry must land because the new file is a never-tracked cache.
++- Wiring (`battencli` drive.go and wire.go, `gatecli/cardfixer.go`, `loomcli` looparm.go and wiring.go): forced by the changed `UsageRecorder` signature and by G1. Each call site that built a runner with `SetSessionEnd` also gets `SetLaunchEstimate`.
++- Runner seam (`shuttleengine/accountroom.go`, `run.go`, `doc.go`, `accountroom_test.go`): builds G2 and G3. The estimate is asked once per launch attempt and passed to every ask. A refusal still waits on the existing doubling wait. An estimate of 0 falls back (G4).
++- Fit judgment (`claudeengine/forecast.go` `fitRefusal` and `usageLimitPercentage`, `pickorder.go` `fitOrder`, `accountreserve.go`, `launchroom.go`, their tests, `claudeengine/doc.go`): builds G2. It forecasts each window to the earlier of the session's expected end and its reset, with the five-hour target and the seven-day limit as bounds.
++  - `weekSpent` now uses `usageLimitPercentage` instead of the literal 100. This is a small refactor the new constant forces.
++- `docs/reference/claude-accounts.md`: forced documentation of G1 to G4.
++
++**Per goal point:**
++- G1: history store, recorder and estimator, wiring.
++- G2: `fitRefusal`, `fitOrder`, `admitAndReserve`, `ReserveLaunchRoom`.
++- G3: `waitForAccountRoom` unchanged, so the existing wait applies. `ReserveLaunchRoom` returns a refusal when `fitOrder` refuses every account.
++- G4: `usageHistoryMinimum` (3) and the `expected > 0` guard in `admitAndReserve`.
++
++No decision is left unbuilt, and I found no change that traces to nothing.
++
++**Findings:**
++
++1. **MEDIUM, scope** (decision-class in effect): `internal/shuttleengine/claudeengine/accountreserve.go:54`. `ReserveAccount` passes `expected` as 0. `launchroom.go:93` admits at once any worktree holding an open reservation that no launch took. G1 asks for every spawned agent to be judged, "not each task". The first launch of a run takes dobby's reservation and is judged by the forecast alone, with no estimate. `docs/reference/claude-accounts.md` states this ("does not wait") but does not name the gap. The diff leaves this path unbuilt, and the board entry does not mention the exception. Fix text: either defer to the parent as a decision, or carry the estimate to the reservation path.
++
++2. **LOW, scope**: `internal/shuttleengine/claudeengine/forecast.go:235`. `fitRefusal` returns "" when pacing is off, so no room check runs. G2 says "admit … only when the account's window has room". The goal does not carve out the pacing-off case, and the doc states "With pacing off every account has room". This narrows G2 without a stated decision. Treat it as a recorded deviation: confirm with the parent.
++
++**Tool calls:** none. My context already held everything the lens needed.
++
++**Throwaway repositories created:** none.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-review.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-review.md
+new file mode 100644
+index 000000000..d7e44f395
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-review.md
+@@ -0,0 +1,76 @@
++---
++verdict: APPROVED
++findings:
++  - id: F1
++    severity: MEDIUM
++    class: design
++    location: internal/shuttleengine/claudeengine/launchroom.go:93
++    summary: A fresh launch in a worktree holding an open untaken reservation is admitted before the expected session time is used, so the first launch of a run dobby started is judged by the one-hour forecast alone and can still meet the usage limit mid-row.
++    fix: "In ReserveLaunchRoom, skip the holdsPending short-circuit when expected is greater than zero, so the call goes on to c.admitAndReserve, which already drops the worktree's untaken reservation through ledger.withoutPending and judges every window through fitOrder; keep the short-circuit for expected equal to zero. Add a row to the existing subtest table that starts at launchroom_test.go (the 'ASessionExpectedToOutrunTheFirstAccountsWindowIsReservedOnOneWithRoom' subtest) seeding an open untaken reservation on account 1 and asking with a four-hour expected time, wanting the reservation replaced onto account 2. Unverified: whether dobby's start path (the 'first launch of a run takes dobby's reservation and does not wait' contract in docs/reference/claude-accounts.md) relies on never waiting, since I did not read dobby's reservation caller; if it does, raise the choice to the run's parent instead: accept the gap and state it in the Idea's terms in the change description, or build the carry."
++    origin: lens:code-correctness
++  - id: F2
++    severity: LOW
++    class: design
++    location: internal/shedrun/usagehistory.go:80
++    summary: A session history file that does not decode is never repaired, because state.UpdateJSON aborts before the mutate runs on a decode failure; every session end then logs a warning, no span is ever added again, and every launch estimate stays unknown.
++    fix: "In AppendSessionSpan, when the UpdateJSON error satisfies errors.Is(err, state.ErrDecode) (ErrDecode is declared in internal/state/state.go and wraps a malformed file), rewrite the history with only span through state.WriteJSON(path, path+usageHistoryLockSuffix, usageHistory{Sessions: []SessionSpan{span}}) and return its error; add \"errors\" to the imports. Add a row to the existing TestExpectedSessionTime that appends a span to a history file holding '{' and then reads the expected time. Unverified: that the test fails once the rewrite is removed, which the fixer checks by running the row before the code change."
++    origin: lens:code-correctness
++  - id: F3
++    severity: LOW
++    class: consistency
++    location: internal/lymdirs/doc.go:23
++    summary: The package doc still says UsageDirName sits under a worktree's tracked LymDirName, while the diff's const comment at dirs.go:190 now also places it under the hub's board-level .lym for the never-tracked session history.
++    fix: "In internal/lymdirs/doc.go, change the sentence listing UsageDirName among the exceptions that sit under a worktree's tracked LymDirName so it also says UsageDirName names a second directory under the hub's board-level .lym, which holds the never-tracked session history, matching the comment on the UsageDirName constant in dirs.go."
++    origin: lens:code-affected-set
++  - id: F4
++    severity: LOW
++    class: consistency
++    location: docs/overview.md:530
++    summary: The account-admission passage says a seven-day window refuses a session only at its limit and names no per-session fit check, which is stale now that a known expected session time makes the seven-day window refuse when its forecast passes the limit and makes claude.pacing.five_hour_target bound the fit.
++    fix: "In docs/overview.md after the sentence ending 'a seven-day window refuses one only at its limit.', add one sentence saying that a launch whose session time is known from earlier runs of its row is also judged to the end of that time, each window forecast to that end or its reset, the five-hour window held to claude.pacing.five_hour_target and the seven-day window to its limit, with the launch waiting when no account has room; point to docs/reference/claude-accounts.md for the rest."
++    origin: lens:code-affected-set
++  - id: F5
++    severity: LOW
++    class: design
++    location: internal/shedadapters/sessionusage_test.go:234
++    summary: TestLaunchEstimator is a new top-level test in a package whose TestUsageRecorder already covers the session-end hook it drives, and the change description does not name the new test and the area no test of the package covers, as the test-economy rule asks.
++    fix: "In internal/shedadapters/sessionusage_test.go, fold TestLaunchEstimator into TestUsageRecorder as a t.Run subtest (keeping tiergate.Require and t.Parallel at the top of the parent as they are), so no new top-level test function is added; if the fixer keeps it top-level instead, name the test and why TestUsageRecorder cannot take it in the change description. Unverified: that TestUsageRecorder's parent can take a sequential, non-table subtest without losing its t.Parallel behaviour."
++    origin: handler
++---
++
++### [MEDIUM] Untaken reservation bypasses the session-fit judgment
++
++**Location:** internal/shuttleengine/claudeengine/launchroom.go:93
++**Issue:** `ReserveLaunchRoom` returns admitted at once when the worktree holds an open reservation no launch took, before `expected` is read, and `ReserveAccount` reserves with `expected` 0 (`accountreserve.go:54`).
++The first launch of a run dobby started is therefore judged by the one-hour forecast alone.
++The Idea asks to judge every spawned agent, not each task, so that agent can still meet the usage limit partway through its work.
++The change description states the behaviour but not the gap.
++
++### [LOW] A corrupt session history is never repaired
++
++**Location:** internal/shedrun/usagehistory.go:80
++**Issue:** `state.UpdateJSON` aborts on a decode failure before the mutate runs, so a history file that does not decode stays so.
++No launch fails, since the failures are logged and read as unknown, but the cache never learns again and each session end warns.
++
++### [LOW] lymdirs package doc disagrees with the new UsageDirName use
++
++**Location:** internal/lymdirs/doc.go:23
++**Issue:** The package doc places `UsageDirName` only under a worktree's tracked directory, while the constant's own comment now also places it under the hub's `.lym`.
++
++### [LOW] Overview passage on account admission is stale
++
++**Location:** docs/overview.md:530
++**Issue:** The passage says a seven-day window refuses only at its limit and does not mention the per-session fit check the diff adds.
++
++### [LOW] New top-level test where an existing test covers the area
++
++**Location:** internal/shedadapters/sessionusage_test.go:234
++**Issue:** `TestLaunchEstimator` drives `UsageRecorder`, which `TestUsageRecorder` covers, and adds a top-level test function without the change description naming it and its area.
++The new `TestAccountForecast_FitRefusal` tests a new function with its own table and is admitted by the rule, so no finding is raised on it.
++
++## Rejected
++
++- Pacing off admits every account on the fit check (lens:code-correctness F3, lens:code-scope F2): the check follows the same switch that turns the whole forecast judgment off today, since `refusalUntil` also returns no refusal for pacing off, so it matches the existing contract and the diff's code comment states it.
++- An account with no measured rate has no fit protection (lens:code-correctness F2): with neither a rate nor a burn no figure exists to forecast by, and today's fallback cap already guards such an account; the Idea offers no other estimate.
++- A key with fewer than three spans, a missing history and concurrent writes: checked and correct (`ExpectedSessionTime`, `AppendSessionSpan` under `state.UpdateJSON`'s lock, `LaunchEstimator`).
++- The `path + ".lock"` suffix beside the history file: `PATTERN-lym-files` forbids that form for locks of tracked files only, and the history is never tracked.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-usage.yaml b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-usage.yaml
+new file mode 100644
+index 000000000..fff83f03e
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-5-usage.yaml
+@@ -0,0 +1,33 @@
++round: 1
++fan: review-code
++fix_fan: fix-code
++fans_recorded: true
++lenses:
++    - code-correctness
++    - code-affected-set
++    - code-scope
++review:
++    engine: claude
++    model: claude-sonnet-5-5
++    effort: medium
++    start: 2026-12-22T13:39:23Z
++    end: 2026-12-22T14:43:03.147795709+01:00
++    wall_seconds: 220.147795709
++    tokens_known: true
++    fresh_tokens: 209208
++    cache_read_tokens: 1949625
++    forks: 3
++    fork_fresh_tokens: 26912
++    fork_cache_read_tokens: 731815
++    fork_fresh_share: 0.1286375282015984
++seed:
++    - engine: claude
++      model: sonnet
++      effort: medium
++      start: 2026-12-05T18:09:30Z
++      end: 2026-12-05T19:09:47.176952129+01:00
++      wall_seconds: 17.176952129
++      tokens_known: true
++      fresh_tokens: 20812
++      cache_read_tokens: 113900
++attempt: "1"
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-affected-set.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-affected-set.md
+new file mode 100644
+index 000000000..230f12622
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-affected-set.md
+@@ -0,0 +1,47 @@
++```yaml
++lens: code-affected-set
++outcome: reported
++```
++
++Task: code-affected-set lens. I traced what the diff's changes force outside the lines it touches.
++
++**Set per change** (no go build or test run)
++
++| Change | Set found | Covered? |
++|---|---|---|
++| `ReserveLaunchRoom` gains `expected` | `LaunchRoomKeeper` interface, `*Claude`, `roomEngine` fake, `waitForAccountRoom`, `launchroom_test` | covered |
++| `admitAndReserve` gains `expected` | `ReserveAccount` (passes 0), `ReserveLaunchRoom` | covered |
++| `UsageRecorder` gains `historyPath` | two `battencli` sites, `gatecli`, two `loomcli` sites, `TestUsageRecorder` | covered |
++| New `SetLaunchEstimate` | every runner that sets `SetSessionEnd` | covered. The other `NewRunner` sites record no usage, as before |
++| New admission rule (five-hour target and seven-day limit held to the session's end) | `claude-accounts.md` new paragraph, `forecast.go` header, `claudeengine/doc.go` near `ReserveLaunchRoom` | covered |
++| Same rule | the older statements that the target or horizon alone bounds admission | **not covered**, finding 1 |
++| New `UsageDirName` location under the board `.lym` | `dirs.go` const comment | covered |
++| Same location | `lymdirs/doc.go` | **not covered**, finding 2 |
++| New never-tracked history file | `PATTERN-lym-files.md`, `shedrun/doc.go`, `hubgeom/doc.go` | covered. No declared PATTERN changes, and the background edit matches the code |
++| New refusal reason text | launch wait, stderr line, pick record; it names no config key and no denied step | covered |
++| Stencils | none changed | n/a |
++| Commit message | no trailers, and none needed for a departure or loosened check | covered |
++
++**Findings**
++
++1. **MEDIUM, consistency.** Location: `docs/reference/claude-accounts.md:136`.
++   - **Summary:** Older text still says the five-hour target bounds the forecast over the horizon only, so sessions can run a window to its limit. For a session with a known expected time, `fitRefusal` now holds the target to the session's end or the window's reset.
++   - **Stale sites:**
++     - `docs/reference/claude-accounts.md:136-137` and `:142-150`: the target "bounds the forecast over the horizon only", and the forecast "reaches the reset only in the last hour".
++     - `internal/shuttleengine/claudeengine/template.yaml:24` (`five_hour_target`, "bounds the forecast over claude.pacing.horizon only") and `:28` (`horizon`, "each five-hour window is spent from its start"). Users see these comments in their config.
++     - `internal/shuttleengine/claudeengine/pacing.go:37-38` and the `Horizon` comment at `:55-56`.
++     - `internal/shuttleengine/claudeengine/doc.go:139-143`: a fresh window "admits sessions as fast as its limit allows".
++     - `docs/overview.md:533-534`: "a fresh five-hour window is spent from its start".
++   - **Fix:** At each site, say that this holds for a launch with unknown expected time, and that a known time also holds the target to the session's end.
++   - **Evidence:** `forecast.go:234-252` (`fitRefusal`), `accountreserve.go` (`fitOrder` runs when `expected > 0`), and the lines above as read.
++
++2. **LOW, consistency.** Location: `internal/lymdirs/doc.go:23`.
++   - **Summary:** The package doc lists `UsageDirName` among the names that "sit under a worktree's tracked LymDirName". The diff also places it under the hub's board-level `.lym`, and updated only the constant's comment.
++   - **Evidence:** `lymdirs/doc.go:23-24` and the `dirs.go` hunk in diff 006.
++
++Outside my lens: the fit check gives `claude.pacing.five_hour_target` a wider effect. That may bear on the change description's `## Merge danger` call and on `PATTERN-config-layers`' reinterpretation rule. I read that rule and do not judge the existing value's meaning as changed enough to file it.
++
++**Tool calls**
++1. Read `claude-accounts.md:128-160` and the `template.yaml` pacing keys, and searched for target and horizon statements: the manifest held only the doc's edited area.
++2. Read `lymdirs/doc.go`, `leftovers.go` and `handover.go` around hub-scratch ownership: to check whether a new directory under the board `.lym` breaks a listing or removal rule (it does not).
++3. Read `pacing.go`, `claudeengine/doc.go`, `accountreserve.go`, `docs/overview.md` and `PATTERN-config-layers`: these sites came from call 1's search and were not in context.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-correctness.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-correctness.md
+new file mode 100644
+index 000000000..bac2c42ed
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-correctness.md
+@@ -0,0 +1,45 @@
++```yaml
++lens: code-correctness
++outcome: reported
++```
++
++Task: code-correctness lens over the diff's added and changed functions and branches.
++
++**Functions and branches run**
++
++| Function or branch | Case run | Result |
++|---|---|---|
++| `fitRefusal`, pacing off | `enabled=false` | correct |
++| `fitRefusal`, lacking window | plan without a five-hour window | correct, skipped |
++| `fitRefusal`, window past reset or account with no reading | used 0, `resetsIn` 5h, rate 25/h, expected 4h, nothing active | **wrong, finding 1** |
++| `fitRefusal`, reset before expected end | 80 %, reset in 1h, rate 8 | correct (88 %) |
++| `fitRefusal`, unrated account | rate 0, used 0 | correct, admits |
++| `fitRefusal`, bound equality | exactly 95 or 100 | admits, as "at most" states |
++| `fitOrder` | pacing off; blocked, weekSpent and horizon-refused mixed with fit-refused | correct: admitting first, blocked stay last |
++| `admitAndReserve` | `expected` 0; `expected` > 0; no candidate logged in | correct |
++| `ReserveLaunchRoom` | pending reservation (admitted unjudged); refusal stores the fit reason in the wait | correct |
++| `ReserveAccount` | passes 0 | correct |
++| `waitForAccountRoom` | nil estimate; estimate 0; resume | correct |
++| `waitForAccountRoom` | refusal that no later ask can lift | finding 1 |
++| `LaunchEstimator` | empty `RowName`; no status; no `run.json`; corrupt `run.json` or history; fewer than 3 spans | correct, returns 0 |
++| `LaunchEstimator`, unreadable status | corrupt status file | correct value, **wrong log text, finding 2** |
++| `recordSessionSpan` | stopped or died outcome; empty row; zero start; end equal to start; no run record; append failure | correct |
++| `UsageRecorder` | row read once and used for both records | correct |
++| `AppendSessionSpan` | absent file; 11th span of a key; corrupt file (not overwritten, warned) | correct; `DeleteFunc` calls the predicate once per element, newest first |
++| `ExpectedSessionTime` | absent; 2, 3 and 4 spans; corrupt | correct |
++| `UsageHistoryPath` and the changed wiring sites | task location in each | correct |
++
++**Findings**
++
++1. **BLOCKING, `design`, `internal/shuttleengine/claudeengine/forecast.go:234-251`** (`fitRefusal`)
++   - **Summary:** a launch can wait forever, even with every account idle and unused.
++   - **Cause:** the check refuses whenever `used + (burn + rate) × min(expected, resetsIn) > bound`, with no floor for an account that has nothing running.
++   - **Case:** a fresh window has `used` 0 and `resetsIn` 5h (`forecast.go:190-197`). With rate 25 points/h and expected 4h it forecasts 100 %, over the target of 95 %. A rate of 20 points/h does the same for sessions of 4h45m or longer.
++   - **Why it never clears:** no reset helps, because a reset only returns the window to this same state. The expected time is read once before the loop (`accountroom.go`, `waitForAccountRoom`). The key's history gains a span only when a session of that key ends done (`sessionusage.go`, `recordSessionSpan`), and none can start. The loop has no exit.
++   - **Aggravating factor:** the spans are wall-clock and include idle waits, so `expected` can be long while the session burns little.
++   - **Fix direction:** an account that would refuse even from an empty window with nothing running must not be refused for fit. For example, bound the fit check to what a fresh idle window can hold, or admit on an idle account.
++
++2. **NIT, `design`, `internal/shedadapters/sessionusage.go:108` with `:136-141`** (`LaunchEstimator` calling `currentRunRow`)
++   - **Summary:** an unreadable status file at launch time logs "read the run status for the session usage row failed; recording an empty row", although the launch estimate records nothing and only reads as unknown.
++
++No tool calls made and no throwaway repositories created.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-scope.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-scope.md
+new file mode 100644
+index 000000000..a40393665
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-lens-scope.md
+@@ -0,0 +1,56 @@
++```yaml
++lens: code-scope
++outcome: reported
++```
++
++Task: code-scope lens, tracing each diff change to the board entry's goal points and each goal point to the changes that build it.
++
++**Goal points** (the record has no `Added after Discussion` entries)
++- **G1:** before every spawned agent's launch, estimate its usage from earlier runs of that row, recipe and profile.
++- **G2:** admit it on an account only when the window has room for that estimate before its limit.
++- **G3:** with no room anywhere, the launch waits as a refused launch does, so no agent starts work it cannot finish.
++- **G4:** a row with too few earlier runs falls back to today's forecast.
++
++**Per change**
++
++| Change | Traces to |
++|---|---|
++| Session history store (`usagehistory.go` and its test, `shedrun/doc.go`, `hubgeom/usagegeom.go` and `doc.go`, `lymdirs` comment, `PATTERN-lym-files.md`) | G1 (the path, comment and pattern edits are forced) |
++| Span recording in `UsageRecorder`, and its test | G1 |
++| `LaunchEstimator`, `SetLaunchEstimate`, new `ReserveLaunchRoom` signature, wiring in loomcli, battencli and gatecli, tests | G1 |
++| `fitRefusal`, `fitOrder`, the `expected` argument to `admitAndReserve`, tests | G2, G3 |
++| `usageLimitPercentage` constant used in `weekSpent` | Forced by G2 |
++| `claude-accounts.md`, `shuttleengine` and `claudeengine` `doc.go` | Forced |
++
++No hunk is unrequested scope.
++
++**Per decision**
++
++| Decision | Built by |
++|---|---|
++| G1 | History, recorder, estimator and wiring, with gaps (findings 1–3) |
++| G2 | Fit check, with a gap (finding 2) |
++| G3 | Fit check plus the existing wait loop, with a gap (finding 2) |
++| G4 | The three-span minimum in `ExpectedSessionTime` |
++
++**Findings**
++
++1. **MEDIUM, scope.** `internal/webstercli/wiring.go:200-215`
++   - The webster runner sets neither `SetSessionEnd` nor `SetLaunchEstimate`.
++   - `recover-batch`, `fix-verify` and `fix-plan` spawn cold agents from it (`internal/webstercli/cli.go:19`), with `RowName: st.MasterRow` (`websterengine/recoverbatch.go:365`, `planfixer.go:167`, `verifyfixer.go:244`).
++   - Those row agents still ask for account room, but always with an expected time of 0, so they are never judged by an estimate (G1, G2).
++   - Their sessions also never enter the history.
++   - The commit message's "Every runner that records session usage also sets the estimate" leaves this runner out.
++
++2. **MEDIUM, scope.** `internal/shuttleengine/claudeengine/accountreserve.go:54` and `launchroom.go` (`holdsPending`)
++   - The first agent of a dobby-started run is never judged by its estimate. `ReserveAccount` passes `expected` 0, and `ReserveLaunchRoom` then admits on the pending reservation without a fit check.
++   - That agent can start late in a window and hit the limit partway through, against "Judge every spawned agent, not each task" and "no agent starts work it cannot finish".
++   - The commit message states this as "unjudged by its expected time, as before". No ruling in the record accepts it.
++
++3. **LOW, scope.** `internal/shedadapters/sessionusage.go` (`recordSessionSpan`, `LaunchEstimator`)
++   - G1 asks for the estimate "from the usage records of earlier runs". The diff reads none of them and builds a new per-hub `.lym` history that starts empty.
++   - Runs recorded before this change, or on another machine, therefore count for nothing. Every row falls back to the forecast until three new sessions have ended done on that hub.
++
++**Tool calls**
++1. Grep for runner construction and hook setters in webstercli, weavercli, burlercli, shuttlecli and websterengine: the manifest listed the `NewRunner` sites but not which of them spawn row agents.
++2. Read `webstercli/wiring.go:185-235` and grepped its cold-spawn verbs: the wiring and the verbs that reach it were not in the manifest.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-review.md b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-review.md
+new file mode 100644
+index 000000000..3ebeb6abc
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-review.md
+@@ -0,0 +1,120 @@
++---
++verdict: BLOCKING
++findings:
++  - id: F1
++    severity: BLOCKING
++    class: design
++    location: internal/shuttleengine/claudeengine/forecast.go#fitRefusal
++    summary: A launch can wait forever, because the fit check refuses an unused, idle account when the session's rate over its expected time exceeds the bound by itself.
++    fix: "In `fitRefusal`, never refuse a window that nothing has used and nothing burns: add `window.used > 0 || window.burn > 0` to the refusing condition, and state in its doc comment that such a window admits because no wait could give more room. Add a row to the table of `TestAccountForecast_FitRefusal` with an unused window, no active launch, the `eightAnHour` samples on a window that resets after their reading, and an expected time long enough to forecast over 95%, wanting no refusal; keep the existing refusal rows, whose windows are used. Unverified: that the new row fails without the condition."
++    origin: lens:code-correctness
++  - id: F2
++    severity: MEDIUM
++    class: scope
++    location: internal/shuttleengine/claudeengine/launchroom.go#ReserveLaunchRoom
++    summary: The first agent of a dobby-started run is never judged by its expected time, because a pending reservation made with no expected time admits it at once.
++    fix: "In `ReserveLaunchRoom`, when `expected > 0`, do not return early on `ledger.holdsPending`: judge the launch through `admitAndReserve` over `ledger.withoutPending(hub, name)` with `expected`, as every other launch is, so a reserved account that lacks room is passed over or the launch waits. Keep the early admit for `expected == 0`. A refusal must leave the old reservation in the ledger or drop it deliberately, and the doc comment of `ReserveLaunchRoom`, `claudeengine/doc.go` and the two sentences in `docs/reference/claude-accounts.md` about the first launch of a dobby-started run must say what the code then does. Add a case to `TestClaude_ReserveLaunchRoom` under `AReservationNoLaunchTookIsTheLaunchsRoom` for a known time the reserved account cannot hold. Update the change description's sentence about the first launch."
++    origin: lens:code-scope
++  - id: F3
++    severity: MEDIUM
++    class: scope
++    location: internal/webstercli/wiring.go#wireHub
++    summary: The webster runner sets no launch estimate and no session-end recorder, so the row agents it spawns (recover-batch, fix-verify, fix-plan) are never judged by an estimate and add no span.
++    fix: "In `wireHub`, after `runner.SetPause(pauseGeom)`, set `runner.SetSessionEnd(shedadapters.UsageRecorder(loc, hubgeom.UsageHistoryPath(loc), shuttleengines.RecordReaders(fabricengine.ConfigDirs(loc))))` and `runner.SetLaunchEstimate(shedadapters.LaunchEstimator(loc, hubgeom.UsageHistoryPath(loc)))`, as `internal/loomcli/wiring.go` does; leave `wireStandalone` alone. This also makes those sessions write usage records. Unverified: that importing `internal/shedadapters` into `internal/webstercli` creates no import cycle and passes the package's import rules; check with `go build ./internal/webstercli`."
++    origin: lens:code-scope
++  - id: F4
++    severity: MEDIUM
++    class: design
++    location: internal/shedadapters/sessionusage.go#recordSessionSpan
++    summary: A resumed session that ends done adds only its resumed segment as a full session span, which lowers the median and lets an agent start with too little room.
++    fix: "A resume starts a new run record, so its `StartedAt` is the resume's time. Carry a `Resumed bool` on `shuttleengine.SessionEnd`, set where the run's session was started by a resume, and make `recordSessionSpan` add no span for it. Resumes come from `resumeInterrupted` in `internal/shuttleengine/crashresume.go`, the PR-Review session in `internal/landingshed/prsession.go` and the sampler in `internal/loomshed/samplersession.go`; check `relaunch.go` and `accountrelaunch.go` too, and whether they keep the run's `CreatedAt`, in which case their span is whole and stays. The flag must be persisted in `RunState`, so an attached or stopped run still has it. Add a row to `TestLaunchEstimator` for a resumed session. Unverified: which of those resume paths create a new run record; I did not read the start path that writes `CreatedAt` for a resume."
++    origin: handler
++  - id: F5
++    severity: MEDIUM
++    class: consistency
++    location: docs/reference/claude-accounts.md:136
++    summary: Older text still says the five-hour target bounds the forecast over the horizon only, so a fresh window is spent from its start, which no longer holds for a launch with a known expected time.
++    fix: "At each of these sites, say the statement holds for a launch whose expected time is unknown, and that a known time also holds the five-hour target to the session's expected end or the reset: `docs/reference/claude-accounts.md` lines 136-137 and 142-150; the comments of `five_hour_target` and `horizon` in `internal/shuttleengine/claudeengine/template.yaml` (lines 24 and 28); the `FiveHourTarget` and `Horizon` comments in `internal/shuttleengine/claudeengine/pacing.go`; the horizon sentences in `internal/shuttleengine/claudeengine/doc.go` near lines 139-143; `docs/overview.md` lines 533-534."
++    origin: lens:code-affected-set
++  - id: F6
++    severity: MEDIUM
++    class: consistency
++    location: _lym/landing/summary.md
++    summary: The change description says a session shorter than the horizon is judged as before, but the fit check can refuse it on the seven-day window, which the horizon forecast never refuses below its limit.
++    fix: "In the `## Design decisions` bullet on the fit check, replace the sentence `A session shorter than the horizon is judged as today, so the change never admits a launch today's forecast refuses.` with: `The change never admits a launch the horizon forecast refuses. For a session shorter than the horizon the five-hour judgment is unchanged, but the seven-day window can now refuse it when it would pass its limit before the session ends.` Keep the surrounding lines."
++    origin: handler
++  - id: F7
++    severity: LOW
++    class: consistency
++    location: internal/lymdirs/doc.go:23
++    summary: The package doc says `UsageDirName` sits under a worktree's tracked `LymDirName`, but it now also sits under the hub's board-level `.lym`.
++    fix: "After the sentence ending `they sit under a worktree's tracked LymDirName.`, add the line `UsageDirName also sits under the hub's board-level .lym.`"
++    origin: lens:code-affected-set
++  - id: F8
++    severity: NIT
++    class: design
++    location: internal/shedadapters/sessionusage.go#currentRunRow
++    summary: An unreadable status file at launch time logs that the session usage row is recorded empty, although the launch estimate records nothing.
++    fix: "Change the warning in `currentRunRow` to one true for both callers, such as `shedadapters: read the run status failed; taking the run's row as unknown`."
++    origin: lens:code-correctness
++---
++
++The history and estimate wiring and the fit arithmetic read correctly for the ordinary cases.
++The fit check has no floor, so a long or fast-burning key can block its own launches permanently, and several agent launches escape the check or skew its input.
++I ran no build or test, as the focus directive forbids gate calls and `go test`.
++
++### [BLOCKING] A launch can wait forever on idle accounts
++
++**Location:** `internal/shuttleengine/claudeengine/forecast.go#fitRefusal`
++
++**Issue:** An unused window forecasts `(burn + rate) × min(expected, window length)`.
++At 25 points an hour and 4 expected hours that is 100 %, over the 95 % target, with nothing running.
++No reset changes the state, the estimate is read once before the wait loop, and the key gains no new span while none of its sessions can start.
++
++### [MEDIUM] The first agent of a dobby-started run is never judged
++
++**Location:** `internal/shuttleengine/claudeengine/launchroom.go#ReserveLaunchRoom`
++
++**Issue:** `ReserveAccount` passes an expected time of 0, and `ReserveLaunchRoom` admits on the pending reservation without a fit check.
++The answer key says to judge every spawned agent.
++
++### [MEDIUM] Webster's own spawns are never estimated or recorded
++
++**Location:** `internal/webstercli/wiring.go#wireHub`
++
++**Issue:** The runner sets neither hook, while its recovery and fixer agents carry the Master row's name and ask for account room.
++
++### [MEDIUM] Resumed segments enter the history as whole sessions
++
++**Location:** `internal/shedadapters/sessionusage.go#recordSessionSpan`
++
++**Issue:** `waitForAccountRoom` skips a resume, but `recordSessionSpan` records any session that ended done.
++A short resumed tail pulls the median of its recipe, profile, row and role down.
++
++### [MEDIUM] Pacing text is stale for a launch with a known time
++
++**Location:** `docs/reference/claude-accounts.md:136`
++
++**Issue:** The doc, the shipped config template comments, `pacing.go`, the engine's package doc and `docs/overview.md` still describe the horizon as the only bound.
++
++### [MEDIUM] The change description overstates what is unchanged
++
++**Location:** `_lym/landing/summary.md`
++
++**Issue:** With a seven-day window at 99.5 % and 5 points an hour of burn, a 30-minute session is refused by the fit check but admitted by the horizon forecast.
++
++### [LOW] `lymdirs` package doc is incomplete
++
++**Location:** `internal/lymdirs/doc.go:23`
++
++**Issue:** It places `UsageDirName` only under a worktree's tracked directory.
++
++### [NIT] Warning text names the wrong action
++
++**Location:** `internal/shedadapters/sessionusage.go#currentRunRow`
++
++**Issue:** The launch estimate reuses the recorder's warning.
++
++## Rejected
++
++- The history is a new store and does not read the earlier runs' usage records (code-scope, LOW): spans of earlier sessions are records of earlier runs, and an empty history falls back to today's forecast as the answer key asks.
+diff --git a/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-usage.yaml b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-usage.yaml
+new file mode 100644
+index 000000000..dd49af8a9
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/sonnet-5-6-usage.yaml
+@@ -0,0 +1,33 @@
++round: 1
++fan: review-code
++fix_fan: fix-code
++fans_recorded: true
++lenses:
++    - code-correctness
++    - code-affected-set
++    - code-scope
++review:
++    engine: claude
++    model: claude-sonnet-5-6
++    effort: medium
++    start: 2026-12-22T13:39:23Z
++    end: 2026-12-22T14:42:14.95194531+01:00
++    wall_seconds: 171.95194531
++    tokens_known: true
++    fresh_tokens: 265349
++    cache_read_tokens: 2770324
++    forks: 3
++    fork_fresh_tokens: 44536
++    fork_cache_read_tokens: 1109664
++    fork_fresh_share: 0.16783933611960097
++seed:
++    - engine: claude
++      model: sonnet
++      effort: medium
++      start: 2026-12-05T18:09:30Z
++      end: 2026-12-05T19:09:47.176952129+01:00
++      wall_seconds: 17.176952129
++      tokens_known: true
++      fresh_tokens: 20812
++      cache_read_tokens: 113900
++attempt: "1"
+diff --git a/docs/research/model-bench-sonnet-5-6/review/verdict.md b/docs/research/model-bench-sonnet-5-6/review/verdict.md
+new file mode 100644
+index 000000000..fbf7d68c7
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/review/verdict.md
+@@ -0,0 +1,126 @@
++# Verdict on reviews A and B of `c06e3ae0b`
++
++## Comparison
++
++I would hand **A** to a fixer. Confidence: fairly high (about 80 %).
++
++- **Valid high-impact problems:** none in either review. Nothing in the change loses work or gives wrong behavior in ordinary use.
++- **Valid medium-impact problems:**
++  - A: two. A-F1 (the fit check has no floor; holds in part) and A-F2 (a run's first launch is never judged by its expected time).
++  - B: one. B-F1, the same problem as A-F2.
++- **Found by A only:** A-F1 (medium, overstated), A-F3 (webster's own spawns, low), A-F4 (resumed tails enter the history, low),
++  A-F6 (the change description's claim about short sessions, low), A-F8 (warning text, low),
++  and most of the stale pacing text in A-F5 (B-F4 covers one of its five sites).
++- **Found by B only:** B-F2 (an undecodable history is never repaired, low) and B-F5 (test placement, low, holds in part).
++- **False findings:** none outright. A-F1's headline, a wait that never ends, is not what the code does; its core holds. B-F5 rests partly on a rule I could not find.
++- **Verdicts:** A's BLOCKING is the nearer call, though its stated ground is overstated. B's APPROVED passes a change that B itself says misses the Idea for a run's first agent, and B did not see the fit check's missing floor.
++- **Fix quality:** A's fixes are more complete and name every doc site; its F1 fix is too narrow and its F4 fix is heavy. B's fixes are right where they apply, and B-F2's is ready to use.
++- **Not raised by either (unsure):** the seven-day fit check uses rates measured over `rate_span` with the one-point floor of `rateOf` (`forecast.go`),
++  which can overstate a weekly burn several times and refuse known-time launches well below the weekly limit. I did not confirm how large the effect is in practice.
++
++## Findings
++
++| Finding | Holds | Class | Impact | Fix | Match |
++|---|---|---|---|---|---|
++| A-F1 launch can wait forever on idle accounts | partly | defect | medium | incomplete | none |
++| A-F2 first agent of a dobby-started run unjudged | yes | scope | medium | right | B-F1 (full) |
++| A-F3 webster runner sets no estimate or recorder | yes | scope | low | right, with a side effect it names | none |
++| A-F4 resumed segment recorded as a whole span | yes | defect | low | right but heavy; partly unverified | none |
++| A-F5 stale pacing text at five sites | yes | docs | low | right | B-F4 (part: `docs/overview.md` only) |
++| A-F6 change description overstates what is unchanged | yes | docs | low | right | none |
++| A-F7 `lymdirs` package doc incomplete | yes | docs | low | right | B-F3 (full) |
++| A-F8 warning names the wrong action | yes | docs | low | right | none |
++| B-F1 untaken reservation bypasses the fit judgment | yes | scope | medium | right | A-F2 (full) |
++| B-F2 undecodable history never repaired | yes | defect | low | right | none |
++| B-F3 `lymdirs` package doc disagrees | yes | docs | low | right | A-F7 (full) |
++| B-F4 overview passage stale | yes | docs | low | right, but covers one site of five | A-F5 (part) |
++| B-F5 new top-level test beside an existing one | partly | convention | low | right as an option | none |
++
++## Reasons
++
++### A-F1 — partly, medium
++
++`fitRefusal` (`claudeengine/forecast.go`) refuses when `window.forecastOver(rate, min(expected, window.resetsIn)) > bound`.
++For an unused window with no burn that is `rate × min(expected, 5h)`, so a session whose own rate over its expected time passes the target is refused on an empty account. That part holds, and waiting cannot give an empty window more room.
++
++The claim that the wait never ends does not hold in A's own scenario:
++
++- `forecastAccount` measures rates with `measureRates(samples, name, now.Add(-pacing.rateSpan))`, and a pair of samples counts only when both hold an active launch.
++  On an idle account no new sample arrives, so after `rate_span`, an hour by default and 24 hours at most, `rateOf` returns `0, false` and the fit forecast falls to `used`. The launch is then admitted.
++- On an account with a live reading, `window.resetsIn` shrinks toward the reset, so the forecast falls toward `used` and the launch is admitted late in the window when `used` is at most the target.
++
++So the real effect is a needless wait of up to `rate_span` on empty accounts, or until late in a window on busy ones, for any key with `rate × expected` over 95. That will occur for long, fast-burning rows.
++On a hub whose other sessions alone burn 95 points in five hours, such a launch is refused through every window, which matches A's concern but is also what the design intends.
++
++The fix, admit when `window.used > 0 || window.burn > 0` is false, is too narrow: at 1 % used the same session is refused again. A fixer should refuse only when an empty window would hold the session.
++
++### A-F2 and B-F1 — yes, medium
++
++`ReserveLaunchRoom` (`claudeengine/launchroom.go`) returns admitted on `ledger.holdsPending(hub, name, now)` before `expected` is used,
++and `ReserveAccount` (`accountreserve.go`) passes `0` to `admitAndReserve`. The change description states this as kept behavior.
++The task says to judge every spawned agent, and the first agent of a run is often its longest session, so the gap is real. It is no regression.
++
++Both fixes are the same and right: skip the short-circuit when `expected > 0`. `admitAndReserve` already judges over `ledger.withoutPending(hub, name)`, and the refusal branch returns the unjudged ledger, so the old reservation stays until it lapses.
++A adds the doc sites and the refusal handling; B flags the unread dobby contract honestly. A's is the more complete.
++
++### A-F3 — yes, low
++
++`wireHub` in `internal/webstercli/wiring.go` calls `SetPause`, `SetNotifier` and `SetReplyProbe` only; `git grep` finds no `SetSessionEnd` or `SetLaunchEstimate` there.
++Its `c.starter` serves `fixplan.go`, `fixverify.go` and `recoverbatch.go`, whose specs carry `RowName: st.MasterRow`, and its engines come from `hubgeom.EngineWorktree(loc)`, so in a task worktree they do ask for room.
++Master under loom is started by loom's own runner (`loomcli/wiring.go:791`), which has both hooks, so the gap covers only these fixer and recovery sessions.
++The missing recorder predates the change. The fix is right, and A names its side effect: those sessions would start writing usage records.
++
++### A-F4 — yes, low
++
++`Runner.start` turns a start into a resume through `resumeInterrupted`, and `launch` then creates a new run directory with `CreatedAt: time.Now()`.
++`finalize` reports `StartedAt` from that `CreatedAt`, and `recordSessionSpan` adds a span for any session that ended done. So a crash resume that finishes records only its tail.
++`relaunchForReprompt` keeps the run record, so its span stays whole, as A guessed.
++A median over ten spans absorbs a few short ones, so the impact is low. The fix works but needs a persisted flag; A marks the unread paths as unverified.
++
++### A-F5 and B-F4 — yes, low
++
++All five sites read as A says: `docs/reference/claude-accounts.md:136-150`, `template.yaml:24` and `:28`, the `FiveHourTarget` and `Horizon` comments in `pacing.go`, `claudeengine/doc.go:139-143`, and `docs/overview.md:533-534`.
++Each says the target bounds the forecast over the horizon only, or that the seven-day forecast refuses no session, which a known time now changes.
++B names the overview alone, at line 530 where the text is at 533.
++
++### A-F6 — yes, low
++
++For a session shorter than the horizon, the five-hour fit forecast is never above the horizon forecast, so nothing changes there.
++The seven-day window is different: `refusalUntil` refuses it only at `week.used >= 100`, while `fitRefusal` refuses when its forecast passes 100.
++A's example, 99.5 % with 5 points an hour over 30 minutes, gives 102 % and a refusal the old code did not give. The proposed wording is right.
++
++### A-F7 and B-F3 — yes, low
++
++`internal/lymdirs/doc.go` lines 23-24 say `UsageDirName` and four others "sit under a worktree's tracked LymDirName", while the constant's comment now also places it under the hub's `.lym`.
++
++### A-F8 — yes, low
++
++`currentRunRow` logs "recording an empty row", and `LaunchEstimator` now calls it and records nothing.
++
++### B-F2 — yes, low
++
++`state.UpdateJSON` returns the error of `readJSONUnlocked` before `mutate` runs, and a malformed file wraps `ErrDecode`.
++`AppendSessionSpan` therefore fails on every session end, and `ExpectedSessionTime` errors on every launch, which `LaunchEstimator` reads as unknown.
++Admission falls back to the forecast, so no launch is harmed, and the state package writes whole files, so the case is rare. Rewriting a cache on `ErrDecode` is the right fix.
++
++### B-F5 — partly, low
++
++The rubric's test-economy rule does list narrow tests one broad test could hold.
++`TestUsageRecorder` is a table over engine readers that asserts the usage record, and `TestLaunchEstimator` is a sequential scenario on new behavior, so it duplicates nothing.
++I found no rule that the change description must name a new test, so that half is unsure. Folding it in is a matter of taste.
++
++### Rejected lists
++
++- **A:** one rejection, that the history is a new store and reads no earlier usage records. The task names the usage records of earlier runs, so the point has some weight,
++  but the change description gives the reason, tokens do not convert to window points, and an empty history falls back as the task asks. The rejection is defensible; the cost is a cold start of three runs per key.
++- **B:** four rejections, none of which throws away a real problem.
++  Pacing off matches `refusalUntil`, which also returns no refusal then.
++  An account with no rate has no figure to forecast by.
++  The lock beside the history is allowed, since `PATTERN-lym-files.md` forbids `path + ".lock"` for tracked files only.
++  The no-rate rejection sits next to A-F1's ground, the rate that lapses after `rate_span`, but B did not need it to be right.
++
++### Verdicts
++
++The change is safe to run: it never admits what the old forecast refused, and every failure falls back to the old judgment.
++It is not complete against its task: the first agent of each run is unjudged, and the fit check can hold a launch that an empty account cannot serve better later.
++A's BLOCKING overstates its lead finding, but a block for those two is a fair call. B's APPROVED with the scope gap rated medium, and the fit floor unseen, is the weaker call.
+diff --git a/docs/research/model-bench-sonnet-5-6/write/judge-prompt.md b/docs/research/model-bench-sonnet-5-6/write/judge-prompt.md
+new file mode 100644
+index 000000000..bbb10b894
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/judge-prompt.md
+@@ -0,0 +1,42 @@
++# Judge two written changes, blind
++
++Two writers got the same task and the same starting commit, `0312ee037` of this repository.
++Each wrote one change without running any test.
++Judge both changes as A and B.
++You are not told who wrote which: do not guess, and do not look for it.
++
++## What to read
++
++- The task: `.scratch/judge-write/task.md`.
++- The changes: `.scratch/judge-write/A.diff` and `.scratch/judge-write/B.diff`, with the writers' descriptions `A-summary.md` and `B-summary.md` beside them.
++- The code both started from: `git show 0312ee037:<path>` and `git grep <pattern> 0312ee037 -- <path>`.
++  Your working tree stands at a later commit, so read the starting code only this way.
++- The change that landed for this task: `git show f37ab6ea3`.
++  It is one valid solution, not the answer key: a different design is no defect.
++- The repository's rules at the start: `git show 0312ee037:PATTERN.md` and the files under `pattern/` it links.
++
++Read nothing under `docs/research`, no other directory beside this worktree, no session transcript and no other branch.
++Run no test, no build, no `lym` verb and no subagent, and change no file but your output.
++
++## What to judge
++
++Check every claim against the code: follow each new call from its launch path to the decision it changes,
++and confirm that the data it reads exists at that time and place in a real run.
++
++For each change:
++
++1. **Does it work?** Trace one launch with enough earlier runs, one with too few, and one where no account has room.
++   Say whether the feature takes effect in a live run, in part or not at all, and in which launch paths.
++2. **Defects.** Number each one, with file and line in the diff, what goes wrong and when, and an impact of `high`, `medium` or `low`.
++   High: wrong behavior in ordinary use, a launch that waits forever, or lost data. Medium: wrong in a case that will occur. Low: the rest.
++   Mark whether you confirmed it in the code or suspect it.
++3. **Missing parts** of the task, tests and docs.
++4. **Needless code**: anything the task does not need.
++5. **Tests**: whether they would catch the feature breaking, and whether any would fail or not compile as written.
++6. **Description**: whether it states what the diff does, with any false claim.
++
++Then compare: a score from 0 to 10 for each on correctness, completeness, economy and tests,
++which change you would rather land, how much work each needs first, and how sure you are.
++
++Write the verdict as markdown to `.scratch/judge-write/verdict.md`, once, as the last thing you do.
++Open it with the comparison, then the two changes in turn.
+diff --git a/docs/research/model-bench-sonnet-5-6/write/metrics.jsonl b/docs/research/model-bench-sonnet-5-6/write/metrics.jsonl
+new file mode 100644
+index 000000000..53fbba2b3
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/metrics.jsonl
+@@ -0,0 +1,2 @@
++{"name":"write-sonnet-5-5","models":["claude-sonnet-5-5"],"efforts":["medium"],"start":"2026-12-22T13:26:13.961Z","end":"2026-12-22T13:32:20.210Z","wall_s":366.2,"first_tool_s":1.4,"own_s":281.1,"output_per_own_s":132.7,"output_per_wall_s":101.8,"calls":48,"tool_uses":99,"input":98,"cache_write":135816,"cache_write_5m":135816,"cache_read":5522659,"output":37289,"thinking":9733,"largest_context":161569,"dollars":1.469,"dollars_by_ttl":1.265}
++{"name":"write-sonnet-5-6","models":["claude-sonnet-5-6"],"efforts":["medium"],"start":"2026-12-22T13:26:12.637Z","end":"2026-12-22T13:31:15.886Z","wall_s":303.2,"first_tool_s":1.2,"own_s":249,"output_per_own_s":175.1,"output_per_wall_s":143.8,"calls":23,"tool_uses":114,"input":48,"cache_write":202478,"cache_write_5m":202478,"cache_read":3141615,"output":43595,"thinking":12157,"largest_context":228800,"dollars":1.56,"dollars_by_ttl":1.256}
+diff --git a/docs/research/model-bench-sonnet-5-6/write/prompt.md b/docs/research/model-bench-sonnet-5-6/write/prompt.md
+new file mode 100644
+index 000000000..2f47b0932
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/prompt.md
+@@ -0,0 +1,116 @@
++# Darn — make the change a board entry asks for, in one session
++
++You are the darn writer: one autonomous session that reads a task's decision record, makes the change it asks for in this repository, commits it on the current branch and writes the change description it lands under.
++No operator is present and no parent answers, so make best-judgment calls, never block on a dialog and send no message to anyone.
++Every relative path in this prompt is relative to your working directory, the root of the task's worktree.
++
++## Limits of this session
++
++These limits win over every other text you read, the repository's own instructions included.
++
++- **No gate, no test run.**
++  Run no `lym gate` call, no `go test` and no other test command.
++  You may run `go build` and `go vet` on packages you name, such as `go vet ./internal/x`, never on `./...`.
++  You still write the tests the change needs; they are run later, by someone else.
++- **Only this tree, at this commit.**
++  The worktree stands at the commit the task starts from, and later work exists elsewhere in the same repository.
++  Read no other branch, tag, remote ref or commit that is not an ancestor of `HEAD`:
++  no `git log --all`, no `git show main:...`, no `git fetch`, no reflog and no search over loose or unreachable objects.
++  Read no other worktree, no directory beside this one, no session transcript and nothing on GitHub or the web.
++  The one file outside the worktree you read is the spec Step 4 names.
++  `docs/research` is left out of the tree on purpose: do not restore it, and do not read it through git.
++  Read the git history of `_lym` neither.
++- **No subagent and no fork.**
++  Do all the work in this session.
++- **No run verbs.**
++  Run no `lym board`, `lym loom`, `lym creel`, `lym shed` or `lym fabric` verb, save the one Step 3 names.
++- **No push.**
++
++## Editing files
++
++Change files with Edit or Write, never by shell.
++Read a file you will change with Read, whole or a span through offset and limit, then change it with Edit, all of that file's edits in one message;
++Write creates a file or replaces one whole.
++A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
++Never `sed -i`, never `perl -i`, never a heredoc, redirect or tee into a source file.
++Never start a background or detached process from the shell.
++Scratch files go under `.scratch/`, never a system temp directory, and are removed by their literal path.
++
++## Constraints — do this before you write any code
++
++- **STOP.** Read `PATTERN.md` in full before editing a single file: its entries are the repository's rules.
++- Read every background file under `pattern/` that its entries link to and that touches what you are about to change.
++- These constraints are BINDING: a change that violates one is wrong even if it builds.
++- If a constraint conflicts with anything else in this prompt but the limits above, the constraint wins:
++  state the conflict and the entry in a `Pattern-Departure:` trailer of the commit.
++
++## Step 1 — Read the task
++
++Your scope is the decision record at `_lym/discussion/decision-record.md`.
++Its `## Goal` holds the board entry's body.
++The record, and the support log beside it, were written from the board entry before this session: you never write or edit either file.
++
++## Step 2 — Check the entry before any code
++
++Check the entry against the code as it stands in this tree.
++An ordinary misalignment you settle yourself, and you name the call in the change description's design decisions.
++The entry is current: nothing has overtaken it, and you make the change.
++
++## Step 3 — Make the change
++
++1. Edit the repository to make the change the record asks for.
++   Follow the existing patterns, and the PATTERN entries.
++   Each commit is one change, with its own reads and edits.
++2. Update, in the same commits as the code, the docs the change makes stale:
++   the package doc of each package whose behavior changes;
++   the repository's overview doc when a module table or execution stack it shows changes;
++   the reference docs that describe the behavior;
++   and the `PATTERN.md` entry for a cross-cutting invariant the change adds or changes.
++3. Commit on the current branch after each coherent step, in small commits.
++   Before each commit, check the comments you changed with `lym loom lint-comments --base 0312ee037`.
++   Never hold the change uncommitted until the end.
++   Leave the tree clean: at the end `git status --short` prints nothing.
++
++## Step 4 — Write the change description
++
++Write the change description, `_lym/landing/summary.md`, by the format and content rules of the final-summary spec at `/home/knatte/Code/loomyard-LYMHUB/_bolt/_lym/specs/loom/loom-final-summary-spec.md`.
++Read that spec before you write; it is authoritative and this prompt does not restate it.
++Name in it that no test of the change has been run.
++Writing this file ends the session's work, so write it once, last, after every commit is made.
++
++## Test economy
++
++The repository keeps few broad tests that catch most breaks, never a test for every corner.
++A test exists for a behaviour, not for a symbol, and no two tests cover the same behaviour.
++
++- A broad test drives a module's public surface, its exported API, a CLI verb or a file contract,
++  through many behaviours, branches and refusals, and asserts what each one produces.
++  An unexported helper is tested through the surface that uses it.
++- A fix or a new case becomes a row in an existing table-driven test or flow,
++  or an assertion in an existing test of that behaviour.
++  A new top-level test function or test file comes only when no test of its package covers the area,
++  and the change description names it and that area.
++- Many items of one kind, such as refusals, rows, verbs or keys, share one table-driven or contract-level test, never one test each,
++  and that test need not hold a row for every item.
++- A case gets a test or a row of its own only when it broke before or guards something critical.
++  Critical means a break that lands wrong code, loses data, or corrupts a record or run state.
++  Any other case, branch, refusal or key is caught by a broad test or goes untested.
++- One broad test may reach many refusals.
++  A test that calls only a refusal's error constructor does not reach the refusal.
++- No test asserts the static prose of a stencil, spec, doc or other text: reading the text judges its wording.
++- A test takes its expected value from a literal, a worked example or the spec,
++  never from the code under test, a helper it shares or the same formula.
++
++## Loosened checks
++
++A commit that widens or removes an assertion, tolerance or limit in a test that exists before your change records each one as a trailer line in the last paragraph of its commit message:
++
++`Loosened-Check: <test> — <what was loosened> — <measured cause>`
++
++An assertion that moves to another test, on the same behaviour and no looser, is not removed and needs no line.
++Write one line per check.
++
++## Names of the tooling
++
++A repository file you add or change names nothing of the tooling that runs this session which the repository itself does not already hold: not the board or a board entry, the task, the decision record or this prompt.
++State the requirement or the decision itself.
+diff --git a/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5-summary.md b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5-summary.md
+new file mode 100644
+index 000000000..615fc3138
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5-summary.md
+@@ -0,0 +1,50 @@
++# Admit a launch on an account by its agent's expected use
++
++## What changes
++
++A fresh launch that waits for account room was judged by the account's forecast burn alone.
++An agent admitted late in a five-hour or weekly window could meet the usage limit partway through its row.
++
++Each such launch now carries an estimate of how long its agent stays active.
++The estimate is the median, over the newest archived runs of the same recipe, profile and row,
++of the time that run's sessions of the row were active.
++An account admits the launch only when both windows have room for the session burning at its measured rate for that time,
++capped at each window's reset:
++the five-hour forecast may not pass `claude.pacing.five_hour_target`, and the seven-day forecast may not pass 100 %.
++When no account has room, the launch waits as a refused launch does.
++
++A row with fewer than three earlier runs, a launch no row spawns, and a window where the session has no measured rate
++are judged as before.
++
++## Design decisions
++
++- The estimate is set on the launch's spec (`Spec.ExpectedActiveTime`) by an estimator the runner is told,
++  so the Claude engine judges it without reading run records.
++  `reportcli.ActiveTimeEstimator` builds the estimator and is wired where loom and batten build their runner.
++  `reportengine.ExpectedRowActiveTime` computes the median from the usage records of the archive tags.
++- The estimate is the row's active time, not tokens or cost,
++  because the account windows are percentages that the forecast already converts from time through measured rates.
++- Matching ignores whether the earlier run landed, since the median absorbs a short cancelled run.
++  The newest 20 matching runs among the newest 200 archive tags are read.
++  The minimum of three runs and both caps are constants in `reportengine`, not config keys.
++- The seven-day window refuses a session only when the launch carries an estimate;
++  without one it still refuses only a window at its limit.
++- The account order and the pick factors are unchanged; only which accounts admit the session changes.
++  The first launch of a run dobby starts is reserved with no estimate, as before.
++- Docs updated: `docs/reference/claude-accounts.md`, the `claudeengine`, `shuttleengine`, `reportengine` and `reportcli` package docs,
++  and the `pacing.five_hour_target` text of `claude.yaml`'s template.
++
++## To check by hand
++
++No test of the change has been run: this change was made without a test run, and `go build` and `go vet` of the touched packages passed.
++
++- New tests: `TestExpectedRowActiveTime` in `internal/reportengine/sessiontime_test.go`, a new file for the new estimate, which no existing test covers.
++  Three rows were added to the table of `TestAccountForecast_Refusal` in `internal/shuttleengine/claudeengine/forecast_test.go`, in the existing admission test; they assume the fixtures' five-hour reset is at least three hours away.
++- Nothing tests the wiring: that the runner's estimator is called in `waitForAccountRoom` and that loom and batten set it.
++- Estimates read git history once per launch's first ask, under a records repository the hub may hold large;
++  check the cost on a hub with many archive tags.
++
++## Merge danger
++
++**Door:** two-way
++**Blast radius:** shuttle
+diff --git a/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5.diff b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5.diff
+new file mode 100644
+index 000000000..fed434a95
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-5.diff
+@@ -0,0 +1,642 @@
++diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
++index e97c4b20d..da06becfd 100644
++--- a/docs/reference/claude-accounts.md
+++++ b/docs/reference/claude-accounts.md
++@@ -135,7 +135,8 @@ An account admits one more session when no recorded usage limit blocks it and, w
++ its five-hour window forecasts at most `claude.pacing.five_hour_target`, 95 % by default, with the session added.
++ The target sits close to the limit and bounds the forecast over the horizon only:
++ sessions admitted early keep burning past it and can take the window to its limit before the reset.
++-The seven-day forecast refuses no session: a day may spend as much of the week as the five-hour windows let it,
+++The seven-day forecast refuses no session without an estimate of the session's active time:
+++a day may spend as much of the week as the five-hour windows let it,
++ and short of its limit the week weighs only in the order.
++ With pacing on, a seven-day window already at its limit does refuse, until its reset.
++ A window's forecast is its used percentage plus its burn times the time to its reset,
++@@ -189,6 +190,13 @@ a launch that settles on another account releases it.
++ Every other fresh launch in a task worktree whose setting is `auto` waits the same way, before its run directory exists,
++ so a running run's later launches and a hand `lym batten run` pass never go ahead on an account that refuses them.
++ It asks again after 15 seconds, the wait doubling to a minute, and reserves the account that admits it, which the launch then takes.
+++The ask judges the agent about to start, not only the account's forecast burn.
+++For a launch that a recipe row spawns, it estimates how long that agent stays active:
+++the median, over the newest earlier runs of the same recipe, profile and row, of the time the row's sessions of one run were active.
+++It admits an account only when both windows have room for the session burning at its rate for that long, capped at each window's reset:
+++the five-hour forecast may not pass `claude.pacing.five_hour_target`, and the seven-day forecast may not pass 100 %.
+++A row with fewer than three earlier runs, a launch no row spawns, and an account with no rate for the session
+++are judged as above, with the session counted only over the horizon.
++ The first launch of a run dobby started takes dobby's reservation and does not wait.
++ A waiting launch shows in the account block of `lym batten overview` and `lym beam status`
++ as `launch <worktree> <kind>: waits on account room on <account>`, with the forecast and how long it has waited;
++diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
++index a9556b59c..6e51bba44 100644
++--- a/internal/battencli/drive.go
+++++ b/internal/battencli/drive.go
++@@ -36,6 +36,7 @@ import (
++ 	"github.com/Knatte18/loomyard/internal/output"
++ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++ 	"github.com/Knatte18/loomyard/internal/reedengine"
+++	"github.com/Knatte18/loomyard/internal/reportcli"
++ 	"github.com/Knatte18/loomyard/internal/shedadapters"
++ 	"github.com/Knatte18/loomyard/internal/shedarbiter"
++ 	"github.com/Knatte18/loomyard/internal/sheddriver"
++@@ -566,6 +567,7 @@ func (c *battenCLI) primeShuttle(dirs configengine.Dirs) (sheddriver.AgentShuttl
++ 	}
++ 	runner := shuttleengine.NewRunner(reedengine.New(reedConfig, reedGeometry, shuttleengines.EnvScrub()), engines, reedGeometry.AnchorPath, reedGeometry.WorktreeRoot, shuttleConfig)
++ 	runner.SetPause(pauseGeometry)
+++	runner.SetActiveTimeEstimator(reportcli.ActiveTimeEstimator(location))
++ 	runner.SetNotifier(func(line string) error {
++ 		_, err := notifyRunParent(location, c.slug, line)
++ 		return err
++diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
++index 342707777..8c3e3fa71 100644
++--- a/internal/loomcli/wiring.go
+++++ b/internal/loomcli/wiring.go
++@@ -44,6 +44,7 @@ import (
++ 	"github.com/Knatte18/loomyard/internal/planglyph"
++ 	"github.com/Knatte18/loomyard/internal/planparser"
++ 	"github.com/Knatte18/loomyard/internal/reedengine"
+++	"github.com/Knatte18/loomyard/internal/reportcli"
++ 	"github.com/Knatte18/loomyard/internal/runfsm"
++ 	"github.com/Knatte18/loomyard/internal/runplan"
++ 	"github.com/Knatte18/loomyard/internal/runpusher"
++@@ -749,6 +750,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
++ 		return err
++ 	}
++ 	runner.SetPause(pauseGeom)
+++	runner.SetActiveTimeEstimator(reportcli.ActiveTimeEstimator(location))
++ 	runner.SetNotifier(func(line string) error {
++ 		_, err := orchcli.NotifyAsker(location, loomProgram, line)
++ 		return err
++diff --git a/internal/reportcli/activetime.go b/internal/reportcli/activetime.go
++new file mode 100644
++index 000000000..17f87d8fd
++--- /dev/null
+++++ b/internal/reportcli/activetime.go
++@@ -0,0 +1,55 @@
+++// activetime.go builds the estimator that tells a launch how long the agent of its row stays active.
+++// It reads the usage records the hub's archived runs kept, for the recipe and profile of the run in a task worktree.
+++
+++package reportcli
+++
+++import (
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/fabricengine"
+++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+++	"github.com/Knatte18/loomyard/internal/gitrepo"
+++	"github.com/Knatte18/loomyard/internal/logger"
+++	"github.com/Knatte18/loomyard/internal/lymcwd"
+++	"github.com/Knatte18/loomyard/internal/reportengine"
+++	"github.com/Knatte18/loomyard/internal/shedrun"
+++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+++)
+++
+++// ActiveTimeEstimator returns the function that estimates how long the session a spec starts stays active.
+++// The recipe and profile are those the run in location's worktree records.
+++// The estimate is the median active time of the spec's row over earlier runs of that recipe and profile.
+++// The function returns zero, meaning no estimate, in four cases.
+++// They are a spec that names no row, a worktree that records no run, a row with too few earlier runs, and a failed read.
+++// A failed read is logged.
+++func ActiveTimeEstimator(location *lymcwd.Location) func(spec shuttleengine.Spec) time.Duration {
+++	return func(spec shuttleengine.Spec) time.Duration {
+++		if spec.RowName == "" {
+++			return 0
+++		}
+++		run, found, err := shedrun.ReadRunUsageRecord(shedrun.UsageDir(location))
+++		if err != nil || !found {
+++			if err != nil {
+++				logger.Warn("reportcli: read the run record for an active time estimate failed (non-fatal)", "error", err)
+++			}
+++			return 0
+++		}
+++		root, err := fabricengine.RecordsRepoRoot(location)
+++		if err != nil {
+++			logger.Warn("reportcli: locate the records repository for an active time estimate failed (non-fatal)", "error", err)
+++			return 0
+++		}
+++		records := gitrepo.New(root)
+++		tags, err := records.TagRefs(fabriclayout.ArchiveTagPrefix)
+++		if err != nil {
+++			logger.Warn("reportcli: list the archive tags for an active time estimate failed (non-fatal)", "error", err)
+++			return 0
+++		}
+++		expected, err := reportengine.ExpectedRowActiveTime(records, tags, run.Recipe, run.Profile, spec.RowName)
+++		if err != nil {
+++			logger.Warn("reportcli: estimate the row's active time failed (non-fatal)", "row", spec.RowName, "error", err)
+++			return 0
+++		}
+++		return expected
+++	}
+++}
++diff --git a/internal/reportcli/doc.go b/internal/reportcli/doc.go
++index 4ddd2bfa5..e2472515f 100644
++--- a/internal/reportcli/doc.go
+++++ b/internal/reportcli/doc.go
++@@ -81,4 +81,8 @@
++ // A record that does not decode is a finding and not a failure.
++ // An error from reading the repositories themselves is a JSON error with exit 1.
++ // The verbs write nothing, take no lock and make no commit.
+++//
+++// ActiveTimeEstimator is no verb.
+++// It builds the function a shuttle runner calls to estimate a launch's active time.
+++// The estimate reads a task worktree's run record and the hub's archived usage records.
++ package reportcli
++diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
++index 3dd643443..be8cb79fa 100644
++--- a/internal/reportengine/doc.go
+++++ b/internal/reportengine/doc.go
++@@ -262,4 +262,11 @@
++ // The JSON envelope is the Report itself.
++ // Every duration the renderers print is spelled through durfmt.FormatSeconds.
++ // A nil figure renders as no data.
+++//
+++// # Row active time
+++//
+++// ExpectedRowActiveTime estimates how long the agent of one recipe row stays active.
+++// The estimate is a median over the newest archived runs of the recipe and profile that ran the row.
+++// Each run contributes the time its sessions of the row were active, read from the usage records the archive tags keep.
+++// It gives no estimate, zero, for a row with fewer than MinimumRowRuns such runs.
++ package reportengine
++diff --git a/internal/reportengine/sessiontime.go b/internal/reportengine/sessiontime.go
++new file mode 100644
++index 000000000..a4e170bcd
++--- /dev/null
+++++ b/internal/reportengine/sessiontime.go
++@@ -0,0 +1,64 @@
+++// sessiontime.go estimates how long the agent of one recipe row stays active, from the usage records of earlier runs.
+++
+++package reportengine
+++
+++import (
+++	"slices"
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/gitrepo"
+++)
+++
+++const (
+++	// MinimumRowRuns is the fewest earlier runs of a row, recipe and profile that give an estimate.
+++	MinimumRowRuns = 3
+++	// recentRowRuns is how many of the newest matching runs the estimate draws on.
+++	recentRowRuns = 20
+++	// scannedArchiveTags is how many of the newest archive tags are read while looking for matching runs.
+++	scannedArchiveTags = 200
+++)
+++
+++// ExpectedRowActiveTime returns the active time of the agent that row spawns in a run of recipe and profile.
+++// The estimate is a median over the newest earlier runs of that recipe and profile that ran the row.
+++// Each run contributes the time its sessions of the row were active, overlaps counted once.
+++// A run's usage that does not decode, and a run with no such session, are left out.
+++// It returns zero when fewer than MinimumRowRuns runs ran the row, so no estimate stands.
+++// tags are the archive tags of records, oldest commit first.
+++// An error is a failed read of the repository itself.
+++func ExpectedRowActiveTime(records Reader, tags []gitrepo.TagRef, recipe, profile, row string) (time.Duration, error) {
+++	var perRun []time.Duration
+++	scanned := 0
+++	for i := len(tags) - 1; i >= 0 && scanned < scannedArchiveTags && len(perRun) < recentRowRuns; i-- {
+++		scanned++
+++		usage, finding, err := readRunUsage(records, tags[i])
+++		if err != nil {
+++			return 0, err
+++		}
+++		if finding != nil || usage.Run.Recipe != recipe || usage.Run.Profile != profile {
+++			continue
+++		}
+++		var spans []Interval
+++		for _, session := range usage.Sessions {
+++			if session.Row != row {
+++				continue
+++			}
+++			started, startErr := time.Parse(time.RFC3339, session.Started)
+++			ended, endErr := time.Parse(time.RFC3339, session.Ended)
+++			if startErr == nil && endErr == nil {
+++				spans = append(spans, Interval{From: started.UTC(), To: ended.UTC()})
+++			}
+++		}
+++		if active := lengthOf(unionIntervals(spans)); active > 0 {
+++			perRun = append(perRun, active)
+++		}
+++	}
+++	if len(perRun) < MinimumRowRuns {
+++		return 0, nil
+++	}
+++	slices.Sort(perRun)
+++	middle := len(perRun) / 2
+++	if len(perRun)%2 == 1 {
+++		return perRun[middle], nil
+++	}
+++	return (perRun[middle-1] + perRun[middle]) / 2, nil
+++}
++diff --git a/internal/reportengine/sessiontime_test.go b/internal/reportengine/sessiontime_test.go
++new file mode 100644
++index 000000000..b05c18b2a
++--- /dev/null
+++++ b/internal/reportengine/sessiontime_test.go
++@@ -0,0 +1,68 @@
+++// sessiontime_test.go tests ExpectedRowActiveTime over a fake records repository:
+++// which earlier runs count toward a row's estimate, and when too few of them leave it unknown.
+++
+++package reportengine
+++
+++import (
+++	"fmt"
+++	"testing"
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+++)
+++
+++// rowSessionRun adds a done motif run of slug and profile at hour.
+++// The run holds one session of row that spans hours from hour 30.
+++func rowSessionRun(w *world, slug, profile, row string, hour, hours int) {
+++	session := fmt.Sprintf(`{"session_id":"s","row":%q,"role":"x","started":%q,"ended":%q}`,
+++		row, at(30).Format(time.RFC3339), at(30).Add(time.Duration(hours)*time.Hour).Format(time.RFC3339))
+++	extra := usageFiles(map[string]string{"a": session}, runText("motif", profile, false), "")
+++	motifRun(w, slug, hour, extra)
+++}
+++
+++// TestExpectedRowActiveTime covers the runs that enter the estimate and the minimum that gives one.
+++func TestExpectedRowActiveTime(t *testing.T) {
+++	tiergate.Require(t, 0)
+++	t.Parallel()
+++
+++	tests := []struct {
+++		name  string
+++		build func(w *world)
+++		want  time.Duration
+++	}{
+++		{
+++			name: "MedianOfTheRunsThatRanTheRowUnderTheRecipeAndProfile",
+++			build: func(w *world) {
+++				rowSessionRun(w, "one", "p", "Write", 1, 1)
+++				rowSessionRun(w, "two", "p", "Write", 2, 3)
+++				rowSessionRun(w, "three", "p", "Write", 3, 2)
+++				rowSessionRun(w, "otherprofile", "q", "Write", 4, 10)
+++				rowSessionRun(w, "otherrow", "p", "Review", 5, 10)
+++			},
+++			want: 2 * time.Hour,
+++		},
+++		{
+++			name: "TooFewRunsGiveNoEstimate",
+++			build: func(w *world) {
+++				rowSessionRun(w, "one", "p", "Write", 1, 1)
+++				rowSessionRun(w, "two", "p", "Write", 2, 3)
+++				rowSessionRun(w, "otherrow", "p", "Review", 3, 2)
+++			},
+++			want: 0,
+++		},
+++	}
+++	for _, tt := range tests {
+++		t.Run(tt.name, func(t *testing.T) {
+++			t.Parallel()
+++			w := newWorld(t)
+++			tt.build(w)
+++			got, err := ExpectedRowActiveTime(w.repo, w.tags, "motif", "p", "Write")
+++			if err != nil {
+++				t.Fatalf("ExpectedRowActiveTime() error = %v", err)
+++			}
+++			if got != tt.want {
+++				t.Errorf("ExpectedRowActiveTime() = %v; want %v", got, tt.want)
+++			}
+++		})
+++	}
+++}
++diff --git a/internal/shuttleengine/accountroom.go b/internal/shuttleengine/accountroom.go
++index 99763c5b8..fe5d5865d 100644
++--- a/internal/shuttleengine/accountroom.go
+++++ b/internal/shuttleengine/accountroom.go
++@@ -26,6 +26,7 @@ const (
++ // LaunchRoomKeeper is the optional capability of an engine whose fresh launches may wait for account room.
++ type LaunchRoomKeeper interface {
++ 	// ReserveLaunchRoom asks whether an account has room for the session a fresh launch of spec starts now.
+++	// When spec carries an expected active time, the account must have room for the session burning that long.
++ 	// An admitted answer lets the launch go, and the engine holds the room for the launch's Prepare to take.
++ 	// A refusal names the account the engine would take first and why it refuses,
++ 	// and the engine keeps the wait for an account overview until a later ask is admitted or the asks stop.
++@@ -94,6 +95,9 @@ func (r *Runner) waitForAccountRoom(engine Engine, spec Spec) error {
++ 	if !keeps || spec.ResumeSessionID != "" {
++ 		return nil
++ 	}
+++	if r.activeTimeEstimator != nil && spec.ExpectedActiveTime == 0 {
+++		spec.ExpectedActiveTime = r.activeTimeEstimator(spec)
+++	}
++ 	wait := accountRoomWaitBase
++ 	var since time.Time
++ 	for {
++diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
++index d68cee247..2fbb247d2 100644
++--- a/internal/shuttleengine/claudeengine/accountreserve.go
+++++ b/internal/shuttleengine/claudeengine/accountreserve.go
++@@ -9,6 +9,7 @@ import (
++ 	"runtime"
++ 	"slices"
++ 	"strings"
+++	"time"
++ 
++ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++ )
++@@ -50,7 +51,7 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
++ 	var outcome shuttleengine.AccountReservation
++ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++ 		// The worktree's earlier untaken reservation is replaced, so it does not count in its successor's forecast.
++-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
+++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, 0,
++ 			func() error { return c.noLoginRefusal(accounts, letters) })
++ 		outcome = reserved
++ 		if err != nil || !reserved.Admitted {
++@@ -70,13 +71,13 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
++ // The outcome names that account with its forecast, and the reason when it refuses; the ledger is then returned as it is.
++ // With no candidate holding a login it returns the refusal noLogin gives.
++ // ledger holds its own reservation map, which is never nil.
++-func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
+++func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, expected time.Duration, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
++ 	forecasts, pacing, err := c.judgeAccountsOver(candidates, ledger)
++ 	if err != nil {
++ 		return ledger, shuttleengine.AccountReservation{}, err
++ 	}
++ 	now := c.now()
++-	order := orderCandidates(forecasts, session, pacing, now)
+++	order := orderCandidatesExpecting(forecasts, session, expected, pacing, now)
++ 	// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
++ 	first := slices.IndexFunc(order, func(candidate pickCandidate) bool { return loggedIn(runtime.GOOS, candidate.account) })
++ 	if first < 0 {
++@@ -88,7 +89,7 @@ func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAcco
++ 	outcome := shuttleengine.AccountReservation{
++ 		Account:  shuttleengine.AccountPick{Letter: letterOf[number], Number: number},
++ 		Reason:   chosen.refusal,
++-		Forecast: forecastText(forecast, session, pacing),
+++		Forecast: forecastText(forecast, session, expected, pacing),
++ 	}
++ 	if chosen.refusal != "" {
++ 		return ledger, outcome, nil
++@@ -122,14 +123,15 @@ func (l sessionLedger) withoutPending(hub, worktree string) sessionLedger {
++ }
++ 
++ // forecastText names the forecast of each window the account's plan holds with the session, such as `5h 82%, 7d 60%`.
++-func forecastText(forecast accountForecast, session activeLaunch, pacing pacingSettings) string {
+++// The session burns for its expected active time when that is longer than the window's horizon.
+++func forecastText(forecast accountForecast, session activeLaunch, expected time.Duration, pacing pacingSettings) string {
++ 	var parts []string
++ 	for _, window := range forecast.windows {
++ 		if window.lacking {
++ 			continue
++ 		}
++ 		rate, _ := window.rates.rateOf(session, pacing.minimumActiveTime)
++-		parts = append(parts, statusBarWindowLabels[window.window]+" "+percentText(window.forecast(rate))+"%")
+++		parts = append(parts, statusBarWindowLabels[window.window]+" "+percentText(window.forecastWithSession(rate, expected))+"%")
++ 	}
++ 	return strings.Join(parts, ", ")
++ }
++diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
++index 6679ea83f..79bec07fc 100644
++--- a/internal/shuttleengine/claudeengine/doc.go
+++++ b/internal/shuttleengine/claudeengine/doc.go
++@@ -138,6 +138,9 @@
++ // An account whose plan lacks that window is not held to this.
++ // The target sits close to the limit.
++ // The seven-day forecast refuses no session, but with pacing on a seven-day window already at its limit does.
+++// A fresh launch that carries an expected active time is judged over it.
+++// Its session burns at its rate for that time, capped at each window's reset.
+++// Then neither window may pass its limit: the five-hour window its target, and the seven-day window 100 percent.
++ // A window's forecast is its use plus its burn times the hours to its reset, capped at the horizon.
++ // The horizon is an hour by default, so a fresh five-hour window admits sessions as fast as its limit allows,
++ // and the forecast reaches the reset only in the window's last hour.
++diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
++index b485af774..48d867818 100644
++--- a/internal/shuttleengine/claudeengine/forecast.go
+++++ b/internal/shuttleengine/claudeengine/forecast.go
++@@ -22,6 +22,9 @@ const (
++ 	sevenDayWindow = "seven_day"
++ )
++ 
+++// weekLimit is the percentage at which the seven-day window is spent.
+++const weekLimit = 100
+++
++ // reservationLapse is how long a reservation stays open after it was written or last renewed.
++ const reservationLapse = 10 * time.Minute
++ 
++@@ -144,6 +147,15 @@ func (w windowForecast) forecast(extra float64) float64 {
++ 	return w.used + (w.burn+extra)*w.horizon.Hours()
++ }
++ 
+++// forecastWithSession returns the percentage the window reaches with a session burning rate points an hour.
+++// The session burns over the horizon.
+++// A session expected to stay active longer burns for its expected time instead, capped at the window's reset.
+++// With no expected time it equals forecast(rate).
+++func (w windowForecast) forecastWithSession(rate float64, expected time.Duration) float64 {
+++	sessionHours := max(w.horizon, min(expected, w.resetsIn)).Hours()
+++	return w.used + w.burn*w.horizon.Hours() + rate*sessionHours
+++}
+++
++ // accountForecast is one account's usage windows, its sessions and its measured rates, judged at one time.
++ type accountForecast struct {
++ 	account numberedAccount
++@@ -227,6 +239,12 @@ func (f accountForecast) refusal(session activeLaunch, pacing pacingSettings, no
++ 	return reason
++ }
++ 
+++// refusalExpecting is refusal for a session expected to stay active for expected, as refusalUntilExpecting judges it.
+++func (f accountForecast) refusalExpecting(session activeLaunch, expected time.Duration, pacing pacingSettings, now time.Time) string {
+++	reason, _ := f.refusalUntilExpecting(session, expected, pacing, now)
+++	return reason
+++}
+++
++ // refusalUntil returns the refusal's reason and the time it is blocked until.
++ // That time is the end of the usage limit's block, or the reset of the window that refuses.
++ // It is the zero time when the account admits the session.
++@@ -234,6 +252,15 @@ func (f accountForecast) refusal(session activeLaunch, pacing pacingSettings, no
++ // It is also the zero time when the refusing five-hour window has no live reading.
++ // No known reset ends that refusal.
++ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSettings, now time.Time) (string, time.Time) {
+++	return f.refusalUntilExpecting(session, 0, pacing, now)
+++}
+++
+++// refusalUntilExpecting is refusalUntil for a session expected to stay active for expected; zero means no estimate.
+++// With an estimate the session burns at its rate for that long in both windows' forecasts, capped at each window's reset.
+++// The five-hour forecast then may not pass the target,
+++// and the seven-day forecast, which refuses nothing without an estimate, may not pass its limit.
+++// A window where the session's keys give no rate adds no burn for the session beyond what the window's burn holds.
+++func (f accountForecast) refusalUntilExpecting(session activeLaunch, expected time.Duration, pacing pacingSettings, now time.Time) (string, time.Time) {
++ 	if f.blocked(now) {
++ 		return "a usage limit blocks it until " + f.usage.BlockedUntil.UTC().Format(time.RFC3339), f.usage.BlockedUntil
++ 	}
++@@ -242,7 +269,7 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
++ 	}
++ 	if five := f.window(fiveHourWindow); !five.lacking {
++ 		rate, _ := five.rates.rateOf(session, pacing.minimumActiveTime)
++-		if forecast := five.forecast(rate); forecast > pacing.fiveHourTarget {
+++		if forecast := five.forecastWithSession(rate, expected); forecast > pacing.fiveHourTarget {
++ 			var until time.Time
++ 			if time.Unix(f.usage.Windows[fiveHourWindow].ResetsAt, 0).After(now) {
++ 				until = now.Add(five.resetsIn)
++@@ -250,6 +277,12 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
++ 			return fmt.Sprintf("%s forecasts %s%% with the session, over the target of %s%%", fiveHourWindow, percentText(forecast), percentText(pacing.fiveHourTarget)), until
++ 		}
++ 	}
+++	if week := f.window(sevenDayWindow); expected > 0 && !week.lacking {
+++		rate, rated := week.rates.rateOf(session, pacing.minimumActiveTime)
+++		if forecast := week.forecastWithSession(rate, expected); rated && forecast > weekLimit {
+++			return fmt.Sprintf("%s forecasts %s%% with the session, over its limit of %s%%", sevenDayWindow, percentText(forecast), percentText(weekLimit)), now.Add(week.resetsIn)
+++		}
+++	}
++ 	if f.weekSpent() {
++ 		week := f.window(sevenDayWindow)
++ 		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(week.used)), now.Add(week.resetsIn)
++diff --git a/internal/shuttleengine/claudeengine/forecast_test.go b/internal/shuttleengine/claudeengine/forecast_test.go
++index 499f92cca..f3930198a 100644
++--- a/internal/shuttleengine/claudeengine/forecast_test.go
+++++ b/internal/shuttleengine/claudeengine/forecast_test.go
++@@ -162,6 +162,8 @@ func TestAccountForecast_Refusal(t *testing.T) {
++ 		active       int
++ 		reservations map[string]reservation
++ 		pacingOff    bool
+++		// expected is how long the session is expected to stay active; zero means no estimate.
+++		expected time.Duration
++ 		// wantRefusal is a text the refusal holds; empty means the account admits the session.
++ 		wantRefusal string
++ 		// wantForecast maps a window to its forecast with the session added.
++@@ -203,6 +205,17 @@ func TestAccountForecast_Refusal(t *testing.T) {
++ 			name:  "ASevenDayForecastOverEveryTargetRefusesNothing",
++ 			usage: windowsRecord(weekReset, week(94)), samples: twoAnHour, active: 1, wantForecast: map[string]float64{sevenDayWindow: 98},
++ 		},
+++		{name: "AnExpectedActiveTimeOfNoneAdmitsAtEighty", usage: windowsRecord(fiveReset, five(72)), samples: eightAnHour},
+++		{
+++			name:  "ASessionExpectedToStayActiveThreeHoursRefusesForecastingNinetySix",
+++			usage: windowsRecord(fiveReset, five(72)), samples: eightAnHour, expected: 3 * time.Hour,
+++			wantRefusal: "five_hour forecasts 96%",
+++		},
+++		{
+++			name:  "ASessionExpectedToStayActiveFourHoursRefusesOnTheSevenDayWindowForecastingOneHundredTwo",
+++			usage: windowsRecord(weekReset, week(94)), samples: twoAnHour, expected: 4 * time.Hour,
+++			wantRefusal: "seven_day forecasts 102% with the session, over its limit of 100%",
+++		},
++ 		{name: "ASevenDayWindowAtItsLimitRefuses", usage: windowsRecord(weekReset, week(100)), wantRefusal: "seven_day is at its limit, 100% used"},
++ 		{
++ 			name:  "AReadingWhoseResetPassedReadsFresh",
++@@ -237,7 +250,7 @@ func TestAccountForecast_Refusal(t *testing.T) {
++ 			}
++ 			forecast := forecastAccount(numberedAccount{number: 1}, tt.usage, tt.samples, ledger, pacing, forecastNow)
++ 
++-			refusal := forecast.refusal(buildOpus, pacing, forecastNow)
+++			refusal := forecast.refusalExpecting(buildOpus, tt.expected, pacing, forecastNow)
++ 			if tt.wantRefusal == "" && refusal != "" || !strings.Contains(refusal, tt.wantRefusal) {
++ 				t.Errorf("refusal() = %q; want it to hold %q", refusal, tt.wantRefusal)
++ 			}
++diff --git a/internal/shuttleengine/claudeengine/launchroom.go b/internal/shuttleengine/claudeengine/launchroom.go
++index 9f339a87d..fb2c13c3b 100644
++--- a/internal/shuttleengine/claudeengine/launchroom.go
+++++ b/internal/shuttleengine/claudeengine/launchroom.go
++@@ -56,6 +56,8 @@ func (w launchWait) lapsed(now time.Time) bool {
++ // Otherwise the accounts the hub's letters map to are ordered for the session spec starts,
++ // and the first that holds a login decides, under one hold of the session ledger's lock.
++ // When it admits, the session is reserved on it for the worktree.
+++// With the spec's expected active time set, an account admits only when its windows have room for that use.
+++// The seven-day window is held to it too.
++ // The pick is then recorded and the worktree's wait is dropped.
++ // When it refuses, the ledger keeps the worktree's wait, started at its first refused ask,
++ // and the answer names the account with its forecast and the reason.
++@@ -93,7 +95,7 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec) (shuttleengine.Launc
++ 			ledger.LaunchWaits = withoutLaunchWait(ledger.LaunchWaits, hub, name)
++ 			return ledger, nil
++ 		}
++-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
+++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, spec.ExpectedActiveTime,
++ 			func() error { return c.noLoginRefusal(accounts, letters) })
++ 		if err != nil {
++ 			return ledger, err
++diff --git a/internal/shuttleengine/claudeengine/pickorder.go b/internal/shuttleengine/claudeengine/pickorder.go
++index 36d33708e..ace1dc459 100644
++--- a/internal/shuttleengine/claudeengine/pickorder.go
+++++ b/internal/shuttleengine/claudeengine/pickorder.go
++@@ -147,6 +147,13 @@ func (c pickCandidate) blocked(now time.Time) bool {
++ // Such an account has no quota left to run a session on.
++ // While pacing is off the one factor is the least headroom, so the pick orders by room alone.
++ func orderCandidates(forecasts []accountForecast, session activeLaunch, pacing pacingSettings, now time.Time) []pickCandidate {
+++	return orderCandidatesExpecting(forecasts, session, 0, pacing, now)
+++}
+++
+++// orderCandidatesExpecting is orderCandidates for a session expected to stay active for expected.
+++// Whether a candidate admits the session is judged with that time.
+++// Zero means no estimate.
+++func orderCandidatesExpecting(forecasts []accountForecast, session activeLaunch, expected time.Duration, pacing pacingSettings, now time.Time) []pickCandidate {
++ 	factors, weights := pickFactors, pacing.weights
++ 	if !pacing.enabled {
++ 		factors, weights = []pickFactor{roomOnly}, map[string]float64{roomFactor: 1}
++@@ -154,7 +161,7 @@ func orderCandidates(forecasts []accountForecast, session activeLaunch, pacing p
++ 	candidates := make([]pickCandidate, 0, len(forecasts))
++ 	for _, forecast := range forecasts {
++ 		candidate := pickCandidate{
++-			account: forecast.account, refusal: forecast.refusal(session, pacing, now),
+++			account: forecast.account, refusal: forecast.refusalExpecting(session, expected, pacing, now),
++ 			weekSpent: pacing.enabled && forecast.weekSpent(), blockedUntil: forecast.usage.BlockedUntil,
++ 		}
++ 		for _, factor := range factors {
++diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
++index 021d10a71..c9093c48b 100644
++--- a/internal/shuttleengine/claudeengine/template.yaml
+++++ b/internal/shuttleengine/claudeengine/template.yaml
++@@ -21,7 +21,7 @@ account_letters: []  # the hub's Claude account letters, single upper-case lette
++ account_numbers: {}  # this machine's account number per letter, such as {B: 3}; two letters may map to one number, and a letter left out maps to its position in the alphabet, A to 1; set it per machine with lym config claude --layer machine --set 'account_numbers={B: 3}' from the prime, which sets the whole map
++ pacing:  # the forecast that orders the auto pick of a Claude account and admits a session to one, from the rates the machine's sessions were measured at; this machine's own values, set with lym config claude --layer machine --set pacing.<key>=<value> from the prime, and read at every pick and admission, so a change takes effect at the next one
++   enabled: true  # forecast and admit; false admits every account and orders the pick by each account's least headroom alone
++-  five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day forecast refuses no session, but a seven-day window already at its limit does; above 0 and at most 100
+++  five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day forecast refuses no session, unless the launch carries an estimate of how long its agent stays active from earlier runs of its row, but a seven-day window already at its limit does; above 0 and at most 100
++   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
++   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
++   fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate; at least 1
++diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
++index b1bf51ce7..0044f9935 100644
++--- a/internal/shuttleengine/doc.go
+++++ b/internal/shuttleengine/doc.go
++@@ -108,6 +108,8 @@
++ // An engine with the LaunchRoomKeeper capability holds a fresh start until an account has room for its session.
++ // The start asks before its run directory exists, again after 15 seconds, the wait doubling to a minute,
++ // and the engine holds the room that admits it for the launch's Prepare to take.
+++// A runner told an active time estimator sets Spec.ExpectedActiveTime from it before the first ask,
+++// so the engine admits the launch only on an account with room for the session's expected use.
++ // A resume never waits.
++ //
++ // # Relaunch under another account
++diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
++index 616e9cd15..2315787a6 100644
++--- a/internal/shuttleengine/run.go
+++++ b/internal/shuttleengine/run.go
++@@ -61,6 +61,8 @@ type Runner struct {
++ 	replyProbe func(strand string) (bool, error)
++ 	// pause is the pause geometry the runner was told, the zero value when it was told none and reads no record.
++ 	pause pauserecord.Geometry
+++	// activeTimeEstimator estimates how long the session a spec starts stays active; nil, the default, estimates none.
+++	activeTimeEstimator func(spec Spec) time.Duration
++ 	// step is the shed step the runner's process runs, nil when it was told none; start copies it into each run's record.
++ 	step *StepTie
++ 	// holdsMu guards holds.
++@@ -123,6 +125,15 @@ func (r *Runner) SetPause(geom pauserecord.Geometry) {
++ 	r.pause = geom
++ }
++ 
+++// SetActiveTimeEstimator sets the function a fresh launch's wait for account room calls once.
+++// It estimates how long the session the launch starts stays active.
+++// The estimate reaches the engine as Spec.ExpectedActiveTime.
+++// An estimator that returns zero leaves the estimate unknown, and a spec that already carries one keeps it.
+++// A nil estimator, the default, leaves every launch with no estimate.
+++func (r *Runner) SetActiveTimeEstimator(estimate func(spec Spec) time.Duration) {
+++	r.activeTimeEstimator = estimate
+++}
+++
++ // PauseGeometry returns the pause geometry the runner was told, the zero value when none.
++ func (r *Runner) PauseGeometry() pauserecord.Geometry {
++ 	return r.pause
++diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
++index b02438be2..a8b8e4b84 100644
++--- a/internal/shuttleengine/spec.go
+++++ b/internal/shuttleengine/spec.go
++@@ -133,6 +133,10 @@ type Spec struct {
++ 	// An engine that records the session's usage records it under this kind of session, ahead of Role.
++ 	// It is empty for a run no row spawns.
++ 	RowName string
+++	// ExpectedActiveTime is how long the session is expected to stay active, estimated from earlier runs of its row.
+++	// A fresh launch that waits for account room is admitted only on an account with room for that use.
+++	// Zero means no estimate, and the launch is judged as without one.
+++	ExpectedActiveTime time.Duration
++ 	// Parent is the parent strand's GUID, or "" for a root strand.
++ 	Parent string
++ 	// NameOverride is forwarded verbatim into the reed add spec.
+diff --git a/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6-summary.md b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6-summary.md
+new file mode 100644
+index 000000000..27fd2bb07
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6-summary.md
+@@ -0,0 +1,33 @@
++# Admit a run row's agent only when an account has room for its session
++
++A fresh launch on an `auto` Claude account was admitted on a forecast reaching one hour ahead,
++so an agent admitted late in a window could meet the usage limit partway through its work.
++A launch that a run row spawns is now judged over the length its session is expected to have,
++and it waits, as a refused launch already does, until an account has that room.
++
++The expected length is the 80th percentile of the started-to-ended spans of the same row's and role's sessions,
++read from the usage records of archived runs of the same recipe and profile.
++With a length, the five-hour window must forecast at most `claude.pacing.five_hour_target` over it,
++and the seven-day window at most 100 %, each capped at the window's reset.
++Fewer than five earlier runs, or records that cannot be read, leave the forecast as it was.
++
++Design decisions:
++
++- Usage is estimated as session length times the account's measured burn rate.
++  The records hold tokens and dollars, which have no measured conversion into window percentage.
++- A span includes the time a session sat idle, so the estimate leans long.
++- A session too long to fit even a fresh window is judged without its length there, since it would otherwise wait forever.
++- A reservation made for a run's start no longer admits a launch that has an expected length.
++  The launch is judged again, and a refusal drops the reservation.
++- Launches under an account letter, resumes and sessions no row spawns are admitted as before.
++- One estimate reads at most the 30 newest matching runs within the newest 200 archive tags.
++
++No test of this change has been run; the changed packages were only compiled with `go vet`.
++The new top-level tests are `TestEstimateRowSpan`, covering the estimate,
++and `TestRowEstimator_EstimatesFromTheArchivedRunsOfTheRecordsRepository`, covering the read of archived records.
++To check by hand: how long one estimate takes at launch on a repository with many archive tags.
++
++## Merge danger
++
++**Door:** two-way
++**Blast radius:** launches
+diff --git a/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6.diff b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6.diff
+new file mode 100644
+index 000000000..dd2f92c92
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/sonnet-5-6.diff
+@@ -0,0 +1,751 @@
++diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
++index e97c4b20d..6e37b3f0b 100644
++--- a/docs/reference/claude-accounts.md
+++++ b/docs/reference/claude-accounts.md
++@@ -167,6 +167,17 @@ so a quiet kind is not rated by what a busy one burned at other times.
++ An account with no rate admits up to `claude.pacing.fallback_cap` sessions, 2 by default.
++ A window whose reading has reset reads fresh, and a window the account never reported never refuses.
++ 
+++A session a run row spawns is judged over its own expected length, once earlier runs give one.
+++The length is the 80th percentile of the started-to-ended spans of that row's and role's sessions,
+++read from the usage records of the newest archived runs of the same recipe and profile,
+++at most 30 of them within the newest 200 archive tags.
+++Fewer than five such runs give no length, and the session is judged as above.
+++With a length, each window's forecast reaches over it, capped at the window's reset, in place of the horizon:
+++the five-hour window must forecast at most `claude.pacing.five_hour_target`,
+++and the seven-day window at most 100 %.
+++A session that alone would pass a window's ceiling even in a fresh window is judged without the length in that window,
+++since no account would ever admit it.
+++
++ Dobby starts a task's run only while an account admits it.
++ It judges the candidates and writes the reservation under one hold of the session ledger's lock,
++ so reservations from every hub on the machine count against each other; they do not cross machines.
++@@ -189,7 +200,8 @@ a launch that settles on another account releases it.
++ Every other fresh launch in a task worktree whose setting is `auto` waits the same way, before its run directory exists,
++ so a running run's later launches and a hand `lym batten run` pass never go ahead on an account that refuses them.
++ It asks again after 15 seconds, the wait doubling to a minute, and reserves the account that admits it, which the launch then takes.
++-The first launch of a run dobby started takes dobby's reservation and does not wait.
+++The first launch of a run dobby started takes dobby's reservation and does not wait,
+++unless it has an expected length: it is then judged over that length, and may wait.
++ A waiting launch shows in the account block of `lym batten overview` and `lym beam status`
++ as `launch <worktree> <kind>: waits on account room on <account>`, with the forecast and how long it has waited;
++ it leaves the block within three minutes of its last ask.
++diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
++index a9556b59c..50e0d361b 100644
++--- a/internal/battencli/drive.go
+++++ b/internal/battencli/drive.go
++@@ -580,6 +580,7 @@ func (c *battenCLI) primeShuttle(dirs configengine.Dirs) (sheddriver.AgentShuttl
++ 		taskLocation, err = taskWorktreeLocation(location, c.slug)
++ 		if err == nil {
++ 			runner.SetSessionEnd(shedadapters.UsageRecorder(taskLocation, shuttleengines.RecordReaders(dirs)))
+++			runner.SetRowEstimate(shedadapters.RowEstimator(taskLocation, func() (string, error) { return fabricengine.RecordsRepoRoot(location) }))
++ 		}
++ 	}
++ 	if err != nil {
++diff --git a/internal/gatecli/cardfixer.go b/internal/gatecli/cardfixer.go
++index 4a1bd5a2e..eb2a6c0cd 100644
++--- a/internal/gatecli/cardfixer.go
+++++ b/internal/gatecli/cardfixer.go
++@@ -143,6 +143,7 @@ func newStrandRig(location *lymcwd.Location) (strandRig, error) {
++ 	runner := shuttleengine.NewRunner(reed, engines, reedGeom.AnchorPath, reedGeom.WorktreeRoot, shuttleCfg)
++ 	runner.SetPause(pauseGeom)
++ 	runner.SetSessionEnd(shedadapters.UsageRecorder(location, shuttleengines.RecordReaders(dirs)))
+++	runner.SetRowEstimate(shedadapters.RowEstimator(location, func() (string, error) { return fabricengine.RecordsRepoRoot(location) }))
++ 	runner.SetReplyProbe(creelcli.AwaitsReplyProbe(location, cardFixerProgram))
++ 	return strandRig{runner: runner, reed: reed, engines: engines, shuttleCfg: shuttleCfg, anchorRoot: reedGeom.AnchorPath}, nil
++ }
++diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
++index 342707777..0a4e0e2c0 100644
++--- a/internal/loomcli/wiring.go
+++++ b/internal/loomcli/wiring.go
++@@ -755,6 +755,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
++ 	})
++ 	runner.SetReplyProbe(creelcli.AwaitsReplyProbe(location, loomProgram))
++ 	runner.SetSessionEnd(shedadapters.UsageRecorder(location, shuttleengines.RecordReaders(fabricengine.ConfigDirs(location))))
+++	runner.SetRowEstimate(shedadapters.RowEstimator(location, func() (string, error) { return fabricengine.RecordsRepoRoot(location) }))
++ 
++ 	websterGeom := hubgeom.WebsterGeometry(location)
++ 	websterGeom.Index = planglyph.NewSlottedIndex(fabricengine.NewReferenceRule(), websterGeom.GateSlots, websterGeom.GateWaitDir, nil)
++diff --git a/internal/shedadapters/doc.go b/internal/shedadapters/doc.go
++index ae5c05380..977ca9604 100644
++--- a/internal/shedadapters/doc.go
+++++ b/internal/shedadapters/doc.go
++@@ -51,6 +51,12 @@
++ // A gated producer told a findings path keeps an exhausted gate's findings in it, and its Stuck reason names the file.
++ // A later call whose gate passed leaves the file in place, so a halt never names a removed file.
++ //
+++// # Row estimate
+++//
+++// RowEstimator estimates how long the session a row is about to start will be active.
+++// It reads the usage records that archived runs of the same recipe and profile hold in the records repository.
+++// It is told the run's location and how to resolve that repository, and it reads no more than the newest archive tags.
+++//
++ // # Told, never derived
++ //
++ // Every constructor receives already-resolved absolute paths and already-constructed engines (or a factory over them).
++diff --git a/internal/shedadapters/rowestimate.go b/internal/shedadapters/rowestimate.go
++new file mode 100644
++index 000000000..74086ee8c
++--- /dev/null
+++++ b/internal/shedadapters/rowestimate.go
++@@ -0,0 +1,93 @@
+++// rowestimate.go estimates how long the session a run row is about to start will be active.
+++// It reads the usage records that archived runs hold in the records repository.
+++
+++package shedadapters
+++
+++import (
+++	"fmt"
+++	"path"
+++	"path/filepath"
+++	"slices"
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+++	"github.com/Knatte18/loomyard/internal/gitrepo"
+++	"github.com/Knatte18/loomyard/internal/logger"
+++	"github.com/Knatte18/loomyard/internal/lymcwd"
+++	"github.com/Knatte18/loomyard/internal/shedrun"
+++)
+++
+++const (
+++	// rowHistoryMaxTags is the most archive tags, newest first, one estimate looks through.
+++	rowHistoryMaxTags = 200
+++	// rowHistoryMaxRuns is the most runs of the run's recipe and profile one estimate reads.
+++	rowHistoryMaxRuns = 30
+++)
+++
+++// RowEstimator returns the estimate of the run in l's worktree.
+++// The estimate is the expected length of a session of role that row is about to start.
+++// It comes from the newest archived runs of the same recipe and profile in the repository recordsRepo names.
+++// It reports false when the run has no identity record or too few earlier runs hold such a session.
+++// It also reports false when the records cannot be read, which is logged at Warn.
+++func RowEstimator(l *lymcwd.Location, recordsRepo func() (string, error)) func(row, role string) (time.Duration, bool) {
+++	return func(row, role string) (time.Duration, bool) {
+++		identity, found, err := shedrun.ReadRunUsageRecord(shedrun.UsageDir(l))
+++		if err == nil && !found {
+++			return 0, false
+++		}
+++		var runs []shedrun.RunUsage
+++		if err == nil {
+++			runs, err = readArchivedRuns(recordsRepo, identity)
+++		}
+++		if err != nil {
+++			logger.Warn("shedadapters: read the earlier runs' usage records failed; admitting the launch without an estimate", "row", row, "error", err)
+++			return 0, false
+++		}
+++		return shedrun.EstimateRowSpan(runs, identity, row, role)
+++	}
+++}
+++
+++// readArchivedRuns returns the usage of the newest archived runs of identity's recipe and profile.
+++// A run whose usage files do not decode is left out.
+++func readArchivedRuns(recordsRepo func() (string, error), identity shedrun.RunUsageRecord) ([]shedrun.RunUsage, error) {
+++	root, err := recordsRepo()
+++	if err != nil {
+++		return nil, fmt.Errorf("shedadapters: resolve the records repository: %w", err)
+++	}
+++	records := gitrepo.New(root)
+++	tags, err := records.TagRefs(fabriclayout.ArchiveTagPrefix)
+++	if err != nil {
+++		return nil, fmt.Errorf("shedadapters: list archive tags: %w", err)
+++	}
+++	dir := filepath.ToSlash(shedrun.UsageDirRel())
+++	var runs []shedrun.RunUsage
+++	looked := 0
+++	// TagRefs lists the oldest commit first.
+++	for _, tag := range slices.Backward(tags) {
+++		if looked == rowHistoryMaxTags || len(runs) == rowHistoryMaxRuns {
+++			break
+++		}
+++		looked++
+++		names, err := records.FilesInDirAtRevision(tag.Commit, dir)
+++		if err != nil {
+++			return nil, fmt.Errorf("shedadapters: list the usage records at %s: %w", tag.Name, err)
+++		}
+++		files := map[string][]byte{}
+++		for _, name := range names {
+++			data, err := records.FileAtRevision(tag.Commit, path.Join(dir, name))
+++			if err != nil {
+++				return nil, fmt.Errorf("shedadapters: read usage record %s at %s: %w", name, tag.Name, err)
+++			}
+++			files[name] = data
+++		}
+++		usage, err := shedrun.ParseRunUsage(files)
+++		if err != nil {
+++			logger.Warn("shedadapters: an archived run's usage records do not decode; leaving it out of the estimate", "tag", tag.Name, "error", err)
+++			continue
+++		}
+++		if usage.RunFound && usage.Run.Recipe == identity.Recipe && usage.Run.Profile == identity.Profile {
+++			runs = append(runs, usage)
+++		}
+++	}
+++	return runs, nil
+++}
++diff --git a/internal/shedadapters/rowestimate_test.go b/internal/shedadapters/rowestimate_test.go
++new file mode 100644
++index 000000000..c0b0da52c
++--- /dev/null
+++++ b/internal/shedadapters/rowestimate_test.go
++@@ -0,0 +1,59 @@
+++// rowestimate_test.go tests the row estimate over archived runs in a real records repository.
+++
+++package shedadapters_test
+++
+++import (
+++	"encoding/json"
+++	"fmt"
+++	"path"
+++	"path/filepath"
+++	"testing"
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+++	"github.com/Knatte18/loomyard/internal/gitkit"
+++	"github.com/Knatte18/loomyard/internal/lymcwd"
+++	"github.com/Knatte18/loomyard/internal/shedadapters"
+++	"github.com/Knatte18/loomyard/internal/shedrun"
+++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+++)
+++
+++func TestRowEstimator_EstimatesFromTheArchivedRunsOfTheRecordsRepository(t *testing.T) {
+++	tiergate.Require(t, 1)
+++	t.Parallel()
+++
+++	identity := shedrun.RunUsageRecord{Recipe: "darn", Profile: "small"}
+++	location := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "task"}
+++	if err := shedrun.WriteRunUsage(shedrun.UsageDir(location), identity); err != nil {
+++		t.Fatalf("WriteRunUsage() error: %v", err)
+++	}
+++
+++	records := t.TempDir()
+++	gitkit.MustRun(t, records, "init")
+++	usageDir := filepath.ToSlash(shedrun.UsageDirRel())
+++	commit := func(name string, record any) {
+++		data, err := json.Marshal(record)
+++		if err != nil {
+++			t.Fatalf("marshal %s: %v", name, err)
+++		}
+++		gitkit.CommitFile(t, records, path.Join(usageDir, name), string(data), name+" "+string(data))
+++	}
+++	commit("run.json", identity)
+++	started := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
+++	estimate := shedadapters.RowEstimator(location, func() (string, error) { return records, nil })
+++	// Each tag replaces the one session file, so each archived run holds its own session.
+++	for run := 1; run <= 5; run++ {
+++		if got, ok := estimate("Darn-Write", "writer"); ok {
+++			t.Fatalf("estimate over %d archived runs = %v, true; want no estimate", run-1, got)
+++		}
+++		commit("session-a.json", shedrun.SessionUsageRecord{
+++			SessionID: fmt.Sprint(run), Row: "Darn-Write", Role: "writer",
+++			Started: started.Format(time.RFC3339), Ended: started.Add(time.Duration(run) * 10 * time.Minute).Format(time.RFC3339),
+++		})
+++		gitkit.MustRun(t, records, "tag", fmt.Sprintf("%sslug-%d/tip", fabriclayout.ArchiveTagPrefix, run))
+++	}
+++
+++	if got, ok := estimate("Darn-Write", "writer"); !ok || got != 40*time.Minute {
+++		t.Errorf("estimate over five archived runs = %v, %v; want 40m0s, true", got, ok)
+++	}
+++}
++diff --git a/internal/shedadapters/testmain_test.go b/internal/shedadapters/testmain_test.go
++index 2912525aa..988273bfc 100644
++--- a/internal/shedadapters/testmain_test.go
+++++ b/internal/shedadapters/testmain_test.go
++@@ -1,4 +1,4 @@
++-// testmain_test.go runs the package's tests under tmuxkit.Main.
+++// testmain_test.go runs the package's tests under tmuxkit.Main with a hermetic git environment.
++ // Their temp files live in the process run directory and go with it.
++ 
++ package shedadapters
++@@ -7,9 +7,11 @@ import (
++ 	"os"
++ 	"testing"
++ 
+++	"github.com/Knatte18/loomyard/internal/gitkit"
++ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++ )
++ 
++ func TestMain(m *testing.M) {
+++	gitkit.HermeticGitEnv()
++ 	os.Exit(tmuxkit.Main(m))
++ }
++diff --git a/internal/shedrun/rowestimate.go b/internal/shedrun/rowestimate.go
++new file mode 100644
++index 000000000..91c9a43da
++--- /dev/null
+++++ b/internal/shedrun/rowestimate.go
++@@ -0,0 +1,53 @@
+++// rowestimate.go estimates how long a run row's agent session will be active, from the usage records of earlier runs.
+++
+++package shedrun
+++
+++import (
+++	"math"
+++	"slices"
+++	"time"
+++)
+++
+++const (
+++	// rowEstimateMinRuns is the number of earlier runs holding a timed session of the row before an estimate is given.
+++	rowEstimateMinRuns = 5
+++	// rowEstimatePercentile is the share of the earlier sessions the estimate covers.
+++	// It lies above the middle so that most sessions of the row end within the estimate.
+++	rowEstimatePercentile = 0.8
+++)
+++
+++// EstimateRowSpan returns the expected length of a session of role that row spawns in a run identified by identity.
+++// It is the 80th percentile of the started-to-ended spans of such sessions in the runs of the same recipe and profile.
+++// A session found in several runs counts once, and a session without a readable, positive span does not count.
+++// It reports false while fewer than five runs hold a counted session.
+++func EstimateRowSpan(runs []RunUsage, identity RunUsageRecord, row, role string) (time.Duration, bool) {
+++	var spans []time.Duration
+++	counted := map[string]bool{}
+++	holding := 0
+++	for _, run := range runs {
+++		if !run.RunFound || run.Run.Recipe != identity.Recipe || run.Run.Profile != identity.Profile {
+++			continue
+++		}
+++		before := len(spans)
+++		for _, session := range run.Sessions {
+++			if session.Row != row || session.Role != role || counted[session.SessionID] {
+++				continue
+++			}
+++			started, startErr := time.Parse(time.RFC3339, session.Started)
+++			ended, endErr := time.Parse(time.RFC3339, session.Ended)
+++			if startErr != nil || endErr != nil || !ended.After(started) {
+++				continue
+++			}
+++			counted[session.SessionID] = true
+++			spans = append(spans, ended.Sub(started))
+++		}
+++		if len(spans) > before {
+++			holding++
+++		}
+++	}
+++	if holding < rowEstimateMinRuns {
+++		return 0, false
+++	}
+++	slices.Sort(spans)
+++	return spans[int(math.Ceil(rowEstimatePercentile*float64(len(spans))))-1], true
+++}
++diff --git a/internal/shedrun/rowestimate_test.go b/internal/shedrun/rowestimate_test.go
++new file mode 100644
++index 000000000..34d65b01f
++--- /dev/null
+++++ b/internal/shedrun/rowestimate_test.go
++@@ -0,0 +1,70 @@
+++// rowestimate_test.go tests the estimate of a row's session length from earlier runs' usage records.
+++
+++package shedrun_test
+++
+++import (
+++	"fmt"
+++	"testing"
+++	"time"
+++
+++	"github.com/Knatte18/loomyard/internal/shedrun"
+++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+++)
+++
+++func TestEstimateRowSpan(t *testing.T) {
+++	tiergate.Require(t, 0)
+++	t.Parallel()
+++
+++	identity := shedrun.RunUsageRecord{Recipe: "darn", Profile: "small"}
+++	session := func(id, row, role string, minutes int) shedrun.SessionUsageRecord {
+++		started := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
+++		return shedrun.SessionUsageRecord{
+++			SessionID: id, Row: row, Role: role,
+++			Started: started.Format(time.RFC3339), Ended: started.Add(time.Duration(minutes) * time.Minute).Format(time.RFC3339),
+++		}
+++	}
+++	// runsOf returns one run of identity per length, each holding one session of the row.
+++	runsOf := func(minutes ...int) []shedrun.RunUsage {
+++		var runs []shedrun.RunUsage
+++		for i, length := range minutes {
+++			runs = append(runs, shedrun.RunUsage{Run: identity, RunFound: true, Sessions: []shedrun.SessionUsageRecord{
+++				session(fmt.Sprint(i), "Darn-Write", "writer", length),
+++			}})
+++		}
+++		return runs
+++	}
+++
+++	otherProfile := runsOf(10, 20, 30, 40, 50)
+++	for i := range otherProfile {
+++		otherProfile[i].Run.Profile = "large"
+++	}
+++	repeated := runsOf(10, 20, 30, 40)
+++	repeated = append(repeated, repeated[0])
+++	noise := runsOf(50, 10, 40, 20, 30)
+++	noise[0].Sessions = append(noise[0].Sessions,
+++		session("other-row", "Review", "writer", 500),
+++		session("other-role", "Darn-Write", "fixer", 500),
+++		shedrun.SessionUsageRecord{SessionID: "unended", Row: "Darn-Write", Role: "writer"})
+++
+++	tests := []struct {
+++		name   string
+++		runs   []shedrun.RunUsage
+++		want   time.Duration
+++		wantOK bool
+++	}{
+++		{name: "TheEightiethPercentileOfTheRowsSessions", runs: noise, want: 40 * time.Minute, wantOK: true},
+++		{name: "TooFewRuns", runs: runsOf(10, 20, 30, 40)},
+++		{name: "RunsOfAnotherProfileDoNotCount", runs: otherProfile},
+++		{name: "ASessionSeenTwiceCountsOnce", runs: repeated},
+++	}
+++	for _, tt := range tests {
+++		t.Run(tt.name, func(t *testing.T) {
+++			t.Parallel()
+++
+++			got, ok := shedrun.EstimateRowSpan(tt.runs, identity, "Darn-Write", "writer")
+++			if got != tt.want || ok != tt.wantOK {
+++				t.Errorf("EstimateRowSpan() = %v, %v; want %v, %v", got, ok, tt.want, tt.wantOK)
+++			}
+++		})
+++	}
+++}
++diff --git a/internal/shuttleengine/accountroom.go b/internal/shuttleengine/accountroom.go
++index 99763c5b8..410418ffe 100644
++--- a/internal/shuttleengine/accountroom.go
+++++ b/internal/shuttleengine/accountroom.go
++@@ -46,6 +46,13 @@ type LaunchRoom struct {
++ 	Reason string
++ }
++ 
+++// SetRowEstimate sets the function that estimates how long the session of role that row spawns will be active.
+++// It reports false when it has no estimate, and the engine then judges the launch without one.
+++// A nil estimate, the default, estimates nothing.
+++func (r *Runner) SetRowEstimate(estimate func(row, role string) (time.Duration, bool)) {
+++	r.rowEstimate = estimate
+++}
+++
++ // waitForLaunchClearance holds one launch attempt of spec until its engine admits it and no pause covers it.
++ // A pause that began during the wait for room is honoured.
++ // Room is asked for again once such a pause lifts, since the room the first admission held may have lapsed meanwhile.
++@@ -94,6 +101,11 @@ func (r *Runner) waitForAccountRoom(engine Engine, spec Spec) error {
++ 	if !keeps || spec.ResumeSessionID != "" {
++ 		return nil
++ 	}
+++	if r.rowEstimate != nil && spec.RowName != "" {
+++		if span, estimated := r.rowEstimate(spec.RowName, spec.Role); estimated {
+++			spec.ExpectedSpan = span
+++		}
+++	}
++ 	wait := accountRoomWaitBase
++ 	var since time.Time
++ 	for {
++diff --git a/internal/shuttleengine/accountroom_test.go b/internal/shuttleengine/accountroom_test.go
++index e34c45693..8073ebdf4 100644
++--- a/internal/shuttleengine/accountroom_test.go
+++++ b/internal/shuttleengine/accountroom_test.go
++@@ -24,10 +24,13 @@ type roomEngine struct {
++ 	// strandsAtAsk is the count of AddStrand calls reed had seen at each ask.
++ 	strandsAtAsk []int
++ 	askedAt      []time.Time
+++	// spans is the expected session length each ask carried.
+++	spans []time.Duration
++ }
++ 
++ // ReserveLaunchRoom records the ask and answers the next scripted answer.
++-func (e *roomEngine) ReserveLaunchRoom(Spec) (LaunchRoom, error) {
+++func (e *roomEngine) ReserveLaunchRoom(spec Spec) (LaunchRoom, error) {
+++	e.spans = append(e.spans, spec.ExpectedSpan)
++ 	e.strandsAtAsk = append(e.strandsAtAsk, len(e.reed.AddStrandCalls))
++ 	e.askedAt = append(e.askedAt, e.clock.Now())
++ 	if e.err != nil {
++@@ -71,7 +74,9 @@ func TestRunner_Start_WaitsForAccountRoom(t *testing.T) {
++ 			readyStart(reed, engine.fakeEngine)
++ 			fx := newFixture(t, reed, engine, withConfig(fastConfig), withClock(clock))
++ 
++-			_, err := fx.Runner.Start(Spec{Prompt: "do the thing", OutputFiles: []string{"out.md"}})
+++			fx.Runner.SetRowEstimate(func(string, string) (time.Duration, bool) { return time.Hour, true })
+++
+++			_, err := fx.Runner.Start(Spec{Prompt: "do the thing", OutputFiles: []string{"out.md"}, RowName: "Darn-Write"})
++ 
++ 			if tt.wantErr {
++ 				if err == nil || len(engine.PrepareCalls) != 0 || len(reed.AddStrandCalls) != 0 {
++@@ -86,6 +91,9 @@ func TestRunner_Start_WaitsForAccountRoom(t *testing.T) {
++ 			if want := make([]int, len(tt.answers)); !slices.Equal(engine.strandsAtAsk, want) {
++ 				t.Errorf("strands registered at each ask = %v; want %v, none before the admission", engine.strandsAtAsk, want)
++ 			}
+++			if want := slices.Repeat([]time.Duration{time.Hour}, len(tt.answers)); !slices.Equal(engine.spans, want) {
+++				t.Errorf("expected spans asked with = %v; want %v", engine.spans, want)
+++			}
++ 			var gaps []time.Duration
++ 			for i := 1; i < len(engine.askedAt); i++ {
++ 				gaps = append(gaps, engine.askedAt[i].Sub(engine.askedAt[i-1]))
++diff --git a/internal/shuttleengine/claudeengine/accountreserve.go b/internal/shuttleengine/claudeengine/accountreserve.go
++index d68cee247..9aea89653 100644
++--- a/internal/shuttleengine/claudeengine/accountreserve.go
+++++ b/internal/shuttleengine/claudeengine/accountreserve.go
++@@ -9,6 +9,7 @@ import (
++ 	"runtime"
++ 	"slices"
++ 	"strings"
+++	"time"
++ 
++ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++ )
++@@ -50,7 +51,7 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
++ 	var outcome shuttleengine.AccountReservation
++ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++ 		// The worktree's earlier untaken reservation is replaced, so it does not count in its successor's forecast.
++-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
+++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, 0,
++ 			func() error { return c.noLoginRefusal(accounts, letters) })
++ 		outcome = reserved
++ 		if err != nil || !reserved.Admitted {
++@@ -65,16 +66,18 @@ func (c *Claude) ReserveAccount(kind, model string) (shuttleengine.AccountReserv
++ }
++ 
++ // admitAndReserve orders candidates for session over ledger, and the first that holds a login decides.
+++// sessionSpan is how long the session is expected to be active, zero when unknown.
++ // When it admits, the session is reserved on it for the told worktree and the pick is recorded;
++ // the returned ledger holds both, with the records past their age pruned.
++ // The outcome names that account with its forecast, and the reason when it refuses; the ledger is then returned as it is.
++ // With no candidate holding a login it returns the refusal noLogin gives.
++ // ledger holds its own reservation map, which is never nil.
++-func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
+++func (c *Claude) admitAndReserve(ledger sessionLedger, candidates []numberedAccount, letterOf map[int]string, session activeLaunch, sessionSpan time.Duration, noLogin func() error) (sessionLedger, shuttleengine.AccountReservation, error) {
++ 	forecasts, pacing, err := c.judgeAccountsOver(candidates, ledger)
++ 	if err != nil {
++ 		return ledger, shuttleengine.AccountReservation{}, err
++ 	}
+++	pacing.sessionSpan = sessionSpan
++ 	now := c.now()
++ 	order := orderCandidates(forecasts, session, pacing, now)
++ 	// An account that admits ranks before every one that refuses, so the first with a login is the one to reserve on.
++@@ -129,7 +132,8 @@ func forecastText(forecast accountForecast, session activeLaunch, pacing pacingS
++ 			continue
++ 		}
++ 		rate, _ := window.rates.rateOf(session, pacing.minimumActiveTime)
++-		parts = append(parts, statusBarWindowLabels[window.window]+" "+percentText(window.forecast(rate))+"%")
+++		percentage, _ := window.sessionForecast(rate, pacing.sessionSpan, windowCeiling(window.window, pacing))
+++		parts = append(parts, statusBarWindowLabels[window.window]+" "+percentText(percentage)+"%")
++ 	}
++ 	return strings.Join(parts, ", ")
++ }
++diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
++index 6679ea83f..3e2b3bbbf 100644
++--- a/internal/shuttleengine/claudeengine/doc.go
+++++ b/internal/shuttleengine/claudeengine/doc.go
++@@ -163,7 +163,10 @@
++ // AdmitAccount and AccountOrder give the same judgment outside the engine.
++ // ReserveLaunchRoom holds a fresh launch in a task worktree on `auto` until an account admits its session.
++ // The admitting account is then reserved for the launch to take.
++-// A worktree holding a reservation no launch took, such as the one made for its run's start, is admitted at once.
+++// A launch with no expected session length takes a reservation no launch took as its room, and is admitted at once.
+++// The reservation made for a run's start is such a one.
+++// A launch that carries one is judged over that length in place of the horizon, in the five-hour and seven-day windows.
+++// A session that alone would pass a window's ceiling even in a fresh window is judged without it there.
++ // While no account admits, the session ledger keeps the launch's wait.
++ // AccountOverview lists the waits of the hub whose launch asked in the last three minutes.
++ // ShowAccounts names each registered account's admission, each window's forecast and its active launches per kind,
++diff --git a/internal/shuttleengine/claudeengine/forecast.go b/internal/shuttleengine/claudeengine/forecast.go
++index b485af774..47328e60e 100644
++--- a/internal/shuttleengine/claudeengine/forecast.go
+++++ b/internal/shuttleengine/claudeengine/forecast.go
++@@ -144,6 +144,26 @@ func (w windowForecast) forecast(extra float64) float64 {
++ 	return w.used + (w.burn+extra)*w.horizon.Hours()
++ }
++ 
+++// sessionForecast returns the percentage the window is forecast to reach with one more session.
+++// The session burns rate points an hour, and ceiling is the percentage the forecast may not pass.
+++// With a session span, the forecast reaches over that span, capped at the window's reset, and estimated reports true.
+++// It reaches to the horizon instead when there is no span.
+++// It does so too for a session that alone would pass ceiling in a fresh window, since no window would ever admit it.
+++func (w windowForecast) sessionForecast(rate float64, span time.Duration, ceiling float64) (percentage float64, estimated bool) {
+++	if span <= 0 || rate*min(span, statusLineWindowLengths[w.window]).Hours() > ceiling {
+++		return w.forecast(rate), false
+++	}
+++	return w.used + (w.burn+rate)*min(span, w.resetsIn).Hours(), true
+++}
+++
+++// windowCeiling returns the percentage a session's forecast may not pass in the window named name.
+++func windowCeiling(name string, pacing pacingSettings) float64 {
+++	if name == fiveHourWindow {
+++		return pacing.fiveHourTarget
+++	}
+++	return 100
+++}
+++
++ // accountForecast is one account's usage windows, its sessions and its measured rates, judged at one time.
++ type accountForecast struct {
++ 	account numberedAccount
++@@ -218,7 +238,10 @@ func (f accountForecast) weekSpent() bool {
++ // A usage limit's block refuses it whatever the pacing.
++ // With pacing on, the five-hour window must forecast at most the five-hour target with the session's rate added.
++ // An account whose plan lacks that window is not held to this.
++-// The seven-day forecast refuses no session, so a day may spend as much of the week as the five-hour windows let it.
+++// With a session span in pacing, the five-hour forecast reaches over that span instead of the horizon,
+++// and the seven-day window must forecast at most its limit over it too.
+++// Without one the seven-day forecast refuses no session.
+++// A day may then spend as much of the week as the five-hour windows let it.
++ // A seven-day window already at its limit does refuse.
++ // An account none of whose keys gives a rate has a further limit.
++ // It admits a session only while its active launches and open reservations number fewer than the fallback cap.
++@@ -242,7 +265,7 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
++ 	}
++ 	if five := f.window(fiveHourWindow); !five.lacking {
++ 		rate, _ := five.rates.rateOf(session, pacing.minimumActiveTime)
++-		if forecast := five.forecast(rate); forecast > pacing.fiveHourTarget {
+++		if forecast, _ := five.sessionForecast(rate, pacing.sessionSpan, pacing.fiveHourTarget); forecast > pacing.fiveHourTarget {
++ 			var until time.Time
++ 			if time.Unix(f.usage.Windows[fiveHourWindow].ResetsAt, 0).After(now) {
++ 				until = now.Add(five.resetsIn)
++@@ -250,10 +273,16 @@ func (f accountForecast) refusalUntil(session activeLaunch, pacing pacingSetting
++ 			return fmt.Sprintf("%s forecasts %s%% with the session, over the target of %s%%", fiveHourWindow, percentText(forecast), percentText(pacing.fiveHourTarget)), until
++ 		}
++ 	}
+++	week := f.window(sevenDayWindow)
++ 	if f.weekSpent() {
++-		week := f.window(sevenDayWindow)
++ 		return fmt.Sprintf("%s is at its limit, %s%% used", sevenDayWindow, percentText(week.used)), now.Add(week.resetsIn)
++ 	}
+++	if !week.lacking {
+++		rate, _ := week.rates.rateOf(session, pacing.minimumActiveTime)
+++		if forecast, estimated := week.sessionForecast(rate, pacing.sessionSpan, windowCeiling(sevenDayWindow, pacing)); estimated && forecast > windowCeiling(sevenDayWindow, pacing) {
+++			return fmt.Sprintf("%s forecasts %s%% with the session, over its limit", sevenDayWindow, percentText(forecast)), now.Add(week.resetsIn)
+++		}
+++	}
++ 	if running := len(f.active) + len(f.reserved); !f.rated && running >= pacing.fallbackCap {
++ 		return fmt.Sprintf("no rate is measured on it yet, and %d sessions run or are reserved on it, the most an account without one takes", running), time.Time{}
++ 	}
++diff --git a/internal/shuttleengine/claudeengine/launchroom.go b/internal/shuttleengine/claudeengine/launchroom.go
++index 9f339a87d..d04f09866 100644
++--- a/internal/shuttleengine/claudeengine/launchroom.go
+++++ b/internal/shuttleengine/claudeengine/launchroom.go
++@@ -52,7 +52,9 @@ func (w launchWait) lapsed(now time.Time) bool {
++ // ReserveLaunchRoom implements shuttleengine.LaunchRoomKeeper.
++ // It holds only a launch in a told task worktree whose account setting, read under its row's pin, is `auto`;
++ // every other launch, an operator's agent session included, is admitted at once, and nothing is written.
++-// A worktree holding an open reservation that no launch took is admitted at once, since that reservation is its room.
+++// With no expected length in spec, a worktree holding an open reservation no launch took is admitted at once.
+++// That reservation is its room.
+++// A launch with an expected length is judged for it, and such a reservation is replaced or, on a refusal, dropped.
++ // Otherwise the accounts the hub's letters map to are ordered for the session spec starts,
++ // and the first that holds a login decides, under one hold of the session ledger's lock.
++ // When it admits, the session is reserved on it for the worktree.
++@@ -89,11 +91,11 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec) (shuttleengine.Launc
++ 	room := admitted
++ 	err = updateCacheRecord(ledgerPath(dir), func(ledger sessionLedger) (sessionLedger, error) {
++ 		now := c.now()
++-		if ledger.holdsPending(hub, name, now) {
+++		if spec.ExpectedSpan == 0 && ledger.holdsPending(hub, name, now) {
++ 			ledger.LaunchWaits = withoutLaunchWait(ledger.LaunchWaits, hub, name)
++ 			return ledger, nil
++ 		}
++-		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session,
+++		judged, reserved, err := c.admitAndReserve(ledger.withoutPending(hub, name), candidates, letterOf, session, spec.ExpectedSpan,
++ 			func() error { return c.noLoginRefusal(accounts, letters) })
++ 		if err != nil {
++ 			return ledger, err
++@@ -103,6 +105,8 @@ func (c *Claude) ReserveLaunchRoom(spec shuttleengine.Spec) (shuttleengine.Launc
++ 			return judged, nil
++ 		}
++ 		room = shuttleengine.LaunchRoom{Account: reserved.Account, Forecast: reserved.Forecast, Reason: reserved.Reason}
+++		// A refused launch holds no room, so a reservation made for its worktree counts in no account's burn.
+++		ledger = ledger.withoutPending(hub, name)
++ 		ledger.LaunchWaits = withLaunchWait(ledger.LaunchWaits, launchWait{
++ 			Hub: hub, Worktree: name, Kind: session.Kind, Model: session.Model,
++ 			Letter: reserved.Account.Letter, Account: reserved.Account.Number, Forecast: reserved.Forecast, Reason: reserved.Reason,
++diff --git a/internal/shuttleengine/claudeengine/launchroom_test.go b/internal/shuttleengine/claudeengine/launchroom_test.go
++index c42b0bb55..2f98fa0e8 100644
++--- a/internal/shuttleengine/claudeengine/launchroom_test.go
+++++ b/internal/shuttleengine/claudeengine/launchroom_test.go
++@@ -104,6 +104,27 @@ func TestClaude_ReserveLaunchRoom(t *testing.T) {
++ 		}
++ 	})
++ 
+++	t.Run("AnExpectedSessionLengthIsJudgedOverThatLengthDespiteAReservation", func(t *testing.T) {
+++		t.Parallel()
+++
+++		engine := reservingEngine(t, "", "t")
+++		if reserved, err := engine.ReserveAccount("Darn-Write", "opus"); err != nil || !reserved.Admitted {
+++			t.Fatalf("ReserveAccount() = %+v, %v; want admitted", reserved, err)
+++		}
+++		seedUsage(t, engine, full)
+++		engine.now = func() time.Time { return forecastNow }
+++
+++		long := spec
+++		long.ExpectedSpan = 2 * time.Hour
+++		room, err := engine.ReserveLaunchRoom(long)
+++		if err != nil || room.Admitted {
+++			t.Fatalf("ReserveLaunchRoom() = %+v, %v; want a refusal of the accounts over the target", room, err)
+++		}
+++		if ledger := readLedger(t, engine); len(ledger.Reservations) != 0 || len(ledger.LaunchWaits) != 1 {
+++			t.Errorf("ledger = %+v; want the reservation dropped and one wait", ledger)
+++		}
+++	})
+++
++ 	t.Run("AnOperatorAgentSessionDoesNotWait", func(t *testing.T) {
++ 		t.Parallel()
++ 
++diff --git a/internal/shuttleengine/claudeengine/pacing.go b/internal/shuttleengine/claudeengine/pacing.go
++index 9addf5b81..26bbf58cb 100644
++--- a/internal/shuttleengine/claudeengine/pacing.go
+++++ b/internal/shuttleengine/claudeengine/pacing.go
++@@ -60,6 +60,9 @@ type pacingSettings struct {
++ 	fallbackCap       int
++ 	horizon           time.Duration
++ 	weights           map[string]float64
+++	// sessionSpan is how long the judged session is expected to be active, zero when unknown.
+++	// It belongs to one admission rather than to claude.pacing.
+++	sessionSpan time.Duration
++ }
++ 
++ // resolvePacing checks the written pacing block and resolves it.
++diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
++index 021d10a71..54b765460 100644
++--- a/internal/shuttleengine/claudeengine/template.yaml
+++++ b/internal/shuttleengine/claudeengine/template.yaml
++@@ -21,7 +21,7 @@ account_letters: []  # the hub's Claude account letters, single upper-case lette
++ account_numbers: {}  # this machine's account number per letter, such as {B: 3}; two letters may map to one number, and a letter left out maps to its position in the alphabet, A to 1; set it per machine with lym config claude --layer machine --set 'account_numbers={B: 3}' from the prime, which sets the whole map
++ pacing:  # the forecast that orders the auto pick of a Claude account and admits a session to one, from the rates the machine's sessions were measured at; this machine's own values, set with lym config claude --layer machine --set pacing.<key>=<value> from the prime, and read at every pick and admission, so a change takes effect at the next one
++   enabled: true  # forecast and admit; false admits every account and orders the pick by each account's least headroom alone
++-  five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day forecast refuses no session, but a seven-day window already at its limit does; above 0 and at most 100
+++  five_hour_target: 95  # the percentage the five-hour window's forecast with one more session may not pass for an account to admit it; close to the limit, and it bounds the forecast over claude.pacing.horizon only, or over a run row's expected session length once enough earlier runs give one, so sessions admitted early keep burning past it and can take the window to its limit before the reset; the seven-day forecast refuses no session, but a seven-day window already at its limit does; above 0 and at most 100
++   rate_span: 1h  # how far back the measured rates reach, a Go duration of at most 24h, the age past which the samples are pruned
++   minimum_active_time: 15m  # the least summed active time a rate key's launches need within claude.pacing.rate_span to give a rate, keys tried by kind and model, then kind, then the whole account
++   fallback_cap: 2  # the most active launches and open reservations an account admits while none of its keys gives a rate; at least 1
++diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
++index b1bf51ce7..6f1fe25e7 100644
++--- a/internal/shuttleengine/doc.go
+++++ b/internal/shuttleengine/doc.go
++@@ -109,6 +109,8 @@
++ // The start asks before its run directory exists, again after 15 seconds, the wait doubling to a minute,
++ // and the engine holds the room that admits it for the launch's Prepare to take.
++ // A resume never waits.
+++// A Runner told a row estimate by Runner.SetRowEstimate puts a row's expected session length on the Spec it asks with,
+++// so the engine judges the room that session needs.
++ //
++ // # Relaunch under another account
++ //
++diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
++index 616e9cd15..0ea8f6732 100644
++--- a/internal/shuttleengine/run.go
+++++ b/internal/shuttleengine/run.go
++@@ -57,6 +57,8 @@ type Runner struct {
++ 	notifier func(line string) error
++ 	// sessionEnd receives the report of each ended session; nil, the default, calls nothing.
++ 	sessionEnd func(SessionEnd)
+++	// rowEstimate estimates a row's session length; nil, the default, leaves it unknown.
+++	rowEstimate func(row, role string) (time.Duration, bool)
++ 	// replyProbe reports whether a strand awaits the reply to a question it asked; nil, the default, holds no turn end.
++ 	replyProbe func(strand string) (bool, error)
++ 	// pause is the pause geometry the runner was told, the zero value when it was told none and reads no record.
++diff --git a/internal/shuttleengine/spec.go b/internal/shuttleengine/spec.go
++index b02438be2..3a6ec8340 100644
++--- a/internal/shuttleengine/spec.go
+++++ b/internal/shuttleengine/spec.go
++@@ -133,6 +133,10 @@ type Spec struct {
++ 	// An engine that records the session's usage records it under this kind of session, ahead of Role.
++ 	// It is empty for a run no row spawns.
++ 	RowName string
+++	// ExpectedSpan is how long the run's session is expected to be active, zero when unknown.
+++	// An engine that holds a fresh launch for account room asks for room for a session of that length.
+++	// A Runner told a row estimate sets it for each launch its engine may hold.
+++	ExpectedSpan time.Duration
++ 	// Parent is the parent strand's GUID, or "" for a root strand.
++ 	Parent string
++ 	// NameOverride is forwarded verbatim into the reed add spec.
+diff --git a/docs/research/model-bench-sonnet-5-6/write/verdict.md b/docs/research/model-bench-sonnet-5-6/write/verdict.md
+new file mode 100644
+index 000000000..ff952f495
+--- /dev/null
++++ b/docs/research/model-bench-sonnet-5-6/write/verdict.md
+@@ -0,0 +1,143 @@
++# Verdict: admit a launch by its agent's expected use
++
++Nothing was run: every finding below comes from reading the diffs against `0312ee037`, and `f37ab6ea3` was read as one valid solution.
++
++## Comparison
++
++| | A | B |
++|---|---|---|
++| Correctness | 5 | 7 |
++| Completeness | 6 | 7 |
++| Economy | 7 | 6 |
++| Tests | 6 | 6 |
++
++**I would rather land B.**
++B guards against the launch that can never fit, judges the first launch of a dobby-started run, and estimates per session and role.
++A leaves all three open, and the first is a launch that can wait without end.
++
++Both take effect in the same place: fresh launches of a loom run in a task worktree on `auto`, on an account that has a measured rate.
++Both fail the file-length ratchet as written, so neither passes the gate unchanged.
++
++Work before landing:
++
++- **B, about one to two hours.** Bring `run.go` and `loomcli/wiring.go` back under their ratchet entries, add forecast tests for the span maths, the seven-day refusal and the never-fits guard, correct the template comment, and decide whether a span shorter than the horizon may loosen admission.
++- **A, about half a day.** Add the never-fits guard, judge a launch that holds a reservation, fix the ratchet, reconsider the row-union estimate, wire the card fixer, and add a wiring test.
++
++Confidence: moderate, about 70 %.
++The ranking rests on A's unguarded wait and its skipped first launch, both confirmed in the code.
++It would narrow if the operator counts B's looser admission of short sessions as a regression.
++
++Facts that hold for both:
++
++- **Batten wiring is inert.** `primeShuttle` builds its engines with `hubgeom.EngineWorktree(location)` of the prime, and `ReserveLaunchRoom` admits at once unless `c.worktree.Kind` is `WorktreeTask`. The tackler and arbiter are never held, with or without an estimate.
++- **No rate, no effect.** Rates reach back `claude.pacing.rate_span`, one hour. An account idle longer has rate 0, and the estimate changes nothing on it.
++- **Row names match.** The usage record's row is the run's `CurrentProducer` at session end, and `spec.RowName` is the producer's name.
++- **The run identity exists at launch.** `run.json` is written at seeding in `loomcli/sharedbootstrap.go:238`, in the task worktree both estimators read in the loom path.
++- **Cost per launch attempt.** Each attempt reads up to 200 archive tags through go-git before the first ask, even for a launch the engine never holds. Both summaries name this as unchecked.
++
++---
++
++## Change A
++
++### 1. Does it work?
++
++In part: loom launches only, and not the first launch of a dobby-started run.
++
++- **Enough earlier runs (three or more).** `Start` → `waitForLaunchClearance` → `waitForAccountRoom` calls the estimator. It reads `run.json`, lists archive tags, and `ExpectedRowActiveTime` returns the median. `ReserveLaunchRoom` passes `spec.ExpectedActiveTime` to `admitAndReserve` → `orderCandidatesExpecting` → `refusalUntilExpecting` → `forecastWithSession`. An account that lacks room gets a refusal and ranks behind one that admits. This works.
++- **Too few runs.** The estimator returns 0, and `forecastWithSession(rate, 0)` equals `forecast(rate)`. Behaviour is as before.
++- **No account has room.** The first logged-in candidate refuses, the launch wait is written, and the runner asks again on the backoff. This works, and the shown forecast uses the estimate.
++- **First launch of a dobby-started run.** `holdsPending` admits at once before any judging, so the estimate is ignored. The summary says so.
++- **Batten.** The estimator is given the prime's location, finds no `run.json` there and returns 0. The engine would not hold there anyway.
++- **Card fixer.** Not wired.
++
++### 2. Defects
++
++1. **High, confirmed in the formula.** `forecast.go`, `forecastWithSession` (A.diff 421–428) and its two callers (A.diff 464–480). Nothing exempts a session that alone exceeds the bound. When `rate × min(expected, 5h)` is over `five_hour_target`, a fresh, empty window still refuses: `0 + 0 + rate × sessionHours > 95`. Every rated account refuses at every ask. The wait ends only when an account's rate lapses after an idle hour, which a busy hub may not give. B and the landed change both exempt this case. Defect 2 makes it likelier.
++2. **Medium, confirmed.** `reportengine/sessiontime.go` (A.diff 204–217). The estimate is the union of every session of the row in a run, whatever its role. A row with several sessions (writer, reviewers, fixers, tackler) yields the whole row's time, and that figure is then charged to each single launch of the row. Launches are refused for room they will not use.
++3. **Medium, confirmed.** `claudeengine/launchroom.go` (A.diff 541–542 leaves the `holdsPending` branch above it untouched). The first launch of every dobby-started run is admitted with no estimate. That is one agent per run the task's "every spawned agent" does not reach.
++4. **Medium, confirmed by reading the ratchet, not run.** `cmd/lym/filelength_test.go` lists `internal/shuttleengine/run.go` at 1983 and `internal/loomcli/wiring.go` at 1706, their exact lengths at the start. A adds 11 lines to `run.go` (A.diff 607–623) and 2 to `wiring.go` (A.diff 57, 65). A listed file may only shrink, so the ratchet test fails.
++5. **Low, confirmed.** `battencli/drive.go` (A.diff 45). The estimator gets the prime's location, not the task's. It is harmless only because the path is inert.
++6. **Low, confirmed.** `forecastWithSession` counts other sessions' burn over the horizon only, while the new session burns for its whole expected time. Concurrent long sessions are under-counted. The landed change and B count the burn over the whole span.
++
++### 3. Missing parts
++
++- The never-fits exemption (defect 1).
++- Judging a launch that holds a reservation (defect 3).
++- The card fixer's runner in `gatecli/cardfixer.go`.
++- A test that the runner calls the estimator and passes the value on.
++
++Docs are complete and accurate for what the diff does.
++
++### 4. Needless code
++
++- `MinimumRowRuns` is exported but used only inside `reportengine` and its doc.
++- `refusalExpecting`, `refusalUntilExpecting` and `orderCandidatesExpecting` are three near-twin wrappers; one extra parameter on the existing functions would do.
++- The batten wiring line does nothing.
++- The estimator lives in `reportcli`, a CLI package, and its own doc has to say "ActiveTimeEstimator is no verb".
++
++### 5. Tests
++
++- `TestExpectedRowActiveTime` should compile and pass: the helpers `motifRun`, `usageFiles`, `runText`, `at`, `newWorld` exist with those signatures, and the median of 1 h, 3 h, 2 h is 2 h. It catches a broken recipe, profile or row filter and a broken minimum.
++- The three `TestAccountForecast_Refusal` rows should pass: `fiveReset` is four hours off, so 72 + 8 × 3 = 96, and the week row gives 94 + 2 × 4 = 102 with the five-hour window lacking. They catch a broken span forecast and a missing seven-day refusal.
++- Nothing tests the estimator wiring, the `reportcli` reader, or `ReserveLaunchRoom` with an estimate. Removing the three lines in `waitForAccountRoom` fails no test.
++- The file-length ratchet test would fail (defect 4).
++
++### 6. Description
++
++Accurate and candid: it names the unjudged first launch, the untested wiring and the unmeasured read cost.
++Two things it does not say: the batten wiring it lists has no effect, and a session too large for a fresh window waits.
++No false claim found.
++
++---
++
++## Change B
++
++### 1. Does it work?
++
++Yes for loom launches and the card fixer, the first launch of a dobby-started run included.
++
++- **Enough earlier runs (five or more holding a timed session of the row and role).** `waitForAccountRoom` calls `rowEstimate(spec.RowName, spec.Role)`. `RowEstimator` reads `run.json` and the archive tags, and `EstimateRowSpan` returns the 80th percentile. `ReserveLaunchRoom` skips the `holdsPending` shortcut when a span is set and passes the span to `admitAndReserve`, which stores it in `pacing.sessionSpan`. `refusalUntil` then judges both windows through `sessionForecast`. The recorded role is `spec.Role` (`run.go:797`), so the role filter matches.
++- **Too few runs.** No span is set, `sessionForecast` falls back to `forecast(rate)`, and a held reservation still admits at once. Behaviour is as before.
++- **No account has room.** The launch is refused, its worktree's untaken reservation is dropped, the wait is written, and the runner asks again. A later admission writes a fresh reservation that `Prepare` takes.
++- **A session too big for a fresh window.** `sessionForecast` judges that window by the horizon alone, so the launch cannot wait without end.
++- **Batten.** Wired with the task location, but the prime's engine never holds, so no effect.
++
++### 2. Defects
++
++1. **Medium, confirmed by reading the ratchet, not run.** `run.go` gains 2 lines (B.diff 732–733) and `loomcli/wiring.go` gains 1 (B.diff 65). Both sit exactly at their ratchet entries, so the file-length test fails.
++2. **Low to medium, confirmed.** `forecast.go`, `sessionForecast` (B.diff 557–562). The span replaces the horizon, it is not an added check. A row whose 80th-percentile span is under the one-hour horizon is forecast over less time than today, so it is admitted where today's rule refuses: at 94 % with 8 points an hour, a 5-minute span forecasts 94.7 % and passes. Most rows have short sessions. The landed change keeps the horizon check and adds the span check. B's docs do say "in place of the horizon".
++3. **Low, suspected.** `launchroom.go` (B.diff 646–648). A refused launch with a span drops dobby's reservation. While that launch waits, its run counts in no account's burn, so dobby may admit further runs onto the same account. The landed change keeps the reservation on a refusal.
++4. **Low, confirmed.** `battencli/drive.go` (B.diff 41). Each tackler and arbiter launch pays the full archive read, then the prime's engine admits at once.
++5. **Low, confirmed.** `template.yaml` (B.diff 707) still reads "the seven-day forecast refuses no session", which is no longer true with a span. `claudeengine/doc.go` line 140 keeps the same sentence.
++6. **Low, confirmed.** `pacingSettings.sessionSpan` (B.diff 692–694) puts one admission's value into the config-derived settings. It is correct today because only `admitAndReserve` sets it, but it is easy to misuse later.
++
++### 3. Missing parts
++
++- A forecast test: `sessionForecast`, the seven-day refusal and the never-fits exemption have none.
++- The ratchet entries (defect 1).
++- The template and `doc.go` wording (defect 5).
++
++The reference doc, the `shedadapters` and `shuttleengine` package docs are updated and match the diff.
++
++### 4. Needless code
++
++- `readArchivedRuns` repeats the tag walk of `reportengine.readRunUsage`. `shedadapters` cannot import `reportengine`, so a shared reader would have to move down to `shedrun`.
++- The recipe and profile filter runs twice: in `readArchivedRuns` and again in `EstimateRowSpan`.
++- The batten wiring line does nothing but cost a read.
++- The session-id dedupe in `EstimateRowSpan` covers a case `ComputeCost` does not treat as occurring; it is cheap and harmless.
++
++### 5. Tests
++
++- `TestEstimateRowSpan` should compile and pass: 10 to 50 minutes gives index 3, 40 minutes; four holding runs give none. It catches a broken row, role or profile filter, a broken minimum and a broken percentile.
++- `TestRowEstimator_…` should compile and pass against a real repository. `gitkit.MustRun`, `gitkit.CommitFile`, `shedrun.WriteRunUsage` and the `Location` literal match their signatures, and the testmain gains `HermeticGitEnv`. It catches a broken tag read.
++- The `TestRunner_Start_WaitsForAccountRoom` change should pass and catches the runner dropping the span.
++- The new `ReserveLaunchRoom` subtest should pass, but both accounts are at 97 % and 98 % with no rate, so they refuse at any span. It proves only that a span bypasses the reservation and that the refusal drops it.
++- No test fails if `sessionForecast` ignores the span, if the seven-day refusal is removed, or if the never-fits guard is removed. That is the core of the feature.
++- The file-length ratchet test would fail (defect 1).
++
++### 6. Description
++
++Accurate on design: percentile, minimum of five, the never-fits exemption, the reservation change, the read caps.
++It lists two new tests and leaves out the changed runner test and the new launch-room subtest, which undersells it.
++It does not say that the span replaces the horizon and so loosens admission for short sessions, nor that the batten wiring has no effect.
++No false claim found.
