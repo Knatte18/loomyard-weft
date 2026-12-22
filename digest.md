@@ -3,16 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T13:26:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## model-bench-sonnet-5-6
-
-- 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
-- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
-- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
-
 ## model-bench-5-6
 
+- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
 - 12-22 13:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -27,6 +20,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
 - 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
+
+## model-bench-sonnet-5-6
+
+- 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
+- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
+- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
+- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## test-cut-landing-fabric
 
