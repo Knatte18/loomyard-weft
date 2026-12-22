@@ -95,7 +95,13 @@ and moved D10's function out of the file whose length may only shrink.
 
 ## Review rounds
 
-_No rounds yet._
+**Round 1.** The review approved the record with eleven findings, none blocking.
+All are fixed in the record.
+Tier1 coverage of `internal/fabriccore` was measured again for D7, over `internal/fabricengine`, the tests D5 keeps
+and the tests over real git that D4 keeps.
+It moved `CodeTipFromTransition` to the kept tables, which the review had not proposed.
+D5 keeps the reconcile refusal beside the checkout one, against the review's proposal,
+since the two verbs refuse an unreachable origin in different code.
 
 ## Question ledger
 
