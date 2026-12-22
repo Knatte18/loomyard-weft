@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-out-4-sessions
 
+- 12-22 18:31 settle by ly:RELAY: dropped the run-watch item of tent-out-4-sessions, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-22 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
