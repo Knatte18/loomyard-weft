@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T18:36:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T18:36:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 landing-fabric-cut-redo
@@ -324,6 +324,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-22 18:36 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:36 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T7 revert-landing-fabric-cut
 - 12-22 18:11 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-22 17:29 board-write by operator: changed T20 tent-out-4-sessions: depends_on; changed T21 tent-out-5-rest: depends_on; removed T16 test-cut-landing-fabric; removed T11 tent-out-1-exits
