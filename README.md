@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 16:06 UTC; every age below is as of then.
+Rendered 2026-12-22 16:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (5)
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 42m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 43m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -79,7 +79,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Dependency-Await | neve | `B [2]` | 3d<br>3d | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Drift-Await | neve | `B [2]` | 3d<br>3d | testkit |
 
 ## [P0 Root: entries under no project](project-root.md) (17)
 
