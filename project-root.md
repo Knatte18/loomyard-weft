@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 16:51 UTC; every age below is as of then.
+Rendered 2026-12-22 16:52 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -65,9 +65,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) |  | 1h<br>1h | loom, webster |
 
-## Enhancements (2)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>0m | codex, shuttle |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>0m | lint, docs |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>1m | codex, shuttle |
+| E2 |  | **Remove lymtemp.SessionDir or give it a caller**<br>• no main reaches lymtemp.SessionDir since the tent removals | [`lymtemp-sessiondir-unused`](design-lymtemp-sessiondir-unused.md) |  |  | 0m<br>0m | cwd |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>1m | lint, docs |
