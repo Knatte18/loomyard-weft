@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-22T13:10:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## dobby-pass-wave-followup-a0c69b
+
+- 12-22 13:10 settle by ly:RELAY: dropped the forward of question #10640, because its original is settled
+
 ## dobby-pass-wave-c21aa2-decisions
 
 - 12-22 13:10 settle by ly:RELAY: dropped the forward of question #10634, because its original is settled
