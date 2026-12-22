@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:41:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:41:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## revert-landing-fabric-cut
 
+- 12-22 17:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
 - 12-22 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10893 to ly:revert-landing-fabric-cut:darn, because the answerer answered within the run's records
 - 12-22 17:14 settle by ly:RELAY: recorded the answerer's decision "Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays" on question #10893 from ly:revert-landing-fabric-cut:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and decision record, Goal: 'It is reverted whole, and the work is redone from the code as it was before.' Method: 'Change nothing else: no clean-up, no rewording, no new test.' Done when: '`internal/landingcore` is gone, and nothing names it.', 'Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.' and 'Every gate passes.'
