@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:42:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:42:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## F2 tent-commit-mailbox
-
-- 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
-- 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
-
-## E2 tenting-removal
-
-- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
-- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## session-prices-and-spans
 
+- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
 - 12-22 14:38 settle by ly:RELAY: relayed ly:orch's answer to question #10801 to ly:session-prices-and-spans:darn, because the orch answered the forward of the question
 - 12-22 14:37 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
 - 12-22 14:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
@@ -25,6 +16,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
 - 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
 - 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+
+## F2 tent-commit-mailbox
+
+- 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
+- 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
+
+## E2 tenting-removal
+
+- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
+- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## decision-rule-at-describe
 
