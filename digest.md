@@ -3,28 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T14:11:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B4 session-span-gaps
-
-- 12-22 13:58 board-write by ly:orch: created B4 session-span-gaps (note), because Found by the Opus 5.6 review in the bench and confirmed by its judge, still on main
-
-## E2 paused-run-window-after-restart
-
-- 12-22 13:58 board-write by ly:orch: created E2 paused-run-window-after-restart (note), because The operator could not see the held runs after the restart and was promised a fix
-
-## B3 viewer-left-on-empty-shell
-
-- 12-22 13:58 board-write by ly:orch: created B3 viewer-left-on-empty-shell (note), because The operator saw empty windows for working bench agents and was promised a fix
-
-## B2 price-table-lacks-5-6
-
-- 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
-
-## B1 decision-rule-at-describe
-
-- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
-
 ## model-bench-5-6
 
+- 12-22 14:11 landing by ly:DOBBY: model-bench-5-6: landed as 4ee68c510d97
 - 12-22 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #10709 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
@@ -47,6 +28,26 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
 - 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
+
+## B4 session-span-gaps
+
+- 12-22 13:58 board-write by ly:orch: created B4 session-span-gaps (note), because Found by the Opus 5.6 review in the bench and confirmed by its judge, still on main
+
+## E2 paused-run-window-after-restart
+
+- 12-22 13:58 board-write by ly:orch: created E2 paused-run-window-after-restart (note), because The operator could not see the held runs after the restart and was promised a fix
+
+## B3 viewer-left-on-empty-shell
+
+- 12-22 13:58 board-write by ly:orch: created B3 viewer-left-on-empty-shell (note), because The operator saw empty windows for working bench agents and was promised a fix
+
+## B2 price-table-lacks-5-6
+
+- 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
+
+## B1 decision-rule-at-describe
+
+- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## model-bench-sonnet-5-6
 
