@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:17:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:17:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-cut-landing-fabric
+
+- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## heddle-launch-la-followup-a3d1c9
 
