@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:40:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:40:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenting-removal
+
+- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
+- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## F2 tent-commit-mailbox
 
@@ -37,10 +42,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 comment-cleanup
 
 - 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
-
-## E2 tenting-removal
-
-- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## T13 session-windows-and-env
 
