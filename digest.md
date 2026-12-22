@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T19:15:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T19:15:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-long-lived-heap-cut
 
+- 12-22 19:15 settle by ly:orch: hold: Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so, because Operator 2026-12-22: only tent-out-4-sessions finishes; nothing else runs until the operator says so
 - 12-22 19:15 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:09 settle by ly:orch: resume, because The halt is the step lym itself ended when the machine stopped on 2026-12-20; the operator lifted the hold on 2026-12-22 and the run is meant to go on, with a local gate
 - 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
