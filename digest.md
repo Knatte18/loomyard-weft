@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:03:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:05:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 test-cut-landing-second-round
+
+- 12-22 16:05 board-write by ly:orch: removed T23 test-cut-landing-second-round, because The orch made this draft unasked; operator 2026-12-22: the planned run test-cut-landing-fabric does its own cutting
+- 12-22 15:39 board-write by ly:orch: created T23 test-cut-landing-second-round (task), because Operator 2026-12-22: the test cut shall cut; Weaver takes no added cards, so the second cut is its own task
 
 ## F1 gitshim-commit-speed
 
@@ -50,10 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 weaver-takes-added-cards
 
 - 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
-
-## T23 test-cut-landing-second-round
-
-- 12-22 15:39 board-write by ly:orch: created T23 test-cut-landing-second-round (task), because Operator 2026-12-22: the test cut shall cut; Weaver takes no added cards, so the second cut is its own task
 
 ## T21 tent-out-5-rest
 
