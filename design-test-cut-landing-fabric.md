@@ -1,6 +1,6 @@
 # Replace landing, fabric and git layer narrow tests with broad flows
 
-`test-cut-landing-fabric` · Task · enhancement, testkit · landing · Finalize
+`test-cut-landing-fabric` · Task · enhancement, testkit · done
 
 Decision record: [Sketch](decision-test-cut-landing-fabric.md)
 
