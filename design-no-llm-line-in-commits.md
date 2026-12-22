@@ -1,4 +1,4 @@
-# Strip LLM signature lines from every commit made in a lym session
+# Strip lines that name an LLM as author from every commit made in a lym session
 
 `no-llm-line-in-commits` · Task · bug, git, shuttle · draft
 
@@ -6,14 +6,16 @@
 
 On 2026-12-22 the orch of the hub `ten` made commits by hand, with the operator's leave,
 and wrote a `Co-Authored-By` line for Claude into the commit messages.
-The operator's rule is that a repository developed with Loomyard never shows that an LLM was used.
+The operator's rule is that an LLM is never named as an author: it is a tool, not an author.
+Lym's own credit block, `Created using` with LoomYard and the engines as its items, names tools and is right as it is.
 
 The hub's `.claude/settings.local.json` did hold lym's `attribution` setting with an empty `commit` and `pr`.
 That setting only removes Claude Code's own instruction to add the line.
 It does not stop an agent that writes the line itself, or one told by another text to add it.
 
 A second line leaks the same way: `Claude-Session: https://claude.ai/code/session_...`.
-It stands in `31ddb30` of the tenter repository, and in some commits on Loomyard's own `main`, such as `96647d588`.
+It stood in the first commit of the tenter repository until that history was rewritten,
+and it stands in some commits on Loomyard's own `main`, such as `96647d588`.
 The hub orch of loomyard wrote the one in tenter, following a harness reminder.
 
 `ten:orch` then put a `commit-msg` hook in its own clone's `.git/hooks`.
@@ -29,10 +31,12 @@ A plain `git commit` typed by an agent in a lym session runs the hooks of the re
 
 ## Wanted
 
-- A commit made in any lym session, by any role and engine, in any repository, carries no line that credits or links an LLM session.
-  That covers at least `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, `Generated with` those tools, and `Claude-Session`.
+- A commit made in any lym session, by any role and engine, in any repository, carries no line that names an LLM as an author or links to its session.
+  That covers `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, and `Claude-Session`.
 - The line is removed and the commit goes through; the agent is not stopped.
-- `Co-Authored-By` lines naming people stay, and so does the credit block a landing appends.
+- `Co-Authored-By` lines naming people stay.
+- The credit block stays word for word, its `Claude Code <noreply@anthropic.com>` item included, wherever it stands in a message.
+  A test holds this, since a filter on the name or the address alone would remove it.
 - A commit the operator makes outside a lym session is untouched.
 - Nothing is written into the repository, its `.git/hooks` or its git config.
 
