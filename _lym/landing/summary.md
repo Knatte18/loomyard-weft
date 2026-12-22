@@ -1,46 +1,52 @@
-# Run gate, verify, drift and deploy commands outside tenter
+# Remove the tent around the code lym runs in a worktree
 
-Loomyard is dropping tenting, and this change removes the tent around the code that lym itself runs.
-No code run of lym enters a tent any more, whatever `shuttle.tenting` says.
-That covers:
-
-- gate tiers and build steps;
-- a card's Verify lines;
-- drift steps;
-- the hardener's dev deploy;
-- the rename check, the format step and the unused-import removal.
-
-Each run keeps the command, environment, limits and output it already had with tenting off.
-With `shuttle.tenting` on, these commands now run with the user's own reach.
-The switch and the wrap around LLM sessions stay as they were.
+`shuttle.tenting` now confines LLM sessions only.
+The code lym's own programs start in a worktree runs outside tenter whatever the switch says,
+with the command, environment, limits and output it had with tenting off.
+Lym drops all tenting, and a new tenter is being designed in a repository of its own; this is the code-run part.
+The removed code stays readable at the tag `before-tenting-removal`.
 
 ## What is gone
 
-- `CodeRunConfinement` in `internal/shuttleengine` and `CodeRunConfiner` in `internal/hubgeom`,
-  with the parameters and fields that carried a confinement through the packages that run commands.
-- The refusals that served only the wrap, such as the gate's refusal of a checkout the tent could not reach.
-- What only these runs used in `internal/tenting`: `LineWithEnv`, `TentNames` and the second result of `RowTentSettings`.
-- The tests, doc passages, pattern passages and stencil text that described the removed part.
-  Assertions that also hold for LLM sessions moved to the session tests.
+The wrap, its check start and its "fails instead of running unconfined" refusal, around:
 
-## Design decisions
+- tier commands and build steps of `lym gate test` and `lym gate red-first`, including red-first's probe of the base checkout;
+- a plan card's Verify line that is not one gate call;
+- Drift's capture and compare;
+- the hardener's `.dev-bin` deploy;
+- the language rename checks;
+- the format and unused-import programs.
 
-- **`internal/langtable/tent.go` stays.**
-  Its per-language settings also serve tented LLM sessions and `lym machine restore-bytes`.
-- **`internal/verifytree` is unchanged.**
-  It never wrapped a command; it only strips the git shim's variables.
-- **Code runs still drop the git shim from their environment.**
-  They did so with tenting off too, and a run started from a tented session needs it.
-- **No config key is retired.**
-  None served only this wrap, so a hub's existing config loads unchanged.
-- **`GOTOOLCHAIN=local` and `-mod=readonly` stay** on the Go calls that set them.
-- **The strand broker's use in `internal/gatecli/farm.go` is untouched.**
+With it go `shuttleengine.CodeRunConfinement`, `hubgeom.CodeRunConfiner` and the `Confine`/`Confinement` fields
+that carried the confinement to each runner.
+`internal/tenting` loses what only a code run used, the empty stand-ins for a start made inside a tent included.
 
-## Not run
+## What stays
 
-No test has been run on this change.
-`go vet` is clean on every package that imports a changed one, and `cmd/lym` builds.
-A gate run and a hardener deploy on a hub with `shuttle.tenting` on are worth trying by hand.
+- The wrap around LLM sessions, and `shuttle.tenting` itself, `shim` included.
+  The key's template comment and the docs now describe sessions alone.
+- Protections that need no tent, such as `GOTOOLCHAIN=local`, `-mod=readonly` and taking the git shim off `PATH`.
+- `langtable`'s tent settings, which tented sessions and `lym machine restore-bytes` still read.
+- The strand broker's use in `internal/gatecli/farm.go`.
+
+No config key is retired: the wrap had none of its own.
+
+## Effect for a hub with tenting on
+
+Code an LLM wrote now runs unconfined when a program outside every tent starts it.
+`docs/research/llm-code-run-unconfined.md` records paths 1, 3, 4, 5 and 6 as closed by tenting;
+this change reopens them, and the research record is left as written.
+
+A step that a tented session starts from its own shell no longer gets a nested start of its own.
+It runs in the session's tent, with that session's access to the account's config directory and variables.
+
+## To check by hand
+
+- Confirm that the stand-ins for a start made inside a tent had no user left
+  (`internal/tenting/tenting.go`, `forAgent`): no remaining caller of `ForAgent` should start a session from inside one.
+- No gate run or hardener deploy was tried by hand on a hub with `shuttle.tenting` on.
+- `TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker` in `internal/creelcli` was not run.
+  It needs tier 2 and a real tenter, and it drives the edited `AgentConfinement` call in `smoke_broker_sandbox_test.go`.
 
 ## Merge danger
 
