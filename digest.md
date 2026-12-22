@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:37:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:37:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 comment-cleanup
+
+- 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
+- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
 
 ## test-cut-landing-fabric
 
@@ -93,10 +98,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 14:41 board-write by ly:orch: removed F2 tent-commit-mailbox, because The operator withdrew the design in chat on 2026-12-22: lym is no part of tenter and cannot commit for it
 - 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
-
-## E3 comment-cleanup
-
-- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
 
 ## T13 session-windows-and-env
 
