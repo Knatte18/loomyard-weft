@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:45:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:45:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-prices-and-spans
+
+- 12-22 14:45 settle by ly:RELAY: closed the user note step-session-prices-and-dcfed26c, because the run moved on from where its agent asked for the operator's step
+- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
+- 12-22 14:38 settle by ly:RELAY: relayed ly:orch's answer to question #10801 to ly:session-prices-and-spans:darn, because the orch answered the forward of the question
+- 12-22 14:37 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
+- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-22 14:37 settle by ly:RELAY: handed question #10801 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: connect a farm to the farm listener of peer septim, from the farm machine or a shell there, so that the darn verify gate of session-prices-and-spans can run again. The run reports that go vet passed, no tier1 test ran and there is no code finding to fix. Neither the board entry nor the decision record says anything about farms, so the records give nothing to answer with.
+- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
+- 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
+- 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
+- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## decision-rule-at-describe
 
@@ -17,20 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 - 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
-
-## session-prices-and-spans
-
-- 12-22 14:42 settle by ly:orch: hold lift, because The operator says the run goes on without the farm; its gate host is local now
-- 12-22 14:38 settle by ly:RELAY: relayed ly:orch's answer to question #10801 to ly:session-prices-and-spans:darn, because the orch answered the forward of the question
-- 12-22 14:37 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
-- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 14:37 settle by ly:RELAY: handed question #10801 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: connect a farm to the farm listener of peer septim, from the farm machine or a shell there, so that the darn verify gate of session-prices-and-spans can run again. The run reports that go vet passed, no tier1 test ran and there is no code finding to fix. Neither the board entry nor the decision record says anything about farms, so the records give nothing to answer with.
-- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
-- 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
-- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## F2 tent-commit-mailbox
 
