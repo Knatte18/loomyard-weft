@@ -681,32 +681,6 @@
       "triage_skip": "triage agent 2026-12-20: a user note is never a task; it records an operator step that lym closes once the asking run has moved on"
     },
     {
-      "id": 3224,
-      "handle": "T7",
-      "slug": "decision-rule-at-describe",
-      "title": "decision rule takes a call for changed work when the run stands at Describe, which can change nothing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/loomcli/ruling.go",
-        "contracts/orchrole"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nOn 2026-12-22 a run in the scribe hub, `docstrings-say-what-not-how`, stood at Describe with Code-Review done.\nIts orch ran `lym loom decision rule` five times with `--by parent`, each call asking the writer for a change to the work.\nlym recorded all five and named the strands `describe` and `describe-review` under `notified`.\nNeither agent can edit the work, and the row goes back to no writer, so the rulings could only mislead.\n\n`decisionRuleVerb` in `internal/loomcli/ruling.go` checks that the run's scope is closed, and never which row the run stands at.\nIts notice ends in \"Act on it as your parent's instruction\", whoever receives it.\n\nThe operator's rule: once Describe starts nothing can be changed, and feedback from there on is a new task.\n\n## Idea\n\n- At the Describe row, `decision rule` refuses and names the way forward: a new task on the board for a change to the work.\n  The verb cannot tell from the text whether a call asks for a change, so the row decides.\n- A call that asks for no change, such as accepting a gap, needs a way through, such as a flag that says so.\n  It is recorded without a notice to Describe or Describe-Review.\n- PR-Review has fixers that can act on a ruling, so the refusal does not reach that row.\n- The orch's instructions on rulings say the same in one place.\n",
-      "status": "done",
-      "created": "2026-12-22T13:58:12Z",
-      "revised": "2026-12-22T14:21:39Z",
-      "released": "2026-12-22T14:23:04Z"
-    },
-    {
       "id": 3230,
       "handle": "T10",
       "slug": "session-prices-and-spans",
@@ -810,24 +784,6 @@
       "body": "Agents write many comments that say how another package, tool or caller behaves.\nThey go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.\nFrom GitHub issue #536, and step 4 of the plan in #537.\n\nMeasured on `528af50ab`, Go files without tests:\n\n- 149,628 comment lines against 464,093 code lines, about one to three.\n- 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.\n  The longest, `internal/dobbyengine/doc.go`, is 999 lines.\n\nExamples, each stating what another part does:\n\n- `internal/creelengine/doc.go:101`: \"No orch starts under tenter, so the refusal of an inject into an orch names a post to it instead.\"\n- `internal/gaterun/doc.go:58`: \"With its namespaces layer, tenter ends every process in its PID namespace once the line ends.\"\n\nScribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,\nand names no other package, tool or caller.\nNothing in Loomyard enforces it: `lym loom lint-comments` checks wrapped breaks and line length only,\nand `docs/code-comment-conventions.md` says no mechanical check of the cross-reference rule exists.\n\n## What to do\n\n1. Add a length check to `lint-comments`: a finding for a new or grown comment block over a fixed number of lines,\n   `doc.go` included with a limit of its own.\n2. Add a check that does not wait for `quarry`: a finding for a new comment line that names another package or tool of the repository.\n3. Cut the existing comments to the rule, one package first.\n   Let a program pick the comments over the limit or naming another package, and leave the rest alone.\n   An earlier rewrite of every comment took thousands of agents; this must not become another.\n\nItems 1 and 2 are a task of their own, and item 3 follows it.\nItem 3 comes after the tenting code is gone, so nobody rewrites comments on code that is about to go.\n\n## The operator decides\n\nWhether item 3 covers every docstring in the repository or only the ones the checks pick.\nRecommended: only the picked ones, one package first, and a wider pass only if that package shows a need for it.\n",
       "created": "2026-12-22T14:31:21Z",
       "revised": "2026-12-22T14:31:21Z"
-    },
-    {
-      "id": 3234,
-      "handle": "U2",
-      "slug": "step-session-prices-and-dcfed26c",
-      "title": "Operator step for session-prices-and-spans, asked in question #10801",
-      "kind": "note",
-      "labels": [
-        "user"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Agent `ly:session-prices-and-spans:darn` of run `session-prices-and-spans` asked, in its question #10801, for a step only the operator can take.\n\nThe step: `lym farm --probe (on the farm machine; fix what it lists), or connect the farm with: lym gate farm start (for a peer that serves as its own user: lym machine start). Then reply to ly:session-prices-and-spans:darn that a farm is connected, so it can run the gate again.`\n\nThe question waits on the orch, which answers it once the step is taken.\nlym closes this note once the run has moved on; close it sooner with `lym board set-status '{\"slug\":\"step-session-prices-and-dcfed26c\",\"status\":\"done\"}'`.\n",
-      "status": "done",
-      "created": "2026-12-22T14:37:20Z",
-      "revised": "2026-12-22T14:37:20Z"
     }
   ],
   "prime_owner": "neve",
