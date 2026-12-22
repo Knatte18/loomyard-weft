@@ -280,6 +280,12 @@ Decision: The operator said on 2026-12-22 that this task shall cut code, not add
 
 Rationale: The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 
+### Added after Discussion (parent, 2026-12-22): Cards 25 to 29 leave this plan: the second cut is a task of its own
+
+Decision: This withdraws the entry of 2026-12-22 'The change must cut test code'. Weaver's recorded batches take no card added after its run began, and a reset would discard the 24 finished cards. Remove the cards 25 (25-landingshed-second-cut), 26 (26-pairteardown-second-cut), 27 (27-fabriccli-second-cut), 28 (28-gitrepo-second-cut) and 29 (29-measure-after-second-cut) from the plan, with their Card Index lines and every other mention of them, so that the plan holds exactly cards 1 to 24 again. Cards 1 to 24 are done and take no edit. D4, D7 and the entry on card 21 (21-pairteardown-cut) hold for this run as they did before. The second cut of the four packages is a board task of its own that starts when this one has landed, so neither the plan review nor Code-Review asks this run for it.
+
+Rationale: The finished cards are kept, and the second cut follows at once as a task with the withdrawn cards' text as its body.
+
 ## Constraints
 
 - `PATTERN-test-speed`, `PATTERN-test-isolation`, `PATTERN-test-only-code`, `PATTERN-test-stand-ins` and `PATTERN-refusal-way-forward` hold for every card.
