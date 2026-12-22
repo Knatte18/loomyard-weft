@@ -835,11 +835,5 @@
       "name": "neve"
     }
   },
-  "foreign_waits": {
-    "ten:tent-core": {
-      "handle": "F1",
-      "state": "open"
-    }
-  },
   "draft_status": true
 }
