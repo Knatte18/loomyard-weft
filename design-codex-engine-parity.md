@@ -27,16 +27,6 @@ Its review found Codex sessions get no web hook, and no source showed a Codex we
 Probe a real Codex session: make one web call and capture what its hooks receive.
 If a hook sees it, build a Codex web hook and a `WebLookupParser` for Codex; if not, record that Codex web calls stay unlogged.
 
-## Under tenter
-
-A tented Codex session reaches no model API under the shipped network policy (`internal/tenting/agentpolicy/grants.yaml`):
-its one trusted route is `anthropic`.
-A Codex session under tenter needs:
-
-- a `chatgpt` trusted route to the Codex backend, with the headers and allow patterns the Codex CLI sends;
-- a base URL lym passes on the Codex command line, pointing at that route on the proxy port;
-- a pinned token file under a placeholder lym fills at each start, as `account_dir` is for Claude.
-
 ## Idea
 
 Take each gap above in turn: close it where Codex offers a way, and where it does not, record the seat as Claude-only with the reason.
