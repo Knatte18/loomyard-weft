@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:24:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:24:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## model-bench-5-6
 
+- 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:22 settle by ly:orch: decision add: This run benches Opus 5.6 against 5.5 only, because The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
 - 12-22 13:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
