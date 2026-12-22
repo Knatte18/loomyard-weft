@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:32:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:32:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## decision-rule-at-describe
 
+- 12-22 14:32 settle by ly:RELAY: relayed ly:orch's answer to question #10791 to ly:decision-rule-at-describe:darn, because the orch answered the forward of the question
 - 12-22 14:32 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
 - 12-22 14:32 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:31 settle by ly:RELAY: handed question #10791 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and decision-record.md (Goal filled; Scope, Decisions and Constraints empty; no `Added after Discussion` entry) say nothing about a farm or the gate's host, and the run has no plan. Connecting the farm on septim changes state outside this run and needs a view across runs and machines, and settling the gate's host setting for the run is a choice the record leaves open. `lym gate timed-host-rule` covers only timed comparison calls, so it does not settle the host for the darn-write verify gate. The asker reports that commit ae95df219 is untested, that the gate's call host is farm with peer septim and no farm connected, that its SSH start and a cold fixer re-run both failed, and that lym gate status shows farms: []; I did not verify these. It asks for the farm to be connected (lym gate farm start, or lym machine start on septim if it serves as its own user; lym farm --probe there lists causes) or the host setting settled, then a reply so it can hand off again and rerun the gate.
