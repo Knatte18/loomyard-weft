@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 18:10 UTC; every age below is as of then.
+Rendered 2026-12-22 18:12 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,13 +43,13 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | Darn-Write | neve | `A [1]` | 2h<br>2h | shuttle, cli, docs |
+| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | Drift-Verify | neve | `A [1]` | 2h<br>2h | shuttle, cli, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20 |  |  | 2h<br>59m | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20 |  |  | 2h<br>1h | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -77,7 +77,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | Discussion-Burler-Review | neve | `A [1]` | 59m<br>59m | testkit, landing, fabric, git |
+| T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | Discussion-Burler-Review | neve | `A [1]` | 1h<br>1h | testkit, landing, fabric, git |
 
 ## [P0 Root: entries under no project](project-root.md) (17)
 
