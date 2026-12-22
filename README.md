@@ -76,7 +76,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T10 | **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research | starting · Open-Window | neve |  | 0m<br>0m | claude |
+| T10 | **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research | starting · Seed-IDE | neve |  | 0m<br>0m | claude |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
