@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:37:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:37:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenting-removal
+
+- 12-22 15:37 board-write by ly:orch: removed E2 tenting-removal, because Operator 2026-12-22: started, as the five tent-out tasks
+- 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
+- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
+- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## test-cut-landing-fabric
 
@@ -24,12 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
 - 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
-
-## E2 tenting-removal
-
-- 12-22 15:24 board-write by ly:orch: changed E2 tenting-removal: body, brief, project none → tenter-out-of-loomyard, because Operator 2026-12-22: the note for the removal goes in the new project, in steps
-- 12-22 14:40 board-write by ly:orch: changed E2 tenting-removal: body, because The first version of the new tenter has no git door, so the shim is kept as reference only
-- 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
 
 ## P2 tenter-out-of-loomyard
 
