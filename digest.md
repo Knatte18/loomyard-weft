@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## revert-landing-fabric-cut
 
+- 12-22 17:14 settle by ly:RELAY: relayed the answerer's answer to question #10893 to ly:revert-landing-fabric-cut:darn, because the answerer answered within the run's records
 - 12-22 17:14 settle by ly:RELAY: recorded the answerer's decision "Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays" on question #10893 from ly:revert-landing-fabric-cut:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry and decision record, Goal: 'It is reverted whole, and the work is redone from the code as it was before.' Method: 'Change nothing else: no clean-up, no rewording, no new test.' Done when: '`internal/landingcore` is gone, and nothing names it.', 'Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.' and 'Every gate passes.'
 - 12-22 17:14 settle by ly:RELAY: batched the held-turn notice #10894 of ly:revert-landing-fabric-cut:darn, because an answerer works on its question #10893
 - 12-22 17:13 settle by ly:RELAY: started an answerer for question #10893 from ly:revert-landing-fabric-cut:darn, because an answerer reads the run's records before its question reaches the orch
