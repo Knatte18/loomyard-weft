@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T18:11:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T18:31:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-out-4-sessions
+
+- 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
+- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## lym-long-lived-heap-cut
 
@@ -44,11 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
 - 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
 - 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
-
-## tent-out-4-sessions
-
-- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## landing-fabric-gate-bench
 
