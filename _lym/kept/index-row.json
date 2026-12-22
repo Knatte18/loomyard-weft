@@ -1,0 +1,17 @@
+{
+  "slug": "tent-out-2-machine",
+  "handle": "T18",
+  "title": "Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6c65d596b70578607e412f9e314aab4ee996aa37",
+  "landing_time": "2026-12-22T16:42:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
