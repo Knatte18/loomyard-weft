@@ -1,0 +1,17 @@
+{
+  "slug": "tent-out-1-exits",
+  "handle": "T11",
+  "title": "Remove the git shim, the strand broker and the requests a tented session sends to the host",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5afef6179a1e84cafc325824df8a50fcf38c747a",
+  "landing_time": "2026-12-22T17:28:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
