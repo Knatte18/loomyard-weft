@@ -1,4 +1,4 @@
-# Strip lines that name an LLM as author from every commit made in a lym session
+# Strip the Co-Authored-By line Claude adds to commits in a lym session
 
 `no-llm-line-in-commits` · Task · bug, git, shuttle · draft
 
@@ -6,8 +6,7 @@
 
 On 2026-12-22 the orch of the hub `ten` made commits by hand, with the operator's leave,
 and wrote a `Co-Authored-By` line for Claude into the commit messages.
-The operator's rule is that an LLM is never named as an author: it is a tool, not an author.
-Lym's own credit block, `Created using` with LoomYard and the engines as its items, names tools and is right as it is.
+Lym does not add that line. Claude adds it on its own, and the operator neither asks for it nor wants it.
 
 The hub's `.claude/settings.local.json` did hold lym's `attribution` setting with an empty `commit` and `pr`.
 That setting only removes Claude Code's own instruction to add the line.
@@ -35,9 +34,7 @@ A plain `git commit` typed by an agent in a lym session runs the hooks of the re
   That covers `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, and `Claude-Session`.
 - The line is removed and the commit goes through; the agent is not stopped.
 - `Co-Authored-By` lines naming people stay.
-- The credit block stays word for word, its `Claude Code <noreply@anthropic.com>` item included, wherever it stands in a message.
-  A test holds this, since a filter on the name or the address alone would remove it.
-- A commit the operator makes outside a lym session is untouched.
+- Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.- A commit the operator makes outside a lym session is untouched.
 - Nothing is written into the repository, its `.git/hooks` or its git config.
 
 ## Idea

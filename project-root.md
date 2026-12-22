@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 21:47 UTC; every age below is as of then.
+Rendered 2026-12-22 21:48 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -51,7 +51,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Strip lines that name an LLM as author from every commit made in a lym session**<br>• The attribution setting does not stop an agent that writes Co-Authored-By or Claude-Session itself; ship a commit-msg hook in lym | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · solid |  |  |  | 4m<br>0m | git, shuttle |
+| T7 | `draft` **Strip the Co-Authored-By line Claude adds to commits in a lym session**<br>• The attribution setting does not stop an agent that writes Co-Authored-By or Claude-Session itself; ship a commit-msg hook in lym | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · solid |  |  |  | 5m<br>0m | git, shuttle |
 | T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 7h<br>7h | reed, shuttle, tender, claude |
 
 ## Operator steps (1)
