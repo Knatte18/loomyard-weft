@@ -1,6 +1,6 @@
 # decision rule takes a call for changed work when the run stands at Describe, which can change nothing
 
-`decision-rule-at-describe` · Task · bug, loom, orch · starting · Seed-Child
+`decision-rule-at-describe` · Task · bug, loom, orch · starting · Open-Window
 
 ## What was seen
 
