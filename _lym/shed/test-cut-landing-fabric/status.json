@@ -169,6 +169,17 @@
       "routed_to": "Run-Shed",
       "reason": "child running → blocked at Weave",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Plan-Burler-Review",
+      "at": "2026-12-22T16:02:58Z",
+      "started_at": "2026-12-22T16:02:57Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Plan-Burler-Review",
+      "machine": "neve"
     }
   ]
 }
