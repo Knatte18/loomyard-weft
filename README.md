@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | halted · Finalize | neve | `B [2]` | 3d<br>2d | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (21)
+## [P0 Root: entries under no project](project-root.md) (20)
 
 Owner `neve`
 
@@ -108,11 +108,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 2d<br>2d | gate, webster |
 
-### Draft (1)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T7 | `draft` **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn |  |  |  | 23m<br>0m | loom, orch |
+| T10 | `draft` **Price the 5.6 models, and record the whole span of every session**<br>• Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions | [`session-prices-and-spans`](design-session-prices-and-spans.md) | darn |  |  |  | 23m<br>0m | claude, shuttle, webster |
 
 ### Operator steps (1)
 
@@ -120,13 +121,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
 
-### Bugs (3)
+### Bugs (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 23m<br>23m | claude, shuttle |
 | B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 23m<br>23m | reed, shuttle |
-| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 23m<br>23m | webster, shuttle |
 
 ### Enhancements (3)
 

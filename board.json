@@ -706,25 +706,6 @@
       "revised": "2026-12-22T14:21:39Z"
     },
     {
-      "id": 3225,
-      "handle": "B2",
-      "slug": "price-table-lacks-5-6",
-      "title": "The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nThe price table in `internal/shuttleengine/claudeengine/pricing.go` has no row for `claude-opus-5-6` or `claude-sonnet-5-6`,\nalthough the `opus` and `sonnet` aliases already run those models.\nIts `claude-sonnet-5-5` row gives a cache read as 0.20 dollars per million tokens, and Anthropic's price page says 0.10.\n\nThe two 5.6 bench reports had to compute their costs from the price page by hand.\n\n## Idea\n\nAdd rows for the two 5.6 models and correct the Sonnet 5.5 cache read, each checked against Anthropic's price page.\nPrices read on 2026-12-22, in dollars per million tokens:\n\n| Model | Input | 1-hour cache write | Cache read | Output |\n| --- | --- | --- | --- | --- |\n| Opus 5.6 | 4 | 8 | 0.20 | 20 |\n| Sonnet 5.6 | 2 | 4 | 0.10 | 10 |\n\nA model the table lacks should also show up as a visible warning where costs are reported, since a new model arrives through an alias with no change here.\n",
-      "created": "2026-12-22T13:58:15Z",
-      "revised": "2026-12-22T13:58:15Z"
-    },
-    {
       "id": 3226,
       "handle": "B3",
       "slug": "viewer-left-on-empty-shell",
@@ -763,25 +744,6 @@
       "revised": "2026-12-22T13:58:21Z"
     },
     {
-      "id": 3228,
-      "handle": "B4",
-      "slug": "session-span-gaps",
-      "title": "Webster records no session span, and a resumed session's span starts at its resume",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "webster",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nTwo faults in how a session's expected length and span are recorded, both on `main` at `528af50ab`.\nA review in the Opus 5.6 bench found them, and its judge confirmed them:\n\n- The runner built in `internal/webstercli/wiring.go` sets no launch estimate and records no span,\n  so webster's sessions are missing from what the estimates are made of.\n- A resumed session's span starts at its resume, since `internal/shuttleengine/run.go` stamps `CreatedAt` anew.\n  The span then leaves out the time before the resume, and the estimate comes out too short.\n\n## Idea\n\nGive webster's runner the same launch estimate and span recording as the other runners.\nKeep the first `CreatedAt` of a session when it is resumed.\n",
-      "created": "2026-12-22T13:58:23Z",
-      "revised": "2026-12-22T13:58:23Z"
-    },
-    {
       "id": 3229,
       "handle": "E3",
       "slug": "scribe-reminder-switch",
@@ -799,6 +761,33 @@
       "body": "Lym uses scribe, and scribe must know nothing of lym.\nScribe's `SessionStart` hook breaks that: it asks a session to load `scribe:conversation` and `scribe:prose`,\nand stays silent when `LYM_STRAND_NAME` is set, because lym sends a skill-load turn of its own.\nThe operator called this the wrong way round on 2026-12-22.\n\n## Idea\n\nScribe offers a switch of its own, the environment variable `SCRIBE_NO_SESSION_REMINDER`, which any launcher may set.\nLym sets it to `1` in the environment of every Claude session it launches, beside the variables it already exports there.\nThen scribe's hook reads its own variable alone.\n\nDropping the check with nothing in its place would be worse:\nevery launched session would be told to load both skills on top of its own list, after each compact too,\nalso a role whose list leaves `scribe:conversation` out, such as `ahead-check`.\n\n## Order\n\nLym's part lands and is deployed first; scribe's hook and its README change after that.\nIn the other order launched sessions load the skills twice until lym is deployed.\n\n## Done when\n\n- A Claude session lym launches or resumes has `SCRIBE_NO_SESSION_REMINDER=1` in its environment.\n",
       "created": "2026-12-22T14:17:38Z",
       "revised": "2026-12-22T14:17:38Z"
+    },
+    {
+      "id": 3230,
+      "handle": "T10",
+      "slug": "session-prices-and-spans",
+      "title": "Price the 5.6 models, and record the whole span of every session",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "claude",
+        "shuttle",
+        "webster"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/shuttleengine/claudeengine/pricing.go",
+        "internal/shuttleengine/run.go",
+        "internal/webstercli/wiring.go"
+      ],
+      "isolated": false,
+      "brief": "Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions",
+      "body": "Two faults in what lym records about its own sessions, both found in the 5.6 model benches on 2026-12-22.\n\n# Prices of the 5.6 models\n\n## What was seen\n\nlym turns a session's tokens into dollars with the prices in `internal/shuttleengine/claudeengine/pricing.go`.\nThey have no row for `claude-opus-5-6` or `claude-sonnet-5-6`, although the `opus` and `sonnet` aliases already run those models.\nThe `claude-sonnet-5-5` row gives a cache read as 0.20 dollars per million tokens, and Anthropic's price page says 0.10.\n\nThe two 5.6 bench reports had to compute their costs from the price page by hand.\n\n## Idea\n\nAdd rows for the two 5.6 models and correct the Sonnet 5.5 cache read, each checked against Anthropic's price page.\nPrices read on 2026-12-22, in dollars per million tokens:\n\n| Model | Input | 1-hour cache write | Cache read | Output |\n| --- | --- | --- | --- | --- |\n| Opus 5.6 | 4 | 8 | 0.20 | 20 |\n| Sonnet 5.6 | 2 | 4 | 0.10 | 10 |\n\nA model without a price should also show up as a visible warning where costs are reported,\nsince a new model arrives through an alias with no change here.\n\n# Session spans\n\n## What was seen\n\nTwo faults in how a session's expected length and span are recorded, both on `main` at `528af50ab`.\nA review in the Opus 5.6 bench found them, and its judge confirmed them:\n\n- The runner built in `internal/webstercli/wiring.go` sets no launch estimate and records no span,\n  so webster's sessions are missing from what the estimates are made of.\n- A resumed session's span starts at its resume, since `internal/shuttleengine/run.go` stamps `CreatedAt` anew.\n  The span then leaves out the time before the resume, and the estimate comes out too short.\n\n## Idea\n\nGive webster's runner the same launch estimate and span recording as the other runners.\nKeep the first `CreatedAt` of a session when it is resumed.\n",
+      "status": "draft",
+      "created": "2026-12-22T13:58:15Z",
+      "revised": "2026-12-22T14:21:42Z"
     }
   ],
   "prime_owner": "neve",
