@@ -95,7 +95,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T22 | **loom remove-card leaves ranged, listed and table-cell card numbers wrong** | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T3 |  |  | 2d<br>2d | loom, parsers |
+| T22 | **loom remove-card leaves ranged, listed and table-cell card numbers wrong**<br>• `beam: gate_host local` | [`remove-card-ranged-references`](design-remove-card-ranged-references.md) | darn · light | T3 |  |  | 2d<br>2d | loom, parsers |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | T5<br>T3 |  |  | 2d<br>2d | landing, dobby |
 
 ### Layer B (2)
