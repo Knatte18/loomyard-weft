@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 13:19 UTC; every age below is as of then.
+Rendered 2026-12-22 13:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T10 | **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research | Darn-Write | neve |  | 1m<br>1m | claude |
+| T10 | **Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out**<br>• Review replays with and without a lens fan and one coding task, on account B, with no heavy gates<br>• `beam: land_notice on` | [`model-bench-5-6`](design-model-bench-5-6.md) | darn · research | Darn-Write | neve | `B [2]` | 4m<br>4m | claude |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
@@ -47,6 +47,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 2d<br>2d | gate, webster |
+
+## Draft (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T13 | `draft` **Bench Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out**<br>• Both models write and review one landed task from its base, on account B, at the same time as the Opus bench | [`model-bench-sonnet-5-6`](design-model-bench-sonnet-5-6.md) | darn · research |  |  |  | 0m<br>0m | claude |
 
 ## Operator steps (1)
 
