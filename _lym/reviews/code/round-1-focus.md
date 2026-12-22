@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Lose no rule: compare every rule in the base `plugins/ly/skills/board/SKILL.md` with where it stands at HEAD (spec, stencil, orch role, `--help`, or the command's own refusal or output), and check each rule deleted as already stated elsewhere against that place. Include `Act on the notice`, the shared-module-label-alone case, `deps audit` link dropping, a building task never rewriting its own entry, turning the landing notice off, the note-to-task authority, `motif_reason`, recipe-not-in-label and profile-not-in-run_settings, run-session task creation, and the intake details."
+  - "For each agent that loads `ly:board` without `board-policy` (see `internal/agentconfig/template.yaml`, the `agent` and `intake` roles in particular), does it still meet every moved rule it needs through its stencil, a verb that prints the spec, or the skill's own pointer? Check also `board-tidy`, `raddle` and `triage`, and that the skill's pointer to the rules covers the steps its examples show."
+  - "For detail removed from the skill as already said by the command: open the actual `--help` text, refusal or output for the rename record-file errors and their repair, `upsert --record-file` refusals, the promote and upsert warnings, claimed-entry and owner refusals, raddle `depends_on`, and intake `list`/`import`/`close` behaviour, and confirm what a caller must know before the call is there."
+  - "Change descriptions and limits: the record requires a list of each rule taken out of the skill with where it now stands or why it is deleted. Where does the committed change provide it, and are the commit messages accurate about what moved and what was dropped?"
+  - "Do the moved rules agree with each other and stand in one place: `board-entry-types-spec.md` `Paths and waits` against `beam-triage-spec.md`, the draft-offer stencil and the notice text; the notes spec's labels, waits and body rules against its own header and the `board-policy.md` routing lines; the `board-intake-spec.md` claim that each verb's `--help` keeps its payload?"
+  - "The `--help` edits in `internal/boardcli` and the root-row text moved from `list` help to `doc.go`: is each statement true of the code (fast-lane queue order, merge carrying issues, note waits, tent refusal, prune and done status), and does the move to `doc.go` leave a caller without something they need before the call?"
+  - "Do the examples and short statements left in the skill match the verbs' accepted payloads and behaviour, including positional forms such as `get T4` and `promote B2`, the `merge` payload, and the handle and label rules?"
+---
+
+The answer key is the decision record's Goal section alone; the run has no plan.
+The diff is mostly text, so the main risk is a rule lost or left out of reach of a session that needs it.
