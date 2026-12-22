@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -728,6 +728,22 @@
       "output": "",
       "at": "2026-12-22T16:07:09Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/summary.md",
+      "at": "2026-12-22T16:20:08Z",
+      "started_at": "2026-12-22T16:07:11Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-22T16:07:11.784193833Z",
+          "end": "2026-12-22T16:15:30.430027828Z"
+        }
+      ],
       "block": "Arras"
     }
   ],
