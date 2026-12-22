@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 15:35 UTC; every age below is as of then.
+Rendered 2026-12-22 15:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -25,11 +25,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Approved lym machines run each other's gate tier runs](project-peer-machines.md) (0)
 
-[`peer-machines`](design-peer-machines.md) · Age 6d · Owner `neve`
+[`peer-machines`](design-peer-machines.md) · Age 7d · Owner `neve`
 
 ## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (1)
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 11m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 13m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -37,7 +37,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 1h<br>11m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 1h<br>12m | shuttle, gate, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -55,7 +55,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T17 | **Driver liveness record kept fresh during a long tool call** | [`dobby-pass-wave-followup-b9e723`](design-dobby-pass-wave-followup-b9e723.md) | darn · solid | T5<br>T14<br>T3<br>T39<br>T6<br>T15 |  |  | 2d<br>12m | dobby, batten |
+| T17 | **Driver liveness record kept fresh during a long tool call** | [`dobby-pass-wave-followup-b9e723`](design-dobby-pass-wave-followup-b9e723.md) | darn · solid | T5<br>T14<br>T3<br>T39<br>T6<br>T15 |  |  | 2d<br>13m | dobby, batten |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (1)
 
@@ -65,7 +65,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Plan-Bouncer | neve | `B [2]` | 3d<br>3d | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Dependency-Await | neve | `A [1]` | 3d<br>3d | testkit |
 
 ## [P0 Root: entries under no project](project-root.md) (18)
 
@@ -76,7 +76,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 15m<br>15m | board, docs |
+| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 17m<br>17m | board, docs |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
@@ -101,7 +101,7 @@ Owner `neve`
 | T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T3<br>T39<br>T2 |  |  | 2d<br>2d | landing, gate, loom |
 | T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T3<br>T2 |  |  | 2d<br>2d | gate, loom, dotnet |
 | T9 | **Gate peer start and the boot unit on an accepted hub** | [`machine-start-fa-followup-a9db22`](design-machine-start-fa-followup-a9db22.md) | darn · light | T2 |  |  | 2d<br>2d | farm |
-| T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T12<br>T5<br>T3<br>T39<br>T6 |  |  | 2d<br>12m | dobby, fabric |
+| T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T12<br>T5<br>T3<br>T39<br>T6 |  |  | 2d<br>13m | dobby, fabric |
 
 ### Layer D (1)
 
