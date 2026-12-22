@@ -45,3 +45,9 @@ Rationale: (1) 'Change nothing else: no clean-up, no rewording' and 'Every gate 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling parent-83e0e4 -->
+- Ruled by parent on 2026-12-22, on finding F1: Accept the rewording of the two doc comments as committed in 0dcef2050: the meaning is unchanged and the comment lint admits no break in the original words.
+<!-- /lym:ruling parent-83e0e4 -->
