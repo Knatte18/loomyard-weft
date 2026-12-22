@@ -44,7 +44,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | Darn-Write | neve | `B [2]` | 59m<br>59m | shuttle, git, cli, docs |
-| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | PR-Review | neve | `B [2]` | 59m<br>59m | cli, docs |
+| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | landing · Finalize | neve | `B [2]` | 59m<br>59m | cli, docs |
 | T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | halted · Finalize | neve | `B [2]` | 59m<br>59m | gate, cli, docs |
 
 ### Layer A (1)
@@ -151,4 +151,4 @@ Owner `neve`
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>58m | lint, docs |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>59m | lint, docs |
