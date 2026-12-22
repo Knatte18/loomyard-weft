@@ -29,8 +29,8 @@ If a hook sees it, build a Codex web hook and a `WebLookupParser` for Codex; if 
 
 ## Under tenter
 
-A tented Codex session reaches no model API under the starting network section in `docs/tenter-network.md`:
-it holds only the `anthropic`, `github` and `github-api` trusted routes.
+A tented Codex session reaches no model API under the shipped network policy (`internal/tenting/agentpolicy/grants.yaml`):
+its one trusted route is `anthropic`.
 A Codex session under tenter needs:
 
 - a `chatgpt` trusted route to the Codex backend, with the headers and allow patterns the Codex CLI sends;
