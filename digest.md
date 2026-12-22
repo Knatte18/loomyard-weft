@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:48:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:57:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-out-3-code-runs
+
+- 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## tent-out-1-exits
 
@@ -42,11 +48,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T23 test-cut-landing-second-round
 
 - 12-22 15:39 board-write by ly:orch: created T23 test-cut-landing-second-round (task), because Operator 2026-12-22: the test cut shall cut; Weaver takes no added cards, so the second cut is its own task
-
-## tent-out-3-code-runs
-
-- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
-- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T21 tent-out-5-rest
 
