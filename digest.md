@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:54:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:04:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 landing-fabric-gate-bench
+
+- 12-22 17:04 board-write by ly:orch: created T10 landing-fabric-gate-bench (task), because The operator asked on 2026-12-22 for a bench of the gates of T16 before and after it, before T7 is released
 
 ## T7 landing-fabric-cut
 
