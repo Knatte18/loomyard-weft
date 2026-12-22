@@ -40,6 +40,11 @@ so the `Describe` writer reads it in the task branch's diff and copies the figur
 22 — fabriccli-cut — cut fabriccli's narrow tests, cap its builder calls and update the inventory's preamble
 23 — gitrepo-cut — cut gitrepo's per-operation tests, put its builders on the rig and cap its builder calls
 24 — measure-after — record each package's after figures
+25 — landingshed-second-cut — cut landingshed's remaining tests a row or flow step can hold, by the amending entry's rules
+26 — pairteardown-second-cut — cut pairteardown's remaining tests a row or flow step can hold, by the amending entry's rules
+27 — fabriccli-second-cut — cut fabriccli's remaining tests a row or flow step can hold, by the amending entry's rules
+28 — gitrepo-second-cut — cut gitrepo's remaining tests a row or flow step can hold, by the amending entry's rules
+29 — measure-after-second-cut — measure the after figures again and state the test lines against the before total
 
 ## Shared Decisions
 
