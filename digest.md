@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:38:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:38:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-out-3-code-runs
+
+- 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T21 tent-out-5-rest
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T20 tent-out-4-sessions
 
 - 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## T19 tent-out-3-code-runs
-
-- 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T18 tent-out-2-machine
 
