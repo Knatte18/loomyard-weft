@@ -1,20 +1,14 @@
 {
   "stop": {
-    "id": "20261222T153722.127029541Z-7",
+    "id": "20261222T160254.808022943Z-8",
     "stop_key": {
-      "current_producer": "Weave",
-      "history_length": 40,
-      "state": "blocked"
+      "current_producer": "Plan-Burler-Review",
+      "history_length": 41,
+      "state": "paused"
     },
-    "history_index": 39,
-    "class": "unnamed",
-    "facts": {
-      "class": "unnamed",
-      "settle": "operator",
-      "halts_at_row": 3,
-      "halt": "Weave/20261222T153722.127029541Z-7"
-    }
+    "class": "pause",
+    "facts": {}
   },
-  "open": true,
-  "opened": 7
+  "open": false,
+  "opened": 8
 }
