@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## model-bench-sonnet-5-6
 
+- 12-22 13:26 settle by ly:RELAY: handed question #10684 on to ly:orch, because the answerer escalated: The question needs the hub orch: pinning account B on the pairs, sending the start signal to both runs, and either lifting account B's session admission rule or starting anyway. The record gives the pin and the signal to the orch ('The orch pins account B and tells this run and its sibling to start together', decision record line 46; also line 14). It says nothing about the rule that limits how many sessions B admits, and that and the sibling run's state need a view of the account and across runs. The asker reports B at 86% of its week at 14:23 (round stop 96%), B admitting no session now because it has no measured rate and already holds 2 sessions, and pairs model-bench-sonnet-5-6-b1 and -b2 ready with nothing started (prompt sha256 c5cc3337c13f). Please pin B on both pairs, decide on the four simultaneous bench sessions, and send the start signal to ly:model-bench-sonnet-5-6:darn and ly:model-bench-5-6:darn together.
 - 12-22 13:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
