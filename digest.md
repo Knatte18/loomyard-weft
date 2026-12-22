@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:37:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:38:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## session-prices-and-spans
 
+- 12-22 14:38 settle by ly:RELAY: relayed ly:orch's answer to question #10801 to ly:session-prices-and-spans:darn, because the orch answered the forward of the question
 - 12-22 14:37 settle by ly:orch: hold: Its verify gate needs the farm, which is off until the operator is home; never run it with --host local
 - 12-22 14:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:37 settle by ly:RELAY: handed question #10801 on to ly:orch, because the answerer escalated: The question asks for a step only the operator can take: connect a farm to the farm listener of peer septim, from the farm machine or a shell there, so that the darn verify gate of session-prices-and-spans can run again. The run reports that go vet passed, no tier1 test ran and there is no code finding to fix. Neither the board entry nor the decision record says anything about farms, so the records give nothing to answer with.
