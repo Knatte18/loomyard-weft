@@ -1,6 +1,6 @@
 # Revert the landing, fabric and git test cut
 
-`revert-landing-fabric-cut` · Task · enhancement, testkit, landing, fabric, git · landing · Finalize
+`revert-landing-fabric-cut` · Task · enhancement, testkit, landing, fabric, git · done
 
 ## Goal
 
