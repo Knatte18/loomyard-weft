@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  F1 is the round's one decision finding, and the board entry's rules answer it: accept the gap, build no repair.
+  The finding's facts hold at the merge base 5afef6179.
+  A confined launch's Cmd and ResumeCmd both lead with the export of the claude-tent directory,
+  whose login holds a token no provider accepts.
+  At that base, reviveLine in internal/shuttleengine/tenter.go with the switch off also returned the unwrapped, filtered line,
+  so Revival now does what a revival with `shuttle.tenting` false did.
+  The entry asks for exactly that, and says to build nothing in the removed part's place, which rules out option (b).
+  The ruling leaves the fixer no work: the later Describe row and the landing message carry the limit.
+  The round has no BLOCKING finding, no refusal and no red live gate, and its fixer reports F2 to F8 fixed.
+  I read those fixes in the fixer's report and Revival's test in the tree, and ran no gate myself.
+verbs:
+  - |-
+    lym loom circling accept tent-out-4-sessions --why "F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap and build no repair: a tented Claude strand of an older build, revived from its stored pane line, keeps the old `claude-tent` config directory, whose stand-in login the provider refuses, as it did with `shuttle.tenting` false, so such a strand is started anew; the change description names this limit where it says older state still works.
