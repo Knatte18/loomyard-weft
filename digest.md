@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T17:11:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 revert-landing-fabric-cut
+## revert-landing-fabric-cut
 
+- 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
 - 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
 - 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
 
