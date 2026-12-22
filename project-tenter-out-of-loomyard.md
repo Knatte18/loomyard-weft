@@ -1,9 +1,9 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 16:02 UTC; every age below is as of then.
+Rendered 2026-12-22 16:03 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 38m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 39m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -17,18 +17,18 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | Darn-Write | neve | `A [1]` | 25m<br>25m | shuttle, git, cli, docs |
-| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | Darn-Write | neve | `B [2]` | 25m<br>25m | cli, docs |
-| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 25m<br>25m | gate, cli, docs |
+| T11 | **Remove the git shim, the strand broker and the requests a tented session sends to the host**<br>• `beam: gate_host local` | [`tent-out-1-exits`](design-tent-out-1-exits.md) | darn · solid | Darn-Write | neve | `A [1]` | 26m<br>26m | shuttle, git, cli, docs |
+| T18 | **Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge**<br>• `beam: gate_host local` | [`tent-out-2-machine`](design-tent-out-2-machine.md) | darn · solid | Darn-Write | neve | `B [2]` | 26m<br>26m | cli, docs |
+| T19 | **Remove the tent around gates, builds, card verifies, drift, the hardener and the rename checks**<br>• `beam: gate_host local` | [`tent-out-3-code-runs`](design-tent-out-3-code-runs.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 26m<br>26m | gate, cli, docs |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | T11<br>T19 |  |  | 25m<br>25m | shuttle, cli, docs |
+| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | T11<br>T19 |  |  | 26m<br>26m | shuttle, cli, docs |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T11<br>T18<br>T19<br>T20<br>T16 |  |  | 25m<br>25m | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T11<br>T18<br>T19<br>T20<br>T16 |  |  | 26m<br>26m | shuttle, git, cli, docs |

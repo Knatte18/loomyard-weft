@@ -573,26 +573,6 @@
       "project": "unattended-nights"
     },
     {
-      "id": 3220,
-      "handle": "F1",
-      "slug": "gitshim-commit-speed",
-      "title": "Faster forwarded commits and reads through the git shim",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "git",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Cut the tenter start per forwarded git write, and the lym binary start per read call",
-      "body": "## Seen\n\nA forwarded commit through the git shim costs about 140–200 ms against 5 ms for the real git.\n`internal/gitshim/doc.go` holds the measurements.\nNearly all that is left is the one tenter start the broker makes for the host git of each forwarded write.\nA passed read call such as `git rev-parse HEAD` costs 14 ms against 1 ms, since the shim starts the whole lym binary.\n\n## Idea\n\n1. A long-lived confined git worker (recommended): the strand broker keeps one tenter process up per hub or worktree,\n   and sends each forwarded write to it, so no write pays a tenter start.\n   A commit could come down to about 10–20 ms.\n   The worker must restart when the host git policy changes, and be cleaned up with its hub or worktree.\n2. One tenter start per forwarded operation: fold every host git step of one operation, such as stage then commit, into one start.\n   Part of this landed: the host's three starts per commit became one.\n3. A faster tenter start: shorten tenter's own start-up.\n   That work is tenter's and is asked of `ten:orch`.\n\nFor read calls, the shim script could pass the commonest read forms straight to the real git,\nor the shim could be a small binary of its own, so a read call stops paying the start of the whole lym binary.\n",
-      "created": "2026-12-20T10:42:08Z",
-      "revised": "2026-12-20T10:42:08Z",
-      "parked": "Operator parked it: the shim's cost is a few seconds per run, not a priority now"
-    },
-    {
       "id": 3221,
       "handle": "U1",
       "slug": "step-dobby-pass-wave-c2-73038ac1",
