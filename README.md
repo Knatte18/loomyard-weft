@@ -55,7 +55,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T11<br>T20<br>T7 |  |  | 1h<br>0m | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T11<br>T20<br>T7 |  |  | 1h<br>1m | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -83,7 +83,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Revert the landing, fabric and git test cut**<br>• Takes commit 77ef2fb2f back out of main, before the work is redone.<br>• `beam: gate_host local` | [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md) | darn · light | Drift-Baseline | neve |  | 1m<br>1m | testkit, landing, fabric, git |
+| T7 | **Revert the landing, fabric and git test cut**<br>• Takes commit 77ef2fb2f back out of main, before the work is redone.<br>• `beam: gate_host local` | [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md) | darn · light | Drift-Await | neve |  | 1m<br>1m | testkit, landing, fabric, git |
 
 ### Layer A (1)
 
