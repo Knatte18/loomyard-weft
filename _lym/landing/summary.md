@@ -46,7 +46,7 @@ After figures for live processes need this change installed, so none were taken.
 `TestObjectStore_ReleaseReturnsPackIndexMemory` gives the before and after for the holder the change cuts.
 After a read of a repository whose pack holds 100,000 blobs, the index held 3,023–3,027 KiB live.
 After the idle release, the live heap went from 1,605 KiB before the read to 1,612 KiB.
-After `ReleaseObjectMemory`, it fell to 1,623 KiB.
+After `ReleaseObjectMemory`, the live heap was 1,623 KiB, within the test's 1 MiB of its own figure before the read.
 
 ## Design decisions
 

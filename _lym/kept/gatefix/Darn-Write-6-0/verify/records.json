@@ -1,0 +1,13 @@
+[
+  {
+    "strandGuid": "826762b4280fadd97c0d90c9c66a857f",
+    "sessionId": "6a1f11e3-e6b2-499e-b86c-5b2e6cf854d2",
+    "engine": "claude",
+    "spawnedAt": "2026-12-20T11:09:50Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/.lym/shuttle/9b87dd6df818aa8806495528266f6d31",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/.lym/shuttle/9b87dd6df818aa8806495528266f6d31/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/lym-long-lived-heap-cut/_lym/kept/gatefix/Darn-Write-6-0/verify/reply-1.md"
+  }
+]
