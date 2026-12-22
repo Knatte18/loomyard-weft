@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:35:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:36:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## model-bench-sonnet-5-6
 
+- 12-22 13:36 settle by ly:RELAY: batched the held-turn notice #10706 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
 - 12-22 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #10700 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:35 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:34 settle by ly:RELAY: handed question #10700 on to ly:orch, because the answerer escalated: The asker needs the round 2 start signal, which the records reserve to the orch: before each round the run mails ly:orch that both pairs are ready and waits, and "The orch pins account B and tells this run and its sibling to start together" (decision-record.md, "Start signal", lines 45-46; same text in the board entry). Giving it needs a view across runs and of an account (the sibling run model-bench-5-6 and account B's pin). Asker's report to relay: round 2 is ready, model-bench-sonnet-5-6-b1 (Sonnet 5.5) and -b2 (Sonnet 5.6), both on code c06e3ae0b with the records of 0c58d093726, reviewer medium, fan review-code; account B reads 86% used, under the record's 96% stop (line 48); round 1 diffs are saved in its worktree. Round 1, one session each: Sonnet 5.5 366 s, 133 output tokens/s, 37,289 tokens, $1.47; Sonnet 5.6 303 s, 175 output tokens/s, 43,595 tokens, $1.56; no session was queued and both transcripts show only the model asked for. Both judges run after round 2, at the same time.
