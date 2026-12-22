@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T14:23:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 decision-rule-at-describe
+## decision-rule-at-describe
 
+- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
 - 12-22 14:23 board-write by ly:orch: changed T7 decision-rule-at-describe: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: recipe none → darn, touches, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 - 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
