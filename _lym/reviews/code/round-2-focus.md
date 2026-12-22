@@ -1,0 +1,8 @@
+---
+round: 2
+focus:
+  - "Caller-less code: does any production function, method, type or constant still stand with no path from a main package after this cut? Look at what `internal/shuttleengine` and `internal/tenting` held for the removed broker, host git and shim routes, including `Runner.RelaunchUnderAccount` (internal/shuttleengine/accountrelaunch.go) and `Confinement.StartLimit` (internal/tenting/tenting.go), and at anything that loses its last caller when such code is deleted, along with its package doc and audit-table mentions."
+  - "Leftovers and stale text: do code comments, current docs and PATTERN files still describe the removed broker, host git, `gitshim` or `shim` state, and does code remain that served only them? Look at `runBoardPull` (internal/fabricengine/hubpull.go), docs/design/gui/spec.md, the opening line of pattern/PATTERN-lym-files.md, the package tree in docs/overview.md and the `ConfigEntries` doc comment (internal/gitrepo/refscan.go)."
+  - "Change description (_lym/landing/summary.md): is it true of the code? Settle what `lym reed down`, `lym batten cancel` and a pair's teardown do inside a tent where the terminal server's socket is blocked (`Engine.Down`, `pairSessionLive` in internal/battencli/cancelcmd.go), and what happens to `git` in a session started at `shim` that is still running, resumed or revived once the new binary is installed."
+  - "Change description, `## Not run`: does it account for every changed test the latest passing verify call did not run, among them `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` and `TestShuttleStop_RemoveStrandOnlyInAllowedPackages` in cmd/lym?"
+---
