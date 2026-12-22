@@ -37,7 +37,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 1h<br>12m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 1h<br>13m | shuttle, gate, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -65,7 +65,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Dependency-Await | neve | `A [1]` | 3d<br>3d | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Drift-Await | neve | `A [1]` | 3d<br>3d | testkit |
 
 ## [P0 Root: entries under no project](project-root.md) (18)
 
