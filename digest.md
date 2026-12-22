@@ -3,27 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T13:39:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## model-bench-sonnet-5-6
-
-- 12-22 13:39 settle by ly:RELAY: batched the held-turn notice #10713 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
-- 12-22 13:36 settle by ly:RELAY: batched the held-turn notice #10706 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
-- 12-22 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #10700 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:35 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:34 settle by ly:RELAY: handed question #10700 on to ly:orch, because the answerer escalated: The asker needs the round 2 start signal, which the records reserve to the orch: before each round the run mails ly:orch that both pairs are ready and waits, and "The orch pins account B and tells this run and its sibling to start together" (decision-record.md, "Start signal", lines 45-46; same text in the board entry). Giving it needs a view across runs and of an account (the sibling run model-bench-5-6 and account B's pin). Asker's report to relay: round 2 is ready, model-bench-sonnet-5-6-b1 (Sonnet 5.5) and -b2 (Sonnet 5.6), both on code c06e3ae0b with the records of 0c58d093726, reviewer medium, fan review-code; account B reads 86% used, under the record's 96% stop (line 48); round 1 diffs are saved in its worktree. Round 1, one session each: Sonnet 5.5 366 s, 133 output tokens/s, 37,289 tokens, $1.47; Sonnet 5.6 303 s, 175 output tokens/s, 43,595 tokens, $1.56; no session was queued and both transcripts show only the model asked for. Both judges run after round 2, at the same time.
-- 12-22 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:34 settle by ly:RELAY: started an answerer for question #10700 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10684 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:26 settle by ly:RELAY: handed question #10684 on to ly:orch, because the answerer escalated: The question needs the hub orch: pinning account B on the pairs, sending the start signal to both runs, and either lifting account B's session admission rule or starting anyway. The record gives the pin and the signal to the orch ('The orch pins account B and tells this run and its sibling to start together', decision record line 46; also line 14). It says nothing about the rule that limits how many sessions B admits, and that and the sibling run's state need a view of the account and across runs. The asker reports B at 86% of its week at 14:23 (round stop 96%), B admitting no session now because it has no measured rate and already holds 2 sessions, and pairs model-bench-sonnet-5-6-b1 and -b2 ready with nothing started (prompt sha256 c5cc3337c13f). Please pin B on both pairs, decide on the four simultaneous bench sessions, and send the start signal to ly:model-bench-sonnet-5-6:darn and ly:model-bench-5-6:darn together.
-- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
-- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
-- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
-
 ## model-bench-5-6
 
+- 12-22 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #10709 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:39 settle by ly:RELAY: handed question #10709 on to ly:orch, because the answerer escalated: The asker reports round 1 done and round 2 ready in pairs -b1 and -b2, and waits for the start signal. The decision record's entry `Added after Discussion (parent, 2026-12-22)` says: "Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together." The records do not grant the signal. Giving it needs a view across runs (the readiness of the sibling run `model-bench-sonnet-5-6` and the start of both together), so it is the orch's to send. For the orch, from the asker's message (not checked here): round 1 diffs are committed in f735052ea, not yet tested or judged; round 2 stands on c06e3ae0b with clean trees; B reads 86%, forecast 91%, load 2; the asker asks to be told if a pane is not in view, since each session starts through `lym loom step`.
 - 12-22 13:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
@@ -43,6 +25,25 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
 - 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
+
+## model-bench-sonnet-5-6
+
+- 12-22 13:39 settle by ly:RELAY: batched the held-turn notice #10713 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
+- 12-22 13:36 settle by ly:RELAY: batched the held-turn notice #10706 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
+- 12-22 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #10700 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
+- 12-22 13:35 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:34 settle by ly:RELAY: handed question #10700 on to ly:orch, because the answerer escalated: The asker needs the round 2 start signal, which the records reserve to the orch: before each round the run mails ly:orch that both pairs are ready and waits, and "The orch pins account B and tells this run and its sibling to start together" (decision-record.md, "Start signal", lines 45-46; same text in the board entry). Giving it needs a view across runs and of an account (the sibling run model-bench-5-6 and account B's pin). Asker's report to relay: round 2 is ready, model-bench-sonnet-5-6-b1 (Sonnet 5.5) and -b2 (Sonnet 5.6), both on code c06e3ae0b with the records of 0c58d093726, reviewer medium, fan review-code; account B reads 86% used, under the record's 96% stop (line 48); round 1 diffs are saved in its worktree. Round 1, one session each: Sonnet 5.5 366 s, 133 output tokens/s, 37,289 tokens, $1.47; Sonnet 5.6 303 s, 175 output tokens/s, 43,595 tokens, $1.56; no session was queued and both transcripts show only the model asked for. Both judges run after round 2, at the same time.
+- 12-22 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:34 settle by ly:RELAY: started an answerer for question #10700 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10684 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
+- 12-22 13:26 settle by ly:RELAY: handed question #10684 on to ly:orch, because the answerer escalated: The question needs the hub orch: pinning account B on the pairs, sending the start signal to both runs, and either lifting account B's session admission rule or starting anyway. The record gives the pin and the signal to the orch ('The orch pins account B and tells this run and its sibling to start together', decision record line 46; also line 14). It says nothing about the rule that limits how many sessions B admits, and that and the sibling run's state need a view of the account and across runs. The asker reports B at 86% of its week at 14:23 (round stop 96%), B admitting no session now because it has no measured rate and already holds 2 sessions, and pairs model-bench-sonnet-5-6-b1 and -b2 ready with nothing started (prompt sha256 c5cc3337c13f). Please pin B on both pairs, decide on the four simultaneous bench sessions, and send the start signal to ly:model-bench-sonnet-5-6:darn and ly:model-bench-5-6:darn together.
+- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
+- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
+- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
+- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## test-cut-landing-fabric
 
