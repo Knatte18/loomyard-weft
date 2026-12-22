@@ -800,6 +800,25 @@
       "body": "## What was seen\n\nThe price table in `internal/shuttleengine/claudeengine/pricing.go` has no row for `claude-opus-5-6` or `claude-sonnet-5-6`,\nalthough the `opus` and `sonnet` aliases already run those models.\nIts `claude-sonnet-5-5` row gives a cache read as 0.20 dollars per million tokens, and Anthropic's price page says 0.10.\n\nThe two 5.6 bench reports had to compute their costs from the price page by hand.\n\n## Idea\n\nAdd rows for the two 5.6 models and correct the Sonnet 5.5 cache read, each checked against Anthropic's price page.\nPrices read on 2026-12-22, in dollars per million tokens:\n\n| Model | Input | 1-hour cache write | Cache read | Output |\n| --- | --- | --- | --- | --- |\n| Opus 5.6 | 4 | 8 | 0.20 | 20 |\n| Sonnet 5.6 | 2 | 4 | 0.10 | 10 |\n\nA model the table lacks should also show up as a visible warning where costs are reported, since a new model arrives through an alias with no change here.\n",
       "created": "2026-12-22T13:58:15Z",
       "revised": "2026-12-22T13:58:15Z"
+    },
+    {
+      "id": 3226,
+      "handle": "B3",
+      "slug": "viewer-left-on-empty-shell",
+      "title": "A terminal stays on the empty shell window while its session has a live agent",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "reed",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nEvery reed session has a permanent shell window.\n`lym shuttle run --focus=false` starts an agent in a window of its own and leaves the viewer on the empty shell.\nWhen an agent's window closes, the viewer falls back to that shell too.\n\nOn 2026-12-22 the four bench pairs each opened a desktop terminal that showed only an empty shell while their agents worked.\nThe operator took the agents for not started.\n`lym reed follow` on each session brought the agents into view.\n\n## Idea\n\nA terminal attached to a session does not stay on the empty shell window while the session has a live agent.\n`--focus=false` keeps its purpose, which is not to pull the viewer away from another agent they are watching:\nit moves the viewer only when they stand on the untouched shell window.\nA viewer who typed in the shell stays there.\n",
+      "created": "2026-12-22T13:58:18Z",
+      "revised": "2026-12-22T13:58:18Z"
     }
   ],
   "prime_owner": "neve",
