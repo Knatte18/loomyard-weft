@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:23:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:23:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 dobby-pass-wave-followup-ac39a7
+
+- 12-22 15:23 board-write by ly:orch: changed T15 dobby-pass-wave-followup-ac39a7: depends_on, because Operator 2026-12-22: the tenter label task is dropped
 
 ## tenter-start-label-attribution
 
