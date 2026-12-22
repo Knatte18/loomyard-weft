@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:11:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:11:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 revert-landing-fabric-cut
+
+- 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released
+- 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
+- 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
+- 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
 
 ## T10 landing-fabric-gate-bench
 
@@ -17,12 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
 - 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
-
-## revert-landing-fabric-cut
-
-- 12-22 17:11 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:11 board-write by ly:orch: changed T7 revert-landing-fabric-cut: released, status draft → none, because The operator ordered the revert on 2026-12-22
-- 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
 
 ## T21 tent-out-5-rest
 
