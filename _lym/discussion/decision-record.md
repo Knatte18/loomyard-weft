@@ -32,6 +32,12 @@ The code that task removed must stay removed.
 
 ## Decisions
 
+### Added after Discussion (answerer, 2026-12-22): Revert: a second commit reflows the three over-long restored comments; the dated benchmark line stays
+
+Decision: Yes to both, as recommended. (1) Add a second commit that fixes only the comment lines the lint blocks at internal/gitrepo/pull.go:43, internal/pairteardown/claim_test.go:21 and internal/pairteardown/teardown.go:394: a line break in each of the two doc comments, with the wording unchanged, and a shorter //gitexec:raw line in pull.go that stays on one line beside the call and keeps its reason. No code change, and no other line. (2) Leave docs/benchmarks/test-package-cost-ranking.md:37 as it is.
+
+Rationale: (1) 'Change nothing else: no clean-up, no rewording' and 'Every gate passes' cannot both hold while the lint blocks on restored lines. A comment-only fix confined to the blocked lines is the smallest change that meets the gate and leaves the code as it was before 77ef2fb2f, which the Goal asks for. (2) The line already names internal/landingcore at 77ef2fb2f's first parent, in a dated report, and the revert's tree equals that parent. Editing it would break 'Change nothing else' and make the file differ from the parent by something no landed task changed; 'Nothing names it' is read as covering what 77ef2fb2f added. It rests on: Board entry and decision record, Goal: 'It is reverted whole, and the work is redone from the code as it was before.' Method: 'Change nothing else: no clean-up, no rewording, no new test.' Done when: '`internal/landingcore` is gone, and nothing names it.', 'Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.' and 'Every gate passes.'
+
 ## Constraints
 
 ## Auto-mode assumptions
