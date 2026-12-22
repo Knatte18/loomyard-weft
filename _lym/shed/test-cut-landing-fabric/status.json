@@ -148,9 +148,5 @@
       "reason": "child running → blocked at Weave",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-12-22T14:17:34+01:00"
-  }
+  ]
 }
