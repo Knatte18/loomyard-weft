@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T16:36:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T16:36:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-out-3-code-runs
 
+- 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 16:36 settle by ly:orch: goto Finalize, because The rise comes from the machine, not the change: TestSmokeTentedCallerReachesTheHostOnlyThroughTheBroker skips on Septim, which set the 335-process baseline, and runs on Neve, where runs of other tasks from before this one measured the same 700 processes and 577 git calls; the rise is now stated
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:36 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
