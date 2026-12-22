@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:39:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:39:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## test-cut-landing-fabric
+## T16 test-cut-landing-fabric
 
+- 12-22 15:39 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-22 15:39 settle by ly:orch: decision add: Cards 25 to 29 leave this plan: the second cut is a task of its own, because The finished cards are kept, and the second cut follows at once as a task with the withdrawn cards' text as its body.
 - 12-22 15:37 knock-off by ly:DOBBY: knock-off test-cut-landing-fabric Weave/20261222T153722.127029541Z-7: blocked at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-; way forward: reply here with how to settle it
 - 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
