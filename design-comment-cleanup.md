@@ -2,7 +2,7 @@
 
 `comment-cleanup` · Note · enhancement, lint, docs
 
-Depends on: [`tenting-removal`](design-tenting-removal.md)
+Depends on: [`tent-out-5-rest`](design-tent-out-5-rest.md)
 
 Agents write many comments that say how another package, tool or caller behaves.
 They go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.
