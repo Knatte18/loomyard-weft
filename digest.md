@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## model-bench-5-6
 
+- 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
 - 12-22 13:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
