@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:19:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:19:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 board-skill-without-policy
+## board-skill-without-policy
 
+- 12-22 15:19 run-start by ly:DOBBY: started the run's first pass
 - 12-22 15:19 board-write by ly:orch: changed T7 board-skill-without-policy: released, status draft → none, because The operator asked for its release in chat 2026-12-22
 - 12-22 15:19 board-write by ly:orch: created T7 board-skill-without-policy (task), because The operator approved it in chat 2026-12-22; gates run on Neve since the farm is down
 
