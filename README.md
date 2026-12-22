@@ -112,7 +112,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn |  |  |  | 23m<br>23m | loom, orch |
+| T7 | `draft` **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn |  |  |  | 23m<br>0m | loom, orch |
 
 ### Operator steps (1)
 
@@ -134,7 +134,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
 | E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 23m<br>23m | reed, tender |
-| E3 |  | **Silence scribe's session reminder through scribe's own variable**<br>• Lym sets SCRIBE_NO_SESSION_REMINDER in the sessions it launches, so scribe's hook need not know LYM_STRAND_NAME | [`scribe-reminder-switch`](design-scribe-reminder-switch.md) |  | 3m<br>3m | claude, reed |
+| E3 |  | **Silence scribe's session reminder through scribe's own variable**<br>• Lym sets SCRIBE_NO_SESSION_REMINDER in the sessions it launches, so scribe's hook need not know LYM_STRAND_NAME | [`scribe-reminder-switch`](design-scribe-reminder-switch.md) |  | 4m<br>4m | claude, reed |
 
 ### Features (1)
 
