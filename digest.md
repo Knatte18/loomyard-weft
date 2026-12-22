@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:10:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:11:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 revert-landing-fabric-cut
+
+- 12-22 17:11 board-write by ly:orch: created T7 revert-landing-fabric-cut (task), because The operator decided on 2026-12-22 to revert T16
 
 ## T7 landing-fabric-cut
 
