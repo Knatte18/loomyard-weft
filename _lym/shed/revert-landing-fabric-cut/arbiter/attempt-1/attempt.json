@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-22T18:40:35.334879146+01:00",
+  "deadline": "2026-12-22T19:10:35.334879146+01:00",
+  "strand_guid": "ee0f957434ffb7500129c50bdd66f1cd",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/shed/revert-landing-fabric-cut/drive-reports/drive-envelope-20261222-184034-6641.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/shed/revert-landing-fabric-cut/drive-reports/drive-report-20261222-184034-0d7a.md",
+  "snapshot": {
+    "head": "0dcef2050691d0a18a163863829910094e388e33",
+    "branch": "revert-landing-fabric-cut",
+    "dirty": {}
+  }
+}

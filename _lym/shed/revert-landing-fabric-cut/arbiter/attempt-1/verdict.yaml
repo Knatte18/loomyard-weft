@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  The one decision finding, F1, is already answered in the decision record's `## Rulings` section:
+  the run's parent accepted the rewording of the two doc comments as committed in 0dcef2050.
+  So this verdict lists no ruling of its own.
+  The code agrees with that ruling: neither original sentence has a line end that IsSemanticBreak in internal/commentlint/lint.go admits,
+  the two rewordings keep the meaning, and HEAD differs from 77ef2fb2f's parent only in the three comments of 0dcef2050.
+  F2 and F3 are already fixed in the change description.
+  The round has no open BLOCKING finding, the brief names no red live gate and no refusal, and no fixer work is left, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept revert-landing-fabric-cut --why "F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left."

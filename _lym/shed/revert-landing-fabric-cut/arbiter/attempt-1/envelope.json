@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The one decision finding, F1, is already answered in the decision record's `## Rulings` section:\nthe run's parent accepted the rewording of the two doc comments as committed in 0dcef2050.\nSo this verdict lists no ruling of its own.\nThe code agrees with that ruling: neither original sentence has a line end that IsSemanticBreak in internal/commentlint/lint.go admits,\nthe two rewordings keep the meaning, and HEAD differs from 77ef2fb2f's parent only in the three comments of 0dcef2050.\nF2 and F3 are already fixed in the change description.\nThe round has no open BLOCKING finding, the brief names no red live gate and no refusal, and no fixer work is left, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept revert-landing-fabric-cut --why \"F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/shed/revert-landing-fabric-cut/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/revert-landing-fabric-cut/_lym/shed/revert-landing-fabric-cut/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step revert-landing-fabric-cut --until-stop --arbiter-attempt 1"
+}
