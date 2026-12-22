@@ -1,9 +1,9 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 16:03 UTC; every age below is as of then.
+Rendered 2026-12-22 16:04 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 39m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 40m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
