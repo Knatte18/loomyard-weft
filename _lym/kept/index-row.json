@@ -1,0 +1,17 @@
+{
+  "slug": "model-bench-5-6",
+  "handle": "T10",
+  "title": "Bench Opus 5.6 and Sonnet 5.6 against 5.5 on speed, quality and fan-out",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4ee68c510d97aa3c01af492941404d1cbdd13753",
+  "landing_time": "2026-12-22T14:11:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
