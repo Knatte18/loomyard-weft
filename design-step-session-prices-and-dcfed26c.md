@@ -1,6 +1,6 @@
 # Operator step for session-prices-and-spans, asked in question #10801
 
-`step-session-prices-and-dcfed26c` · Note · user
+`step-session-prices-and-dcfed26c` · Note · user · done
 
 Agent `ly:session-prices-and-spans:darn` of run `session-prices-and-spans` asked, in its question #10801, for a step only the operator can take.
 
