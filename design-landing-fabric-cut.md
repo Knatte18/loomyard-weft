@@ -2,7 +2,7 @@
 
 `landing-fabric-cut` · Task · enhancement, testkit, landing, fabric, git · draft
 
-Depends on: [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md), [`tent-out-5-rest`](design-tent-out-5-rest.md)
+Depends on: [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md), [`tent-out-5-rest`](design-tent-out-5-rest.md), [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md)
 
 ## Goal
 
