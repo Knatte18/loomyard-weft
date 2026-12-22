@@ -1,12 +1,14 @@
 {
-  "current_producer": "Weave",
-  "state": "blocked",
-  "error": "the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-after-second-cut are in no recorded batch; way forward: put the plan's card set back as the recorded partition holds it, or run lym weaver reset to start the run over from the plan it started with; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/23-gitrepo-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
+  "current_producer": "Plan-Burler-Review",
+  "state": "paused",
+  "error": "",
+  "entered_row": "Plan-Burler-Review",
   "pause_requested": false,
+  "pause_reason": "goto to Plan-Burler-Review by orch",
   "activity": {
-    "now": "Weave",
-    "last": "Weave → stuck",
-    "wait": "the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-after-second-cut are in no recorded batch; way forward: put the plan's card set back as the recorded partition holds it, or run lym weaver reset to start the run over from the plan it started with; plan directory /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/reports/23-gitrepo-cut-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
+    "now": "Plan-Burler-Review",
+    "last": "Plan-Burler-Review → goto",
+    "wait": ""
   },
   "history": [
     {
@@ -639,6 +641,14 @@
       "settle": "operator",
       "halts_at_row": 3,
       "halt": "Weave/20261222T153722.127029541Z-7"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-22T15:39:42Z",
+      "by": "orch",
+      "block": "Arras"
     }
   ],
   "product": {
