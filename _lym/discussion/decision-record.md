@@ -99,6 +99,12 @@ State that whole darn runs with their verify gates were not measured, and what s
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-22): This run benches Opus 5.6 against 5.5 only
+
+Decision: This replaces everything in the entry's body but its Limits. The operator split the bench: this run compares only `claude-opus-5-6` with `claude-opus-5-5`. A new sibling run, `model-bench-sonnet-5-6`, does the same for Sonnet. All four models start at the same time from exactly the same starting point.  Follow the body of the sibling's board entry, `lym board get model-bench-sonnet-5-6 --body`, as this run's scope, with these differences: the models are `claude:claude-opus-5-5[medium]` in pair `model-bench-5-6-b1` and `claude:claude-opus-5-6[medium]` in `model-bench-5-6-b2`; the prices are 4 / 8 / 0.20 / 20; the report is `docs/research/model-bench-opus-5-6.md` with its data folder of the same name; the roles in its recommendations also include orch; and this run is the one that writes the shared round 1 prompt and mails its path to `ly:model-bench-sonnet-5-6:darn`.  There is no Python coding task, no `low` effort, no review without a fan, no second review input and no comparison of Sonnet with Opus. The cap is 6 sessions: 2 write, 2 review, 2 judges. Remove the unused pairs `-b3` to `-b9` with `lym fabric remove`. The hub orch pins account B on `-b1` and `-b2`. Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.
+
+Rationale: The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
+
 ## Constraints
 
 ## Auto-mode assumptions
