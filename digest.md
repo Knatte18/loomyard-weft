@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-landing-fabric
 
+- 12-22 15:39 settle by ly:orch: goto Plan-Burler-Review, because Weaver takes no added cards: the plan goes back to its 24 cards, the second cut is its own task
 - 12-22 15:39 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:39 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-22 15:39 settle by ly:orch: decision add: Cards 25 to 29 leave this plan: the second cut is a task of its own, because The finished cards are kept, and the second cut follows at once as a task with the withdrawn cards' text as its body.
