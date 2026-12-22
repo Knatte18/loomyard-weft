@@ -1,6 +1,6 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 17:33 UTC; every age below is as of then.
+Rendered 2026-12-22 17:36 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 2h · Owner `neve`
@@ -23,4 +23,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20<br>T7 |  |  | 1h<br>21m | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20<br>T7 |  |  | 1h<br>24m | shuttle, git, cli, docs |
