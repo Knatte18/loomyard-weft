@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs · starting · Seed-Child
+`board-skill-without-policy` · Task · enhancement, board, docs · starting · Open-Window
 
 The operator approved this change in chat on 2026-12-22.
 
