@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs
+`board-skill-without-policy` · Task · enhancement, board, docs · starting · Worktree-Create
 
 The operator approved this change in chat on 2026-12-22.
 
