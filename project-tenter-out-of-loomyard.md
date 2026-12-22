@@ -1,6 +1,6 @@
 # P2 Remove tenter from Loomyard
 
-Rendered 2026-12-22 18:13 UTC; every age below is as of then.
+Rendered 2026-12-22 18:17 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 2h · Owner `neve`
