@@ -55,12 +55,11 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 47m<br>23m | reed, shuttle, tender, claude |
 
-## Operator steps (2)
+## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
-| U2 |  | **Operator step for session-prices-and-spans, asked in question #10801** | [`step-session-prices-and-dcfed26c`](design-step-session-prices-and-dcfed26c.md) |  | 8m<br>8m |  |
 
 ## Enhancements (3)
 
