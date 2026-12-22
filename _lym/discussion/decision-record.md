@@ -47,4 +47,15 @@ Rationale: All tenting leaves Loomyard, so the code has no later use, and leavin
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - board-pull-host-head-comparison-leftover (class scope, severity MEDIUM, open in rounds 1)
+  - description-running-shim-sessions (class consistency, severity MEDIUM, open in rounds 1)
+  - description-session-ending-verbs-in-tent (class consistency, severity MEDIUM, open in rounds 1)
+  - gui-spec-still-offers-shim (class scope, severity MEDIUM, open in rounds 1)
+  - lym-files-entry-names-removed-exception (class consistency, severity MEDIUM, open in rounds 1)
+  - overview-tree-entries-fused (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
