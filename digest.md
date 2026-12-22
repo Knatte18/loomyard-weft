@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:20:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:21:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 decision-rule-at-describe
+
+- 12-22 14:21 board-write by ly:orch: changed T7 decision-rule-at-describe: handle B1 → T7, kind note → task, status none → draft, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
+- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## E3 scribe-reminder-switch
 
@@ -69,10 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B2 price-table-lacks-5-6
 
 - 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
-
-## B1 decision-rule-at-describe
-
-- 12-22 13:58 board-write by ly:orch: created B1 decision-rule-at-describe (note), because scr:orch reported it on the operator's word in #10745, and the code confirms it
 
 ## test-cut-landing-fabric
 
