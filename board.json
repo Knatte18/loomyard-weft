@@ -723,7 +723,8 @@
         }
       },
       "profile": "solid",
-      "project": "tenter-out-of-loomyard"
+      "project": "tenter-out-of-loomyard",
+      "parked": "operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause"
     },
     {
       "id": 3242,
