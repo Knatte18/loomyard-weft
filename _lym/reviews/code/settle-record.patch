@@ -1,0 +1,739 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 74ea9f984..e8ff67d0c 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -29,7 +29,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/wire.go":              1689,
+ 	"internal/battenshed/innerrun.go":         1222,
+ 	"internal/beamcli/dobbydeps.go":           1123,
+-	"internal/boardcli/cli.go":                1444,
++	"internal/boardcli/cli.go":                1442,
+ 	"internal/boardengine/render.go":          1053,
+ 	"internal/boardengine/store.go":           1148,
+ 	"internal/creelengine/verbs.go":           1337,
+diff --git a/contracts/specs/beam-triage-spec.md b/contracts/specs/beam-triage-spec.md
+index 5a3986571..ce846aa0e 100644
+--- a/contracts/specs/beam-triage-spec.md
++++ b/contracts/specs/beam-triage-spec.md
+@@ -1,7 +1,7 @@
+ # Triage — how the notes of a triage line become tasks
+ 
+ > **Status: Contract — pinned.** This doc is the one triage instruction, for every reader that settles a `[dobby triage]` line or sweep line: the triage agent and the orch alike.
+-> `lym beam triage-rules` prints it. What each entry type becomes, with which recipe and profile, and how notes bundle, is the rule set `lym board entry-types` prints; this doc restates none of it.
++> `lym beam triage-rules` prints it. What each entry type becomes, with which recipe and profile, how notes bundle, and when two tasks overlap, is the rule set `lym board entry-types` prints; this doc restates none of it.
+ 
+ ## The line
+ 
+@@ -35,9 +35,7 @@ Never take a note the line does not list.
+   a group of one note keeps its note, and a bundle keeps one note and folds the others into it.
+ - Name no status in the write that makes a task, so the board drafts it.
+ - Give the task the recipe and profile `lym board entry-types` gives its notes' types.
+-- Give the task `touches` in the same write:
+-  the repository-relative directories or files its change is expected to touch.
+-  Read them from its notes' bodies and the code.
++- Give the task its `touches` in the same write, read from its notes' bodies and the code.
+ - Keep the task in its note's project, for a bundle the kept note's or a merged note's project,
+   or in the project `board.bundled_fixes_project` names for bundled fixes, which `lym config board --print` shows.
+ - Give every write a `"why"` naming the task's notes and the rule that made it.
+@@ -60,8 +58,7 @@ each task comes back to the orch as the autonomy module's draft offer, whose rul
+   every wait its notes' items name,
+   less a task it bundles itself, with each entry its body says must land first,
+   and each still open task released since the line was sent, from another line or a draft offer, that overlaps it.
+-  Two tasks overlap when a path in one's `touches` is equal to or under a path in the other's.
+-  Where either records no `touches`, a wait rests on a shared module label alone.
++  Where either of the two records no `touches`, a wait rests on a shared module label alone.
+   Set the missing `touches` of your own task.
+   Where the other task records none, keep the wait, since a write to a task outside your listing is refused
+   (`triageOutsideRefusal`, reached from `judgeTriageChange` in `internal/boardengine/triageguard.go`).
+@@ -115,7 +112,7 @@ Its prompt lists its notes and the board writes open to it, and the board refuse
+ - A `[dobby triage-agent]` line asks nothing: it reports the tasks the agent made and, where it held the release write,
+   the tasks it released, their `depends_on` set.
+   Every other draft task the agent made comes back to you as the draft offer, and so does each of yours left a draft.
+-- For a task of the triage agent, count every still open released task that overlaps it by the rule above,
++- For a task of the triage agent, count every still open released task that overlaps it by the rule of `lym board entry-types`,
+   whenever it was released, since the line's waits were read when the agent started.
+ - `digest.md` in the Bolt root, or `lym report digest --important`, lists the calls the triage agent took.
+   Override one you disagree with: clear a `triage_skip` with an empty reason, or change, hold or fold back a task it made.
+diff --git a/contracts/specs/board-entry-types-spec.md b/contracts/specs/board-entry-types-spec.md
+index fefb65ea0..bb64ed608 100644
+--- a/contracts/specs/board-entry-types-spec.md
++++ b/contracts/specs/board-entry-types-spec.md
+@@ -1,6 +1,6 @@
+ # Board entry types — what each type of entry becomes
+ 
+-> **Status: Contract — pinned.** This doc is the one statement of what a board entry of each type becomes as a task, with which recipe and profile, and of how notes bundle into tasks.
++> **Status: Contract — pinned.** This doc is the one statement of what a board entry of each type becomes as a task, with which recipe and profile, of how notes bundle into tasks, and of when one task waits on another over the paths both change.
+ > `lym board entry-types` prints it. Every session that makes, promotes, bundles or changes a task follows it; every other text points here and restates none of it.
+ 
+ ## By type
+@@ -14,10 +14,14 @@
+   or whose design needs a Discussion with the operator; otherwise a `darn` task.
+   Making a task of a `feature` note is the `feature-note` row's, which `lym beam autonomy` prints.
+ - `research`: a `darn` task with profile `research`, or profile `driver` for a trial against a real hub.
+-- `sketch`: only its raddle task, made by promoting the Sketch with `lym board promote`.
++- `sketch`: only its raddle task, made by promoting the Sketch with `lym board promote`,
++  which splits the Sketch's decision record into tasks or a project.
+ - `user`: never a task.
+ - Any other type the hub adds: a `darn` task, unless the type's description, which `lym board labels` prints, says otherwise.
+ 
++A `motif` task runs Discussion alone:
++it stores the approved decision record on its entry, lands no code and makes the entry a Sketch.
++
+ Never set recipe `arras`: arras runs only on a part a raddle run files from a motif's stored record.
+ Never set recipe `tapestry`.
+ Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
+@@ -44,3 +48,13 @@ Hand-write `run_settings` review bounds only when no profile fits.
+ 
+ Fewer, larger tasks: one task for notes whose fixes touch the same packages.
+ Notes about different packages stay apart, whatever theme they share.
++
++## Paths and waits
++
++- Give a task `touches` when you make or release it:
++  the repository-relative directories or files its change is expected to touch, read from its body and the code.
++- Two tasks overlap when a path of one is equal to or under a path of the other.
++  A task whose run has started is judged by the paths its branch changed and its plan targets, over its `touches`.
++- When two overlapping tasks wait on the same entry, chain one after the other through `depends_on`.
++  Whenever you set a `depends_on`, check every other task waiting on the same entry for overlap, not only running ones.
++  Where a role's own instructions say which waits to set or leave out, they decide.
+diff --git a/contracts/specs/board-intake-spec.md b/contracts/specs/board-intake-spec.md
+index acc82be5e..ce8f50d9b 100644
+--- a/contracts/specs/board-intake-spec.md
++++ b/contracts/specs/board-intake-spec.md
+@@ -2,7 +2,7 @@
+ 
+ > **Status: Contract — pinned.** This doc is the one statement of which issues intake takes in, who runs it, and how an issue from an account the hub does not trust is vetted.
+ > `lym board intake rules` prints it. The orch, the intake agent and every session with the `ly:board` skill follow it;
+-> the skill keeps the verbs' payloads, and every other text points here and restates none of it.
++> each verb's `--help` keeps its payload, and every other text points here and restates none of it.
+ 
+ ## For every reader
+ 
+diff --git a/contracts/specs/board-policy-notes-spec.md b/contracts/specs/board-policy-notes-spec.md
+index 35cdaf4b3..7032c3be5 100644
+--- a/contracts/specs/board-policy-notes-spec.md
++++ b/contracts/specs/board-policy-notes-spec.md
+@@ -1,13 +1,16 @@
+ # Board policy — notes
+ 
+-> **Status: Contract — pinned.** This doc is the one statement of how a session keeping the board for the operator files, writes and curates a note.
++> **Status: Contract — pinned.** This doc is the one statement of how a session keeping the board for the operator files, writes and curates a note, and of what the labels, waits and body of any entry hold.
+ > `lym board policy notes` prints it. Every other text points here and restates none of it.
+ 
+ - File a proposal as a note at once.
+ - One finding per note, as what was seen plus the idea.
+   A finding that repeats an existing note, or corrects its subject, goes into that note;
+   any other is its own note, even when its work overlaps another entry.
+-- A note waiting for another entry, such as a running task, names it in `depends_on`.
++- Beside its type label, an entry carries the label of each module its work touches;
++  one that spans the whole tool takes the modules its work would change first.
++- An entry waiting for another, a note as well as a task, names it in `depends_on` and never in its brief or body,
++  since a wait written as prose goes stale once the other entry lands.
+   An entry of a hub `lym creel hubs` lists is named `<hub shortname>:<slug>`, such as `ten:standing-approval`.
+   A wait on something that is no board entry, such as a release tag, names the entry that makes it.
+ - A note of type `user` is a task for the operator: a step only they can take and can take now,
+@@ -23,6 +26,7 @@
+   A rebuilt stand-in stays, marked as rebuilt with its source, until its kind's contract test records it again.
+ - A body holds only the current design, and must work without the hub's config.
+   When something newer replaces part of it, rewrite the body in one write, dropping what was replaced.
++  It renders as markdown, where a single newline is a soft break, so lay it out with headings and lists.
+ - Set a priority only when the operator names one.
+ - Where the `note-to-task` or `note-remove-merge` row of `lym beam autonomy` reads `operator`,
+   keep triage drafts off the board: show a curation proposal in chat, its draft in `.scratch/`,
+diff --git a/contracts/specs/board-policy-tasks-spec.md b/contracts/specs/board-policy-tasks-spec.md
+index d0d2227b7..eaef7ec3c 100644
+--- a/contracts/specs/board-policy-tasks-spec.md
++++ b/contracts/specs/board-policy-tasks-spec.md
+@@ -1,7 +1,8 @@
+ # Board policy — tasks
+ 
+ > **Status: Contract — pinned.** This doc is the one statement of when a session keeping the board for the operator makes, promotes, bundles or releases a task.
+-> `lym board policy tasks` prints it. What each entry type becomes as a task, with which recipe and profile, is `lym board entry-types`'s.
++> `lym board policy tasks` prints it. What each entry type becomes as a task, with which recipe and profile, and which tasks wait on each other over shared paths, is `lym board entry-types`'s.
++> What a task's labels, waits and body hold is `lym board policy notes`'s.
+ > Every other text points here and restates none of it.
+ 
+ - Where the `note-to-task` row of `lym beam autonomy` reads `module`, bundle, promote or skip a note of a step that row covers
+diff --git a/contracts/specs/specs.go b/contracts/specs/specs.go
+index 3949e54fd..e0ab8e943 100644
+--- a/contracts/specs/specs.go
++++ b/contracts/specs/specs.go
+@@ -86,7 +86,7 @@ var TwillLensReportSpec []byte
+ var RaddleProposalSpec []byte
+ 
+ // BoardEntryTypesSpec is the shipped-default rule set for what each board entry type becomes as a task.
+-// It names the recipe and profile of each type and the bundling rule,
++// It names the recipe and profile of each type, the bundling rule and the rules on paths and waits,
+ // and every session that makes, promotes, bundles or changes a task reads it through `lym board entry-types`.
+ //
+ //go:embed board-entry-types-spec.md
+@@ -98,7 +98,7 @@ const BoardEntryTypesSpecName = "board-entry-types-spec"
+ // The board policy's topics: the rules a session keeping the board for the operator follows, one spec per step.
+ // The board-policy skill names each topic's verb, and any other reader prints a topic through `lym board policy <topic>`.
+ var (
+-	// BoardPolicyNotesSpec is how a note is filed, written and curated.
++	// BoardPolicyNotesSpec is how a note is filed, written and curated, and what any entry's labels, waits and body hold.
+ 	//
+ 	//go:embed board-policy-notes-spec.md
+ 	BoardPolicyNotesSpec []byte
+diff --git a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+index 19dd15b16..9269db135 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
++++ b/contracts/stencils/autonomy/autonomy-kind-draft-offer.md
+@@ -1,8 +1,7 @@
+ A draft offer: one line per draft that stands under no park and could be released,
+ a draft task or a project with its draft member tasks.
+ Each line names what each task depends on, and the tasks that overlap it and run or stand released.
+-Two tasks overlap when a path of one is equal to or under a path of the other:
+-a task's `touches`, or a started run's own changed paths and plan targets.
++`lym board entry-types` says when two tasks overlap.
+ Where either records no paths, the line names the other task on a shared module label alone.
+ Take each draft the offer lists on its own by the rules below.
+ A draft stands as a draft for a reason, so release it only when your reading finds no operator hold.
+diff --git a/docs/overview.md b/docs/overview.md
+index e26ffaad1..bb0a54bf0 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -640,7 +640,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The priority orders the entry first or last within its section.
+   A task may name a run profile in its `profile` field,
+   and `lym board profiles` prints the hub's profiles with their settings and each recipe's default profile.
+-  `lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile.
++  `lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile,
++  and for when one task waits on another over the paths both change.
+   The board refuses a `bug` or `enhancement` task on recipe `motif` with no `motif_reason`.
+   Agents use the board through the `ly:board` skill.
+   A session keeping it for the operator follows the `board-policy` skill:
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index e48ded1aa..33d8f361f 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -291,7 +291,7 @@ new slug in place of the old one. No entry's revised date changes.
+ Refused, with nothing written, for an absent entry, an entry held by a run, and a target that is
+ empty, too long or already an entry's slug.
+ Body and brief text is never rewritten: "mentions" lists the entries whose body or brief still name
+-the old slug as a whole word, the renamed entry included, and is [] when none does.
++the old slug as a whole word, the renamed entry included, to fix by hand, and is [] when none does.
+ A discussed entry's decision record file moves with it. When that step fails after the write, the entry
+ is renamed and the verb reports the error beside "task" and "mentions": "rename moved the entry but not its decision record" names the
+ record file left at the old slug's name, which the entry's next Discussion approval stores again under the
+@@ -347,7 +347,7 @@ Example:
+ 		Short:       "remove the done tasks, clearing finished work off the board",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Without --apply, prune is a read-only dry run: it prints the slugs it would remove and changes nothing.
+-With --apply it removes every task whose status is done, strips the removed slugs from the remaining tasks' depends_on, and prints the removed slugs.
++With --apply it removes every task whose status is done, which a task's landing sets, strips the removed slugs from the remaining tasks' depends_on, and prints the removed slugs.
+ It also removes the raddle store of every Sketch whose own entry and filed entries are all off the board, and prints those Sketches as "raddle_stores".
+ Takes no payload. The output carries "applied": true or false.
+ 
+@@ -467,7 +467,7 @@ Example:
+ 		Short:       "move a released task to another place in the queue its worktree starts tasks in",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Move a released task, a task with no status, to another place in its parent's release queue.
+-A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first.
++A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first. A fast-lane project with no run going has its ready tasks start ahead of the rest, after an open front task and never past the cap on runs.
+ "lym board list" shows each released task's place as "queue", counted within its parent_beam.
+ A task a dependency, an owner or a hold keeps waiting keeps its place, and starts ahead of later releases once nothing holds it.
+ "before" or "after" names the task to stand next to, by slug, handle or id, from the same queue; "to" is "first" or "last".
+@@ -654,7 +654,7 @@ Optional fields:
+   "status"     string — lifecycle status
+   "kind"       string — "task", "note" or "project", default "note"
+   "labels"     array  — replaces the list; a task needs a type label, a note exactly one
+-  "recipe"    string — "darn", "tapestry", "hardener" or "motif", or ` + boardKeyName("default_recipe") + `
++  "recipe"    string — "darn", "tapestry", "hardener" or "motif"; default ` + boardKeyName("default_recipe") + `
+   "priority"   string — a note's "high", "normal" or "low"; "normal" clears it
+   "short_name" string — display label; default the slug
+   "issues"     array  — hub issue numbers
+@@ -1005,10 +1005,8 @@ then the compact one-line-per-task listing (handle, kind, priority, age, time si
+ "project <slug>" for an entry under a project, the account, "after <names>" of unmet dependencies (ten:T3 is another hub's),
+ "q<n>" for a released task's place in its release queue, [status]) instead of JSON; errors stay JSON.
+ A released task's "queue" is its 1-based place in its parent's release queue; "lym board queue" moves it.
+-An entry's "pending" lists its dependencies not yet met, a note's included.
+-An entry's "project" is the slug of its project, absent when it has none.
+-Without --label or --project, the --text listing shows the root project, the prime, as a P0 row with slug root
+-before the first project, note or done entry, and last under --sort; the JSON "tasks" array holds no root row.
++An entry's "pending" lists its dependencies not yet met, a note's included, and its "project" is the slug of its project, absent when it has none.
++Its "parked" is the reason of the park it stands under, its own or its project's, and "parked_by" the entry carrying that park; a --text row ends with either.
+ An entry's "parent_beam" is the slug of the beam above it, "root" when the prime is its parent.
+ --project <slug> keeps only that project's members, open and done, and refuses a slug that names no project;
+ --project root keeps the entries under no project or a project not on the board.
+@@ -1060,7 +1058,7 @@ Examples:
+ 			return 0
+ 		}),
+ 	}
+-	listCmd.Flags().BoolVar(&listText, "text", false, "print the compact one-line-per-task listing instead of JSON")
++	listCmd.Flags().BoolVar(&listText, "text", false, "print the compact one-line-per-task listing instead of JSON; its P0 row, shown without --label or --project, is the root project, the prime, and is absent from the JSON")
+ 	listCmd.Flags().StringVar(&listSort, "sort", "", "order by date instead of README order: age (oldest first) or revised (longest unrevised first)")
+ 	listCmd.Flags().StringArrayVar(&listLabels, "label", nil, "keep only entries carrying this label; repeatable, all must match")
+ 	listCmd.Flags().StringVar(&listProject, "project", "", "keep only the members of this project, or with root the entries under no project or a project not on the board")
+@@ -1098,7 +1096,7 @@ Fields:
+     "handle" string      — task handle, such as T4 (one of slug, id or handle)
+     "status" string|null — new status; null releases a draft task
+ 
+-A task the merge creates is "draft", and a "set_status" of null releases it.
++A task the merge creates is "draft", and a "set_status" of null releases it. The upserted entry takes over the removed entries' issues, after its own, whether or not the payload names "issues".
+ 
+ Flag:
+   --body-file <path>  read the upsert's "body" from the file, or from stdin when the path is "-"; every other field still comes from the payload.
+@@ -1211,7 +1209,7 @@ Example:
+ 		Short:       "replace a task's or note's depends_on list",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Replace the full depends_on list for a task or a note wholesale.
+-A note's depends_on names what it waits for on the board; promote keeps it.
++A note's depends_on names what it waits for on the board; promote keeps it. An entry that waits on a note waits until the note becomes a task and lands, or is removed; a note of type user also meets the wait once its status is done.
+ An absent "depends_on" is an error; an explicit [] clears the list.
+ The "notice" names siblings sharing a new depends_on and paths, or labels where touches are missing.
+ 
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 8a61d2d3b..d0e07f632 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -41,6 +41,9 @@
+ // `list` names the machine that owns the hub's prime as `prime_owner`.
+ // `list` carries each released task's place in its parent's release queue as `queue`, and `queue` moves a task in it.
+ // The release queue is the order its parent starts tasks in.
++// Without `--label` or `--project`, `list --text` shows the root project, the prime, as a P0 row with slug root.
++// The row stands before the first project, note or done entry, and last under `--sort`.
++// The JSON `tasks` array holds no root row.
+ // `get` on a project carries its `members`, open apart from done, read from each entry's `project` field.
+ // `list --project <slug>` keeps only that project's members, `root` naming the entries under no project,
+ // and those whose project names no project on the board.
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index 98f61810d..5054869e3 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -124,13 +124,13 @@ A new note carries the issue's configured labels and needs exactly one type labe
+ issue to the entry's body and issues list. Either way the issue's comments, oldest first and without
+ lym's own import pointers, are carried in the body. An issue an entry already records is a no-op that prints the
+ recording entries and touches nothing on GitHub. A success prints slug, issue, labels and dropped.
+-The board is written before GitHub; when the comment or close then fails, the error carries the
+-printout and the "close" payload to run.
++The board is written before GitHub; when the comment or close then fails, or the call runs inside a tent,
++the error carries the printout and the "close" payload to run.
+ An issue whose body is blank adds "empty_body": true, and one that names files under ` + lymdirs.DotLymDirName + `/ adds
+ "local_paths"; the entry body carries an import note for each.
+ An issue or comment by an account neither the hub's own nor in ` + boardKeyName(boardengine.IntakeTrustedLoginsKey) + ` is refused until the
+-operator vets it: then "vetted_comments", the number of comments the operator read, imports it. Only the operator
+-passes it, or an orch on the operator's word. Another number of comments on the issue refuses the import.
++operator vets it: then "vetted_comments", the number of comments the operator read, imports it. Only the operator,
++or an orch on their word, passes it. Another number of comments on the issue refuses the import.
+ From the intake agent's strand only an issue of the strand's listing is imported, into a note.
+ 
+ Examples:
+diff --git a/internal/boardcli/picklists.go b/internal/boardcli/picklists.go
+index f8538a7a4..22fcc846a 100644
+--- a/internal/boardcli/picklists.go
++++ b/internal/boardcli/picklists.go
+@@ -27,6 +27,8 @@ func pickListCommands(config *boardengine.Config, profiles func() (runprofile.Pr
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Print the type labels and the other labels configured in board.yaml, each list in file order
+ with its descriptions. An empty list prints as []. Takes no payload.
++Every board also has the types user, for a step only the operator can take, and sketch, which only lym writes.
++Add a label with "lym config board --set labels.<name>=<description>", or edit both maps with "lym config board".
+ 
+ Output:
+   {"ok":true,"types":[{"label":"bug","description":"..."}],"labels":[{"label":"quarry","description":"..."}]}
+@@ -72,9 +74,10 @@ Example:
+ 	}
+ 
+ 	entryTypesCmd := specverb.Command("entry-types",
+-		"print the rule set for what each entry type becomes as a task, with which recipe and profile",
++		"print the rule set for each entry type's task, recipe and profile, and for paths and waits",
+ 		`Print the hub's copy of the rule set for what a board entry of each type becomes as a task:
+-its recipe and profile, the profiles to choose from, and how notes bundle into tasks.
++its recipe and profile, the profiles to choose from, how notes bundle into tasks,
++and when one task waits on another over the paths both change.
+ Every session that makes, promotes, bundles or changes a task follows it.
+ The rule set is the spec `+specs.BoardEntryTypesSpecName+`, read at call time from the hub's specs directory.
+ It prints as markdown, not JSON; an error prints as JSON. Takes no payload.
+diff --git a/internal/boardcli/policy.go b/internal/boardcli/policy.go
+index 76509d00c..15074374b 100644
+--- a/internal/boardcli/policy.go
++++ b/internal/boardcli/policy.go
+@@ -27,7 +27,7 @@ type boardPolicyTopic struct {
+ 
+ // boardPolicyTopics lists the board policy's topics, in the order the group's help lists them.
+ var boardPolicyTopics = []boardPolicyTopic{
+-	{"notes", "filing, writing and curating a note", specs.BoardPolicyNotesSpecName},
++	{"notes", "filing, writing and curating a note, and what any entry's labels, waits and body hold", specs.BoardPolicyNotesSpecName},
+ 	{"tasks", "making, promoting, bundling and releasing a task", specs.BoardPolicyTasksSpecName},
+ 	{"benches", "the entry of a bench, spike, trial or measurement", specs.BoardPolicyBenchesSpecName},
+ 	{"operator-word", "what counts as the operator's go-ahead, and where a decision made in chat is written", specs.BoardPolicyOperatorWordSpecName},
+diff --git a/internal/heddleengine/board-policy.md b/internal/heddleengine/board-policy.md
+index 416caef96..febe72ce9 100644
+--- a/internal/heddleengine/board-policy.md
++++ b/internal/heddleengine/board-policy.md
+@@ -16,8 +16,9 @@ Any other session follows the rules at every level.
+ Each step's rules stand in one text that other sessions and agents read too.
+ Print it with its command before you take the step, and follow it:
+ 
+-- Filing, writing or curating a note: `lym board policy notes`.
+-- Making, promoting, bundling or releasing a task: `lym board policy tasks`, and `lym board entry-types` for its recipe and profile.
++- Filing, writing or curating a note, or writing the labels, waits or body of any entry: `lym board policy notes`.
++- Making, promoting, bundling or releasing a task: `lym board policy tasks`,
++  and `lym board entry-types` for its recipe, its profile and the tasks it waits on over shared paths.
+ - Filing a bench, spike, trial or measurement: `lym board policy benches`.
+ - Acting on the operator's word, or writing down a decision made in chat: `lym board policy operator-word`.
+ - Taking in the hub repository's issues: `lym board intake rules`.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 2292a8cb2..afcf46bed 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -5,314 +5,77 @@ description: Read or write the board — create or promote an entry, find or lis
+ 
+ # board
+ 
+-## What it does
++The board is the tracker: one entry per piece of work or idea.
++Read and write it only through `lym board`, never through the board's JSON files or rendered README in the Bolt checkout.
++`lym board --help` lists the verbs, and `lym board <verb> --help` gives a verb's keys, flags and output.
+ 
+-The board is the tracker: one entry per piece of work or idea, each with a kind and labels.
+-It is read and written only through `lym board`.
+-Never read, grep or edit the board's JSON files in the Bolt checkout or the rendered README directly.
+-Every verb prints JSON, except where `--text` asks for the compact listing.
++This skill holds the commands alone.
++Before you file, change, promote, merge, remove or release an entry, print the rules of that step and follow them:
+ 
+-## Kinds
++- `lym board policy --help` lists the topics, and `lym board policy <topic>` prints one.
++  `lym board policy operator-word` prints which steps wait for the operator's go-ahead;
++  read it before a promote, merge, remove or release.
++- `lym board entry-types` prints what each type of entry becomes as a task, with which recipe and profile,
++  and when one task waits on another over the paths both change.
++- `lym board intake rules` prints the rules for taking in GitHub issues, which the `lym board intake` verbs do.
+ 
+-Every entry carries a `kind`:
++## Entries
+ 
+-- `task`: concrete and claimable; only a task can run.
+-- `note`: an idea or observation that is not yet a task, one note per entry.
+-  A note may carry `depends_on` naming the entries it waits for; `promote` keeps it, and a `depends_on` in the promote payload replaces it.
+-- `project`: a group of entries, with the handle letter `P`.
+-  A task or note joins one through its `project` field, naming the project's slug,
+-  and a project lists the order of its members in `order`.
+-  A project's `beam` field marks it a beam, a long-lived pair that spawns its members from its own worktree;
+-  it is set only by `lym beam create`, never by a board write.
+-  A project's `lane` field set to `"fast"` with a board write puts it in the fast lane, and `""` clears it.
+-  `lym board list` and `lym board get` carry an entry's `parent_beam`:
+-  the slug of the nearest beam above it, `root` when the prime is its parent.
+-  `lym board list --text` shows the prime as the root project's `P0` row.
+-  A released task also carries `queue`, its place in its parent's release queue.
+-`lym board list` also carries `parked`, the reason of the park an entry stands under, its own or its nearest parked project's,
+-and `parked_by`, the entry carrying that park.
+-Only the operator, or an orch on the operator's word, sets or lifts `parked` with `lym board upsert`;
+-the board refuses every other session's change to it.
++Every entry has a `kind`:
+ 
+-A new entry without `kind` lands as a note, so claimable work must pass `kind: "task"`.
+-A note stays as written until the operator decides to build it, or the orch where `lym beam autonomy`'s table gives it the call;
+-then suitable notes are merged into one task, promoted, and removed.
++- `task`: concrete work, the only kind that runs.
++  A new task is a `draft` until a null status releases it.
++- `note`: an idea or observation, and the kind of a new entry that names none.
++- `project`: a group of entries, which each join it through their `project` field.
+ 
+-## Handles
++The board gives every entry a handle: `T4` for a task, `P1` for a project,
++and for a note the first letter of its type label, such as `B2` for a `bug`.
++The operator names entries by handle.
++An entry keeps its handle until a promote or a change of its type gives it a new one.
++`get`, `promote`, `set-status`, `set-deps`, `rename`, `remove` and `queue` take a `handle` in place of the `slug`,
++and `get`, `promote` and `remove` also take either one bare as the whole argument.
++`upsert`, and `merge`'s `upsert` and `remove_slugs`, name an entry by slug.
+ 
+-The board gives every entry a short handle, such as `T4`, `P1`, `B2` or `E7`:
+-`T` for a task, `P` for a project, and for a note the first letter of its type label, upper-cased.
+-The number is the lowest of its letter not in use, and it stays while the entry lives;
+-a promote or a type change gives the entry a new handle of its new letter.
+-The operator names entries by handle,
+-and every verb that takes `slug` or `id` takes `handle` instead, or the bare handle or the bare slug as its whole argument:
++Every entry carries `labels`: a note exactly one type label, a task or project one or more, and any other labels.
++Run `lym board labels` before you choose them.
+ 
+-```
+-lym board get B4
+-lym board get my-task
+-lym board set-status '{"handle":"T4","status":null}'
+-```
+-
+-A new task is `draft`; a null status on a task releases it rather than clearing it to a plain empty status.
+-
+-## Labels
+-
+-Every entry carries `labels`, validated against two maps in the hub's `board.yaml`, each from label to description:
+-
+-- `types`: the type labels, such as `bug` and `enhancement`.
+-  A note carries exactly one, and a task one or more.
+-  Every board also has the built-in type `sketch`, which only lym writes.
+-- `labels`: every other label, such as an area.
+-
+-Run `lym board labels` before choosing labels: it prints both maps in file order with their descriptions.
+-Beside its type label, every entry carries a label for each lym module it touches;
+-an entry that spans the whole tool takes the modules its work would change first.
+-A label in neither map is refused.
+-Add it with `lym config board --set labels.<name>=<description>`, or edit the maps in the `lym config board` editor.
+-A recipe name goes in `recipe`, never in a label: `tapestry`, `darn` or `motif`.
+-An empty `recipe` means the hub's `default_recipe` in `board.yaml`, which is `darn` unless the hub changed it.
+-A `motif` task runs Discussion alone:
+-it stores the approved decision record on the entry, flags it `discussed`, lands no code and makes the entry a Sketch.
+-A Sketch is a note of the built-in type `sketch` (handle `S`) that keeps its module labels and never runs;
+-triage breaks a Sketch down into tasks or a project.
+-A run profile goes in `profile`, never in `run_settings`.
+-`lym board profiles` prints the hub's profiles with one settings block per recipe,
+-and a task without a profile takes its recipe's default profile, listed under `defaults`.
+-`lym board entry-types` prints the rule set for what each entry type becomes, with which recipe and profile.
+-`motif_reason` holds the stated reason the rule set asks for.
+-
+-## Verbs
+-
+-Each verb below shows one payload.
+-`lym board <verb> --help` lists the full key set, so this skill does not restate it.
+-Every verb that takes a slug states the slug length limit there too.
+-
+-Create or update an entry, demotion included:
+-
+-```
+-lym board upsert '{"slug":"my-task","title":"My Task","brief":"Short summary","kind":"task","labels":["enhancement"]}'
+-```
+-
+-A note's optional `priority` is `high`, `normal` or `low`; absent means normal, and `"priority":"normal"` clears it.
+-A task carries none: a write giving a task a priority is refused, and `promote` clears a note's.
+-
+-Read a long body from a file, or from stdin with `-`, instead of embedding it in the payload:
++An entry with a status such as `running · Plan-Write` is held by a run and takes no scope edit.
+ 
+-```
+-lym board upsert '{"slug":"my-task","title":"My Task","kind":"task","labels":["bug"]}' --body-file body.md
+-```
+-
+-`merge` takes the same flag and sets the body of its `upsert` entry:
+-
+-```
+-lym board merge '{"remove_slugs":["old"],"upsert":{"slug":"my-task","title":"My Task","kind":"task","labels":["bug"]}}' --body-file body.md
+-```
++## Common verbs
+ 
+-A merge carries the removed entries' issues onto the upserted entry after the numbers it already records.
+-It does so whether or not the payload names `issues`.
+-
+-Edit a body as a file: `get --body` prints the body alone, verbatim, so write it out, edit it and read it back in:
+-
+-```
+-lym board get '{"slug":"my-task"}' --body > body.md
+-lym board upsert '{"slug":"my-task"}' --body-file body.md
+-```
+-
+-Replace an existing entry's stored decision record in the same write as its payload with `--record-file`:
+-
+-```
+-lym board upsert '{"slug":"my-sketch","body":"New body."}' --record-file record.md
+-```
+-
+-The file must pass the decision record's format checks, and it is read from a path only, never from stdin.
+-The upsert is refused, with nothing written and a way forward named, for a slug the board does not hold,
+-an entry with no stored record, a done entry, an entry a run holds,
+-an entry whose task worktree stands in the hub, and an entry whose records branch is live or cannot be probed.
+-A run's task session cannot use it: a run changes its own record with `lym loom decision replace`.
+-
+-Promote a note to a task:
+-
+-```
+-lym board promote '{"slug":"my-note"}'
+-```
+-
+-Promoting a Sketch, by slug or by its handle such as `lym board promote S3`, makes it a task with recipe `raddle`.
+-That task splits the Sketch's decision record into tasks or a project.
+-A Sketch takes no other recipe.
+-A raddle task takes no `depends_on`, since its run only splits the record and reads the board as it stands:
+-a promote, `set-deps` or upsert that gives it one is refused, and the parts the run files carry the waits.
+-Promote a Sketch whose note carries `depends_on` with `"depends_on":[]`.
+-When the Sketch's body changed after its record was stored, the promote still lands and adds a `warning` key to its output.
+-The warning names `upsert --record-file`, which brings the record up to the body before the run starts.
+-An `upsert` without `--record-file` adds a `warning` key when it edits the body of an open entry whose record is stored
+-and was not stored against the new body.
+-That warning names `upsert --record-file` and `lym loom decision add`, and the write still lands.
+-An upsert, `upsert-batch`, `merge` or promote adds a `warning` key when it leaves a task whose body names cloning a hub,
+-writing hub-wide config or creating tasks on another hub, and the task is new, its body changed or it did not warn before,
+-as a note made a task, a task an upsert reopens or a task moved off the `hardener` recipe does not.
+-A reopen through `set-status` adds no warning.
+-A run's session is refused those steps,
+-except that it may write the hub-wide config and create tasks of a hub its own hub lists in `creel.sandbox_hubs`.
+-That exception does not cover a write of the listed hub's `creel.yaml`.
+-Move a refused step into the steps the operator or the hub orch takes before the run starts.
+-Such a write also adds a `warning` key when it leaves a task whose body asks its run for a `lym gate test` call
+-that the hub's gate refuses a run's agents, such as a tier 2 call that names no package, under the same new-or-changed rule.
+-Name the package or the one test whose run counts as the proof,
+-or move the call into the steps the operator or the hub orch takes.
+-
+-Rename an entry, keeping every other field and rewriting the old slug in every other entry's `depends_on`:
+-
+-```
+-lym board rename '{"slug":"old-name","to":"new-name"}'
+-```
+-
+-Prose is never rewritten:
+-`mentions` lists the entries whose body or brief still name the old slug, so fix those by hand.
+-A claimed entry cannot be renamed.
+-A discussed entry's decision record file moves with it.
+-When that step fails the entry is still renamed, and the verb reports one of two errors:
+-`rename moved the entry but not its decision record` names the record file left at the old slug's name.
+-The entry's next Discussion approval stores that record again under the new slug.
+-`rename saved the entry, but the orphaned decision record ... could not be removed` names the file at the new slug's name.
+-Remove that file by hand.
+-
+-Find entries whose slug, title, brief or body contains the text, done entries included;
+-`--label` narrows to entries carrying every named label and repeats:
++Find and read entries:
+ 
+ ```
++lym board list --text
+ lym board find --text retry backoff
+-lym board find --label bug retry
++lym board get T4
+ ```
+ 
+-`list` names the machine that owns the hub's prime:
+-`prime_owner` in its JSON, and the first line of its `--text` output.
+-List every entry and fetch one in full.
+-`--text` prints one line per entry, opening with its handle and showing its age and time since its last revision.
+-A released task's line also shows `q<n>`, its place in its release queue.
+-A line ends with `parked: <reason>` for an entry's own park and `parked by <project>` for its project's.
+-`--text` also shows each entry's project as `project <slug>`, left out when no listed entry has one.
+-`--project <slug>` keeps only that project's members, open and done; `--project root` keeps the entries under no project, or whose project names no project on the board.
+-`get` on a project carries `members`, the open ones apart from the done ones.
+-`--sort age` or `--sort revised` puts the longest-lying entries first:
++Create an entry, or change the fields the payload names:
+ 
+ ```
+-lym board list --text
+-lym board list --text --project my-project
+-lym board list --text --sort age
+-lym board list --label bug --label enhancement
+-lym board get '{"slug":"my-task"}'
++lym board upsert '{"slug":"my-note","title":"My note","brief":"Short summary","kind":"note","labels":["bug"]}' --body-file body.md
+ ```
+ 
+-A task whose run's Discussion was approved shows `"discussed": true` in `get`,
+-and `--record` prints its stored decision record alone, verbatim:
++Edit a body as a file:
+ 
+ ```
+-lym board get '{"slug":"my-task"}' --record
++lym board get my-note --body > body.md
++lym board upsert '{"slug":"my-note"}' --body-file body.md
+ ```
+ 
+-`--record` refuses an absent entry, an entry that is not discussed, and a discussed entry whose record file is missing.
+-It also refuses `--body` beside it.
+-
+-A parent's dobby starts its released tasks in queue order: its front task first, then the oldest release first.
+-A fast-lane project with no run going has its ready tasks start ahead of the rest of the queue, after an open front task and never past `beam.max_runs`.
+-Move a released task before or after another of the same queue, or to `first` or `last`:
++Make a note a task, set what it waits on, and release it:
+ 
+ ```
+-lym board queue '{"slug":"my-task","to":"first"}'
+-lym board queue '{"handle":"T7","before":"T4"}'
++lym board promote B2
++lym board set-deps '{"slug":"my-note","depends_on":["other-task"]}'
++lym board set-status '{"slug":"my-note","status":null}'
+ ```
+ 
+-Only the operator moves a task, or the orch: on the operator's word, or on its own where `lym beam autonomy`'s table gives it the move.
+-
+-Remove every done entry:
++Fold entries into one, rename an entry, and remove every done one:
+ 
+ ```
++lym board merge '{"remove_slugs":["old"],"upsert":{"slug":"my-note"}}' --body-file body.md
++lym board rename '{"slug":"old-name","to":"new-name"}'
+ lym board prune --apply
+ ```
+-
+-## Claimed entries
+-
+-An entry whose status reads `<state> · <producer>`, such as `running · Plan-Write`, is claimed by a run.
+-At the implementer row the status also shows the implementer, as `running · Weave · Weaver`.
+-A claimed entry takes no scope edits: a write that changes anything but its status, or removes it, is refused.
+-Record a new finding as a note of its own with `lym board upsert` and `"kind":"note"`.
+-The refusal names the way to unlock an abandoned run's entry.
+-Owners sit on root and beam projects:
+-a task's owner is its beam's or root's, and it moves only through `lym adopt <beam>` or `lym adopt root`;
+-an upsert naming another owner is refused.
+-
+-## Tasks from a run session
+-
+-A session whose `LYM_STRAND_NAME` carries a task slug cannot create or promote a task.
+-The roles `orch` and a numbered orch role such as `orch-2` are exempt.
+-Only the operator decides what becomes a task, or the orch where `lym beam autonomy`'s table gives it the call.
+-File the follow-up with `lym board upsert` and `"kind":"note"`; the operator may promote it.
+-
+-## Intake
+-
+-Intake takes the GitHub issues of the hub's own repository onto the board.
+-`lym board intake rules` prints which issues it takes in, who runs it, and how an issue from an account the hub does not trust is vetted;
+-follow it with the verbs below.
+-Take each open issue onto the board, then close it:
+-
+-```
+-lym board intake list
+-lym board intake list --full
+-lym board intake import '{"issue":12,"slug":"retry-backoff"}'
+-lym board intake import '{"issue":13,"into":"retry-backoff"}'
+-lym board intake close '{"issue":14,"reason":"Duplicate of #12."}'
+-lym board intake close '{"issue":15,"reason":"Already fixed by 6fa7f1740 on main: it guards the nil fabric.","completed":true}'
+-```
+-
+-- `list` prints the number and title of each open issue no entry records;
+-  `--full` adds body, labels, url, creation time and the comments, each with its body and creation time.
+-- `import` with `slug` records the issue as a new note; with `into` it folds the issue into an existing entry.
+-  Either way the entry's body carries the issue's comments, each under a heading of its own,
+-  and `import` comments on the issue with a pointer and closes it.
+-  Inside a tent `close` refuses before any GitHub call;
+-  `import` writes the board and leaves the comment and close to a host shell, and its error carries the `close` payload.
+-  `list --full` and the body leave out lym's own pointer comments.
+-  A new note gets its type and module labels through `import`'s `labels`.
+-  `import` prints the slug, issue, labels and dropped labels, not the entry; `lym board get` shows the entry.
+-  It adds `empty_body` for an issue with a blank body and `local_paths` for one that names files under `.lym/`;
+-  the entry's import note then says the named files are deleted with their worktree, so do not search for them;
+-  only what the entry body quotes or attaches of them is available.
+-  A label `upsert` on a folded entry carries the entry's whole label list, since `labels` replaces it.
+-  - From the intake agent's strand, `list`, `import` and `close` take only the strand's issues, a fold goes only into a note,
+-    and a note split from a comment names its issue in `"issues"`.
+-- An issue that waits for the operator's vetting, as `lym board intake rules` says, is refused by `import`,
+-  and by `close` from the intake agent's strand.
+-  That strand's `list` prints only its number, under `waiting`, and `start` names it there as well.
+-  A vetted issue's `import` takes `"vetted_comments":<n>`, the comment count the intake rules define,
+-  and refuses it when the issue now holds another number.
+-- `close` ends a noise issue with a stated `reason` and writes nothing to the board.
+-  An issue the main branch already fixed is closed with `"completed":true`, its `reason` naming the fixing commit.
+-
+-## Writing a body
+-
+-A `body` renders as ordinary markdown with semantic line breaks.
+-A single newline is a soft break, so structure a body with headings and lists rather than relying on line breaks for layout.
+-Never name another task as a dependency in an entry's brief or body: put it in `depends_on` with `lym board set-deps`, on a note as on a task.
+-The README computes each task's After column and its Ready or layer subsection from `depends_on`,
+-and a note's After column from its own; `lym board list --text` shows `after` and the slugs on a waiting entry's row,
+-followed by `q<n>` for a released task.
+-It drops a finished entry from After, and `prune` strips it;
+-a dependency written as prose goes stale once that entry lands.
+-Give a task `touches` when you make or release it:
+-the repository-relative directories or files its change is expected to touch, read from its body and the code.
+-Two tasks overlap when a path of one is equal to or under a path of the other.
+-A task whose run has started is judged by the paths its branch changed and its plan targets, over its `touches`.
+-Whenever you set `depends_on`, check the other tasks waiting on the same entry for overlap, not only the running ones.
+-Act on the `notice` that `set-deps` and the upsert verbs print:
+-chain the tasks it names on shared paths with `lym board set-deps`.
+-A notice on shared module labels alone means a task records no `touches`:
+-set them with `lym board upsert` and judge the pair by paths, rather than chain on the label.
+-`lym board deps audit` lists the `depends_on` links whose two tasks share no path.
+-Drop such a link with `lym board set-deps` only when the waiting task needs nothing the other makes.
+-A note may depend on another note, set with `lym board set-deps`.
+-A task waiting on a note waits until the note becomes a task and lands, or is removed.
+-A body holds an entry's design while it is unbuilt.
+-The task that builds it documents the result in the repository and never rewrites its own entry's body or scope:
+-the landing marks the entry done, and `lym board prune` removes it.
+-The landing notice is on for every task through the prime's `beam.yaml`;
+-a task turns its own off through `run_settings` `{"beam": {"land_notice": "off"}}`, and prune removes every done entry.
