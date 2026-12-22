@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:41:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:41:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## revert-landing-fabric-cut
 
+- 12-22 17:41 settle by ly:RELAY: dropped the run-watch item of revert-landing-fabric-cut, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-22 17:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 17:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
