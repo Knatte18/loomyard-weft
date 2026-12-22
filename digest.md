@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:23:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:23:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 session-prices-and-spans
+
+- 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
+- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## decision-rule-at-describe
 
@@ -14,10 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T13 session-windows-and-env
 
 - 12-22 14:21 board-write by ly:orch: created T13 session-windows-and-env (task); merged B3 viewer-left-on-empty-shell into session-windows-and-env; merged E2 paused-run-window-after-restart into session-windows-and-env; merged E3 scribe-reminder-switch into session-windows-and-env, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
-
-## T10 session-prices-and-spans
-
-- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## E3 scribe-reminder-switch
 
