@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:38:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:40:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 tent-commit-mailbox
+
+- 12-22 14:40 board-write by ly:orch: created F2 tent-commit-mailbox (note), because The operator approved this design in chat on 2026-12-22; it waits for the new tenter
 
 ## session-prices-and-spans
 
