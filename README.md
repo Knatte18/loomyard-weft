@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 14:12 UTC; every age below is as of then.
+Rendered 2026-12-22 14:17 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | halted · Finalize | neve | `B [2]` | 3d<br>2d | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (20)
+## [P0 Root: entries under no project](project-root.md) (21)
 
 Owner `neve`
 
@@ -118,17 +118,18 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 14m<br>14m | loom, orch |
-| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 14m<br>14m | claude, shuttle |
-| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 14m<br>14m | reed, shuttle |
-| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 14m<br>14m | webster, shuttle |
+| B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 19m<br>19m | loom, orch |
+| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 19m<br>19m | claude, shuttle |
+| B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 19m<br>19m | reed, shuttle |
+| B4 |  | **Webster records no session span, and a resumed session's span starts at its resume** | [`session-span-gaps`](design-session-span-gaps.md) |  | 19m<br>19m | webster, shuttle |
 
-### Enhancements (2)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 14m<br>14m | reed, tender |
+| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 19m<br>19m | reed, tender |
+| E3 |  | **Silence scribe's session reminder through scribe's own variable**<br>• Lym sets SCRIBE_NO_SESSION_REMINDER in the sessions it launches, so scribe's hook need not know LYM_STRAND_NAME | [`scribe-reminder-switch`](design-scribe-reminder-switch.md) |  | 0m<br>0m | claude, reed |
 
 ### Features (1)
 
