@@ -170,9 +170,5 @@
       "reason": "child running → blocked at Weave",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "EXTERNAL",
-    "at": "2026-12-22T16:37:26+01:00"
-  }
+  ]
 }
