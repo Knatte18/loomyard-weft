@@ -1,56 +1,58 @@
-# Start every agent session outside tenter
+# Remove the tent around LLM sessions and retire shuttle.tenting
 
-No agent session starts, resumes or revives inside `lym tenter run` any more.
-Every session now runs the way it did with `shuttle.tenting` off, which was the default.
+Loomyard drops all tenting, and a new tenter is designed in a separate repository that knows nothing of Loomyard.
+This change removes the tent around LLM sessions and builds nothing in its place.
+No session lym starts, resumes or revives runs inside tenter.
+Sessions start and log in as they did with `shuttle.tenting` `false`.
 
 ## What goes
 
-- The wrap around a launch, the check start before it, the probes of what the policy lets a session reach,
-  and the resume of a running session when the switch changed.
-- The confined Claude config directory with its stand-in login, its links to the shared account files and the login renewal.
-- The `shuttle.tenting` switch in config, in reed's status bar and in the hub view, and the hidden `lym shuttle tenting-set`.
-- The dobby's watch of the tenter policy, its relay of tenter's budget events and its restart of creel's daemon.
-  It still tells the orch of a login that runs out within two days.
-- The shipped agent policy, the hub's agent cache and the language table's `tent` block.
-- The passages on tented sessions in the docs, the PATTERN entries, the specs and the stencils.
-  Records under `docs/research` and `docs/benchmarks` are unchanged.
+- The wrap around each session, the account and login placeholders of a tented session,
+  and the tent's use in the beam wiring.
+- `shuttle.tenting`, now a retired key: a config that still sets it, to any value, loads.
+- The tenting switch on reed's status bar and in the hub view.
+- The restart of running sessions when the switch changes.
+- The prime dobby's login renewal, tenter policy watch and tenter budget alerts.
+  It still tells the orch of an account whose login runs out soon.
+- The shipped agent policy, the language table's `tent` group,
+  and the parts of `internal/tenting` this leaves unused.
+- The tests, docs, `pattern/` entries, contracts and stencil passages that describe these.
 
 The removed code stays readable at the tag `before-tenting-removal`.
 
-## Design decisions
+## What stays
 
-- **`shuttle.tenting` is a retired key.**
-  A config file of any layer that still sets it, to any value, loads, and sessions start.
-- **State an older build wrote still works.**
-  A stored pane line wrapped in `lym tenter run` is revived without the wrap,
-  and a transcript under the old `claude-tent` directories is still found on resume.
-  A session already running in a tent runs on in it until it ends.
-- **creel judges every receiving strand untented.**
-  It no longer reads a launch record, so a sender counts as tented by its process's network namespace.
-  A sender whose namespace or pane cannot be told still counts as tented.
-  A refused tented sender is told to post to its hub's orch.
-- **A pane whose memory scope cannot start runs uncapped, with a warning.**
-  Only a tented launch refused to start there.
-- **What protects without a tent stays:**
-  git's overridden hooks and repository-named programs, the refusal of executable and sourced-file keys in a worktree's config,
-  `GOTOOLCHAIN=local` with `-mod=readonly`, and VS Code windows opened with no trust.
-- **`lym tenter` and the checks for being inside a tent stay**, since they do not depend on how a session starts.
-  `internal/tenting` keeps only what they and the revival of old pane lines use.
-- **The operator-approval refusal has no producer left.**
-  Only a start tenter refused returned `shedengine.RefusalOperatorApproval`.
-  The type and its handling in the driver, the run relay and the dobby stay, since they are general.
-- **Two example texts name another step.**
-  The autonomy table and the board's `user` label gave a tenter approval as the step only the operator can take.
-  They now give the approval of a peer machine.
+- `lym tenter`, and the refusals and routes a process inside a tent gets.
+- A stored launch line that an older build wrapped in `lym tenter run` is revived without the wrap.
+  `shuttleengine.Revival` unwraps it before the line is filtered.
+- lym still reads the transcripts in an older build's tented config directories, and writes nothing there.
+
+One limit applies to older state.
+A tented Claude strand of an older build, revived from its stored pane line, keeps the old `claude-tent` config directory.
+The provider refuses the stand-in login there, as it did with `shuttle.tenting` `false`.
+Start such a strand anew; no repair is built.
+
+## Decisions to know
+
+- creel judges every receiving strand as untented.
+  Of the strands, a tented sender's mail now reaches only an orch of its own hub;
+  mail to a hub's program still passes, and so does a strand's remote-control command into its own session.
+  Any other inject from a tented sender into a strand is refused.
+  A sender is judged tented when its network namespace differs from the daemon's or cannot be read,
+  or when which pane it runs in cannot be told.
+  A launch record no longer counts.
 
 ## To check by hand
 
-No live agent session was started with this build.
-Start one Claude and one Codex session in a hub whose `shuttle.yaml` still holds `tenting: true`,
-and check that both start and that neither pane's process tree holds a `lym tenter` process.
-On a reed server that ran before the upgrade, check that the status bar redraws without the tenting switch.
+- The limit above, where a tented Claude strand of an older build is revived:
+  confirm that accepting it without a repair is right.
+- The test of the unwrap-then-filter order in `internal/shuttleengine/revival.go`:
+  confirm that the wrapped-line row of `revival_test.go` would fail if the filter ran first.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** shuttle
+
+A config reconcile drops the retired `shuttle.tenting` key from a hub's config,
+so a revert does not bring back a value of `true`.
