@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 15:27 UTC; every age below is as of then.
+Rendered 2026-12-22 15:28 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (1)
 
-[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 3m · Owner `neve`
+[`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 4m · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
@@ -37,7 +37,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 56m<br>3m | shuttle, gate, git, cli, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Five steps, the first three in parallel, run on Neve without the farm | [`tenting-removal`](design-tenting-removal.md) |  | 56m<br>4m | shuttle, gate, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
