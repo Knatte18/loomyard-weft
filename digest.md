@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:32:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:36:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## session-prices-and-spans
+
+- 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
+- 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
+- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## decision-rule-at-describe
 
@@ -24,12 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 tenting-removal
 
 - 12-22 14:31 board-write by ly:orch: created E2 tenting-removal (note), because Step 3 of the plan in issue 537 was on no board entry, and the operator asked to close the issue
-
-## session-prices-and-spans
-
-- 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
-- 12-22 14:23 board-write by ly:orch: changed T10 session-prices-and-spans: released, status draft → none, because Operator said on 2026-12-22 to release the quick short darns before the farm is back
-- 12-22 14:21 board-write by ly:orch: created T10 session-prices-and-spans (task); merged B2 price-table-lacks-5-6 into session-prices-and-spans; merged B4 session-span-gaps into session-prices-and-spans, because Operator said on 2026-12-22 to put it all on the board and release nothing without the farm
 
 ## T13 session-windows-and-env
 
