@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:58:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:58:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 price-table-lacks-5-6
+
+- 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
 
 ## B1 decision-rule-at-describe
 
