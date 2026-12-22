@@ -7,5 +7,6 @@
       "title": "Delete the host git with the shim and the broker",
       "digest": "07528dbde2e143ccef688b20a5eab0a495effc80664050eb24e9e0cb3dc610af"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
