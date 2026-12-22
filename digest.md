@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:04:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:09:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T7 landing-fabric-cut
-
-- 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
-- 12-22 16:54 board-write by ly:orch: created T7 landing-fabric-cut (task), because Operator decision 2026-12-22: a follow-up task does the cutting that the restructuring in test-cut-landing-fabric prepared
-
-## T10 landing-fabric-gate-bench
-
-- 12-22 17:04 board-write by ly:orch: changed T10 landing-fabric-gate-bench: released, status draft → none, because The operator ordered this bench on 2026-12-22
-- 12-22 17:04 board-write by ly:orch: created T10 landing-fabric-gate-bench (task), because The operator asked on 2026-12-22 for a bench of the gates of T16 before and after it, before T7 is released
 
 ## test-cut-landing-fabric
 
+- 12-22 17:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 16:50 settle by ly:orch: resume, because Code-Bouncer round 1 is settled: F6 ruled, round accepted
 - 12-22 16:50 settle by ly:orch: circling accept: Code-Bouncer round 1, because No finding is BLOCKING. The fixer fixed every other finding with red checks and disputed F1 with a clean three-way merge; F6, the only decision finding, concerns narrower tests alone and is ruled: the planned removals stand
 - 12-22 16:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -41,6 +32,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 - 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+
+## T7 landing-fabric-cut
+
+- 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
+- 12-22 16:54 board-write by ly:orch: created T7 landing-fabric-cut (task), because Operator decision 2026-12-22: a follow-up task does the cutting that the restructuring in test-cut-landing-fabric prepared
+
+## T10 landing-fabric-gate-bench
+
+- 12-22 17:04 board-write by ly:orch: changed T10 landing-fabric-gate-bench: released, status draft → none, because The operator ordered this bench on 2026-12-22
+- 12-22 17:04 board-write by ly:orch: created T10 landing-fabric-gate-bench (task), because The operator asked on 2026-12-22 for a bench of the gates of T16 before and after it, before T7 is released
 
 ## tent-out-3-code-runs
 
