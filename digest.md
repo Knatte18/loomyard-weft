@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:24:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:24:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P2 tenter-out-of-loomyard
+
+- 12-22 15:24 board-write by ly:orch: created P2 tenter-out-of-loomyard (project), because Operator 2026-12-22: a new project to remove tenter from Loomyard
 
 ## P7 closed-area
 
