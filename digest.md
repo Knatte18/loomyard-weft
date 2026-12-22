@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T14:31:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T14:31:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 comment-cleanup
+
+- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
 
 ## E2 tenting-removal
 
