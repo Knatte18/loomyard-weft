@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -846,6 +846,65 @@
       "output": "",
       "at": "2026-12-22T16:50:48Z",
       "reason": "drift.enabled = false",
+      "block": "Arras"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/landing/summary.md",
+      "at": "2026-12-22T16:52:55Z",
+      "started_at": "2026-12-22T16:50:49Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-22T16:51:39.383936706Z",
+          "end": "2026-12-22T16:51:39.400187705Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-22T16:52:54.108549159Z",
+          "end": "2026-12-22T16:52:54.13024119Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-22T16:51:39.460370027Z",
+          "end": "2026-12-22T16:51:39.460462651Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-22T16:52:54.206805254Z",
+          "end": "2026-12-22T16:52:54.206860708Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-22T16:51:39.519445509Z",
+          "end": "2026-12-22T16:51:39.519530788Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-22T16:51:39.544383322Z",
+          "end": "2026-12-22T16:52:37.452729654Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "rework",
+          "start": "2026-12-22T16:52:37.909274288Z",
+          "end": "2026-12-22T16:52:54.0630353Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-22T16:52:54.284063887Z",
+          "end": "2026-12-22T16:52:54.284088874Z"
+        }
+      ],
       "block": "Arras"
     }
   ],
