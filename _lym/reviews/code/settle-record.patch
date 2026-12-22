@@ -1,0 +1,2824 @@
+diff --git a/docs/hub-view.md b/docs/hub-view.md
+index 0cafe050b..6fe1bf32a 100644
+--- a/docs/hub-view.md
++++ b/docs/hub-view.md
+@@ -53,8 +53,7 @@ So a process of the same user that reads the state file, and a loopback listener
+ can act as the operator.
+ A run's agent outside a tent is such a process.
+ Only tenting keeps a run's agent from the server, since a tented program reaches no host loopback address:
+-its own `lo` lies in a network namespace of its own
+-(see [the tent's network](tenter-network.md)).
++its own `lo` lies in a network namespace of its own.
+ The token also reaches the browser's history through the `/auth` URL.
+ A web page of another site cannot act as the operator.
+ 
+diff --git a/docs/languages.md b/docs/languages.md
+index 4e6915901..33487e43a 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -128,11 +128,6 @@ and it is set only when that path exists at the start.
+ A tent setting wins over a session setting of the same name in a tented start alone;
+ an untented session keeps the session setting.
+ 
+-`tent.restore` is the argument list that fetches the dependencies a project of the language declares,
+-run from the project's root in a checkout that holds no restored output, such as `[go, mod, download]`.
+-`lym machine restore-bytes` runs it with the row's tent settings and an empty agent cache
+-to measure what a first restore sends; a row without one cannot be measured.
+-
+ ## The preset
+ 
+ A row's `preset` is the hub config a new hub of the language starts from, which `lym config preset <language>` writes.
+diff --git a/docs/overview.md b/docs/overview.md
+index e26ffaad1..e9d7fe2ad 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -359,7 +359,6 @@ github.com/Knatte18/loomyard/
+ ├── internal/relayengine/         the run relay each dobby runs at every level: run posts and dobby lines to the orch, the answerer, holds and user notes
+ ├── internal/reportcli/           the report CLI command (`lym report convergence`, the convergence report, `lym report timing`, the timing report, `lym report cost`, the cost report, `lym report raddle`, the predicted-against-actual cost of each filed Sketch, `lym report replies`, the read-only count of creel's expected replies, `lym report landed`, which lists archived runs and extracts one run's kept records, `lym report fixers`, the tally of archived runs' gate fixer episodes, and `lym report digest`, a span of the hub's event record summarized by entry with the wakes and batched events per class, `--important` for the events that matter, prime only)
+ ├── internal/reportengine/        the report domain kernel (finished runs, wakes, stops, repairs, review rounds and landings and the orch's settle times per stop class for convergence, per-run time, waits, attempts and stop settlers for timing, per-cell dollars, hours and cost fits from the runs' usage records for cost, each filed Sketch's predicted cost against its parts' actual cost from the raddle store for raddle, read from git objects, and the per-role count of creel's expected replies, read from the creel log, and each archived run's per-row tally of its gate fixers' outcomes and time, read from the kept gate fixer records, and the hub digest, a span of the hub's event record grouped by entry beside the board, with its wakes and batched lines per class)
+-├── internal/restorebytes/        the measurement of what a language's dependency restore sends to untrusted hosts: the restore runs from a stage that confines itself through tenter's Landlock restriction, every TCP connect fenced to an in-process tenter proxy in log mode under the shipped agent policy's budgets, and the proxy's events are summed per host
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+ ├── internal/orchcli/             the orch CLI command
+@@ -421,11 +420,11 @@ github.com/Knatte18/loomyard/
+ ├── internal/durfmt/              the duration formats the status panes and the timing report share, minute-resolution for growing times and second-resolution for closed spans, a stdlib-only leaf
+ ├── internal/consoletitle/        the one join of a console window's title, `<T#> [<hub shortname>:<P#>] <name>` or `ORCH [...]` with a missing part left out, shared by VS Code and terminal windows, a stdlib-only leaf
+ ├── internal/machinename/         this machine's name, read from the machine file in the per-user config directory before the hostname rule (the hostname cut at the first dot and lowercased), the sole reader of the hostname and of that file, a leaf over the standard library and `internal/standalonestate`
+-├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key`, `lym machine release trust` and `lym machine restore-bytes`, which measures what a language's first restore sends from a checkout
++├── internal/machinecli/          the `lym machine name` command, its seams and the owner sweep, `lym machine start`, which brings back what this machine owns in every live hub, keeps the desktop launchers and starts the peer service and the own-user farm server, `lym machine setup`, `lym machine release key` and `lym machine release trust`
+ ├── internal/peercli/             the `lym peer` command: `start`, `offer`, `approve`, `slots`, which changes an approved peer's slot cap alone, `join`, which is groundwork that approves nothing, `revoke`, `keep-off`, `list`, `serve on|off` and the forced command `link`, which lists the hubs an own-user runner may link to and relays its session to a hub's listener, thin calls into `lymnet/peerengine`
+ ├── internal/versioncli/          the `lym version` command: the running lym's build and the serial of the release this machine holds
+ ├── internal/netstate/            lym's resolver of the per-user state directory it hands to the release and peer packages, and the running-deploy lock there
+-├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token, the Claude accounts and tenter's kernel checks, each with its fix
++├── internal/machinesetup/        the report of what this machine lacks for lym and its live hubs: lym's own programs, each hub's language rows' programs, the claude program, the GitHub token and the Claude accounts, each with its fix
+ ├── internal/sleepjournal/        the machine's suspends and hibernates read from systemd-sleep's journal entries, spawning no process, a stdlib-only leaf
+ ├── internal/lymdirs/             the two directory-name tokens (`_lym` durable, `.lym` ephemeral), a leaf that imports only the network module's names
+ ├── internal/buildinfo/           the ldflags-stamped build channel, a zero-import leaf
+@@ -460,7 +459,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/viewcli/             the `lym view` CLI command (`open`, `serve`) and the hubs it hands the hub view
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs in the hub directory under the per-user state directory, which maps a hub's shortname to its path, creel socket and repository, over `internal/state` and the Bolt shortname record
+-├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row, its config write rules and its tenting gate, the host runner of a row's lym child and the in-process reader of a sandbox task's records
++├── internal/sandboxhub/          whether a run session of one hub may write another hub's hub-wide config, create tasks and set a task's profile on its board, pause, resume and revive its runs (a piecer excepted for runs) or defer a run's drift baseline, the deferral also admitted to the owning hub's orch, from the owning hub's `creel.sandbox_hubs`, bar a write of the other hub's `creel` config, over `internal/hubregistry` and the Bolt shortname record; the closed table of verbs `lym sandbox` runs on such a hub, the judge that admits a typed request of a row and its config write rules, the host runner of a row's lym child and the in-process reader of a sandbox task's records
+ ├── internal/sandboxcli/          the `lym sandbox` command, which reads its command line into a request of `internal/sandboxhub`'s table and runs the admitted row, or inside a tent sends the request to its hub's strand broker
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, creating the hub's agent cache, writing the git shim directory, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, the daily Slack byte budget of the hub's tented senders, and the shortnames of the hubs of the machine this hub owns as sandboxes
+@@ -931,8 +930,8 @@ User-facing modules each get one `lym <module>` namespace:
+   With the switch on and no lym binary to run tenter, or a start tenter refuses,
+   such a step fails with its way forward and never runs outside tenter;
+   a farm run is never wrapped, since the farm isolates it.
+-  A tent reaches the network through tenter's proxy alone, and [tenter-network.md](tenter-network.md) holds the starting `network` section of the policy.
+-  Its trusted routes hold the credentials, and none allows a GitHub write.
++  A tent reaches the network through tenter's proxy alone.
++  The proxy's trusted routes hold the credentials, and none allows a GitHub write.
+   lym's tokens live in `lym-credentials` under its per-user state directory, which no tent may read, and a start whose tent can read it is refused.
+   A tented process sends its GitHub API calls to the policy's route and holds no token.
+   A tented strand's mail to an untented strand is refused by creel, bar mail to an orch of its own hub, and its Slack posts spend creel's daily byte budget.
+@@ -1292,8 +1291,6 @@ User-facing modules each get one `lym <module>` namespace:
+   shows the commands that install what has a route, and runs them only at a terminal after the operator answers y or yes.
+   After an install it checks every item again,
+   and it exits non-zero while an item of its last check is missing, below its floor or refused (`internal/machinesetup`).
+-  For a hub with `shuttle.tenting` on or shim, a kernel without the Landlock ABI tenter needs reads its kernel items `n/a`, not refused,
+-  since tenting is `n/a` there and sessions start untented.
+   `lym machine release key` creates this machine's release key when it has none and prints its public key,
+   and `lym machine release trust <machine> <public-key>` pins another machine's key, which `--clear` removes;
+   both refuse inside a tent (`lymnet/lymrelease`).
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+deleted file mode 100644
+index b0cf6273e..000000000
+--- a/docs/tenter-network.md
++++ /dev/null
+@@ -1,176 +0,0 @@
+-# The network a tent reaches
+-
+-A tented program reaches the network through tenter's proxy alone.
+-This page holds the network part of `_tenter/grants.yaml` for a hub whose repositories are on GitHub.
+-Merge the block's `env` and `network` entries into the `env` and `network` sections of the shipped agent policy,
+-`internal/tenting/agentpolicy/grants.yaml`, once it is copied into `_tenter/`, rather than adding them beside it as new top-level keys.
+-Skip the block's `placeholders` key, since the shipped policy already declares `account_dir` and `login_file`.
+-The block holds no filesystem grants.
+-
+-Every `<...>` in the block is filled by hand, since tenter takes no placeholder in an `allow` pattern or the events path:
+-
+-- `<hub>`: the hub's name, which names its events file and daily key.
+-- `<port>`: the proxy's port, the same in every place it appears.
+-- `<owner>`: the owner of the hub's repositories.
+-- `<code-repo>` and `<records-repo>`: the names of the hub's code origin and records origin.
+-- `<github-git-credential-file>` and `<github-api-credential-file>`: the files that hold the two `Authorization` values.
+-
+-lym fills the placeholders `account_dir` and `login_file` at each start.
+-`account_dir` is the config directory the session runs on, which holds a stand-in login lym writes before the start;
+-`login_file` is the account's real login, which no grant reaches and the `anthropic` route reads at each request.
+-
+-```yaml
+-placeholders:
+-  account_dir: {kind: dir}
+-  login_file: {kind: file}
+-
+-env:
+-  keep: [PATH, HOME, USER, LOGNAME, SHELL, TERM, COLORTERM, LANG, LC_*, TZ, LYM_*,
+-    XDG_STATE_HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_DATA_HOME, MSBUILDDISABLENODEREUSE, DOTNET_CLI_USE_MSBUILD_SERVER,
+-    GOPATH, GOFLAGS, GOTOOLCHAIN]
+-  set:
+-    ANTHROPIC_BASE_URL: http://127.0.0.1:<port>/anthropic
+-    DISABLE_AUTOUPDATER: "1"
+-    LYM_GITHUB_API_URL: http://127.0.0.1:<port>/github-api
+-    GIT_CONFIG_COUNT: "1"
+-    GIT_CONFIG_KEY_0: url.http://127.0.0.1:<port>/github/.insteadOf
+-    GIT_CONFIG_VALUE_0: https://github.com/
+-
+-network:
+-  access: proxy
+-  local_tcp: allow
+-  proxy:
+-    port: <port>
+-    events: ~/.local/state/tenter/<hub>-events.jsonl
+-    untrusted:
+-      ports: [443]
+-      mode: enforce
+-      budgets: {host_bytes: 262144, session_bytes: 1048576, new_hosts: 100, daily_bytes: 16777216}
+-      daily: {key: <hub>, state: ~/.local/state/tenter/daily.json}
+-    trusted:
+-      anthropic:
+-        upstream: api.anthropic.com
+-        credential: {header: Authorization, file: "${login_file}", field: claudeAiOauth.accessToken, scheme: Bearer}
+-        headers: [anthropic-version, anthropic-beta]
+-        allow: ["POST /v1/messages", "POST /v1/messages/count_tokens"]
+-        deny_body:
+-          - mcp_servers
+-          - "tools[].type=web_fetch*"
+-          - "messages[].content[].source.type=url"
+-          - "messages[].content[].content[].source.type=url"
+-          - "messages[].content[].source.content[].source.type=url"
+-          - "messages[].content[].content[].source.content[].source.type=url"
+-      github:
+-        upstream: github.com
+-        credential: {header: Authorization, file: <github-git-credential-file>}
+-        headers: [Git-Protocol]
+-        allow:
+-          - "GET /<owner>/<code-repo>/info/refs"
+-          - "GET /<owner>/<code-repo>.git/info/refs"
+-          - "POST /<owner>/<code-repo>/git-upload-pack"
+-          - "POST /<owner>/<code-repo>.git/git-upload-pack"
+-          - "GET /<owner>/<records-repo>/info/refs"
+-          - "GET /<owner>/<records-repo>.git/info/refs"
+-          - "POST /<owner>/<records-repo>/git-upload-pack"
+-          - "POST /<owner>/<records-repo>.git/git-upload-pack"
+-      github-api:
+-        upstream: api.github.com
+-        credential: {header: Authorization, file: <github-api-credential-file>}
+-        allow:
+-          - "GET /user"
+-          - "GET /repos/<owner>/<code-repo>/pulls"
+-          - "GET /repos/<owner>/<code-repo>/pulls/*"
+-          - "GET /repos/<owner>/<code-repo>/pulls/*/reviews"
+-          - "GET /repos/<owner>/<code-repo>/issues"
+-          - "GET /repos/<owner>/<code-repo>/issues/*"
+-          - "GET /repos/<owner>/<code-repo>/issues/*/comments"
+-          - "GET /repos/<owner>/<code-repo>/rules/branches/**"
+-          - "GET /repos/<owner>/<code-repo>/commits/**/check-runs"
+-          - "GET /repos/<owner>/<code-repo>/commits/**/status"
+-          - "GET /repos/<owner>/<records-repo>/pulls"
+-          - "GET /repos/<owner>/<records-repo>/pulls/*"
+-          - "GET /repos/<owner>/<records-repo>/pulls/*/reviews"
+-          - "GET /repos/<owner>/<records-repo>/issues"
+-          - "GET /repos/<owner>/<records-repo>/issues/*"
+-          - "GET /repos/<owner>/<records-repo>/issues/*/comments"
+-          - "GET /repos/<owner>/<records-repo>/rules/branches/**"
+-          - "GET /repos/<owner>/<records-repo>/commits/**/check-runs"
+-          - "GET /repos/<owner>/<records-repo>/commits/**/status"
+-```
+-
+-## Setup
+-
+-1. Move each of the hub's origins from ssh to HTTPS, and run `gh auth setup-git`.
+-   `gh` then serves as the host-side credential helper of lym's unconfined pusher.
+-2. Make a fine-grained GitHub token limited to the hub's own repositories, read-only on contents, pull requests and issues.
+-3. Write the token into two files that no grant reaches, since tenter refuses a start where a grant covers one:
+-   each holds one `Authorization` value, read once at the start and trimmed of its final newline.
+-   The git file holds `Basic ` and then the base64 of `x-access-token:<token>`.
+-   The REST file holds `Bearer ` and then the token.
+-4. Approve the changed policy with `lym tenter approve` from a host shell.
+-
+-## What the block bounds
+-
+-- Only bytes a tented program sends to an untrusted host count against a budget.
+-  A package download costs its request heads alone, so package registries need no entry.
+-- tenter's proxy events of the `lym-agent` policy on 2026-12-18 and 2026-12-19 show tented .NET restores
+-  opening up to 16 tunnels to `api.nuget.org` at once.
+-  A tunnel the budget left open mostly sent about 1.9 KB, so 16 of them would send about 31 KB.
+-  No start that opened many tunnels sent that much, because the `session_bytes` budget of 16384 cut each first:
+-  a write past the budget closes its tunnel, and every later untrusted tunnel is refused.
+-  21 of the 27 starts cut this way ended with status 0.
+-  The other 6 began during the test runs that [a trial](research/trial-step3-rer-1b9c97-decisions.md) records
+-  as failing on a refused loopback bind.
+-  [Cold restores with an empty user cache](benchmarks/cold-restore-bytes.md) were measured since;
+-  the largest, Go's, sent 163 239 bytes, well past the old budget of 16384.
+-  The shipped policy now sets `session_bytes` to 1048576, tenter v0.16.0's figure,
+-  which leaves room for the 16 parallel NuGet tunnels it measured.
+-- A download a budget refuses shows as tenter's budget event, which the prime's dobby sends to the orch.
+-  The operator raises the budget in the hub's `_tenter/` copy from a host shell and approves it again on each machine.
+-  No language has a trusted route for a credentialed feed, so a hub whose restore needs one keeps `shuttle.tenting` off.
+-- A tented Claude Code session sent about 2 KB to untrusted hosts on those two days,
+-  and at most about 4.2 KB in the same proxy events file from 2026-12-13 on.
+-- The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
+-- lym alerts the orchestrating session when a session's budget or the day's budget is spent,
+-  and when the first host budget of a kind is spent each day.
+-  An alert names tenter's id of the start, the events file and the hub whose dobby read it;
+-  every hub whose policy names the same events file writes to it, so the start may be another hub's.
+-- `lym gate test` runs read the same `_tenter/`, so this section covers what test runs reach.
+-
+-A tented program:
+-
+-- reaches Anthropic's messages API with its own account's token alone;
+-- reads the hub's own GitHub repositories under the operator's token, and writes to none of them through a route;
+-- reaches any public host on port 443 within the budgets.
+-
+-A trusted route has no budget and the hub repository is public, so no route allows a GitHub write.
+-The block's routes allow no `git-receive-pack` and no `POST`, `PATCH`, `PUT` or `DELETE` on the REST API.
+-
+-Server-side `web_search` stays allowed.
+-Server-side `web_fetch`, MCP servers and URL-sourced image and document blocks are refused,
+-since each has Anthropic fetch a URL of the program's choosing, unbudgeted.
+-A nesting of image or document blocks that the Messages API adds later passes until this page lists it.
+-
+-A tented program reaches no host loopback, LAN or metadata address through tenter's proxy, which vets every address.
+-`local_tcp: allow` opens TCP on the program's own `lo` alone.
+-That `lo` lies in its network namespace and holds none of the host's loopback services.
+-
+-## What tenting disables
+-
+-The operator carries these out from a host shell:
+-
+-- `lym board intake close` refuses inside a tent.
+-- `lym board intake import` writes the board, and leaves the issue's comment and close to a host shell.
+-  Its error carries the `close` payload.
+-- A PR-Review or Finalize step that would push the task branch or write a pull request halts the run `blocked`.
+-  The operator runs `lym loom step --until-stop` from a host shell in the task worktree.
+-- `lym beam pr open`, `lym beam pr update` and `lym beam pr close` refuse.
+-  `lym beam ready` refuses when it would open or update the beam's pull request,
+-  and `lym beam describe` records the description and refuses the pull request update that follows.
+-  The operator runs the verb the refusal names from a host shell.
+-- Pair teardown leaves an open pull request open and logs a warning.
+-  The operator closes it with `gh pr close` from a host shell.
+-- `lym selfreport create` refuses, and the report goes as a board note.
+-
+-A detached push refuses nothing inside a tent: no pusher starts there, and the push waits for a start outside the tent.
+-The commit of a run's pull request record is not pushed inside a tent either, and the pair's next push carries it.
+diff --git a/internal/creelcli/smoke_broker_sandbox_test.go b/internal/creelcli/smoke_broker_sandbox_test.go
+index 063f3b16c..994adb7a5 100644
+--- a/internal/creelcli/smoke_broker_sandbox_test.go
++++ b/internal/creelcli/smoke_broker_sandbox_test.go
+@@ -12,7 +12,6 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -26,7 +25,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/accountkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/execkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+-	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ const (
+@@ -40,7 +38,7 @@ const (
+ 
+ // newSandboxHub builds the sandbox hub with one task pair outside lym's temp root.
+ // The fitted policy grants no read there, while the broker hub lies inside that root, readable from the tent.
+-// Its Bolt checkout records sandboxShortname and its prime's tenting is on.
++// Its Bolt checkout records sandboxShortname.
+ // The machine record holds it and the broker hub.
+ // The broker hub's creel.sandbox_hubs lists it.
+ // The hub lives as long as t, whose first temp directory it must make.
+@@ -66,10 +64,6 @@ func (h *brokerHub) newSandboxHub(t *testing.T) *hubforge.Hub {
+ 	if err := fabricengine.WriteShortname(sandbox.BoardDir(), sandboxShortname); err != nil {
+ 		t.Fatalf("WriteShortname(%s) = %v", sandboxShortname, err)
+ 	}
+-	tentingOn := []yamlengine.KV{{Key: "tenting", Value: "true"}}
+-	if _, err := configengine.Set(fabricengine.ConfigDirs(sandbox.Location), shuttleengine.ConfigSpec(), configengine.LayerDefault, tentingOn); err != nil {
+-		t.Fatalf("Set(sandbox shuttle.tenting) = %v", err)
+-	}
+ 	// The commit leaves the sandbox's Bolt checkout clean, as the board verbs the flow runs there expect.
+ 	hubforge.SeedBoltConfig(t, sandbox, nil)
+ 
+diff --git a/internal/gaterun/prebuild_integration_test.go b/internal/gaterun/prebuild_integration_test.go
+index 1e34e6ef7..ab6ade37c 100644
+--- a/internal/gaterun/prebuild_integration_test.go
++++ b/internal/gaterun/prebuild_integration_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"syscall"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -77,7 +78,12 @@ func TestPrebuildLymKeyedBySource(t *testing.T) {
+ 					"touch '" + marker + "'\nprintf '\\nvar unused int\\n' >> '" + filepath.Join(root, "cmd", "lym", "main.go") + "'\nfi\n"
+ 			}
+ 			script += "exec '" + goBinary + "' \"$@\"\n"
+-			if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
++			// No process forks while the wrapper is open for writing:
++			// a child forked then holds the write until it execs, and a start of the wrapper fails with "text file busy".
++			syscall.ForkLock.RLock()
++			err := os.WriteFile(wrapper, []byte(script), 0o755)
++			syscall.ForkLock.RUnlock()
++			if err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			build := LymBuild{GoBinary: wrapper, Root: root, Parallel: 1, StoreDir: filepath.Join(t.TempDir(), "store"), PipeWait: DefaultPipeWaitDelay, Stamp: firstStamp}
+diff --git a/internal/githubclient/credentialdir.go b/internal/githubclient/credentialdir.go
+index 369e003d0..c012377b4 100644
+--- a/internal/githubclient/credentialdir.go
++++ b/internal/githubclient/credentialdir.go
+@@ -99,24 +99,6 @@ func GHHostsFile() (string, bool) {
+ 	return "", false
+ }
+ 
+-// DefaultTokenPaths returns each token path under home as it lies when no environment variable moves it.
+-// They are lym's credential directory, the token files at the old place and gh's hosts file, existing or not.
+-// It reads no environment and creates nothing, and fails on a home that is not absolute and on Windows.
+-func DefaultTokenPaths(home string) ([]string, error) {
+-	stateDir, err := standalonestate.StateDirUnder(home)
+-	if err != nil {
+-		return nil, fmt.Errorf("%w: %w", ErrNoCredentialDir, err)
+-	}
+-	paths := []string{
+-		filepath.Join(stateDir, lymdirs.CredentialDirName),
+-		filepath.Join(home, ".config", ghConfigDirName, ghHostsFileName),
+-	}
+-	if oldDir, ok := standalonestate.ConfigDirUnder(home); ok {
+-		paths = append(paths, filepath.Join(oldDir, credentialFileName), filepath.Join(oldDir, lymdirs.SlackTokenFileName))
+-	}
+-	return paths, nil
+-}
+-
+ // migrateCredentials moves each token file at the old place into dir, under the migration lock in dir.
+ // A file that does not move stays at the old place, and the others still move.
+ // With no token file at the old place it creates nothing and takes no lock.
+diff --git a/internal/githubclient/doc.go b/internal/githubclient/doc.go
+index 8db760254..f8fc0faf5 100644
+--- a/internal/githubclient/doc.go
++++ b/internal/githubclient/doc.go
+@@ -30,8 +30,6 @@
+ // A process outside a tent moves them on each resolve, under a lock, a newer file winning over an older one.
+ // A process inside a tent never reads the old place.
+ // OldPlaceTokenFiles and GHHostsFile name the token files a tent check probes besides the directory.
+-// DefaultTokenPaths names where all of those lie under a given home when no environment variable moves them.
+-// It serves a process started with another HOME than the account's.
+ //
+ // # Inside a tent
+ //
+diff --git a/internal/githubclient/transport.go b/internal/githubclient/transport.go
+index dacf5e5a2..5909d0d95 100644
+--- a/internal/githubclient/transport.go
++++ b/internal/githubclient/transport.go
+@@ -23,13 +23,11 @@ import (
+ // the policy's GitHub API route, which adds the credential on the way.
+ const APIURLEnv = "LYM_GITHUB_API_URL"
+ 
+-// tenterNetworkDoc is the repository document that describes the policy's network routes, GitHub's API route among them.
+-const tenterNetworkDoc = "docs/tenter-network.md"
+-
+ // ErrNoTentRoute is returned for a GitHub call from inside a tent while APIURLEnv is unset.
+ // A process there holds no GitHub token, so the call has no way to GitHub.
+ var ErrNoTentRoute = errors.New("githubclient: this process runs inside a tent, which holds no GitHub token, and " + APIURLEnv +
+-	" is unset; way forward: set " + APIURLEnv + " to the policy's GitHub API route, as " + tenterNetworkDoc + " describes")
++	" is unset; way forward: run the command from a host shell, or have the operator add a trusted route to api.github.com that allows only GET to the hub's tenter policy, " +
++	"set " + APIURLEnv + " to that route in the policy's env.set, and approve the policy with `lym tenter approve`")
+ 
+ // authRT owns the Authorization header on every request.
+ // It resolves a token per request and replays once with a fresh token on a 401 response.
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 3be14d333..8eb85dc8d 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -2,7 +2,6 @@
+ // A row holds a language's files facts, gate facts and plan facts.
+ // It also holds the environment settings every agent session of a hub of the language exports.
+ // Its tent settings are those a tented start of the hub sets.
+-// Its tent restore is the command that fetches a project's dependencies.
+ // It names one adapter kind per concern for what data cannot say.
+ // A plan names a row by the row's name or by its glyph alphabet's name.
+ // A row may also own a farm block, or name the row whose block its farm runs use;
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 501dbf455..95f8fa81f 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -180,20 +180,19 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 	}
+ }
+ 
+-// TestShipped_SessionSettingsOfEachRow pins each shipped row's session variables, tent settings and restore command.
++// TestShipped_SessionSettingsOfEachRow pins each shipped row's session variables and tent settings.
+ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		row         string
+-		want        map[string]string
+-		wantTent    map[string]string
+-		wantRestore []string
++		row      string
++		want     map[string]string
++		wantTent map[string]string
+ 	}{
+ 		{"go", nil, map[string]string{
+ 			"GOCACHE": "{agent_cache}/go-build", "GOMODCACHE": "{agent_cache}/go-mod", "GOTOOLCHAIN": "local",
+-		}, []string{"go", "mod", "download"}},
+-		{"none", nil, nil, nil},
++		}},
++		{"none", nil, nil},
+ 		{"dotnet", nil, map[string]string{
+ 			"NUGET_PACKAGES":                            "{agent_cache}/nuget-packages",
+ 			"NUGET_HTTP_CACHE_PATH":                     "{agent_cache}/nuget-http",
+@@ -208,11 +207,11 @@ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 			"DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "true",
+ 			"DOTNET_MULTILEVEL_LOOKUP":                  "0",
+ 			"MSBUILDDISABLENODEREUSE":                   "1",
+-		}, []string{"dotnet", "restore", "-m:1"}},
+-		{"python", nil, map[string]string{"UV_CACHE_DIR": "{agent_cache}/uv"}, nil},
++		}},
++		{"python", nil, map[string]string{"UV_CACHE_DIR": "{agent_cache}/uv"}},
+ 		{"typescript", map[string]string{"npm_config_yes": "false", "npm_config_cache": "~/.npm/agent-sessions"},
+-			map[string]string{"npm_config_cache": "{agent_cache}/npm"}, []string{"npm", "ci", "--ignore-scripts"}},
+-		{"rust", nil, map[string]string{"CARGO_HOME": "{agent_cache}/cargo"}, nil},
++			map[string]string{"npm_config_cache": "{agent_cache}/npm"}},
++		{"rust", nil, map[string]string{"CARGO_HOME": "{agent_cache}/cargo"}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().Lookup(tt.row)
+@@ -226,9 +225,6 @@ func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
+ 		if diff := cmp.Diff(tt.wantTent, row.Tent.Settings); diff != "" {
+ 			t.Errorf("Shipped().Lookup(%q).Tent.Settings mismatch (-want +got):\n%s", tt.row, diff)
+ 		}
+-		if diff := cmp.Diff(tt.wantRestore, row.Tent.Restore); diff != "" {
+-			t.Errorf("Shipped().Lookup(%q).Tent.Restore mismatch (-want +got):\n%s", tt.row, diff)
+-		}
+ 	}
+ }
+ 
+@@ -494,8 +490,6 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 			`its tent setting "A=/x{agent_cache}"; want {agent_cache} only at the value's start`},
+ 		{"ATentSettingLeavingTheCache", "languages:\n" + validRow + "    tent: {settings: [\"A={agent_cache}/../x\"]}\n",
+ 			`its tent setting "A={agent_cache}/../x" holds a .. path component`},
+-		{"ATentRestoreWithAnEmptyArgument", "languages:\n" + validRow + "    tent: {restore: [tool, \"\"]}\n",
+-			`its tent restore ["tool" ""] holds an empty argument`},
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 		{"AnUndeclaredPlanKind", "languages:\n" + validRow + "    plan: {kind: rust}\n", `its plan kind "rust"`},
+ 		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: clang-format}\n", `its formatter kind "clang-format"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index c0b08b64e..58aae9400 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -46,7 +46,6 @@ languages:
+         - GOCACHE={agent_cache}/go-build
+         - GOMODCACHE={agent_cache}/go-mod
+         - GOTOOLCHAIN=local
+-      restore: [go, mod, download]
+     farm:
+       toolchain: go-env
+       programs: [go]
+@@ -135,10 +134,6 @@ languages:
+         - DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+         - DOTNET_MULTILEVEL_LOOKUP=0
+         - MSBUILDDISABLENODEREUSE=1
+-      # With no file argument dotnet restores the one solution or project file of the working directory.
+-      # It runs in one node: MSBuild places its worker nodes' sockets in /tmp whatever TMPDIR says,
+-      # and a measured restore may not write the host's /tmp.
+-      restore: [dotnet, restore, -m:1]
+     farm:
+       toolchain: dotnet-sdk
+       programs: [dotnet]
+@@ -307,7 +302,6 @@ languages:
+     tent:
+       settings:
+         - npm_config_cache={agent_cache}/npm
+-      restore: [npm, ci, --ignore-scripts]
+     farm:
+       toolchain: node-dist
+       programs: [node, npm]
+diff --git a/internal/langtable/tent.go b/internal/langtable/tent.go
+index d6862676f..16919630e 100644
+--- a/internal/langtable/tent.go
++++ b/internal/langtable/tent.go
+@@ -1,5 +1,5 @@
+ // tent.go declares a row's tent block and parses it.
+-// The block holds the variables a tented start of a hub of the row sets, and the row's restore command.
++// The block holds the variables a tented start of a hub of the row sets.
+ 
+ package langtable
+ 
+@@ -17,10 +17,6 @@ type Tent struct {
+ 	// It may instead open with ~/, which names a path under the home directory of the start's user.
+ 	// It is nil for a language whose tented starts set none.
+ 	Settings map[string]string
+-	// Restore is the argument list that fetches the dependencies a project of the language declares.
+-	// It runs from the project's root in a checkout that holds no restored output.
+-	// It is nil for a language whose row names none.
+-	Restore []string
+ }
+ 
+ // AgentCachePlaceholder stands in a tent setting's value for the hub's agent cache directory.
+@@ -29,20 +25,15 @@ const AgentCachePlaceholder = "{agent_cache}"
+ // tentFile is a row's tent block as it is spelled, each setting a NAME=value entry.
+ type tentFile struct {
+ 	Settings []string `yaml:"settings"`
+-	Restore  []string `yaml:"restore"`
+ }
+ 
+-// parseTent resolves a row's tent settings into variable names and values, and takes its restore command.
++// parseTent resolves a row's tent settings into variable names and values.
+ // It refuses an entry that is not NAME=value and a name given twice.
+ // It refuses a placeholder other than AgentCachePlaceholder, and that one anywhere but as a value's first path component.
+ // It refuses a value with a .. path component, so a value under the agent cache never leaves it.
+-// It refuses a restore command holding an empty argument.
+ func parseTent(spelled tentFile) (Tent, error) {
+-	if slices.Contains(spelled.Restore, "") {
+-		return Tent{}, fmt.Errorf("its tent restore %q holds an empty argument; want every argument spelled", spelled.Restore)
+-	}
+ 	if len(spelled.Settings) == 0 {
+-		return Tent{Restore: spelled.Restore}, nil
++		return Tent{}, nil
+ 	}
+ 	settings := make(map[string]string, len(spelled.Settings))
+ 	for _, setting := range spelled.Settings {
+@@ -70,5 +61,5 @@ func parseTent(spelled tentFile) (Tent, error) {
+ 		}
+ 		settings[name] = value
+ 	}
+-	return Tent{Settings: settings, Restore: spelled.Restore}, nil
++	return Tent{Settings: settings}, nil
+ }
+diff --git a/internal/lymcwd/docslink_test.go b/internal/lymcwd/docslink_test.go
+index 0b1921fa3..0d1d4ed18 100644
+--- a/internal/lymcwd/docslink_test.go
++++ b/internal/lymcwd/docslink_test.go
+@@ -406,11 +406,15 @@ func docsLinkScan(t *testing.T, base string, roots []string, allow []scankit.Ent
+ 	return breaks, allowlist.Stale(), scanned
+ }
+ 
+-// docsLinkAllowlist is the self-expiring allowlist of known-broken links this task leaves for other
+-// tasks to fix, per _mill/discussion.md's allowlist-is-keyed-and-self-expiring decision. It is keyed
+-// by (file, target) and never by line number; every entry names its owning task; and an entry whose
+-// key is not matched by any break in a scan is reported by docsLinkScan as deletable.
+-var docsLinkAllowlist = []scankit.Entry{}
++// docsLinkAllowlist holds the broken links the scan admits, such as a kept record's link to a deleted page.
++// Each entry states its reason and is keyed by file and target, never by line number.
++// An entry that matches no break is reported as deletable.
++var docsLinkAllowlist = []scankit.Entry{
++	{
++		Key: docsLinkKey("docs/benchmarks/cold-restore-bytes.md", "../tenter-network.md"),
++		Why: "the benchmark record keeps its text as measured, and the page it links to stays readable at the tag before-tenting-removal",
++	},
++}
+ 
+ // TestEnforcement_MarkdownLinks is the permanent guard behind the Markdown Link Integrity invariant:
+ // every inline markdown link in a .md file under docs/ must resolve, both its file part
+diff --git a/internal/machinecli/cli.go b/internal/machinecli/cli.go
+index a92b252ee..3a785dfae 100644
+--- a/internal/machinecli/cli.go
++++ b/internal/machinecli/cli.go
+@@ -1,4 +1,4 @@
+-// cli.go builds the `lym machine` cobra group with its `name`, `start`, `setup`, `release` and `restore-bytes` verbs.
++// cli.go builds the `lym machine` cobra group with its `name`, `start`, `setup` and `release` verbs.
+ 
+ package machinecli
+ 
+@@ -207,7 +207,7 @@ func pullBoard(boardDir string) (fabriclayout.BoltSkip, string, error) {
+ }
+ 
+ // Command returns the cobra command for `lym machine`: the bare group and its verbs.
+-// They are name, start, setup, release and restore-bytes.
++// They are name, start, setup and release.
+ func Command() *cobra.Command {
+ 	return newCommand(productionDeps())
+ }
+@@ -220,12 +220,11 @@ func newCommand(d deps) *cobra.Command {
+ 		Long: `machine shows or sets this machine's name, the name lym records as the owner of
+ its runs, projects and the hub's prime, brings back the hubs this machine owns
+ after a crash or a stop, reports and installs what this machine lacks for lym
+-and its hubs, holds this machine's release key and the release key it trusts,
+-and measures what a language's first dependency restore sends.`,
++and its hubs, and holds this machine's release key and the release key it
++trusts.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+ 	machine.AddCommand(newReleaseCommand(d))
+-	machine.AddCommand(newRestoreBytesCommands()...)
+ 	start := &cobra.Command{
+ 		Use:         "start [<shortname>]",
+ 		Short:       "bring back every hub this machine owns, or the hub shortname names",
+@@ -283,8 +282,8 @@ Example:
+ 		Use:         "setup",
+ 		Short:       "report what this machine lacks for lym and its live hubs, and install it after a yes at a terminal",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `setup checks every program, credential and kernel setting that lym and the hubs
+-the machine record lists as live need on this machine, from any directory. It
++		Long: `setup checks every program and credential that lym and the hubs the machine
++record lists as live need on this machine, from any directory. It
+ prints one line per item: present, missing, below its floor or refused, the hubs
+ that need it and its fix. A hub needs the programs of the language rows its gate
+ scoper and farm toolchains name; --language adds a row's programs for a hub not
+diff --git a/internal/machinecli/doc.go b/internal/machinecli/doc.go
+index 32a7e9c31..a74015242 100644
+--- a/internal/machinecli/doc.go
++++ b/internal/machinecli/doc.go
+@@ -1,14 +1,13 @@
+ // Package machinecli builds the `lym machine` group with its verbs:
+-// `lym machine name`, `start`, `setup`, `release` and `restore-bytes`.
++// `lym machine name`, `start`, `setup` and `release`.
+ // With no argument `name` shows this machine's name, where it comes from and the former names the machine file records.
+ // The package writes the machine file's names, and boardengine.EnsureIdentity writes its id; both keep the other's keys.
+ //
+ // The module is not standalone-capable.
+ // It resolves no `--target-dir`, repository root or mode-derived state, so internal/cliwire does not serve it.
+-// Every verb carries the operator audience, bar the hidden stage of `restore-bytes`.
++// Every verb carries the operator audience.
+ // The envelope carries the result of `name` under `machine`.
+ // That of `start` goes under `start`, that of `setup` under `setup`, and those of the release verbs under `release`.
+-// That of `restore-bytes` goes under `restore_bytes`.
+ // A refusal goes through output.ErrFields with a message that names its way forward.
+ //
+ // # Seams
+@@ -79,7 +78,7 @@
+ // The install runs only while stdin and stdout are a terminal and the operator answers yes to the commands shown.
+ // No flag skips the question, so a call without a terminal, such as an agent's, lists the commands and installs nothing.
+ // The hubs are those the records of hubs list as live.
+-// Each hub's needs come from the gate and shuttle config of its prime, loaded from the prime's own config dirs.
++// Each hub's needs come from the gate config of its prime, loaded from the prime's own config dirs.
+ // The token check runs through githubclient.CheckToken.
+ // It may run `gh auth token` and write githubclient's token cache.
+ // The accounts are read through shuttleengines.AccountKeeper.
+@@ -98,29 +97,6 @@
+ // Both verbs refuse inside a tent before any read, since the pin and key are the machine's trust root.
+ // lymnet/lymrelease keeps the key and the pin.
+ //
+-// # Restore bytes
+-//
+-// `lym machine restore-bytes --language <row> <dir>` measures what the row's restore command sends from dir.
+-// dir is a fresh checkout, and the agent cache starts empty; internal/restorebytes takes the measurement.
+-// The row comes from the shipped language table, and a row with no restore command is refused, naming those with one.
+-// The verb refuses on a kernel that cannot confine the restore.
+-// The agent cache lies in a new directory under lym's temp root, and the events file in a second one.
+-// Both go with the process.
+-// The restore's temp directory is the first one's session directory.
+-// The restore may read none of the token files a tent's start check probes, under HOME or the account's home.
+-// Inside a tent the verb withholds none itself, since the outer tent already does.
+-// The tent settings of the row place their caches in that agent cache,
+-// and the policy is the agent policy the binary ships.
+-// The confining stage is the hidden `lym machine restore-bytes-stage`, the same binary started again.
+-// Its flags give the proxy's port, the directories the restore may write and the paths it may not read.
+-// The restore command follows `--`.
+-// It exits with the restore's status.
+-// The result carries the bytes sent per host and in all and the number of requests refused.
+-// It also carries the session_bytes budget and each budget passed.
+-// A failed restore exits non-zero with the same fields.
+-// The verb reads no hub.
+-// It writes dir and its own temp directories, and moves old token files as resolving the credential directory does.
+-//
+ // # Show
+ //
+ // The show reads the machine file through machinename.ReadFile and never through machinename.Name,
+diff --git a/internal/machinecli/restorebytes.go b/internal/machinecli/restorebytes.go
+deleted file mode 100644
+index 59adfd634..000000000
+--- a/internal/machinecli/restorebytes.go
++++ /dev/null
+@@ -1,273 +0,0 @@
+-// restorebytes.go builds `lym machine restore-bytes`, which measures what a language's first restore sends,
+-// and the hidden stage that confines that restore.
+-
+-package machinecli
+-
+-import (
+-	"fmt"
+-	"io"
+-	"os"
+-	"os/user"
+-	"path/filepath"
+-	"strconv"
+-	"strings"
+-
+-	"github.com/Knatte18/tenter/tenter"
+-	"github.com/spf13/cobra"
+-
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/githubclient"
+-	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/lymtemp"
+-	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/restorebytes"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+-	"github.com/Knatte18/loomyard/internal/tenting"
+-)
+-
+-// restoreBytesStageName is the hidden verb the measurement starts to confine the restore and run it.
+-const restoreBytesStageName = "restore-bytes-stage"
+-
+-// The flags of the restore-bytes verbs.
+-const (
+-	restoreLanguageFlag = "language"
+-	stagePortFlag       = "port"
+-	stageWriteFlag      = "write"
+-	stageUnreadableFlag = "unreadable"
+-)
+-
+-// agentCacheDirName is the directory in the measurement's run directory that stands in for the hub's agent cache.
+-const agentCacheDirName = "agent-cache"
+-
+-// eventsFileName is the file in the measurement's events directory the proxy appends its events to.
+-const eventsFileName = "events.jsonl"
+-
+-// newRestoreBytesCommands builds `lym machine restore-bytes` and its hidden stage.
+-func newRestoreBytesCommands() []*cobra.Command {
+-	measure := &cobra.Command{
+-		Use:         "restore-bytes --language <row> <dir>",
+-		Short:       "measure the bytes a language's first restore sends from a checkout, in a tent of its own",
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `restore-bytes runs the restore command of the language row --language names
+-in dir, a fresh checkout that holds no restored output, and reports the bytes the
+-restore sent to each host. The restore runs with an empty agent cache and the
+-agent policy lym ships, behind a proxy of its own in log mode, confined so its
+-every TCP connect reaches that proxy. No hub's tenter config is read or changed,
+-and no approval is asked. The result names the policy's session_bytes budget
+-and each budget the restore passed.
+-
+-The restore writes its output into dir. The verb exits non-zero when the restore
+-fails, still reporting what it sent.
+-
+-Example:
+-  lym machine restore-bytes --language typescript ~/scratch/lym-typescript`,
+-		Args: cobra.ExactArgs(1),
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) {
+-				return nil
+-			}
+-			language, _ := cmd.Flags().GetString(restoreLanguageFlag)
+-			clihelp.SetExit(cmd.Context(), runRestoreBytes(cmd, language, args[0]))
+-			return nil
+-		},
+-	}
+-	measure.Flags().String(restoreLanguageFlag, "", "the language `row` whose restore command runs")
+-	_ = measure.MarkFlagRequired(restoreLanguageFlag)
+-
+-	stage := &cobra.Command{
+-		Use:         restoreBytesStageName + " --port <port> <restore>...",
+-		Short:       "confine this process to a measured restore's tent and run the restore",
+-		Hidden:      true,
+-		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+-		Args:        cobra.MinimumNArgs(1),
+-		RunE: func(cmd *cobra.Command, args []string) error {
+-			if clihelp.ShouldAbort(cmd.Context()) {
+-				return nil
+-			}
+-			port, _ := cmd.Flags().GetInt(stagePortFlag)
+-			writable, _ := cmd.Flags().GetStringArray(stageWriteFlag)
+-			unreadable, _ := cmd.Flags().GetStringArray(stageUnreadableFlag)
+-			code, err := restorebytes.RunStage(port, writable, unreadable, args, cmd.OutOrStdout(), cmd.ErrOrStderr())
+-			if err != nil {
+-				code = output.Err(cmd.ErrOrStderr(), err.Error())
+-			}
+-			clihelp.SetExit(cmd.Context(), code)
+-			return nil
+-		},
+-	}
+-	stage.Flags().Int(stagePortFlag, 0, "the proxy's `port`, the one TCP port the restore may connect to")
+-	_ = stage.MarkFlagRequired(stagePortFlag)
+-	stage.Flags().StringArray(stageWriteFlag, nil, "a `directory` the restore may write; repeatable")
+-	stage.Flags().StringArray(stageUnreadableFlag, nil, "a `path` the restore may not read; repeatable")
+-	return []*cobra.Command{measure, stage}
+-}
+-
+-// runRestoreBytes measures the restore of the row named language in dir and writes the result to cmd's output.
+-// It answers the exit code.
+-func runRestoreBytes(cmd *cobra.Command, language, dir string) int {
+-	out := cmd.OutOrStdout()
+-	row, ok := langtable.Shipped().Lookup(language)
+-	names := strings.Join(restoreRows(langtable.Shipped()), ", ")
+-	if !ok {
+-		return output.Err(out, fmt.Sprintf("the language row %q does not exist; way forward: name one of %s", language, names))
+-	}
+-	if len(row.Tent.Restore) == 0 {
+-		return output.Err(out, fmt.Sprintf("the language row %q names no restore command; way forward: name one of %s", language, names))
+-	}
+-	if err := tenter.CheckKernel(tenter.LandlockABI()); err != nil {
+-		return output.Err(out, err.Error())
+-	}
+-	request, err := restoreRequest(row, dir, cmd.ErrOrStderr())
+-	if err != nil {
+-		return output.Err(out, err.Error())
+-	}
+-	report, err := restorebytes.Measure(cmd.Context(), request)
+-	if err != nil {
+-		return output.Err(out, err.Error())
+-	}
+-	fields := map[string]any{"restore_bytes": map[string]any{
+-		"language":             language,
+-		"dir":                  request.Dir,
+-		"restore":              row.Tent.Restore,
+-		"sent_bytes":           report.Sent,
+-		"refused_requests":     report.Refused,
+-		"session_bytes_budget": report.SessionBudget,
+-		"hosts":                report.Hosts,
+-		"budget_events":        report.Budgets,
+-	}}
+-	if report.RestoreErr != nil {
+-		return output.ErrFields(out, fmt.Sprintf("%v; way forward: read the restore's output above, fix its cause, then run the verb again on a fresh checkout", report.RestoreErr), fields)
+-	}
+-	return output.Ok(out, fields)
+-}
+-
+-// restoreRequest builds the measurement of row's restore in dir, its run directory a new one under lym's temp root.
+-// The agent cache lies empty in that run directory, and the restore's output goes to restoreOutput.
+-// The restore's temp directory is the run directory's session directory,
+-// and the events file lies in a second new directory, which the restore may not write.
+-func restoreRequest(row langtable.Row, dir string, restoreOutput io.Writer) (restorebytes.Request, error) {
+-	abs, err := filepath.Abs(dir)
+-	if err != nil {
+-		return restorebytes.Request{}, fmt.Errorf("resolve the checkout %s: %w", dir, err)
+-	}
+-	info, err := os.Stat(abs)
+-	if err != nil {
+-		return restorebytes.Request{}, fmt.Errorf("resolve the checkout %s: %w; way forward: name a readable fresh checkout of the project", abs, err)
+-	}
+-	if !info.IsDir() {
+-		return restorebytes.Request{}, fmt.Errorf("the checkout %s is no directory; way forward: name a fresh checkout of the project", abs)
+-	}
+-	home, err := os.UserHomeDir()
+-	if err != nil {
+-		return restorebytes.Request{}, fmt.Errorf("find the home directory: %w; way forward: set HOME", err)
+-	}
+-	runDir, err := lymtemp.MkdirTemp("restore-bytes-")
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	settings, _, err := tenting.RowTentSettings(row, runDir, filepath.Join(runDir, agentCacheDirName), home)
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	root, err := lymtemp.ProcessRoot()
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	tempDir, err := lymtemp.SessionDir(root.Path(), runDir)
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	eventsDir, err := lymtemp.MkdirTemp("restore-bytes-events-")
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	unreadable, err := credentialPaths(home)
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	lym, err := selfexec.LymBinary()
+-	if err != nil {
+-		return restorebytes.Request{}, err
+-	}
+-	return restorebytes.Request{
+-		Dir:        abs,
+-		Restore:    row.Tent.Restore,
+-		Settings:   settings,
+-		Policy:     tenting.ShippedAgentPolicy(),
+-		Home:       home,
+-		RunDir:     runDir,
+-		TempDir:    tempDir,
+-		EventsPath: filepath.Join(eventsDir, eventsFileName),
+-		Stage: func(port int, writable, restore []string) []string {
+-			return stageArgs(lym, port, writable, unreadable, restore)
+-		},
+-		Output: restoreOutput,
+-	}, nil
+-}
+-
+-// credentialPaths answers each path no tent may read.
+-// Those are lym's credential directory and the token files an older lym left.
+-// They are also gh's hosts file and the npm config files of fnm's Node installs under home.
+-// The account's own home is covered too, since a call may set HOME to another directory.
+-// The paths are resolved in this process, since the stage runs on the policy's environment, which may move them.
+-// Inside a tent it answers none: the outer tent already withholds them,
+-// and it lets no process list the directories a narrower read grant is built from.
+-func credentialPaths(home string) ([]string, error) {
+-	if tenting.Inside() {
+-		return nil, nil
+-	}
+-	account, err := user.Current()
+-	if err != nil {
+-		return nil, fmt.Errorf("find the account's home directory, whose tokens the restore may not read: %w; way forward: give this user an account entry", err)
+-	}
+-	accountPaths, err := githubclient.DefaultTokenPaths(account.HomeDir)
+-	if err != nil {
+-		return nil, err
+-	}
+-	// A failed move of old token files still answers the directory, and the files it left are listed below.
+-	credentialDir, err := githubclient.CredentialDir()
+-	if credentialDir == "" {
+-		return nil, err
+-	}
+-	oldPlace, err := githubclient.OldPlaceTokenFiles()
+-	if err != nil {
+-		return nil, fmt.Errorf("list the token files in lym's config directory, which the restore may not read: %w; way forward: make that directory readable for this user", err)
+-	}
+-	paths := append([]string{credentialDir}, oldPlace...)
+-	if hosts, ok := githubclient.GHHostsFile(); ok {
+-		paths = append(paths, hosts)
+-	}
+-	paths = append(paths, tenting.NodeConfigFiles(home)...)
+-	paths = append(paths, accountPaths...)
+-	paths = append(paths, tenting.NodeConfigFiles(account.HomeDir)...)
+-	// The stage runs in the checkout, so a relative path would name another file there.
+-	for i, path := range paths {
+-		if paths[i], err = filepath.Abs(path); err != nil {
+-			return nil, fmt.Errorf("resolve %s, which the restore may not read: %w", path, err)
+-		}
+-	}
+-	return paths, nil
+-}
+-
+-// stageArgs answers the argument list that runs restore under the hidden stage of the lym binary lym.
+-func stageArgs(lym string, port int, writable, unreadable, restore []string) []string {
+-	args := []string{lym, "machine", restoreBytesStageName, "--" + stagePortFlag, strconv.Itoa(port)}
+-	for _, dir := range writable {
+-		args = append(args, "--"+stageWriteFlag, dir)
+-	}
+-	for _, path := range unreadable {
+-		args = append(args, "--"+stageUnreadableFlag, path)
+-	}
+-	return append(append(args, "--"), restore...)
+-}
+-
+-// restoreRows answers the names of table's rows that name a restore command, in file order.
+-func restoreRows(table langtable.Table) []string {
+-	var names []string
+-	for _, row := range table.Rows() {
+-		if len(row.Tent.Restore) > 0 {
+-			names = append(names, row.Name)
+-		}
+-	}
+-	return names
+-}
+diff --git a/internal/machinecli/restorebytes_integration_linux_test.go b/internal/machinecli/restorebytes_integration_linux_test.go
+deleted file mode 100644
+index b0e0d2090..000000000
+--- a/internal/machinecli/restorebytes_integration_linux_test.go
++++ /dev/null
+@@ -1,148 +0,0 @@
+-// restorebytes_integration_linux_test.go drives `lym machine restore-bytes` and its stage through a built lym.
+-// The measured restore needs no network, and the stage's fence is probed against a listener of the test's own.
+-
+-package machinecli
+-
+-import (
+-	"encoding/json"
+-	"net"
+-	"os"
+-	"os/user"
+-	"path/filepath"
+-	"strconv"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/tenter/tenter"
+-
+-	"github.com/Knatte18/loomyard/internal/tenting"
+-	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// restoreBytesTimeout bounds one verb run, a restore with nothing to fetch.
+-const restoreBytesTimeout = 2 * time.Minute
+-
+-func TestRestoreBytes_MeasuresAConfinedRestore(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-	if err := tenter.CheckKernel(tenter.LandlockABI()); err != nil {
+-		t.Skipf("the kernel cannot confine the restore: %v", err)
+-	}
+-	lym := lymbin.Build(t)
+-	module := t.TempDir()
+-	if err := os.WriteFile(filepath.Join(module, "go.mod"), []byte("module example.com/empty\n\ngo 1.22\n"), 0o644); err != nil {
+-		t.Fatal(err)
+-	}
+-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() { _ = listener.Close() })
+-	listening := strconv.Itoa(listener.Addr().(*net.TCPAddr).Port)
+-	connect := []string{"--", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/" + listening}
+-	files := t.TempDir()
+-	withheld := filepath.Join(files, "withheld")
+-	token := filepath.Join(withheld, "token")
+-	beside := filepath.Join(files, "beside")
+-	if err := os.Mkdir(withheld, 0o700); err != nil {
+-		t.Fatal(err)
+-	}
+-	for _, path := range []string{token, beside} {
+-		if err := os.WriteFile(path, []byte("secret\n"), 0o600); err != nil {
+-			t.Fatal(err)
+-		}
+-	}
+-	read := func(path string) []string {
+-		return []string{"machine", restoreBytesStageName, "--port", listening, "--unreadable", withheld, "--", "cat", path}
+-	}
+-
+-	account, err := user.Current()
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	type row struct {
+-		name     string
+-		args     []string
+-		wantExit int
+-		// want is the envelope's fields the run must print, compared by their JSON.
+-		want map[string]any
+-		// env is appended to the run's environment, and wantLogged is text the run must log.
+-		env        []string
+-		wantLogged string
+-	}
+-	tests := []row{
+-		{
+-			"AModuleWithNoDependenciesSendsNothing",
+-			[]string{"machine", "restore-bytes", "--language", "go", module},
+-			0,
+-			map[string]any{"ok": true, "restore_bytes": map[string]any{
+-				"language": "go", "dir": module, "restore": []any{"go", "mod", "download"},
+-				"sent_bytes": 0.0, "refused_requests": 0.0, "session_bytes_budget": 1048576.0, "hosts": nil, "budget_events": nil,
+-			}},
+-			nil,
+-			"",
+-		},
+-		{
+-			"ARowWithoutARestoreIsRefused",
+-			[]string{"machine", "restore-bytes", "--language", "none", module},
+-			1,
+-			map[string]any{"ok": false, "error": `the language row "none" names no restore command; way forward: name one of go, dotnet, typescript`},
+-			nil,
+-			"",
+-		},
+-		{
+-			"TheStageConnectsToItsOwnPort",
+-			append([]string{"machine", restoreBytesStageName, "--port", listening}, connect...),
+-			0, nil, nil, "",
+-		},
+-		{
+-			"TheStageConnectsToNoOtherPort",
+-			append([]string{"machine", restoreBytesStageName, "--port", "1"}, connect...),
+-			1, nil, nil, "",
+-		},
+-	}
+-	// Inside a tent the outer tent withholds the credentials, and the stage can leave out no path of its own.
+-	if !tenting.Inside() {
+-		tests = append(tests,
+-			row{"TheStageReadsNoWithheldPath", read(token), 1, nil, nil, ""},
+-			row{"TheStageReadsBesideAWithheldPath", read(beside), 0, nil, nil, ""},
+-			row{
+-				"AnotherHomeStillWithholdsTheAccountsCredentials",
+-				[]string{"-v", "machine", "restore-bytes", "--language", "go", module},
+-				0, nil,
+-				[]string{"HOME=" + t.TempDir()},
+-				"--unreadable " + filepath.Join(account.HomeDir, ".local", "state", "lym", "lym-credentials"),
+-			},
+-		)
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			stdout, stderr, exit, err := lymbin.RunWithEnvSplit(lym, module, tt.env, restoreBytesTimeout, tt.args...)
+-			if err != nil {
+-				t.Fatalf("lym %v: %v", tt.args, err)
+-			}
+-			if exit != tt.wantExit {
+-				t.Fatalf("lym %v exit = %d; want %d\nstdout:\n%s\nstderr:\n%s", tt.args, exit, tt.wantExit, stdout, stderr)
+-			}
+-			if !strings.Contains(stderr, tt.wantLogged) {
+-				t.Errorf("lym %v logged no %q\nstderr:\n%s", tt.args, tt.wantLogged, stderr)
+-			}
+-			if tt.want == nil {
+-				return
+-			}
+-			var got map[string]any
+-			if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+-				t.Fatalf("lym %v printed no JSON envelope: %v\nstdout:\n%s", tt.args, err, stdout)
+-			}
+-			gotJSON, _ := json.Marshal(got)
+-			wantJSON, _ := json.Marshal(tt.want)
+-			if string(gotJSON) != string(wantJSON) {
+-				t.Errorf("lym %v = %s; want %s", tt.args, gotJSON, wantJSON)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/machinecli/setup.go b/internal/machinecli/setup.go
+index fb80a249b..8998292ea 100644
+--- a/internal/machinecli/setup.go
++++ b/internal/machinecli/setup.go
+@@ -12,7 +12,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/machinesetup"
+ 	"github.com/Knatte18/loomyard/internal/output"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+ // runSetup runs `lym machine setup` over d, adding the programs of the rows languages names, and returns the exit code.
+@@ -69,21 +68,15 @@ func setupDeps() machinesetup.Deps {
+ 	return d
+ }
+ 
+-// hubSetupNeeds loads the gate and shuttle config of the prime of the hub at hub, from the prime's own config dirs.
++// hubSetupNeeds loads the gate config of the prime of the hub at hub, from the prime's own config dirs.
+ func hubSetupNeeds(hub string) (machinesetup.HubNeeds, error) {
+ 	prime, err := hubgeom.PrimeOfHub(hub)
+ 	if err != nil {
+ 		return machinesetup.HubNeeds{}, err
+ 	}
+-	dirs := hubgeom.OwnSettingDirs(prime)
+-	gate, err := gateslot.LoadConfig(dirs)
++	gate, err := gateslot.LoadConfig(hubgeom.OwnSettingDirs(prime))
+ 	if err != nil {
+ 		return machinesetup.HubNeeds{}, err
+ 	}
+-	shuttle, err := shuttleengine.LoadConfig(dirs, shuttleengine.ConfigSpec().Name)
+-	if err != nil {
+-		return machinesetup.HubNeeds{}, shuttleengine.TentingUnreadable(err)
+-	}
+-	tenting := shuttle.Tenting != shuttleengine.TentingSwitchOff
+-	return machinesetup.HubNeeds{Scoper: gate.Scoper, Toolchains: gate.Farm.Toolchains, Tenting: tenting}, nil
++	return machinesetup.HubNeeds{Scoper: gate.Scoper, Toolchains: gate.Farm.Toolchains}, nil
+ }
+diff --git a/internal/machinecli/setup_test.go b/internal/machinecli/setup_test.go
+index a7e7dc2a3..f8b77f2ae 100644
+--- a/internal/machinecli/setup_test.go
++++ b/internal/machinecli/setup_test.go
+@@ -35,12 +35,10 @@ func setupMachine(missing ...string) machinesetup.Deps {
+ 		Accounts: func() ([]machinesetup.Account, error) {
+ 			return []machinesetup.Account{{Number: 1, LoggedIn: true}}, nil
+ 		},
+-		LandlockABI:   func() (int, error) { return 9, nil },
+-		LegacyTIOCSTI: func() (string, error) { return "0", nil },
+-		Terminal:      func() bool { return false },
+-		Confirm:       func([]string) (string, error) { return "", nil },
+-		Install:       func([]string, string, ...string) (string, error) { return "", errors.New("no install in this test") },
+-		Getenv:        func(string) string { return "" },
++		Terminal: func() bool { return false },
++		Confirm:  func([]string) (string, error) { return "", nil },
++		Install:  func([]string, string, ...string) (string, error) { return "", errors.New("no install in this test") },
++		Getenv:   func(string) string { return "" },
+ 	}
+ }
+ 
+diff --git a/internal/machinesetup/doc.go b/internal/machinesetup/doc.go
+index 6de33a655..d195404ac 100644
+--- a/internal/machinesetup/doc.go
++++ b/internal/machinesetup/doc.go
+@@ -1,7 +1,7 @@
+ // Package machinesetup checks what this machine lacks for lym and for the live hubs on it.
+ // It reports one item per need with its state, the hubs that need it and its fix.
+ //
+-// An item is a program, a credential or a kernel setting.
++// An item is a program or a credential.
+ // lym's own programs are one named list: git and tmux, each judged against its version floor, a C compiler and gh.
+ // curl, the downloader of the install commands, joins them while a checked program installs through a command.
+ // A hub needs the programs of the machine blocks of the language rows its gate scoper and farm toolchains name.
+@@ -14,13 +14,9 @@
+ // The report-only items are the claude program, the GitHub token and the Claude accounts the machine-wide registry holds.
+ // A token that no source yields is missing.
+ // A token check that refuses to look reads refused, with the way forward the refusal names.
+-// While a live hub's switch is on or shim, the kernel's Landlock ABI and its legacy TIOCSTI setting are items too.
+-// tenter judges both, and a refusal carries the way forward its owner names.
+-// A kernel whose Landlock tenter refuses puts tenting in state n/a: sessions start outside tenter there.
+-// Both kernel items then read n/a, which leaves the report complete.
+-// A hub whose config does not load is reported with its load error, and its programs and kernel items go unchecked.
++// A hub whose config does not load is reported with its load error, and its programs go unchecked.
+ // The other hubs go on.
+-// The report is complete only while every item is present or n/a and every live hub's config loads.
++// The report is complete only while every item is present and every live hub's config loads.
+ //
+ // # Install
+ //
+diff --git a/internal/machinesetup/items.go b/internal/machinesetup/items.go
+index aa623e7c2..fef8f2d81 100644
+--- a/internal/machinesetup/items.go
++++ b/internal/machinesetup/items.go
+@@ -8,8 +8,6 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 
+-	"github.com/Knatte18/tenter/tenter"
+-
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/toolfloor"
+@@ -61,8 +59,6 @@ const (
+ 	tokenFix           = "run `gh auth login`, or set GH_TOKEN"
+ 	accountsItemName   = "claude accounts"
+ 	accountRegistryFix = "fix the account registry file the error names, then run `lym machine setup` again"
+-	landlockItemName   = "landlock"
+-	tiocstiItemName    = "dev.tty.legacy_tiocsti"
+ 	firstAccountNumber = 1
+ )
+ 
+@@ -226,27 +222,3 @@ func (c checker) accountItems() []Item {
+ 	}
+ 	return items
+ }
+-
+-// kernelItems judges the kernel settings tenter needs, for the hubs whose tenting switch is on or shim.
+-// A kernel whose Landlock tenter refuses puts tenting in state n/a, so both items read not applicable:
+-// sessions there start outside tenter, and tenter's terminal setting goes unjudged.
+-func (c checker) kernelItems(tented []string) []Item {
+-	landlock := Item{Name: landlockItemName, NeededBy: tented, State: StatePresent}
+-	abi, abiErr := c.d.LandlockABI()
+-	if err := tenter.CheckKernel(abi, abiErr); err != nil {
+-		landlock.State, landlock.Detail = StateNotApplicable, err.Error()+"; sessions start outside tenter, and tenting reads n/a"
+-		tiocsti := Item{Name: tiocstiItemName, NeededBy: tented, State: StateNotApplicable,
+-			Detail: "tenter starts no session on this kernel, so the setting goes unjudged"}
+-		return []Item{landlock, tiocsti}
+-	}
+-	landlock.Detail = fmt.Sprintf("ABI %d", abi)
+-	tiocsti := Item{Name: tiocstiItemName, NeededBy: tented, State: StatePresent}
+-	value, err := c.d.LegacyTIOCSTI()
+-	if err == nil {
+-		err = tenter.CheckLegacyTIOCSTI(value)
+-	}
+-	if err != nil {
+-		tiocsti.State, tiocsti.Detail = StateRefused, err.Error()
+-	}
+-	return []Item{landlock, tiocsti}
+-}
+diff --git a/internal/machinesetup/probe.go b/internal/machinesetup/probe.go
+index 37273691f..eb382d65a 100644
+--- a/internal/machinesetup/probe.go
++++ b/internal/machinesetup/probe.go
+@@ -15,7 +15,6 @@ import (
+ 	"strings"
+ 	"time"
+ 
+-	"github.com/Knatte18/tenter/tenter"
+ 	"golang.org/x/term"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -36,16 +35,13 @@ const probeWaitDelay = time.Second
+ // A probe run where the caller stands could therefore install a toolchain, or fail for one that project names.
+ const probeDir = "/"
+ 
+-// legacyTIOCSTIPath is the file the kernel shows its legacy TIOCSTI setting in.
+-const legacyTIOCSTIPath = "/proc/sys/dev/tty/legacy_tiocsti"
+-
+ // installOutputTail bounds the output an install step returns to its last bytes, which hold its error.
+ const installOutputTail = 4096
+ 
+ // installQuestion is the question the operator answers before an install.
+ const installQuestion = "Install? [y/N] "
+ 
+-// HostDeps returns the seams that reach this host: PATH, the home directory, the programs a check runs and the kernel.
++// HostDeps returns the seams that reach this host: PATH, the home directory and the programs a check runs.
+ // It also fills the terminal, the prompt and the install steps.
+ // The caller sets LiveHubs, HubNeeds, CheckToken and Accounts.
+ func HostDeps() Deps {
+@@ -55,8 +51,6 @@ func HostDeps() Deps {
+ 		IsExecutable:   isExecutableFile,
+ 		Run:            RunProbe,
+ 		GitVersionLine: gitexec.VersionLine,
+-		LandlockABI:    tenter.LandlockABI,
+-		LegacyTIOCSTI:  readLegacyTIOCSTI,
+ 		Terminal:       stdioIsTerminal,
+ 		Confirm:        confirmAtTerminal,
+ 		Install:        RunInstall,
+@@ -145,12 +139,3 @@ func isExecutableFile(path string) bool {
+ 	info, err := os.Stat(path)
+ 	return err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0
+ }
+-
+-// readLegacyTIOCSTI returns the trimmed content of the kernel's legacy TIOCSTI setting.
+-func readLegacyTIOCSTI() (string, error) {
+-	data, err := os.ReadFile(legacyTIOCSTIPath)
+-	if err != nil {
+-		return "", fmt.Errorf("read the kernel's dev.tty.legacy_tiocsti setting: %w", err)
+-	}
+-	return strings.TrimSpace(string(data)), nil
+-}
+diff --git a/internal/machinesetup/report.go b/internal/machinesetup/report.go
+index 850d48825..0ae5ad970 100644
+--- a/internal/machinesetup/report.go
++++ b/internal/machinesetup/report.go
+@@ -18,11 +18,8 @@ const (
+ 	StateMissing = "missing"
+ 	// StateBelowFloor is a program older than the oldest version lym runs on.
+ 	StateBelowFloor = "below floor"
+-	// StateRefused is a setting or check its owner refuses, with the way forward the owner names.
++	// StateRefused is a check its owner refuses, with the way forward the owner names.
+ 	StateRefused = "refused"
+-	// StateNotApplicable is a kernel item on a kernel that cannot enforce tenter.
+-	// Sessions there start outside tenter whatever the hubs' switches say, so lym needs nothing more of it.
+-	StateNotApplicable = "n/a"
+ )
+ 
+ // LanguageFlag is the name of the flag that adds a language row's programs to the report.
+@@ -45,9 +42,6 @@ type HubNeeds struct {
+ 	Scoper string
+ 	// Toolchains name the rows whose toolchains a tier run of the hub needs besides its own.
+ 	Toolchains []string
+-	// Tenting reports whether the hub starts its sessions inside tenter or with the git shim.
+-	// Either needs the kernel items, since the shim's writes run through the host's git, which runs inside tenter.
+-	Tenting bool
+ }
+ 
+ // Account is one Claude account the machine-wide registry holds.
+@@ -81,10 +75,6 @@ type Deps struct {
+ 	CheckToken func() error
+ 	// Accounts returns the Claude accounts the machine-wide registry holds.
+ 	Accounts func() ([]Account, error)
+-	// LandlockABI returns the kernel's Landlock ABI, or the error the kernel answered.
+-	LandlockABI func() (int, error)
+-	// LegacyTIOCSTI returns the trimmed content of the kernel's legacy TIOCSTI setting.
+-	LegacyTIOCSTI func() (string, error)
+ 	// Terminal reports whether both stdin and stdout are a terminal, which an install needs.
+ 	Terminal func() bool
+ 	// Confirm shows the operator the commands an install would run, asks whether to install them and returns the answer.
+@@ -106,9 +96,9 @@ type Request struct {
+ 
+ // Item is one need of lym or a hub, as the report judged it on this machine.
+ type Item struct {
+-	// Name names the program, credential or setting.
++	// Name names the program or credential.
+ 	Name string `json:"name"`
+-	// State is one of StatePresent, StateMissing, StateBelowFloor, StateRefused and StateNotApplicable.
++	// State is one of StatePresent, StateMissing, StateBelowFloor and StateRefused.
+ 	State string `json:"state"`
+ 	// NeededBy names lym, each hub by its shortname, or the --language flag that adds the item.
+ 	NeededBy []string `json:"needed_by"`
+@@ -158,7 +148,7 @@ func (i *Item) summarize() {
+ type Result struct {
+ 	// Items are lym's own items, the hubs' programs, then the report-only items.
+ 	Items []Item `json:"items"`
+-	// UncheckedHubs name the live hubs whose config did not load, so their programs and kernel items went unchecked.
++	// UncheckedHubs name the live hubs whose config did not load, so their programs went unchecked.
+ 	UncheckedHubs []string `json:"unchecked_hubs,omitempty"`
+ 	// Warnings are the needs the report could not check, each with its way forward.
+ 	Warnings []string `json:"warnings,omitempty"`
+@@ -173,11 +163,9 @@ type Result struct {
+ 	InstallProblems []InstallProblem `json:"install_problems,omitempty"`
+ }
+ 
+-// Complete reports whether every item is present or not applicable, and every live hub's config loaded.
++// Complete reports whether every item is present and every live hub's config loaded.
+ func (r Result) Complete() bool {
+-	return len(r.UncheckedHubs) == 0 && !slices.ContainsFunc(r.Items, func(item Item) bool {
+-		return item.State != StatePresent && item.State != StateNotApplicable
+-	})
++	return len(r.UncheckedHubs) == 0 && !slices.ContainsFunc(r.Items, func(item Item) bool { return item.State != StatePresent })
+ }
+ 
+ // programNeed is one program of a row's machine block with everyone who needs it.
+@@ -232,12 +220,11 @@ func Report(d Deps, req Request) (Result, error) {
+ 	}
+ 	result := Result{Items: []Item{}}
+ 	var needs programNeeds
+-	var tented []string
+ 	for _, hub := range hubs {
+ 		hubNeeds, err := d.HubNeeds(hub.Path)
+ 		if err != nil {
+ 			result.UncheckedHubs = append(result.UncheckedHubs, hub.Shortname)
+-			result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: its config does not load, so its programs and kernel items went unchecked: %v", hub.Shortname, err))
++			result.Warnings = append(result.Warnings, fmt.Sprintf("hub %s: its config does not load, so its programs went unchecked: %v", hub.Shortname, err))
+ 			continue
+ 		}
+ 		for _, name := range append([]string{hubNeeds.Scoper}, hubNeeds.Toolchains...) {
+@@ -248,9 +235,6 @@ func Report(d Deps, req Request) (Result, error) {
+ 			}
+ 			needs.add(row, hub.Shortname)
+ 		}
+-		if hubNeeds.Tenting {
+-			tented = append(tented, hub.Shortname)
+-		}
+ 	}
+ 	for _, name := range req.Languages {
+ 		row, _ := req.Table.Lookup(name)
+@@ -264,9 +248,6 @@ func Report(d Deps, req Request) (Result, error) {
+ 	}
+ 	items = append(items, check.claudeItem(), check.tokenItem())
+ 	items = append(items, check.accountItems()...)
+-	if len(tented) > 0 {
+-		items = append(items, check.kernelItems(tented)...)
+-	}
+ 	for i := range items {
+ 		items[i].summarize()
+ 	}
+diff --git a/internal/machinesetup/report_test.go b/internal/machinesetup/report_test.go
+index 345d2390b..61ce616dc 100644
+--- a/internal/machinesetup/report_test.go
++++ b/internal/machinesetup/report_test.go
+@@ -66,8 +66,6 @@ type fakeMachine struct {
+ 	tmuxLine   string
+ 	tokenErr   error
+ 	accounts   []machinesetup.Account
+-	abi        int
+-	tiocsti    string
+ 	// terminal and answer are what the install's question meets.
+ 	terminal bool
+ 	answer   string
+@@ -83,7 +81,7 @@ type fakeMachine struct {
+ 	calls []string
+ }
+ 
+-// healthyMachine returns a machine that holds every item: hub ly runs alpha and hub pyt beta, neither tented.
++// healthyMachine returns a machine that holds every item: hub ly runs alpha and hub pyt beta.
+ func healthyMachine() *fakeMachine {
+ 	return &fakeMachine{
+ 		hubs: []machinesetup.Hub{{Shortname: "ly", Path: "/hubs/ly"}, {Shortname: "pyt", Path: "/hubs/pyt"}},
+@@ -95,8 +93,6 @@ func healthyMachine() *fakeMachine {
+ 		gitLine:  "git version 2.43.0",
+ 		tmuxLine: "tmux 3.4",
+ 		accounts: []machinesetup.Account{{Number: 1, LoggedIn: true}},
+-		abi:      9,
+-		tiocsti:  "0",
+ 		candidates: map[string]string{
+ 			"git": "1:2.43.0-1ubuntu7.3", "tmux": "3.4-1ubuntu0.1", "gh": "2.45.0-1ubuntu0.3",
+ 		},
+@@ -140,8 +136,6 @@ func (f *fakeMachine) deps() machinesetup.Deps {
+ 		GitVersionLine: func() (string, error) { return f.gitLine, nil },
+ 		CheckToken:     func() error { return f.tokenErr },
+ 		Accounts:       func() ([]machinesetup.Account, error) { return f.accounts, nil },
+-		LandlockABI:    func() (int, error) { return f.abi, nil },
+-		LegacyTIOCSTI:  func() (string, error) { return f.tiocsti, nil },
+ 		Terminal:       func() bool { return f.terminal },
+ 		Confirm:        func([]string) (string, error) { return f.answer, nil },
+ 		Install:        f.install,
+@@ -202,7 +196,7 @@ func TestReport(t *testing.T) {
+ 				"alpha-tool":  {state: machinesetup.StatePresent, neededBy: []string{"ly"}},
+ 			},
+ 			wantAbsent:   []string{"beta-tool"},
+-			wantWarnings: []string{"hub pyt: its config does not load, so its programs and kernel items went unchecked: gate.yaml does not parse"},
++			wantWarnings: []string{"hub pyt: its config does not load, so its programs went unchecked: gate.yaml does not parse"},
+ 		},
+ 		{
+ 			name: "AFarmToolchainThatIsNoRowIsAWarning",
+@@ -303,39 +297,6 @@ func TestReport(t *testing.T) {
+ 					lineHas: []string{"fix: run `lym claude account register 1`, then `lym claude login 1`"}},
+ 			},
+ 		},
+-		{
+-			name: "KernelItemsAppearForATentedHub",
+-			machine: func(f *fakeMachine) {
+-				f.needs["/hubs/pyt"] = machinesetup.HubNeeds{Scoper: "beta", Tenting: true}
+-				f.tiocsti = "1"
+-			},
+-			wantItems: map[string]wantItem{
+-				"landlock": {state: machinesetup.StatePresent, neededBy: []string{"pyt"}, lineHas: []string{"ABI 9"}},
+-				"dev.tty.legacy_tiocsti": {state: machinesetup.StateRefused, neededBy: []string{"pyt"},
+-					lineHas: []string{"way forward: set `dev.tty.legacy_tiocsti` to `0` as root"}},
+-			},
+-		},
+-		{
+-			name: "AKernelBelowTentersLandlockABIReadsNotApplicable",
+-			machine: func(f *fakeMachine) {
+-				f.needs["/hubs/pyt"] = machinesetup.HubNeeds{Scoper: "beta", Tenting: true}
+-				f.abi, f.tiocsti = 8, "1"
+-			},
+-			wantItems: map[string]wantItem{
+-				"landlock": {state: machinesetup.StateNotApplicable, neededBy: []string{"pyt"},
+-					lineHas: []string{"Landlock ABI 8", "tenting reads n/a"}},
+-				"dev.tty.legacy_tiocsti": {state: machinesetup.StateNotApplicable, neededBy: []string{"pyt"},
+-					lineHas: []string{"goes unjudged"}, lineLacks: "way forward"},
+-			},
+-			wantComplete: true,
+-		},
+-		{
+-			// The kernel's answers would refuse the terminal setting, so a report that checked it would be incomplete.
+-			name:         "NoKernelItemsWithoutATentedHub",
+-			machine:      func(f *fakeMachine) { f.tiocsti = "1" },
+-			wantAbsent:   []string{"landlock", "dev.tty.legacy_tiocsti"},
+-			wantComplete: true,
+-		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/restorebytes/doc.go b/internal/restorebytes/doc.go
+deleted file mode 100644
+index 045bf853a..000000000
+--- a/internal/restorebytes/doc.go
++++ /dev/null
+@@ -1,35 +0,0 @@
+-// Package restorebytes measures the bytes a language's dependency restore sends to untrusted hosts.
+-// The restore runs inside a tent of its own with an empty agent cache.
+-//
+-// The measurement serves a choice of tenter's session_bytes budget for agent starts:
+-// a cold restore is the largest upload an agent's first build makes, and the budget must leave room for it.
+-//
+-// # The tent
+-//
+-// The measurement takes the agent policy lym ships, read in-process, and changes no hub's tenter config.
+-// It runs tenter's proxy in-process from tenter's Go package, on an ephemeral loopback port.
+-// The proxy takes the policy's untrusted ports and hosts and its session, host and new-host budgets, in log mode:
+-// a budget passed is recorded as an event, and the restore goes on.
+-// The daily budget is left out, so a measurement spends nothing of the day's budget the agents share.
+-// The proxy writes its events to a file of the measurement's own, which the restore may not write.
+-// The restore gets the policy's environment, its proxy variables pointing at that port.
+-// It also gets the language's tent settings, their agent cache in the measurement's own directory,
+-// and the temp directory its caller names.
+-//
+-// A stage process confines itself through tenter's Landlock restriction before it starts the restore.
+-// The restore may read and execute every path but those its caller withholds, such as lym's credentials.
+-// Every other file the user can read stays readable to it, the user's own keys included.
+-// A token file a hub's policy names stays readable too, since the measurement reads no hub's policy.
+-// It may write only the checkout, the measurement's own directory, its temp directory and the null device.
+-// It may connect over TCP to the proxy's port alone, so every byte it sends over TCP passes the proxy and is counted.
+-// The stage fences TCP alone.
+-// With no network namespace, the restore's UDP, DNS lookups included, reaches the host's network and is not counted.
+-// It needs no approval of a config directory, since no `tenter run` reads one: the restriction is the process's own.
+-//
+-// # The result
+-//
+-// The events give, per host, the tunnels opened and the bytes sent and received.
+-// They also give the bytes sent across all hosts and the number of requests the proxy refused.
+-// Each budget the restore passed comes with its limit and the amount it reached.
+-// A restore that fails still answers what it sent.
+-package restorebytes
+diff --git a/internal/restorebytes/events.go b/internal/restorebytes/events.go
+deleted file mode 100644
+index 5a22a3124..000000000
+--- a/internal/restorebytes/events.go
++++ /dev/null
+@@ -1,118 +0,0 @@
+-// events.go sums the proxy events of one measured restore per host.
+-
+-package restorebytes
+-
+-import (
+-	"bufio"
+-	"cmp"
+-	"encoding/json"
+-	"fmt"
+-	"io"
+-	"slices"
+-)
+-
+-// NoHost is the host row of the bytes on a connection whose events name no host.
+-const NoHost = "(no host)"
+-
+-// maxEventLine bounds one event line, far above the longest event the proxy writes.
+-const maxEventLine = 1 << 20
+-
+-// HostBytes is what one host took from a measured restore: the tunnels to it and the bytes sent and received on them.
+-type HostBytes struct {
+-	Host        string `json:"host"`
+-	Connections int    `json:"connections"`
+-	Sent        int64  `json:"sent_bytes"`
+-	Received    int64  `json:"received_bytes"`
+-}
+-
+-// BudgetEvent is a budget a measured restore passed: its name, its limit and the amount the restore reached.
+-// Host names the host of a host_bytes budget and the first host past a new_hosts budget, and is empty for any other.
+-type BudgetEvent struct {
+-	Budget string `json:"budget"`
+-	Limit  int64  `json:"limit"`
+-	Amount int64  `json:"amount"`
+-	Host   string `json:"host,omitempty"`
+-}
+-
+-// Summary is what the proxy events of one measured restore show.
+-type Summary struct {
+-	// Hosts holds one row per host, in the order of the hosts' names.
+-	Hosts []HostBytes
+-	// Sent is the bytes sent across every host.
+-	// It excludes the heads of refused requests, which the session_bytes budget also counts.
+-	Sent int64
+-	// Refused is the number of requests the proxy refused.
+-	Refused int
+-	// Budgets holds each budget passed, in the order of the events.
+-	Budgets []BudgetEvent
+-}
+-
+-// eventLine is the fields of a proxy event the summary reads; it ignores every other field.
+-type eventLine struct {
+-	Event    string `json:"event"`
+-	Conn     uint64 `json:"conn"`
+-	Host     string `json:"host"`
+-	BytesOut int64  `json:"bytes_out"`
+-	BytesIn  int64  `json:"bytes_in"`
+-	Budget   string `json:"budget"`
+-	Limit    int64  `json:"limit"`
+-	Amount   int64  `json:"amount"`
+-}
+-
+-// SummarizeEvents reads the proxy events of one start from r, one JSON object per line, and sums them per host.
+-// A `connect` counts a tunnel of its host.
+-// A `close` adds its bytes to the host its connection's `connect` names, or to NoHost when none does.
+-// A `refused` counts a refused request, and a `budget` is kept as it is; every other event counts nowhere.
+-// It fails on a line that is no JSON object.
+-func SummarizeEvents(r io.Reader) (Summary, error) {
+-	scanner := bufio.NewScanner(r)
+-	scanner.Buffer(nil, maxEventLine)
+-	var lines []eventLine
+-	for scanner.Scan() {
+-		var line eventLine
+-		if err := json.Unmarshal(scanner.Bytes(), &line); err != nil {
+-			return Summary{}, fmt.Errorf("restorebytes: parse the proxy event %q: %w", scanner.Text(), err)
+-		}
+-		lines = append(lines, line)
+-	}
+-	if err := scanner.Err(); err != nil {
+-		return Summary{}, fmt.Errorf("restorebytes: read the proxy events: %w", err)
+-	}
+-	hostOf := map[uint64]string{}
+-	for _, line := range lines {
+-		if line.Event == "connect" {
+-			hostOf[line.Conn] = line.Host
+-		}
+-	}
+-	rows := map[string]*HostBytes{}
+-	rowOf := func(host string) *HostBytes {
+-		if host == "" {
+-			host = NoHost
+-		}
+-		if rows[host] == nil {
+-			rows[host] = &HostBytes{Host: host}
+-		}
+-		return rows[host]
+-	}
+-	var summary Summary
+-	for _, line := range lines {
+-		switch line.Event {
+-		case "connect":
+-			rowOf(line.Host).Connections++
+-		case "close":
+-			row := rowOf(hostOf[line.Conn])
+-			row.Sent += line.BytesOut
+-			row.Received += line.BytesIn
+-			summary.Sent += line.BytesOut
+-		case "refused":
+-			summary.Refused++
+-		case "budget":
+-			summary.Budgets = append(summary.Budgets, BudgetEvent{Budget: line.Budget, Limit: line.Limit, Amount: line.Amount, Host: line.Host})
+-		}
+-	}
+-	for _, row := range rows {
+-		summary.Hosts = append(summary.Hosts, *row)
+-	}
+-	slices.SortFunc(summary.Hosts, func(a, b HostBytes) int { return cmp.Compare(a.Host, b.Host) })
+-	return summary, nil
+-}
+diff --git a/internal/restorebytes/events_test.go b/internal/restorebytes/events_test.go
+deleted file mode 100644
+index 416314bd6..000000000
+--- a/internal/restorebytes/events_test.go
++++ /dev/null
+@@ -1,69 +0,0 @@
+-// events_test.go pins how one restore's proxy events sum per host, with the budgets they passed.
+-
+-package restorebytes_test
+-
+-import (
+-	"strings"
+-	"testing"
+-
+-	"github.com/google/go-cmp/cmp"
+-
+-	"github.com/Knatte18/loomyard/internal/restorebytes"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestSummarizeEvents_SumsTunnelsPerHost(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name    string
+-		events  string
+-		want    restorebytes.Summary
+-		wantErr bool
+-	}{
+-		{"NoEvents", "", restorebytes.Summary{}, false},
+-		{
+-			"TwoHostsAndABudget",
+-			`{"time":"2026-12-19T12:00:00Z","start":"s","event":"start","access":"proxy","mode":"log","ports":[443]}
+-{"time":"2026-12-19T12:00:01Z","start":"s","event":"connect","conn":1,"host":"registry.npmjs.org","port":443,"address":"104.16.0.1:443","route":"untrusted"}
+-{"time":"2026-12-19T12:00:01Z","start":"s","event":"connect","conn":2,"host":"registry.npmjs.org","port":443,"address":"104.16.0.1:443","route":"untrusted"}
+-{"time":"2026-12-19T12:00:01Z","start":"s","event":"connect","conn":3,"host":"api.nuget.org","port":443,"address":"13.107.0.1:443","route":"untrusted"}
+-{"time":"2026-12-19T12:00:02Z","start":"s","event":"budget","conn":3,"budget":"session_bytes","limit":1000,"amount":1200,"enforced":false}
+-{"time":"2026-12-19T12:00:03Z","start":"s","event":"close","conn":1,"bytes_out":100,"bytes_in":5000,"duration_ms":10}
+-{"time":"2026-12-19T12:00:03Z","start":"s","event":"close","conn":2,"bytes_out":50,"bytes_in":700,"duration_ms":10}
+-{"time":"2026-12-19T12:00:03Z","start":"s","event":"close","conn":3,"bytes_out":1050,"bytes_in":9,"duration_ms":10}
+-{"time":"2026-12-19T12:00:04Z","start":"s","event":"refused","conn":4,"target":"example.com:80","reason":"port 80 is not allowed"}
+-`,
+-			restorebytes.Summary{
+-				Hosts: []restorebytes.HostBytes{
+-					{Host: "api.nuget.org", Connections: 1, Sent: 1050, Received: 9},
+-					{Host: "registry.npmjs.org", Connections: 2, Sent: 150, Received: 5700},
+-				},
+-				Sent:    1200,
+-				Refused: 1,
+-				Budgets: []restorebytes.BudgetEvent{{Budget: "session_bytes", Limit: 1000, Amount: 1200}},
+-			},
+-			false,
+-		},
+-		{
+-			"ACloseWithNoConnect",
+-			`{"event":"close","conn":7,"bytes_out":40,"bytes_in":0}
+-`,
+-			restorebytes.Summary{Hosts: []restorebytes.HostBytes{{Host: restorebytes.NoHost, Sent: 40}}, Sent: 40},
+-			false,
+-		},
+-		{"ALineThatIsNoJSON", "not json\n", restorebytes.Summary{}, true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			got, err := restorebytes.SummarizeEvents(strings.NewReader(tt.events))
+-			if (err != nil) != tt.wantErr {
+-				t.Fatalf("SummarizeEvents() error = %v; want error %v", err, tt.wantErr)
+-			}
+-			if diff := cmp.Diff(tt.want, got); diff != "" {
+-				t.Errorf("SummarizeEvents() mismatch (-want +got):\n%s", diff)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/restorebytes/measure.go b/internal/restorebytes/measure.go
+deleted file mode 100644
+index 05424df20..000000000
+--- a/internal/restorebytes/measure.go
++++ /dev/null
+@@ -1,143 +0,0 @@
+-// measure.go runs one restore behind an in-process proxy and sums what it sent.
+-
+-package restorebytes
+-
+-import (
+-	"context"
+-	"errors"
+-	"fmt"
+-	"io"
+-	"maps"
+-	"net"
+-	"os"
+-	"os/exec"
+-	"slices"
+-	"time"
+-
+-	"github.com/Knatte18/tenter/tenter"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-)
+-
+-// Request is one measurement: the checkout, the restore command, what the restore's start adds and how it is confined.
+-type Request struct {
+-	// Dir is the checkout the restore runs in, an absolute path; the restore writes its output there.
+-	Dir string
+-	// Restore is the restore command's argument list.
+-	Restore []string
+-	// Settings are the variables the restore gets over the policy's environment, such as its language's cache places.
+-	Settings map[string]string
+-	// Policy is the tenter policy whose environment, untrusted ports and hosts and budgets the measurement takes.
+-	Policy tenter.Policy
+-	// Home is the user's home directory, which the `~` of the policy's environment names.
+-	Home string
+-	// RunDir is an existing directory of the measurement's own, which the restore may write.
+-	RunDir string
+-	// TempDir is an existing directory the restore takes as its temp directory and may write.
+-	TempDir string
+-	// EventsPath is the file the proxy's events go to, created by the measurement.
+-	// It lies in no directory the restore may write, so the restore cannot change what it is measured by.
+-	EventsPath string
+-	// Stage answers the argument list of the process that confines itself and then runs restore.
+-	// It is handed the proxy's port and the directories the restore may write.
+-	Stage func(port int, writable, restore []string) []string
+-	// Output takes the restore's standard output and standard error.
+-	Output io.Writer
+-}
+-
+-// Report is what one measurement found.
+-type Report struct {
+-	Summary
+-	// SessionBudget is the policy's session_bytes budget, or nil when it sets none.
+-	SessionBudget *int64
+-	// RestoreErr is the restore's failure, or nil when it exited 0.
+-	RestoreErr error
+-}
+-
+-// Measure runs req's restore through req's stage behind an in-process proxy and answers what the proxy saw.
+-// The proxy listens on an ephemeral port of 127.0.0.1 and counts against the policy's budgets in log mode.
+-// A restore that fails is reported in the Report, with what it sent.
+-// It fails when the proxy cannot listen, the events cannot be written or read, or the stage cannot start.
+-func Measure(ctx context.Context, req Request) (Report, error) {
+-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+-	if err != nil {
+-		return Report{}, fmt.Errorf("restorebytes: listen for the proxy on loopback: %w", err)
+-	}
+-	port := listener.Addr().(*net.TCPAddr).Port
+-	events, err := os.Create(req.EventsPath)
+-	if err != nil {
+-		_ = listener.Close()
+-		return Report{}, fmt.Errorf("restorebytes: create the events file: %w", err)
+-	}
+-	defer events.Close()
+-	untrusted := req.Policy.Network.Proxy.Untrusted
+-	writer := tenter.NewEventWriter(events, time.Now)
+-	if err := writer.Start(tenter.NetworkAccessProxy, tenter.UntrustedModeLog, untrusted.Ports); err != nil {
+-		_ = listener.Close()
+-		return Report{}, fmt.Errorf("restorebytes: write the proxy's start event: %w", err)
+-	}
+-	var hosts *tenter.ProxyHostList
+-	if untrusted.Hosts != nil {
+-		hosts = tenter.NewProxyHostList(untrusted.Hosts, false)
+-	}
+-	budgets := tenter.ProxyBudgets{
+-		HostBytes:    untrusted.Budgets.HostBytes,
+-		SessionBytes: untrusted.Budgets.SessionBytes,
+-		NewHosts:     untrusted.Budgets.NewHosts,
+-	}
+-	server := tenter.NewProxyServer(listener, tenter.ProxyConfig{
+-		Ports:   untrusted.Ports,
+-		Hosts:   hosts,
+-		Network: tenter.SystemProxyNetwork(),
+-		Events:  writer,
+-		Budget:  tenter.NewBudgetCounter(budgets, nil, writer),
+-		Clock:   time.Now,
+-	})
+-	served := make(chan error, 1)
+-	go func() { served <- server.Serve() }()
+-
+-	restoreErr, startErr := runStage(ctx, req, port)
+-	server.Shutdown()
+-	if err := errors.Join(startErr, <-served, writer.Failure()); err != nil {
+-		return Report{}, fmt.Errorf("restorebytes: measure the restore: %w", err)
+-	}
+-	if _, err := events.Seek(0, io.SeekStart); err != nil {
+-		return Report{}, fmt.Errorf("restorebytes: rewind the events file: %w", err)
+-	}
+-	summary, err := SummarizeEvents(events)
+-	if err != nil {
+-		return Report{}, err
+-	}
+-	return Report{Summary: summary, SessionBudget: untrusted.Budgets.SessionBytes, RestoreErr: restoreErr}, nil
+-}
+-
+-// runStage runs req's stage with the restore's environment, the proxy at port.
+-// It answers the restore's failure apart from a failure to prepare or start the stage.
+-func runStage(ctx context.Context, req Request, port int) (restoreErr, startErr error) {
+-	network := req.Policy.Network
+-	proxy := *network.Proxy
+-	proxy.Port = port
+-	network.Proxy = &proxy
+-	environ := tenter.ProgramEnvironment(os.Environ(), tenter.ExpandEnvSet(req.Policy.Env, tenter.GrantPlaces{Home: req.Home}), network)
+-	for _, name := range slices.Sorted(maps.Keys(req.Settings)) {
+-		environ = append(environ, name+"="+req.Settings[name])
+-	}
+-	environ = append(environ, "TMPDIR="+req.TempDir)
+-
+-	argv := req.Stage(port, []string{req.Dir, req.RunDir, req.TempDir}, req.Restore)
+-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
+-	cmd.Dir = req.Dir
+-	cmd.Env = environ
+-	cmd.Stdout = req.Output
+-	cmd.Stderr = req.Output
+-	logger.Info("restorebytes: start the confined restore", "argv", argv, "dir", req.Dir)
+-	if err := cmd.Start(); err != nil {
+-		return nil, fmt.Errorf("start the confined restore: %w", err)
+-	}
+-	err := cmd.Wait()
+-	logger.Info("restorebytes: the confined restore ended", "err", err)
+-	if err != nil {
+-		return fmt.Errorf("the confined restore %q: %w", req.Restore, err), nil
+-	}
+-	return nil, nil
+-}
+diff --git a/internal/restorebytes/stage.go b/internal/restorebytes/stage.go
+deleted file mode 100644
+index 3664f3345..000000000
+--- a/internal/restorebytes/stage.go
++++ /dev/null
+@@ -1,115 +0,0 @@
+-// stage.go confines the stage process to the restore's tent and runs the restore inside it.
+-
+-package restorebytes
+-
+-import (
+-	"errors"
+-	"fmt"
+-	"io"
+-	"os"
+-	"os/exec"
+-	"path/filepath"
+-	"runtime"
+-
+-	"github.com/Knatte18/tenter/tenter"
+-
+-	"github.com/Knatte18/loomyard/internal/logger"
+-)
+-
+-// RunStage confines the calling process, and every process it starts, then runs restore and answers its exit status.
+-// The process may read and execute every path but those of unreadable and what lies beneath them.
+-// It may write only the directories writable and the null device.
+-// It may bind no TCP port and connect over TCP to port alone, the proxy's.
+-// The restore inherits the process's environment and working directory, and writes to stdout and stderr.
+-// On Linux the restore dies with the calling process, though a process the restore itself started can outlive it.
+-// It fails, running nothing, when the restriction cannot be applied, and when the restore cannot start.
+-func RunStage(port int, writable, unreadable, restore []string, stdout, stderr io.Writer) (int, error) {
+-	rules, err := readRules(unreadable)
+-	if err != nil {
+-		return 0, fmt.Errorf("restorebytes: leave the unreadable paths out of the restore's reads: %w; way forward: make the directories above each of them readable, then run the verb again", err)
+-	}
+-	rules = append(rules, tenter.Rule{Path: os.DevNull, Access: tenter.GrantAccess([]string{"write"}), Source: "the null device"})
+-	for _, dir := range writable {
+-		rules = append(rules, tenter.Rule{Path: dir, Access: tenter.GrantAccess([]string{"write", "exec", "connect"}), Source: "the restore's writes", Dir: true})
+-	}
+-	if err := tenter.RestrictWithTCPFence(rules, tenter.TCPFenced, uint16(port)); err != nil {
+-		return 0, fmt.Errorf("restorebytes: confine the restore: %w; way forward: check that the checkout and the measurement's directories exist and are readable, then run the verb again; on a kernel older than Linux 7.1, boot a newer one", err)
+-	}
+-	cmd := exec.Command(restore[0], restore[1:]...)
+-	cmd.Stdout = stdout
+-	cmd.Stderr = stderr
+-	dieWithParent(cmd)
+-	// The parent-death signal follows the thread that started the child, so that thread must last until the child ends.
+-	runtime.LockOSThread()
+-	defer runtime.UnlockOSThread()
+-	logger.Info("restorebytes: start the restore", "argv", restore)
+-	err = cmd.Run()
+-	logger.Info("restorebytes: the restore ended", "err", err)
+-	var exit *exec.ExitError
+-	if errors.As(err, &exit) {
+-		return exit.ExitCode(), nil
+-	}
+-	if err != nil {
+-		return 0, fmt.Errorf("restorebytes: start the restore %q: %w; way forward: install the program it names", restore, err)
+-	}
+-	return 0, nil
+-}
+-
+-// readRules answers the rules that let a process read and execute every path but unreadable and what lies beneath them.
+-// A rule reaches everything beneath its path,
+-// so each directory above an unreadable path grants its other children one by one and itself only its listing.
+-// A link in such a directory gets no rule, since its target is granted or withheld at its own path.
+-// A child made after the rules gets none either.
+-func readRules(unreadable []string) ([]tenter.Rule, error) {
+-	withheld := map[string]bool{}
+-	for _, path := range unreadable {
+-		absolute, err := filepath.Abs(path)
+-		if err != nil {
+-			return nil, err
+-		}
+-		withheld[resolveLinks(absolute)] = true
+-	}
+-	root := string(filepath.Separator)
+-	// except names, per directory above a withheld path, the children its grant leaves out.
+-	except := map[string][]string{root: nil}
+-	for path := range withheld {
+-		if liesBeneathAny(path, withheld) {
+-			continue
+-		}
+-		for child := path; child != root; child = filepath.Dir(child) {
+-			parent := filepath.Dir(child)
+-			except[parent] = append(except[parent], filepath.Base(child))
+-		}
+-	}
+-	grants := map[string]tenter.Grant{}
+-	for dir, children := range except {
+-		grants[dir] = tenter.Grant{Path: dir, Access: []string{"exec"}, Except: children}
+-	}
+-	resolved, err := tenter.ResolvePathGrants(grants, tenter.GrantPlaces{})
+-	if err != nil {
+-		return nil, err
+-	}
+-	return tenter.RulesFromPathGrants(resolved), nil
+-}
+-
+-// resolveLinks answers path with the links of its longest existing part resolved.
+-func resolveLinks(path string) string {
+-	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+-		return resolved
+-	}
+-	parent := filepath.Dir(path)
+-	if parent == path {
+-		return path
+-	}
+-	return filepath.Join(resolveLinks(parent), filepath.Base(path))
+-}
+-
+-// liesBeneathAny reports whether a directory above path is one of dirs.
+-func liesBeneathAny(path string, dirs map[string]bool) bool {
+-	for parent := filepath.Dir(path); parent != path; path, parent = parent, filepath.Dir(parent) {
+-		if dirs[parent] {
+-			return true
+-		}
+-	}
+-	return false
+-}
+diff --git a/internal/restorebytes/stage_linux.go b/internal/restorebytes/stage_linux.go
+deleted file mode 100644
+index 9c41d6cb9..000000000
+--- a/internal/restorebytes/stage_linux.go
++++ /dev/null
+@@ -1,13 +0,0 @@
+-// stage_linux.go gives the restore a parent-death SIGKILL on Linux.
+-
+-package restorebytes
+-
+-import (
+-	"os/exec"
+-	"syscall"
+-)
+-
+-// dieWithParent makes the kernel kill cmd's process when the thread that starts it dies.
+-func dieWithParent(cmd *exec.Cmd) {
+-	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
+-}
+diff --git a/internal/restorebytes/stage_other.go b/internal/restorebytes/stage_other.go
+deleted file mode 100644
+index 90a886db4..000000000
+--- a/internal/restorebytes/stage_other.go
++++ /dev/null
+@@ -1,10 +0,0 @@
+-// stage_other.go leaves the restore's start as it is where there is no parent-death signal.
+-
+-//go:build !linux
+-
+-package restorebytes
+-
+-import "os/exec"
+-
+-// dieWithParent does nothing: only Linux has a parent-death signal.
+-func dieWithParent(*exec.Cmd) {}
+diff --git a/internal/restorebytes/testmain_test.go b/internal/restorebytes/testmain_test.go
+deleted file mode 100644
+index c19403cc3..000000000
+--- a/internal/restorebytes/testmain_test.go
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// testmain_test.go runs the package's tests under testmain.Main, so every temp file lives in the process run directory.
+-
+-package restorebytes_test
+-
+-import (
+-	"os"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+-)
+-
+-func TestMain(m *testing.M) {
+-	os.Exit(testmain.Main(m))
+-}
+diff --git a/internal/sandboxcli/cli.go b/internal/sandboxcli/cli.go
+index 968fd11aa..cbbaed703 100644
+--- a/internal/sandboxcli/cli.go
++++ b/internal/sandboxcli/cli.go
+@@ -31,10 +31,8 @@ func Command() *cobra.Command {
+ session of that hub may call it, never on its own hub; an orch of that hub,
+ numbered or not, may send the drift defer row alone.
+ 
+-Reads are admitted whatever the sandbox's tenting. Writes are admitted only
+-while the tenting of the sandbox's prime is on, bar the one write that turns it
+-on. A flag the row does not declare, a flag naming a file, and a slug that is
+-no started task's worktree are refused. Config writes of the creel and env
++A flag the row does not declare, a flag naming a file, and a slug that is no
++started task's worktree are refused. Config writes of the creel and env
+ modules, of the engines' launch-prepared homes, of a value holding an
+ environment marker, and of any key a module classifies outside none are refused.
+ 
+diff --git a/internal/sandboxhub/configrules.go b/internal/sandboxhub/configrules.go
+index 2c91ba248..cf12764c7 100644
+--- a/internal/sandboxhub/configrules.go
++++ b/internal/sandboxhub/configrules.go
+@@ -1,5 +1,5 @@
+ // configrules.go judges a config write row's request on a sandbox before its child runs:
+-// the modules and keys it refuses, read from each module's spec, and the one write that turns the sandbox's tenting on.
++// the modules and keys it refuses, read from each module's spec.
+ 
+ package sandboxhub
+ 
+@@ -15,21 +15,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ )
+ 
+-// tentingKey is the shuttle key of the tenting switch.
+-const tentingKey = shuttleengine.TentingKey
+-
+ // envMarkerOpening opens a marker that a config load expands from the environment, such as `${env:NAME}`.
+ const envMarkerOpening = "${env:"
+ 
+-// shuttleModule is the name of the module holding the tenting switch.
+-func shuttleModule() string {
+-	return shuttleengine.ConfigSpec().Name
+-}
+-
+ // envModule is the name of the module whose variables lym exports to every process it starts.
+ func envModule() string {
+ 	return envconfig.ConfigSpec().Name
+@@ -234,24 +225,3 @@ func confinesMost(value string) bool {
+ 	on, isBool := decoded.(bool)
+ 	return isBool && on
+ }
+-
+-// isTentingOnRequest reports whether a config write request only turns the sandbox's tenting on:
+-// one set of the tenting switch to on, the default layer and a reason, and no other flag.
+-func isTentingOnRequest(req Request) bool {
+-	if req.Row != configRowID || req.Payload != shuttleModule() || len(req.Flags) != 3 {
+-		return false
+-	}
+-	var set, layer, why bool
+-	for _, flag := range req.Flags {
+-		switch flag.Name {
+-		case flagSet:
+-			key, value, _ := strings.Cut(flag.Value, "=")
+-			set = key == tentingKey && confinesMost(value)
+-		case flagLayer:
+-			layer = flag.Value == string(configengine.LayerDefault)
+-		case flagWhy:
+-			why = strings.TrimSpace(flag.Value) != ""
+-		}
+-	}
+-	return set && layer && why
+-}
+diff --git a/internal/sandboxhub/doc.go b/internal/sandboxhub/doc.go
+index fb557520c..e998a7a67 100644
+--- a/internal/sandboxhub/doc.go
++++ b/internal/sandboxhub/doc.go
+@@ -29,8 +29,6 @@
+ // It admits a slug only as the plain name of a task worktree that the sandbox's fabric lists on this machine.
+ // A config row with none of its print, resolved, set and unset flags is refused, so no editor opens.
+ //
+-// A write row is admitted only while the tenting of the sandbox's prime is on.
+-// The one write admitted otherwise turns that tenting on.
+ // A config write is refused for the creel and env modules and for codex.home and codex.operator_home.
+ // It is refused for a value holding an environment marker.
+ // It is refused for a key whose longest covering category entry is not CategoryNone.
+diff --git a/internal/sandboxhub/judge.go b/internal/sandboxhub/judge.go
+index 4ca02009b..96733e8bc 100644
+--- a/internal/sandboxhub/judge.go
++++ b/internal/sandboxhub/judge.go
+@@ -11,13 +11,11 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+ // Request is one call of a row of the table, as its caller sends it.
+@@ -53,9 +51,6 @@ type Facts struct {
+ 	// TaskWorktrees names the task worktrees the target hub's fabric lists on this machine.
+ 	TaskWorktrees    []string
+ 	TaskWorktreesErr error
+-	// Tenting is the tenting state of the target hub's prime.
+-	Tenting    shuttleengine.TentingState
+-	TentingErr error
+ }
+ 
+ // Admission is a request the judge admitted, with what the runner needs to answer it.
+@@ -102,7 +97,6 @@ func Judge(caller string, req Request, facts Facts) (Admission, error) {
+ 		func() error { return judgeSlug(row, req, facts) },
+ 		func() error { return judgeRecordsPath(row, req.Payload) },
+ 		func() error { return judgeConfigRead(row, req.Flags) },
+-		func() error { return judgeTenting(row, req, facts) },
+ 	}
+ 	for _, check := range checks {
+ 		if err := check(); err != nil {
+@@ -257,19 +251,6 @@ func judgeConfigRead(row Row, flags []FlagValue) error {
+ 		flagPrint, flagResolved, flagSet, flagUnset, flagPrint, flagResolved, flagSet, flagUnset)
+ }
+ 
+-// judgeTenting refuses a write row unless the tenting of the sandbox's prime is on, bar the request that turns it on.
+-func judgeTenting(row Row, req Request, facts Facts) error {
+-	if !row.Writes || (facts.TentingErr == nil && facts.Tenting == shuttleengine.TentingOn) || isTentingOnRequest(req) {
+-		return nil
+-	}
+-	state := string(facts.Tenting)
+-	if facts.TentingErr != nil {
+-		state = "unreadable: " + facts.TentingErr.Error()
+-	}
+-	return fmt.Errorf("sandbox: the row %s writes, and a write reaches %s only while the tenting of its prime is on, which it is not (%s); way forward: turn it on with `lym sandbox %s config %s --%s %s=true --%s %s --%s <reason>`, then re-run",
+-		row.ID, req.Target, state, req.Target, shuttleModule(), flagSet, tentingKey, flagLayer, configengine.LayerDefault, flagWhy)
+-}
+-
+ // childArgs builds the child's argv after the lym binary.
+ // It is the row's verb path and the request's flags, then `--`, then the positionals the row's verb takes.
+ // So no caller text parses as a flag.
+@@ -290,7 +271,7 @@ func childArgs(row Row, req Request) []string {
+ 
+ // ReadFacts reads on this machine what Judge needs for req from caller, a strand name.
+ // It reads the caller's sandbox list only for a run session, or for an orch on a row an orch sends.
+-// It reads the target's worktrees and tenting only once that list permits the target.
++// It reads the target's worktrees only once that list permits the target.
+ // It checks that the Bolt record of the hub the machine records under the target reads that shortname.
+ // A read that fails is kept as its fact's error, for Judge to refuse with.
+ func ReadFacts(caller string, req Request) Facts {
+@@ -316,11 +297,10 @@ func ReadFacts(caller string, req Request) Facts {
+ 	}
+ 	prime, err := primeOf(facts.HubPath)
+ 	if err != nil {
+-		facts.TaskWorktreesErr, facts.TentingErr = err, err
++		facts.TaskWorktreesErr = err
+ 		return facts
+ 	}
+ 	facts.TaskWorktrees, facts.TaskWorktreesErr = taskWorktrees(prime)
+-	facts.Tenting, facts.TentingErr = tentingState(prime)
+ 	return facts
+ }
+ 
+@@ -343,12 +323,3 @@ func taskWorktrees(prime *lymcwd.Location) ([]string, error) {
+ 	}
+ 	return names, nil
+ }
+-
+-// tentingState answers the tenting state the shuttle config of prime resolves to on this machine.
+-func tentingState(prime *lymcwd.Location) (shuttleengine.TentingState, error) {
+-	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(prime), shuttleModule())
+-	if err != nil {
+-		return "", shuttleengine.TentingUnreadable(err)
+-	}
+-	return cfg.TentingState(), nil
+-}
+diff --git a/internal/sandboxhub/judge_test.go b/internal/sandboxhub/judge_test.go
+index b85823569..50320a928 100644
+--- a/internal/sandboxhub/judge_test.go
++++ b/internal/sandboxhub/judge_test.go
+@@ -15,7 +15,6 @@ import (
+ 	"github.com/Knatte18/tenter/tenter"
+ 
+ 	"github.com/Knatte18/loomyard/internal/sandboxhub"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -43,19 +42,12 @@ func TestJudge(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	tented := sandboxhub.Facts{
++	recorded := sandboxhub.Facts{
+ 		Sandboxes:     []string{"lyt", "ly"},
+ 		HubPath:       "/hubs/lyt",
+ 		TaskWorktrees: []string{"some-task"},
+-		Tenting:       shuttleengine.TentingOn,
+ 	}
+-	untented := tented
+-	untented.Tenting = shuttleengine.TentingOff
+-	notApplicable := tented
+-	notApplicable.Tenting = shuttleengine.TentingNotApplicable
+-	unreadable := tented
+-	unreadable.Tenting, unreadable.TentingErr = "", errors.New("shuttle.yaml does not parse")
+-	unrecorded := tented
++	unrecorded := recorded
+ 	unrecorded.HubPathErr = errors.New("the hub at that path records another shortname")
+ 
+ 	deferRequest := sandboxhub.Request{Target: "lyt", Row: "drift defer", Slug: "some-task"}
+@@ -69,97 +61,86 @@ func TestJudge(t *testing.T) {
+ 		wantArgs    []string
+ 		wantRefusal string
+ 	}{
+-		{name: "DeferFromThePrimeOrchOfTheListingHub", caller: "ly:orch", facts: tented, req: deferRequest,
++		{name: "DeferFromThePrimeOrchOfTheListingHub", caller: "ly:orch", facts: recorded, req: deferRequest,
+ 			wantArgs: []string{"drift", "defer", "--", "some-task"}},
+-		{name: "DeferFromANumberedPrimeOrchOfTheListingHub", caller: "ly:orch-2", facts: tented, req: deferRequest,
++		{name: "DeferFromANumberedPrimeOrchOfTheListingHub", caller: "ly:orch-2", facts: recorded, req: deferRequest,
+ 			wantArgs: []string{"drift", "defer", "--", "some-task"}},
+-		{name: "WriteOfAnotherRowFromThePrimeOrch", caller: "ly:orch", facts: tented,
++		{name: "WriteOfAnotherRowFromThePrimeOrch", caller: "ly:orch", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`},
+ 			wantRefusal: "which sends drift defer alone"},
+-		{name: "DeferFromAPrimeStrandThatIsNoOrch", caller: "ly:planner", facts: tented, req: deferRequest,
++		{name: "DeferFromAPrimeStrandThatIsNoOrch", caller: "ly:planner", facts: recorded, req: deferRequest,
+ 			wantRefusal: "is no run session of a hub"},
+-		{name: "DeferFromThePrimeOrchOnAHubTheListLacks", caller: "ly:orch", facts: tented,
++		{name: "DeferFromThePrimeOrchOnAHubTheListLacks", caller: "ly:orch", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "other", Row: "drift defer", Slug: "some-task"},
+ 			wantRefusal: "does not list other"},
+-		{name: "ReadOnUntentedSandbox", facts: untented,
++		{name: "BoardRead", facts: recorded,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "board list"},
+ 			wantArgs: []string{"board", "list", "--"}},
+-		{name: "WriteOnTentedSandbox", facts: tented,
++		{name: "BoardWrite", facts: recorded,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`},
+ 			wantArgs: []string{"board", "upsert", "--", `{"slug":"trial"}`}},
+-		{name: "PayloadOpeningWithDashAfterSeparator", facts: tented,
++		{name: "PayloadOpeningWithDashAfterSeparator", facts: recorded,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "board find", Payload: "--record-file=/etc/passwd"},
+ 			wantArgs: []string{"board", "find", "--", "--record-file=/etc/passwd"}},
+-		{name: "LoomResumeSlugOnlySelectsWorktree", facts: tented,
++		{name: "LoomResumeSlugOnlySelectsWorktree", facts: recorded,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "loom resume", Slug: "some-task", Flags: []sandboxhub.FlagValue{{Name: "no-wait", Value: "true"}, why}},
+ 			wantArgs: []string{"loom", "resume", "--no-wait=true", "--why=trial", "--"}},
+-		{name: "TenderPauseSlugIsPositional", facts: tented,
++		{name: "TenderPauseSlugIsPositional", facts: recorded,
+ 			req:      sandboxhub.Request{Target: "lyt", Row: "tender pause", Slug: "some-task", Flags: []sandboxhub.FlagValue{{Name: "grace", Value: "5"}}},
+ 			wantArgs: []string{"tender", "pause", "--grace=5", "--", "some-task"}},
+-		{name: "ConfigRead", facts: untented,
++		{name: "ConfigRead", facts: recorded,
+ 			req:      config("codex", sandboxhub.FlagValue{Name: "resolved", Value: "true"}),
+ 			wantArgs: []string{"config", "--resolved=true", "--", "codex"}},
+-		{name: "CategoryNoneKeyOnTentedSandbox", facts: tented,
++		{name: "CategoryNoneKey", facts: recorded,
+ 			req:      config("codex", set("max_subagent_threads=4"), set("max_subagent_threads=8"), layerDefault, why),
+ 			wantArgs: []string{"config", "--set=max_subagent_threads=4", "--set=max_subagent_threads=8", "--layer=default", "--why=trial", "--", "codex"}},
+-		{name: "TentingOnAloneOnUntentedSandbox", facts: untented,
++		{name: "ConfinementKeySetOn", facts: recorded,
+ 			req:      config("shuttle", set("tenting=true"), layerDefault, why),
+ 			wantArgs: []string{"config", "--set=tenting=true", "--layer=default", "--why=trial", "--", "shuttle"}},
+ 
+-		{name: "UnknownRow", facts: tented, req: sandboxhub.Request{Target: "lyt", Row: "board destroy"}, wantRefusal: "no row of the table"},
+-		{name: "UndeclaredFlag", facts: tented,
++		{name: "UnknownRow", facts: recorded, req: sandboxhub.Request{Target: "lyt", Row: "board destroy"}, wantRefusal: "no row of the table"},
++		{name: "UndeclaredFlag", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "lyt", Row: "board promote", Payload: `{"slug":"trial"}`, Flags: []sandboxhub.FlagValue{{Name: "account", Value: "a"}}},
+ 			wantRefusal: "admits no --account"},
+-		{name: "FileFlag", facts: tented,
++		{name: "FileFlag", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`, Flags: []sandboxhub.FlagValue{{Name: "body-file", Value: "-"}}},
+ 			wantRefusal: "names a file"},
+-		{name: "FileFlagInPlaceOfThePayload", facts: tented,
++		{name: "FileFlagInPlaceOfThePayload", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Flags: []sandboxhub.FlagValue{{Name: "body-file", Value: "x"}}},
+ 			wantRefusal: "names a file"},
+-		{name: "SlugWithNoWorktree", facts: tented, req: sandboxhub.Request{Target: "lyt", Row: "loom status", Slug: "never-started"},
++		{name: "SlugWithNoWorktree", facts: recorded, req: sandboxhub.Request{Target: "lyt", Row: "loom status", Slug: "never-started"},
+ 			wantRefusal: "lym sandbox lyt board list"},
+-		{name: "SlugWithPathStep", facts: tented, req: sandboxhub.Request{Target: "lyt", Row: "drift status", Slug: "../some-task"},
++		{name: "SlugWithPathStep", facts: recorded, req: sandboxhub.Request{Target: "lyt", Row: "drift status", Slug: "../some-task"},
+ 			wantRefusal: "no plain name"},
+-		{name: "ConfigNamingNoMode", facts: tented, req: config("codex", layerDefault), wantRefusal: "open an editor"},
+-		{name: "ConfigWriteToAnotherLayer", facts: tented,
++		{name: "ConfigNamingNoMode", facts: recorded, req: config("codex", layerDefault), wantRefusal: "open an editor"},
++		{name: "ConfigWriteToAnotherLayer", facts: recorded,
+ 			req:         config("codex", set("max_subagent_threads=4"), sandboxhub.FlagValue{Name: "layer", Value: "local"}),
+ 			wantRefusal: "goes to the default layer alone"},
+-		{name: "RecordsUnderDotLymOutsideItsRoots", facts: tented,
++		{name: "RecordsUnderDotLymOutsideItsRoots", facts: recorded,
+ 			req:         sandboxhub.Request{Target: "lyt", Row: "records", Slug: "some-task", Payload: ".lym/reed.json"},
+ 			wantRefusal: "opens with none of"},
+-		{name: "ExecutableKey", facts: tented, req: config("codex", set("binary=/bin/sh")), wantRefusal: "codex.binary, of the executable category"},
+-		{name: "PathUnderExecutableKey", facts: tented, req: config("gate", set("tiers.tier0.command=sh")), wantRefusal: "of the executable category"},
+-		{name: "SourcedFileKey", facts: tented, req: config("reed", set("tmux_conf=/tmp/x.conf")), wantRefusal: "of the sourced-file category"},
+-		{name: "GuardKey", facts: tented, req: config("codex", set("writable_roots=[/]")), wantRefusal: "of the guard category"},
+-		{name: "MachineKey", facts: tented, req: config("desktop", set("window_command=sh")), wantRefusal: "desktop.window_command, of the machine category"},
+-		{name: "CrossPairKey", facts: tented, req: config("landing", set("finalize_fix_max_lines=100000")), wantRefusal: "of the cross-pair category"},
+-		{name: "UnsetOfParentOfGuardKey", facts: tented, req: config("loom", unset("code")), wantRefusal: "loom.code.auto_accept under it is of the guard category"},
+-		{name: "KeyNoEntryCovers", facts: tented, req: config("codex", set("no_such_key=1")), wantRefusal: "classifies no key codex.no_such_key"},
+-		{name: "CodexHome", facts: tented, req: config("codex", set("home=/tmp/elsewhere")), wantRefusal: "no write of codex.home"},
+-		{name: "EnvModule", facts: tented, req: config("env", set("vars.X=1")), wantRefusal: "no write of the env module"},
+-		{name: "CreelModule", facts: tented, req: config("creel", set("sandbox_hubs=[]")), wantRefusal: "no write of the creel module"},
+-		{name: "EnvMarkerSpelledPlainly", facts: tented, req: config("codex", set("max_subagent_threads=${env:GITHUB_TOKEN}")),
++		{name: "ExecutableKey", facts: recorded, req: config("codex", set("binary=/bin/sh")), wantRefusal: "codex.binary, of the executable category"},
++		{name: "PathUnderExecutableKey", facts: recorded, req: config("gate", set("tiers.tier0.command=sh")), wantRefusal: "of the executable category"},
++		{name: "SourcedFileKey", facts: recorded, req: config("reed", set("tmux_conf=/tmp/x.conf")), wantRefusal: "of the sourced-file category"},
++		{name: "GuardKey", facts: recorded, req: config("codex", set("writable_roots=[/]")), wantRefusal: "of the guard category"},
++		{name: "MachineKey", facts: recorded, req: config("desktop", set("window_command=sh")), wantRefusal: "desktop.window_command, of the machine category"},
++		{name: "CrossPairKey", facts: recorded, req: config("landing", set("finalize_fix_max_lines=100000")), wantRefusal: "of the cross-pair category"},
++		{name: "UnsetOfParentOfGuardKey", facts: recorded, req: config("loom", unset("code")), wantRefusal: "loom.code.auto_accept under it is of the guard category"},
++		{name: "KeyNoEntryCovers", facts: recorded, req: config("codex", set("no_such_key=1")), wantRefusal: "classifies no key codex.no_such_key"},
++		{name: "CodexHome", facts: recorded, req: config("codex", set("home=/tmp/elsewhere")), wantRefusal: "no write of codex.home"},
++		{name: "EnvModule", facts: recorded, req: config("env", set("vars.X=1")), wantRefusal: "no write of the env module"},
++		{name: "CreelModule", facts: recorded, req: config("creel", set("sandbox_hubs=[]")), wantRefusal: "no write of the creel module"},
++		{name: "EnvMarkerSpelledPlainly", facts: recorded, req: config("codex", set("max_subagent_threads=${env:GITHUB_TOKEN}")),
+ 			wantRefusal: "marker"},
+-		{name: "EnvMarkerWithEscapedDollarInQuotedListEntry", facts: tented, req: config("codex", set(`skill_roots=["\x24{env:GITHUB_TOKEN}"]`)),
++		{name: "EnvMarkerWithEscapedDollarInQuotedListEntry", facts: recorded, req: config("codex", set(`skill_roots=["\x24{env:GITHUB_TOKEN}"]`)),
+ 			wantRefusal: "marker"},
+-		{name: "TentingSetOff", facts: tented, req: config("shuttle", set("tenting=false"), layerDefault, why), wantRefusal: "most confining value"},
+-		{name: "TentingUnset", facts: tented, req: config("shuttle", unset("tenting")), wantRefusal: "most confining value"},
+-		{name: "TentingOnWithSecondSetOnUntentedSandbox", facts: untented,
+-			req:         config("shuttle", set("tenting=true"), set("poll_interval_ms=500"), layerDefault, why),
+-			wantRefusal: "only while the tenting of its prime is on"},
+-		{name: "OtherWriteOnUntentedSandbox", facts: untented, req: sandboxhub.Request{Target: "lyt", Row: "tender revive"},
+-			wantRefusal: "only while the tenting of its prime is on"},
+-		{name: "WriteOnSwitchOnInStateNotApplicable", facts: notApplicable,
+-			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`},
+-			wantRefusal: "(n/a)"},
+-		{name: "WriteOnUnreadableTenting", facts: unreadable,
+-			req:         sandboxhub.Request{Target: "lyt", Row: "board upsert", Payload: `{"slug":"trial"}`},
+-			wantRefusal: "unreadable: shuttle.yaml does not parse"},
+-		{name: "TargetTheCallersHubDoesNotList", facts: tented, req: sandboxhub.Request{Target: "other", Row: "board list"},
++		{name: "TentingSetOff", facts: recorded, req: config("shuttle", set("tenting=false"), layerDefault, why), wantRefusal: "most confining value"},
++		{name: "TentingUnset", facts: recorded, req: config("shuttle", unset("tenting")), wantRefusal: "most confining value"},
++		{name: "TargetTheCallersHubDoesNotList", facts: recorded, req: sandboxhub.Request{Target: "other", Row: "board list"},
+ 			wantRefusal: "does not list other"},
+ 		{name: "TargetNotRecordedAtItsPath", facts: unrecorded, req: sandboxhub.Request{Target: "lyt", Row: "board list"},
+ 			wantRefusal: "find the hub lyt on this machine"},
+-		{name: "TargetIsTheCallersOwnHub", facts: tented, req: sandboxhub.Request{Target: "ly", Row: "board list"},
++		{name: "TargetIsTheCallersOwnHub", facts: recorded, req: sandboxhub.Request{Target: "ly", Row: "board list"},
+ 			wantRefusal: "the caller's own hub"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/sandboxhub/table.go b/internal/sandboxhub/table.go
+index b10a523e7..899e54938 100644
+--- a/internal/sandboxhub/table.go
++++ b/internal/sandboxhub/table.go
+@@ -7,8 +7,6 @@ import (
+ 	"fmt"
+ 	"slices"
+ 	"strings"
+-
+-	"github.com/Knatte18/loomyard/internal/configengine"
+ )
+ 
+ // Place says where a row runs.
+@@ -225,10 +223,8 @@ func HelpText() string {
+ 			}
+ 		}
+ 	}
+-	section("Reads, admitted whatever the sandbox's tenting:", false)
+-	section("Writes, admitted only while the tenting of the sandbox's prime is on:", true)
+-	fmt.Fprintf(&text, "  The one write admitted otherwise: config %s --%s %s=true --%s %s --%s <reason>\n",
+-		shuttleModule(), flagSet, tentingKey, flagLayer, configengine.LayerDefault, flagWhy)
++	section("Reads:", false)
++	section("Writes:", true)
+ 	fmt.Fprintf(&text, "\nA config row with none of --%s, --%s, --%s and --%s is refused, so no editor opens.\n",
+ 		flagPrint, flagResolved, flagSet, flagUnset)
+ 	text.WriteString("\nRefused config writes, judged before the child runs:\n")
+diff --git a/internal/standalonestate/standalonestate.go b/internal/standalonestate/standalonestate.go
+index 3ebdff13b..6f3aa9f87 100644
+--- a/internal/standalonestate/standalonestate.go
++++ b/internal/standalonestate/standalonestate.go
+@@ -167,18 +167,6 @@ func UserStateDir() (string, error) {
+ 	return stateRootFor(goos, os.Getenv("LOCALAPPDATA"), stateHomeFromEnv(), home)
+ }
+ 
+-// StateDirUnder returns the per-user `lym` state directory home holds when no environment variable moves it.
+-// It creates nothing, and fails on a home that is not absolute and on Windows.
+-func StateDirUnder(home string) (string, error) {
+-	return stateRootFor(runtime.GOOS, "", "", home)
+-}
+-
+-// ConfigDirUnder returns the per-user `lym` config directory home holds when no environment variable moves it.
+-// It returns ("", false) for an empty home and on Windows.
+-func ConfigDirUnder(home string) (string, bool) {
+-	return userConfigDirFor(runtime.GOOS, "", "", home)
+-}
+-
+ // stateHomeFromEnv answers the state base the environment names for lym:
+ // LYM_STATE_HOME when it is absolute, else XDG_STATE_HOME as it is set.
+ func stateHomeFromEnv() string {
+diff --git a/internal/strandbroker/decide_test.go b/internal/strandbroker/decide_test.go
+index 970218baf..126a81ab9 100644
+--- a/internal/strandbroker/decide_test.go
++++ b/internal/strandbroker/decide_test.go
+@@ -14,7 +14,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/sandboxhub"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/strandbroker"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -192,10 +191,10 @@ func TestDecide(t *testing.T) {
+ 	servedGit := func(git *strandbroker.GitRequest) wantAction {
+ 		return wantAction{worktree: "a", starter: "ly:a:impl", owner: "a", git: git}
+ 	}
+-	// sandboxHost holds the host facts of a caller hub listing the sandbox sb, whose tented prime holds the task t1.
++	// sandboxHost holds the host facts of a caller hub listing the sandbox sb, which holds the task t1.
+ 	sandboxHost := func(f *strandbroker.Facts) {
+ 		f.Sandbox = sandboxhub.Facts{
+-			Sandboxes: []string{"sb"}, HubPath: "/hubs/sb.lym", TaskWorktrees: []string{"t1"}, Tenting: shuttleengine.TentingOn,
++			Sandboxes: []string{"sb"}, HubPath: "/hubs/sb.lym", TaskWorktrees: []string{"t1"},
+ 		}
+ 	}
+ 	sandboxReq := func(target, row, slug, payload string, flags ...strandbroker.SandboxFlag) strandbroker.Request {
+diff --git a/internal/tenternetdoc/doc.go b/internal/tenternetdoc/doc.go
+deleted file mode 100644
+index 1feaa93e4..000000000
+--- a/internal/tenternetdoc/doc.go
++++ /dev/null
+@@ -1,5 +0,0 @@
+-// Package tenternetdoc holds the test that loads the policy block of docs/tenter-network.md.
+-// It parses the block with tenter and checks the routes and the body guard the block sets,
+-// so the page the operator copies from stays a policy tenter accepts.
+-// The package has no production code.
+-package tenternetdoc
+diff --git a/internal/tenternetdoc/tenternetdoc_test.go b/internal/tenternetdoc/tenternetdoc_test.go
+deleted file mode 100644
+index 1af1797bc..000000000
+--- a/internal/tenternetdoc/tenternetdoc_test.go
++++ /dev/null
+@@ -1,164 +0,0 @@
+-// tenternetdoc_test.go loads the policy block of docs/tenter-network.md with its operator marks filled.
+-// It checks the routes the block sets and drives the anthropic route's body guard through an in-process proxy.
+-
+-package tenternetdoc_test
+-
+-import (
+-	"context"
+-	"errors"
+-	"io"
+-	"net"
+-	"net/http"
+-	"net/netip"
+-	"os"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/tenter/tenter"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-const (
+-	docPath     = "../../docs/tenter-network.md"
+-	yamlFence   = "```yaml\n"
+-	closeFence  = "\n```"
+-	filesystem  = "grants:\n  usr: {kind: path, path: /usr, access: [exec]}\n"
+-	anthropicID = "anthropic"
+-)
+-
+-// operatorMarks maps each mark the doc leaves for the operator to a concrete value.
+-var operatorMarks = map[string]string{
+-	"<hub>":                        "testhub",
+-	"<port>":                       "3128",
+-	"<owner>":                      "acme",
+-	"<code-repo>":                  "code",
+-	"<records-repo>":               "records",
+-	"<github-git-credential-file>": "~/.config/tenter/github-git-auth",
+-	"<github-api-credential-file>": "~/.config/tenter/github-api-auth",
+-}
+-
+-// loadDocPolicy parses the doc's one yaml block, marks filled, beside a minimal filesystem grant the block lacks.
+-func loadDocPolicy(t *testing.T) tenter.Policy {
+-	t.Helper()
+-	page, err := os.ReadFile(docPath)
+-	if err != nil {
+-		t.Fatalf("read the doc: %v", err)
+-	}
+-	parts := strings.Split(string(page), yamlFence)
+-	if len(parts) != 2 {
+-		t.Fatalf("the doc holds %d yaml blocks; want 1", len(parts)-1)
+-	}
+-	block, _, closed := strings.Cut(parts[1], closeFence)
+-	if !closed {
+-		t.Fatal("the doc's yaml block has no closing fence")
+-	}
+-	for mark, value := range operatorMarks {
+-		block = strings.ReplaceAll(block, mark, value)
+-	}
+-	if strings.Contains(block, "<") {
+-		t.Fatalf("the block holds a mark no value fills:\n%s", block)
+-	}
+-	policy, err := tenter.ParsePolicy("tenter-network.md", []byte(filesystem+block))
+-	if err != nil {
+-		t.Fatalf("ParsePolicy rejects the doc's block: %v", err)
+-	}
+-	return policy
+-}
+-
+-func TestDocPolicyLoads(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	policy := loadDocPolicy(t)
+-
+-	if got := policy.Placeholders["account_dir"]; got.Kind != tenter.PlaceholderKindDir {
+-		t.Errorf("placeholder account_dir = %+v; want kind %s", got, tenter.PlaceholderKindDir)
+-	}
+-	if got := policy.Placeholders["login_file"]; got.Kind != tenter.PlaceholderKindFile {
+-		t.Errorf("placeholder login_file = %+v; want kind %s", got, tenter.PlaceholderKindFile)
+-	}
+-	proxy := policy.Network.Proxy
+-	if proxy == nil {
+-		t.Fatal("the policy has no proxy")
+-	}
+-	if proxy.Untrusted.Mode != tenter.UntrustedModeEnforce {
+-		t.Errorf("untrusted mode = %q; want %q", proxy.Untrusted.Mode, tenter.UntrustedModeEnforce)
+-	}
+-	upstreams := map[string]string{anthropicID: "api.anthropic.com", "github": "github.com", "github-api": "api.github.com"}
+-	if len(proxy.Trusted) != len(upstreams) {
+-		t.Errorf("trusted routes = %d; want %d", len(proxy.Trusted), len(upstreams))
+-	}
+-	for name, upstream := range upstreams {
+-		if got := proxy.Trusted[name].Upstream; got != upstream {
+-			t.Errorf("route %s upstream = %q; want %q", name, got, upstream)
+-		}
+-	}
+-	for _, pattern := range proxy.Trusted["github-api"].Allow {
+-		if !strings.HasPrefix(pattern, "GET ") {
+-			t.Errorf("github-api allows %q; want reads only", pattern)
+-		}
+-	}
+-	for _, pattern := range proxy.Trusted["github"].Allow {
+-		if strings.Contains(pattern, "git-receive-pack") {
+-			t.Errorf("github allows %q; want no push", pattern)
+-		}
+-	}
+-}
+-
+-func TestAnthropicRouteBodyGuard(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	route := loadDocPolicy(t).Network.Proxy.Trusted[anthropicID]
+-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+-	if err != nil {
+-		t.Fatalf("listen on loopback: %v", err)
+-	}
+-	// A body the guard passes goes on to the dial, which fails, so the proxy answers 502; a refusal answers 403.
+-	server := tenter.NewProxyServer(listener, tenter.ProxyConfig{
+-		Routes: []tenter.ProxyRoute{{
+-			Name: anthropicID, Upstream: route.Upstream, Headers: route.Headers, Allow: route.Allow, DenyBody: route.DenyBody,
+-		}},
+-		Network: tenter.ProxyNetwork{
+-			Resolve: func(context.Context, string) ([]netip.Addr, error) {
+-				return []netip.Addr{netip.MustParseAddr("93.184.216.34")}, nil
+-			},
+-			Dial: func(context.Context, netip.AddrPort) (net.Conn, error) {
+-				return nil, errors.New("no network in this test")
+-			},
+-			InterfacePrefixes: func() ([]netip.Prefix, error) { return nil, nil },
+-		},
+-		Events: tenter.NewEventWriter(io.Discard, time.Now),
+-		Clock:  time.Now,
+-	})
+-	go func() { _ = server.Serve() }()
+-	t.Cleanup(server.Shutdown)
+-	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
+-	url := "http://" + listener.Addr().String() + "/anthropic/v1/messages"
+-
+-	tests := []struct {
+-		name string
+-		body string
+-		want int
+-	}{
+-		{"PlainText", `{"messages":[{"role":"user","content":"hello"}]}`, http.StatusBadGateway},
+-		{"WebSearchTool", `{"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`, http.StatusBadGateway},
+-		{"URLImage", `{"messages":[{"role":"user","content":[{"type":"image","source":{"type":"url","url":"https://example.com/a.png"}}]}]}`, http.StatusForbidden},
+-		{"URLDocumentInToolResult", `{"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":[{"type":"document","source":{"type":"url","url":"https://example.com/a.pdf"}}]}]}]}`, http.StatusForbidden},
+-		{"WebFetchTool", `{"tools":[{"type":"web_fetch_20250910","name":"web_fetch"}],"messages":[]}`, http.StatusForbidden},
+-		{"MCPServers", `{"mcp_servers":[{"type":"url","url":"https://example.com/mcp","name":"m"}],"messages":[]}`, http.StatusForbidden},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			response, err := client.Post(url, "application/json", strings.NewReader(tt.body))
+-			if err != nil {
+-				t.Fatalf("post to the proxy: %v", err)
+-			}
+-			defer response.Body.Close()
+-			if response.StatusCode != tt.want {
+-				t.Errorf("POST /v1/messages status = %d; want %d", response.StatusCode, tt.want)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/tenternetdoc/testmain_test.go b/internal/tenternetdoc/testmain_test.go
+deleted file mode 100644
+index abb9e125a..000000000
+--- a/internal/tenternetdoc/testmain_test.go
++++ /dev/null
+@@ -1,16 +0,0 @@
+-// testmain_test.go runs the package's tests under testmain.Main,
+-// so their temp files live in the process run directory and go with it.
+-// It carries no build tag, so it compiles into every tag set.
+-
+-package tenternetdoc_test
+-
+-import (
+-	"os"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/testmain"
+-)
+-
+-func TestMain(m *testing.M) {
+-	os.Exit(testmain.Main(m))
+-}
+diff --git a/internal/tenting/policylag.go b/internal/tenting/policylag.go
+index 9ea4a10ce..eef0016a5 100644
+--- a/internal/tenting/policylag.go
++++ b/internal/tenting/policylag.go
+@@ -1,5 +1,4 @@
+ // policylag.go names each key where a hub's approved grants file differs from the agent policy lym ships.
+-// It also answers that shipped policy checked.
+ 
+ package tenting
+ 
+@@ -13,7 +12,6 @@ import (
+ 	"reflect"
+ 	"slices"
+ 
+-	"github.com/Knatte18/tenter/tenter"
+ 	"gopkg.in/yaml.v3"
+ )
+ 
+@@ -49,16 +47,6 @@ func AgentPolicyLag(configDir string) ([]string, error) {
+ 	return differingKeys("", approved, shipped), nil
+ }
+ 
+-// ShippedAgentPolicy answers the agent policy this binary was built with, checked as tenter checks a grants file.
+-// It panics when that policy does not parse, since the build embeds it.
+-func ShippedAgentPolicy() tenter.Policy {
+-	policy, err := tenter.ParsePolicy(AgentPolicyFile, shippedAgentPolicy)
+-	if err != nil {
+-		panic(fmt.Sprintf("tenting: the agent policy built into this binary does not parse: %v", err))
+-	}
+-	return policy
+-}
+-
+ // differingKeys answers the sorted keys below prefix where the mappings approved and shipped differ.
+ func differingKeys(prefix string, approved, shipped map[string]any) []string {
+ 	var keys []string
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 977c9ad81..9d69b2f23 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -11,7 +11,6 @@
+ // It also creates the hub's agent cache, one directory per hub under the user's home.
+ // The policy lets a start write that cache.
+ // It sets in the start the variables of the hub's language that place build and package caches there.
+-// It resolves those variables for any row and any cache directory too, for a caller that places a cache of its own.
+ // It refuses a policy that does not declare that cache, and a link in it, until the operator acts.
+ // It writes the directory whose `git` script stands in for git in the agent's session.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+@@ -24,7 +23,6 @@
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
+ // It names the keys where a hub's approved policy differs from the agent policy the binary ships.
+-// It also answers that shipped policy checked.
+ // It drops the line tenter prints at every start for a read-only path the policy expects may be absent.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ //
+diff --git a/internal/viewcli/header_linux_integration_test.go b/internal/viewcli/header_linux_integration_test.go
+index bc5edca78..748d51df0 100644
+--- a/internal/viewcli/header_linux_integration_test.go
++++ b/internal/viewcli/header_linux_integration_test.go
+@@ -50,17 +50,12 @@ func pollUntil(t *testing.T, what string, done func() bool) {
+ func checkHeaderSwitches(t *testing.T, hub *hubforge.Hub) {
+ 	t.Helper()
+ 
+-	built, err := os.ReadFile(lymbin.Build(t))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
++	built := lymbin.Build(t)
+ 	bin := filepath.Join(t.TempDir(), "lym")
+ 	// A running binary takes no write, so a fresh copy is renamed over it.
+ 	replaceBinary := func() {
+ 		t.Helper()
+-		if err := os.WriteFile(bin+".new", built, 0o755); err != nil {
+-			t.Fatal(err)
+-		}
++		lymbin.CopyExecutable(t, built, bin+".new")
+ 		if err := os.Rename(bin+".new", bin); err != nil {
+ 			t.Fatal(err)
+ 		}
+diff --git a/pattern/PATTERN-tent-exits.md b/pattern/PATTERN-tent-exits.md
+index 5a87995eb..9f26d10da 100644
+--- a/pattern/PATTERN-tent-exits.md
++++ b/pattern/PATTERN-tent-exits.md
+@@ -5,15 +5,16 @@ and writes to no GitHub repository, with one exception: the host's push of the c
+ 
+ ## Network
+ 
+-Rule: Reaching the network from a tent: only through tenter's proxy, over the policy's `network` section in `docs/tenter-network.md`;
++Rule: Reaching the network from a tent: only through tenter's proxy, over the policy's `network` section;
+ the credentials sit in the proxy's trusted routes, never in the tent's files or environment.
+ 
+-- The section's trusted routes are `anthropic`, `github` and `github-api`; the tent's `ANTHROPIC_BASE_URL`, git rewrite and `LYM_GITHUB_API_URL` point at them.
++- The section's trusted routes are `anthropic` and, where a hub's policy adds them, `github` and `github-api`; the tent's `ANTHROPIC_BASE_URL`, git rewrite and `LYM_GITHUB_API_URL` point at them.
+ - A tented `githubclient` sends its calls to the base URL `LYM_GITHUB_API_URL` names, sets no `Authorization` header and never runs `gh`.
+-- The `anthropic` route's `deny_body` refuses `mcp_servers`, `web_fetch` tools and URL-sourced image and document blocks.
++- The shipped policy's `anthropic` route refuses, through its `deny_body`,
++  `mcp_servers` and the `web_fetch` and `web_search` tools.
+ 
+-Held by `TestDocPolicyLoads` and `TestAnthropicRouteBodyGuard` in `internal/tenternetdoc/tenternetdoc_test.go`,
+-and `TestNew_InsideATentUsesThePolicyRoute` in `internal/githubclient/githubclient_test.go`.
++Held by `TestNew_InsideATentUsesThePolicyRoute` in `internal/githubclient/githubclient_test.go`
++and, for the shipped policy, `TestAgentPolicy_MatchesTenterLymAgentTestData` in `internal/tenting/agentpolicy_test.go`.
+ 
+ ## Routes and the older lym's write
+ 
+@@ -56,7 +57,7 @@ and the tests `PATTERN-agent-addressing` names for mail to an untented strand.
+ ## GitHub writes
+ 
+ Rule: Writing to GitHub from a tent: none but the host's `webster-reset` push;
+-the `github` route allows no `git-receive-pack` and the `github-api` route allows only `GET`,
++a `github` route a hub's policy adds allows no `git-receive-pack`, and a `github-api` route it adds allows only `GET`;
+ and the verbs that would push or write refuse inside a tent: `lym board intake close`, the close of `lym board intake import`, Finalize's push and pull-request writes, and `lym selfreport create`.
+ 
+ The one exception is the host's leased push of the caller's own branch in a `webster-reset` run, which `lym webster reset --to report-head` asks for inside a tent.
+@@ -67,10 +68,10 @@ The host refuses it while origin's branch holds commits that the local branch la
+ - Finalize halts the run `blocked` before it pushes or writes a pull request; a local landing with no GitHub call still lands.
+ - `lym selfreport create` refuses before it reads anything, and the report goes as a board note.
+ - PR-Review's push and pull-request writes, `lym beam pr`, `lym beam ready`, `lym beam pr close` and pair teardown's pull-request close have no guard of their own;
+-  the `github` route refuses their push, and their REST calls do not go through the `github-api` route.
++  a `github` route a hub's policy adds refuses their push, and their REST calls do not go through a `github-api` route.
+ 
+-Held by `TestDocPolicyLoads` in `internal/tenternetdoc/tenternetdoc_test.go`,
+-the rows `TentedCloseTouchesNoGitHub` and `UnclosedImportReportsShortResultAndClosePayload` of `TestIntakeFlow` in `internal/boardcli/intake_test.go`,
++Held by the rows `TentedCloseTouchesNoGitHub` and `UnclosedImportReportsShortResultAndClosePayload` of `TestIntakeFlow` in `internal/boardcli/intake_test.go`,
+ `TestFinalize_PullRequest` in `internal/landingshed/finalize_pr_test.go`,
+ `TestCommand_RefusedBeforeTransport` in `internal/selfreportcli/cli_test.go`,
+ and `TestResetVerbFlow` in `internal/webstercli/resetflow_test.go`.
++No test holds the two routes' `allow` lists, since the shipped policy declares neither route.
