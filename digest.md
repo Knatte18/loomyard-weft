@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:41:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:42:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-out-1-exits
 
+- 12-22 15:42 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:41 settle by ly:RELAY: handed question #10853 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, needs a view across runs and is a design choice the record leaves open. The entry's Remove list, which the decision record repeats as its Goal, names neither internal/fabricengine, internal/fabriccore nor internal/gitrepo, and it limits the other removals to what internal/tenting, internal/shuttleengine, internal/lymcwd, internal/lymdirs and cmd/lym hold only for the shim or the broker. The decision record's Scope and Decisions sections are empty, so nothing chooses between deleting the host git (A) and allowlisting it (B). Per the asker, tent-out-5-rest lists hostgit.go and hostgitrequest.go as its own and waits for test-cut-landing-fabric, whose halted branch changes files that A would delete. I did not verify that state. The asker recommends A, and also asks for the outcome to be recorded as a decision, since both options go past the entry's text.
 - 12-22 15:41 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:41 settle by ly:RELAY: started an answerer for question #10853 from ly:tent-out-1-exits:darn, because an answerer reads the run's records before its question reaches the orch
