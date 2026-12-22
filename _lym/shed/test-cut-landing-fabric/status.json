@@ -1,12 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
-  "entered_row": "Plan-Burler-Review",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Burler-Review → goto",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -544,6 +543,31 @@
       "output": "",
       "at": "2026-12-22T15:28:07Z",
       "by": "orch",
+      "block": "Arras"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/test-cut-landing-fabric/_lym/reviews/plan/round-3-review.md",
+      "at": "2026-12-22T15:31:12Z",
+      "started_at": "2026-12-22T15:28:32Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-22T15:31:11.996735704Z",
+          "end": "2026-12-22T15:31:11.997397601Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-22T15:31:12.071855882Z",
+          "end": "2026-12-22T15:31:12.072317224Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix",
       "block": "Arras"
     }
   ],
