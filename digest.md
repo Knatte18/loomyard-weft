@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:09:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:10:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## decision-rule-at-describe
@@ -153,6 +153,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-22 15:10 board-write by operator: removed T7 decision-rule-at-describe; removed U2 step-session-prices-and-dcfed26c
 - 12-22 14:31 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 14:17 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 14:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
