@@ -3,13 +3,9 @@
 The important events of the 24 hours up to 2026-12-22T15:37:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 comment-cleanup
-
-- 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
-- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
-
 ## test-cut-landing-fabric
 
+- 12-22 15:37 knock-off by ly:DOBBY: knock-off test-cut-landing-fabric Weave/20261222T153722.127029541Z-7: blocked at Weave, class unnamed, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: the re-entry stopped: runplan: recorded partition does not match the plan: plan cards 25-landingshed-second-cut, 26-pairteardown-second-cut, 27-fabriccli-second-cut, 28-gitrepo-second-cut, 29-measure-; way forward: reply here with how to settle it
 - 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-post item with its info instruction, because the info verdict of the item's kind
@@ -23,6 +19,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 - 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+
+## E3 comment-cleanup
+
+- 12-22 15:37 board-write by ly:orch: changed E3 comment-cleanup: depends_on, because tenting-removal became five tasks; the last one ends it
+- 12-22 14:31 board-write by ly:orch: created E3 comment-cleanup (note), because Step 4 of the plan, issue 536, was on no board entry, and the operator asked to close the issue
 
 ## E2 tenting-removal
 
