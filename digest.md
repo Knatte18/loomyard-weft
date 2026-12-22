@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## test-cut-landing-fabric
 
+- 12-22 15:37 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:28 settle by ly:orch: resume, because Operator 2026-12-22: let it run; the net-cut decision is recorded and the run stands at plan review
 - 12-22 15:28 settle by ly:orch: hold lift, because Operator 2026-12-22: let it run on Neve
 - 12-22 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
