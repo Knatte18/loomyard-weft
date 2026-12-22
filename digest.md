@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:22:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:23:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## tenter-start-label-attribution
+## T11 tenter-start-label-attribution
 
+- 12-22 15:23 board-write by operator: changed T11 tenter-start-label-attribution: status halted · Finalize → draft
 - 12-22 15:22 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
