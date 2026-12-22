@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## model-bench-5-6
 
+- 12-22 13:39 settle by ly:RELAY: handed question #10709 on to ly:orch, because the answerer escalated: The asker reports round 1 done and round 2 ready in pairs -b1 and -b2, and waits for the start signal. The decision record's entry `Added after Discussion (parent, 2026-12-22)` says: "Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together." The records do not grant the signal. Giving it needs a view across runs (the readiness of the sibling run `model-bench-sonnet-5-6` and the start of both together), so it is the orch's to send. For the orch, from the asker's message (not checked here): round 1 diffs are committed in f735052ea, not yet tested or judged; round 2 stands on c06e3ae0b with clean trees; B reads 86%, forecast 91%, load 2; the asker asks to be told if a pane is not in view, since each session starts through `lym loom step`.
 - 12-22 13:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:38 settle by ly:RELAY: started an answerer for question #10709 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
