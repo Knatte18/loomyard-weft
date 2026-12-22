@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:28:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:28:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-cut-landing-fabric
 
+- 12-22 15:28 settle by ly:orch: hold lift, because Operator 2026-12-22: let it run on Neve
 - 12-22 15:28 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 15:28 settle by ly:orch: goto Plan-Burler-Review, because Operator 2026-12-22: the task must cut test code; the plan needs second deletion cards
 - 12-22 15:28 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
