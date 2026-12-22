@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:14:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:29:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-out-4-sessions
+
+- 12-22 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## revert-landing-fabric-cut
 
@@ -111,10 +116,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 weaver-takes-added-cards
 
 - 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
-
-## T20 tent-out-4-sessions
-
-- 12-22 15:38 board-write by ly:orch: changed T20 tent-out-4-sessions: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
 
 ## T18 tent-out-2-machine
 
