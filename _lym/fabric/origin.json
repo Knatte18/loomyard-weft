@@ -1,4 +1,4 @@
 {
-  "parent_branch": "main",
-  "parent_worktree": "loomyard"
+  "parent_branch": "model-bench-sonnet-5-6",
+  "parent_worktree": "model-bench-sonnet-5-6"
 }
