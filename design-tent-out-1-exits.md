@@ -1,6 +1,6 @@
 # Remove the git shim, the strand broker and the requests a tented session sends to the host
 
-`tent-out-1-exits` · Task · enhancement, shuttle, git, cli, docs · running · Describe
+`tent-out-1-exits` · Task · enhancement, shuttle, git, cli, docs · running · PR-Review
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes the way out of a tent.
