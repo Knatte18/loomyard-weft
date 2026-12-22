@@ -14,10 +14,6 @@ Measured on `528af50ab`, Go files without tests:
 - 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.
   The longest, `internal/dobbyengine/doc.go`, is 999 lines.
 
-An example, stating what another part does:
-
-- `internal/creelengine/doc.go:101`: "No orch starts under tenter, so the refusal of an inject into an orch names a post to it instead."
-
 Scribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,
 and names no other package, tool or caller.
 Nothing in Loomyard enforces it: `lym loom lint-comments` checks wrapped breaks and line length only,
