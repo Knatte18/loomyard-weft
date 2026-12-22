@@ -108,6 +108,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-22 14:17 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 14:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:11 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; removed T7 prime-of-hub-picks-foreign-clone; removed T10 model-bench-5-6
