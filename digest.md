@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:25:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:25:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## model-bench-sonnet-5-6
-
-- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
-- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## model-bench-5-6
 
+- 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
 - 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
 - 12-22 13:22 settle by ly:orch: decision add: This run benches Opus 5.6 against 5.5 only, because The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
 - 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
+
+## model-bench-sonnet-5-6
+
+- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
+- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
+- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## test-cut-landing-fabric
 
