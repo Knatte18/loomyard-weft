@@ -34,7 +34,8 @@ A plain `git commit` typed by an agent in a lym session runs the hooks of the re
   That covers `Co-Authored-By` naming Claude, Anthropic, Codex or OpenAI, and `Claude-Session`.
 - The line is removed and the commit goes through; the agent is not stopped.
 - `Co-Authored-By` lines naming people stay.
-- Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.- A commit the operator makes outside a lym session is untouched.
+- Lym's own `Created using` block is no part of this problem: it stays exactly as it is, and this task changes nothing about it.
+- A commit the operator makes outside a lym session is untouched.
 - Nothing is written into the repository, its `.git/hooks` or its git config.
 
 ## Idea
