@@ -1,73 +1,66 @@
-# Cut the ly:board skill to commands, and move its rules to the specs
+# Cut the ly:board skill to commands and move its rules to the specs
 
-The `ly:board` skill mixed the use of `lym board` with rules on who may take a step, and with rare error detail.
-It is loaded in full by every session that keeps the board, and `internal/heddleengine/placement-rules.md` lets no skill body hold a job's rules.
-The skill now holds the kinds, handles and labels in short, one example per common verb,
+The `ly:board` skill is loaded in full by every session that keeps the board.
+It mixed commands with policy, which `internal/heddleengine/placement-rules.md` keeps out of skill bodies, and rare error detail.
+It now holds the entry kinds, handles and labels in short, one example per common verb,
 and pointers to `lym board <verb> --help`, `lym board policy`, `lym board entry-types` and `lym board intake rules`.
-Only texts and `--help` change; no verb behaves differently.
 
-## Where each rule went
-
-Moved to a spec:
-
-- Module labels on every entry, and the pick for one that spans the whole tool: `board-policy-notes-spec.md`.
-- A wait goes in `depends_on`, never in the brief or body: `board-policy-notes-spec.md`, in place of its rule for notes alone.
-- A body is laid out with headings and lists, since a single newline is a soft break: `board-policy-notes-spec.md`.
-- `touches` on a task made or released, when two tasks overlap, and chaining tasks that overlap:
-  the new `Paths and waits` section of `board-entry-types-spec.md`.
-- What a `motif` task does, and what a Sketch's raddle task does: `board-entry-types-spec.md`.
-
-Moved to `--help`:
-
-- `list`: `parked` and `parked_by`.
-- `labels`: the built-in type `sketch`, and how to add a label.
-- `merge`: the removed entries' issues go to the upserted entry.
-- `set-deps`: how long a wait on a note lasts.
-- `queue`: where a fast-lane project's tasks start.
-- `rename`: the entries under `mentions` are fixed by hand.
-- `prune`: a task's landing sets the done status.
-- `intake import`: inside a tent the comment and close are left to a host shell.
-
-Deleted, since another text already states it:
-
-- Who makes a task of a note, and merging suitable notes into one task:
-  `board-policy-operator-word-spec.md`, `board-policy-tasks-spec.md` and the bundling rule of `board-entry-types-spec.md`.
-- A body holds the design while it is unbuilt: `board-policy-notes-spec.md`.
-- A run never rewrites its own entry's body or scope: `loom-fragment-run-limits.md`, and the board refuses it.
-- Who sets or lifts a park: the orch role, and the board's refusal.
-- Who moves the queue: `lym board queue --help`, the orch role and the refusal.
-- A run's session makes and promotes no task and files a note instead: the refusal and `loom-fragment-run-limits.md`.
-- `motif_reason`, and the recipe and profile of a task: `board-entry-types-spec.md`, `upsert --help` and `profiles --help`.
-- A raddle task takes no `depends_on`, and a Sketch takes no other recipe: `promote --help` and the refusals.
-- Dropping a link whose two tasks share no path: `deps audit --help`.
-- Acting on the `notice` about shared paths or module labels: the notice says what to do.
-- Turning a task's landing notice off or on: `upsert --help` names `beam.land_notice`, and the orch role shows the setting.
-- A label upsert replaces the whole list: `upsert --help`, and the intake prompt says to keep every label.
-- The intake verbs' payloads, vetting and closing as already fixed: each verb's `--help`, `board-intake-spec.md` and the intake prompt.
-
-Deleted, since the command's own message says it:
-
-- The warnings on a stored decision record older than the body, on steps a run is refused, and on refused `lym gate test` calls.
-- The refusals of `--record-file`, `get --record`, a beam flag, an owner change, an unknown label, a task's priority and an edit of a claimed entry.
-
-Deleted, since `--help` already says it: the repair of a half-done rename, the listing's columns, sort and project filter,
-a project's `order`, `lane` and members, the release queue's order, and `merge --body-file`.
-
-Deleted with no replacement, since no session acts on it: when a warning stays silent,
-how the README renders waits, and that the status names the implementer at its row.
-The skill also said triage breaks a Sketch down; that was wrong, as its raddle task does.
+`lym board` behaves as before; only texts and `--help` change.
 
 ## Design decisions
 
-- Two roles load `ly:board` without `board-policy`.
-  The intake agent's prompt already states its label rule and its limits, and names `lym board policy notes` and `lym board intake rules`.
-  The default `agent` role has no prompt of its own, so the skill itself tells its reader to print a step's rules before the step.
-- The path rules stand in `board-entry-types-spec.md` because the triage agent, the orch and board sessions all read it.
-  `beam-triage-spec.md` and the draft-offer instruction defined overlap themselves and now rely on that text.
+- `lym board entry-types` now also holds the path and wait rules: `touches`, when two tasks overlap, and when to chain them.
+  The triage spec and the draft-offer stencil point there in place of defining overlap.
+- The chaining rule covers overlapping tasks that wait on the same entry,
+  and a role's own instructions decide where they say which waits to set or leave out.
+- `lym board policy notes` now also holds what any entry's labels, waits and body hold, tasks included.
+- `board-policy` stays a separate skill.
+  The intake agent loads `ly:board` without it, and its prompt names `lym board policy notes` and `lym board intake rules`.
+  The default `agent` role reaches the moved rules through the skill's pointers.
+
+## Where each removed rule stands now
+
+Moved or now stated elsewhere:
+
+- Module labels on every entry, waits in `depends_on` and never in prose, markdown body layout: `board-policy-notes-spec.md`.
+- `touches`, overlap, chaining and checking the other waiting tasks; what a `motif` task does: `board-entry-types-spec.md`.
+- A note waits for the operator's decision before it is built: `board-policy-operator-word-spec.md`.
+- Merging suitable notes into one task, `motif_reason`, hand-written `run_settings` versus `profile`,
+  a Sketch running only as its raddle task: `board-entry-types-spec.md`.
+- A run never rewrites its own entry: `loom-fragment-run-limits.md`.
+  A task documents what it built in the repository: `darn-fragment-docs-and-commits.md`.
+- The landing notice and how to turn it on: the orch role; the per-task `beam.land_notice` key: `upsert --help`.
+- How `list --text` shows the prime as the `P0` row: the `--text` flag's help and `internal/boardcli/doc.go`.
+- That `done` comes from a landing: `prune --help`. That a wait on a note ends when it lands or is removed,
+  or for a `user` note is closed done: `set-deps --help`.
+- The fast lane's place in the queue: `queue --help`. The built-in types: `labels --help`.
+- Intake behaviour: `lym board intake rules`, each intake verb's `--help` and the intake agent's prompt.
+
+Deleted from the skill because the command already says it:
+
+- In `--help`: `depends_on` through a promote, Sketch promotion and raddle's no-`depends_on`, the `beam` and `lane` fields,
+  `recipe`, `profile` and `priority` keys, merge carrying issues, rename and its half-done repairs,
+  `list`, `find`, `get`, `queue`, `prune` and `deps audit` details.
+- In a refusal: who may set or lift `parked`, order the queue, or create or promote a task from a task session;
+  unknown labels; held entries and filing the finding as a note; owners and `lym adopt`; `--record` and `--record-file` cases.
+- In a warning or notice: stale decision records, steps a run is refused, and chaining or adding `touches` to sibling tasks.
+- In the import note: files under `.lym/` are deleted with their worktree.
+
+Deleted as description no session acts on:
+how handle numbers are chosen, how the README lays out waits, the status format of a running implementer,
+and that the prime's `beam.yaml` turns the landing notice on.
 
 ## To check by hand
 
-- The tests were not run before this description was written; `internal/boardcli` and `contracts/stencils` compile and vet clean.
+- Width of the overlap chaining rule, `contracts/specs/board-entry-types-spec.md`, `## Paths and waits`:
+  it covers only overlapping tasks that wait on the same entry.
+- `set-deps --help` on a note of type `user`, `internal/boardcli/cli.go`: it says closing the note done meets the wait.
+- The handle rule for `upsert` and `merge`, `plugins/ly/skills/board/SKILL.md`, `## Entries`:
+  it says `upsert`, and `merge`'s `upsert` and `remove_slugs`, take slugs.
+- The skill's pointers to moved rules, `plugins/ly/skills/board/SKILL.md`, the list under its opening:
+  it names the go-ahead rule and the path and wait rules.
+- The line-count limit for `internal/boardcli/cli.go` is lowered in `cmd/lym/filelength_test.go`.
+  Run `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` to confirm the two agree.
 
 ## Merge danger
 
