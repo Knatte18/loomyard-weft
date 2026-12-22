@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:58:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:58:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 viewer-left-on-empty-shell
+
+- 12-22 13:58 board-write by ly:orch: created B3 viewer-left-on-empty-shell (note), because The operator saw empty windows for working bench agents and was promised a fix
 
 ## B2 price-table-lacks-5-6
 
