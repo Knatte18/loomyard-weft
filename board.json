@@ -907,6 +907,45 @@
       },
       "profile": "research",
       "project": "test-cut"
+    },
+    {
+      "id": 3248,
+      "handle": "T7",
+      "slug": "revert-landing-fabric-cut",
+      "title": "Revert the landing, fabric and git test cut",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "landing",
+        "fabric",
+        "git"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/landingshed",
+        "internal/landingcore",
+        "internal/pairteardown",
+        "internal/fabriccli",
+        "internal/gitrepo",
+        "internal/fabriccore",
+        "internal/fabricengine"
+      ],
+      "isolated": false,
+      "brief": "Takes commit 77ef2fb2f back out of main, before the work is redone.",
+      "body": "## Goal\n\nTake the landing of `test-cut-landing-fabric`, commit `77ef2fb2f` \"Move landing and fabric decisions into table-tested pure functions\", back out of `main`.\n\nOperator decision (2026-12-22): the task was to cut tests, but it added about 6,100 net production lines and 3,600 net test lines.\nIt is reverted whole, and the work is redone from the code as it was before.\n\n## Method\n\n- Run `git revert -m 1 --no-commit 77ef2fb2f` when it is a merge commit, else the same without `-m 1`, and commit the result.\n- Revert every file of that commit, its docs, guard tests, allowlist entries and file length caps included. Keep nothing of it.\n- Change nothing else: no clean-up, no rewording, no new test.\n\n## Conflicts with later landings\n\n`tent-out-1-exits` may land before this task and touches some of the same files.\nWhere a file it deleted conflicts with the revert, keep the file deleted.\nWhere both changed a file, take the text from before `77ef2fb2f` and apply that task's own change to it.\nThe code that task removed must stay removed.\n\n## Done when\n\n- `internal/landingcore` is gone, and nothing names it.\n- Against `77ef2fb2f`'s first parent, the files that commit changed differ only by what other landed tasks changed.\n- Every gate passes. Where a test cost baseline from that commit stands in the way, change the baseline with its reason, never a test.\n",
+      "status": "draft",
+      "created": "2026-12-22T17:11:19Z",
+      "revised": "2026-12-22T17:11:19Z",
+      "run_settings": {
+        "beam": {
+          "gate_host": "local"
+        }
+      },
+      "profile": "light",
+      "project": "test-cut"
     }
   ],
   "prime_owner": "neve",
