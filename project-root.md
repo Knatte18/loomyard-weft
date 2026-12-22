@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | board, docs |
+| T7 | **Take the policy and the rare detail out of the ly:board skill**<br>• Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail<br>• `beam: gate_host local` | [`board-skill-without-policy`](design-board-skill-without-policy.md) | darn · solid | starting · Seed-Child | neve |  | 0m<br>0m | board, docs |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
@@ -66,7 +66,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
 | E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 49m<br>39m | shuttle, gate, git, cli, docs |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 48m<br>48m | lint, docs |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 49m<br>49m | lint, docs |
 
 ## Features (1)
 
