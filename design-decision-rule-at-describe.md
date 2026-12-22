@@ -1,6 +1,6 @@
 # decision rule takes a call for changed work when the run stands at Describe, which can change nothing
 
-`decision-rule-at-describe` · Task · bug, loom, orch · landing · Finalize
+`decision-rule-at-describe` · Task · bug, loom, orch · done
 
 ## What was seen
 
