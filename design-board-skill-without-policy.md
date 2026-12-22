@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs · running · Drift-Recheck
+`board-skill-without-policy` · Task · enhancement, board, docs · running · Describe
 
 The operator approved this change in chat on 2026-12-22.
 
