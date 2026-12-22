@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T13:58:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T13:58:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 paused-run-window-after-restart
+
+- 12-22 13:58 board-write by ly:orch: created E2 paused-run-window-after-restart (note), because The operator could not see the held runs after the restart and was promised a fix
 
 ## B3 viewer-left-on-empty-shell
 
