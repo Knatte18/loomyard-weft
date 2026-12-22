@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "f981ac1ce99c64fcef53983984df557b40a8b81a",
+  "added_decisions": [
+    {
+      "title": "Heap evidence from a hook and fixtures; before figures only",
+      "digest": "2f8166c2013f1ff50122011a4cb362a6b0b2f0b543a1de77ebebfde7be72d023"
+    }
+  ]
+}
