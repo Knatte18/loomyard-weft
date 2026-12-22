@@ -1,6 +1,6 @@
 # Remove tenter from lym machine, the restore-bytes measurement, the network document and the tent judge
 
-`tent-out-2-machine` · Task · enhancement, cli, docs · draft
+`tent-out-2-machine` · Task · enhancement, cli, docs
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes the machine side.
