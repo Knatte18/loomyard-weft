@@ -43,4 +43,14 @@ But `ly:board` breaks `internal/heddleengine/placement-rules.md`, which says no 
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - overlap-chaining-rule-widened (class scope, severity MEDIUM, open in rounds 1)
+  - set-deps-help-wrong-for-user-note (class design, severity MEDIUM, open in rounds 1)
+  - skill-handle-rule-false-for-upsert-merge (class design, severity MEDIUM, open in rounds 1)
+  - skill-pointer-misses-moved-rules (class scope, severity MEDIUM, open in rounds 1)
+  - summary-omits-unrun-filelength-test (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
