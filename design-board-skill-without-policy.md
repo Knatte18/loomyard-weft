@@ -1,6 +1,6 @@
 # Take the policy and the rare detail out of the ly:board skill
 
-`board-skill-without-policy` · Task · enhancement, board, docs · running · PR-Review
+`board-skill-without-policy` · Task · enhancement, board, docs · landing · Finalize
 
 The operator approved this change in chat on 2026-12-22.
 
