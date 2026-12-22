@@ -611,34 +611,6 @@
       "triage_skip": "triage agent 2026-12-20: a user note is never a task; it records an operator step that lym closes once the asking run has moved on"
     },
     {
-      "id": 3230,
-      "handle": "T10",
-      "slug": "session-prices-and-spans",
-      "title": "Price the 5.6 models, and record the whole span of every session",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "claude",
-        "shuttle",
-        "webster"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/shuttleengine/claudeengine/pricing.go",
-        "internal/shuttleengine/run.go",
-        "internal/webstercli/wiring.go"
-      ],
-      "isolated": false,
-      "brief": "Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions",
-      "body": "Two faults in what lym records about its own sessions, both found in the 5.6 model benches on 2026-12-22.\n\n# Prices of the 5.6 models\n\n## What was seen\n\nlym turns a session's tokens into dollars with the prices in `internal/shuttleengine/claudeengine/pricing.go`.\nThey have no row for `claude-opus-5-6` or `claude-sonnet-5-6`, although the `opus` and `sonnet` aliases already run those models.\nThe `claude-sonnet-5-5` row gives a cache read as 0.20 dollars per million tokens, and Anthropic's price page says 0.10.\n\nThe two 5.6 bench reports had to compute their costs from the price page by hand.\n\n## Idea\n\nAdd rows for the two 5.6 models and correct the Sonnet 5.5 cache read, each checked against Anthropic's price page.\nPrices read on 2026-12-22, in dollars per million tokens:\n\n| Model | Input | 1-hour cache write | Cache read | Output |\n| --- | --- | --- | --- | --- |\n| Opus 5.6 | 4 | 8 | 0.20 | 20 |\n| Sonnet 5.6 | 2 | 4 | 0.10 | 10 |\n\nA model without a price should also show up as a visible warning where costs are reported,\nsince a new model arrives through an alias with no change here.\n\n# Session spans\n\n## What was seen\n\nTwo faults in how a session's expected length and span are recorded, both on `main` at `528af50ab`.\nA review in the Opus 5.6 bench found them, and its judge confirmed them:\n\n- The runner built in `internal/webstercli/wiring.go` sets no launch estimate and records no span,\n  so webster's sessions are missing from what the estimates are made of.\n- A resumed session's span starts at its resume, since `internal/shuttleengine/run.go` stamps `CreatedAt` anew.\n  The span then leaves out the time before the resume, and the estimate comes out too short.\n\n## Idea\n\nGive webster's runner the same launch estimate and span recording as the other runners.\nKeep the first `CreatedAt` of a session when it is resumed.\n",
-      "status": "done",
-      "created": "2026-12-22T13:58:15Z",
-      "revised": "2026-12-22T14:21:42Z",
-      "released": "2026-12-22T14:23:07Z"
-    },
-    {
       "id": 3231,
       "handle": "T13",
       "slug": "session-windows-and-env",
@@ -690,39 +662,6 @@
       "body": "Agents write many comments that say how another package, tool or caller behaves.\nThey go stale when that other part changes, a later agent trusts them, and one change of behaviour forces comment edits across the repository.\nFrom GitHub issue #536, and step 4 of the plan in #537.\n\nMeasured on `528af50ab`, Go files without tests:\n\n- 149,628 comment lines against 464,093 code lines, about one to three.\n- 559 comment blocks longer than 15 lines, 379 of them outside `doc.go`.\n  The longest, `internal/dobbyengine/doc.go`, is 999 lines.\n\nExamples, each stating what another part does:\n\n- `internal/creelengine/doc.go:101`: \"No orch starts under tenter, so the refusal of an inject into an orch names a post to it instead.\"\n- `internal/gaterun/doc.go:58`: \"With its namespaces layer, tenter ends every process in its PID namespace once the line ends.\"\n\nScribe holds the rule: a docstring on every function, type and file says WHAT it does and never HOW,\nand names no other package, tool or caller.\nNothing in Loomyard enforces it: `lym loom lint-comments` checks wrapped breaks and line length only,\nand `docs/code-comment-conventions.md` says no mechanical check of the cross-reference rule exists.\n\n## What to do\n\n1. Add a length check to `lint-comments`: a finding for a new or grown comment block over a fixed number of lines,\n   `doc.go` included with a limit of its own.\n2. Add a check that does not wait for `quarry`: a finding for a new comment line that names another package or tool of the repository.\n3. Cut the existing comments to the rule, one package first.\n   Let a program pick the comments over the limit or naming another package, and leave the rest alone.\n   An earlier rewrite of every comment took thousands of agents; this must not become another.\n\nItems 1 and 2 are a task of their own, and item 3 follows it.\nItem 3 comes after the tenting code is gone, so nobody rewrites comments on code that is about to go.\n\n## The operator decides\n\nWhether item 3 covers every docstring in the repository or only the ones the checks pick.\nRecommended: only the picked ones, one package first, and a wider pass only if that package shows a need for it.\n",
       "created": "2026-12-22T14:31:21Z",
       "revised": "2026-12-22T15:37:51Z"
-    },
-    {
-      "id": 3234,
-      "handle": "T7",
-      "slug": "board-skill-without-policy",
-      "title": "Take the policy and the rare detail out of the ly:board skill",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "plugins/ly/skills/board/SKILL.md",
-        "contracts/specs",
-        "internal/boardcli"
-      ],
-      "isolated": false,
-      "brief": "Every session that keeps the board loads a long skill that mixes commands, policy and rare error detail",
-      "body": "The operator approved this change in chat on 2026-12-22.\n\nEvery orch, triage agent and board session loads two board skills:\n`ly:board` (`plugins/ly/skills/board/SKILL.md`), how `lym board` is used,\nand `board-policy`, rendered by heddle, which rules to follow and when.\nThe two stay apart: a hub adds its own rules to the rendered one only, and the intake agent and the default `agent` role load `ly:board` alone.\nBut `ly:board` breaks `internal/heddleengine/placement-rules.md`, which says no skill body holds a job's rules, and it is far too long for a text loaded in full every time.\n\n## What to do\n\n1. Take the policy out of `ly:board`.\n   Policy is who may take a step and when to take it, such as who makes a task, who moves the queue or sets a park,\n   when to chain tasks on shared paths, and what an entry's body holds.\n   Each such rule moves to the topic spec under `contracts/specs/board-policy-*-spec.md`, or `board-entry-types-spec.md`, that fits it.\n   Where a spec, a stencil or the orch role already states the rule, delete it from the skill in place of moving it.\n   What the board refuses on its own needs no rule in the skill: the refusal names the way forward.\n2. Take the rare detail out of `ly:board`: what each warning says, which cases a flag refuses, and how to repair a half-done rename.\n   What the command's own message already says is deleted.\n   What a caller has to know before the call goes to `lym board \u003cverb\u003e --help`, unless it stands there already.\n3. What remains in `ly:board` is what a session needs in almost every use:\n   the kinds, handles and labels in short, one example per common verb, and a pointer to `lym board \u003cverb\u003e --help` and `lym board policy`.\n4. Check that each agent which loads `ly:board` without `board-policy` still meets every moved rule it needs,\n   through its own stencil or the verb that prints the spec. `internal/agentconfig/template.yaml` lists who loads what.\n\n## Limits\n\n- Lose no rule: the change description lists each rule taken out of the skill, with where it stands now, or why it is deleted.\n- Change no behaviour of `lym board`; only texts and `--help` change.\n- State each rule in one place, and write no list of wrong examples.\n- Set no target for the length. Judge each sentence by whether a session would act differently without it.\n",
-      "status": "done",
-      "created": "2026-12-22T15:19:40Z",
-      "revised": "2026-12-22T15:19:40Z",
-      "released": "2026-12-22T15:19:43Z",
-      "run_settings": {
-        "beam": {
-          "gate_host": "local"
-        }
-      },
-      "profile": "solid"
     },
     {
       "id": 3235,
