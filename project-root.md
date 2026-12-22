@@ -63,11 +63,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 0m<br>0m | claude, shuttle |
 | B3 |  | **A terminal stays on the empty shell window while its session has a live agent** | [`viewer-left-on-empty-shell`](design-viewer-left-on-empty-shell.md) |  | 0m<br>0m | reed, shuttle |
 
-## Enhancements (1)
+## Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  | 2w<br>7d | codex, shuttle |
+| E2 |  | **A paused run gets its window back after a restart, marked paused, with no agent started** | [`paused-run-window-after-restart`](design-paused-run-window-after-restart.md) |  | 0m<br>0m | reed, tender |
 
 ## Features (1)
 
