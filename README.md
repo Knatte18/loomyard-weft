@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 19:15 UTC; every age below is as of then.
+Rendered 2026-12-22 19:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -33,23 +33,17 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 |  | **Peer to peer gate runs with one opt-in per machine, over Tailscale or SSH on the LAN**<br>• Opted-in machines find each other and exchange gate runs by role, with no approval per pair | [`peer-one-opt-in`](design-peer-one-opt-in.md) |  | 2h<br>2h | farm, gate |
 
-## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (2)
+## [P2 Remove tenter from Loomyard](project-tenter-out-of-loomyard.md) (1)
 
 [`tenter-out-of-loomyard`](design-tenter-out-of-loomyard.md) · Age 3h · Owner `neve`
 
 Loomyard drops all tenting while the new tenter is built on its own in the hub ten
 
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3h<br>3h | shuttle, cli, docs |
-
-### Layer A (1)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | `parked` **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• **Parked**: operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20 |  |  | 3h<br>2h | shuttle, git, cli, docs |
+| T21 | `parked` **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• **Parked**: operator, 2026-12-22: the hub is paused; starts when the operator lifts the pause<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid |  | 1 |  | 3h<br>2h | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -77,7 +71,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built. | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md)<br>[Sketch](decision-landing-fabric-cut-redo.md) |  | 2h<br>39m | testkit, landing, fabric, git |
+| S1 |  | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built. | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md)<br>[Sketch](decision-landing-fabric-cut-redo.md) |  | 2h<br>43m | testkit, landing, fabric, git |
 
 ## [P0 Root: entries under no project](project-root.md) (17)
 
