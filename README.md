@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-22 17:30 UTC; every age below is as of then.
+Rendered 2026-12-22 17:32 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -43,13 +43,13 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | Darn-Write | neve |  | 1h<br>1h | shuttle, cli, docs |
+| T20 | **Remove the tent around LLM sessions and retire shuttle.tenting**<br>• `beam: gate_host local` | [`tent-out-4-sessions`](design-tent-out-4-sessions.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>1h | shuttle, cli, docs |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20<br>T7 |  |  | 1h<br>18m | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | T20<br>T7 |  |  | 1h<br>21m | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -77,13 +77,13 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Revert the landing, fabric and git test cut**<br>• Takes commit 77ef2fb2f back out of main, before the work is redone.<br>• `beam: gate_host local` | [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md) | darn · light | Darn-Write | neve | `B [2]` | 19m<br>19m | testkit, landing, fabric, git |
+| T7 | **Revert the landing, fabric and git test cut**<br>• Takes commit 77ef2fb2f back out of main, before the work is redone.<br>• `beam: gate_host local` | [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md) | darn · light | Drift-Verify | neve | `B [2]` | 21m<br>21m | testkit, landing, fabric, git |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | T7 |  |  | 19m<br>19m | testkit, landing, fabric, git |
+| T18 | **Design a proper test cut of the landing, fabric and git packages**<br>• Redoes the reverted test-cut-landing-fabric; the operator reviews the Sketch before anything is built.<br>• `beam: gate_host local` | [`landing-fabric-cut-redo`](design-landing-fabric-cut-redo.md) | motif · solid | T7 |  |  | 21m<br>21m | testkit, landing, fabric, git |
 
 ## [P0 Root: entries under no project](project-root.md) (19)
 
@@ -148,7 +148,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>38m | codex, shuttle |
-| E2 |  | **Remove lymtemp.SessionDir or give it a caller**<br>• no main reaches lymtemp.SessionDir since the tent removals | [`lymtemp-sessiondir-unused`](design-lymtemp-sessiondir-unused.md) |  |  | 37m<br>37m | cwd |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 2h<br>38m | lint, docs |
-| E4 |  | **Remove lymtemp.writeSessionOwner with SessionDir or give it a caller**<br>• no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir | [`lymtemp-writeowner-unused`](design-lymtemp-writeowner-unused.md) |  |  | 37m<br>37m | cwd |
+| E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>41m | codex, shuttle |
+| E2 |  | **Remove lymtemp.SessionDir or give it a caller**<br>• no main reaches lymtemp.SessionDir since the tent removals | [`lymtemp-sessiondir-unused`](design-lymtemp-sessiondir-unused.md) |  |  | 40m<br>40m | cwd |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | T21 |  | 3h<br>41m | lint, docs |
+| E4 |  | **Remove lymtemp.writeSessionOwner with SessionDir or give it a caller**<br>• no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir | [`lymtemp-writeowner-unused`](design-lymtemp-writeowner-unused.md) |  |  | 40m<br>40m | cwd |
