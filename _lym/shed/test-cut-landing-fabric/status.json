@@ -114,6 +114,43 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Plan-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Weave",
+      "at": "2026-12-20T10:52:00Z",
+      "started_at": "2026-12-20T10:52:00Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Weave",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Weave",
+      "at": "2026-12-20T10:52:06Z",
+      "started_at": "2026-12-20T10:52:06Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Weave",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Weave",
+      "at": "2026-12-20T10:56:18Z",
+      "started_at": "2026-12-20T10:56:18Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Weave",
+      "machine": "neve"
     }
-  ]
+  ],
+  "pause_intent": {
+    "by": "ly:orch",
+    "at": "2026-12-22T14:17:34+01:00"
+  }
 }
