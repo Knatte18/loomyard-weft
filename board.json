@@ -1003,6 +1003,25 @@
       },
       "profile": "solid",
       "project": "test-cut"
+    },
+    {
+      "id": 3242,
+      "handle": "B1",
+      "slug": "weaver-takes-added-cards",
+      "title": "Weaver refuses cards a plan amendment adds after its run began",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "loom",
+        "webster"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nOn 2026-12-22 the run of test-cut-landing-fabric stood at Weave with all 24 cards done.\nThe hub orch recorded a decision with `lym loom decision add --amends-plan`, then ran `lym loom goto --to Plan-Burler-Review` and `lym loom resume`, as the orch role's text on fixing a run says.\nThe plan review added five cards, and the plan was approved.\nWeave then halted: `runplan: recorded partition does not match the plan: plan cards 25-… are in no recorded batch`.\nIts only ways forward were to take the cards out again or `lym weaver reset`, which discards every finished commit.\n\n## Cause\n\n`runplan.MapPartition` (`internal/runplan/partition.go`) refuses a plan card in no recorded batch.\nWebster has `lym webster rebaseline`, which keeps the recorded batches and batches the cards added after them.\nWeaver has no such verb and does not do it at re-entry.\n\n## Expected\n\nWeaver's re-entry accepts cards added after the recorded batches, keeps every done batch and batches the new cards.\nIt still refuses a change to a card of a done batch.\nUse webster's rule in `internal/websterengine/rebaseline.go` through one shared function, not a second copy.\nUntil that holds, the plan amendment should be refused before a plan review is spent on it.\n\n## Workaround\n\nA second decision that withdraws the added cards, and a board task of its own for their work.\n",
+      "created": "2026-12-22T15:39:31Z",
+      "revised": "2026-12-22T15:39:31Z"
     }
   ],
   "prime_owner": "neve",
