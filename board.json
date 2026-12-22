@@ -856,6 +856,24 @@
       "body": "`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) reports that no main package reaches\n`internal/lymtemp.SessionDir` (`internal/lymtemp/session.go`).\nIts last callers went with `6c65d596b` and `50a312b15`, the removals of tenter from `lym machine` and from code runs.\n\nRemove it with the tests that test only it, or give it its first caller.\n`session.go` also holds the sweep's handling of session directories and owner files, which may still have to clear directories already on disk; check that before cutting more than the function.\n",
       "created": "2026-12-22T16:52:48Z",
       "revised": "2026-12-22T16:52:48Z"
+    },
+    {
+      "id": 3245,
+      "handle": "E4",
+      "slug": "lymtemp-writeowner-unused",
+      "title": "Remove lymtemp.writeSessionOwner with SessionDir or give it a caller",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "cwd"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "no main reaches lymtemp.writeSessionOwner; its one caller is the unused SessionDir",
+      "body": "`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) reports that no main package reaches\n`internal/lymtemp.writeSessionOwner` (`internal/lymtemp/session.go`).\nIts one caller is `lymtemp.SessionDir`, which no main reaches either.\n\nRemove it, together with `SessionDir`, or give it its first caller.\n",
+      "created": "2026-12-22T16:52:51Z",
+      "revised": "2026-12-22T16:52:51Z"
     }
   ],
   "prime_owner": "neve",
