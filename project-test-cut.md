@@ -21,4 +21,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Cut the narrow tests and doubled code left in the landing, fabric and git layers**<br>• Removes what the restructuring in test-cut-landing-fabric made removable. | [`landing-fabric-cut`](design-landing-fabric-cut.md) | darn · solid | T16<br>T21 |  |  | 7m<br>7m | testkit, landing, fabric, git |
+| T7 | `draft` **Cut the narrow tests and doubled code left in the landing, fabric and git layers**<br>• Removes what the restructuring in test-cut-landing-fabric made removable. | [`landing-fabric-cut`](design-landing-fabric-cut.md) | darn · solid | T16<br>T21 |  |  | 8m<br>8m | testkit, landing, fabric, git |
