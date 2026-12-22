@@ -1,6 +1,6 @@
 # decision rule takes a call for changed work when the run stands at Describe, which can change nothing
 
-`decision-rule-at-describe` · Note · bug, loom, orch
+`decision-rule-at-describe` · Task · bug, loom, orch · draft
 
 ## What was seen
 
