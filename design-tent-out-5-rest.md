@@ -2,7 +2,7 @@
 
 `tent-out-5-rest` · Task · enhancement, shuttle, git, cli, docs
 
-Depends on: [`tent-out-1-exits`](design-tent-out-1-exits.md), [`tent-out-4-sessions`](design-tent-out-4-sessions.md), [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md)
+Depends on: [`tent-out-4-sessions`](design-tent-out-4-sessions.md), [`revert-landing-fabric-cut`](design-revert-landing-fabric-cut.md)
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes what is left of it.

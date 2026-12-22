@@ -2,8 +2,6 @@
 
 `tent-out-4-sessions` · Task · enhancement, shuttle, cli, docs · starting · Worktree-Create
 
-Depends on: [`tent-out-1-exits`](design-tent-out-1-exits.md)
-
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes the tent around LLM sessions.
 
