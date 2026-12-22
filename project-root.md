@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 14:21 UTC; every age below is as of then.
+Rendered 2026-12-22 14:23 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,6 +17,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
+
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T7 | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn |  | 1 |  | 24m<br>1m | loom, orch |
 
 ## Layer A (2)
 
@@ -47,13 +53,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T3<br>T2<br>T4 |  |  | 2d<br>2d | gate, webster |
 
-## Draft (3)
+## Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn |  |  |  | 23m<br>0m | loom, orch |
-| T10 | `draft` **Price the 5.6 models, and record the whole span of every session**<br>• Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions | [`session-prices-and-spans`](design-session-prices-and-spans.md) | darn |  |  |  | 23m<br>0m | claude, shuttle, webster |
-| T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 23m<br>0m | reed, shuttle, tender, claude |
+| T10 | `draft` **Price the 5.6 models, and record the whole span of every session**<br>• Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions | [`session-prices-and-spans`](design-session-prices-and-spans.md) | darn |  |  |  | 24m<br>1m | claude, shuttle, webster |
+| T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 24m<br>1m | reed, shuttle, tender, claude |
 
 ## Operator steps (1)
 
