@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "23cc706dfb33f7b378eb4db1bff11b387ec658c9",
+  "added_decisions": [
+    {
+      "title": "Delete the host git with the shim and the broker",
+      "digest": "07528dbde2e143ccef688b20a5eab0a495effc80664050eb24e9e0cb3dc610af"
+    }
+  ]
+}
