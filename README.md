@@ -67,7 +67,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T11 | **Name the program, run and hub of a tenter budget alert, and send it only to that hub orch**<br>• Needs a tenter release whose events carry a label the caller sets per start | [`tenter-start-label-attribution`](design-tenter-start-label-attribution.md) | darn | halted · Finalize | neve | `B [2]` | 3d<br>2d | shuttle, dobby |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (19)
 
 Owner `neve`
 
@@ -116,11 +116,12 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
 
-### Bugs (1)
+### Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) |  | 0m<br>0m | loom, orch |
+| B2 |  | **The price table lacks Opus 5.6 and Sonnet 5.6, and has the Sonnet 5.5 cache read wrong** | [`price-table-lacks-5-6`](design-price-table-lacks-5-6.md) |  | 0m<br>0m | claude, shuttle |
 
 ### Enhancements (1)
 
