@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## model-bench-5-6
 
+- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
 - 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
