@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## session-prices-and-spans
 
+- 12-22 14:37 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 14:37 settle by ly:RELAY: filed the user note step-session-prices-and-dcfed26c for session-prices-and-spans, because a run agent asked for a step only the operator can take, and the board holds it until the run moves on
 - 12-22 14:36 settle by ly:RELAY: started an answerer for question #10801 from ly:session-prices-and-spans:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-22 14:23 run-start by ly:DOBBY: started the run's first pass
