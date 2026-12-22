@@ -37,3 +37,9 @@ The tree builds, its gates pass, and no session of lym can start in a tent.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f1b5ed -->
+- Ruled by arbiter on 2026-12-22, on finding F1, at round 1 at Code-Bouncer of run tent-out-4-sessions: Accept the gap and build no repair: a tented Claude strand of an older build, revived from its stored pane line, keeps the old \`claude-tent\` config directory, whose stand-in login the provider refuses, as it did with \`shuttle.tenting\` false, so such a strand is started anew; the change description names this limit where it says older state still works.
+<!-- /lym:ruling arbiter-r1-f1b5ed -->
