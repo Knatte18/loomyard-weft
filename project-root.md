@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-22 14:37 UTC; every age below is as of then.
+Rendered 2026-12-22 14:40 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,8 +15,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Cut what waiting loom steps, the dobby, the pusher and gate card waits keep live**<br>• Profile and cut the 150-220 MiB the long-lived lym processes still hold after the loop fold | [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md) | darn | Darn-Write | neve | `B [2]` | 2d<br>2d | loom, dobby, gate |
-| T7 | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn | Darn-Write | neve | `A [1]` | 39m<br>15m | loom, orch |
-| T10 | **Price the 5.6 models, and record the whole span of every session**<br>• Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions | [`session-prices-and-spans`](design-session-prices-and-spans.md) | darn | Darn-Write | neve | `A [1]` | 39m<br>15m | claude, shuttle, webster |
+| T7 | **decision rule takes a call for changed work when the run stands at Describe, which can change nothing** | [`decision-rule-at-describe`](design-decision-rule-at-describe.md) | darn | Darn-Write | neve | `A [1]` | 42m<br>19m | loom, orch |
+| T10 | **Price the 5.6 models, and record the whole span of every session**<br>• Price rows for Opus 5.6 and Sonnet 5.6, and spans for webster and resumed sessions | [`session-prices-and-spans`](design-session-prices-and-spans.md) | darn | Darn-Write | neve | `A [1]` | 42m<br>19m | claude, shuttle, webster |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | Code-Burler-Fix | neve | `A [1]` | 2d<br>2d |  |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2d<br>2d | fsutil, heddle |
 
@@ -53,25 +53,26 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 39m<br>15m | reed, shuttle, tender, claude |
+| T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 42m<br>19m | reed, shuttle, tender, claude |
 
 ## Operator steps (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **Operator step for dobby-pass-wave-c21aa2-decisions, asked in question #10610** | [`step-dobby-pass-wave-c2-73038ac1`](design-step-dobby-pass-wave-c2-73038ac1.md) |  | 2d<br>2d |  |
-| U2 |  | **Operator step for session-prices-and-spans, asked in question #10801** | [`step-session-prices-and-dcfed26c`](design-step-session-prices-and-dcfed26c.md) |  | 0m<br>0m |  |
+| U2 |  | **Operator step for session-prices-and-spans, asked in question #10801** | [`step-session-prices-and-dcfed26c`](design-step-session-prices-and-dcfed26c.md) |  | 3m<br>3m |  |
 
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>7d | codex, shuttle |
-| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 6m<br>6m | shuttle, gate, git, cli, docs |
-| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 5m<br>5m | lint, docs |
+| E2 |  | **Remove all tenting from Loomyard, after tagging the code**<br>• Loomyard drops tenter, its policies, the git shim and the strand broker while the new tenter is built; needs the farm | [`tenting-removal`](design-tenting-removal.md) |  |  | 9m<br>9m | shuttle, gate, git, cli, docs |
+| E3 |  | **Lint comments that describe other parts of the system, and cut the existing ones**<br>• lint-comments flags long blocks and lines naming another package; a program picks the existing comments to cut, one package first | [`comment-cleanup`](design-comment-cleanup.md) | E2 |  | 9m<br>9m | lint, docs |
 
-## Features (1)
+## Features (2)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | `parked` **Faster forwarded commits and reads through the git shim**<br>• **Parked**: Operator parked it: the shim's cost is a few seconds per run, not a priority now<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  | 2d<br>2d | git, shuttle |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | `parked` **Faster forwarded commits and reads through the git shim**<br>• **Parked**: Operator parked it: the shim's cost is a few seconds per run, not a priority now<br>• Cut the tenter start per forwarded git write, and the lym binary start per read call | [`gitshim-commit-speed`](design-gitshim-commit-speed.md) |  |  | 2d<br>2d | git, shuttle |
+| F2 |  | **Lym commits for an agent in a tent, asked through a mailbox of files**<br>• The agent writes a request file in a listed directory; lym checks it, commits outside the tent and writes the answer back | [`tent-commit-mailbox`](design-tent-commit-mailbox.md) | `ten:F1` |  | 0m<br>0m | shuttle, git, cli |
