@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:09:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:10:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 landing-fabric-cut
+
+- 12-22 17:10 board-write by ly:orch: removed T7 landing-fabric-cut, because The operator decided on 2026-12-22 to revert T16 and redo the work, so the follow-up cut on top of it is moot
+- 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
+- 12-22 16:54 board-write by ly:orch: created T7 landing-fabric-cut (task), because Operator decision 2026-12-22: a follow-up task does the cutting that the restructuring in test-cut-landing-fabric prepared
 
 ## landing-fabric-gate-bench
 
@@ -38,11 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
 - 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
 - 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## T7 landing-fabric-cut
-
-- 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
-- 12-22 16:54 board-write by ly:orch: created T7 landing-fabric-cut (task), because Operator decision 2026-12-22: a follow-up task does the cutting that the restructuring in test-cut-landing-fabric prepared
 
 ## tent-out-3-code-runs
 
