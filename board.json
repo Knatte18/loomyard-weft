@@ -874,6 +874,44 @@
       "body": "`TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (`cmd/lym/testonlycode_linux_test.go`) reports that no main package reaches\n`internal/lymtemp.writeSessionOwner` (`internal/lymtemp/session.go`).\nIts one caller is `lymtemp.SessionDir`, which no main reaches either.\n\nRemove it, together with `SessionDir`, or give it its first caller.\n",
       "created": "2026-12-22T16:52:51Z",
       "revised": "2026-12-22T16:52:51Z"
+    },
+    {
+      "id": 3246,
+      "handle": "T7",
+      "slug": "landing-fabric-cut",
+      "title": "Cut the narrow tests and doubled code left in the landing, fabric and git layers",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "testkit",
+        "landing",
+        "fabric",
+        "git"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "test-cut-landing-fabric",
+        "tent-out-5-rest"
+      ],
+      "touches": [
+        "internal/landingshed",
+        "internal/landingcore",
+        "internal/pairteardown",
+        "internal/fabriccli",
+        "internal/gitrepo",
+        "internal/fabriccore",
+        "internal/fabricengine",
+        "docs/benchmarks/test-cut-landing-fabric.md"
+      ],
+      "isolated": false,
+      "brief": "Removes what the restructuring in test-cut-landing-fabric made removable.",
+      "body": "## Goal\n\nCut the code that `test-cut-landing-fabric` made removable: narrow tests first, then production code its restructuring left doubled.\n\nOperator decision (2026-12-22): `test-cut-landing-fabric` restructured these packages so that cutting afterwards becomes easier, and a follow-up task does the cutting.\n\nThat run moved the rules of landing, fabric, teardown and git into pure functions with table rows, and gave each package one rig and a few broad flows.\nIt kept most narrow tests, since its record kept every test that asserts anything no row or flow holds, call order and log lines included.\n`docs/benchmarks/test-cut-landing-fabric.md` lists each kept test with its reason and holds the figures after the run.\n\n## Scope\n\n- `internal/landingshed` and `internal/landingcore`\n- `internal/pairteardown`\n- `internal/fabriccli`\n- `internal/gitrepo`\n- `internal/fabriccore` and `internal/fabricengine`, for what the moved rules left doubled\n\nThis task only removes and folds: it moves no more rules, and adds no package, rig or flow.\nEvery verb keeps its inputs, outputs and refusals.\n\n## Tests\n\nGo through the kept tests in `docs/benchmarks/test-cut-landing-fabric.md`, package by package.\n\n- Delete a narrow test when a table row holds its rule, even where the test also asserts wiring that no row or flow holds,\n  such as call order, a log line, how an error is wrapped or the wording of a message.\n- Keep a test whose failure would mean lost work, a landing of code that was not gated or reviewed, a wrong push or a removed pair that was still in use,\n  when nothing else would catch it.\n  Name each kept one in the change description with the failure it guards against.\n- Where one assertion of a narrow test is worth keeping, add it to an existing row or flow step and delete the test.\n- Delete the stand-ins, fixtures and helpers that nothing uses afterwards.\n- Replace no test or module with recorded or imitated behaviour.\n- Lower each package's builder cap to its count after the cut.\n\n## Production code\n\n`internal/landingcore` has one facts struct and one answer type for nearly every choice, while its callers still read the facts and act on the answers.\n\n- Fold facts structs and answer types that serve one caller and carry the same fields as another.\n- Where a caller only copies fields into a facts struct and the choice is a single condition, put the condition back at the caller and delete the function, its types and its rows.\n- Delete branches in the callers that a core function now decides.\n- Cut comments that restate a field's or a constant's name.\n\n## Done when\n\n- Test lines and production lines are both lower than before this task, in total over the packages above.\n- The change description gives each package's test lines, production lines and tier1 git calls, on three points:\n  before `test-cut-landing-fabric`, after it, and after this task.\n- Every gate passes.\n",
+      "status": "draft",
+      "created": "2026-12-22T16:54:32Z",
+      "revised": "2026-12-22T16:54:32Z",
+      "profile": "solid",
+      "project": "test-cut"
     }
   ],
   "prime_owner": "neve",
