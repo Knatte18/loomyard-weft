@@ -1,0 +1,17 @@
+{
+  "slug": "model-bench-sonnet-5-6",
+  "handle": "T13",
+  "title": "Bench Sonnet 5.6 against Sonnet 5.5 on speed, quality and fan-out",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5448109e5c40548a36ca2648a0dc60563e079fc9",
+  "landing_time": "2026-12-22T14:11:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
