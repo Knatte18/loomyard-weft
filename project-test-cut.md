@@ -15,7 +15,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research | Drift-Baseline | neve |  | 5m<br>5m | testkit |
+| T10 | **Bench the gate time of the landing, fabric and git packages before and after their test cut**<br>• Run time of the packages test-cut-landing-fabric touched, before and after it landed, on Neve.<br>• `beam: gate_host local` | [`landing-fabric-gate-bench`](design-landing-fabric-gate-bench.md) | darn · research | Drift-Await | neve |  | 5m<br>5m | testkit |
 
 ## Draft (1)
 
