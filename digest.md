@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T17:11:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T17:11:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 landing-fabric-gate-bench
+## landing-fabric-gate-bench
 
+- 12-22 17:11 settle by ly:orch: cancel --remove, because The operator decided on 2026-12-22 to revert T16, so its bench has no use
 - 12-22 17:11 board-write by operator: changed T10 landing-fabric-gate-bench: status running · Darn-Write → draft
 - 12-22 17:11 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 17:09 run-start by ly:DOBBY: started the run's first pass
