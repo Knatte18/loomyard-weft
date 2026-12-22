@@ -15,10 +15,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | halted · Weave · Weaver | neve | `A [1]` | 3d<br>3d | testkit |
+| T16 | **Replace landing, fabric and git layer narrow tests with broad flows** | [`test-cut-landing-fabric`](design-test-cut-landing-fabric.md)<br>[Sketch](decision-test-cut-landing-fabric.md) | tapestry · light | Plan-Burler-Review | neve | `A [1]` | 3d<br>3d | testkit |
 
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T23 | `draft` **Cut the landing and fabric tests a second time, below their size before the first round**<br>• `beam: gate_host local` | [`test-cut-landing-second-round`](design-test-cut-landing-second-round.md) | darn · solid | T16 |  |  | 22m<br>22m | testkit |
+| T23 | `draft` **Cut the landing and fabric tests a second time, below their size before the first round**<br>• `beam: gate_host local` | [`test-cut-landing-second-round`](design-test-cut-landing-second-round.md) | darn · solid | T16 |  |  | 23m<br>23m | testkit |
