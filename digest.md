@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-22T15:39:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-22T15:39:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 weaver-takes-added-cards
+
+- 12-22 15:39 board-write by ly:orch: created B1 weaver-takes-added-cards (note), because Found on test-cut-landing-fabric 2026-12-22; worked around by hand
 
 ## T23 test-cut-landing-second-round
 
