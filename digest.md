@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-landing-pr-config
 
+- 12-23 19:11 settle by ly:RELAY: relayed the answerer's answer to question #11223 to ly:cut-landing-pr-config:darn, because the answerer answered within the run's records
 - 12-23 19:11 settle by ly:RELAY: batched the held-turn notice #11224 of ly:cut-landing-pr-config:darn, because an answerer works on its question #11223
 - 12-23 19:11 settle by ly:RELAY: started an answerer for question #11223 from ly:cut-landing-pr-config:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
