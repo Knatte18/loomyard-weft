@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:40:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:41:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-join-and-roles
 
+- 12-23 17:41 settle by ly:RELAY: relayed ly:orch's answer to question #11159 to ly:peer-join-and-roles:weaver, because the orch answered the forward of the question
 - 12-23 17:40 settle by ly:RELAY: handed question #11159 on to ly:orch, because the answerer escalated: Neither the board entry nor the decision record or plan says anything about bringing the task branch up to date with origin/main, and doing so needs a view across runs (another commit merged into this run's branch), so it is the orch's call. Read in the run's worktree: HEAD is a6fc9d995 (card 1), 6 commits behind origin/main with merge base 2952f3fa8, and origin/main holds 317a2bdcd (Remove Webster and build every plan with Weaver). The //lym:only marker at cmd/lym/clitree_test.go:321 on the branch still names webster and webster-fix. I did not run the card gate or check the hub's gate.gates, so the refusal itself rests on the asker's report. The orch needs to decide whether the weaver merges origin/main, or name another way past the card 1 gate.
 - 12-23 17:40 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:40 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
@@ -546,13 +547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 lymtemp-sessiondir-unused
 
 - 12-22 17:51 board-write by ly:orch: removed E2 lymtemp-sessiondir-unused, because Operator approved 2026-12-22: tent-out-1-exits (5afef6179) already removed both functions
-
-## revert-landing-fabric-cut
-
-- 12-22 17:41 settle by ly:RELAY: dropped the run-watch item of revert-landing-fabric-cut, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-22 17:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-22 17:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-22 17:41 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 is already ruled by the run's parent in the decision record: the rewording in 0dcef2050 is accepted. F2 and F3 are fixed in the change description. No BLOCKING finding is open, the live gate is not red and no refusal is named, so no fixer work is left.
 
 ## Events with no entry
 
