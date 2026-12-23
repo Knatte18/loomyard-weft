@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "The cause is circling: finding R2-1, which carries round 1's F2, came back after a continue.\nThe finding was right, and its fix is converging: round 1 had 39 findings, 5 of them BLOCKING, and round 2 has 2, none BLOCKING.\nRound 2 is below the hard cap, and the verb took the continue.\n\nBoth fixes are in the decision record:\n- R2-1: D10 now says what the completeness check means for a rename block.\n  Its files are the ones git shows as changed, the read requirement is waived,\n  and no declaration the request names may still stand under its old name.\n- R2-2: D17's Bound now states the import removal as a code change that one build checks.\n  I checked this against internal/loomcli/formatstep.go, internal/unusedimports/doc.go and internal/gatecli/green.go, and it holds.\n\nI continued rather than accepted because the finding was not wrong,\nand R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so no fresh reader has seen it.\nI recorded no decision, since the fix in place needs no further call.\n\nFor the run's parent, not a question: the text edits that the added entry on the scribe skills prescribes are still not made\nin D18, D19, `## Open risks` and the support log's Question ledger.\nThe round 2 review lists them under `## Rejected`.\nThe entry itself answers the question, so they hold nothing up, and they can be made when the entry is folded into the Sketch.\n\nI made no edit or commit of my own.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue repo-rewrite --why \"The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/shed/repo-rewrite/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/repo-rewrite/_lym/shed/repo-rewrite/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step repo-rewrite --until-stop --arbiter-attempt 2"
+}

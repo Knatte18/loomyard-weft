@@ -1,0 +1,26 @@
+verdict: resume
+reason: |-
+  The cause is circling: finding R2-1, which carries round 1's F2, came back after a continue.
+  The finding was right, and its fix is converging: round 1 had 39 findings, 5 of them BLOCKING, and round 2 has 2, none BLOCKING.
+  Round 2 is below the hard cap, and the verb took the continue.
+
+  Both fixes are in the decision record:
+  - R2-1: D10 now says what the completeness check means for a rename block.
+    Its files are the ones git shows as changed, the read requirement is waived,
+    and no declaration the request names may still stand under its old name.
+  - R2-2: D17's Bound now states the import removal as a code change that one build checks.
+    I checked this against internal/loomcli/formatstep.go, internal/unusedimports/doc.go and internal/gatecli/green.go, and it holds.
+
+  I continued rather than accepted because the finding was not wrong,
+  and R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so no fresh reader has seen it.
+  I recorded no decision, since the fix in place needs no further call.
+
+  For the run's parent, not a question: the text edits that the added entry on the scribe skills prescribes are still not made
+  in D18, D19, `## Open risks` and the support log's Question ledger.
+  The round 2 review lists them under `## Rejected`.
+  The entry itself answers the question, so they hold nothing up, and they can be made when the entry is folded into the Sketch.
+
+  I made no edit or commit of my own.
+verbs:
+  - |-
+    lym loom circling continue repo-rewrite --why "The loop converges, from 39 findings to 2 with none BLOCKING. The fixes for R2-1 (D10, a rename block's completeness check) and R2-2 (D17's Bound on the format step) are in the record and agree with the code, but R2-1's fix goes beyond the reviewer's proposal and was changed after the fixer's own checks, so a fresh review reads it."
