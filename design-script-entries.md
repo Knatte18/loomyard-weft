@@ -1,6 +1,6 @@
 # A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold
 
-`deploy-as-task` · Note · feature, landing, dobby, board, batten
+`script-entries` · Note · feature, landing, dobby, board, batten
 
 ## What is missing
 

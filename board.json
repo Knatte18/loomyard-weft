@@ -533,7 +533,7 @@
     {
       "id": 3301,
       "handle": "F1",
-      "slug": "deploy-as-task",
+      "slug": "script-entries",
       "title": "A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold",
       "kind": "note",
       "labels": [

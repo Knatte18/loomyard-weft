@@ -126,4 +126,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold**<br>• Deploys get their own kind, handle letter and board section; one starts by itself once its tasks have landed, tells the orch how it went, and other tasks can wait on it | [`deploy-as-task`](design-deploy-as-task.md) |  | 1m<br>0m | landing, dobby, board, batten |
+| F1 |  | **A deploy is an entry of its own on the board, D1, that waits on the tasks it is to hold**<br>• Deploys get their own kind, handle letter and board section; one starts by itself once its tasks have landed, tells the orch how it went, and other tasks can wait on it | [`script-entries`](design-script-entries.md) |  | 1m<br>0m | landing, dobby, board, batten |
