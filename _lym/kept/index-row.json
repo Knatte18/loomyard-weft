@@ -1,0 +1,16 @@
+{
+  "slug": "farm-window-says-nothing",
+  "handle": "T9",
+  "title": "The farm window on Windows is blank, and closing it can stop the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4065e3c4571ad79bac563719a230861921f77793",
+  "landing_time": "2026-12-23T15:15:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
