@@ -660,7 +660,7 @@
         "11-wsl-status-feed"
       ],
       "profile": "dag",
-      "estimate": 335278,
+      "estimate": 336166,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -676,20 +676,20 @@
         },
         "position": 11,
         "startup": 78600,
-        "read_union": 57568,
+        "read_union": 58456,
         "cards": [
           {
             "card": 11,
             "card_text": 1632,
             "reads": {
-              "file:docs/gate-farm.md": 11892,
-              "file:internal/peercli/doc.go": 1656,
-              "file:lymnet/farmserve/doc.go": 7464,
-              "file:lymnet/peerengine/doc.go": 1716,
-              "file:lymnet/peerservice/doc.go": 1080,
+              "file:docs/gate-farm.md": 12096,
+              "file:internal/peercli/doc.go": 1860,
+              "file:lymnet/farmserve/doc.go": 7476,
+              "file:lymnet/peerengine/doc.go": 1812,
+              "file:lymnet/peerservice/doc.go": 1224,
               "file:lymnet/tailnet/doc.go": 276,
-              "file:pattern/PATTERN-lym-files.md": 2988,
-              "file:pattern/PATTERN-peer-join.md": 864,
+              "file:pattern/PATTERN-lym-files.md": 3012,
+              "file:pattern/PATTERN-peer-join.md": 1068,
               "package:docs": 2000,
               "package:internal/peercli": 2000,
               "package:lymnet/farmserve": 2000,
@@ -716,7 +716,7 @@
         "12-orch-trust-per-machine"
       ],
       "profile": "dag",
-      "estimate": 243692,
+      "estimate": 244040,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -732,18 +732,18 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 89888,
+        "read_union": 90236,
         "cards": [
           {
             "card": 12,
             "card_text": 684,
             "reads": {
               "file:PATTERN.md": 960,
-              "file:docs/gate-farm.md": 11892,
+              "file:docs/gate-farm.md": 12096,
               "file:docs/overview.md": 35700,
               "file:internal/creelcli/doc.go": 1080,
               "file:internal/creelengine/doc.go": 5820,
-              "file:lymnet/peerservice/doc.go": 1080,
+              "file:lymnet/peerservice/doc.go": 1224,
               "file:lymnet/testkit/netkit/doc.go": 168,
               "file:pattern/PATTERN-agent-addressing.md": 504,
               "package:.": 2000,
@@ -774,7 +774,7 @@
         "13-peer-list-both-ways"
       ],
       "profile": "dag",
-      "estimate": 184790,
+      "estimate": 185198,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -790,17 +790,17 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 42140,
+        "read_union": 42548,
         "cards": [
           {
             "card": 13,
             "card_text": 708,
             "reads": {
-              "file:docs/gate-farm.md": 11892,
+              "file:docs/gate-farm.md": 12096,
               "file:docs/hub-view.md": 5436,
               "file:internal/hubview/doc.go": 1200,
               "file:internal/hubview/templates/farm.html": 1020,
-              "file:internal/peercli/doc.go": 1656,
+              "file:internal/peercli/doc.go": 1860,
               "file:internal/viewcli/doc.go": 228,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -892,6 +892,21 @@
       "cardShas": [
         "dcca9435d2b279f7ffe04802662d436f88d7d0f8"
       ]
+    },
+    "11": {
+      "slug": "wsl-status-feed",
+      "cards": [
+        "11-wsl-status-feed"
+      ],
+      "cardHashes": {
+        "11-wsl-status-feed": "0da4556a02609994307f2880e0c7a2da182cdf8926881669c27b06f5582ee420"
+      },
+      "startSha": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
+      "kind": "strand",
+      "spawnedAt": "2026-12-23T20:17:00Z",
+      "begunAt": "2026-12-23T20:17:00Z",
+      "terminal": false,
+      "status": ""
     },
     "2": {
       "slug": "encrypted-peer-link",
@@ -1377,11 +1392,22 @@
       "strandName": "ly:peer-join-and-roles:weaver",
       "outcome": "done",
       "beganAt": "2026-12-23T19:56:52Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/11-wsl-status-feed-a1.yaml",
+      "inFlight": true,
+      "outcome": "lost",
+      "cause": "no live run holds the attempt's report path, so its strand was lost",
+      "beganAt": "2026-12-23T20:17:00Z"
     }
   ],
   "batchEnds": {
     "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
     "10": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
+    "11": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
     "2": "0aede586e6df323bbcc483eb09941f4d76647a6c",
     "3": "696f4ba87e938e30751f1b01965c6bef4d565da3",
     "4": "87cbeba4009909e63bb521972eecb838edcd3795",
