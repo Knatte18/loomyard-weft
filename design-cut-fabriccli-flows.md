@@ -1,6 +1,6 @@
 # fabriccli: gather the hub tests in the add, push and sync flow and delete the rest
 
-`cut-fabriccli-flows` · Task · enhancement, fabric · starting · Seed-IDE
+`cut-fabriccli-flows` · Task · enhancement, fabric · starting · Open-IDE
 
 Decision record: [Sketch](decision-cut-fabriccli-flows.md)
 
