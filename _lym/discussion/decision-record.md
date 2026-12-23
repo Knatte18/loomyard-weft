@@ -259,6 +259,16 @@ Rationale: docs/research/test-cut-fault-study.md on main: the earlier cuts lost 
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F4 (class decision, severity MEDIUM, open in rounds 1)
+  - clone-invalid-shortname-refusal-untested (class scope, severity MEDIUM, open in rounds 1)
+  - loosened-check-lines-lack-measured-cause (class decision, severity MEDIUM, open in rounds 1)
+  - sweep-unread-names-and-layout-stops-untested (class scope, severity MEDIUM, open in rounds 1)
+  - walks-lost-lock-phase-check (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
