@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:32:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:32:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## script-entries
@@ -746,6 +746,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 20:32 board-write by operator: created P2 board-actions (project); created T4 action-entry-kind (task); created T7 action-runner (task); created T8 action-stop-and-report (task); created T11 action-landing-holds (task)
 - 12-23 20:24 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 20:20 board-write by operator: changed T2 rewrite-trial-rest: depends_on; removed T4 cut-landing-pr-c-followup-fb9ab2; removed U2 deploy-for-rewrite-pilot
 - 12-23 20:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
