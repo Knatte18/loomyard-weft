@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:45:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:47:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 retro-20261223-153109
+
+- 12-23 15:47 board-write by operator: removed T11 retro-20261223-153109
+- 12-23 15:31 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:31 board-write by ly:orch: changed T11 retro-20261223-153109: released, status draft → none
+- 12-23 15:31 board-write by ly:orch: created T11 retro-20261223-153109 (task)
 
 ## T1 landing-solo-paths-and-outage
 
@@ -13,12 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:10 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:10 board-write by ly:orch: changed T3 compact-keeps-nothing-twice: released, status draft → none, because operator ordered the change, 2026-12-23
 - 12-23 15:10 board-write by ly:orch: created T3 compact-keeps-nothing-twice (task), because operator asked to clean up what a compact keeps twice, and to call the file the handoff
-
-## retro-20261223-153109
-
-- 12-23 15:31 run-start by ly:DOBBY: started the run's first pass
-- 12-23 15:31 board-write by ly:orch: changed T11 retro-20261223-153109: released, status draft → none
-- 12-23 15:31 board-write by ly:orch: created T11 retro-20261223-153109 (task)
 
 ## T8 card-gate-stale-fixer-reply
 
