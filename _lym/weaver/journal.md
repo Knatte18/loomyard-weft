@@ -215,3 +215,16 @@ Reads:
 - `lymnet/peerservice/discovery.go` lines whole: HiddenSource, the stale-feed round and FeedWayForward
 - `lymnet/peerservice/exchange.go` lines whole: what an accepted caller behind the port proxy is told and what is not recorded of it
 - `internal/peercli/join.go` lines whole: where a WSL join stops until a Windows script with the feed has run
+
+## Batch 12-orch-trust-per-machine, attempt 1
+
+Card 12 is commit b33b833fc. The card gate passed before the commit and again after it.
+The three cmd/lym guards the gate names as not run passed in their own tier0 call.
+The gatecli farm flows of tier1, TestPeerLinkFlows among them, were not run for this card.
+netkit.DeliveredLetter now has a TrustOrch field, which a test comparing delivered letters must set.
+The PATTERN-agent-addressing line of PATTERN.md now holds the declared text.
+
+Reads:
+- `lymnet/peerservice/mail.go` lines 36-55: MachineMail, whose Deliver takes trustOrch
+- `lymnet/peerservice/mail.go` lines 174-217: takeLetter and trustsOrch, which reads the record per letter
+- `internal/creelengine/machineinbound.go`: MachineMail with TrustOrch, and DeliverMachine with the trust rule per carrier

@@ -716,7 +716,7 @@
         "12-orch-trust-per-machine"
       ],
       "profile": "dag",
-      "estimate": 244040,
+      "estimate": 244280,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -732,18 +732,18 @@
         },
         "position": 12,
         "startup": 78600,
-        "read_union": 90236,
+        "read_union": 90476,
         "cards": [
           {
             "card": 12,
             "card_text": 684,
             "reads": {
               "file:PATTERN.md": 960,
-              "file:docs/gate-farm.md": 12096,
+              "file:docs/gate-farm.md": 12264,
               "file:docs/overview.md": 35700,
               "file:internal/creelcli/doc.go": 1080,
               "file:internal/creelengine/doc.go": 5820,
-              "file:lymnet/peerservice/doc.go": 1224,
+              "file:lymnet/peerservice/doc.go": 1296,
               "file:lymnet/testkit/netkit/doc.go": 168,
               "file:pattern/PATTERN-agent-addressing.md": 504,
               "package:.": 2000,
@@ -774,7 +774,7 @@
         "13-peer-list-both-ways"
       ],
       "profile": "dag",
-      "estimate": 185198,
+      "estimate": 185402,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -790,17 +790,17 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 42548,
+        "read_union": 42752,
         "cards": [
           {
             "card": 13,
             "card_text": 708,
             "reads": {
-              "file:docs/gate-farm.md": 12096,
+              "file:docs/gate-farm.md": 12264,
               "file:docs/hub-view.md": 5436,
               "file:internal/hubview/doc.go": 1200,
               "file:internal/hubview/templates/farm.html": 1020,
-              "file:internal/peercli/doc.go": 1860,
+              "file:internal/peercli/doc.go": 1896,
               "file:internal/viewcli/doc.go": 228,
               "package:docs": 2000,
               "package:internal/hubview": 2000,
@@ -932,6 +932,34 @@
       },
       "cardShas": [
         "c704e96843f3e8ec89acdc6b7a90a26495ad7e38"
+      ]
+    },
+    "12": {
+      "slug": "orch-trust-per-machine",
+      "cards": [
+        "12-orch-trust-per-machine"
+      ],
+      "cardHashes": {
+        "12-orch-trust-per-machine": "f1fcce9afc7092ae37fd5839df9ad9777707a033ff9e08655ec2bcf909a3fb6b"
+      },
+      "startSha": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38",
+      "kind": "strand",
+      "spawnedAt": "2026-12-23T20:30:50Z",
+      "begunAt": "2026-12-23T20:30:50Z",
+      "endedAt": "2026-12-23T20:35:25Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "12-orch-trust-per-machine",
+        "status": "done",
+        "head_sha": "b33b833fcdd8427c473299d856b220e18efe6ec8",
+        "deviations": [
+          "lymnet/peerservice/mail.go",
+          "lymnet/testkit/netkit/machinemail.go"
+        ]
+      },
+      "cardShas": [
+        "b33b833fcdd8427c473299d856b220e18efe6ec8"
       ]
     },
     "2": {
@@ -1437,12 +1465,23 @@
       "strandName": "ly:peer-join-and-roles:weaver",
       "outcome": "done",
       "beganAt": "2026-12-23T20:17:04Z"
+    },
+    {
+      "batch": 12,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/12-orch-trust-per-machine-a1.yaml",
+      "strandGuid": "1739759733da68f1f060366d0dc4f29e",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T20:30:50Z"
     }
   ],
   "batchEnds": {
     "1": "e536817129717efaeadd18ce9d7e2693b6fd3c5d",
     "10": "dcca9435d2b279f7ffe04802662d436f88d7d0f8",
     "11": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38",
+    "12": "b33b833fcdd8427c473299d856b220e18efe6ec8",
     "2": "0aede586e6df323bbcc483eb09941f4d76647a6c",
     "3": "696f4ba87e938e30751f1b01965c6bef4d565da3",
     "4": "87cbeba4009909e63bb521972eecb838edcd3795",
@@ -1452,5 +1491,5 @@
     "8": "9b4b9c1026e3bc1ca54c117a0207d853bd66c1ae",
     "9": "cabfd5d3434893fc61704c02002aa062cbe9264d"
   },
-  "lastEnd": "c704e96843f3e8ec89acdc6b7a90a26495ad7e38"
+  "lastEnd": "b33b833fcdd8427c473299d856b220e18efe6ec8"
 }
