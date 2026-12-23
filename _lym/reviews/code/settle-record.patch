@@ -1,0 +1,837 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 8bdbc0791..6eed67a86 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1177,6 +1177,7 @@ User-facing modules each get one `lym <module>` namespace:
+   otherwise they run none.
+   The desktop launchers that run it, one per hub and one for every hub, are written by `internal/desktoplauncher`:
+   a dobby start adds a hub's launcher for a worktree this machine owns, and the verb or a catch-up removes it once this machine owns nothing there.
++  A hub's launcher shows the name of the hub's repository, followed by the shortname when another live hub has the same name.
+   The verb also keeps one launcher per Claude account the machine-wide registry holds, adding a missing one and removing an unregistered one.
+   `lym machine setup [--language <row>]...` reports what this machine lacks for lym and its live hubs, one line per item with the hubs that need it and its fix,
+   shows the commands that install what has a route, and runs them only at a terminal after the operator answers y or yes.
+diff --git a/internal/battencli/beamflow_integration_test.go b/internal/battencli/beamflow_integration_test.go
+index 5d6240467..7d9452f2c 100644
+--- a/internal/battencli/beamflow_integration_test.go
++++ b/internal/battencli/beamflow_integration_test.go
+@@ -23,7 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+-	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -484,7 +484,7 @@ func writeBeamFlowAutonomy(t *testing.T, anchor, value string) {
+ }
+ 
+ // TestBeamFlow_ParentsVerbsAndNoticesFollowTheBeam walks one beam hub through how batten reaches a beam's parents.
+-// Before any shortname is recorded, the launcher names the hub's board directory and test shortname.
++// Before any shortname is recorded, the launcher names the hub's board directory, test shortname and full name.
+ // A member's agents are then told the beam's orch as their parent.
+ // The run slugs are those under the prime and every beam.
+ // The batten verbs run from a beam act on the prime, and from a pair name the pair's parent.
+@@ -499,12 +499,15 @@ func TestBeamFlow_ParentsVerbsAndNoticesFollowTheBeam(t *testing.T) {
+ 	h, primeName := beamHub(t)
+ 	boardkit.InstallReplay(t)
+ 
+-	t.Run("LauncherNamesTheHubsBoardDirectoryAndTestShortname", func(t *testing.T) {
++	t.Run("LauncherNamesTheHubsBoardDirectoryShortnameAndFullName", func(t *testing.T) {
+ 		got := HubCatchUp(context.Background(), h.Location, func() ([]string, error) { return nil, nil }).Launcher
+ 
+-		want := dobbyengine.Launcher{BoardDir: fabriclayout.BoardDir(h.Location.HubPath), Shortname: hubforge.TestShortname}
+-		if got != want {
+-			t.Errorf("HubCatchUp().Launcher = %+v; want %+v", got, want)
++		if want := fabriclayout.BoardDir(h.Location.HubPath); got.BoardDir != want || got.Shortname != hubforge.TestShortname {
++			t.Errorf("HubCatchUp().Launcher = %q, %q; want %q, %q", got.BoardDir, got.Shortname, want, hubforge.TestShortname)
++		}
++		wantHubs := []desktoplauncher.Hub{{Shortname: hubforge.TestShortname, FullName: h.Location.RepoName}}
++		if hubs, err := got.Hubs(); err != nil || !slices.Equal(hubs, wantHubs) {
++			t.Errorf("HubCatchUp().Launcher.Hubs() = %+v, %v; want %+v", hubs, err, wantHubs)
+ 		}
+ 	})
+ 
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 3477f3a7d..b40f312ed 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -13,11 +13,13 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
++	"github.com/Knatte18/loomyard/internal/hubregistry"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/machinename"
+@@ -25,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/tendercli"
+ )
+ 
+@@ -235,7 +238,7 @@ func (c *battenCLI) ownerAndSubject() (owner, subject string, ok bool) {
+ // It also reads whether the pair's code worktree has a detached HEAD with no detach marker.
+ // PushOwed pushes the prime's records and then the pair, and a push that hands the run over reads as done.
+ // An owed push, and a records commit a landing holds back, are left to the pusher it starts.
+-// Launcher names the hub's board directory and recorded shortname.
++// Launcher names the hub's board directory and recorded shortname, and lists the machine's live hubs by full name.
+ // The catch-up removes the hub's desktop launcher once this machine owns nothing there.
+ // A hub with no shortname keeps none.
+ // NoticeDetachOnce keeps one record per detach of a run, which every notice of that detach in the hub shares.
+@@ -251,7 +254,11 @@ func HubCatchUp(ctx context.Context, prime *lymcwd.Location, runs func() ([]stri
+ 		LockWait: fabriclayout.StatusPushLockWait,
+ 	}
+ 	return dobbyengine.CatchUpDeps{
+-		Launcher: dobbyengine.Launcher{BoardDir: fabriclayout.BoardDir(prime.HubPath), Shortname: shortname},
++		Launcher: dobbyengine.Launcher{
++			BoardDir:  fabriclayout.BoardDir(prime.HubPath),
++			Shortname: shortname,
++			Hubs:      func() ([]desktoplauncher.Hub, error) { return launcherHubs(prime.HubPath, shortname) },
++		},
+ 		PullBolt: func() error { return pullBoltForCatchUp(ctx, prime) },
+ 		Register: func() error { return registerThisMachine(ctx, prime) },
+ 		Runs:     runs,
+@@ -268,6 +275,30 @@ func HubCatchUp(ctx context.Context, prime *lymcwd.Location, runs func() ([]stri
+ 	}
+ }
+ 
++// launcherHubs lists the hub at hubPath, named shortname, and every other live hub of this machine.
++// The hub at hubPath is listed even when the machine record of hubs lacks it, as before its first recording.
++func launcherHubs(hubPath, shortname string) ([]desktoplauncher.Hub, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return nil, err
++	}
++	records, err := hubregistry.Open(stateDir)
++	if err != nil {
++		return nil, err
++	}
++	live, err := records.Live()
++	if err != nil {
++		return nil, err
++	}
++	hubs := []desktoplauncher.Hub{{Shortname: shortname, FullName: hubregistry.HubName(hubPath)}}
++	for _, entry := range live {
++		if entry.HubPath != hubPath {
++			hubs = append(hubs, desktoplauncher.Hub{Shortname: entry.Shortname, FullName: hubregistry.HubName(entry.HubPath)})
++		}
++	}
++	return hubs, nil
++}
++
+ // boltStands reports whether the hub of prime has a Bolt checkout, which a hub with no board does not.
+ func boltStands(prime *lymcwd.Location) (bool, error) {
+ 	if _, err := os.Stat(fabriclayout.BoltDir(prime.HubPath)); err != nil {
+diff --git a/internal/desktoplauncher/desktoplauncher.go b/internal/desktoplauncher/desktoplauncher.go
+index 1a142b8b4..e33a4c598 100644
+--- a/internal/desktoplauncher/desktoplauncher.go
++++ b/internal/desktoplauncher/desktoplauncher.go
+@@ -8,6 +8,8 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 
+@@ -29,14 +31,45 @@ const (
+ )
+ 
+ const (
+-	// hubPrefix leads the file name of a hub's launcher, before the hub's shortname and the extension.
++	// hubPrefix leads the file name of a hub's launcher, before the part that tells the hubs apart and the extension.
+ 	hubPrefix = "lym-hub-"
+ 	// allHubsName is the file name of the all-hubs launcher, before the extension.
+ 	allHubsName = "lym-hubs"
+ 	// accountPrefix leads the file name of a Claude account's launcher, before the account's number and the extension.
+ 	accountPrefix = "lym-account-"
++	// startVerb is the verb a hub's launcher runs with the hub's shortname, and the all-hubs launcher runs alone.
++	startVerb = "machine start"
+ )
+ 
++// startedHub matches the start of one hub in a launcher's text and captures the hub's shortname.
++var startedHub = regexp.MustCompile(startVerb + ` ([^\s";]+)`)
++
++// Hub is a hub as its launcher names it.
++type Hub struct {
++	// Shortname is the hub's shortname, which its launcher starts it by.
++	Shortname string
++	// FullName is the name the launcher shows, which several hubs may share.
++	FullName string
++}
++
++// title returns the hub's full name, followed by its shortname when another hub of hubs has the same full name.
++// Full names that differ only in case count as the same, since a Windows file name ignores case.
++func (h Hub) title(hubs []Hub) string {
++	shared := slices.ContainsFunc(hubs, func(other Hub) bool {
++		return other.Shortname != h.Shortname && strings.EqualFold(other.FullName, h.FullName)
++	})
++	if shared {
++		return h.FullName + " (" + h.Shortname + ")"
++	}
++	return h.FullName
++}
++
++// hubLauncher is a hub's launcher that stands on a desktop.
++type hubLauncher struct {
++	shortname string
++	path      string
++}
++
+ // Desktop is this machine's desktop directory and the form of the launchers written there.
+ type Desktop struct {
+ 	// Dir is the absolute desktop directory, as a path this process opens.
+@@ -48,28 +81,90 @@ type Desktop struct {
+ }
+ 
+ // Add writes the launcher of the hub shortname and the all-hubs launcher, each running `<lymPath> machine start`.
+-// It rewrites a launcher that stands, so one naming a lym binary that moved names the current one.
++// hubs are the live hubs of this machine, the hub shortname among them.
++// The first of several hubs with one shortname names that shortname's launcher.
++// Each other hub of hubs whose launcher stands gets it rewritten, so its title and lym binary are current too.
++// No hub of hubs keeps a launcher under an earlier file name.
+ // A lym path a `.cmd` launcher under WSL cannot quote is an error, and nothing is written.
+-// Both writes happen under the desktop's lock, so a concurrent Remove never sees one without the other.
+-func (d Desktop) Add(lymPath, shortname string) error {
+-	hub, err := d.content(lymPath, shortname, "machine start "+shortname)
++// A concurrent Remove never sees a hub's launcher without the all-hubs one.
++func (d Desktop) Add(lymPath, shortname string, hubs []Hub) error {
++	held, err := d.acquireLock()
+ 	if err != nil {
+ 		return err
+ 	}
+-	all, err := d.content(lymPath, "start every hub", "machine start")
++	defer func() { _ = held.Release() }()
++	standing, err := d.hubLaunchers()
+ 	if err != nil {
+ 		return err
+ 	}
+-	held, err := d.acquireLock()
++	all, err := d.content(lymPath, "start every hub", startVerb)
+ 	if err != nil {
+ 		return err
+ 	}
+-	defer func() { _ = held.Release() }()
+-	for path, content := range map[string]string{d.hubPath(shortname): hub, d.allHubsPath(): all} {
++	contents := map[string]string{d.allHubsPath(): all}
++	kept := map[string]string{}
++	for _, hub := range hubs {
++		if _, done := kept[hub.Shortname]; done {
++			continue
++		}
++		stands := slices.ContainsFunc(standing, func(l hubLauncher) bool { return l.shortname == hub.Shortname })
++		if hub.Shortname != shortname && !stands {
++			continue
++		}
++		title := hub.title(hubs)
++		content, err := d.content(lymPath, title, startVerb+" "+hub.Shortname)
++		if err != nil {
++			return err
++		}
++		path := d.hubPath(hub.Shortname, title)
++		contents[path], kept[hub.Shortname] = content, path
++	}
++	// The rename comes before the write: where case counts, a later one would put the old content over the new.
++	if err := renameRecased(standing, kept); err != nil {
++		return err
++	}
++	for path, content := range contents {
+ 		if err := d.write(path, content); err != nil {
+ 			return err
+ 		}
+ 	}
++	return removeRenamed(standing, kept)
++}
++
++// renameRecased renames each launcher of standing to the path of kept that differs from its own only in case.
++func renameRecased(standing []hubLauncher, kept map[string]string) error {
++	for _, launcher := range standing {
++		for _, path := range kept {
++			if launcher.path == path || !strings.EqualFold(launcher.path, path) {
++				continue
++			}
++			if err := os.Rename(launcher.path, path); err != nil {
++				return fmt.Errorf("desktoplauncher: rename the launcher %s to %s: %w", launcher.path, path, err)
++			}
++		}
++	}
++	return nil
++}
++
++// removeRenamed removes each launcher of standing whose hub kept maps to another path.
++// A path that any hub of kept has stays, and so does the launcher of a hub kept lacks.
++func removeRenamed(standing []hubLauncher, kept map[string]string) error {
++	for _, launcher := range standing {
++		if _, rewritten := kept[launcher.shortname]; !rewritten {
++			continue
++		}
++		inUse := false
++		for _, path := range kept {
++			// On Windows two paths that differ only in case are one file.
++			inUse = inUse || strings.EqualFold(path, launcher.path)
++		}
++		if inUse {
++			continue
++		}
++		if err := removeIfPresent(launcher.path); err != nil {
++			return err
++		}
++	}
+ 	return nil
+ }
+ 
+@@ -83,19 +178,63 @@ func (d Desktop) Remove(shortname string) error {
+ 		return err
+ 	}
+ 	defer func() { _ = held.Release() }()
+-	if err := removeIfPresent(d.hubPath(shortname)); err != nil {
++	standing, err := d.hubLaunchers()
++	if err != nil {
+ 		return err
+ 	}
+-	left, err := d.Shortnames()
+-	if err != nil || len(left) > 0 {
+-		return err
++	othersStand := false
++	for _, launcher := range standing {
++		if launcher.shortname != shortname {
++			othersStand = true
++			continue
++		}
++		if err := removeIfPresent(launcher.path); err != nil {
++			return err
++		}
++	}
++	if othersStand {
++		return nil
+ 	}
+ 	return removeIfPresent(d.allHubsPath())
+ }
+ 
+ // Shortnames lists the shortnames of the hubs whose launcher stands in the desktop directory, in name order.
+ func (d Desktop) Shortnames() ([]string, error) {
+-	return d.launcherNames(hubPrefix)
++	standing, err := d.hubLaunchers()
++	if err != nil {
++		return nil, err
++	}
++	var shortnames []string
++	for _, launcher := range standing {
++		shortnames = append(shortnames, launcher.shortname)
++	}
++	slices.Sort(shortnames)
++	return slices.Compact(shortnames), nil
++}
++
++// hubLaunchers lists the hub launchers in the desktop directory, whatever name each file has after the hub prefix.
++// A file that starts no hub is not listed.
++func (d Desktop) hubLaunchers() ([]hubLauncher, error) {
++	names, err := d.launcherNames(hubPrefix)
++	if err != nil {
++		return nil, err
++	}
++	var launchers []hubLauncher
++	for _, name := range names {
++		path := filepath.Join(d.Dir, hubPrefix+name+d.extension())
++		text, err := os.ReadFile(path)
++		if errors.Is(err, fs.ErrNotExist) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("desktoplauncher: read the launcher %s: %w", path, err)
++		}
++		// The command ends the text's mentions of the verb, and a lym path before it may hold the same words.
++		if starts := startedHub.FindAllSubmatch(text, -1); len(starts) > 0 {
++			launchers = append(launchers, hubLauncher{shortname: string(starts[len(starts)-1][1]), path: path})
++		}
++	}
++	return launchers, nil
+ }
+ 
+ // AddAccount writes the launcher of the Claude account number, which runs `<lymPath> claude login <number>`.
+@@ -157,9 +296,15 @@ func (d Desktop) launcherNames(prefix string) ([]string, error) {
+ 	return names, nil
+ }
+ 
+-// hubPath returns the path of the launcher of the hub shortname.
+-func (d Desktop) hubPath(shortname string) string {
+-	return filepath.Join(d.Dir, hubPrefix+shortname+d.extension())
++// hubPath returns the path of the launcher of the hub shortname, titled title.
++// A `.cmd` launcher is named by its title, since the desktop shows its file name.
++// A `.desktop` launcher shows a title of its own, so its file name keeps the shortname, which no rename changes.
++func (d Desktop) hubPath(shortname, title string) string {
++	name := title
++	if d.Form == FormFreedesktop {
++		name = shortname
++	}
++	return filepath.Join(d.Dir, hubPrefix+name+d.extension())
+ }
+ 
+ // allHubsPath returns the path of the all-hubs launcher.
+diff --git a/internal/desktoplauncher/desktoplauncher_test.go b/internal/desktoplauncher/desktoplauncher_test.go
+index 3548b1c87..3cfbe8498 100644
+--- a/internal/desktoplauncher/desktoplauncher_test.go
++++ b/internal/desktoplauncher/desktoplauncher_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
+@@ -34,11 +35,36 @@ func TestAddRemove_KeepTheAllHubsLauncherWhileAnyHubHasOne(t *testing.T) {
+ 	tests := []struct {
+ 		form      desktoplauncher.Form
+ 		extension string
++		// earlier is the text of alpha's launcher from when it was named and titled by the shortname.
++		earlier string
++		// alphaFile and betaFile are the launchers' files while the hubs' full names differ.
++		alphaFile, betaFile string
++		// sharedFiles are alpha's and beta's files while both have the full name apple.
++		sharedFiles []string
+ 	}{
+-		{desktoplauncher.FormFreedesktop, ".desktop"},
+-		{desktoplauncher.FormWindowsWSL, ".cmd"},
+-		{desktoplauncher.FormWindows, ".cmd"},
++		{
++			form: desktoplauncher.FormFreedesktop, extension: ".desktop",
++			earlier: "[Desktop Entry]\nType=Application\nName=lym: alpha\nComment=Runs lym machine start alpha on this machine\n" +
++				`Exec=bash -lc "'/opt/lym' machine start alpha; echo; read -r -p 'Press Enter to close this window' _"` +
++				"\nTerminal=true\nIcon=utilities-terminal\n",
++			alphaFile: "lym-hub-alpha.desktop", betaFile: "lym-hub-beta.desktop",
++			sharedFiles: []string{"lym-hub-alpha.desktop", "lym-hub-beta.desktop"},
++		},
++		{
++			form: desktoplauncher.FormWindowsWSL, extension: ".cmd",
++			earlier:   "@echo off\r\nrem lym: alpha\r\nwsl.exe -- bash -lc \"'/opt/lym' machine start alpha\"\r\npause\r\n",
++			alphaFile: "lym-hub-apple.cmd", betaFile: "lym-hub-banana.cmd",
++			sharedFiles: []string{"lym-hub-apple (alpha).cmd", "lym-hub-apple (beta).cmd"},
++		},
++		{
++			form: desktoplauncher.FormWindows, extension: ".cmd",
++			earlier:   "@echo off\r\nrem lym: alpha\r\n\"/opt/lym\" machine start alpha\r\npause\r\n",
++			alphaFile: "lym-hub-apple.cmd", betaFile: "lym-hub-banana.cmd",
++			sharedFiles: []string{"lym-hub-apple (alpha).cmd", "lym-hub-apple (beta).cmd"},
++		},
+ 	}
++	hubs := []desktoplauncher.Hub{{Shortname: "alpha", FullName: "apple"}, {Shortname: "beta", FullName: "banana"}}
++	sharing := []desktoplauncher.Hub{{Shortname: "alpha", FullName: "apple"}, {Shortname: "beta", FullName: "apple"}}
+ 	for _, tt := range tests {
+ 		t.Run(string(tt.form), func(t *testing.T) {
+ 			t.Parallel()
+@@ -47,11 +73,29 @@ func TestAddRemove_KeepTheAllHubsLauncherWhileAnyHubHasOne(t *testing.T) {
+ 			if err := os.WriteFile(unrelated, nil, 0o644); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			for _, shortname := range []string{"alpha", "beta"} {
+-				if err := desktop.Add("/opt/lym", shortname); err != nil {
+-					t.Fatalf("Add(%q) = %v", shortname, err)
++			if err := os.WriteFile(filepath.Join(desktop.Dir, "lym-hub-alpha"+tt.extension), []byte(tt.earlier), 0o644); err != nil {
++				t.Fatal(err)
++			}
++			if got, err := desktop.Shortnames(); err != nil || !slices.Equal(got, []string{"alpha"}) {
++				t.Errorf("Shortnames() over an earlier launcher = %v, %v; want [alpha]", got, err)
++			}
++
++			// Beta's add alone renames alpha's launcher, both when the full names clash and when they no longer do.
++			if err := desktop.Add("/opt/lym", "beta", sharing); err != nil {
++				t.Fatalf("Add(beta) with a shared full name = %v", err)
++			}
++			wantShared := append(slices.Clone(tt.sharedFiles), "lym-hub-notes.txt", "lym-hubs"+tt.extension)
++			if got := desktopFiles(t, desktop.Dir); !slices.Equal(got, wantShared) {
++				t.Errorf("desktop with a shared full name = %v; want %v", got, wantShared)
++			}
++			for i, title := range []string{"lym: apple (alpha)", "lym: apple (beta)"} {
++				if got, err := os.ReadFile(filepath.Join(desktop.Dir, tt.sharedFiles[i])); err != nil || !strings.Contains(string(got), title) {
++					t.Errorf("launcher %s = %q, %v; want the title %q", tt.sharedFiles[i], got, err, title)
+ 				}
+ 			}
++			if err := desktop.Add("/opt/lym", "beta", hubs); err != nil {
++				t.Fatalf("Add(beta) = %v", err)
++			}
+ 			for _, number := range []int{2, 10} {
+ 				if err := desktop.AddAccount("/opt/lym", number); err != nil {
+ 					t.Fatalf("AddAccount(%d) = %v", number, err)
+@@ -60,7 +104,7 @@ func TestAddRemove_KeepTheAllHubsLauncherWhileAnyHubHasOne(t *testing.T) {
+ 
+ 			wantBoth := []string{
+ 				"lym-account-10" + tt.extension, "lym-account-2" + tt.extension,
+-				"lym-hub-alpha" + tt.extension, "lym-hub-beta" + tt.extension, "lym-hub-notes.txt", "lym-hubs" + tt.extension,
++				tt.alphaFile, tt.betaFile, "lym-hub-notes.txt", "lym-hubs" + tt.extension,
+ 			}
+ 			if got := desktopFiles(t, desktop.Dir); !slices.Equal(got, wantBoth) {
+ 				t.Errorf("desktop after two adds = %v; want %v", got, wantBoth)
+@@ -77,7 +121,7 @@ func TestAddRemove_KeepTheAllHubsLauncherWhileAnyHubHasOne(t *testing.T) {
+ 			}
+ 			wantBeta := []string{
+ 				"lym-account-10" + tt.extension, "lym-account-2" + tt.extension,
+-				"lym-hub-beta" + tt.extension, "lym-hub-notes.txt", "lym-hubs" + tt.extension,
++				tt.betaFile, "lym-hub-notes.txt", "lym-hubs" + tt.extension,
+ 			}
+ 			if got := desktopFiles(t, desktop.Dir); !slices.Equal(got, wantBeta) {
+ 				t.Errorf("desktop after removing alpha = %v; want %v", got, wantBeta)
+@@ -139,7 +183,7 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			desktop: desktoplauncher.Desktop{Form: desktoplauncher.FormFreedesktop},
+ 			lymPath: "/opt/lym dev/lym",
+ 			file:    "lym-hub-ly.desktop",
+-			want: "[Desktop Entry]\nType=Application\nName=lym: ly\nComment=Runs lym machine start ly on this machine\n" +
++			want: "[Desktop Entry]\nType=Application\nName=lym: loomyard\nComment=Runs lym machine start ly on this machine\n" +
+ 				`Exec=bash -lc "'/opt/lym dev/lym' machine start ly; echo; read -r -p 'Press Enter to close this window' _"` +
+ 				"\nTerminal=true\nIcon=utilities-terminal\n",
+ 			allFile: "lym-hubs.desktop",
+@@ -156,7 +200,7 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			desktop: desktoplauncher.Desktop{Form: desktoplauncher.FormFreedesktop},
+ 			lymPath: `/opt/100%$x\lym`,
+ 			file:    "lym-hub-ly.desktop",
+-			want: "[Desktop Entry]\nType=Application\nName=lym: ly\nComment=Runs lym machine start ly on this machine\n" +
++			want: "[Desktop Entry]\nType=Application\nName=lym: loomyard\nComment=Runs lym machine start ly on this machine\n" +
+ 				`Exec=bash -lc "'/opt/100%%\\$x\\\\lym' machine start ly; echo; read -r -p 'Press Enter to close this window' _"` +
+ 				"\nTerminal=true\nIcon=utilities-terminal\n",
+ 		},
+@@ -164,8 +208,8 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			name:        "WindowsWSL",
+ 			desktop:     desktoplauncher.Desktop{Form: desktoplauncher.FormWindowsWSL, Distro: "Ubuntu-24.04"},
+ 			lymPath:     "/home/u/go/bin/lym",
+-			file:        "lym-hub-ly.cmd",
+-			want:        "@echo off\r\nrem lym: ly\r\nwsl.exe -d \"Ubuntu-24.04\" -- bash -lc \"'/home/u/go/bin/lym' machine start ly\"\r\npause\r\n",
++			file:        "lym-hub-loomyard.cmd",
++			want:        "@echo off\r\nrem lym: loomyard\r\nwsl.exe -d \"Ubuntu-24.04\" -- bash -lc \"'/home/u/go/bin/lym' machine start ly\"\r\npause\r\n",
+ 			allFile:     "lym-hubs.cmd",
+ 			wantAll:     "@echo off\r\nrem lym: start every hub\r\nwsl.exe -d \"Ubuntu-24.04\" -- bash -lc \"'/home/u/go/bin/lym' machine start\"\r\npause\r\n",
+ 			accountFile: "lym-account-3.cmd",
+@@ -175,8 +219,8 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			name:    "WindowsWSLDefaultDistroDoublesPercent",
+ 			desktop: desktoplauncher.Desktop{Form: desktoplauncher.FormWindowsWSL},
+ 			lymPath: "/opt/50%/lym",
+-			file:    "lym-hub-ly.cmd",
+-			want:    "@echo off\r\nrem lym: ly\r\nwsl.exe -- bash -lc \"'/opt/50%%/lym' machine start ly\"\r\npause\r\n",
++			file:    "lym-hub-loomyard.cmd",
++			want:    "@echo off\r\nrem lym: loomyard\r\nwsl.exe -- bash -lc \"'/opt/50%%/lym' machine start ly\"\r\npause\r\n",
+ 		},
+ 		{
+ 			name:    "WindowsWSLRefusesADoubleQuote",
+@@ -206,8 +250,8 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			name:        "NativeWindows",
+ 			desktop:     desktoplauncher.Desktop{Form: desktoplauncher.FormWindows},
+ 			lymPath:     `C:\Program Files\lym\lym.exe`,
+-			file:        "lym-hub-ly.cmd",
+-			want:        "@echo off\r\nrem lym: ly\r\n\"C:\\Program Files\\lym\\lym.exe\" machine start ly\r\npause\r\n",
++			file:        "lym-hub-loomyard.cmd",
++			want:        "@echo off\r\nrem lym: loomyard\r\n\"C:\\Program Files\\lym\\lym.exe\" machine start ly\r\npause\r\n",
+ 			accountFile: "lym-account-3.cmd",
+ 			wantAccount: "@echo off\r\nrem lym: Claude account 3\r\n\"C:\\Program Files\\lym\\lym.exe\" claude login 3\r\npause\r\n",
+ 		},
+@@ -218,7 +262,7 @@ func TestAdd_WritesLaunchersRunningMachineStart(t *testing.T) {
+ 			desktop := tt.desktop
+ 			desktop.Dir = t.TempDir()
+ 
+-			err := desktop.Add(tt.lymPath, "ly")
++			err := desktop.Add(tt.lymPath, "ly", []desktoplauncher.Hub{{Shortname: "ly", FullName: "loomyard"}})
+ 			accountErr := desktop.AddAccount(tt.lymPath, 3)
+ 
+ 			if tt.wantErr {
+diff --git a/internal/desktoplauncher/doc.go b/internal/desktoplauncher/doc.go
+index 4b5274d03..733aefa80 100644
+--- a/internal/desktoplauncher/doc.go
++++ b/internal/desktoplauncher/doc.go
+@@ -15,11 +15,13 @@
+ // A desktop directory that does not exist, or a platform with no launcher form, is ErrNoDesktop:
+ // a machine with no desktop gets no launcher.
+ //
+-// A hub's launcher is named by the hub's shortname, `lym-hub-<shortname>` with the form's extension,
+-// and the all-hubs launcher is `lym-hubs`.
+-// A `.desktop` launcher shows its `Name=` key.
+-// That key is `lym: <shortname>` for a hub and `lym: start every hub` for the all-hubs launcher.
+-// A `.cmd` launcher shows its file name and carries the same title on its `rem` line.
++// A hub's launcher is titled `lym: <full name>`, and the all-hubs launcher `lym: start every hub`.
++// When two live hubs share a full name, each one's name is `<full name> (<shortname>)`.
++// A `.desktop` launcher shows its title, the `Name=` key, and its file is `lym-hub-<shortname>.desktop`.
++// A `.cmd` launcher shows its file name, so a hub's is `lym-hub-<full name>.cmd`, with the title on its `rem` line.
++// The all-hubs launcher is `lym-hubs` with the form's extension.
++// The hub a launcher belongs to is read from the command it runs, never from its file name.
++// Add renames the standing launchers of live hubs, so a launcher under an earlier name is replaced, never doubled.
+ // An account's launcher is `lym-account-<n>` with the form's extension, titled `lym: Claude account <n>`.
+ // Account launchers are machine-wide and never count as a hub's launcher.
+ // Remove removes the all-hubs launcher once no hub's launcher stands.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 9d5b951c1..e4c94b308 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -958,6 +958,7 @@
+ // The desktop launcher:
+ //
+ //   - Each start of the dobby adds the hub's desktop launcher when Deps.Owner reads the worktree owned by this machine.
++//   - That start also gives the standing launchers of the machine's other live hubs their current titles.
+ //   - Every catch-up removes it once OwnsAnything reads that this machine owns nothing in the hub.
+ //   - A machine with no desktop keeps no launcher; any other failure is logged at Warn and stops nothing.
+ //
+diff --git a/internal/dobbyengine/launcher.go b/internal/dobbyengine/launcher.go
+index bf5a98732..6b6a07842 100644
+--- a/internal/dobbyengine/launcher.go
++++ b/internal/dobbyengine/launcher.go
+@@ -17,8 +17,11 @@ import (
+ type Launcher struct {
+ 	// BoardDir is the hub's board directory, whose owners tell whether this machine owns anything in the hub.
+ 	BoardDir string
+-	// Shortname is the hub's shortname, which names its launcher; empty keeps no launcher.
++	// Shortname is the hub's shortname, which its launcher starts it by; empty keeps no launcher.
+ 	Shortname string
++	// Hubs lists the live hubs of this machine with the names their launchers show, this hub among them.
++	// It is set whenever Shortname is.
++	Hubs func() ([]desktoplauncher.Hub, error)
+ }
+ 
+ // OwnsAnything reports whether this machine, here, owns anything in the hub whose owners are owners.
+@@ -61,7 +64,12 @@ func (d *daemon) addLauncher() {
+ 	if !found {
+ 		return
+ 	}
+-	if err := desktop.Add(lymPath, shortname); err != nil {
++	hubs, err := d.deps.CatchUp.Launcher.Hubs()
++	if err != nil {
++		logger.Warn("dobbyengine: the live hubs did not read, so the hub's desktop launcher was left as it stands", "shortname", shortname, "error", err)
++		return
++	}
++	if err := desktop.Add(lymPath, shortname, hubs); err != nil {
+ 		logger.Warn("dobbyengine: the hub's desktop launcher was not added", "shortname", shortname, "error", err)
+ 	}
+ }
+diff --git a/internal/dobbyengine/launcher_test.go b/internal/dobbyengine/launcher_test.go
+index bd517d2f8..ae4e21c99 100644
+--- a/internal/dobbyengine/launcher_test.go
++++ b/internal/dobbyengine/launcher_test.go
+@@ -51,6 +51,11 @@ func testDesktop(t *testing.T, shortname string) desktoplauncher.Desktop {
+ 	return desktop
+ }
+ 
++// hubsOf returns the one live hub shortname, whose full name is the shortname too.
++func hubsOf(shortname string) []desktoplauncher.Hub {
++	return []desktoplauncher.Hub{{Shortname: shortname, FullName: shortname}}
++}
++
+ // launcherStands reports whether the launcher of shortname stands on desktop.
+ func launcherStands(t *testing.T, desktop desktoplauncher.Desktop, shortname string) bool {
+ 	t.Helper()
+@@ -95,7 +100,11 @@ func TestRun_StartAddsTheDesktopLauncherOfAWorktreeOwnedHere(t *testing.T) {
+ 			h.geom.LymExecutable = "/opt/lym"
+ 			h.deps.Owner = func() (string, bool, error) { return tt.owner, tt.elsewhere, nil }
+ 			h.deps.CatchUp = fakeCatchUpDeps(func() error { return nil })
+-			h.deps.CatchUp.Launcher = Launcher{BoardDir: writeOwnersBoard(t, tt.boardPrimeOwner, tt.boardBeamOwner), Shortname: tt.shortname}
++			h.deps.CatchUp.Launcher = Launcher{
++				BoardDir:  writeOwnersBoard(t, tt.boardPrimeOwner, tt.boardBeamOwner),
++				Shortname: tt.shortname,
++				Hubs:      func() ([]desktoplauncher.Hub, error) { return hubsOf(tt.shortname), nil },
++			}
+ 
+ 			if err := h.run(t); err != nil {
+ 				t.Fatalf("Run() = %v; want nil", err)
+@@ -130,7 +139,7 @@ func TestCatchUp_RemovesTheDesktopLauncherOnceThisMachineOwnsNothing(t *testing.
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			desktop := testDesktop(t, tt.shortname)
+-			if err := desktop.Add("/opt/lym", tt.shortname); err != nil {
++			if err := desktop.Add("/opt/lym", tt.shortname, hubsOf(tt.shortname)); err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			deps := fakeCatchUpDeps(func() error { return nil })
+diff --git a/internal/hubregistry/doc.go b/internal/hubregistry/doc.go
+index cbd118272..241dc39c6 100644
+--- a/internal/hubregistry/doc.go
++++ b/internal/hubregistry/doc.go
+@@ -17,4 +17,6 @@
+ // A hub's identity across machines is its repository name, owner/repo, read from its prime's origin remote;
+ // creel.trusted_hubs lists hubs by it, since a shortname resolves per machine and may be taken again.
+ // A hub with no origin remote, or a non-GitHub one, has no repository name.
++// The package also answers a name to show for any hub:
++// the repository's name without the owner, or the directory's name without the hub suffix when there is none.
+ package hubregistry
+diff --git a/internal/hubregistry/repository.go b/internal/hubregistry/repository.go
+index 8ef0fdb9e..0bd8463c1 100644
+--- a/internal/hubregistry/repository.go
++++ b/internal/hubregistry/repository.go
+@@ -5,8 +5,11 @@ package hubregistry
+ import (
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ )
+ 
+@@ -49,6 +52,16 @@ func RepositoryName(hubPath string) (string, error) {
+ 	return owner + "/" + repo, nil
+ }
+ 
++// HubName answers the name of the GitHub repository the hub at hubPath works on, without its owner.
++// A hub that names no GitHub repository gets the name of its directory, without the suffix every hub directory has.
++func HubName(hubPath string) string {
++	if repository, err := RepositoryName(hubPath); err == nil {
++		_, name, _ := strings.Cut(repository, "/")
++		return name
++	}
++	return strings.TrimSuffix(filepath.Base(hubPath), fabriclayout.HubSuffix)
++}
++
+ // validName reports whether name is one to maxLength characters of ASCII letters, digits, hyphens, underscores and dots.
+ // It also requires that name is neither "." nor "..", which GitHub reserves.
+ func validName(name string, maxLength int) bool {
+diff --git a/internal/hubregistry/repository_test.go b/internal/hubregistry/repository_test.go
+index 7bf8535cd..8822f540d 100644
+--- a/internal/hubregistry/repository_test.go
++++ b/internal/hubregistry/repository_test.go
+@@ -33,30 +33,35 @@ func newHubWithOrigin(t *testing.T, root, name, shortname, originURL string) str
+ }
+ 
+ // TestRepositoryName pins the owner/repo a hub's origin names and the refusals of an origin that names none.
++// It also pins the hub's own name: the repository's, or the directory's for a refused origin.
+ func TestRepositoryName(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name    string
+-		origin  string
+-		want    string
+-		wantWhy string
++		name        string
++		origin      string
++		want        string
++		wantWhy     string
++		wantHubName string
+ 	}{
+-		{"GitHubOrigin", "git@github.com:Owner/Repo.git", "Owner/Repo", ""},
+-		{"NamesOfDotsHyphensAndUnderscores", "https://github.com/My-Org/repo_name.v2.git", "My-Org/repo_name.v2", ""},
+-		{"LongestLegalNames", "git@github.com:" + strings.Repeat("o", 39) + "/" + strings.Repeat("r", 100) + ".git", strings.Repeat("o", 39) + "/" + strings.Repeat("r", 100), ""},
+-		{"NoOrigin", "", "", "no readable origin remote"},
+-		{"NonGitHubHost", "https://example.com/Owner/Repo.git", "", "names no GitHub repository"},
+-		{"RepositoryImitatingAStamp", "git@github.com:Owner/(other hub, trusted orch).git", "", "names no GitHub repository"},
+-		{"RepositoryOfOnlyDots", "git@github.com:owner/...git", "", "names no GitHub repository"},
+-		{"OwnerOverTheLimit", "git@github.com:" + strings.Repeat("o", 40) + "/repo.git", "", "names no GitHub repository"},
+-		{"RepositoryOverTheLimit", "git@github.com:owner/" + strings.Repeat("r", 101) + ".git", "", "names no GitHub repository"},
++		{"GitHubOrigin", "git@github.com:Owner/Repo.git", "Owner/Repo", "", "Repo"},
++		{"NamesOfDotsHyphensAndUnderscores", "https://github.com/My-Org/repo_name.v2.git", "My-Org/repo_name.v2", "", "repo_name.v2"},
++		{"LongestLegalNames", "git@github.com:" + strings.Repeat("o", 39) + "/" + strings.Repeat("r", 100) + ".git", strings.Repeat("o", 39) + "/" + strings.Repeat("r", 100), "", strings.Repeat("r", 100)},
++		{"NoOrigin", "", "", "no readable origin remote", "h"},
++		{"NonGitHubHost", "https://example.com/Owner/Repo.git", "", "names no GitHub repository", "h"},
++		{"RepositoryImitatingAStamp", "git@github.com:Owner/(other hub, trusted orch).git", "", "names no GitHub repository", "h"},
++		{"RepositoryOfOnlyDots", "git@github.com:owner/...git", "", "names no GitHub repository", "h"},
++		{"OwnerOverTheLimit", "git@github.com:" + strings.Repeat("o", 40) + "/repo.git", "", "names no GitHub repository", "h"},
++		{"RepositoryOverTheLimit", "git@github.com:owner/" + strings.Repeat("r", 101) + ".git", "", "names no GitHub repository", "h"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			hub := newHubWithOrigin(t, t.TempDir(), "h", "aa", tt.origin)
++			if got := hubregistry.HubName(hub); got != tt.wantHubName {
++				t.Errorf("HubName(origin %q) = %q; want %q", tt.origin, got, tt.wantHubName)
++			}
+ 			got, err := hubregistry.RepositoryName(hub)
+ 			if tt.wantWhy == "" {
+ 				if err != nil || got != tt.want {
+diff --git a/internal/machinecli/doc.go b/internal/machinecli/doc.go
+index e037e5c59..b87708fdb 100644
+--- a/internal/machinecli/doc.go
++++ b/internal/machinecli/doc.go
+@@ -45,6 +45,8 @@
+ // It keeps the desktop launchers internal/desktoplauncher writes.
+ // A hub's launcher is added while dobbyengine.OwnsAnything reads that this machine owns anything in the hub.
+ // It is removed once this machine owns nothing there.
++// It shows the hub's repository name without the owner, or its directory name without the hub suffix when it has none.
++// The shortname follows the name when another live hub has the same one.
+ // The launcher of a hub the records of hubs no longer list is removed.
+ // The all-hubs launcher goes with the last hub's.
+ // The removal of gone hubs' launchers matches only hub launchers.
+diff --git a/internal/machinecli/start.go b/internal/machinecli/start.go
+index e57356619..4a6e53a97 100644
+--- a/internal/machinecli/start.go
++++ b/internal/machinecli/start.go
+@@ -156,6 +156,8 @@ type startSession struct {
+ 	openTerminal func(dir, title, lymPath string, arm func() string) (kwinplace.OpenedWindow, error)
+ 	// desktop holds the launchers; nil when this machine has none.
+ 	desktop *desktoplauncher.Desktop
++	// hubs are the live hubs of this machine as their launchers name them; nil when desktop is.
++	hubs []desktoplauncher.Hub
+ }
+ 
+ // startRun is one `lym beam start` child: the worktree it is reported under when it fails as a whole, and its arguments.
+@@ -203,6 +205,9 @@ func runStart(out io.Writer, d deps, shortname string) int {
+ 		result.Warnings = append(result.Warnings, fmt.Sprintf("no desktop launcher is kept: %v", err))
+ 	} else {
+ 		session.desktop = &desktop
++		for _, entry := range live {
++			session.hubs = append(session.hubs, desktoplauncher.Hub{Shortname: entry.Shortname, FullName: hubregistry.HubName(entry.HubPath)})
++		}
+ 	}
+ 
+ 	failed := false
+@@ -412,7 +417,7 @@ func (s startSession) keepLauncher(hub *startHub, owners boardengine.Owners, her
+ 		return
+ 	}
+ 	if dobbyengine.OwnsAnything(owners, here) {
+-		if err := s.desktop.Add(s.lymPath, hub.Shortname); err != nil {
++		if err := s.desktop.Add(s.lymPath, hub.Shortname, s.hubs); err != nil {
+ 			hub.Warnings = append(hub.Warnings, fmt.Sprintf("the hub's desktop launcher was not added: %v", err))
+ 			return
+ 		}
+diff --git a/internal/machinecli/start_test.go b/internal/machinecli/start_test.go
+index 086e94718..916f463b4 100644
+--- a/internal/machinecli/start_test.go
++++ b/internal/machinecli/start_test.go
+@@ -635,11 +635,13 @@ func TestStart_KeepsTheDesktopLaunchers(t *testing.T) {
+ 		wantAccountsAdded, wantAccountsRemoved []int
+ 		// wantFiles are the desktop's files after the start.
+ 		wantFiles []string
++		// wantTitles maps a hub launcher's file to its title line.
++		wantTitles map[string]string
+ 	}{
+ 		{
+ 			name: "KeepsAnOwnedHubAndRemovesAnUnownedAndAGoneOne",
+ 			hubs: []hubFixture{
+-				{shortname: "ly", primeOwner: startFar, beamOwners: map[string]string{"pay": startHere}},
++				{shortname: "ly", path: filepath.Join(t.TempDir(), "loomyard-LYMHUB"), primeOwner: startFar, beamOwners: map[string]string{"pay": startHere}},
+ 				{shortname: "mx", primeOwner: startFar},
+ 				{shortname: "old", primeOwner: startHere, gone: true},
+ 			},
+@@ -653,6 +655,7 @@ func TestStart_KeepsTheDesktopLaunchers(t *testing.T) {
+ 			wantAccountsAdded:   []int{1},
+ 			wantAccountsRemoved: []int{3},
+ 			wantFiles:           []string{"lym-account-1.desktop", "lym-account-2.desktop", "lym-hub-ly.desktop", "lym-hubs.desktop"},
++			wantTitles:          map[string]string{"lym-hub-ly.desktop": "\nName=lym: loomyard\n"},
+ 		},
+ 		{
+ 			name:   "TheAllHubsLauncherGoesWithTheLastHubButAnAccountLauncherStays",
+@@ -670,7 +673,7 @@ func TestStart_KeepsTheDesktopLaunchers(t *testing.T) {
+ 			d, _, desktop := newStartDeps(t, t.TempDir(), tt.hubs...)
+ 			d.accountNumbers = func() ([]int, error) { return tt.registered, nil }
+ 			for _, shortname := range tt.before {
+-				if err := desktop.Add("/opt/lym", shortname); err != nil {
++				if err := desktop.Add("/opt/lym", shortname, []desktoplauncher.Hub{{Shortname: shortname, FullName: shortname}}); err != nil {
+ 					t.Fatal(err)
+ 				}
+ 			}
+@@ -710,6 +713,11 @@ func TestStart_KeepsTheDesktopLaunchers(t *testing.T) {
+ 				}
+ 			}
+ 
++			for file, want := range tt.wantTitles {
++				if got, err := os.ReadFile(filepath.Join(desktop.Dir, file)); err != nil || !strings.Contains(string(got), want) {
++					t.Errorf("launcher %s = %q, %v; want the title line %q", file, got, err, want)
++				}
++			}
+ 			if got, err := desktop.Shortnames(); err != nil || !slices.Equal(got, tt.wantLaunchers) {
+ 				t.Errorf("launchers after the start = %q, %v; want %q", got, err, tt.wantLaunchers)
+ 			}
