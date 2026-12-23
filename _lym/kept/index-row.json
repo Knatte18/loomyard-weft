@@ -1,0 +1,17 @@
+{
+  "slug": "merge-in-landing-old-commit",
+  "handle": "T39",
+  "title": "A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a1be032b15239fa5de2e948c1fd7196dab7768e9",
+  "landing_time": "2026-12-23T15:27:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
