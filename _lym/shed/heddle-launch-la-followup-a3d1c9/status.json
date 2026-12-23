@@ -92,6 +92,28 @@
       "routed_to": "Run-Shed",
       "reason": "child failed → running at Darn-Write",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Code-Burler-Fix",
+      "at": "2026-12-23T15:05:16Z",
+      "started_at": "2026-12-23T15:05:16Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Code-Burler-Fix",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Code-Burler-Fix",
+      "at": "2026-12-23T15:05:48Z",
+      "started_at": "2026-12-23T15:05:48Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Code-Burler-Fix",
+      "machine": "neve"
     }
   ]
 }
