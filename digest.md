@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:04:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:04:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-gitrepo-writes-push
 
+- 12-23 17:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:04 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.
 - 12-23 16:37 settle by ly:RELAY: relayed the answerer's answer to question #11136 to ly:cut-gitrepo-writes-push:darn, because the answerer answered within the run's records
 - 12-23 16:36 settle by ly:RELAY: started an answerer for question #11136 from ly:cut-gitrepo-writes-push:darn, because an answerer reads the run's records before its question reaches the orch
@@ -531,13 +532,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:11 board-write by operator: changed T10 landing-fabric-gate-bench: status running · Darn-Write → draft
 - 12-22 17:11 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 17:09 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:04 board-write by ly:orch: changed T10 landing-fabric-gate-bench: released, status draft → none, because The operator ordered this bench on 2026-12-22
-- 12-22 17:04 board-write by ly:orch: created T10 landing-fabric-gate-bench (task), because The operator asked on 2026-12-22 for a bench of the gates of T16 before and after it, before T7 is released
 
 ## T7 landing-fabric-cut
 
 - 12-22 17:10 board-write by ly:orch: removed T7 landing-fabric-cut, because The operator decided on 2026-12-22 to revert T16 and redo the work, so the follow-up cut on top of it is moot
-- 12-22 17:04 board-write by ly:orch: changed T7 landing-fabric-cut: depends_on, because The operator wants the bench of T16 before T7 is released
 
 ## test-cut-landing-fabric
 
