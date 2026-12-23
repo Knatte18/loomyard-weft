@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:50:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:50:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T35 rewrite-spot-checks
+
+- 12-23 14:50 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, project none → rewrite-tool, because The operator said on 2026-12-23 that the rewrite tool is to be written at once, and asked for one common project for its tasks
+- 12-23 14:49 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T34 rewrite-worker-checks
 
@@ -25,10 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T36 rewrite-file-finish
 
 - 12-23 14:49 board-write by ly:orch: changed T36 rewrite-file-finish: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
-
-## T35 rewrite-spot-checks
-
-- 12-23 14:49 board-write by ly:orch: changed T35 rewrite-spot-checks: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T7 repo-rewrite
 
