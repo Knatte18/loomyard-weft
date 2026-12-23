@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "d705acb241c937d089b861690cb6ea6f",
+    "sessionId": "0a398f8d-5b71-4e8a-b907-063cd095997f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T19:30:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/.lym/shuttle/1a8d2f4c0a7dd2f57e95e12b4b48fb91",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/.lym/shuttle/1a8d2f4c0a7dd2f57e95e12b4b48fb91/events.jsonl",
+    "eventsOffset": 2204,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T19:31:51Z",
+    "verdict": "terminal"
+  }
+]
