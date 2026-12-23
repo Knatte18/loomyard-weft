@@ -1,6 +1,6 @@
 # fabriccli: trim the tier0 tests to the guards the package owns
 
-`cut-fabriccli-tier0` · Task · enhancement, fabric · landing · Finalize
+`cut-fabriccli-tier0` · Task · enhancement, fabric · done
 
 Decision record: [Sketch](decision-cut-fabriccli-tier0.md)
 
