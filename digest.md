@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:05:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:05:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-launch-la-followup-a3d1c9
+
+- 12-23 15:05 settle by tackler: driver spawn at blocked of Code-Burler-Fix: tackler spawned, to attempt-1
+- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
+- 12-23 13:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## T11 launcher-full-names
 
@@ -221,15 +231,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 machine-start-fa-followup-a9db22
 
 - 12-23 14:01 board-write by ly:orch: removed T9 machine-start-fa-followup-a9db22, because The operator approved dropping it (2026-12-23): the first part of the peer-one-opt-in split replaces what it asks for, in the same files
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-23 13:58 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:58 settle by ly:orch: resume, because The restart of Neve interrupted the step; the hold is lifted on the operator's word and the farm takes runs again on the new release
-- 12-23 13:56 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## dobby-pass-wave-followup-a0c69b
 
