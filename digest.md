@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:16:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:24:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-join-and-roles
+
+- 12-23 17:24 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 
 ## dobby-pass-wave-followup-ac39a7
 
