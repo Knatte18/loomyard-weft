@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:48:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:49:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 farm-skips-run-b-followup-0332a0
+
+- 12-23 18:49 board-write by ly:orch: changed T6 farm-skips-run-b-followup-0332a0: body, brief, depends_on, handle E2 → T6, kind note → task, labels, profile none → research, recipe none → darn, status none → draft, touches, because Triage mail 11208, option 1 of the triage agent: a measurement with no code to change, so darn with profile research; left a draft until the change is installed
+- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## farm-skips-run-beside-farm
 
@@ -13,10 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
 - 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: touches, because Names the files the change needs, so it and card-gate-stale-fixer-reply, which changes other files of the package, can run at the same time
 - 12-23 18:02 board-write by ly:orch: created T2 farm-skips-run-beside-farm (task), because The operator said yes to proposals 1 and 3 for a faster landing gate, 2026-12-23
-
-## E2 farm-skips-run-b-followup-0332a0
-
-- 12-23 18:48 board-write by operator: created E2 farm-skips-run-b-followup-0332a0 (note)
 
 ## rewrite-worker-points
 
