@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 19:54 UTC; every age below is as of then.
+Rendered 2026-12-23 19:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -87,7 +87,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) | darn · light | starting · Seed-Child | neve |  | 8m<br>7m | shed, loom |
+| T11 | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) | darn · light | starting · Open-Window | neve |  | 8m<br>7m | shed, loom |
 
 ### Layer A (1)
 

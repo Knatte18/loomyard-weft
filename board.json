@@ -568,7 +568,7 @@
       "isolated": false,
       "brief": "After a resume, the post for a new halt at Finalize repeated the question and options of the settled one",
       "body": "## What was seen\n\nOn 2026-12-23 the run `study-sandlock` in the tenter hub stopped twice at Finalize, for two different causes:\n\n1. 19:36Z: the local `main` was ahead of its upstream.\n   The run's post to its orch asked for `main` to be pushed, which was right.\n2. 19:41Z: the finalize gate failed and the merge fixer escalated a decision, after `main` was pushed and the run resumed.\n   The run's post, from the hub's `LOOM` sender, carried the new halt's id, `Finalize/20261223T194127.125460802Z-2`,\n   and the new drive report, but repeated the first stop's question and options about pushing `main`.\n\nOnly the separate `[batten notice]` named the second cause.\nAn orch that acts on the question alone takes a step that is already done and resumes into the same stop.\n\nThe run's records hold one arbiter attempt and one tackler attempt, both under `attempt-1`,\nso the likely cause is that the second post reused the first stop's hand-on.\nThat is not checked in the code.\n\n## Expected\n\nThe question in a stop's post belongs to the halt the post names.\nWhen no agent has written a question for that halt, the post gives the halt's own reason and its report,\nhere the options in `.lym/loom/Finalize-fixer-report.md`.\n",
-      "status": "starting · Seed-Child",
+      "status": "starting · Open-Window",
       "created": "2026-12-23T19:46:47Z",
       "revised": "2026-12-23T19:47:25Z",
       "released": "2026-12-23T19:47:32Z",
