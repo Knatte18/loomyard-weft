@@ -1,6 +1,6 @@
 # loom remove-card leaves ranged, listed and table-cell card numbers wrong
 
-`remove-card-ranged-references` · Task · bug, loom, parsers · landing · Finalize
+`remove-card-ranged-references` · Task · bug, loom, parsers · done
 
 Depends on: [`lym-long-lived-heap-cut`](design-lym-long-lived-heap-cut.md)
 
