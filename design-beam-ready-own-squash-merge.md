@@ -1,6 +1,6 @@
 # Close a beam whose pull request is merged without a merge-in, and finalize it on its own
 
-`beam-ready-own-squash-merge` · Task · bug, feature, landing, dobby · running · Darn-Write
+`beam-ready-own-squash-merge` · Task · bug, feature, landing, dobby · running · Drift-Verify
 
 A beam whose pull request was merged on GitHub still needs extra steps to close (issue #528).
 
