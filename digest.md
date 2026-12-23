@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:32:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:39:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 beam-starts-pr-off
+
+- 12-23 18:39 board-write by ly:orch: created T3 beam-starts-pr-off (task), because The operator asked for it 2026-12-23: a colleague got about 70 mails from task pull requests in a shared repository
 
 ## cut-landing-gate-queue
 
@@ -603,9 +607,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:17 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
 - 12-23 07:17 board-write by ly:orch: changed S1 landing-fabric-cut-redo: body, because The operator approved the Sketch on 2026-12-23 and wants it split now; its parts also wait for test-cut-fault-study
-- 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
-- 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
-- 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
 
 ## remove-card-ranged-references
 
@@ -690,6 +691,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 19:19 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T20 tent-out-4-sessions
 - 12-22 19:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 19:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 18:36 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 18:36 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T7 revert-landing-fabric-cut
 
