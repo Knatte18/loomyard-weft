@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:46:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:46:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 stop-question-stale
@@ -705,6 +705,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 19:46 settle by ly:AUTONOMY: started the triage agent ly:triage over gate-no-go-package, stop-question-stale, because the note-to-task row gives the module the line's notes
 - 12-23 19:42 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:41 board-write by operator: changed T28 peer-carried-farm-runs: depends_on; changed T7 lint-static-limits-before-commit: depends_on; removed T11 cut-gatecli-tests
 - 12-23 19:35 settle by ly:triage: the triage agent settled its line: tasks made: `cut-landing-pr-c-followup-fb9ab2` (`cut-landing-pr-c-followup-fb9ab2`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the one enhancement note a draft darn task (T4, profile light, touches internal/testkit/tmuxrec) and left it unreleased with no depends_on, since it stays in the open project test-cut. It must land after cut-landing-pr-config, because internal/landingshed/prreview_session_test.go on main still plays the session-ends recording; set that wait at release (the task body says so).
