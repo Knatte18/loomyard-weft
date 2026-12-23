@@ -37,7 +37,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T28 | **Peer services carry every gate run over one proven connection, and a farm serves with swap on** | [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)<br>[Sketch](decision-peer-carried-farm-runs.md) | darn · light | T5<br>T11 |  |  | 4h<br>53m | farm, gate, docs, pattern |
+| T28 | **Peer services carry every gate run over one proven connection, and a farm serves with swap on** | [`peer-carried-farm-runs`](design-peer-carried-farm-runs.md)<br>[Sketch](decision-peer-carried-farm-runs.md) | darn · light | T5<br>T11 |  |  | 4h<br>54m | farm, gate, docs, pattern |
 
 ### Layer B (1)
 
@@ -67,7 +67,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 36m<br>36m | slack, orch, reed, dobby |
+| F1 |  | **One away button that both the auto mode and Slack follow**<br>• While the operator is away the orch at full asks nothing it may settle itself, and Slack carries only knock-offs and answers to the operator; the bar shows RC, slack, auto and away as separate controls | [`away-for-auto-and-slack`](design-away-for-auto-and-slack.md) |  | 37m<br>37m | slack, orch, reed, dobby |
 
 ## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (3)
 
@@ -77,7 +77,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | Darn-Write | neve | `A [1]` | 53m<br>53m | gate, testkit |
+| T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | Darn-Write | neve | `A [1]` | 54m<br>54m | gate, testkit |
 | T26 | **landingshed: trim the gate, fixer, batch, queue and parent lock tests** | [`cut-landing-gate-queue`](design-cut-landing-gate-queue.md)<br>[Sketch](decision-cut-landing-gate-queue.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11h<br>3h | landing |
 
 ### Layer A (1)
@@ -94,15 +94,15 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 16m<br>16m | workspaces, config |
-| T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | Describe | neve | `A [1]` | 9m<br>9m | stencil |
+| T3 | **A new project starts with pull requests off**<br>• lym beam create writes beam.pull_request off in the new beam, so its task landings open no pull requests until the operator turns them on | [`beam-starts-pr-off`](design-beam-starts-pr-off.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 17m<br>17m | workspaces, config |
+| T4 | **Sharpen the rewrite worker prompt for the code rounds**<br>• lym rewrite gives its short and long workers six points the pilot found that Haiku needs, and each round its own default context rate | [`rewrite-worker-points`](design-rewrite-worker-points.md) | darn · light | PR-Review | neve | `A [1]` | 10m<br>10m | stencil |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>1h |  |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Check help text length and test counts before a writer commits**<br>• A quick check beside lint-comments for the two static limits that cost runs a fixer or a halt | [`lint-static-limits-before-commit`](design-lint-static-limits-before-commit.md) | darn · light | T11 |  |  | 2h<br>53m | loom, gate, darn |
+| T7 | **Check help text length and test counts before a writer commits**<br>• A quick check beside lint-comments for the two static limits that cost runs a fixer or a halt | [`lint-static-limits-before-commit`](design-lint-static-limits-before-commit.md) | darn · light | T11 |  |  | 2h<br>54m | loom, gate, darn |
 | T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T5 |  |  | 1h<br>1h | process, stencil, fabric |
 
 ### Layer B (1)
@@ -121,7 +121,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Measure the local run of the tests a farm skips on two landing gates after installing the change**<br>• Read two landing gates after the install and compare the skipped tests with the figures from before the change | [`farm-skips-run-b-followup-0332a0`](design-farm-skips-run-b-followup-0332a0.md) | darn · research |  |  |  | 8m<br>6m | gate, farm |
+| T6 | `draft` **Measure the local run of the tests a farm skips on two landing gates after installing the change**<br>• Read two landing gates after the install and compare the skipped tests with the figures from before the change | [`farm-skips-run-b-followup-0332a0`](design-farm-skips-run-b-followup-0332a0.md) | darn · research |  |  |  | 8m<br>7m | gate, farm |
 
 ### Operator steps (1)
 

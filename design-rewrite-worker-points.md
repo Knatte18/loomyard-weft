@@ -1,6 +1,6 @@
 # Sharpen the rewrite worker prompt for the code rounds
 
-`rewrite-worker-points` · Task · enhancement, stencil · running · Describe
+`rewrite-worker-points` · Task · enhancement, stencil · running · PR-Review
 
 ## What was seen
 
