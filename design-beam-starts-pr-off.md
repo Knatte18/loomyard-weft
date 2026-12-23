@@ -1,6 +1,6 @@
 # A new project starts with pull requests off
 
-`beam-starts-pr-off` · Task · enhancement, workspaces, config · landing · Finalize
+`beam-starts-pr-off` · Task · enhancement, workspaces, config · done
 
 ## What was seen
 
