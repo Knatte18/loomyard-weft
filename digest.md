@@ -3,16 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T20:11:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## cut-landing-pr-c-followup-fb9ab2
-
-- 12-23 20:11 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:47 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: released, status draft → none, because draft offer 3b1714882786: project released with its one draft member; no operator hold found in either body
-- 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
-- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
-- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
-
 ## away-for-auto-and-slack
 
+- 12-23 20:11 landing by ly:DOBBY: away-for-auto-and-slack: landed as 03e5f4b2dc87
 - 12-23 20:06 settle by ly:RELAY: dropped the run-watch item of away-for-auto-and-slack, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 20:05 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 20:05 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -26,6 +19,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
 - 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
 - 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
+
+## cut-landing-pr-c-followup-fb9ab2
+
+- 12-23 20:11 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:47 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: released, status draft → none, because draft offer 3b1714882786: project released with its one draft member; no operator hold found in either body
+- 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
+- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
+- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## stop-question-stale
 
