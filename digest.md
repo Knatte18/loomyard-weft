@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:49:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:49:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 lint-static-limits-before-commit
+
+- 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
+- 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
 
 ## T6 code-review-skips-description
 
@@ -17,10 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
 - 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
-
-## T7 lint-static-limits-before-commit
-
-- 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
 
 ## gate-outputs-agents-guess-at
 
