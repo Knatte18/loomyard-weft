@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:35:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:35:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 cut-landing-pr-c-followup-fb9ab2
@@ -693,6 +693,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 19:35 settle by ly:triage: the triage agent settled its line: tasks made: `cut-landing-pr-c-followup-fb9ab2` (`cut-landing-pr-c-followup-fb9ab2`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: none, because Made the one enhancement note a draft darn task (T4, profile light, touches internal/testkit/tmuxrec) and left it unreleased with no depends_on, since it stays in the open project test-cut. It must land after cut-landing-pr-config, because internal/landingshed/prreview_session_test.go on main still plays the session-ends recording; set that wait at release (the task body says so).
 - 12-23 19:35 settle by ly:AUTONOMY: started the triage agent ly:triage over cut-landing-pr-c-followup-fb9ab2, because the note-to-task row gives the module the line's notes
 - 12-23 19:09 board-write by operator: changed T27 cut-landing-pr-config: depends_on; removed T26 cut-landing-gate-queue; removed T9 rewrite-trial
 - 12-23 19:03 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
