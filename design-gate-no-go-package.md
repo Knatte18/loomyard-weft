@@ -1,6 +1,6 @@
 # A repository with no Go package yet fails the finalize gate
 
-`gate-no-go-package` · Note · bug, gate, landing, profiles
+`gate-no-go-package` · Task · bug, gate, landing, profiles · draft
 
 ## What was seen
 
