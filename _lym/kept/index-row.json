@@ -1,0 +1,18 @@
+{
+  "slug": "dobby-pass-wave-c21aa2-decisions",
+  "handle": "T12",
+  "title": "Run the pusher inside the dobby instead of one process per round window",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d5b66a9d1b44071740e2f7deb83e73a9fc180621",
+  "landing_time": "2026-12-23T14:42:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
