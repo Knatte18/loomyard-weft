@@ -1,0 +1,13 @@
+---
+round: 2
+exclude_lenses: []
+focus:
+  - "Identity and keys (D3, D4, D11 of the decision record): what do a tailnet address, a node id and a key proof each establish? Settle whether another process on a listed node (another account, a container, a second WSL distribution behind one Windows host) can take a known peer's name, key or what --farm-for and --trust-orch bound to it, what an unproven or blocked caller is told, which key a name given in a join binds to, and whether each stated Bound matches. `Admits` in lymnet/tailnet/status.go checks the address alone; `DiscoveryKey` in lymnet/peerengine keys by peer name and evicts past a cap."
+  - "Upgrade path (D15 with D7): walk the first deploy and first join on each kind of existing machine and settle whether each reaches the new build and keeps what it had: the machine that signs releases (`runPeerServiceMode` in lymnet/farmserve/peerservice.go restarts only after its own discovery installed a release; `startListeners` in tools/deploy/release.go replaces farm listeners only), a record with approved peers and no role, forgetting or blocking the last peer, and a pair joined over SSH alone whose farm server runs as the farm user (`Share` in lymnet/lymrelease/share.go, `startForPeer` in lymnet/farmserve/entry.go)."
+  - "Release delivery and failure (D7, D8): settle where a swap back gets the earlier release and what stops the failed one from being taken again (`Install` in lymnet/lymrelease/install.go, `sharedOffer` in lymnet/farmserve/sharedrelease.go), whether any path stops a server with active runs (`await` in lymnet/farmserve/update.go), when a peer service restarts while farm connections stand between runs, and what the farm's key policy holds for every entry before and after the new build (`KeyLines` in lymnet/peerengine/policy.go refuses the whole policy when one entry has no key)."
+  - "WSL and SSH setup (D4, D5): settle whether the status feed runs before the operator's join and after every logon given `windowsSetupScript` runs its logon steps once in the foreground, what a WSL machine that only sends is given, what guards the command `peer join --ssh` runs on the far machine, and what rename, block and forget do to an SSH peer's authorized_keys line."
+  - "Trust and limits (D10, D13): settle what trust a machine approved through the Slack relay has once its mail also arrives over a link (`DeliverMachine` in internal/creelengine/machineinbound.go keeps the first copy), and whether the swap limit's probe and refusal reach the operator from inside the started unit (`OwnUserServer` in lymnet/farmserve/unitstarts.go)."
+---
+
+Every lens of round 1 reported something at MEDIUM or worse, so none is excluded.
+The entries follow the areas whose fixes add new design text.
