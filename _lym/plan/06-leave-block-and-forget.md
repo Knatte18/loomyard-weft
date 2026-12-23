@@ -52,8 +52,8 @@
 - `internal/peercli#revokedRelayNote`
 
 **Uses:**
-- `plan:lymnet/farmserve#UserUnits.Disable`
-- `plan:lymnet/peerengine#FarmForCommand`
+- `lymnet/farmserve#UserUnits.Disable`
+- `lymnet/peerengine#FarmForCommand`
 
 **After:**
 - `4-join-with-a-role`

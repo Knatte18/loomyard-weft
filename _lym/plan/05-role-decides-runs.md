@@ -1,14 +1,14 @@
 # Card 5 — The role decides what a machine sends, serves and starts
 
 **Create:**
-- `plan:lymnet/farmcore#AdmitPeerUncovered` -> `const AdmitPeerUncovered Admission = 2`
-- `plan:lymnet/farmcore#PeerNotJoined` -> `const PeerNotJoined PeerBar = 5`
-- `plan:lymnet/farmcore#PeerNotSending` -> `const PeerNotSending PeerBar = 6`
-- `plan:lymnet/farmserve#UserUnits.Disable` -> `func (u UserUnits) Disable(ctx context.Context, name string, stop bool) error`
-- `plan:lymnet/peerengine#FarmForCommand` -> `func FarmForCommand(covered []string, machine string) string`
-- `plan:lymnet/peerservice#ErrNotJoined` -> `var ErrNotJoined = errors.New("peerservice: this machine has not joined")`
-- `plan:lymnet/peerengine#ReadRecordPolicy` -> `func ReadRecordPolicy(path string) (Policy, error)`
-- `plan:lymnet/farmserve#Options.policy` -> `func (opts Options) policy() (peerengine.Policy, error)`
+- `lymnet/farmcore#AdmitPeerUncovered`
+- `lymnet/farmcore#PeerNotJoined`
+- `lymnet/farmcore#PeerNotSending`
+- `lymnet/farmserve#UserUnits.Disable`
+- `lymnet/peerengine#FarmForCommand`
+- `lymnet/peerservice#ErrNotJoined`
+- `lymnet/peerengine#ReadRecordPolicy`
+- `lymnet/farmserve#Options.policy`
 
 **Edit:**
 - `lymnet/farmserve#readPolicy` -> `func readPolicy(opts Options) peerengine.Policy`

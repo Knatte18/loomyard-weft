@@ -59,3 +59,27 @@ Reads:
 - `internal/peercli/join.go`: joinRequest, runJoin, recordJoin, restartPeerService, joinText and roleText
 - `internal/peercli/join_test.go`: the harness helpers join and linkSeptim, and TestPeerJoin's rows
 - `internal/peercli/cli.go`: deps, productionDeps, the join command and joinRequestOf
+
+## Batch 05-role-decides-runs, attempt 2
+
+Attempt 1 committed the card (192bfcc2c, and aed277099 by the gate's fixer); only its report did not parse.
+Attempt 2 checked that tree against the card and added c2acb8d0f: the own-user server fixture of internal/farmlive
+now holds a peer record, a step of TestPeerLinkFlows has its planned name back, a missing space in the text of
+`lym peer list` is in, and the Loosened-Check lines the card's commit lacked are recorded.
+An own-user server reads Options.PolicyFile as a peer record, so a fixture that sets OwnUser needs a joined record
+there, never a policy file: a server's start removes what it keeps of each peer its policy does not cover.
+The card gate passed on c2acb8d0f. It leaves out TestPeerLinkFlows and the other live farm flows of internal/gatecli,
+which passed in their own tier1 call (35 of 35), as did tier5 of ./internal/farmlive (36 passed, 1 skipped).
+settings-golden.json under claudeengine/testdata holds the guard rows' patterns, so a change of a guard row changes it too.
+The Windows setup script's last step is `lym peer start`, which refuses in a distribution that has not joined;
+docs/gate-farm.md says that `lym peer join` there does the step.
+
+Reads:
+- `lymnet/farmserve/peers.go` lines 36-150: Options.policy, readPolicy, the refusals that name the missing half, and connection.admit
+- `lymnet/peerengine/policy.go` lines 50-146: Policy, ReadPolicy, ReadRecordPolicy and policyOf, which lists the covered peers alone
+- `lymnet/peerengine/join.go` lines 48-175: Farms, FarmsFor, FarmForCommand, Joining and Join
+- `lymnet/farmcore/peers.go`: PeerFacts, the PeerBar values, ChoosePeer, AdmitFacts, the Admission values and Admit
+- `lymnet/peerservice/discovery.go` lines 145-285: ErrNotJoined, Discovery.Run, joinedRecord, kicked and refresh
+- `internal/gatecli/farmpeer.go` lines 22-215: resolvePeer, which passes the role to ChoosePeer, and peerCause
+- `internal/peercli/start.go` lines 80-300: runStart, readyMachine and keepAndStart, which disables the farm server's unit with no farm role
+- `lymnet/testkit/farmkit/peers.go`: WriteSenderRecord, writePolicyThroughRecord and setPeers, which join the machine first

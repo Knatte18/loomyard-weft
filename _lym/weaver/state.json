@@ -1,17 +1,17 @@
 {
   "runGuid": "b2e7722097d70b9ebf6267135786c502",
   "planRecordsCommit": "faee0ee919b9b5a0ec8da1f1983553361f45b122",
-  "planFingerprint": "b3383e1b500b41dab516e867073200bd3253899d0026711b51168f5251fe03fe",
+  "planFingerprint": "46587c13024f26f5643f7b8184082d92243b21b381a837949dbddb7b6c93aaf2",
   "planFileHashes": {
     "00-overview.md": "4b4b1ff00e09251bda72b8b00988d917f69652756a67bd45f04e7259b584f155",
     "01-tailnet-node-id.md": "4f690234f079b4ce91142a13964c698075cf0ede72633baf46701f6daaa15a07",
     "02-encrypted-peer-link.md": "38f390f2d49823174fab35ba0f2f9cccc65c6d053efbe21a564c6af564402b40",
     "03-one-slot-pool.md": "37e0fc94fd713b1cd4139181d3ae7bca25fe04e81949b8a8133bc328c5a77186",
     "04-join-with-a-role.md": "ed1039d70951d04baf85a44b7447330ba79d4cb2c1a50a1a2f73079d99deb6c7",
-    "05-role-decides-runs.md": "7103f547bd1bbb20ae19c002eb2e1110b48634d05dfe58a9f3ae1f4cb79a64ef",
-    "06-leave-block-and-forget.md": "940318c26544ccba4a60f8443232491f14eee993d975847ddf5de47c6b119f09",
+    "05-role-decides-runs.md": "8b316c20b389e9d2d52c835d0a4f68a4375f77673e4ebc1e885a26634b5db005",
+    "06-leave-block-and-forget.md": "daf4dd7153f5e56067bba7225d60823a3129d9b91d970de62ed9921e09786e08",
     "07-peers-learned.md": "0b5a1f1d78264337854b5b4863cabe2f86372c66e7c36027c435b5e464b6229e",
-    "08-peers-placement.md": "9fa97ef46dcb37c85eb1cfa22b301c84994ffb791de18c6e80abd32317ddd8c0",
+    "08-peers-placement.md": "72733386e6eb6c370b2ea1de3180217b64271945b5e727364c2f35c98277d306",
     "09-join-round-and-release-key.md": "5cfc6fd2d1c3299f0898ed4827d2caab6cffe517332bf25355c783c36a6445dc",
     "10-join-over-ssh.md": "983102188ef8c497f0c2b35cd4d61c4efcd94f8a8903c38273217af22efda38a",
     "11-wsl-status-feed.md": "f60c3bd57f5ad5fd8c6df2186e7a69503b284e6ff93210892cc75ed087afb709",
@@ -967,14 +967,47 @@
         "05-role-decides-runs"
       ],
       "cardHashes": {
-        "05-role-decides-runs": "7103f547bd1bbb20ae19c002eb2e1110b48634d05dfe58a9f3ae1f4cb79a64ef"
+        "05-role-decides-runs": "8b316c20b389e9d2d52c835d0a4f68a4375f77673e4ebc1e885a26634b5db005"
       },
       "startSha": "87cbeba4009909e63bb521972eecb838edcd3795",
       "kind": "strand",
       "spawnedAt": "2026-12-23T18:23:27Z",
       "begunAt": "2026-12-23T18:23:27Z",
-      "terminal": false,
-      "status": ""
+      "endedAt": "2026-12-23T18:48:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-role-decides-runs",
+        "status": "done",
+        "head_sha": "c2acb8d0fe215370a90dbd6ad3748045ea4931a9",
+        "deviations": [
+          "internal/farmlive/ownuser_integration_linux_test.go",
+          "internal/gatecli/farm_test.go",
+          "internal/gatecli/farmpeer.go",
+          "internal/machinecli/start.go",
+          "internal/machinecli/start_test.go",
+          "internal/peercli/cli.go",
+          "internal/peercli/cli_test.go",
+          "internal/peercli/join.go",
+          "internal/peercli/list.go",
+          "lymnet/farmcore/peers.go",
+          "lymnet/farmserve/connection.go",
+          "lymnet/farmserve/dial.go",
+          "lymnet/farmserve/peers.go",
+          "lymnet/farmserve/serve.go",
+          "lymnet/farmserve/sshd_integration_linux_test.go",
+          "lymnet/farmserve/units.go",
+          "lymnet/peerengine/peerengine_test.go",
+          "lymnet/peerengine/policy.go",
+          "lymnet/peerengine/start.go",
+          "lymnet/peerservice/discovery.go",
+          "lymnet/peerservice/discovery_test.go",
+          "lymnet/testkit/farmkit/peers.go"
+        ]
+      },
+      "cardShas": [
+        "c2acb8d0fe215370a90dbd6ad3748045ea4931a9"
+      ]
     }
   },
   "attempts": [
@@ -1025,10 +1058,19 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/05-role-decides-runs-a1.yaml",
       "strandGuid": "dabbfdebe7b7bd784340ff620e045294",
       "strandName": "ly:peer-join-and-roles:weaver",
-      "inFlight": true,
       "outcome": "failed",
       "cause": "the attempt's report does not parse: runplan: report /home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/05-role-decides-runs-a1.yaml: yaml: unmarshal errors:\n  line 4: cannot unmarshal !!str `farmcor...` into runplan.ReportRename\n  line 5: cannot unmarshal !!str `farmcor...` into runplan.ReportRename\n  line 7: cannot unmarshal !!str `farmcor...` into runplan.ReportSignatureChange\n  line 8: cannot unmarshal !!str `func (u...` into runplan.ReportSignatureChange\n  line 9: cannot unmarshal !!str `func Fa...` into runplan.ReportSignatureChange\n  line 10: cannot unmarshal !!str `func Re...` into runplan.ReportSignatureChange\n  line 11: cannot unmarshal !!str `peerser...` into runplan.ReportSignatureChange\n  line 12: cannot unmarshal !!str `farmser...` into runplan.ReportSignatureChange\n  line 13: cannot unmarshal !!str `farmser...` into runplan.ReportSignatureChange\n  line 14: cannot unmarshal !!str `removed...` into runplan.ReportSignatureChange\n  line 15: cannot unmarshal !!str `removed...` into runplan.ReportSignatureChange",
       "beganAt": "2026-12-23T18:23:27Z"
+    },
+    {
+      "batch": 5,
+      "number": 2,
+      "rung": 1,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/peer-join-and-roles/_lym/weaver/reports/05-role-decides-runs-a2.yaml",
+      "strandGuid": "683a9bd9f82552c792c87bb65cf222a7",
+      "strandName": "ly:peer-join-and-roles:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-23T18:43:04Z"
     }
   ],
   "batchEnds": {
@@ -1036,7 +1078,7 @@
     "2": "0aede586e6df323bbcc483eb09941f4d76647a6c",
     "3": "696f4ba87e938e30751f1b01965c6bef4d565da3",
     "4": "87cbeba4009909e63bb521972eecb838edcd3795",
-    "5": "aed277099065fbddf854483c47e532b54cdfba93"
+    "5": "c2acb8d0fe215370a90dbd6ad3748045ea4931a9"
   },
-  "lastEnd": "aed277099065fbddf854483c47e532b54cdfba93"
+  "lastEnd": "c2acb8d0fe215370a90dbd6ad3748045ea4931a9"
 }

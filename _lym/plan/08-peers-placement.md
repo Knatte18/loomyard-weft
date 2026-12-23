@@ -23,7 +23,7 @@
 - `internal/peercli#TestPeerVerbs`
 
 **Uses:**
-- `plan:lymnet/peerengine#FarmForCommand`
+- `lymnet/peerengine#FarmForCommand`
 - `plan:lymnet/testkit/farmkit#LinkPeer`
 
 **After:**
