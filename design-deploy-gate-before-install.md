@@ -1,6 +1,6 @@
 # Run the release gate before a deploy installs anything
 
-`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · landing · Finalize
+`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · done
 
 # Run the release gate before a deploy installs anything
 
