@@ -1,6 +1,6 @@
 # pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover
 
-`cut-teardown-tests` · Task · enhancement, landing · starting · Open-IDE
+`cut-teardown-tests` · Task · enhancement, landing · running · Preflight
 
 Decision record: [Sketch](decision-cut-teardown-tests.md)
 
