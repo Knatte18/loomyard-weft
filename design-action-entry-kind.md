@@ -1,6 +1,6 @@
 # The board entry kind action, its operator-only script config and its release rules
 
-`action-entry-kind` · Task · feature, board, config, heddle, docs · starting · Seed-IDE
+`action-entry-kind` · Task · feature, board, config, heddle, docs · starting · Open-IDE
 
 Decision record: [Sketch](decision-action-entry-kind.md)
 
