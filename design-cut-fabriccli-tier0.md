@@ -1,6 +1,6 @@
 # fabriccli: trim the tier0 tests to the guards the package owns
 
-`cut-fabriccli-tier0` · Task · enhancement, fabric · running · Darn-Write
+`cut-fabriccli-tier0` · Task · enhancement, fabric · running · Drift-Verify
 
 Decision record: [Sketch](decision-cut-fabriccli-tier0.md)
 
