@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:49:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:49:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 script-entries
+## S1 script-entries
 
+- 12-23 19:49 board-write by operator: changed S1 script-entries: handle T3 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-23 19:49 board-write by operator: changed T3 script-entries: discussed, record_body_sha256
 - 12-23 19:17 run-start by ly:DOBBY: started the run's first pass
 - 12-23 19:17 board-write by ly:orch: changed T3 script-entries: released, status draft → none, because The operator said yes to starting it on 2026-12-23
