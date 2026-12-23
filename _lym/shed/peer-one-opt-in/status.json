@@ -1,12 +1,11 @@
 {
-  "current_producer": "Raddle-Write",
+  "current_producer": "Raddle-File",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Raddle-Write",
-    "last": "Record-Write → done",
+    "now": "Raddle-File",
+    "last": "Raddle-Write → done",
     "wait": ""
   },
   "history": [
@@ -16,6 +15,35 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/discussion/decision-record.md",
       "at": "2026-12-23T08:45:46Z",
       "started_at": "2026-12-23T08:45:46Z"
+    },
+    {
+      "producer": "Raddle-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/raddle/approval.json",
+      "at": "2026-12-23T14:19:47Z",
+      "started_at": "2026-12-23T13:50:23Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "raddle",
+          "kind": "gate",
+          "start": "2026-12-23T14:17:44.663562585Z",
+          "end": "2026-12-23T14:17:45.399410011Z"
+        },
+        {
+          "gate": "raddle",
+          "kind": "rework",
+          "start": "2026-12-23T14:17:45.811070445Z",
+          "end": "2026-12-23T14:18:27.061725269Z"
+        },
+        {
+          "gate": "raddle",
+          "kind": "gate",
+          "start": "2026-12-23T14:19:45.021547372Z",
+          "end": "2026-12-23T14:19:46.476554205Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {
