@@ -1,6 +1,6 @@
 # Retro script: read the transcripts of every account, and fail when it finds none
 
-`retro-reads-every-account` · Task · enhancement, tools · running · Drift-Baseline
+`retro-reads-every-account` · Task · enhancement, tools · running · Drift-Await
 
 The retro script misses the transcripts of every session that ran under a numbered account, and still exits 0.
 
