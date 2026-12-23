@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:48:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-one-opt-in
+
+- 12-23 07:48 settle by arbiter: decision add: The tasks split from this design wait on farm-faults-are-infra-faults, because The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
+- 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
+- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
+- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
+- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## P2 tenter-out-of-loomyard
 
@@ -68,14 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
 - 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
 - 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
-
-## peer-one-opt-in
-
-- 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
-- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
-- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## T10 test-cut-fault-study
 
