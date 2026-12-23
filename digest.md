@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:33:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:34:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T33 lint-comment-length-and-names
+
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## T32 rust-preset-skills
 
@@ -33,10 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
 - 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
-
-## E3 lint-comment-length-and-names
-
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## U1 septim-memory-test
 
