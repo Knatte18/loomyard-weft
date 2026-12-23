@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:18:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## landing-fabric-cut-redo
+## T3 landing-fabric-cut-redo
 
+- 12-23 07:18 board-write by operator: changed T3 landing-fabric-cut-redo: record_body_sha256; replaced the decision record of T3 landing-fabric-cut-redo
 - 12-23 07:18 settle by ly:orch: decision add: Approved; every part also waits for the fault study, because test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
 - 12-23 07:17 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
