@@ -1,6 +1,6 @@
 # gatecli: share live farm and hub fixtures and fold the tests that repeat a flow
 
-`cut-gatecli-tests` · Task · enhancement, gate, testkit · running · PR-Review
+`cut-gatecli-tests` · Task · enhancement, gate, testkit · landing · Finalize
 
 ## Goal
 
