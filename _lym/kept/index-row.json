@@ -1,0 +1,17 @@
+{
+  "slug": "rewrite-command",
+  "handle": "T7",
+  "title": "Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "723a01c6aa08a35156657bed05934feb267d2ee3",
+  "landing_time": "2026-12-23T16:30:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
