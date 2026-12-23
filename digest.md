@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:45:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:49:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-outputs-agents-guess-at
+
+- 12-23 17:49 settle by ly:RELAY: started an answerer for question #11175 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
+- 12-23 17:34 settle by ly:RELAY: dropped the run-watch item of gate-outputs-agents-guess-at, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 17:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
+- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 
 ## F1 test-cut-fault-study-decisions
 
@@ -80,14 +89,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 16:49 settle by ly:orch: decision add: Merge a moved parent and gate again before a landing fixer starts, because Operator decision (2026-12-23), a yes to proposal 4 of docs/research/retro/retro-20261223-153109/report.md as part of this task, since it changes the same landing code. In scribe-skill-switch a landing fixer spent about 12 minutes on a fault that the parent branch had already fixed.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
-
-## gate-outputs-agents-guess-at
-
-- 12-23 17:34 settle by ly:RELAY: dropped the run-watch item of gate-outputs-agents-guess-at, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 17:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
-- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 
 ## dobby-pass-wave-followup-b9e723
 
