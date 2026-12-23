@@ -1,76 +1,49 @@
-# fabriccore: push, merge, removal and takeover tests cut to outcomes
+# fabriccore: cut push, pull, merge and removal tests to a row per outcome
 
-The rule tables in `internal/fabriccore` held many rows that only pinned a message,
-the order of reads, or an input the rule ignores.
-This change cuts the tables for push, pull, replay, Bolt, origin, merge, landing, removal, teardown, takeover and anchor
-to about one row per outcome.
-A row stays when it guards one of these:
+This trims the tests of `internal/fabriccore` for push, pull, replay, Bolt, the failed-push record, the origin judge
+and targets, ended runs, records reads, merge, landing, removal, teardown, takeover and anchor.
+The tables held rows that varied a message, the order of reads or an input no rule looks at.
+The only change outside test files is a comment in `mergereasons.go`.
 
-- lost work
-- a landing without its checks
-- a push to the wrong place
-- a pair removed while in use
-- a record or run state written wrong
+What a row or a test now has to earn:
 
-Where a flow table and a verdict table ran the same snapshots, one table now checks both.
-Order rows stay only where the order is the guard, such as a tag before a delete or a record written before a merge starts.
-The only production edit is a comment in `mergereasons.go`; no production symbol is added.
+- A row stays for an outcome that guards work, a landing, a push target, a pair in use or a record.
+- Where a flow table and a verdict table ran the same snapshots, one table checks both.
+- A way forward is compared in full only where it tells the operator to discard or force something.
+- A changed message, log line or order of reads can now land without a failing test.
+  Among the tests removed is the one that pinned the merge reasons' wording; callers compare the reasons by constant.
 
-For `internal/fabriccore`, before and after:
+Some functions lose their direct unit test:
+
+- `LandingsByRun` is still reached by `TestMerge_LandsAPairOnItsParentAndHandsTheTipsOver` in `internal/fabricengine`.
+- `MergeEndedEntries` and `WithoutRemovedPairs` are reached by `internal/boardengine/originreconcileflow_test.go`,
+  and `OwedBy` by `internal/webstercli/resetflow_test.go`.
+- `SidesProgressed` is run by `internal/boardengine/pushreplay_integration_test.go`,
+  but no test found asserts its answer.
+- Several functions that only word a message lose their own test.
+
+These tests stay as small tables over pure rules that need no fake:
+`TestMergeFailedPush`, `TestEndedWalkFloor`, `TestFinalizeEntered`, `TestUnifyConflictPaths`, `TestAnchorRules`
+and `TestClassifyEntries`.
+`TestTeardownResult` stays too, since it guards against a failed archive or delete on origin being reported as done.
+
+Figures for `internal/fabriccore`:
 
 | | Before | After |
 |---|---|---|
 | Production lines | 15545 | 15545 |
-| Test lines | 11813 | 10079 |
-| Top-level tests, without `TestMain` | 137 | 123 |
-| Tests run, subtests included | 1730 | 1290 |
-| Git calls in the package's tests | 0 | 0 |
+| Test lines | 11813 | 10105 |
+| Top-level tests | 137 | 123 |
+| Git calls made by the tests | 0 | 0 |
 
-## Removed tests
+To check by hand:
 
-- `TestSquashTrailer`: the squash test in `internal/fabricengine` still reads the trailer.
-- `TestTrackingValues`: the pull test in `internal/fabricengine` runs over an origin that was really rewritten.
-- `TestSidesProgressed` and `TestFlaggedLoopNext`:
-  `TestPairPushLock_PushSendsTheCommitsMadeWhileItWaited` in `internal/fabricengine` runs the push loop.
-- `TestRemoteDivergenceWayForward`: now a subtest of `TestDecideRemoteReset`,
-  which keeps the text that tells the operator to discard work.
-- `TestOtherRunLandings`: `TestHandOverFlows` keeps the row that leaves another run's landing alone.
-- `TestMergeRecord`: the merge flow tables check an attempt that missed a side, a committed merge and an up-to-date one.
-  No row covers only one of the two sides being up to date.
-- `TestClassifyRewrite_ReturnsAnAncestryError`, `TestDecideRemoteReset_ReadErrorIsReturned` and
-  `TestDropLocalActsOn_CountErrorIsReturned`: each checked only that a read error is passed on. Nothing replaces them.
-- `TestLandingsByRun`, `TestTakeoverSlugs`, `TestPendingWayForward` and `TestMergeReasons`:
-  they pinned lists or wording. Nothing replaces them.
-
-These functions no longer have a unit test in this package:
-`SortOwnerArchives`, `CleanupSkippedReasons`, `RemoteWarpSkippedReason`, `TeardownNotice`, `TeardownWayForwards`,
-`TeardownLockRefusal`, `AnchorMoveCommitMessage` and `AnchorWireRule`.
-`ConflictPathVisible` is reached only through `UnifyConflictPaths`, and no row uses a Windows path separator.
-
-## Narrow tests that stay
-
-| Test | What a break would cost |
-|---|---|
-| `TestClassifyEntries` | A live run is torn down, or another machine's run is taken as this one's |
-| `TestEndedWalkFloor` | A run is judged ended from the wrong part of origin's history, and its work is set aside |
-| `TestFinalizeEntered` | A replay drops an ended run's commits |
-| `TestMergeFailedPush` | The failed-push record is written wrong |
-| `TestUnifyConflictPaths` | A conflict in the records is hidden and the merge goes on |
-| `TestTeardownResult` | A failed archive or delete is reported as done, so the pending teardown is lost |
-| `TestAnchorRules` | An anchor move discards edits it did not make, or records are read at the wrong anchor |
-| `TestRunAhead` | Unpushed commits are taken as held on origin |
-| `TestJunctionRules` | Wiring or unwiring replaces or removes a real directory |
-
-These stay as one table each, since no test over real git reaches the rule:
-`TestDescribePushLockHolder`, `TestNewestLandingOf`, `TestLandingShortSHAsByRun` and `TestFailedTeardownSteps`.
-These stay with about one row per outcome:
-`TestChooseOriginTargets`, `TestRecordsReadRules`, `TestRecordsSideLanding`, `TestOriginRecordRules` and `TestPrimaryWeftBranch`.
-
-## To check
-
-- The removed rows were judged by reading, not by breaking the code and seeing which test fails.
-  The tables most worth a second look are `TestMergeFlows`, `TestHandOverFlows`, `TestRemoval` and `TestTeardownChild`.
-- Only this package's tests were run. No other package's code or tests changed.
+- The parent-tips relation in `internal/fabriccore/parenttips_test.go`, `TestFastForwardAndParentTips`:
+  a parent read as equal when it is ahead would let a landing go on top of commits that are not owed landings.
+  Check the `ParentTips` rows; answering equal for an ahead tip made `ParentTips/Ahead` fail.
+- An up-to-date merge read off its record in `internal/fabriccore/mergeflow_test.go`, `TestMergeFlows`:
+  a wrong answer makes a landing record another commit as its own.
+  Check the row `AnUpToDateStartIsReportedOffTheRecord`; it failed with `BothSidesAlreadyUpToDate` broken.
 
 ## Merge danger
 
