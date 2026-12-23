@@ -5,6 +5,7 @@
 Depends on: [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md)
 
 Two gaps left by landing-batch-keeps-place make a waiting run merge the moved parent and run its landing gate again.
+A third gap, left by merge-in-landing-old-commit, makes a landed run report the wrong commit.
 
 ## 1. Paths that still land alone
 
@@ -30,3 +31,13 @@ Code-Bouncer round 2 finding F13 was ruled option (a), but the round passed at i
 - Do the same for a lone gate under the lock in `gateStop`.
 - Hold the parent lock through a farm outage, so no queued run rebases or gates again (operator: hold the lock so the gate need not run again).
 - Reword the place claims in `internal/landingshed/doc.go`, `internal/landingqueue/doc.go` and the batch gate header to match.
+
+## 3. A run's own landing taken for an earlier run's
+
+`ownLandingCommit` in `internal/landingshed/finalize_queue.go` rejects a landing commit
+that the task's tip from before its merge-ins already holds.
+When the task commits after a merge-in, the next merge-in keeps a tip that may hold the run's own landing.
+The run's landing is then rejected, and the parent's head, possibly another run's commit, is reported in its place.
+
+Report the run's own landing commit in that case too, with the smallest change that does it.
+Provenance: merge-in-landing-old-commit, carried review finding `own-landing-rejected-as-earlier-run`.
