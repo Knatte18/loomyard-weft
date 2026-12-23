@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:25:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:26:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## landing-fabric-cut-redo
 
+- 12-23 07:26 settle by ly:orch: decision replace: Split the criteria that span packages, because Criteria that name several packages fit no single part of the split; the decisions are unchanged
 - 12-23 07:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 07:18 board-write by operator: changed T3 landing-fabric-cut-redo: record_body_sha256; replaced the decision record of T3 landing-fabric-cut-redo
 - 12-23 07:18 settle by ly:orch: decision add: Approved; every part also waits for the fault study, because test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
