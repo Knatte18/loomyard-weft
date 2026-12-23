@@ -78,14 +78,26 @@ All six forks returned a report. Findings that several lenses raised are merged.
 
 ## Review rounds
 
-_No rounds yet._
+**Round 1 — approved, 17 findings, none blocking; no decision overturned.**
+
+- F1, a wait on a beam's member is met before its code is in the prime: refused at the write (D3).
+- F2, F3, F16, the runner reads its start conditions and the stop mark again, and goes on where no scope starts (D4, D5).
+- F4, the process ends are named per platform, with Windows through a named job (D4, D5, D10).
+- F5, F6, the config guard covers the editor, and the script's pass as the operator is a stated bound (D2, D6).
+- F7, F8, the board's own rewrites go through on a running or a done action, and a done one refuses edits (D6, D9).
+- F9, F14, F15, untracked files, the pusher's reset and a script's own lym calls are stated (Constraints).
+- F10, a front task that waits on an action is a cycle (D3).
+- F11, the stamp names its script and every release writes it anew (D6).
+- F12, the wait for the re-exec ends after 30 minutes (D5).
+- F13, the stop verb refuses on another machine (D10).
+- F17, three behaviors got a review line (Acceptance criteria).
 
 ## Question ledger
 
 - Do landings wait while a script runs? Resolved: yes, always (D4). Auto-pick: the named commit is then true, and the timeout bounds the wait.
 - What becomes of `landing.deploy`? Resolved: kept (D11). Auto-pick: a different need, and `lym adopt root` relies on it.
 - Which dobby starts an action? Resolved: the prime's (D3). Auto-pick: it runs in the prime and has no project.
-- When is a deploy done? Resolved: once the dobby runs the installed binary (D5). Auto-pick: a task that needs the new version must not start from the old one.
+- When is a deploy done? Resolved: once the dobby runs the installed binary, or 30 minutes after the recorded success with a report that it needs a restart (D5). Auto-pick: a task that needs the new version should not start from the old one, but a busy hub must not block it in silence.
 - Who writes the script config? Resolved: the operator alone (D2). Auto-pick: otherwise an orch at full autonomy could lift the release rule.
 - Does a draft action already hold landings? Resolved: yes (D7). Auto-pick: the hold must stand before the operator releases the deploy.
 - Does a failed action keep its holds? Resolved: yes (D7). Auto-pick: the entry says that what waits stays waiting.
