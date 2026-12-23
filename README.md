@@ -57,12 +57,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 40m<br>40m | gate, farm, config, cwd, docs |
 
-## [P2 Build lym rewrite, the tool that rewrites the comments and docs of a repository](project-rewrite-tool.md) (0)
-
-`rewrite-tool` · Age 10m · Owner `neve`
-
-Five tasks that build one tool; the rewrite of a repository is a single sampler task of its own, filed later with the tool
-
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 6d · Lane `fast` · Owner `neve`

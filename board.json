@@ -1040,26 +1040,6 @@
       "profile": "solid"
     },
     {
-      "id": 3279,
-      "handle": "P2",
-      "slug": "rewrite-tool",
-      "title": "Build lym rewrite, the tool that rewrites the comments and docs of a repository",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "loom",
-        "shuttle",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Five tasks that build one tool; the rewrite of a repository is a single sampler task of its own, filed later with the tool",
-      "body": "",
-      "created": "2026-12-23T14:49:52Z",
-      "revised": "2026-12-23T14:49:52Z"
-    },
-    {
       "id": 3280,
       "handle": "T7",
       "slug": "rewrite-command",
