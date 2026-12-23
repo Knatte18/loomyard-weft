@@ -108,8 +108,7 @@
       ],
       "recipe": "darn",
       "depends_on": [
-        "gate-outputs-agents-guess-at",
-        "remove-webster"
+        "gate-outputs-agents-guess-at"
       ],
       "touches": [
         "internal/websterengine",
@@ -247,31 +246,6 @@
       "released": "2026-12-20T10:44:12Z",
       "profile": "solid",
       "project": "unattended-nights"
-    },
-    {
-      "id": 3255,
-      "handle": "T20",
-      "slug": "cut-fabriccore-push-merge",
-      "title": "fabriccore: trim the push, pull, Bolt, merge, removal, teardown and takeover tables",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Parts C2 and C3 of D11, one part by the operator's decision of ten parts, over the helper file of cut-fabriccore-small-tables. Of D7 it builds the push, pull, replay, Bolt, failed-push record, origin judge and targets, ended runs and records reads, and the merge, landing, removal, teardown, takeover and anchor tables. TestPlanBoltSquash, TestCheckSquashedChain, TestBoltSquashRule and TestRealignVerdict keep their names.\nDelivers: These tables hold a row per outcome that guards a risk, and the package's cut is whole.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 650 changed lines)\n\n\n## Changes to D2\n\n`docs/research/test-cut-fault-study.md` measured the earlier cuts and keeps the rule in D2 with these two additions.\nThey win over D2 and over any fate of a test that the record gives under it.\n\n1. D2 has a fifth risk: a record or a run state is written wrong.\n   A narrow test that alone guards against that stays, or its assertion moves into a kept flow.\n2. A refusal is judged once per verb that must make it, not once per rule:\n   a table over the pure rule does not show that a verb asks it.\n   Before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb.\n   When a fake loses a field, do so for every test that set the field.\n\nWhere nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.\n",
-      "status": "done",
-      "created": "2026-12-23T07:38:25Z",
-      "revised": "2026-12-23T15:48:00Z",
-      "released": "2026-12-23T07:38:25Z",
-      "profile": "light",
-      "project": "test-cut",
-      "discussed": true,
-      "record_body_sha256": "330d5d487dfa76f0b0766b0b3d99be3893a3426fc1a71e73261e2127594c3827"
     },
     {
       "id": 3259,
@@ -554,45 +528,6 @@
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
-      "id": 3282,
-      "handle": "T9",
-      "slug": "remove-webster",
-      "title": "Remove Webster and build every plan with Weaver",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "webster",
-        "weaver",
-        "loom",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/websterengine",
-        "internal/webstercli",
-        "internal/webstercore",
-        "internal/weaverengine",
-        "internal/loomcli/wiring.go",
-        "internal/loomshed/webster.go",
-        "internal/shedadapters/webster.go",
-        "internal/battencli",
-        "internal/fabriccli/merge_verbs.go",
-        "contracts/stencils/webster",
-        "contracts/specs/webster-spec.md"
-      ],
-      "isolated": false,
-      "brief": "Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests.",
-      "body": "## Wanted (operator, 2026-12-23)\n\nRemove Webster.\nEvery plan is built with Weaver, which has been the shipped default implementer since 2026-12-10.\nWeaver behaves as before.\n\n## Move first\n\nWeaver and other parts of lym still use some code in the webster packages.\nFind it from the imports of `internal/websterengine`, `internal/webstercore` and `internal/webstercli` outside those three.\n\n- What only Weaver uses moves into `internal/weaverengine`:\n  among it the git seam, the run directories, the state reads and the rename tooling check.\n- What another part of lym uses moves to the existing package that owns the subject,\n  such as `ParseVerifyFailures` and its failure kinds to `internal/failuretrace` or beside it.\n- Make no new package and no shared layer: with one implementer there is nothing to share.\n- Move a declaration with `lym quarry move`, and move a test only with the code it tests.\n\n`internal/runplan`, `internal/batcher`, `internal/verifytree` and `internal/gatefixer` stay where they are.\nIn them, remove only what nothing but Webster called.\n\n## Then remove\n\n- The three webster packages with their tests, and the `lym webster` command.\n- Webster's row builder, adapter, wiring, overview, run-in-flight check, reports and token counting outside those packages.\n- The choice between implementers: the `arras.implementer` key, the guard for a run with two implementers,\n  and the profile and recipe settings that name an implementer.\n  A hub config that still holds the key or a `webster.yaml` must load,\n  and `lym config reconcile` removes both, as it does for other retired keys and modules.\n- Webster's stencils, spec, agent role, board label and glossary terms, Merriam among them,\n  and every mention in shipped texts, recipes and docs.\n  A stencil that Weaver or a gate fixer also renders stays, under a name without `webster`.\n- The gate key `webster-fix`, when nothing but Webster reads it.\n  The gate key `webster` stays in use: Weaver's `verify_gate` names it, and loomyard's own `gate.yaml` sets its tiers.\n  Give it a name without `webster`.\n  A hub whose `gate.yaml` or `weaver.yaml` holds the old name must keep its own tiers, or be refused with the new name;\n  it must never fall back to the shipped, narrower gate without a word.\n\nReports under `docs/research/` and `docs/benchmarks/`, and recorded test data, stay as they are.\nA finished run that Webster built needs no reader any more.\n\n## Limits\n\n- The change removes code; it adds none beyond what the moves and the retired keys need.\n- Write no new test for something being gone. The compiler, the lint tests and Weaver's own tests show what is missing.\n- Change no behaviour of Weaver, the gates or landing on the way, and repair nothing else you find; report it.\n- Stop and ask the parent when Weaver turns out to need more than about 1,500 lines of Webster's production code,\n  or when a rule that guards a run's work exists only in Webster and Weaver has nothing in its place.\n- Once built, search the repository for `webster` and `merriam` in any case and account for every hit left.\n",
-      "status": "done",
-      "created": "2026-12-23T15:31:00Z",
-      "revised": "2026-12-23T15:31:00Z",
-      "released": "2026-12-23T15:31:02Z",
-      "profile": "solid",
-      "project": "test-cut"
-    },
-    {
       "id": 3284,
       "handle": "F1",
       "slug": "test-cut-fault-study-decisions",
@@ -623,9 +558,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "remove-webster",
-        "dobby-pass-wave-followup-ac39a7",
-        "cut-fabriccore-push-merge"
+        "dobby-pass-wave-followup-ac39a7"
       ],
       "touches": [
         "internal/secretpath",
@@ -655,9 +588,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "remove-webster"
-      ],
+      "depends_on": [],
       "touches": [
         "tools/retro",
         "contracts/stencils/retro"
@@ -686,7 +617,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "remove-webster",
         "landing-solo-paths-and-outage"
       ],
       "touches": [

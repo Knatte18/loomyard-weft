@@ -2,8 +2,6 @@
 
 `retro-reads-every-account` · Task · enhancement, tools · starting · Worktree-Create
 
-Depends on: [`remove-webster`](design-remove-webster.md)
-
 The retro script misses the transcripts of every session that ran under a numbered account, and still exits 0.
 
 ## What was seen

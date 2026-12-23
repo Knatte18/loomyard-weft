@@ -2,7 +2,7 @@
 
 `secret-files-in-code-commits` · Task · enhancement, fabric
 
-Depends on: [`remove-webster`](design-remove-webster.md), [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md), [`cut-fabriccore-push-merge`](design-cut-fabriccore-push-merge.md)
+Depends on: [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md)
 
 ## Seen
 
