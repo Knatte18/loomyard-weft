@@ -1,0 +1,15 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "83ebeed8793428b8d94ea59c667b837d025311cd",
+  "added_decisions": [
+    {
+      "title": "Approved; every part also waits for the fault study",
+      "digest": "33557830ca2f18ebaeecd25a01f327c8420570038dba066857391438be95a689"
+    },
+    {
+      "title": "Ten parts in place of fifteen",
+      "digest": "bd79c897293d287c24bc670bdcafef4d924aac1e4ce9c115b3c8e9dc26dedd31"
+    }
+  ]
+}
