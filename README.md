@@ -69,16 +69,15 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T17 | **Driver liveness record kept fresh during a long tool call** | [`dobby-pass-wave-followup-b9e723`](design-dobby-pass-wave-followup-b9e723.md) | darn · solid | T15 |  |  | 3d<br>1d | dobby, batten |
 
-## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (5)
+## [P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine](project-test-cut.md) (4)
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **Remove Webster and build every plan with Weaver**<br>• Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests. | [`remove-webster`](design-remove-webster.md) | darn · solid | landing · Finalize | neve | `A [1]` | 1h<br>1h | webster, weaver, loom, shed |
-| T20 | **fabriccore: trim the push, pull, Bolt, merge, removal, teardown and takeover tables** | [`cut-fabriccore-push-merge`](design-cut-fabriccore-push-merge.md)<br>[Sketch](decision-cut-fabriccore-push-merge.md) | darn · light | landing · Finalize | neve | `A [1]` | 9h<br>1h | fabric |
 
 ### Layer A (1)
 
@@ -96,7 +95,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26<br>T6 |  |  | 9h<br>36m | landing |
+| T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26<br>T6 |  |  | 9h<br>37m | landing |
 
 ## [P0 Root: entries under no project](project-root.md) (12)
 
@@ -115,7 +114,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Retro script: read the transcripts of every account, and fail when it finds none**<br>• The retro script misses sessions under numbered accounts and still exits 0 | [`retro-reads-every-account`](design-retro-reads-every-account.md) | darn · light | T9 |  |  | 37m<br>37m | tools |
-| T3 | **Refuse the push of a task branch that adds a secret file**<br>• Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked. | [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md) | darn · solid | T9<br>T15<br>T20 |  |  | 1h<br>1h | fabric |
+| T3 | **Refuse the push of a task branch that adds a secret file**<br>• Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked. | [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md) | darn · solid | T9<br>T15 |  |  | 1h<br>1h | fabric |
 | T6 | **Stop Code-Review from reviewing the change description that Describe writes anew**<br>• Drop the description bullets from the code review rubric, and give Describe the list of changed tests left unrun | [`code-review-skips-description`](design-code-review-skips-description.md) | darn · light | T9<br>T1 |  |  | 37m<br>37m | loom, landing, stencil |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T4<br>T9 |  |  | 3d<br>1h | gate, webster |
 
