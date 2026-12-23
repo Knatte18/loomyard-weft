@@ -1,0 +1,82 @@
+{
+  "session_id": "09c066c2-dd0f-4652-a25f-0d52991da355",
+  "row": "Raddle-Write",
+  "role": "raddle",
+  "model": "claude-opus-5-6",
+  "engine": "claude",
+  "input_tokens": 116,
+  "cache_write_tokens": 712391,
+  "cache_read_tokens": 4493036,
+  "output_tokens": 88408,
+  "cost_usd": 4.23013,
+  "started": "2026-12-23T14:34:11Z",
+  "ended": "2026-12-23T14:43:25Z",
+  "models": [
+    {
+      "model": "\u003csynthetic\u003e",
+      "input_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "model": "claude-opus-5-6",
+      "input_tokens": 50,
+      "cache_write_tokens": 187066,
+      "cache_read_tokens": 2209919,
+      "output_tokens": 42678,
+      "cost_usd": 2.2310738
+    },
+    {
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 66,
+      "cache_write_tokens": 525325,
+      "cache_read_tokens": 2283117,
+      "output_tokens": 45730,
+      "cost_usd": 1.9990562
+    }
+  ],
+  "forks": [
+    {
+      "id": "agent-a219f0d2c5c5244c3.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 18,
+      "cache_write_tokens": 99554,
+      "cache_read_tokens": 511201,
+      "output_tokens": 9148,
+      "cost_usd": 0.3915211
+    },
+    {
+      "id": "agent-a4c07af2576309117.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 16,
+      "cache_write_tokens": 148344,
+      "cache_read_tokens": 596388,
+      "output_tokens": 11354,
+      "cost_usd": 0.5440708
+    },
+    {
+      "id": "agent-a9634849b3d5da378.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 16,
+      "cache_write_tokens": 127502,
+      "cache_read_tokens": 583672,
+      "output_tokens": 12052,
+      "cost_usd": 0.49767419999999996
+    },
+    {
+      "id": "agent-ae4c11119af514c6e.jsonl",
+      "role": "raddle-subagent",
+      "model": "claude-sonnet-5-6",
+      "input_tokens": 16,
+      "cache_write_tokens": 149925,
+      "cache_read_tokens": 591856,
+      "output_tokens": 13176,
+      "cost_usd": 0.5657901000000001
+    }
+  ]
+}
