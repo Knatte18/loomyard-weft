@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:21:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:21:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-fabriccli-flows
 
+- 12-23 16:21 settle by ly:RELAY: relayed the answerer's answer to question #11126 to ly:cut-fabriccli-flows:darn, because the answerer answered within the run's records
 - 12-23 16:21 settle by ly:RELAY: batched the held-turn notice #11127 of ly:cut-fabriccli-flows:darn, because an answerer works on its question #11126
 - 12-23 16:21 settle by ly:RELAY: started an answerer for question #11126 from ly:cut-fabriccli-flows:darn, because an answerer reads the run's records before its question reaches the orch
 - 12-23 16:18 run-start by ly:DOBBY: started the run's first pass
