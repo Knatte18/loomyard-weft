@@ -7,5 +7,6 @@
       "title": "Merge a moved parent and gate again before a landing fixer starts",
       "digest": "16c72f2115546412f711d98403923be300098836ae1083e45029ccabde0c0903"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
