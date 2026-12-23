@@ -1,0 +1,649 @@
+diff --git a/internal/runplan/partition.go b/internal/runplan/partition.go
+index d7c4b7f55..1ef68dc84 100644
+--- a/internal/runplan/partition.go
++++ b/internal/runplan/partition.go
+@@ -5,6 +5,7 @@ package runplan
+ import (
+ 	"errors"
+ 	"fmt"
++	"slices"
+ 	"sort"
+ 	"strings"
+ 
+@@ -64,6 +65,61 @@ func MapPartition(plan *planparser.Plan, partition []PartitionBatch, wayForward
+ 	return nil, fmt.Errorf("%w: %s; way forward: %s", ErrPartitionMismatch, strings.Join(problems, "; "), wayForward)
+ }
+ 
++// KeepBegunBatches splits plan along the batches st has begun.
++// kept is st's recorded batches up to the last one with a batch record, each with its recorded profile and estimate.
++// rest is the plan's cards no kept batch holds, in plan order, so a card added, removed or moved there is accepted.
++// problem is empty when the kept batches can stay as recorded, and kept and rest are nil otherwise.
++// It names each kept batch whose cards the plan no longer holds under their recorded ids.
++// When there is none, it names a kept card that now depends on a card of rest.
++func KeepBegunBatches(plan *planparser.Plan, st *State) (kept []batcher.Batch, rest []planparser.Card, problem string) {
++	keptCount := 0
++	for i, pb := range st.Partition {
++		if st.Batches[cardIDNumber(pb.Cards[0])] != nil {
++			keptCount = i + 1
++		}
++	}
++
++	cardsByID := make(map[string]planparser.Card, len(plan.Cards))
++	for _, c := range plan.Cards {
++		cardsByID[CardID(c)] = c
++	}
++	held := make(map[string]bool)
++	var changed []string
++	for _, pb := range st.Partition[:keptCount] {
++		batch := batcher.Batch{Profile: pb.Profile, Estimate: pb.Estimate, Breakdown: pb.Breakdown}
++		for _, id := range pb.Cards {
++			if c, ok := cardsByID[id]; ok {
++				batch.Cards = append(batch.Cards, c)
++				held[id] = true
++			}
++		}
++		if now := BatchCardIDs(batch); !slices.Equal(now, pb.Cards) {
++			nowText := "no longer in the plan"
++			if len(now) > 0 {
++				nowText = "[" + strings.Join(now, ", ") + "]"
++			}
++			changed = append(changed, fmt.Sprintf("batch %d recorded [%s], plan now %s", cardIDNumber(pb.Cards[0]), strings.Join(pb.Cards, ", "), nowText))
++		}
++		kept = append(kept, batch)
++	}
++	if len(changed) > 0 {
++		return nil, nil, strings.Join(changed, "; ")
++	}
++
++	for _, c := range plan.Cards {
++		if !held[CardID(c)] {
++			rest = append(rest, c)
++		}
++	}
++	for _, batch := range kept {
++		if dependant, dependency, found := batcher.UnmetDependency(plan, batch.Cards, rest); found {
++			number, _ := BatchIdentity(batch)
++			return nil, nil, fmt.Sprintf("batch %d card %s now depends on card %s, which runs after it", number, CardID(dependant), CardID(dependency))
++		}
++	}
++	return kept, rest, ""
++}
++
+ // FindBatch returns the batch in batches whose number matches number.
+ // When none matches, it returns an error ending in wayForward, the caller's way to list the run's batches.
+ func FindBatch(batches []batcher.Batch, number int, wayForward string) (batcher.Batch, error) {
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index 8328b8a6c..1c31bf953 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -81,9 +81,12 @@
+ // The open batch then continues from its last attempt, which a crash never resets.
+ //
+ // A call that finds a stop record re-enters it.
+-// The recorded partition is mapped onto the plan, which refuses a plan that lost or gained a card,
+-// and the plan baseline is restamped, so an edit to a card carries into the next attempt.
+-// A needs-parent stop starts again on the rung that asked, and a verify stop runs the verify again.
++// The begun batches stay as recorded, and the plan's other cards, those added since included, are batched after them.
++// A plan that changes the card set of a begun batch, or the text of a done batch's card, is refused.
++// So is one in which a card of a kept batch depends on a card outside the kept batches.
++// The plan baseline is restamped, so an edit to a card not yet built carries into the next attempt.
++// A needs-parent stop starts again on the rung that asked.
++// A verify stop runs the verify again, after the batches of any card added since.
+ // An attempt may ask for a drift amendment over a failing drift gate.
+ // The needs-parent stop it leaves refuses until the parent records one.
+ // The refusal comes before the restamp and starts nothing.
+@@ -91,8 +94,12 @@
+ // and that the gates judge the tree before it asks the parent again.
+ // A stopped batch whose checks and batch gates pass at HEAD is recorded done with no spawn.
+ // A row with gate entries of its own never takes that path.
+-// Any other stopped batch, or a verify that fails again, gets one attempt or fixer on the last rung.
++// Any other stopped batch gets one attempt on the last rung.
++// A verify re-entered with no card left to build that fails again gets one fixer on the last rung.
+ // The stop record is cleared the moment a batch is recorded done or the verify passes.
++// A verify stop re-entered over a plan with cards still to build is cleared too.
++// The fixers that ran before it still count toward the ladder,
++// so a verify that fails after those cards stops the row when every rung is spent.
+ //
+ // Reset starts a run over for `lym weaver reset`.
+ // It refuses while the run lock is held, over a state with no begun batch, and during a merge.
+diff --git a/internal/weaverengine/reentry_test.go b/internal/weaverengine/reentry_test.go
+index bd5f0c8cf..a55d599d5 100644
+--- a/internal/weaverengine/reentry_test.go
++++ b/internal/weaverengine/reentry_test.go
+@@ -1,7 +1,7 @@
+ // reentry_test.go pins how a call of Run re-enters a stop:
+ // the stopped batch recorded done with no spawn, and the attempt or fixer on the last rung.
+ // It also pins the needs-parent step and the drift a batch hands to the parent.
+-// It pins the verify and a plan that no longer matches the recorded partition.
++// It pins the verify and a plan whose cards changed since the partition was recorded.
+ 
+ package weaverengine_test
+ 
+@@ -242,29 +242,116 @@ func TestRun_Reentry(t *testing.T) {
+ 		}
+ 	})
+ 
++	failed := attemptScript{report: runplan.Report{Status: runplan.ReportStatusFailed}}
++	removeCard := func(t *testing.T, fx *runFixture, name string) {
++		t.Helper()
++		if err := os.Remove(filepath.Join(fx.deps.Geom.PlanDir, name)); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 	planEdits := []struct {
+-		name  string
+-		slugs []string
++		name string
++		// scripts are the attempts of the call that stops, over a plan of the cards one and two, a batch each.
++		scripts []attemptScript
++		// failVerify makes the plan-level verify of that call fail until the row stops on it.
++		failVerify bool
++		// fixCommit is the subject of the commit the first verify fixer makes, empty for none.
++		fixCommit string
++		stop      string
++		edit      func(t *testing.T, fx *runFixture)
++		// wantRefusal lists what the re-entry's refusal names; empty expects a done run of wantBatches batches.
++		wantRefusal []string
++		wantBatches int
++		// wantStarted is how many strands the re-entry starts.
++		wantStarted int
+ 	}{
+-		{"LostARecordedCard", []string{"one"}},
+-		{"GainedAnUnrecordedCard", []string{"one", "two", "three"}},
++		{
++			name:        "AddedCardAfterAVerifyStopIsBuilt",
++			scripts:     []attemptScript{{commit: true}, {commit: true}},
++			failVerify:  true,
++			fixCommit:   "fix: repair before the added card",
++			stop:        "plan-level verify",
++			edit:        func(t *testing.T, fx *runFixture) { rewritePlan(t, fx, "one", "two", "three") },
++			wantBatches: 3,
++			wantStarted: 1,
++		},
++		{
++			name:        "AddedCardAfterABatchStopIsBuilt",
++			scripts:     []attemptScript{{commit: true}, failed, failed, failed},
++			stop:        "batch 02-two",
++			edit:        func(t *testing.T, fx *runFixture) { rewritePlan(t, fx, "one", "two", "three") },
++			wantBatches: 3,
++			wantStarted: 1,
++		},
++		{
++			name:    "LostUnbegunCardIsDropped",
++			scripts: []attemptScript{failed, failed, failed},
++			stop:    "batch 01-one",
++			edit: func(t *testing.T, fx *runFixture) {
++				rewritePlan(t, fx, "one")
++				removeCard(t, fx, "02-two.md")
++			},
++			wantBatches: 1,
++		},
++		{
++			name:    "LostBegunCardIsRefused",
++			scripts: []attemptScript{{commit: true}, failed, failed, failed},
++			stop:    "batch 02-two",
++			edit: func(t *testing.T, fx *runFixture) {
++				rewritePlan(t, fx, "other", "two", "three")
++				removeCard(t, fx, "01-one.md")
++			},
++			wantRefusal: []string{"batch 1 recorded [01-one], plan now no longer in the plan", "put the plan's card set", "lym weaver reset", "re-step the row"},
++		},
++		{
++			name:       "EditedDoneCardIsRefused",
++			scripts:    []attemptScript{{commit: true}, {commit: true}},
++			failVerify: true,
++			stop:       "plan-level verify",
++			edit: func(t *testing.T, fx *runFixture) {
++				rewritePlan(t, fx, "one", "two", "three")
++				path := filepath.Join(fx.deps.Geom.PlanDir, "01-one.md")
++				if err := os.WriteFile(path, []byte(readFile(t, path)+"\nAn edit to built work.\n"), 0o644); err != nil {
++					t.Fatal(err)
++				}
++			},
++			wantRefusal: []string{"the plan edits card(s) 01-one whose work is already built", "lym weaver reset", "re-step the row"},
++		},
+ 	}
+ 	for _, tt := range planEdits {
+-		t.Run("PlanThatChangedItsCardSetRefusesNamingBothWaysForward_"+tt.name, func(t *testing.T) {
++		t.Run("PlanThatChangedItsCardSet_"+tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			fx := newRunFixture(t, 1, "one", "two")
+-			stopFirstBatch(t, fx)
+-			rewritePlan(t, fx, tt.slugs...)
+-			if !slices.Contains(tt.slugs, "two") {
+-				if err := os.Remove(filepath.Join(fx.deps.Geom.PlanDir, "02-two.md")); err != nil {
+-					t.Fatal(err)
++			fx.runner.scripts = tt.scripts
++			fx.fixer.scripts = []fixerScript{{commit: tt.fixCommit}}
++			if tt.failVerify {
++				for range 8 {
++					fx.verify.scripts = append(fx.verify.scripts, verifyScript{failing: "TestBroken"})
+ 				}
+ 			}
++			requireStuck(t, mustRun(t, fx), tt.stop)
++			fx.verify.scripts = fx.verify.scripts[:min(len(fx.verify.scripts), len(fx.verify.calls))]
++			started := len(fx.runner.specs)
++			first := *fx.loadState().Batches[1]
++			tt.edit(t, fx)
+ 
+-			requireStuck(t, mustRun(t, fx), "put the plan's card set back as the recorded partition holds it", "lym weaver reset", "re-step the row")
++			result := mustRun(t, fx)
+ 
+-			if len(fx.runner.specs) != 3 {
+-				t.Errorf("strands started = %d; want no attempt over a plan that does not match", len(fx.runner.specs))
++			if got := len(fx.runner.specs) - started; got != tt.wantStarted {
++				t.Errorf("strands started by the re-entry = %d; want %d", got, tt.wantStarted)
++			}
++			if len(tt.wantRefusal) > 0 {
++				requireStuck(t, result, tt.wantRefusal...)
++				return
++			}
++			requireDone(t, result, tt.wantBatches)
++			summary := readFile(t, filepath.Join(fx.deps.Geom.RunDir, "summary.md"))
++			if !strings.Contains(summary, tt.fixCommit) {
++				t.Errorf("summary.md lacks the fixer's commit %q:\n%s", tt.fixCommit, summary)
++			}
++			st := fx.loadState()
++			if got := st.Batches[1]; got.StartSHA != first.StartSHA || !slices.Equal(got.Cards, first.Cards) || st.Stop != nil {
++				t.Errorf("batch 1 = %+v, Stop = %+v; want the begun batch %+v kept and the stop cleared", *got, st.Stop, first)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index f779c7ccc..7e394ddf1 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -20,9 +20,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+-// reentryWayForward is the way forward of a plan whose card set no longer matches the partition a stopped run recorded.
+-const reentryWayForward = "put the plan's card set back as the recorded partition holds it, or run lym weaver reset to start the run over from the plan it started with"
+-
+ // begunBatchWayForward is the way forward of a plan that no longer allows a begun batch to run as it was begun.
+ const begunBatchWayForward = "put the plan's card set and the begun cards' refs back as the batch was begun with them, or run lym weaver reset to start the run over from the plan it started with"
+ 
+@@ -111,6 +108,9 @@ func stopRecordedStrands(deps RunDeps, st *State) (stopCause string, err error)
+ }
+ 
+ // resumeAttempts resumes every attempt recorded in flight with no outcome, one after another.
++// With one to resume, it first records in st the partition plan now runs as.
++// It then refuses a plan that changes a begun batch's card set or a done batch's card text.
++// It also refuses one in which a card of a kept batch depends on a card outside the kept batches.
+ func resumeAttempts(deps RunDeps, st *State) (stopCause string, err error) {
+ 	var open []*AttemptState
+ 	for _, attempt := range st.Attempts {
+@@ -125,6 +125,12 @@ func resumeAttempts(deps RunDeps, st *State) (stopCause string, err error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
++	if _, err := keepBegunBatches(deps, st, plan); err != nil {
++		return "", err
++	}
++	if err := checkDoneCardsUnedited(deps, plan, st); err != nil {
++		return "", err
++	}
+ 	for _, attempt := range open {
+ 		if cause, err := resumeAttempt(deps, st, plan, attempt); err != nil || cause != "" {
+ 			return cause, err
+@@ -386,10 +392,13 @@ func checkDriftAmended(deps RunDeps, st *State) error {
+ // reenter decides where a call that finds a recorded stop starts again.
+ // A needs-parent stop that awaits a drift amendment is refused until the parent has recorded one since the stop.
+ // The refusal starts nothing and leaves the plan baseline as it was.
+-// It then maps the recorded partition onto the plan and restamps the plan baseline,
++// It then keeps the begun batches, batches the plan's other cards again and restamps the plan baseline,
+ // so an edit to a card's text, the stopped batch's included, carries into the next attempt.
+-// A plan that lost a recorded card or gained an unrecorded one is refused with reentryWayForward.
+-// A verify stop returns the verify as next, and a needs-parent stop returns the asking batch and rung.
++// A plan that changes the card set of a begun batch, or the text of a done batch's card, is refused.
++// So is one in which a card of a kept batch depends on a card outside the kept batches.
++// A verify stop returns the verify as next, unless the plan holds a card not yet built:
++// the stop is then cleared, and the run goes on from its next begin.
++// A needs-parent stop returns the asking batch and rung.
+ // A batch stop is checked at HEAD.
+ // A stopped batch whose post-batch checks and gates pass is recorded done with no spawn.
+ // A row with gate entries of its own never takes that path.
+@@ -399,20 +408,24 @@ func reenter(deps RunDeps, st *State, plan *planparser.Plan) (reentry, error) {
+ 	if err := checkDriftAmended(deps, st); err != nil {
+ 		return reentry{}, err
+ 	}
+-	batches, err := runplan.MapPartition(plan, st.Partition, reentryWayForward)
++	batches, err := keepBegunBatches(deps, st, plan)
+ 	if err != nil {
+ 		return reentry{}, err
+ 	}
++	if err := checkDoneCardsUnedited(deps, plan, st); err != nil {
++		return reentry{}, err
++	}
+ 	if err := runplan.RestampBaseline(&st.State, geom.PlanDir, geom.RunDir); err != nil {
+ 		return reentry{}, err
+ 	}
+ 
+ 	stop := st.Stop
+-	switch stop.Kind {
+-	case stopKindVerify:
++	if stop.Kind == stopKindVerify {
++		if len(runplan.DoneCards(plan, &st.State)) < len(plan.Cards) {
++			st.Stop = nil
++			return reentry{}, saveRunState(geom, st, false)
++		}
+ 		return reentry{Verify: true}, saveRunState(geom, st, false)
+-	case stopKindNeedsParent:
+-		return reentry{Batch: stop.Batch, Rung: stop.Rung}, saveRunState(geom, st, false)
+ 	}
+ 
+ 	batch, err := runplan.FindBatch(batches, stop.Batch, "the partition the run recorded holds it")
+@@ -429,6 +442,9 @@ func reenter(deps RunDeps, st *State, plan *planparser.Plan) (reentry, error) {
+ 	if err := saveRunState(geom, st, false); err != nil {
+ 		return reentry{}, err
+ 	}
++	if stop.Kind == stopKindNeedsParent {
++		return reentry{Batch: stop.Batch, Rung: stop.Rung}, nil
++	}
+ 
+ 	deviations, reasons, err := checkStoppedBatch(deps, st, plan, record)
+ 	if err != nil {
+@@ -446,13 +462,34 @@ func reenter(deps RunDeps, st *State, plan *planparser.Plan) (reentry, error) {
+ 	return reentry{Batch: stop.Batch, Rung: len(deps.Ladder) - 1}, nil
+ }
+ 
++// keepBegunBatches records in st the partition plan runs as, and returns its batches.
++// Every batch up to the last begun one stays as recorded, and the plan's other cards, added ones included, follow.
++// A plan that changes the card set of a kept batch is refused with ErrPartitionMismatch and leaves st unchanged.
++// So is a plan in which a card of a kept batch depends on a card outside the kept batches.
++// It never saves.
++func keepBegunBatches(deps RunDeps, st *State, plan *planparser.Plan) ([]batcher.Batch, error) {
++	batches, rest, problem := runplan.KeepBegunBatches(plan, &st.State)
++	if problem != "" {
++		return nil, fmt.Errorf("%w: %s; way forward: %s", runplan.ErrPartitionMismatch, problem, begunBatchWayForward)
++	}
++	if len(rest) > 0 {
++		fresh, err := deps.Batcher.Batch(plan, rest, batcher.DiskSizes(deps.Geom.WorktreeRoot), len(batches), batcher.StartBase{})
++		if err != nil {
++			return nil, fmt.Errorf("weaver: batch the cards of plan %s that no batch has begun: %w", plan.Dir, err)
++		}
++		batches = append(batches, fresh...)
++	}
++	runplan.RecordPartition(&st.State, batches)
++	return batches, nil
++}
++
+ // checkStoppedBatch runs the clean-tree check and the shared post-batch checks over a stopped batch's work at HEAD.
+ // The checks read from the batch's recorded start commit, with no renames.
+ // It checks no report's head_sha, since a repair committed after the stop moves HEAD past the last report.
+ // It returns the scope guard's deviations and the reasons the batch does not pass, none when it does.
+ func checkStoppedBatch(deps RunDeps, st *State, plan *planparser.Plan, batch *runplan.BatchState) (deviations, reasons []string, err error) {
+ 	geom := deps.Geom
+-	batches, err := runplan.MapPartition(plan, st.Partition, reentryWayForward)
++	batches, err := runplan.MapPartition(plan, st.Partition, partitionWayForward(deps.ReentryStep))
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+diff --git a/internal/weaverengine/resume_test.go b/internal/weaverengine/resume_test.go
+index 1f39a9572..f67e48ae3 100644
+--- a/internal/weaverengine/resume_test.go
++++ b/internal/weaverengine/resume_test.go
+@@ -108,10 +108,11 @@ func TestRun_Resume(t *testing.T) {
+ 
+ 	t.Run("InFlightAttemptIsFoundByItsReportPathAndItsResultRecorded", func(t *testing.T) {
+ 		t.Parallel()
+-		fx := newRunFixture(t, 1, "one")
++		// The seeded partition holds card one alone, so card two was added to the plan after the crash.
++		fx := newRunFixture(t, 1, "one", "two")
+ 		attempt := fx.seededAttempt(1, "one", 1, 0, "", true)
+ 		fx.seedBegun(1, "one", attempt)
+-		fx.runner.scripts = []attemptScript{{commit: true}}
++		fx.runner.scripts = []attemptScript{{commit: true}, {commit: true}}
+ 		run := fx.startStrand(attempt.ReportPath)
+ 		fx.foundRun(run)
+ 		var deliveredTo []string
+@@ -120,10 +121,10 @@ func TestRun_Resume(t *testing.T) {
+ 			return []string{"## a decision"}, nil
+ 		}
+ 
+-		requireDone(t, mustRun(t, fx), 1)
++		requireDone(t, mustRun(t, fx), 2)
+ 
+-		if len(fx.runner.specs) != 1 {
+-			t.Errorf("strands started = %d; want only the crashed attempt's, with no second agent", len(fx.runner.specs))
++		if len(fx.runner.specs) != 2 {
++			t.Errorf("strands started = %d; want the crashed attempt's and the added card's, with no second agent for card one", len(fx.runner.specs))
+ 		}
+ 		if len(fx.runner.probed) == 0 || fx.runner.probed[0].OutputFiles[0] != attempt.ReportPath || fx.runner.probed[0].Timeout != 45*time.Minute {
+ 			t.Errorf("probed specs = %v; want the probe by the attempt's report path, bounded by attempt_timeout_min", fx.runner.probed)
+@@ -167,20 +168,48 @@ func TestRun_Resume(t *testing.T) {
+ 		})
+ 	}
+ 
+-	t.Run("ProbeErrorStartsNothingAndNamesTheError", func(t *testing.T) {
+-		t.Parallel()
+-		fx := newRunFixture(t, 1, "one")
+-		fx.seedBegun(1, "one", fx.seededAttempt(1, "one", 1, 0, "", true))
+-		fx.runner.probe = func(shuttleengine.Spec) (*shuttleengine.Run, bool, error) {
+-			return nil, false, errors.New("reed state is unreadable")
+-		}
++	startsNothing := []struct {
++		name string
++		// seed saves the state a crash left, with an attempt in flight.
++		seed func(fx *runFixture)
++		want []string
++	}{
++		{
++			name: "ProbeError",
++			seed: func(fx *runFixture) { fx.seedBegun(1, "one", fx.seededAttempt(1, "one", 1, 0, "", true)) },
++			want: []string{"reed state is unreadable", "way forward"},
++		},
++		{
++			name: "EditedDoneCard",
++			seed: func(fx *runFixture) {
++				st := fx.seedBegun(2, "two", fx.seededAttempt(2, "two", 1, 0, "", true))
++				// A recorded hash the card's file does not have stands for an edit made since its batch began.
++				st.Batches[1] = &runplan.BatchState{
++					Slug: "one", Cards: []string{"01-one"}, CardHashes: map[string]string{"01-one": "as-built"},
++					Terminal: true, Status: runplan.DigestStatusDone,
++				}
++				st.Partition = append([]runplan.PartitionBatch{{Cards: []string{"01-one"}}}, st.Partition...)
++				fx.saveSeed(st)
++			},
++			want: []string{"the plan edits card(s) 01-one whose work is already built", "lym weaver reset"},
++		},
++	}
++	for _, tt := range startsNothing {
++		t.Run("StartsNothingAndNamesTheCause_"+tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newRunFixture(t, 1, "one", "two")
++			tt.seed(fx)
++			fx.runner.probe = func(shuttleengine.Spec) (*shuttleengine.Run, bool, error) {
++				return nil, false, errors.New("reed state is unreadable")
++			}
+ 
+-		requireStuck(t, mustRun(t, fx), "reed state is unreadable", "way forward")
++			requireStuck(t, mustRun(t, fx), tt.want...)
+ 
+-		if len(fx.runner.specs) != 0 {
+-			t.Errorf("strands started = %d; want none after a probe error", len(fx.runner.specs))
+-		}
+-	})
++			if len(fx.runner.specs) != 0 {
++				t.Errorf("strands started = %d; want none", len(fx.runner.specs))
++			}
++		})
++	}
+ 
+ 	t.Run("LiveFixerRecordIsAttachedDeliveredToAndAwaited", func(t *testing.T) {
+ 		t.Parallel()
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 5a4dab296..19815b52a 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -273,6 +273,7 @@ func newRunGUID() (string, error) {
+ // It is refused when it names a card the plan no longer holds, or a card of it now depends on an unbuilt one outside it.
+ // It records the partition and re-resolves the plan for the first fresh batch.
+ // It records the batch's card set, card hashes and start commit once, and the records head on the run's first begin.
++// With that record it keeps the summary lines of the verify fixers' commits that precede the batch.
+ // It leaves the stop record alone, which a re-entry's Reentered marking reads, then saves.
+ // It reports finished when no card remains.
+ // A plan conflict is returned as a *runplan.PlanConflictError.
+@@ -358,6 +359,14 @@ func beginBatch(deps RunDeps, st *State) (plan *planparser.Plan, batch batcher.B
+ 			SpawnedAt:  begunAt,
+ 			BegunAt:    begunAt,
+ 		}
++		if len(st.Fixers) > 0 {
++			// The end of this batch moves LastEnd past these commits, so they are read now.
++			lines, err := fixCommitLines(deps, st)
++			if err != nil {
++				return nil, batcher.Batch{}, false, err
++			}
++			st.FixCommits = append(st.FixCommits, lines...)
++		}
+ 	}
+ 	if st.PlanRecordsCommit == "" {
+ 		if st.PlanRecordsCommit, err = deps.RecordsHead(); err != nil {
+@@ -384,6 +393,14 @@ func adoptPlan(deps RunDeps, plan *planparser.Plan, st *State) error {
+ 	if current == st.PlanFingerprint {
+ 		return nil
+ 	}
++	if err := checkDoneCardsUnedited(deps, plan, st); err != nil {
++		return err
++	}
++	return runplan.RestampFingerprint(&st.State, deps.Geom.PlanDir, deps.Geom.RunDir)
++}
++
++// checkDoneCardsUnedited refuses a plan whose text of a card differs from the text its done batch was built from.
++func checkDoneCardsUnedited(deps RunDeps, plan *planparser.Plan, st *State) error {
+ 	edited, err := runplan.EditedDoneCards(plan, &st.State)
+ 	if err != nil {
+ 		return err
+@@ -391,7 +408,7 @@ func adoptPlan(deps RunDeps, plan *planparser.Plan, st *State) error {
+ 	if len(edited) > 0 {
+ 		return fmt.Errorf("weaver: the plan edits card(s) %s whose work is already built; way forward: restore them, or start the run over with `lym weaver reset`, then %s", strings.Join(edited, ", "), stepOrDefault(deps.ReentryStep))
+ 	}
+-	return runplan.RestampFingerprint(&st.State, deps.Geom.PlanDir, deps.Geom.RunDir)
++	return nil
+ }
+ 
+ // runBatch runs the attempts of one begun batch from startRung until it records done or the run must stop.
+diff --git a/internal/weaverengine/run_fixture_test.go b/internal/weaverengine/run_fixture_test.go
+index af8ffc4ad..576899566 100644
+--- a/internal/weaverengine/run_fixture_test.go
++++ b/internal/weaverengine/run_fixture_test.go
+@@ -148,10 +148,17 @@ func (g *fakeGit) CommitsNamedBy(_, prefix string) ([]string, error) {
+ 	return named, nil
+ }
+ 
+-func (g *fakeGit) CommitLog(string, string, string) ([]runplan.CommitLogEntry, error) {
++// CommitLog returns the commits after base up to head, which the fixed-width counter ids order as strings.
++func (g *fakeGit) CommitLog(_, base, head string) ([]runplan.CommitLogEntry, error) {
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
+-	return append([]runplan.CommitLogEntry(nil), g.log...), nil
++	var entries []runplan.CommitLogEntry
++	for _, entry := range g.log {
++		if entry.SHA > base && entry.SHA <= head {
++			entries = append(entries, entry)
++		}
++	}
++	return entries, nil
+ }
+ 
+ // fakeIndex is a planindex.Index that finds nothing wrong; it embeds nil for every method Run never calls.
+diff --git a/internal/weaverengine/state.go b/internal/weaverengine/state.go
+index e32a4bd3c..a9249b3c8 100644
+--- a/internal/weaverengine/state.go
++++ b/internal/weaverengine/state.go
+@@ -39,9 +39,12 @@ type State struct {
+ 	LastEnd string `json:"lastEnd,omitempty"`
+ 	// Fixers records every plan-level verify fixer, in spawn order.
+ 	Fixers []*FixerState `json:"fixers,omitempty"`
++	// FixCommits holds the summary lines of the verify fixers' commits that precede a later batch.
++	FixCommits []string `json:"fixCommits,omitempty"`
+ 	// Stop is the row's last batch, needs-parent or verify stop that has not been moved past.
+ 	// A batch begin leaves it alone, which a re-entry's Reentered marking needs.
+-	// Only a batch recorded done and a passing verify re-run clear it.
++	// A batch recorded done and a passing verify re-run clear it.
++	// So does the re-entry of a verify stop whose plan has since gained a card.
+ 	Stop *StopRecord `json:"stop,omitempty"`
+ }
+ 
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 5c6bbe211..294d3a378 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -449,7 +449,8 @@ func fixerSpec(deps RunDeps, st *State, fixer *FixerState, findings string) (gat
+ // Either list reads `none` when it is empty.
+ // A batch that built a target with another signature than its card declared adds a line naming each such change.
+ // When flaky is non-empty it adds `## Integration suite triage`.
+-// When a verify fixer ran it adds `## Verify gate fixes` with each fixer's findings and its `fix:` commits.
++// When a verify fixer ran it adds `## Verify gate fixes` with each fixer's findings.
++// The fixers' `fix:` commits and departure lines follow them, those made before a later batch included.
+ func writeSummary(deps RunDeps, st *State, flaky []string) error {
+ 	var b strings.Builder
+ 	fmt.Fprintf(&b, "# %s\n\n## Batches\n\n", readPlanTitle(deps.Geom.PlanDir))
+@@ -503,7 +504,7 @@ func writeSummary(deps RunDeps, st *State, flaky []string) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		for _, line := range commits {
++		for _, line := range append(slices.Clone(st.FixCommits), commits...) {
+ 			fmt.Fprintf(&b, "- %s\n", line)
+ 		}
+ 	}
+diff --git a/internal/websterengine/rebaseline.go b/internal/websterengine/rebaseline.go
+index f27ecf03a..bf0840158 100644
+--- a/internal/websterengine/rebaseline.go
++++ b/internal/websterengine/rebaseline.go
+@@ -161,51 +161,9 @@ func rebaselineBatches(deps RebaselineDeps) ([]batcher.Batch, bool, error) {
+ 		return batches, false, CheckBatchOrder(batches, deps.Step)
+ 	}
+ 
+-	keptCount := 0
+-	for i, pb := range st.Partition {
+-		if st.Batches[cardNumberInt(pb.Cards[0])] != nil {
+-			keptCount = i + 1
+-		}
+-	}
+-
+-	cardsByID := make(map[string]planparser.Card, len(plan.Cards))
+-	for _, c := range plan.Cards {
+-		cardsByID[runplan.CardID(c)] = c
+-	}
+-	kept := make(map[string]bool)
+-	var changed []string
+-	var batches []batcher.Batch
+-	for _, pb := range st.Partition[:keptCount] {
+-		batch := batcher.Batch{Profile: pb.Profile, Estimate: pb.Estimate, Breakdown: pb.Breakdown}
+-		for _, id := range pb.Cards {
+-			if c, ok := cardsByID[id]; ok {
+-				batch.Cards = append(batch.Cards, c)
+-				kept[id] = true
+-			}
+-		}
+-		if now := runplan.BatchCardIDs(batch); !slices.Equal(now, pb.Cards) {
+-			nowText := "no longer in the plan"
+-			if len(now) > 0 {
+-				nowText = "[" + strings.Join(now, ", ") + "]"
+-			}
+-			changed = append(changed, fmt.Sprintf("batch %d recorded [%s], plan now %s", cardNumberInt(pb.Cards[0]), strings.Join(pb.Cards, ", "), nowText))
+-		}
+-		batches = append(batches, batch)
+-	}
+-	if len(changed) > 0 {
+-		return nil, false, fmt.Errorf("%w: %s; way forward: restore those cards in the plan, or %s", ErrRebaselineCardSetChanged, strings.Join(changed, "; "), freshRestartSteps(stepOrRun(deps.Step)))
+-	}
+-
+-	var tail []planparser.Card
+-	for _, c := range plan.Cards {
+-		if !kept[runplan.CardID(c)] {
+-			tail = append(tail, c)
+-		}
+-	}
+-	for _, batch := range batches {
+-		if dependant, dependency, found := batcher.UnmetDependency(plan, batch.Cards, tail); found {
+-			return nil, false, fmt.Errorf("%w: batch %d card %s now depends on card %s, which runs after it; way forward: restore those cards in the plan, or %s", ErrRebaselineCardSetChanged, cardNumberInt(runplan.CardID(batch.Cards[0])), runplan.CardID(dependant), runplan.CardID(dependency), freshRestartSteps(stepOrRun(deps.Step)))
+-		}
++	batches, tail, problem := runplan.KeepBegunBatches(plan, &st.State)
++	if problem != "" {
++		return nil, false, fmt.Errorf("%w: %s; way forward: restore those cards in the plan, or %s", ErrRebaselineCardSetChanged, problem, freshRestartSteps(stepOrRun(deps.Step)))
+ 	}
+ 	if len(tail) > 0 {
+ 		tailBatches, err := batchCards(plan, tail, deps.Active, deps.Sizes, len(batches), deps.Base)
