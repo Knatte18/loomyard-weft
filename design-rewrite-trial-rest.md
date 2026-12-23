@@ -2,8 +2,6 @@
 
 `rewrite-trial-rest` · Task · enhancement · running · Sampler-Session
 
-Depends on: [`deploy-for-rewrite-pilot`](design-deploy-for-rewrite-pilot.md)
-
 ## Goal
 
 Finish the pilot of `lym rewrite` with the operator, and end with the settings they approve for the rewrite of the whole repository.
