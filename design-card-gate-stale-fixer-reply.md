@@ -1,6 +1,6 @@
 # Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding
 
-`card-gate-stale-fixer-reply` · Task · bug, gate, webster
+`card-gate-stale-fixer-reply` · Task · bug, gate, weaver
 
 Depends on: [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md)
 
