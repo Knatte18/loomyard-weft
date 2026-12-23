@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:44:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:48:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 rewrite-divide
+
+- 12-23 14:48 board-write by ly:orch: changed T12 rewrite-divide: parked, because The operator asked on 2026-12-23 to park the rewrite tasks so that they do not start
 
 ## T7 repo-rewrite
 
@@ -445,7 +449,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## session-prices-and-spans
 
 - 12-22 15:17 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 14:45 settle by ly:RELAY: closed the user note step-session-prices-and-dcfed26c, because the run moved on from where its agent asked for the operator's step
 
 ## decision-rule-at-describe
 
