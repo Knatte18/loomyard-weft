@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "Outage loop exits (finalize_outage.go gateUntilJudged, failedWithNoFailingRun): which gate results repeat without bound while the parent lock is held? Settle whether any stop that no passage of time mends (runner crash, config refusal, lost prebuilt binary, a persistent farm fault) can enter the loop, and whether a pause or stop request on the run can end it."
+  - "Queue state around the outage (holdPlace, Queue.Hold, batchwait runsDue, fz.join.watch): is the held mark cleared or harmless once a later call judges code, and do joins, watch and a member that leaves during a long pause still behave on the next call, for a lone gate, a batch chain and a bisection prefix?"
+  - "Waiting behind queued runs (finalize_stand.go): for every path that can still land alone (mayLead, landsAtOnce, dropsBeamRecord, decideLead, failed queue read) and every way past standBehindFacts, does the run batch or wait as the record asks? Settle whether two runs can wait on each other or on a run that waits on them, and what the failed outcome set by keepOutOfBatches does to the run's next pass and place in the queue."
+  - "Ending a pass for a moved parent (finalize_moved.go endPassForParent, freeLeaderLock): check it from each caller (pre-verify with no lock, lone gate, batch culprit via failAsCulprit, no lock store, fixer mid-session via fixerEndParentMoved). What queue outcome, lockFreed state and fixer record does each leave, and does the next pass resume the same fixer attempts and pending fix-review findings correctly?"
+  - "Moved-parent decision and bound (parentMoved, parentTipToMerge, movedMergesBeforeFixer): does the tip compared always match what the next lock-free merge brings in and records as MergedTip (ahead, owed, pushes skipped, batch base)? Is every spawn or re-prompt of a fixer covered, and do the counter resets keep a moving parent from delaying the fixer without bound, including across process restarts?"
+  - "Own landing commit (keepTaskTip, taskTipBeforeMergeIns, FirstTip): does FirstTip hold the pre-merge-in tip on every write path, including a landing record written before this change that has a KeptTip and no FirstTip, and a record reused or cleared between tasks of one slug?"
+  - "Claims against code: compare doc.go (both packages), the batch gate header, pattern/PATTERN-landing.md, pattern/PATTERN-daemon-wakeups.md, docs/overview.md, docs/gate-farm.md and the commit messages with what the code does now, including removed text that described behaviour still present and any remaining mention of HaltNoFailingRun, chain reruns or the old halt."
+  - "Tests: do the changed and removed tests in internal/landingshed, internal/shedrun and cmd/lym still assert what their names say, and does each new behaviour (backoff, lock recheck, stand wait ending, moved-parent bound, FirstTip) have a test that fails without it?"
+---
+
+Seeded from the decision record (three gaps plus the parent's added moved-parent decision) and a first read of the source diff.
+The entries are questions to settle, not findings; none has been verified either way.
+The largest new risk surface is the lock now being held or given up in new places, so the loop, wait and pass-restart entries come first.
