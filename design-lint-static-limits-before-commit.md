@@ -1,6 +1,6 @@
 # Check help text length and test counts before a writer commits
 
-`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · draft
+`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn
 
 Depends on: [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md)
 
