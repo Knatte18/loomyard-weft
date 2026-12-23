@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The one open finding, F1, asks whether check may store a peak only for a block that passes, where the board entry says \"a finished block\".\nThe entry does not say whether a block that fails its check counts as finished, so I ruled on how far its words reach: the code stays as it is.\nA worker that crashed or skipped files has a peak too low for the block's bytes, and as the only measurement it would make later blocks pass their target, which the entry rules out.\nA worker that ran on another model would be filed under the wrong model.\nLittle is lost: a failing block that is repaired and checked again passes and is measured then.\nThe command help, the coordinator spec and the change description already state this rule.\nThe ruling leaves no fixer work, the round has no BLOCKING finding, the brief names no refusal and no red gate, and the fixer reports the other six findings fixed.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept rewrite-rate-from-pilot --why \"F1 ruled: only a block that passes its check is measured. A worker that crashed, skipped files or ran on another model has a peak that misstates the block's cost, and a repaired block is measured when it is checked again. No fixer work, no open BLOCKING finding, gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/rewrite-rate-from-pilot/_lym/shed/rewrite-rate-from-pilot/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/rewrite-rate-from-pilot/_lym/shed/rewrite-rate-from-pilot/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step rewrite-rate-from-pilot --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the code as it stands: \"a finished block\" reads as one that passes its check, so check stores no peak for a failing block, and a repaired block is measured when it is checked again."
+    }
+  ]
+}

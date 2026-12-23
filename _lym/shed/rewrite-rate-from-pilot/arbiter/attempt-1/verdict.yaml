@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  The one open finding, F1, asks whether check may store a peak only for a block that passes, where the board entry says "a finished block".
+  The entry does not say whether a block that fails its check counts as finished, so I ruled on how far its words reach: the code stays as it is.
+  A worker that crashed or skipped files has a peak too low for the block's bytes, and as the only measurement it would make later blocks pass their target, which the entry rules out.
+  A worker that ran on another model would be filed under the wrong model.
+  Little is lost: a failing block that is repaired and checked again passes and is measured then.
+  The command help, the coordinator spec and the change description already state this rule.
+  The ruling leaves no fixer work, the round has no BLOCKING finding, the brief names no refusal and no red gate, and the fixer reports the other six findings fixed.
+verbs:
+  - |-
+    lym loom circling accept rewrite-rate-from-pilot --why "F1 ruled: only a block that passes its check is measured. A worker that crashed, skipped files or ran on another model has a peak that misstates the block's cost, and a repaired block is measured when it is checked again. No fixer work, no open BLOCKING finding, gate not red."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the code as it stands: "a finished block" reads as one that passes its check, so check stores no peak for a failing block, and a repaired block is measured when it is checked again.
