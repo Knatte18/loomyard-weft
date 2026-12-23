@@ -79,5 +79,5 @@ _No rounds yet._
 - Auto-pick: a peer's orch mail is untrusted unless named (D10).
 - Auto-pick: the release key is pinned only inside a join (D11).
 - Auto-pick: one slot pool in place of caps per peer (D9).
-- Auto-pick: a WSL machine gets its tailnet status from the logon task's window (D4).
+- Auto-pick: a WSL machine gets its tailnet status from a scheduled task of its own on the Windows host (D4).
 - Auto-pick: today's records read as a role with the same reach (D15).
