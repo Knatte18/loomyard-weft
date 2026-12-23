@@ -59,7 +59,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P2 Build lym rewrite, the tool that rewrites the comments and docs of a repository](project-rewrite-tool.md) (5)
 
-`rewrite-tool` · Age 3m · Owner `neve`
+`rewrite-tool` · Age 4m · Owner `neve`
 
 Five tasks that build one tool; the rewrite of a repository is a single sampler task of its own, filed later with the tool
 
@@ -79,7 +79,7 @@ Five tasks that build one tool; the rewrite of a repository is a single sampler 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T34 | **Check each rewrite worker's model, effort and skills, and prove that only comments changed** | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 10m<br>3m | shuttle, claude, codex, process, stencil |
+| T34 | `parked` **Check each rewrite worker's model, effort and skills, and prove that only comments changed**<br>• **Parked**: operator, 2026-12-23: far too large and too many tests; the plan is cut down and shown to the operator before anything is built | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 10m<br>3m | shuttle, claude, codex, process, stencil |
 
 ### Layer D (1)
 
