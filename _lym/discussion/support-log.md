@@ -72,7 +72,8 @@ _No rounds yet._
 ## Question ledger
 
 - Open, the operator's: is the new machine's opt-in enough? Designed for yes, as the entry says.
-- Open, the parent's: does `machine-start-fa-followup-a9db22` still run? Recorded under Open risks.
+- Answered by the parent: does `machine-start-fa-followup-a9db22` still run?
+  The record's added entry "The queued peer fixes keep their place until this design is approved" says when.
 - Auto-pick: `lym peer join` is the verb, taking over the name of the groundwork verb, which loses its purpose.
 - Auto-pick: the flags say `--send` and `--farm-for`, since the glossary calls the running machine a farm, not a runner.
 - Auto-pick: links form between all opted-in machines, also two that only send, so releases and mail reach both.
