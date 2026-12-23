@@ -4,8 +4,6 @@
 
 Decision record: [Sketch](decision-cut-landing-finalize-flow.md)
 
-Depends on: [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md)
-
 Filed from the Sketch `landing-fabric-cut-redo`.
 
 Takes: Part L1 of D11. Of D3 it builds the five steps of the broad test, the rows steps 1 to 3 replace, and every Finalize, pre-merge and commit-status test no later part names. The shared fixtures move to a helper file. A stand-in row this part empties in docs/research/no-fake-other-modules/loom-landing.md is updated here. The wait D11 gives for tent-out-5-rest is met.

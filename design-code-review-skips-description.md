@@ -2,8 +2,6 @@
 
 `code-review-skips-description` · Task · enhancement, loom, landing, stencil
 
-Depends on: [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md)
-
 Code-Review spends findings on a change description that the Describe row then writes anew.
 
 ## What was seen

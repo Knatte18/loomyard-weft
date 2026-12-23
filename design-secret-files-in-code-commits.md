@@ -2,8 +2,6 @@
 
 `secret-files-in-code-commits` · Task · enhancement, fabric · running · Darn-Write
 
-Depends on: [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md)
-
 ## Seen
 
 Lym refuses a secret file, such as `.env` or `*.pem`, in its own fabric commits and in the commits of a planned batch.

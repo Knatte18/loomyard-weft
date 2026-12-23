@@ -126,35 +126,6 @@
       "profile": "solid"
     },
     {
-      "id": 3214,
-      "handle": "T1",
-      "slug": "landing-solo-paths-and-outage",
-      "title": "Batch the landings that still land alone, and hold the landing lock through a farm outage",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "bug",
-        "landing",
-        "gate",
-        "loom"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/landingshed",
-        "internal/landingqueue",
-        "docs/overview.md"
-      ],
-      "isolated": false,
-      "brief": "Close the two gaps landing-batch-keeps-place left that make waiting runs gate again",
-      "body": "Two gaps left by landing-batch-keeps-place make a waiting run merge the moved parent and run its landing gate again.\nA third gap, left by merge-in-landing-old-commit, makes a landed run report the wrong commit.\n\n## 1. Paths that still land alone\n\nA landing that takes or drops a pull request, and a run whose fixer change its pre-verify did not judge at the task head,\nstill land alone while other live runs wait in the landing queue.\nThe arbiter of landing-batch-keeps-place ruled F5 of round 1 at Code-Bouncer: accept as exceptions the three paths that land alone:\na landing that takes or drops a pull request (`mayLead`, `landsAtOnce` and `dropsBeamRecord` in `internal/landingshed/finalize_batch.go`),\na run whose fixer change pre-verify did not judge at the task head (`decideLead`),\nand a failed landing-queue read in `othersQueued` (`internal/landingshed/finalize_queue.go`).\nThe fixer listed them under 'Remaining solo landings' in `_lym/landing/summary.md`.\n\nTake such landings into a batch, or have them wait behind the queued runs; the plan picks which, per path.\n\n## 2. Hold the lock through a farm outage\n\nlanding-batch-keeps-place bounds its reruns of a batch gate that fails with no failed run (`chainGateReruns`).\nAfter the bound the leader halts, its loop ends, and the next lock holder's `takeBatch` skips the held entry because its owner is not live.\nThat holder gates a new chain without the halted run and lands ahead of it, so the halted run must merge and gate again.\nCode-Bouncer round 2 finding F13 was ruled option (a), but the round passed at its hard cap without building it.\n\n- In the batch rerun loop, drop the `chainGateReruns` cap for a gate that fails with no failed run:\n  keep gating the same chain under the batch's gate mark, with a backed-off wait before each call, until a call judges code or the context ends.\n- Do the same for a lone gate under the lock in `gateStop`.\n- Hold the parent lock through a farm outage, so no queued run rebases or gates again (operator: hold the lock so the gate need not run again).\n- Reword the place claims in `internal/landingshed/doc.go`, `internal/landingqueue/doc.go` and the batch gate header to match.\n\n## 3. A run's own landing taken for an earlier run's\n\n`ownLandingCommit` in `internal/landingshed/finalize_queue.go` rejects a landing commit\nthat the task's tip from before its merge-ins already holds.\nWhen the task commits after a merge-in, the next merge-in keeps a tip that may hold the run's own landing.\nThe run's landing is then rejected, and the parent's head, possibly another run's commit, is reported in its place.\n\nReport the run's own landing commit in that case too, with the smallest change that does it.\nProvenance: merge-in-landing-old-commit, carried review finding `own-landing-rejected-as-earlier-run`.\n",
-      "status": "done",
-      "created": "2026-12-20T08:56:39Z",
-      "revised": "2026-12-23T15:44:23Z",
-      "released": "2026-12-20T10:09:19Z"
-    },
-    {
       "id": 3215,
       "handle": "T4",
       "slug": "gate-outputs-agents-guess-at",
@@ -189,34 +160,6 @@
       "released": "2026-12-20T10:09:22Z"
     },
     {
-      "id": 3218,
-      "handle": "T15",
-      "slug": "dobby-pass-wave-followup-ac39a7",
-      "title": "Recover a stalled hosted pusher inside the dobby",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "fabric"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "touches": [
-        "internal/runpusher",
-        "internal/dobbyengine",
-        "internal/loomcli/pusher.go"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "Since pushers run on goroutines of the dobby, a takeover never ends a stalled hosted holder, and no goroutine stacks of it are kept. Before this change, a stalled pusher process was ended and its stacks kept after an hour. This run accepted the gap: the lock frees only when the dobby restarts. The work: the host keeps a per-target cancel function and a stack dump hook. When the in_process holder record names the same process, endHolder writes runtime.Stack of all goroutines to the stalled stderr file and cancels that target's context before it tries the lock again. A takeover from another process still refuses. First check that every blocking call on the pusher's path honours context cancellation.\n\nThe arbiter of run dobby-pass-wave-c21aa2-decisions left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Choice (a): accept that a stalled hosted pusher keeps its lock until the dobby restarts. The fixer adds a reason constant beside reasonHolderNotEnded in internal/runpusher/run.go saying the stalled pusher runs inside the dobby and a restart of the dobby frees the lock. noteTakeoverFailed writes that reason when endHolder declined to end an in_process holder. The change description's existing sentences on this stay. In-host recovery, choice (b), is not built in this run.\n",
-      "status": "done",
-      "created": "2026-12-20T10:29:56Z",
-      "revised": "2026-12-22T15:23:27Z",
-      "released": "2026-12-20T10:30:34Z",
-      "profile": "solid"
-    },
-    {
       "id": 3219,
       "handle": "T17",
       "slug": "dobby-pass-wave-followup-b9e723",
@@ -229,9 +172,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-wave-followup-ac39a7"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/battenshed",
         "internal/battencli",
@@ -260,9 +201,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "landing-solo-paths-and-outage"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `landing-fabric-cut-redo`.\n\nTakes: Part L1 of D11. Of D3 it builds the five steps of the broad test, the rows steps 1 to 3 replace, and every Finalize, pre-merge and commit-status test no later part names. The shared fixtures move to a helper file. A stand-in row this part empties in docs/research/no-fake-other-modules/loom-landing.md is updated here. The wait D11 gives for tent-out-5-rest is met.\nDelivers: One flow that lands over a real hub with a real gate, and a helper file the later landingshed parts use.\nExports: No production symbol is added.\n\nThe part changes these packages:\n\n- internal/landingshed (about 300 changed lines)\n\n\n## Changes to D2\n\n`docs/research/test-cut-fault-study.md` measured the earlier cuts and keeps the rule in D2 with these two additions.\nThey win over D2 and over any fate of a test that the record gives under it.\n\n1. D2 has a fifth risk: a record or a run state is written wrong.\n   A narrow test that alone guards against that stays, or its assertion moves into a kept flow.\n2. A refusal is judged once per verb that must make it, not once per rule:\n   a table over the pure rule does not show that a verb asks it.\n   Before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb.\n   When a fake loses a field, do so for every test that set the field.\n\nWhere nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.\n",
@@ -558,9 +497,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "dobby-pass-wave-followup-ac39a7"
-      ],
+      "depends_on": [],
       "touches": [
         "internal/secretpath",
         "internal/fabricengine",
@@ -618,9 +555,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "landing-solo-paths-and-outage"
-      ],
+      "depends_on": [],
       "touches": [
         "contracts/stencils/loom/loom-rubric-code-review.md",
         "contracts/stencils/landing/landing-template-describe.md",
