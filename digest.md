@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:09:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:09:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-pr-config
@@ -662,6 +662,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 19:09 board-write by operator: changed T27 cut-landing-pr-config: depends_on; removed T26 cut-landing-gate-queue; removed T9 rewrite-trial
 - 12-23 19:03 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 19:02 board-write by operator: changed T11 cut-gatecli-tests: depends_on; changed T6 farm-skips-run-b-followup-0332a0: depends_on; removed T2 farm-skips-run-beside-farm; removed T3 beam-starts-pr-off; removed T4 rewrite-worker-points
 - 12-23 19:02 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
