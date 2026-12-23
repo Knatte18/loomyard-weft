@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:55:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T13:50:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 scribe-skill-switch
@@ -145,8 +145,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 18:09 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 - 12-22 18:09 settle by ly:orch: hold lift, because Operator 2026-12-22: finish this run on Neve while the farm is away
-- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## tent-out-5-rest
 
@@ -232,8 +230,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:28 settle by ly:orch: goto Plan-Burler-Review, because Operator 2026-12-22: the task must cut test code; the plan needs second deletion cards
 - 12-22 15:28 board-write by operator: replaced the decision record of T16 test-cut-landing-fabric
 - 12-22 15:28 settle by ly:orch: decision add: The change must cut test code: second deletion cards for landingshed, pairteardown, fabriccli and gitrepo, because The task exists because the test code has outgrown the production code. The board entry says to delete the narrow tests that the rows and flows cover and the tests that pin wording or one past finding; it does not ask that every single check of an old test is repeated first. Moving the few checks that matter keeps its Done when, that no rule is left untested.
-- 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## tent-out-3-code-runs
 
@@ -299,8 +295,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:23 settle by ly:orch: cancel --remove, because Operator 2026-12-22: drop it; tenter is being removed from Loomyard, and this run labels starts of the old tenter
 - 12-22 15:23 board-write by operator: changed T11 tenter-start-label-attribution: status halted · Finalize → draft
 - 12-22 15:22 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -365,48 +359,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-22 14:12 board-write by operator: removed T13 model-bench-sonnet-5-6
 - 12-22 13:50 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:39 settle by ly:RELAY: batched the held-turn notice #10713 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
-- 12-22 13:36 settle by ly:RELAY: batched the held-turn notice #10706 of ly:model-bench-sonnet-5-6:darn, because its last question was answered at 2026-12-22T13:35:10Z and it has posted nothing since
-- 12-22 13:35 settle by ly:RELAY: relayed ly:orch's answer to question #10700 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:35 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:34 settle by ly:RELAY: handed question #10700 on to ly:orch, because the answerer escalated: The asker needs the round 2 start signal, which the records reserve to the orch: before each round the run mails ly:orch that both pairs are ready and waits, and "The orch pins account B and tells this run and its sibling to start together" (decision-record.md, "Start signal", lines 45-46; same text in the board entry). Giving it needs a view across runs and of an account (the sibling run model-bench-5-6 and account B's pin). Asker's report to relay: round 2 is ready, model-bench-sonnet-5-6-b1 (Sonnet 5.5) and -b2 (Sonnet 5.6), both on code c06e3ae0b with the records of 0c58d093726, reviewer medium, fan review-code; account B reads 86% used, under the record's 96% stop (line 48); round 1 diffs are saved in its worktree. Round 1, one session each: Sonnet 5.5 366 s, 133 output tokens/s, 37,289 tokens, $1.47; Sonnet 5.6 303 s, 175 output tokens/s, 43,595 tokens, $1.56; no session was queued and both transcripts show only the model asked for. Both judges run after round 2, at the same time.
-- 12-22 13:34 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:34 settle by ly:RELAY: started an answerer for question #10700 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10684 to ly:model-bench-sonnet-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:26 settle by ly:RELAY: handed question #10684 on to ly:orch, because the answerer escalated: The question needs the hub orch: pinning account B on the pairs, sending the start signal to both runs, and either lifting account B's session admission rule or starting anyway. The record gives the pin and the signal to the orch ('The orch pins account B and tells this run and its sibling to start together', decision record line 46; also line 14). It says nothing about the rule that limits how many sessions B admits, and that and the sibling run's state need a view of the account and across runs. The asker reports B at 86% of its week at 14:23 (round stop 96%), B admitting no session now because it has no measured rate and already holds 2 sessions, and pairs model-bench-sonnet-5-6-b1 and -b2 ready with nothing started (prompt sha256 c5cc3337c13f). Please pin B on both pairs, decide on the four simultaneous bench sessions, and send the start signal to ly:model-bench-sonnet-5-6:darn and ly:model-bench-5-6:darn together.
-- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:26 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:26 settle by ly:RELAY: batched the held-turn notice #10688 of ly:model-bench-sonnet-5-6:darn, because an answerer works on its question #10684
-- 12-22 13:25 settle by ly:RELAY: started an answerer for question #10684 from ly:model-bench-sonnet-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:22 board-write by ly:orch: changed T13 model-bench-sonnet-5-6: released, status draft → none, because Operator asked for it now
-- 12-22 13:22 board-write by ly:orch: created T13 model-bench-sonnet-5-6 (task), because The operator wants one bench task per model family, all four models running at once
 
 ## model-bench-5-6
 
 - 12-22 14:11 landing by ly:DOBBY: model-bench-5-6: landed as 4ee68c510d97
 - 12-22 13:54 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 13:51 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:39 settle by ly:RELAY: relayed ly:orch's answer to question #10709 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:39 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:39 settle by ly:RELAY: handed question #10709 on to ly:orch, because the answerer escalated: The asker reports round 1 done and round 2 ready in pairs -b1 and -b2, and waits for the start signal. The decision record's entry `Added after Discussion (parent, 2026-12-22)` says: "Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together." The records do not grant the signal. Giving it needs a view across runs (the readiness of the sibling run `model-bench-sonnet-5-6` and the start of both together), so it is the orch's to send. For the orch, from the asker's message (not checked here): round 1 diffs are committed in f735052ea, not yet tested or judged; round 2 stands on c06e3ae0b with clean trees; B reads 86%, forecast 91%, load 2; the asker asks to be told if a pane is not in view, since each session starts through `lym loom step`.
-- 12-22 13:39 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:38 settle by ly:RELAY: started an answerer for question #10709 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:26 settle by ly:RELAY: relayed ly:orch's answer to question #10680 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:25 settle by ly:RELAY: handed question #10680 on to ly:orch, because the answerer escalated: The run reports that both pairs are ready for round 1 and waits for the start signal; only the orch can give it. The 'Added after Discussion (parent, 2026-12-22)' decision in the decision record says: 'Before each round mail `ly:orch` that both pairs are ready, then wait for the start signal, which goes to both runs together.' Sending the signal needs a view across runs: whether the sibling run model-bench-sonnet-5-6 is also ready. No operator step is asked.
-- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:25 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:25 settle by ly:RELAY: batched the held-turn notice #10685 of ly:model-bench-5-6:darn, because an answerer works on its question #10680
-- 12-22 13:24 settle by ly:RELAY: started an answerer for question #10680 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:22 settle by ly:RELAY: relayed ly:orch's answer to question #10662 to ly:model-bench-5-6:darn, because the orch answered the forward of the question
-- 12-22 13:22 settle by ly:orch: decision add: This run benches Opus 5.6 against 5.5 only, because The operator split the bench per model family and wants all four models started together from one landed task; Sonnet and Opus are not compared.
-- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:22 settle by ly:RELAY: handed question #10662 on to ly:orch, because the answerer escalated: Both parts fall under cases the answerer hands on. 1. Account pins: the question concerns an account and needs a command that changes config. The decision record (line 14, same text in the board entry) says "Pin each bench pair with `lym claude account set B` in it before its first session." The refusal in internal/claudecli/cli.go:158 says "the operator or the hub orch runs" it, so the orch can run it and no operator-only step is involved. The command the asker requests, from the prime: for n in 1 2 3 4 5 6 7 8 9; do env -C /home/knatte/Code/loomyard-LYMHUB/model-bench-5-6-b$n lym claude account set B; done The pairs -b1 to -b9 are as the asker reports them; I did not check that they exist. The asker reports B at 86%, with the stop at 96% (record lines 50-51); I did not read the usage. 2. Python: a design choice the record leaves open, and doubt. The record says the sessions "run through `lym shuttle run --prompt-file` with their own output directory" (line 73) and "Running Python for the grader and the sessions' own small tests is allowed for this task" (line 74). It states neither --interactive nor who runs the grader or from where. internal/shellguard/rows.go:31-32 confirms that an interactive session keeps every interpreter and a run session does not. Starting the six coding sessions with --interactive would use that to get Python past the guard, which is the orch's or operator's call. docs/benchmarks/haiku-5-5.md:16 says its runs were interactive sessions, which bears on the choice for 2a. For 2b the asker proposes that the orch runs the grader from the run's worktree, once against the reference before any coding session and once over the six outputs. Record line 71 requires the check against the reference.
-- 12-22 13:22 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: started an answerer for question #10662 from ly:model-bench-5-6:darn, because an answerer reads the run's records before its question reaches the orch
-- 12-22 13:18 run-start by ly:DOBBY: started the run's first pass
-- 12-22 13:18 board-write by ly:orch: changed T10 model-bench-5-6: released, status draft → none, because Operator 2026-12-22 asked the orch to run this bench
-- 12-22 13:17 board-write by ly:orch: created T10 model-bench-5-6 (task), because Operator 2026-12-22 asked the orch to run a controlled bench of the new models on account B while the other runs stay paused
 
 ## B4 session-span-gaps
 
@@ -423,23 +381,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B2 price-table-lacks-5-6
 
 - 12-22 13:58 board-write by ly:orch: created B2 price-table-lacks-5-6 (note), because Found while benching the 5.6 models, which are now the standard
-
-## heddle-launch-la-followup-a3d1c9
-
-- 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-
-## dobby-pass-wave-c21aa2-decisions
-
-- 12-22 13:17 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:17 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:10 settle by ly:RELAY: dropped the forward of question #10634, because its original is settled
-
-## dobby-pass-wave-followup-a0c69b
-
-- 12-22 13:16 settle by ly:orch: hold: Operator 2026-12-22: stays paused while the farm is down; only the 5.6 model bench runs, because Hold this run by its own entry so the hub pause can be lifted for the bench alone
-- 12-22 13:16 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:10 settle by ly:RELAY: dropped the forward of question #10640, because its original is settled
 
 ## Events with no entry
 
@@ -476,15 +417,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
 - 12-22 13:58 settle by ly:RELAY: mailed ly:orch the triage item with its operator instruction, because the operator verdict of the item's kind
-- 12-22 13:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:24 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:20 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 13:20 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
