@@ -1,0 +1,2575 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 77c17d6a6..998e41668 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -35,7 +35,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/creelengine/verbs.go":           1324,
+ 	"internal/driftengine/verify.go":          1314,
+ 	"internal/fabricengine/destroy.go":        2624,
+-	"internal/fabricengine/pushclassified.go": 1038,
++	"internal/fabricengine/pushclassified.go": 1036,
+ 	"internal/landingshed/finalize.go":        1542,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            1953,
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 3e37999b4..ee08fa17c 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -100,15 +100,15 @@ func main() {
+ 	os.Exit(code)
+ }
+ 
+-// logGitKill logs the outcome of killing a timed-out remote git command.
++// logGitKill logs the outcome of killing a remote git command that timed out or whose call was cancelled.
+ // A non-nil groupErr means git was killed alone,
+ // so a descendant such as git-remote-https may outlive it.
+ func logGitKill(args []string, pid int, groupErr error) {
+ 	if groupErr != nil {
+-		logger.Warn("gitexec: killed only git after its deadline; a descendant may outlive it", "args", args, "pid", pid, "cause", groupErr)
++		logger.Warn("gitexec: killed only git at its deadline or its call's cancel; a descendant may outlive it", "args", args, "pid", pid, "cause", groupErr)
+ 		return
+ 	}
+-	logger.Info("gitexec: killed git's process group after its deadline", "args", args, "pid", pid)
++	logger.Info("gitexec: killed git's process group at its deadline or its call's cancel", "args", args, "pid", pid)
+ }
+ 
+ // run executes args against a fresh root, writing to stdout and stderr, and returns the exit code.
+diff --git a/internal/battencli/inprocess.go b/internal/battencli/inprocess.go
+index 7bab771b6..727d80a51 100644
+--- a/internal/battencli/inprocess.go
++++ b/internal/battencli/inprocess.go
+@@ -81,7 +81,7 @@ func (p *inProcessPass) end() {
+ // The pass leaves the dobby that drives the run alone, since that dobby is its caller.
+ // The pass carries a network gate of its own on its context, whatever gate this process installed.
+ // A pause holds the network calls the pass makes on its own goroutine through it, under its run's pause entry.
+-// A wait there ends when the pass's context ends.
++// A wait there ends when the pass's context ends, and so does a remote git call that runs under it.
+ // A panic of the pass is recovered and logged with its stack.
+ // So is a panic of a goroutine its batten or shed code starts.
+ // The pass then ends its context, writes an error envelope and returns dobbyengine.PassExitPanicked at once.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 4ceb9e604..7a0f0b272 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -289,12 +289,12 @@ var settleEpisodes logger.EpisodeSet
+ 
+ // settleRefusedParent settles the refused parent target t of the hub of prime in this process, pushing nothing.
+ func settleRefusedParent(prime *lymcwd.Location, t runpusher.Target) error {
+-	deps := runpusher.NewDeps(t, fabricengine.PushTiming{})
++	deps := runpusher.NewDeps(context.Background(), t, fabricengine.PushTiming{})
+ 	deps.Parent.HandOver = func(run, owner string) error {
+ 		return pairteardown.HandOverOwnedElsewhere(prime, run, owner, pairteardown.RunPush{})
+ 	}
+ 	if t.Pair {
+-		deps.Parent.Refresh = func() error { return pairteardown.RefreshOwners(prime, t.Slug) }
++		deps.Parent.Refresh = func() error { return pairteardown.RefreshOwners(context.Background(), prime, t.Slug) }
+ 	}
+ 	return runpusher.SettleRefused(context.Background(), t, deps)
+ }
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index ba5d5fddc..ea459fe93 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -432,8 +432,9 @@ func (b *Board) SetStatus(idOrSlug any, status *string) error {
+ // An entry the board does not hold returns an error wrapping ErrTaskNotFound.
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable; a push that failed leaves the commit local.
+ // BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
+-func (b *Board) SetStatusPushed(slug string, status *string) error {
+-	return b.writePushed("board: status of "+slug, "status", func(store *Store) (bool, error) {
++// The pull and the push go through the network gate ctx carries, else the process's, and end with ctx.
++func (b *Board) SetStatusPushed(ctx context.Context, slug string, status *string) error {
++	return b.writePushed(ctx, "board: status of "+slug, "status", func(store *Store) (bool, error) {
+ 		return true, store.SetStatus(slug, status)
+ 	})
+ }
+@@ -448,7 +449,7 @@ func (b *Board) SetStatusPushed(slug string, status *string) error {
+ // An unreachable origin returns an error wrapping ErrOwnerOriginUnreachable; a push that failed leaves the commit local.
+ // BOARD_SKIP_GIT writes board.json with no pull, commit or push, and BOARD_SKIP_PUSH commits with no pull or push.
+ func (b *Board) SetAheadOf(slug string, aheadOf []string) error {
+-	return b.writePushed("board: ahead_of of "+slug, "ahead_of", func(store *Store) (bool, error) {
++	return b.writePushed(context.Background(), "board: ahead_of of "+slug, "ahead_of", func(store *Store) (bool, error) {
+ 		return store.SetAheadOf(slug, aheadOf)
+ 	})
+ }
+@@ -457,8 +458,9 @@ func (b *Board) SetAheadOf(slug string, aheadOf []string) error {
+ // It commits the saved board under message and pushes it before it returns.
+ // what names the write in the refusal returned when the board could not be brought up to date.
+ // A mutate that reports no change saves, renders and commits nothing.
+-func (b *Board) writePushed(message, what string, mutate func(store *Store) (changed bool, err error)) error {
+-	opts := fabricengine.SyncOptions{SkipGit: b.skipGit, SkipPush: b.skipPush, BackoffSleep: b.backoffSleep}
++// The pull and the push go through the network gate ctx carries, else the process's, and end with ctx.
++func (b *Board) writePushed(ctx context.Context, message, what string, mutate func(store *Store) (changed bool, err error)) error {
++	opts := fabricengine.SyncOptions{SkipGit: b.skipGit, SkipPush: b.skipPush, BackoffSleep: b.backoffSleep, Context: ctx}
+ 	bolt := fabricengine.NewBolt(b.boardPath)
+ 	write := func() ([]string, error) {
+ 		store := NewStore(b.boardPath)
+@@ -490,7 +492,7 @@ func (b *Board) writePushed(message, what string, mutate func(store *Store) (cha
+ 		return err
+ 	}
+ 	rec := fabricengine.NewMutations(filepath.Dir(b.boardPath))
+-	result, err := bolt.PullThenCommitWritten(context.Background(), []fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
++	result, err := bolt.PullThenCommitWritten(ctx, []fabricengine.BoltWrite{{Message: message, Write: write}}, rec)
+ 	AppendReplayLosses(b.boardPath, b.eventActor(), rec.TakeReplayLosses())
+ 	if err != nil {
+ 		return err
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index c1cce1811..db555dcfe 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -55,6 +55,7 @@ var ErrPushDeferred = errors.New("board: a held board lock deferred the push of
+ // A Bolt that cannot be brought level returns an error naming the detail.
+ // The pull goes through the pause gate ctx carries, else the process's,
+ // and a wait there that the carried gate's context ends returns that context's error.
++// The end of the context also ends a remote git call that runs under it.
+ func PullBolt(ctx context.Context, boardDir string) error {
+ 	skip := ApplySkipEnv(Config{})
+ 	if skip.SkipGit || skip.SkipPush {
+@@ -123,6 +124,7 @@ type OwnerRequest struct {
+ 	BeforePush func()
+ 	// Context carries the network gate the write's pull and pushes go through, ahead of the process's; nil carries none.
+ 	// A wait there that the carried gate's context ends fails the write with that context's error.
++	// The end of the context also ends a remote git call that runs under it.
+ 	Context context.Context
+ }
+ 
+diff --git a/internal/boardengine/pushreplayflow_test.go b/internal/boardengine/pushreplayflow_test.go
+index 96c5bbba5..44d064480 100644
+--- a/internal/boardengine/pushreplayflow_test.go
++++ b/internal/boardengine/pushreplayflow_test.go
+@@ -88,7 +88,7 @@ func TestPushReplayFlow(t *testing.T) {
+ 			})
+ 			done := boardengine.StatusDone
+ 
+-			if err := board.SetStatusPushed(slug, &done); err != nil {
++			if err := board.SetStatusPushed(t.Context(), slug, &done); err != nil {
+ 				t.Fatalf("SetStatusPushed() error = %v; want nil", err)
+ 			}
+ 
+@@ -120,7 +120,7 @@ func TestPushReplayFlow(t *testing.T) {
+ 			gitkit.Git(t, dir, "remote", "set-url", "--push", "origin", deadOrigin)
+ 			done := boardengine.StatusDone
+ 
+-			err := board.SetStatusPushed(slug, &done)
++			err := board.SetStatusPushed(t.Context(), slug, &done)
+ 
+ 			if want := []time.Duration{time.Second, 2 * time.Second, 4 * time.Second}; !slices.Equal(delays, want) {
+ 				t.Errorf("SetStatusPushed() backoff delays = %v; want %v", delays, want)
+@@ -187,7 +187,7 @@ func TestPushReplayFlow(t *testing.T) {
+ 		seed := gitkit.RevParse(t, h.BoardDir(), "HEAD")
+ 		done := boardengine.StatusDone
+ 
+-		if err := board.SetStatusPushed(slug, &done); err != nil {
++		if err := board.SetStatusPushed(t.Context(), slug, &done); err != nil {
+ 			t.Fatalf("SetStatusPushed() error = %v; want nil", err)
+ 		}
+ 
+diff --git a/internal/boardengine/registrysetter.go b/internal/boardengine/registrysetter.go
+index c2ad9e189..a71b61c6f 100644
+--- a/internal/boardengine/registrysetter.go
++++ b/internal/boardengine/registrysetter.go
+@@ -26,6 +26,7 @@ type Registration struct {
+ 	// Context carries the network gate the registration's pull and push go through, ahead of the process's;
+ 	// nil carries none.
+ 	// A wait there that the carried gate's context ends fails the registration with that context's error.
++	// The end of the context also ends a remote git call that runs under it.
+ 	Context context.Context
+ }
+ 
+@@ -167,6 +168,7 @@ func RegisterMachine(boardDir string, reg Registration) (bool, error) {
+ // It is the owner write's commit path for a write that has no retry hook of its own.
+ // beforePush runs once between the commit and the first push, and a nil one runs nothing.
+ // The pull and the pushes go through the pause gate ctx carries, else the process's.
++// The end of ctx also ends a remote git call that runs under it.
+ // An unreachable origin returns ErrOwnerOriginUnreachable, wrapped with its detail;
+ // a pull that cannot bring the board up to date and a push that stays deferred are refused with their way forward.
+ func commitBoardWriteAndPush(ctx context.Context, boardDir, message string, write func() ([]string, error), beforePush func()) error {
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index d75055f37..743affe99 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -36,6 +36,7 @@ const writeLockFile = fabriclayout.BoardWriteLockFile
+ // and a failure to remove it is logged, since the push already landed.
+ // It passes the pause gate ctx carries, else the process's, before it waits for the push lock,
+ // and a wait there that the carried gate's context ends returns that context's error.
++// The end of ctx also ends a remote git call that runs under it.
+ func Sync(ctx context.Context, boardPath string, skipGit, skipPush bool) error {
+ 	if err := syncBoard(boardPath, skipGit, skipPush, fabriclayout.LockWaitUnbounded, fabricengine.SyncOptions{Context: ctx}); err != nil || skipGit || skipPush {
+ 		return err
+@@ -100,12 +101,13 @@ func syncStepProgressed(committed bool, losses int) bool {
+ // That failure wraps fabricengine.ErrPushLockBusy.
+ // An owed failure is returned, leaving the commit for the next push, with no failed-push record and no notice.
+ // With pushes off it commits and does not push, and with git off it does nothing.
+-func (b *Board) PusherSync() error {
++// Its network calls go through the gate ctx carries, else the process's, and end with ctx.
++func (b *Board) PusherSync(ctx context.Context) error {
+ 	lockWait := b.pushLockWait
+ 	if lockWait == 0 {
+ 		lockWait = fabriclayout.StatusPushLockWait
+ 	}
+-	return syncBoard(b.boardPath, b.skipGit, b.skipPush, lockWait, fabricengine.SyncOptions{OwedUnrecorded: true, SingleAttempt: true})
++	return syncBoard(b.boardPath, b.skipGit, b.skipPush, lockWait, fabricengine.SyncOptions{OwedUnrecorded: true, SingleAttempt: true, Context: ctx})
+ }
+ 
+ // networkContext returns ctx, or the background, which carries no network gate, when ctx is nil.
+@@ -117,7 +119,7 @@ func networkContext(ctx context.Context) context.Context {
+ }
+ 
+ // syncBoard is Sync with the wait for the push lock and the board write lock, and the options of its push.
+-// The push lock's pause admission goes through the network gate push.Context carries.
++// The push lock's pause admission and the push go through the network gate push.Context carries.
+ func syncBoard(boardPath string, skipGit, skipPush bool, lockWait time.Duration, push fabricengine.SyncOptions) error {
+ 	if skipGit {
+ 		return nil
+diff --git a/internal/boardengine/syncflow_test.go b/internal/boardengine/syncflow_test.go
+index bcf54b303..74695cc81 100644
+--- a/internal/boardengine/syncflow_test.go
++++ b/internal/boardengine/syncflow_test.go
+@@ -178,7 +178,7 @@ func TestSyncFlow(t *testing.T) {
+ 				dirtyBoardFile(t, work, "tasks.json", `{"tasks":["`+name+`"]}`)
+ 				_, remote := counts(t)
+ 
+-				err := pusher.PusherSync()
++				err := pusher.PusherSync(t.Context())
+ 
+ 				if !errors.Is(err, fabricengine.ErrPushLockBusy) || !fabricengine.IsPushOwed(err) {
+ 					t.Errorf("PusherSync() with %s held = %v; want an owed failure wrapping ErrPushLockBusy", name, err)
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index c7fe47268..9cafa61f7 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -157,6 +157,7 @@ func (b *Bolt) Push(opts SyncOptions) ([]ReplayLoss, error) {
+ // Before it pushes, it passes the pause gate opts.Context carries, else the process's.
+ // It stays admitted until it returns.
+ // A wait there that the carried gate's context ends returns that context's error, with nothing pushed.
++// The end of opts.Context also ends a remote git call that runs under it.
+ func (b *Bolt) PushRecorded(opts SyncOptions, rec *Mutations) error {
+ 	if opts.SkipGit || opts.SkipPush {
+ 		return nil
+@@ -175,6 +176,7 @@ func (b *Bolt) PushRecorded(opts SyncOptions, rec *Mutations) error {
+ // A lock still held once the wait runs out returns an error wrapping ErrPushLockBusy, with step never run.
+ // Before it waits for the lock, it passes the pause gate ctx carries, else the process's.
+ // A wait there that the carried gate's context ends returns that context's error, with step never run.
++// The end of ctx also ends an unbounded wait for the lock.
+ func (b *Bolt) Sync(ctx context.Context, lockWait time.Duration, step func() (progressed bool, err error)) error {
+ 	lockPath, err := BoltLockPath(b.path, fabriclayout.BoardPushLockFile)
+ 	if err != nil {
+@@ -233,6 +235,7 @@ type BoltWrite struct {
+ //
+ // It passes the pause gate ctx carries, else the process's, before it fetches and stays admitted until it returns.
+ // A wait there that the carried gate's context ends returns that context's error, with nothing fetched or written.
++// The end of ctx ends the fetch and the wait for the pull's locks the same way, with nothing written.
+ // It fetches holding no lock and never holds the board write lock while it waits on the push lock.
+ // The board write lock is held across the replay and every write.
+ // A write or commit error stops the sequence and is returned with the commits already landed kept in the result.
+@@ -248,6 +251,7 @@ func (b *Bolt) PullThenCommitWritten(ctx context.Context, writes []BoltWrite, re
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+ 
+ 	reader := newSnapshotReader("", nil)
++	reader.network = ctx
+ 	fetchErr, err := b.fetchForPull(reader)
+ 	if err != nil {
+ 		return fabriclayout.BoltWriteResult{}, err
+@@ -304,6 +308,7 @@ func (b *Bolt) commitWrites(repo *gitrepo.Repo, writes []BoltWrite, rec *Mutatio
+ // Before it fetches, it passes the pause gate opts.Context carries, else the process's.
+ // It stays admitted until it returns.
+ // A wait there that the carried gate's context ends returns that context's error, with nothing fetched.
++// The end of opts.Context ends the fetch and the wait for the pull's locks the same way.
+ // It fetches holding no lock and never holds the board write lock while it waits on the push lock.
+ func (b *Bolt) Pull(opts SyncOptions, rec *Mutations) (fabriclayout.BoltSkip, string, error) {
+ 	if opts.SkipGit {
+@@ -315,6 +320,7 @@ func (b *Bolt) Pull(opts SyncOptions, rec *Mutations) (fabriclayout.BoltSkip, st
+ 	}
+ 	defer leaveGate()
+ 	reader := newSnapshotReader("", nil)
++	reader.network = opts.Context
+ 	fetchErr, err := b.fetchForPull(reader)
+ 	if err != nil {
+ 		return "", "", err
+@@ -330,7 +336,8 @@ func (b *Bolt) Pull(opts SyncOptions, rec *Mutations) (fabriclayout.BoltSkip, st
+ // fetchForPull fetches origin into the Bolt's checkout for a pull, holding no lock.
+ // A fetch writes only refs and objects, so a board write can run beside it.
+ // fetchErr is a failed fetch, which the pull judges once it holds its locks.
+-// err is a records store whose origin layout cannot be read, naming the refspecs to restore, with nothing fetched.
++// err is a fetch the end of the reader's context stopped,
++// or a records store whose origin layout cannot be read, naming the refspecs to restore, with nothing fetched.
+ func (b *Bolt) fetchForPull(reader *snapshotReader) (fetchErr, err error) {
+ 	// A store that lost its fetch refspecs fetches nothing and still exits clean, so the layout is read first.
+ 	if _, err := originNamespaceAt(reader.repo(b.path), b.path); err != nil {
+@@ -338,6 +345,9 @@ func (b *Bolt) fetchForPull(reader *snapshotReader) (fetchErr, err error) {
+ 	}
+ 	repo := reader.repo(b.path)
+ 	fetchErr = repo.Fetch()
++	if callEnded(fetchErr) {
++		return nil, fmt.Errorf("fabricengine: fetch the board in %s: %w", b.path, fetchErr)
++	}
+ 	if fetchErr != nil {
+ 		// A failed fetch is classed here, since asking origin under the pull's locks would make board writes wait on it.
+ 		fetchErr = fetchFailure(repo, b.path, fetchErr)
+@@ -434,7 +444,7 @@ func (s *boltPullRead) lock(phase fabriccore.Phase) (func(), error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	pushLock, writeLock, err := acquirePushAndWriteLocks(pushLockPath, writeLockPath)
++	pushLock, writeLock, err := acquirePushAndWriteLocks(s.reads.callContext(), pushLockPath, writeLockPath)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/fabricengine/boltpushretry.go b/internal/fabricengine/boltpushretry.go
+index eee9c7b6f..0e963a09c 100644
+--- a/internal/fabricengine/boltpushretry.go
++++ b/internal/fabricengine/boltpushretry.go
+@@ -13,7 +13,8 @@ import (
+ // retryBoltPush replays or realigns the board's local commits onto origin's and pushes again, after a rejected push.
+ // It holds the push lock across the replay and the push, and the board write lock across the replay alone,
+ // so no board write waits on the fetch or the push.
+-// It stays admitted by the process's pause gate until both locks are released.
++// It stays admitted by the pause gate the reader's context carries, else the process's, until both locks are released.
++// The end of that context ends the fetch, the push and the wait for the push lock.
+ // A held write lock or an uncommitted change on a replayed path reports a deferral, with nothing changed.
+ // A replay that stops returns ErrReplayConflict, and a second rejection returns gitrepo.ErrPushRejected.
+ func retryBoltPush(rec *Mutations, reader *snapshotReader, boardDir string) (deferred bool, err error) {
+@@ -21,7 +22,10 @@ func retryBoltPush(rec *Mutations, reader *snapshotReader, boardDir string) (def
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	leaveGate := pauserecord.Admit(pushLockGateOp)
++	leaveGate, err := pauserecord.AdmitContext(reader.callContext(), pushLockGateOp)
++	if err != nil {
++		return false, fmt.Errorf("fabricengine: replay the board at %s: %w", boardDir, err)
++	}
+ 	defer leaveGate()
+ 	repo := reader.repo(boardDir)
+ 	if err := repo.Fetch(); err != nil {
+@@ -31,7 +35,7 @@ func retryBoltPush(rec *Mutations, reader *snapshotReader, boardDir string) (def
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	pushLock, err := acquireHookedLock(pushLockPath)
++	pushLock, err := acquireHookedLock(reader.callContext(), pushLockPath)
+ 	if err != nil {
+ 		return false, fmt.Errorf("fabricengine: acquire push lock: %w", err)
+ 	}
+diff --git a/internal/fabricengine/broadrescue_test.go b/internal/fabricengine/broadrescue_test.go
+index b0dacfaed..d44654d42 100644
+--- a/internal/fabricengine/broadrescue_test.go
++++ b/internal/fabricengine/broadrescue_test.go
+@@ -27,7 +27,7 @@ func TestPushRescue_KeepsARescueBranchCurrentAndOpensANewOneOverARewrite(t *test
+ 	opened := time.Date(2026, 12, 7, 10, 15, 0, 0, time.UTC)
+ 	first := commitFile(t, p.code, "work.txt", "work\n")
+ 
+-	rescue, err := fabricengine.PushRescue(p.location, p.slug, fabriclayout.RepoCode, "", opened)
++	rescue, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoCode, "", opened)
+ 
+ 	want := fabriclayout.Rescue{Repo: fabriclayout.RepoCode, Branch: p.codeBranch, Name: "rescue/" + p.codeBranch + "/20261207T101500Z", Tip: first}
+ 	if err != nil || rescue != want {
+@@ -37,18 +37,18 @@ func TestPushRescue_KeepsARescueBranchCurrentAndOpensANewOneOverARewrite(t *test
+ 	requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+p.codeBranch, originTip)
+ 
+ 	second := commitFile(t, p.code, "more.txt", "more\n")
+-	if _, err := fabricengine.PushRescue(p.location, p.slug, fabriclayout.RepoCode, want.Name, opened.Add(time.Hour)); err != nil {
++	if _, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoCode, want.Name, opened.Add(time.Hour)); err != nil {
+ 		t.Fatalf("PushRescue(code, %s) after a commit = %v; want nil", want.Name, err)
+ 	}
+ 	requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+want.Name, second)
+ 
+ 	syncGit(t, p.code, "commit", "--quiet", "--amend", "-m", "amended")
+ 	amended := refAt(t, p.code, "HEAD")
+-	if _, err := fabricengine.PushRescue(p.location, p.slug, fabriclayout.RepoCode, want.Name, opened.Add(2*time.Hour)); !errors.Is(err, fabricengine.ErrRescueMoved) {
++	if _, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoCode, want.Name, opened.Add(2*time.Hour)); !errors.Is(err, fabricengine.ErrRescueMoved) {
+ 		t.Errorf("PushRescue(code, %s) after an amend = %v; want ErrRescueMoved", want.Name, err)
+ 	}
+ 	requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+want.Name, second)
+-	reopened, err := fabricengine.PushRescue(p.location, p.slug, fabriclayout.RepoCode, "", opened.Add(2*time.Hour))
++	reopened, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoCode, "", opened.Add(2*time.Hour))
+ 	wantReopened := "rescue/" + p.codeBranch + "/20261207T121500Z"
+ 	if err != nil || reopened.Name != wantReopened || reopened.Tip != amended {
+ 		t.Errorf("PushRescue(code, no name) after an amend = %+v, %v; want %s at %s", reopened, err, wantReopened, amended)
+@@ -56,7 +56,7 @@ func TestPushRescue_KeepsARescueBranchCurrentAndOpensANewOneOverARewrite(t *test
+ 	requireSyncTip(t, p.hub.CodeBare, "refs/heads/"+wantReopened, amended)
+ 
+ 	recordsTip := commitFile(t, p.records, "notes.md", "notes\n")
+-	records, err := fabricengine.PushRescue(p.location, p.slug, fabriclayout.RepoRecords, "", opened)
++	records, err := fabricengine.PushRescue(t.Context(), p.location, p.slug, fabriclayout.RepoRecords, "", opened)
+ 	wantRecords := fabriclayout.Rescue{Repo: fabriclayout.RepoRecords, Branch: p.recordsBranch, Name: "rescue/" + p.recordsBranch + "/20261207T101500Z", Tip: recordsTip}
+ 	if err != nil || records != wantRecords {
+ 		t.Fatalf("PushRescue(records, no name) = %+v, %v; want %+v, nil", records, err, wantRecords)
+diff --git a/internal/fabricengine/coalesce.go b/internal/fabricengine/coalesce.go
+index 7879f2491..0b50339a7 100644
+--- a/internal/fabricengine/coalesce.go
++++ b/internal/fabricengine/coalesce.go
+@@ -29,13 +29,14 @@ const pushLockGateOp = "push-lock"
+ // It returns on the first false or error from step and releases the lock.
+ // It stays admitted through the pause gate ctx carries, else the process's, until the release.
+ // A wait there that the carried gate's context ends returns that context's error, with no lock taken.
++// The end of ctx ends an unbounded wait for the lock the same way.
+ func coalescePush(ctx context.Context, lockPath string, lockWait time.Duration, step func() (progressed bool, err error)) error {
+ 	leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
+ 	if err != nil {
+ 		return fmt.Errorf("fabricengine: take the push lock %s: %w", lockPath, err)
+ 	}
+ 	defer leaveGate()
+-	l, acquired, err := acquirePushLock(lockWait)(lockPath)
++	l, acquired, err := acquirePushLock(ctx, lockWait)(lockPath)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -105,7 +106,7 @@ func pushSideDetached(rec *Mutations, hubPath, side, path string, opts SyncOptio
+ // warpPath may be empty, in which case only the weft side is pushed.
+ // It blocks until the lock is free.
+ func CoalescePushBothAt(warpPath, weftPath string, opts SyncOptions) (res fabriclayout.PushResult, err error) {
+-	return coalescePushSides(fabriclayout.PushSpawn{WarpPath: warpPath, WeftPath: weftPath}, opts, fabriclayout.MachineNames{}, "CoalescePushBothAt", acquirePushLock(fabriclayout.LockWaitUnbounded))
++	return coalescePushSides(fabriclayout.PushSpawn{WarpPath: warpPath, WeftPath: weftPath}, opts, fabriclayout.MachineNames{}, "CoalescePushBothAt", acquirePushLock(opts.callContext(), fabriclayout.LockWaitUnbounded))
+ }
+ 
+ // CoalescePushRequest pushes the sides req carries under fabric.push.lock.
+@@ -218,6 +219,6 @@ func coalescePushSides(req fabriclayout.PushSpawn, opts SyncOptions, here fabric
+ 		return fabriccore.SidesProgressed(before, after), nil
+ 	}
+ 
+-	_, err = coalesceFlagged(lockDir, owed, acquire, step)
++	_, err = coalesceFlagged(opts.callContext(), lockDir, owed, acquire, step)
+ 	return fabriclayout.PushResult{}, err
+ }
+diff --git a/internal/fabricengine/codetipsettle.go b/internal/fabricengine/codetipsettle.go
+index a90fbccbb..871f271fd 100644
+--- a/internal/fabricengine/codetipsettle.go
++++ b/internal/fabricengine/codetipsettle.go
+@@ -25,6 +25,7 @@ var ErrFetchFailedLocally = errors.New("origin answers, so the fetch failed in t
+ // A records store whose origin layout cannot be read is an error naming the refspecs to restore, with nothing fetched.
+ // A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
+ // Each fetch goes through the network gate ctx carries, ahead of the process's installed gate.
++// The end of ctx also ends a remote git call that runs under it.
+ func FetchPairTips(ctx context.Context, pair *lymcwd.Location) error {
+ 	reader := newSnapshotReader(pair.HubPath, nil)
+ 	reader.network = ctx
+@@ -43,6 +44,7 @@ func FetchPairTips(ctx context.Context, pair *lymcwd.Location) error {
+ // a raw fetch there would fetch nothing and succeed.
+ // A fetch that fails while origin answers, other than on its transport, is an error wrapping ErrFetchFailedLocally.
+ // The fetch goes through the network gate ctx carries, ahead of the process's installed gate.
++// The end of ctx also ends a remote git call that runs under it.
+ func FetchRecords(ctx context.Context, l *lymcwd.Location) error {
+ 	reader := newSnapshotReader(l.HubPath, nil)
+ 	reader.network = ctx
+diff --git a/internal/fabricengine/fabric.go b/internal/fabricengine/fabric.go
+index 8456c9a95..ecad72bcc 100644
+--- a/internal/fabricengine/fabric.go
++++ b/internal/fabricengine/fabric.go
+@@ -89,8 +89,10 @@ type SyncOptions struct {
+ 	// A rejection is still retried over the push backoff.
+ 	SingleAttempt bool
+ 	// Context carries the network gate a pull's or push's pause admission goes through, ahead of the installed gate.
+-	// The remote calls of a Fabric's pull go through it too.
++	// The remote calls of a pull and of a push go through it too.
+ 	// A wait there that the carried gate's context ends fails that call with the context's error.
++	// Its end also ends a remote call that runs, an unbounded wait for a push lock and a backoff.
++	// A push it ends is owed, and writes no failed-push record or notice.
+ 	// nil carries none.
+ 	Context context.Context
+ 	// ceiling is the newest commit a push of one side may send, empty for the branch's tip.
+@@ -107,6 +109,26 @@ func (o SyncOptions) callContext() context.Context {
+ 	return o.Context
+ }
+ 
++// waitBackoff waits out one delay of the push backoff through BackoffSleep, or for real when it is nil.
++// The end of the options' context ends a real wait early.
++func (o SyncOptions) waitBackoff(delay time.Duration) {
++	if o.BackoffSleep != nil {
++		o.BackoffSleep(delay)
++		return
++	}
++	timer := time.NewTimer(delay)
++	defer timer.Stop()
++	select {
++	case <-timer.C:
++	case <-o.callContext().Done():
++	}
++}
++
++// callEnded reports whether err is a call that the end of its own context stopped, which says nothing of origin.
++func callEnded(err error) bool {
++	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
++}
++
+ // EnvSyncOptions reads FABRIC_SKIP_GIT and FABRIC_SKIP_PUSH and returns the SyncOptions they describe.
+ // It is the test and CI bypass gate for every weft-touching operation.
+ func EnvSyncOptions() SyncOptions {
+diff --git a/internal/fabricengine/handover.go b/internal/fabricengine/handover.go
+index 802be7589..b8135f16b 100644
+--- a/internal/fabricengine/handover.go
++++ b/internal/fabricengine/handover.go
+@@ -43,6 +43,7 @@ type HandOverRequest struct {
+ 	Notifier PushNotifier
+ 	// Context carries a network gate that goes ahead of the process's installed one; nil carries none.
+ 	// The hand-over's pause admission and its remote calls go through it.
++	// The end of the context also ends a remote git call that runs under it.
+ 	Context context.Context
+ }
+ 
+@@ -385,6 +386,7 @@ func OriginParentRunStatus(prime *lymcwd.Location, slug, parent string) (status
+ // OriginBattenStatus reads the batten run record of slug at the tip of the prime's records branch on origin.
+ // The results are those of OriginParentRunStatus.
+ // The fetch goes through the network gate ctx carries, ahead of the process's installed gate; a nil ctx carries none.
++// The end of ctx also ends a remote git call that runs under it.
+ func OriginBattenStatus(ctx context.Context, prime *lymcwd.Location, slug string) (status []byte, at string, found bool, err error) {
+ 	reader := newSnapshotReader(prime.HubPath, nil)
+ 	reader.network = ctx
+diff --git a/internal/fabricengine/landing.go b/internal/fabricengine/landing.go
+index 616999c80..025e3858e 100644
+--- a/internal/fabricengine/landing.go
++++ b/internal/fabricengine/landing.go
+@@ -31,7 +31,8 @@ const heldRecordsRefPrefix = "refs/held-records/"
+ // A push that cannot reach origin returns an owed *PushFailedError, unrecorded when opts.OwedUnrecorded is set.
+ // A rejection that stays is recorded as a failed push whose way forward names the landing commits origin lacks.
+ // It does nothing when opts.SkipGit or opts.SkipPush is set.
+-// Its pause admission goes through the gate opts.Context carries, else the process's installed gate.
++// Its pause admission and remote calls go through the gate opts.Context carries, else the process's installed gate.
++// The end of opts.Context also ends a remote git call that runs under it.
+ func PushPrimeCodeTip(prime *lymcwd.Location, tip string, opts SyncOptions) error {
+ 	if opts.SkipGit || opts.SkipPush {
+ 		return nil
+diff --git a/internal/fabricengine/merge.go b/internal/fabricengine/merge.go
+index 0491685d1..3bf0e3cd3 100644
+--- a/internal/fabricengine/merge.go
++++ b/internal/fabricengine/merge.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -23,13 +24,14 @@ import (
+ var lockWaitHook atomic.Pointer[func(lockPath string)]
+ 
+ func acquireWeftWriteLock(lockDir string) (*lock.FileLock, error) {
+-	return acquireHookedLock(filepath.Join(lockDir, weftWriteLockFile))
++	return acquireHookedLock(context.Background(), filepath.Join(lockDir, weftWriteLockFile))
+ }
+ 
+-// acquireHookedLock takes the lock at lockPath, waiting while another holder has it, after signalling lockWaitHook.
+-func acquireHookedLock(lockPath string) (*lock.FileLock, error) {
++// acquireHookedLock takes the lock at lockPath, after signalling lockWaitHook.
++// It waits while another holder has the lock, until ctx ends.
++func acquireHookedLock(ctx context.Context, lockPath string) (*lock.FileLock, error) {
+ 	signalLockWait(lockPath)
+-	return lock.AcquireWriteLock(lockPath)
++	return lock.AcquireWriteLockContext(ctx, lockPath)
+ }
+ 
+ func signalLockWait(lockPath string) {
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index 96071ce07..6ca5c926c 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -33,7 +33,7 @@ const defaultAttemptDeadline = 20 * time.Second
+ // Sleep waits out one retry interval or push-lock poll; nil sleeps for real.
+ // CallHook and VerdictHook are test hooks, nil in production.
+ // Context carries the network gate the reconcile's remote calls and remote-refs lock admissions go through.
+-// That gate comes ahead of the process's installed gate; nil carries none.
++// That gate comes ahead of the process's installed gate, and the end of Context ends those calls; nil carries none.
+ type ReconcileOptions struct {
+ 	RetryBound      time.Duration
+ 	RetryInterval   time.Duration
+diff --git a/internal/fabricengine/ownerarchive.go b/internal/fabricengine/ownerarchive.go
+index 470c3d90a..ef1a9894f 100644
+--- a/internal/fabricengine/ownerarchive.go
++++ b/internal/fabricengine/ownerarchive.go
+@@ -35,6 +35,7 @@ type OwnerArchivePair struct {
+ // It returns the tags it pushed.
+ // Every pair is tried, and the error joins each pair's failure, each wrapping ErrArchiveFailed.
+ // Its calls to origin go through the network gate ctx carries, ahead of the process's installed gate.
++// The end of ctx also ends a remote git call that runs under it.
+ func ArchiveOwnerTips(ctx context.Context, hubPath string, pairs []OwnerArchivePair) ([]string, error) {
+ 	rec := NewMutations(hubPath)
+ 	reader := newSnapshotReader(hubPath, nil)
+diff --git a/internal/fabricengine/pendingflags.go b/internal/fabricengine/pendingflags.go
+index 5cd11582e..17a2b4dc6 100644
+--- a/internal/fabricengine/pendingflags.go
++++ b/internal/fabricengine/pendingflags.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -110,20 +111,24 @@ func takePending(lockDir, side string) (req fabriclayout.PushSpawn, found bool,
+ // coalesceFlagged is the holder loop of fabric.push.lock under lockDir.
+ // It marks the owed sides pending and acquires the lock.
+ // It then runs step with the owed flags taken, while step reports progress.
+-// It passes the pause gate before each acquire and stays admitted until it releases the lock,
+-// so a pause never holds it while other pushers wait on it.
++// It passes the pause gate ctx carries, else the process's, before each acquire.
++// It stays admitted until it releases the lock, so a pause never holds it while other pushers wait on it.
++// A wait there that the carried gate's context ends returns that context's error, with the flags left pending.
+ // After releasing it re-reads the flags, and a flag of an owed side set again sends it back to acquiring.
+ // acquired is false only when the first acquire missed, which leaves the commits and flags to the current holder;
+ // a missed re-acquire after a step ran reports true, since the caller's own push landed.
+ // A step error releases the lock and is returned.
+-func coalesceFlagged(lockDir string, owed map[string]fabriclayout.PushSpawn, acquire func(lockPath string) (*lock.FileLock, bool, error), step func() (progressed bool, err error)) (acquired bool, err error) {
++func coalesceFlagged(ctx context.Context, lockDir string, owed map[string]fabriclayout.PushSpawn, acquire func(lockPath string) (*lock.FileLock, bool, error), step func() (progressed bool, err error)) (acquired bool, err error) {
+ 	if err := markPending(lockDir, owed); err != nil {
+ 		return false, err
+ 	}
+ 	lockPath := filepath.Join(lockDir, weftPushLockFile)
+ 
+ 	for {
+-		leaveGate := pauserecord.Admit(pushLockGateOp)
++		leaveGate, err := pauserecord.AdmitContext(ctx, pushLockGateOp)
++		if err != nil {
++			return acquired, fmt.Errorf("fabricengine: take the push lock %s: %w", lockPath, err)
++		}
+ 		held, ok, err := acquire(lockPath)
+ 		if err != nil || !ok {
+ 			leaveGate()
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index cbbc96b42..b0c2acdab 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -181,6 +181,7 @@ func (f *Fabric) recordWarpAdvance(rec *Mutations, before string) {
+ // A process lacking the run-records paths is refused before anything is read, whatever opts say.
+ // Its remote calls, and the pause admission a replay takes, go through the gate opts.Context carries, else the process's.
+ // A wait there that the carried gate's context ends fails that call with the context's error.
++// The end of opts.Context also ends a remote git call that runs under it.
+ func (f *Fabric) Pull(opts SyncOptions) (res fabriclayout.PullResult, err error) {
+ 	rec := NewMutations(filepath.Dir(f.warpPath))
+ 	defer func() { res.Mutations = rec.Snapshot() }()
+@@ -629,10 +630,11 @@ func (f *Fabric) hubLocation() (*lymcwd.Location, error) {
+ // acquirePushAndWriteLocks takes a checkout's push lock and write lock and returns both held.
+ // It never waits on either lock while it holds the other,
+ // so it cannot deadlock against a process that takes the two in either order, and no writer queues behind a push.
+-func acquirePushAndWriteLocks(pushLockPath, writeLockPath string) (pushLock, writeLock *lock.FileLock, err error) {
++// The end of ctx ends a wait with ctx's error.
++func acquirePushAndWriteLocks(ctx context.Context, pushLockPath, writeLockPath string) (pushLock, writeLock *lock.FileLock, err error) {
+ 	waitPath, tryPath := pushLockPath, writeLockPath
+ 	for {
+-		waited, err := acquireHookedLock(waitPath)
++		waited, err := acquireHookedLock(ctx, waitPath)
+ 		if err != nil {
+ 			return nil, nil, fmt.Errorf("fabricengine: acquire %s: %w", waitPath, err)
+ 		}
+@@ -664,7 +666,7 @@ func (f *Fabric) lockWeftForReplay(ctx context.Context) (release func(), err err
+ 	if err != nil {
+ 		return nil, fmt.Errorf("fabricengine: replay the weft at %s: %w", f.weftPath, err)
+ 	}
+-	pushLock, writeLock, err := acquirePushAndWriteLocks(filepath.Join(lockDir, weftPushLockFile), filepath.Join(lockDir, weftWriteLockFile))
++	pushLock, writeLock, err := acquirePushAndWriteLocks(ctx, filepath.Join(lockDir, weftPushLockFile), filepath.Join(lockDir, weftWriteLockFile))
+ 	if err != nil {
+ 		leaveGate()
+ 		return nil, err
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index 2df20888b..08fb24280 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -4,6 +4,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"maps"
+@@ -59,6 +60,15 @@ func IsPushNetworkFailure(err error) bool {
+ 	})
+ }
+ 
++// failureClassOver returns the class of a push that failed with cause and was judged judged.
++// A push that the end of its own call stopped never heard origin's answer, so it is of the owed transport class.
++func failureClassOver(cause error, judged fabriclayout.PushFailureClass) fabriclayout.PushFailureClass {
++	if callEnded(cause) {
++		return fabriclayout.PushFailureTransport
++	}
++	return judged
++}
++
+ func pushFailuresOf(err error) []*PushFailedError {
+ 	if err == nil {
+ 		return nil
+@@ -123,13 +133,13 @@ func unpushedUnderReader(reader *snapshotReader, path, ceiling string) (bool, er
+ }
+ 
+ // acquirePushLock returns a function that takes the push lock at the path it is given.
+-// LockWaitUnbounded blocks until the lock is free.
++// LockWaitUnbounded blocks until the lock is free or ctx ends.
+ // A positive lockWait gives up once it expires, reporting the lock as not acquired.
+-func acquirePushLock(lockWait time.Duration) func(lockPath string) (*lock.FileLock, bool, error) {
++func acquirePushLock(ctx context.Context, lockWait time.Duration) func(lockPath string) (*lock.FileLock, bool, error) {
+ 	return func(lockPath string) (*lock.FileLock, bool, error) {
+ 		signalLockWait(lockPath)
+ 		if lockWait == fabriclayout.LockWaitUnbounded {
+-			held, err := lock.AcquireWriteLock(lockPath)
++			held, err := lock.AcquireWriteLockContext(ctx, lockPath)
+ 			if err != nil {
+ 				return nil, false, fmt.Errorf("fabricengine: acquire push lock: %w", err)
+ 			}
+@@ -153,7 +163,7 @@ func HoldPairPushLock(pair *lymcwd.Location) (release func(), err error) {
+ 		return nil, err
+ 	}
+ 	leaveGate := pauserecord.Admit(pushLockGateOp)
+-	held, _, err := acquirePushLock(fabriclayout.LockWaitUnbounded)(filepath.Join(lockDir, weftPushLockFile))
++	held, _, err := acquirePushLock(context.Background(), fabriclayout.LockWaitUnbounded)(filepath.Join(lockDir, weftPushLockFile))
+ 	if err != nil {
+ 		leaveGate()
+ 		return nil, err
+@@ -191,6 +201,7 @@ func pushLockBusyError(lockDir string, lockWait time.Duration) error {
+ // so a code commit made while another holder pushes is pushed by whichever holder releases last.
+ // It stays admitted by the pause gate opts.Context carries, else the process's, until it returns.
+ // A wait there that the carried gate's context ends returns that context's error, with nothing pushed.
++// The end of opts.Context also ends the push step, as SyncOptions says, but no wait push.LockWait bounds.
+ // For a pair, not the prime, it holds the pair's teardown lock shared through the push.
+ // While any holder has that lock exclusive it pushes nothing.
+ // It then returns an empty PushResult and an error wrapping ErrPairPushRunning.
+@@ -323,6 +334,7 @@ func PushPairAnchored(l *lymcwd.Location, opts SyncOptions, push fabriclayout.Pa
+ 		var notLanded error
+ 		facts := fabriccore.RecordsLandingFacts{Path: weftPath}
+ 		reader := newSnapshotReader(l.HubPath, nil)
++		reader.network = opts.Context
+ 		reader.field(fabriccore.FieldRecordsLanding, func(snapshot *fabriccore.Snapshot) error {
+ 			if _, failed := fabriccore.LastFailure(*snapshot); failed {
+ 				return nil
+@@ -353,11 +365,7 @@ func PushPairAnchored(l *lymcwd.Location, opts SyncOptions, push fabriclayout.Pa
+ 		sleep := func(delay time.Duration) {
+ 			attempt++
+ 			logger.Warn("fabricengine: records side still unpushed after its push, pushed again", "path", weftPath, "attempt", attempt, "error", notLanded)
+-			if opts.BackoffSleep != nil {
+-				opts.BackoffSleep(delay)
+-				return
+-			}
+-			time.Sleep(delay)
++			opts.waitBackoff(delay)
+ 		}
+ 
+ 		start := fabriccore.RecordsSideLanding(fabriccore.Snapshot{RecordsLanding: facts})
+@@ -390,7 +398,7 @@ func PushPairAnchored(l *lymcwd.Location, opts SyncOptions, push fabriclayout.Pa
+ 		return false, pushSide(pushSideCode, warpPath)
+ 	}
+ 
+-	acquired, err := coalesceFlagged(lockDir, owed, acquirePushLock(lockWait), step)
++	acquired, err := coalesceFlagged(opts.callContext(), lockDir, owed, acquirePushLock(opts.callContext(), lockWait), step)
+ 	if err == nil && !acquired {
+ 		return fabriclayout.PushResult{}, pushLockBusyError(lockDir, lockWait)
+ 	}
+@@ -445,7 +453,7 @@ func recordsSideNotLanded(reader *snapshotReader, hubPath, weftPath string, star
+ 	}
+ 	gone, err := branchGoneOnOrigin(repo, weftPath)
+ 	if err != nil {
+-		facts.LookupTransport = gitexec.IsTransportFailure(err)
++		facts.LookupTransport = gitexec.IsTransportFailure(err) || callEnded(err)
+ 		facts.LookupFailed = !facts.LookupTransport
+ 		return fmt.Errorf("look up branch %s on origin after its push: %w", branch, err), nil
+ 	}
+@@ -469,7 +477,7 @@ func recordOwedRecordsPush(weft *gitrepo.Repo, hubPath, weftPath string, class f
+ 
+ // recordOwedRecordsPushOnBranch records a failed push of class for the records branch of the worktree at weftPath.
+ // It returns the record as a *PushFailedError wrapping cause, naming opts.RunSlug as the run when it is set.
+-// With opts.OwedUnrecorded it writes no record.
++// With opts.OwedUnrecorded, or when the call's own end is the cause, it writes no record.
+ func recordOwedRecordsPushOnBranch(hubPath, weftPath, branch string, class fabriclayout.PushFailureClass, cause error, opts SyncOptions) error {
+ 	record := fabriclayout.FailedPush{
+ 		Repo:         fabriclayout.RepoRecords,
+@@ -482,7 +490,7 @@ func recordOwedRecordsPushOnBranch(hubPath, weftPath, branch string, class fabri
+ 	if opts.RunSlug != "" {
+ 		record.Runs = []string{opts.RunSlug}
+ 	}
+-	if !opts.OwedUnrecorded {
++	if !opts.OwedUnrecorded && !callEnded(cause) {
+ 		if err := recordPushFailure(hubPath, record, time.Now(), opts.notifier()); err != nil {
+ 			logger.Warn("fabricengine: failed-push record not written", "side", fabriclayout.RepoRecords, "branch", branch, "error", err)
+ 		}
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 0893c690b..29181873b 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -115,6 +115,7 @@ type pushJob struct {
+ // A takeover or a *fabriccore.Refusal it reports is returned as is, with no record and no notice.
+ // A takeover is a *TakeoverError or an error wrapping ErrHandedOver.
+ // Every other failure is recorded and returned as a *PushFailedError holding the push's own error.
++// A push the end of opts.Context stopped is of the transport class and is not recorded.
+ // A push that lands removes the record of its side and branch.
+ //
+ // The code side of a worktree whose detach marker stands is not pushed;
+@@ -205,17 +206,14 @@ func (j *pushJob) sleep(delay time.Duration) {
+ 	case pushes > 0:
+ 		logger.Warn("fabricengine: push failed in transit, retrying", "side", j.side, "branch", j.branch, "attempt", pushes, "error", lastErr)
+ 	}
+-	if j.opts.BackoffSleep != nil {
+-		j.opts.BackoffSleep(delay)
+-		return
+-	}
+-	time.Sleep(delay)
++	j.opts.waitBackoff(delay)
+ }
+ 
+ // reader returns the reader of the push's fields; the job keeps it and takes its repository handle from it.
+ // The side field is a cursor the rule asks twice in the lock's phase, then once per origin-phase reread.
+ func (j *pushJob) reader() *snapshotReader {
+ 	reader := newSnapshotReader(j.hubPath, nil)
++	reader.network = j.opts.Context
+ 	j.reads = reader
+ 	j.repo = reader.repo(j.path)
+ 	reader.cursorField(fabriccore.FieldPushSide, func(snapshot *fabriccore.Snapshot) error {
+@@ -495,7 +493,7 @@ func (j *pushJob) clear() error {
+ }
+ 
+ // record builds, writes and returns the failed-push record of the job's side and branch.
+-// It writes nothing for an owed class when the job's options set OwedUnrecorded.
++// It writes nothing for an owed class when the job's options set OwedUnrecorded, or when the call's own end is the cause.
+ func (j *pushJob) record(class fabriclayout.PushFailureClass, cause error, paths, commits []string, originHead string) fabriclayout.FailedPush {
+ 	f := fabriclayout.FailedPush{
+ 		Repo:       j.side,
+@@ -529,7 +527,7 @@ func (j *pushJob) record(class fabriclayout.PushFailureClass, cause error, paths
+ 			f.WayForward = protectedParentWayForward(j.path, j.branch)
+ 		}
+ 	}
+-	if j.opts.OwedUnrecorded && fabriccore.IsOwedClass(class) {
++	if (j.opts.OwedUnrecorded || callEnded(cause)) && fabriccore.IsOwedClass(class) {
+ 		return f
+ 	}
+ 	if err := recordPushFailure(j.hubPath, f, time.Now(), j.opts.notifier()); err != nil {
+@@ -610,7 +608,7 @@ func (j *pushJob) classifyFailure(snapshot fabriccore.Snapshot, verdict fabricco
+ 	if verdict.LocalCommits {
+ 		commits = j.unpushedCommits()
+ 	}
+-	return j.fail(verdict.Class, cause, paths, commits, verdict.OriginHead)
++	return j.fail(failureClassOver(cause, verdict.Class), cause, paths, commits, verdict.OriginHead)
+ }
+ 
+ // failRejection reads what a fresh fetch shows origin holding, which judges a rejection the retries did not settle.
+diff --git a/internal/fabricengine/rescue.go b/internal/fabricengine/rescue.go
+index 255ec45d3..498d0bc1a 100644
+--- a/internal/fabricengine/rescue.go
++++ b/internal/fabricengine/rescue.go
+@@ -3,6 +3,7 @@
+ package fabricengine
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"time"
+@@ -18,7 +19,7 @@ import (
+ var ErrRescueMoved = errors.New("fabricengine: the rescue branch is not behind the local tip")
+ 
+ // ErrRescueDeferred is wrapped by the error of a rescue push that waits on something passing:
+-// an origin that cannot be reached, or a teardown lock another holder keeps.
++// an origin that cannot be reached, a push its context ended, or a teardown lock another holder keeps.
+ var ErrRescueDeferred = errors.New("fabricengine: the rescue push is deferred")
+ 
+ // PushRescue pushes the tip of the pair l's branch on the repository side repo to a rescue branch on origin.
+@@ -28,7 +29,8 @@ var ErrRescueDeferred = errors.New("fabricengine: the rescue push is deferred")
+ // The push moves the rescue branch alone, fast-forward only: it never forces and never moves the pair's branch.
+ // A code worktree a detach marker holds rescues the marked branch's name with its HEAD.
+ // A rejected push returns an error wrapping ErrRescueMoved.
+-func PushRescue(l *lymcwd.Location, slug, repo, name string, now time.Time) (fabriclayout.Rescue, error) {
++// The push goes through the network gate ctx carries, ahead of the process's installed gate, and ends with ctx.
++func PushRescue(ctx context.Context, l *lymcwd.Location, slug, repo, name string, now time.Time) (fabriclayout.Rescue, error) {
+ 	release, acquired, err := acquireTeardownShared(l.HubPath, slug, 0)
+ 	if err != nil {
+ 		return fabriclayout.Rescue{}, err
+@@ -38,6 +40,7 @@ func PushRescue(l *lymcwd.Location, slug, repo, name string, now time.Time) (fab
+ 	}
+ 	defer release()
+ 	reader := newSnapshotReader(l.HubPath, nil)
++	reader.network = ctx
+ 	dir := l.WorktreePath()
+ 	if repo == fabriclayout.RepoRecords {
+ 		dir = RecordsWorktree(l)
+@@ -62,7 +65,7 @@ func PushRescue(l *lymcwd.Location, slug, repo, name string, now time.Time) (fab
+ 		if errors.Is(err, gitrepo.ErrPushRejected) {
+ 			return fabriclayout.Rescue{}, fmt.Errorf("%w: %s: %w", ErrRescueMoved, name, err)
+ 		}
+-		if gitexec.IsTransportFailure(err) {
++		if gitexec.IsTransportFailure(err) || callEnded(err) {
+ 			err = fmt.Errorf("%w: %w", ErrRescueDeferred, err)
+ 		}
+ 		return fabriclayout.Rescue{}, fmt.Errorf("fabricengine: push the tip of %s to the rescue branch %s: %w", branch, name, err)
+diff --git a/internal/fabricengine/reviewpair.go b/internal/fabricengine/reviewpair.go
+index afec566e9..42b2991f5 100644
+--- a/internal/fabricengine/reviewpair.go
++++ b/internal/fabricengine/reviewpair.go
+@@ -63,6 +63,7 @@ func originDefaultRef(repo *gitrepo.Repo) (string, error) {
+ // FetchDefaultBranch brings the remote-tracking ref of the code origin's default branch up to date.
+ // A review diffs against that branch, and a stale ref would count the branch's own history as the author's change.
+ // Its calls to origin go through the network gate ctx carries, ahead of the process's installed gate.
++// The end of ctx also ends a remote git call that runs under it.
+ func FetchDefaultBranch(ctx context.Context, l *lymcwd.Location) error {
+ 	reader := newSnapshotReader(l.HubPath, nil)
+ 	reader.network = ctx
+diff --git a/internal/fabricengine/snapshotread.go b/internal/fabricengine/snapshotread.go
+index fcf1dd84d..4b40cd8e4 100644
+--- a/internal/fabricengine/snapshotread.go
++++ b/internal/fabricengine/snapshotread.go
+@@ -49,6 +49,7 @@ type snapshotReader struct {
+ 	// shared, when set, holds the repository handles in place of repos, kept across readers.
+ 	shared *RepoHandles
+ 	// network, when set, carries the network gate the remote calls of the handles in repos go through.
++	// Its end ends those calls.
+ 	network  context.Context
+ 	fileRefs map[string]bool
+ 	phase    fabriccore.Phase
+@@ -144,6 +145,14 @@ func (r *snapshotReader) repo(dir string) *gitrepo.Repo {
+ 	return repo
+ }
+ 
++// callContext returns the context the reader's network calls go out under, the background when it carries none.
++func (r *snapshotReader) callContext() context.Context {
++	if r.network == nil {
++		return context.Background()
++	}
++	return r.network
++}
++
+ func (r *snapshotReader) begin() {
+ 	clear(r.done)
+ 	clear(r.statuses)
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 7161f652e..075f5ed82 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -23,6 +23,9 @@
+ // A removed origin directory, or one below an unmounted mount point, then reads as a refused connection does.
+ // Bound: a mount point left as an empty directory reads as a refusal.
+ // A local subcommand runs unbounded.
++// The end of a context-taking runner's context kills a remote subcommand as the deadline does, and it is not run again.
++// The call returns that context's error, wrapped, which is no *GitError and no transport failure.
++// It ends no local subcommand, since a kill could leave that one's write half done.
+ // A remote subcommand waits through the network gate while a pause is on, after any host wait.
+ // The gate is the one a context-taking runner's context carries, else the process's installed gate.
+ // That wait counts against no deadline.
+@@ -134,7 +137,7 @@
+ //
+ // # Limits
+ //
+-// On Windows there is no process group to signal, so a timed-out git's helper process may outlive the kill.
++// On Windows there is no process group to signal, so a killed git's helper process may outlive the kill.
+ // The wait on the command's output pipes is bounded separately, so such a helper cannot hang the call.
+ //
+ // # Kill outcome
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index a367b9e33..828eb43db 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -83,11 +83,12 @@ const remoteWaitDelay = 10 * time.Second
+ // so a stalled connection fails well inside remoteDeadline.
+ var lowSpeedEnv = []string{"GIT_HTTP_LOW_SPEED_LIMIT=1000", "GIT_HTTP_LOW_SPEED_TIME=60"}
+ 
+-// killReporter receives the outcome of every kill of a timed-out remote git command; nil drops it.
++// killReporter receives the outcome of every kill of a remote git command; nil drops it.
+ var killReporter atomic.Pointer[func(args []string, pid int, groupErr error)]
+ 
+-// SetKillReporter installs the function that receives the outcome of each kill of a timed-out remote git command:
+-// the command's args, its pid, and the group kill's error, which is nil when the whole process group was killed.
++// SetKillReporter installs the function that receives the outcome of each kill of a remote git command.
++// Such a command timed out, or its call was cancelled.
++// The outcome is the command's args, its pid and the group kill's error, nil when the whole process group was killed.
+ // The process owner decides how a kill is reported by installing a reporter;
+ // a nil report restores the default, which drops the outcome.
+ // The reporter only observes a kill after it happened and cannot change the command's result.
+@@ -265,6 +266,9 @@ func runCore(ctx context.Context, args []string, cwd, stdin string, extraEnv []s
+ // The command then waits while a pause covers it, through the network gate ctx carries or else the installed one, if any.
+ // A wait that the carried gate's context ends runs no git and returns that context's error, wrapped, with exit code -1.
+ // A cancel of ctx ends a standing host wait the same way, before its next sleep.
++// A cancel of ctx also ends a remote subcommand that runs, by the kill its deadline makes, and it is not run again.
++// Such a call returns ctx's error, wrapped, with exit code -1, and says nothing of the host.
++// A local subcommand runs to its end whatever ctx does, since a kill could leave its write half done.
+ // Its bounds start only once it runs.
+ // The host wait comes first, so a call asleep in it is not yet marked in flight by the gate.
+ // A call that a pause held drops its in-flight mark and reads the host wait again once the pause lifts.
+@@ -280,7 +284,7 @@ func runCoreWithin(ctx context.Context, args []string, cwd, stdin string, extraE
+ 		return "", "", -1, floorErr
+ 	}
+ 	if !remoteSubcommands[subcommand(args)] {
+-		stdout, stderr, exitCode, _, err = runSpawning(args, cwd, stdin, extraEnv, false, deadline)
++		stdout, stderr, exitCode, _, err = runSpawning(ctx, args, cwd, stdin, extraEnv, false, deadline)
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 
+@@ -317,7 +321,7 @@ func runCoreWithin(ctx context.Context, args []string, cwd, stdin string, extraE
+ 		done()
+ 	}
+ 	defer done()
+-	stdout, stderr, exitCode, err = runRemote(args, cwd, stdin, extraEnv, deadline)
++	stdout, stderr, exitCode, err = runRemote(ctx, args, cwd, stdin, extraEnv, deadline)
+ 	if gated {
+ 		noteHostOutcome(gate, host, started, args, cwd, stderr, exitCode, err)
+ 	}
+@@ -326,13 +330,14 @@ func runCoreWithin(ctx context.Context, args []string, cwd, stdin string, extraE
+ 
+ // runRemote runs the remote command args under deadline and the stall bound, once more after a first stall.
+ // A second stall returns a *GitError whose Stalled is set.
+-func runRemote(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+-	stdout, stderr, exitCode, stalled, err := runSpawning(args, cwd, stdin, extraEnv, true, deadline)
++// A cancel of ctx ends the attempt that runs and starts no other.
++func runRemote(ctx context.Context, args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
++	stdout, stderr, exitCode, stalled, err := runSpawning(ctx, args, cwd, stdin, extraEnv, true, deadline)
+ 	if !stalled {
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 	logger.Warn("gitexec: remote sent no answer, retrying once", "subcommand", subcommand(args), "dir", cwd, "stall_bound", stallBound)
+-	stdout, stderr, exitCode, stalled, err = runSpawning(args, cwd, stdin, extraEnv, true, deadline)
++	stdout, stderr, exitCode, stalled, err = runSpawning(ctx, args, cwd, stdin, extraEnv, true, deadline)
+ 	if stalled {
+ 		return stdout, stderr, -1, &GitError{Args: args, Dir: cwd, ExitCode: -1, Stderr: stderr, Timeout: stallBound, Stalled: true}
+ 	}
+@@ -344,10 +349,10 @@ func runRemote(args []string, cwd, stdin string, extraEnv []string, deadline tim
+ // It returns the first attempt that is not such a failure, or the last one.
+ // Each EAGAIN failure is noted in proc's spawn-refusal record, and each retry is logged at Warn;
+ // git never ran on such a failure, so a retry repeats no side effect, local or remote.
+-func runSpawning(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
++func runSpawning(ctx context.Context, args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
+ 	delay := spawnAgainFirstDelay
+ 	for try := 1; ; try++ {
+-		stdout, stderr, exitCode, stalled, err = runAttempt(args, cwd, stdin, extraEnv, remote, deadline)
++		stdout, stderr, exitCode, stalled, err = runAttempt(ctx, args, cwd, stdin, extraEnv, remote, deadline)
+ 		if !proc.NoteSpawnAgain(err) || try == spawnAgainAttempts {
+ 			return stdout, stderr, exitCode, stalled, err
+ 		}
+@@ -362,9 +367,13 @@ func runSpawning(args []string, cwd, stdin string, extraEnv []string, remote boo
+ // Its environment gets lowSpeedEnv and a packet trace file added.
+ // When stallBound passes under deadline and the trace file is still empty, the remote has sent no answer:
+ // the attempt is killed and reports stalled, with a nil err and exit code -1.
++// A cancel of ctx kills a remote attempt too, and its err wraps ctx's error; an ended ctx starts none.
+ // git starts with the overrides that keep the repository's hooks and program-running config from running;
+ // an attempt that cannot build them starts no git and returns the failure as its err.
+-func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
++func runAttempt(ctx context.Context, args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
++	if remote && ctx.Err() != nil {
++		return "", "", -1, false, cancelledError(args, ctx.Err())
++	}
+ 	logger.Debug("gitexec: spawn", "subcommand", subcommand(args), "dir", cwd)
+ 	argv, err := confinedArgs(args, cwd)
+ 	if err != nil {
+@@ -376,7 +385,7 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 	}
+ 
+ 	var cmd *exec.Cmd
+-	var ctx context.Context
++	var bounded context.Context
+ 	var sawStall atomic.Bool
+ 	if remote {
+ 		tracePath, err := createPacketTraceFile()
+@@ -387,9 +396,10 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 		env := append(append([]string(nil), lowSpeedEnv...), "GIT_TRACE_PACKET="+tracePath)
+ 
+ 		var cancel context.CancelFunc
+-		ctx, cancel = armDeadline(deadline)
++		bounded, cancel = armDeadline(deadline)
+ 		defer cancel()
+-		cmd = exec.CommandContext(ctx, program, argv...)
++		defer context.AfterFunc(ctx, cancel)()
++		cmd = exec.CommandContext(bounded, program, argv...)
+ 		cmd.WaitDelay = remoteWaitDelay
+ 		cmd.Env = childEnv(append(env, extraEnv...))
+ 		proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+@@ -426,7 +436,10 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 	if runErr != nil && sawStall.Load() {
+ 		return outBuf.String(), errBuf.String(), -1, true, nil
+ 	}
+-	if runErr != nil && ctx != nil && ctx.Err() != nil {
++	if runErr != nil && bounded != nil && bounded.Err() != nil {
++		if ctx.Err() != nil {
++			return outBuf.String(), errBuf.String(), -1, false, cancelledError(args, ctx.Err())
++		}
+ 		return outBuf.String(), errBuf.String(), -1, false, &GitError{Args: args, Dir: cwd, ExitCode: -1, Stderr: errBuf.String(), Timeout: deadline}
+ 	}
+ 	exitCode = 0
+@@ -440,6 +453,12 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 	return outBuf.String(), errBuf.String(), exitCode, false, nil
+ }
+ 
++// cancelledError returns the error of the remote command args whose call ended with cause, its context's error.
++// It is no *GitError, since git did not answer.
++func cancelledError(args []string, cause error) error {
++	return fmt.Errorf("gitexec: git %s ended with its cancelled call: %w", subcommand(args), cause)
++}
++
+ // createPacketTraceFile makes an empty file for git to trace its packets into and returns its path.
+ // The caller removes the file.
+ func createPacketTraceFile() (string, error) {
+@@ -489,6 +508,7 @@ func RunGit(args []string, cwd string) (stdout, stderr string, exitCode int, err
+ // RunGitContext runs a git command and returns its stdout, stderr and exit code, a non-zero exit being the exit code.
+ // A remote command waits at the network gate ctx carries, ahead of the process's installed gate.
+ // A wait that the carried gate's context ends runs no git and returns that context's error, wrapped, with exit code -1.
++// A cancel of ctx ends a remote command that runs the same way, and never a local one.
+ // A git below lym's floor returns the *toolfloor.FloorError with exit code -1, which is not a *GitError.
+ // A remote command that outlives its deadline or stalls twice returns a *GitError with a non-zero Timeout.
+ func RunGitContext(ctx context.Context, args []string, cwd string) (stdout, stderr string, exitCode int, err error) {
+@@ -514,6 +534,7 @@ func Run(args []string, cwd string) (string, error) {
+ // RunContext runs a git command and returns its stdout, treating a non-zero exit as a *GitError beside that stdout.
+ // A remote command waits at the network gate ctx carries, ahead of the process's installed gate.
+ // A wait that the carried gate's context ends runs no git and returns that context's error, wrapped.
++// A cancel of ctx ends a remote command that runs the same way, and never a local one.
+ // Any other failure to run git returns the raw underlying error, and a git below lym's floor the *toolfloor.FloorError.
+ func RunContext(ctx context.Context, args []string, cwd string) (string, error) {
+ 	return runWithStdinAndEnv(ctx, args, cwd, "", nil)
+@@ -523,6 +544,7 @@ func RunContext(ctx context.Context, args []string, cwd string) (string, error)
+ // The deadline replaces the package-wide bound, for a caller that must give up on an unreachable remote sooner.
+ // A remote command waits at the network gate ctx carries, ahead of the process's installed gate, before its bound starts.
+ // A wait that the carried gate's context ends runs no git and returns that context's error, wrapped.
++// A cancel of ctx ends a remote command that runs the same way, and never a local one.
+ // A local command ignores deadline, and a deadline at or under the stall bound leaves the stall check unarmed.
+ // A non-zero exit is returned as a *GitError beside the stdout git wrote.
+ func RunWithinContext(ctx context.Context, args []string, cwd string, deadline time.Duration) (string, error) {
+diff --git a/internal/gitexec/gitexec_unix_test.go b/internal/gitexec/gitexec_unix_test.go
+index a32e25923..362a76db7 100644
+--- a/internal/gitexec/gitexec_unix_test.go
++++ b/internal/gitexec/gitexec_unix_test.go
+@@ -208,14 +208,48 @@ func TestRun_RemoteBounds(t *testing.T) {
+ 		return
+ 	}
+ 
+-	if !t.Run("RunWithinContext bounds a remote command by its own deadline, not the package's", func(t *testing.T) {
+-		own := deadline / 4
+-		// The previous row's pid would make the hang look started before it ran.
+-		if err := os.Remove(pidFile); err != nil {
+-			t.Fatalf("remove the previous row's pid file: %v", err)
++	if !t.Run("RunWithinContext ends a hung remote command on its context's cancel, else at its own deadline", func(t *testing.T) {
++		args := []string{"-c", "protocol.ext.allow=always", "ls-remote", "ext::" + hang}
++		// An earlier hang's pid would make the next one look started before it ran.
++		dropPid := func() {
++			t.Helper()
++			if err := os.Remove(pidFile); err != nil {
++				t.Fatalf("remove the previous hang's pid file: %v", err)
++			}
+ 		}
++
++		dropPid()
++		ctx, cancel := context.WithCancel(context.Background())
++		t.Cleanup(cancel)
++		go func() {
++			tick := time.NewTicker(5 * time.Millisecond)
++			defer tick.Stop()
++			for !hangStarted() {
++				select {
++				case <-ctx.Done():
++					return
++				case <-tick.C:
++				}
++			}
++			cancel()
++		}()
++		start := time.Now()
++		_, err := gitexec.RunWithinContext(ctx, args, repoDir, time.Hour)
++
++		if elapsed := time.Since(start); elapsed > time.Minute {
++			t.Errorf("RunWithinContext took %v; want it to return on the cancel, not after the hang ends", elapsed)
++		}
++		if !errors.Is(err, context.Canceled) {
++			t.Errorf("RunWithinContext error = %v; want one wrapping context.Canceled", err)
++		}
++		if gitexec.IsTransportFailure(err) {
++			t.Errorf("IsTransportFailure(%v) = true; want a cancel to say nothing of the host", err)
++		}
++
++		own := deadline / 4
++		dropPid()
+ 		armed := gitexec.SetDeadlineForTest(t, hangStarted)
+-		_, err := gitexec.RunWithinContext(context.Background(), []string{"-c", "protocol.ext.allow=always", "ls-remote", "ext::" + hang}, repoDir, own)
++		_, err = gitexec.RunWithinContext(context.Background(), args, repoDir, own)
+ 
+ 		var gitErr *gitexec.GitError
+ 		if !errors.As(err, &gitErr) || gitErr.Timeout != own {
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+index 528f2b542..28b055da6 100644
+--- a/internal/gitexec/hostgate.go
++++ b/internal/gitexec/hostgate.go
+@@ -198,7 +198,7 @@ func awaitHost(ctx context.Context, host, repository, cwd string, spent time.Dur
+ // A refusal from the host counts as an answer, since the network to it works.
+ // The probe passes the network gate ctx carries, or else the installed one,
+ // so a pause holds it as it holds the call it runs for.
+-// A wait that the carried gate's context ends runs no git and reports false.
++// A wait that the carried gate's context ends runs no git and reports false, and so does a cancel of ctx.
+ func probeHostWithLsRemote(ctx context.Context, repository, cwd string) bool {
+ 	args := []string{"ls-remote", repository, "HEAD"}
+ 	_, done, holdErr := pauserecord.NetworkContext(ctx, subcommand(args))
+@@ -206,7 +206,7 @@ func probeHostWithLsRemote(ctx context.Context, repository, cwd string) bool {
+ 		return false
+ 	}
+ 	defer done()
+-	_, stderr, exitCode, stalled, err := runSpawning(args, cwd, "", nil, true, probeDeadline)
++	_, stderr, exitCode, stalled, err := runSpawning(ctx, args, cwd, "", nil, true, probeDeadline)
+ 	if err != nil || stalled {
+ 		return false
+ 	}
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 752570713..9b8add998 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -97,6 +97,7 @@
+ //     A caller that reads origin and then judges the tracking refs holds the lock across both.
+ //     It passes the pause gate before taking the lock, so a pause never holds a lock others wait on.
+ //     That gate is the one a handle NewContext returned carries, else the process's installed gate.
++//     The end of that handle's context ends its wait for the lock.
+ //     It waits out the machine's host wait on origin before either, and a remote call made while it is held
+ //     refuses a standing host wait instead of sleeping it, so no host wait is slept while others queue on the lock.
+ //   - A push goes out in the repository's push round.
+@@ -108,6 +109,7 @@
+ //     One git push carries a capped count of refs, which keeps its command line within Windows' limit;
+ //     a larger batch for one URL goes out in several pushes.
+ //     A ref the remote refused in a push of several is pushed again alone, so it fails no other ref.
++//     A holder whose context ends stops its round and leaves the pushes other processes queued to their own rounds.
+ //     SetPushRoundWindow sets how long a process holding the lock waits for more pushes to queue; at zero it pushes at once.
+ //   - UpdateRemoteBranchLeased and DeleteRemoteBranchLeased act only while the remote branch sits at the expected SHA;
+ //     a moved branch is ErrLeaseRejected, distinct from any other push failure,
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index 595aaa77f..e2ac4b4ec 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -62,7 +62,8 @@ type Repo struct {
+ 	// A bare repository's handle names its directory with --git-dir: lym's git takes no bare repository a call does not name.
+ 	gitDirArgs []string
+ 
+-	// ctx carries the network gate this handle's remote calls and lock admissions go through; nil carries none.
++	// ctx carries the network gate this handle's remote calls and lock admissions go through, and its end ends them;
++	// nil carries none and never ends.
+ 	ctx context.Context
+ }
+ 
+@@ -78,6 +79,8 @@ func New(path string) *Repo {
+ // Its remote calls and the pause admissions of its remote-refs and push round locks go through the gate ctx carries.
+ // That gate comes ahead of the process's installed gate.
+ // A wait there that the carried gate's context ends fails the call with that context's error, and no git runs.
++// The end of ctx also ends a remote call that runs and a wait for either lock, with ctx's error.
++// It ends no local git call.
+ // It performs no I/O.
+ func NewContext(ctx context.Context, path string) *Repo {
+ 	return &Repo{path: path, ctx: ctx}
+diff --git a/internal/gitrepo/push_integration_test.go b/internal/gitrepo/push_integration_test.go
+index ca20cf1f5..da4806634 100644
+--- a/internal/gitrepo/push_integration_test.go
++++ b/internal/gitrepo/push_integration_test.go
+@@ -4,6 +4,7 @@
+ package gitrepo_test
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -360,11 +361,14 @@ func awaitQueuedPushes(t *testing.T, dir string, want int) {
+ 
+ // pushRounds queues several branch pushes behind a held round lock and releases it.
+ // One round then pushes them all, and a ref that fails holds back no other and reports its failure.
++// A push cancelled while it waits takes its request back and leaves the round to the others.
+ func (c *pushClone) pushRounds(t *testing.T) {
+ 	tests := []struct {
+ 		name     string
+ 		remote   string
+ 		branches []string
++		// cancelled is the branch whose push is cancelled while the round lock is held, empty for none.
++		cancelled string
+ 		// wantFailure holds the branches whose push fails, each with the error it matches; nil matches any error.
+ 		wantFailure map[string]error
+ 		wantPushes  int
+@@ -385,6 +389,12 @@ func (c *pushClone) pushRounds(t *testing.T) {
+ 			branches:    []string{"round-lost", "round-lost-too"},
+ 			wantFailure: map[string]error{"round-lost": nil, "round-lost-too": nil},
+ 		},
++		{
++			name: "one push cancelled while queued", remote: "origin", wantPushes: 1,
++			branches:    []string{"round-five", "round-cancelled", "round-six"},
++			cancelled:   "round-cancelled",
++			wantFailure: map[string]error{"round-cancelled": context.Canceled},
++		},
+ 	}
+ 	gitkit.Git(t, c.dir, "push", c.origin, newBranch(t, c.dir, "round-sibling")+":refs/heads/round-diverged")
+ 	for _, tt := range tests {
+@@ -405,12 +415,24 @@ func (c *pushClone) pushRounds(t *testing.T) {
+ 					_ = held.Release()
+ 				}
+ 			})
++			ctx, cancel := context.WithCancel(context.Background())
++			t.Cleanup(cancel)
+ 			errs := make([]error, len(tt.branches))
+ 			var pushes sync.WaitGroup
+ 			for i, branch := range tt.branches {
+-				pushes.Go(func() { errs[i] = gitrepo.New(c.dir).PushBranch(tt.remote, branch, gitrepo.RefNamespace{}) })
++				repo := gitrepo.New(c.dir)
++				if branch == tt.cancelled {
++					repo = gitrepo.NewContext(ctx, c.dir)
++				}
++				pushes.Go(func() { errs[i] = repo.PushBranch(tt.remote, branch, gitrepo.RefNamespace{}) })
++			}
++			queueDir := filepath.Join(c.dir, ".git", gitrepo.PushRoundDirName)
++			awaitQueuedPushes(t, queueDir, len(tt.branches))
++			if tt.cancelled != "" {
++				cancel()
++				// The cancelled push takes its request back while the round lock is still held.
++				awaitQueuedPushes(t, queueDir, len(tt.branches)-1)
+ 			}
+-			awaitQueuedPushes(t, filepath.Join(c.dir, ".git", gitrepo.PushRoundDirName), len(tt.branches))
+ 			if _, deleted := tips["round-deleted"]; deleted {
+ 				gitkit.Git(t, c.dir, "branch", "-D", "round-deleted")
+ 			}
+diff --git a/internal/gitrepo/pushround.go b/internal/gitrepo/pushround.go
+index 82bc61b7f..5f11d2204 100644
+--- a/internal/gitrepo/pushround.go
++++ b/internal/gitrepo/pushround.go
+@@ -8,6 +8,7 @@
+ package gitrepo
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -106,6 +107,8 @@ func (r *Repo) pushInRound(url, refspec, lease string) error {
+ // Otherwise it runs rounds itself, the first after this process's round window, until every request is answered.
+ // A request a round dropped without answering fails with that fact.
+ // A failure of the round itself fails every request not yet answered.
++// So does the end of the handle's context, which ends the wait for the lock, the round window and a push that runs.
++// The requests of other processes then stay queued for the rounds those processes run.
+ // A relative url naming a local path is queued as an absolute path, since another checkout may make the push.
+ func (r *Repo) pushManyInRound(requests []roundRequest) []error {
+ 	outcomes := make([]error, len(requests))
+@@ -150,7 +153,7 @@ func (r *Repo) pushManyInRound(requests []roundRequest) []error {
+ 		outcomePaths[i] = filepath.Join(dir, id+roundOutcomeSuffix)
+ 	}
+ 
+-	held, err := lock.AcquireWriteLock(filepath.Join(commonDir, pushRoundLockFileName))
++	held, err := lock.AcquireWriteLockContext(r.callContext(), filepath.Join(commonDir, pushRoundLockFileName))
+ 	if err != nil {
+ 		removeRequests()
+ 		return failAll(fmt.Errorf("gitrepo: take the push round lock of %s: %w", r.path, err))
+@@ -186,7 +189,7 @@ func (r *Repo) pushManyInRound(requests []roundRequest) []error {
+ 			return outcomes
+ 		}
+ 		if window > 0 {
+-			time.Sleep(window)
++			sleepUnlessEnded(r.callContext(), window)
+ 			window = 0
+ 		}
+ 		if err := r.runPushRound(dir); err != nil {
+@@ -200,6 +203,16 @@ func (r *Repo) pushManyInRound(requests []roundRequest) []error {
+ 	}
+ }
+ 
++// sleepUnlessEnded waits for delay, or until ctx ends when that comes first.
++func sleepUnlessEnded(ctx context.Context, delay time.Duration) {
++	timer := time.NewTimer(delay)
++	defer timer.Stop()
++	select {
++	case <-timer.C:
++	case <-ctx.Done():
++	}
++}
++
+ // absoluteLocalURL returns url as an absolute path when it is a relative path that names an entry under dir.
+ // Any other url, a remote URL or an absolute path, is returned as it is.
+ func absoluteLocalURL(dir, url string) string {
+@@ -222,6 +235,7 @@ func absoluteLocalURL(dir, url string) string {
+ // It holds back no other ref.
+ // It also drops the outcomes and temp files older than staleRoundFileAge.
+ // A failed outcome write returns its error, and the pushes left queued go out in a later round.
++// A push the end of the handle's context ended stays queued unanswered, and its error ends the round.
+ func (r *Repo) runPushRound(dir string) error {
+ 	entries, err := os.ReadDir(dir)
+ 	if err != nil {
+@@ -273,11 +287,20 @@ func (r *Repo) runPushRound(dir string) error {
+ 			if len(batch) > 1 {
+ 				logger.Info("gitrepo: a push round sends several refs in one push", "repo", r.path, "url", url, "refs", len(batch))
+ 			}
++			var cancelled error
+ 			for i, pushErr := range r.pushBatch(url, requests) {
++				// The cancel is this process's own, so it is no answer to a push another process queued.
++				if ended := r.callContext().Err(); ended != nil && errors.Is(pushErr, ended) {
++					cancelled = pushErr
++					continue
++				}
+ 				if err := answerQueuedPush(batch[i].path, pushErr); err != nil {
+ 					return err
+ 				}
+ 			}
++			if cancelled != nil {
++				return cancelled
++			}
+ 		}
+ 	}
+ 	return nil
+diff --git a/internal/gitrepo/remoterefslock.go b/internal/gitrepo/remoterefslock.go
+index 4d199199e..97640385d 100644
+--- a/internal/gitrepo/remoterefslock.go
++++ b/internal/gitrepo/remoterefslock.go
+@@ -43,6 +43,7 @@ func SetRemoteRefsWaitHook(hook func(lockPath string)) {
+ // It first waits out the machine's host wait on origin.
+ // It then passes the pause gate the handle's context carries, else the process's, before it takes the lock.
+ // A wait there that the carried gate's context ends returns that context's error, with nothing taken.
++// So does a wait for the lock that the end of the handle's context ends.
+ // It stays admitted until the release,
+ // so a pause never holds a git call made under the lock while other processes wait on it.
+ // Until the release, a remote call of the process refuses a standing host wait instead of sleeping it,
+@@ -64,7 +65,7 @@ func (r *Repo) HoldRemoteRefs() (release func() error, err error) {
+ 	if hook := remoteRefsWaitHook.Load(); hook != nil {
+ 		(*hook)(lockPath)
+ 	}
+-	held, err := lock.AcquireWriteLock(lockPath)
++	held, err := lock.AcquireWriteLockContext(r.callContext(), lockPath)
+ 	if err != nil {
+ 		leaveGate()
+ 		return nil, fmt.Errorf("gitrepo: hold the remote-refs lock of %s: %w", r.path, err)
+diff --git a/internal/lock/lock.go b/internal/lock/lock.go
+index 0474857fb..1a45c1b52 100644
+--- a/internal/lock/lock.go
++++ b/internal/lock/lock.go
+@@ -6,6 +6,7 @@
+ package lock
+ 
+ import (
++	"context"
+ 	"fmt"
+ 	"time"
+ 
+@@ -29,6 +30,15 @@ func AcquireWriteLock(lockPath string) (*FileLock, error) {
+ 	return oslock.AcquireWrite(lockPath)
+ }
+ 
++// AcquireWriteLockContext acquires an exclusive lock, blocking until it is available or ctx ends.
++// A wait that ctx ends returns ctx's error, wrapped, with no lock held.
++func AcquireWriteLockContext(ctx context.Context, lockPath string) (*FileLock, error) {
++	if err := refuseTrackedTree(lockPath); err != nil {
++		return nil, err
++	}
++	return oslock.AcquireWriteContext(ctx, lockPath)
++}
++
+ // TryAcquireWriteLock attempts to acquire an exclusive lock without blocking.
+ // It reports (lock, true, nil) on success, and (nil, false, nil) when already held (not an error).
+ func TryAcquireWriteLock(lockPath string) (*FileLock, bool, error) {
+diff --git a/internal/lock/lock_test.go b/internal/lock/lock_test.go
+index fa0457997..1704546f8 100644
+--- a/internal/lock/lock_test.go
++++ b/internal/lock/lock_test.go
+@@ -4,11 +4,14 @@
+ package lock_test
+ 
+ import (
++	"context"
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
++	"sync"
+ 	"testing"
+ 	"time"
+ 
+@@ -16,6 +19,20 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// errReadContext is a context that closes checked once its error has been read for the first time.
++type errReadContext struct {
++	context.Context
++	checked chan struct{}
++	once    sync.Once
++}
++
++// Err implements context.Context.
++func (c *errReadContext) Err() error {
++	err := c.Context.Err()
++	c.once.Do(func() { close(c.checked) })
++	return err
++}
++
+ func TestAcquireWriteLock(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -37,19 +54,6 @@ func TestAcquireWriteLock(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("release succeeds after acquire", func(t *testing.T) {
+-		lockPath := filepath.Join(tmpDir, "test2.lock")
+-
+-		lock, err := lock.AcquireWriteLock(lockPath)
+-		if err != nil {
+-			t.Fatalf("AcquireWriteLock failed: %v", err)
+-		}
+-
+-		if err := lock.Release(); err != nil {
+-			t.Fatalf("Release failed: %v", err)
+-		}
+-	})
+-
+ 	t.Run("acquire after release succeeds", func(t *testing.T) {
+ 		lockPath := filepath.Join(tmpDir, "test3.lock")
+ 
+@@ -67,6 +71,47 @@ func TestAcquireWriteLock(t *testing.T) {
+ 		}
+ 		defer lock2.Release()
+ 	})
++
++	t.Run("a cancelled wait returns and never keeps the lock", func(t *testing.T) {
++		lockPath := filepath.Join(tmpDir, "test4.lock")
++
++		holder, err := lock.AcquireWriteLock(lockPath)
++		if err != nil {
++			t.Fatalf("AcquireWriteLock failed: %v", err)
++		}
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		watched := &errReadContext{Context: ctx, checked: make(chan struct{})}
++		waited := make(chan error, 1)
++		go func() {
++			_, err := lock.AcquireWriteLockContext(watched, lockPath)
++			waited <- err
++		}()
++		// The cancel comes after the wait's own read of the context, so only the wait itself can end on it.
++		select {
++		case <-watched.checked:
++		case <-time.After(time.Minute):
++			t.Fatal("AcquireWriteLockContext() never read its context")
++		}
++		cancel()
++		select {
++		case err := <-waited:
++			if !errors.Is(err, context.Canceled) {
++				t.Errorf("AcquireWriteLockContext() error = %v; want context.Canceled", err)
++			}
++		case <-time.After(time.Minute):
++			t.Fatal("AcquireWriteLockContext() did not return on the cancel")
++		}
++
++		if err := holder.Release(); err != nil {
++			t.Fatalf("Release failed: %v", err)
++		}
++		next, acquired, err := lock.AcquireWriteLockWithin(lockPath, time.Minute)
++		if err != nil || !acquired {
++			t.Fatalf("AcquireWriteLockWithin() = _, %v, %v; want the lock free once its holder released it", acquired, err)
++		}
++		defer next.Release()
++	})
+ }
+ 
+ // TestTryAcquireWriteLock verifies non-blocking acquisition and contention reporting.
+diff --git a/internal/lock/oslock/oslock.go b/internal/lock/oslock/oslock.go
+index ffff4d0a8..d6e2e41f4 100644
+--- a/internal/lock/oslock/oslock.go
++++ b/internal/lock/oslock/oslock.go
+@@ -89,6 +89,39 @@ func AcquireWrite(lockPath string) (*Lock, error) {
+ 	return &Lock{fl: fl, record: recordHolderAt(lockPath)}, nil
+ }
+ 
++// AcquireWriteContext acquires an exclusive lock on the file at lockPath, blocking until available or until ctx ends.
++// A wait that ctx ends returns ctx's error, wrapped.
++// The operating system's own wait then goes on in the background until the lock comes free, and lets go of it at once.
++func AcquireWriteContext(ctx context.Context, lockPath string) (*Lock, error) {
++	if ctx.Done() == nil {
++		return AcquireWrite(lockPath)
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, fmt.Errorf("acquire write lock: %w", err)
++	}
++	type acquisition struct {
++		lock *Lock
++		err  error
++	}
++	acquired := make(chan acquisition, 1)
++	go func() {
++		lock, err := AcquireWrite(lockPath)
++		acquired <- acquisition{lock: lock, err: err}
++	}()
++	select {
++	case got := <-acquired:
++		return got.lock, got.err
++	case <-ctx.Done():
++		// A blocked flock cannot be interrupted, so the goroutine is left to it and the lock it may still get is released.
++		go func() {
++			if got := <-acquired; got.err == nil {
++				_ = got.lock.Release()
++			}
++		}()
++		return nil, fmt.Errorf("acquire write lock: %w", ctx.Err())
++	}
++}
++
+ // TryAcquireWrite attempts to acquire an exclusive lock on the file at lockPath without blocking.
+ // It reports (lock, true, nil) on success, and (nil, false, nil) when already held (not an error).
+ func TryAcquireWrite(lockPath string) (*Lock, bool, error) {
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 08de554cf..433893a56 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -339,8 +339,9 @@
+ // and the landing target pushes only the landing tips of its parent step.
+ // HostPushersInProcess runs the same pusher inside the calling process, each on a goroutine of its own.
+ // lym's root installs it for the dobby, so the dobby starts no pusher process.
+-// Such a pusher's records, landing and hand-over pushes carry a pause gate of their own on their context:
++// Such a pusher's network calls carry a pause gate of their own on their context:
+ // the board's pusher reads that gate's coverage of a pause of the hub, and every other pusher's gate lets a pause pass.
++// The end of that context ends a remote git call of the pusher that runs, and leaves its push owed.
+ //
+ // `lym loom pr-continue` sets the continue flag in the run's pull-request record to end a review on the operator's word.
+ // It also clears the head whose gate failure the PR-Review row mailed, so the row gates that head again.
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 2b6c69b10..a33003f2f 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -140,7 +140,7 @@ func landingDeps(
+ 			return err
+ 		},
+ 		CommitParentRecords: parentRecordsCommitter(l, seedSlug(l.WorktreeName)),
+-		Reconcile:           runReconciler(l, seedSlug(l.WorktreeName)),
++		Reconcile:           runReconciler(context.Background(), l, seedSlug(l.WorktreeName)),
+ 		// RemoveFollowUp names the step that settles the run's batten record.
+ 		// A stopped reason uses it when it sends the operator to remove the pair, and it reads the prime at call time.
+ 		RemoveFollowUp: func() string {
+@@ -266,7 +266,7 @@ func landingDeps(
+ 				return err
+ 			}
+ 			done := "done"
+-			return board.SetStatusPushed(seedSlug(l.WorktreeName), &done)
++			return board.SetStatusPushed(context.Background(), seedSlug(l.WorktreeName), &done)
+ 		},
+ 		// RecordLanding records the landing commit in the prime's scratch for the batten run of this worktree's slug.
+ 		// The run's dobby reads it there.
+@@ -766,9 +766,9 @@ func parentRecordsCommitter(l *lymcwd.Location, slug string) func() error {
+ 	}
+ }
+ 
+-// runReconciler returns the seam that judges the run slug against origin, by a run-scope origin reconcile of it.
++// runReconciler returns the seam that judges the run slug against origin, by a run-scope origin reconcile under network.
+ // The prime is resolved at call time, and the seams come from pairteardown over it with the hub's options.
+-func runReconciler(l *lymcwd.Location, slug string) func() (fabriclayout.OriginReport, error) {
++func runReconciler(network context.Context, l *lymcwd.Location, slug string) func() (fabriclayout.OriginReport, error) {
+ 	return func() (fabriclayout.OriginReport, error) {
+ 		prime, err := primeOfHub(l)
+ 		if err != nil {
+@@ -778,7 +778,7 @@ func runReconciler(l *lymcwd.Location, slug string) func() (fabriclayout.OriginR
+ 		if err != nil {
+ 			return fabriclayout.OriginReport{}, err
+ 		}
+-		report, err := fabricengine.ReconcileOrigin(prime, fabriclayout.ReconcileScope{Run: slug}, teardown.OriginSeams(pairteardown.HubSeamOptions(prime)), fabricengine.ReconcileOptions{})
++		report, err := fabricengine.ReconcileOrigin(prime, fabriclayout.ReconcileScope{Run: slug}, teardown.OriginSeams(pairteardown.HubSeamOptions(prime)), fabricengine.ReconcileOptions{Context: network})
+ 		return reportOfRun(report, slug), err
+ 	}
+ }
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index da0e17e60..1cb9b5d3c 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -82,7 +82,7 @@ func (f *parentFixture) addRun(slug, parent string, beam bool) {
+ 	if _, err := board.UpsertTask(entry); err != nil {
+ 		f.t.Fatalf("seed the board entry %s: %v", slug, err)
+ 	}
+-	if err := board.PusherSync(); err != nil {
++	if err := board.PusherSync(f.t.Context()); err != nil {
+ 		f.t.Fatalf("push the board: %v", err)
+ 	}
+ 	if beam {
+@@ -171,7 +171,7 @@ func (f *parentFixture) deps(target runpusher.Target) runpusher.Deps {
+ 	deps := pusherDeps(f.h.Location, target, check, pushRunRecords, context.Background())
+ 	deps.Wait = func(context.Context, time.Duration, <-chan struct{}) error { return errPassWaits }
+ 	if deps.Parent.DoneWrite != nil && f.boardRefusesPushes {
+-		deps.Parent.DoneWrite = runpusher.BoardDoneWrite(f.h.Path, func(time.Duration) {})
++		deps.Parent.DoneWrite = runpusher.BoardDoneWrite(context.Background(), f.h.Path, func(time.Duration) {})
+ 	}
+ 	return deps
+ }
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index 710142e54..9d704f84b 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -8,6 +8,7 @@ package loomcli
+ 
+ import (
+ 	"cmp"
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
+@@ -85,15 +86,16 @@ type rescued struct {
+ // It performs no I/O: every seam reads at call time.
+ func newPrePushCheck(location *lymcwd.Location, runID string) prePushCheck {
+ 	slug := seedSlug(location.WorktreeName)
+-	return prePushCheckOf(location, runID, func() bool { return pauseCovered(location)(slug) })
++	return prePushCheckOf(context.Background(), location, runID, func() bool { return pauseCovered(location)(slug) })
+ }
+ 
+ // newPusherPrePushCheck builds the check the pusher of the run runID passes before each push.
+ // It runs under a pause of the run too, since the pusher pushes a paused run's commits.
+ // A branch that diverged or that origin ended sends the pair's tips to rescue branches on origin and stops no push.
+-func newPusherPrePushCheck(location *lymcwd.Location, runID string) prePushCheck {
+-	check := prePushCheckOf(location, runID, func() bool { return false })
+-	check.rescue = rescueRunTips(location, time.Now)
++// Its reconcile and its rescues go out under network, and end with it.
++func newPusherPrePushCheck(network context.Context, location *lymcwd.Location, runID string) prePushCheck {
++	check := prePushCheckOf(network, location, runID, func() bool { return false })
++	check.rescue = rescueRunTips(network, location, time.Now)
+ 	check.rescueFailureNoticed = func(key string) bool {
+ 		return announcedBefore(shedrun.RescueNoticeFile(location, runID), key)
+ 	}
+@@ -104,7 +106,8 @@ func newPusherPrePushCheck(location *lymcwd.Location, runID string) prePushCheck
+ // Each named repository side pushes its tip to the rescue branch the pair's push-ledger entry records for it.
+ // A side with none yet opens one, and so does a side whose rescue branch origin rejects, its tip rewritten again.
+ // The rescue branches pushed are written back into the entry, and a failed side leaves the others to go.
+-func rescueRunTips(location *lymcwd.Location, clock func() time.Time) func(repos []string) ([]rescued, error) {
++// The pushes go out under network, and end with it.
++func rescueRunTips(network context.Context, location *lymcwd.Location, clock func() time.Time) func(repos []string) ([]rescued, error) {
+ 	key := pushledger.RecordsKey(fabricengine.RecordsWorktree(location))
+ 	slug := seedSlug(location.WorktreeName)
+ 	return func(repos []string) ([]rescued, error) {
+@@ -122,10 +125,10 @@ func rescueRunTips(location *lymcwd.Location, clock func() time.Time) func(repos
+ 					known = held.Name
+ 				}
+ 			}
+-			rescue, err := fabricengine.PushRescue(location, slug, repo, known, now)
++			rescue, err := fabricengine.PushRescue(network, location, slug, repo, known, now)
+ 			opened := known == ""
+ 			if !opened && errors.Is(err, fabricengine.ErrRescueMoved) {
+-				rescue, err = fabricengine.PushRescue(location, slug, repo, "", now)
++				rescue, err = fabricengine.PushRescue(network, location, slug, repo, "", now)
+ 				opened = true
+ 			}
+ 			if err != nil {
+@@ -167,7 +170,8 @@ func withRescue(rescues []fabriclayout.Rescue, rescue fabriclayout.Rescue) []fab
+ // prePushCheckOf builds the pre-push check of the run runID in the pair at location.
+ // The check is skipped when skipOnPause reports a pause it yields to.
+ // A stop that would pause a run a pause already covers leaves the run as it is.
+-func prePushCheckOf(location *lymcwd.Location, runID string, skipOnPause func() bool) prePushCheck {
++// Its reconcile goes out under network, and ends with it.
++func prePushCheckOf(network context.Context, location *lymcwd.Location, runID string, skipOnPause func() bool) prePushCheck {
+ 	slug := seedSlug(location.WorktreeName)
+ 	return prePushCheck{
+ 		slug: slug,
+@@ -184,7 +188,7 @@ func prePushCheckOf(location *lymcwd.Location, runID string, skipOnPause func()
+ 				FinalizeRow: loomshed.NameFinalize,
+ 			})
+ 		},
+-		reconcile:    runReconciler(location, slug),
++		reconcile:    runReconciler(network, location, slug),
+ 		parentBranch: func() (string, error) { return readRecordedParentBranch(location) },
+ 		parentNoticed: func(key string) bool {
+ 			return announcedBefore(shedrun.ParentNoticeFile(location, runID), key)
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 08c0a9c97..7cbb05837 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -246,9 +246,9 @@ func startHostedWorktreePusher(flags fabriclayout.PusherFlags) (err error) {
+ }
+ 
+ // runPusherInProcess runs the pusher of t inside this process, as the pusher verb runs it in a process of its own.
+-// Its records, landing and hand-over pushes carry a pause gate of their own that lets each pause pass.
+-// The board's pusher reads a pause of the hub before each attempt and stops while it stands.
+-// Its other network calls, the board's push among them, go through the host's gate.
++// Its network calls carry a pause gate of their own that lets each pause pass, and they end with ctx.
++// The board's gate holds under a pause of the hub instead,
++// and the board's pusher reads that pause before each attempt and stops while it stands.
+ // A failure that ends it is logged, and the target's next start runs it again.
+ func runPusherInProcess(ctx context.Context, t runpusher.Target) {
+ 	prime := t.Location
+@@ -294,13 +294,14 @@ func pushRunRecords(prime, l *lymcwd.Location, slug string, push pairteardown.Ru
+ }
+ 
+ // pusherVerbDeps fills the seams of the pusher of t with the pre-push check that runs under a pause of the run too.
+-// Its push calls go out under network.
++// Its network calls go out under network, and end with it.
+ func pusherVerbDeps(prime *lymcwd.Location, t runpusher.Target, pushRun func(prime, l *lymcwd.Location, slug string, push pairteardown.RunPush) error, network context.Context) runpusher.Deps {
+-	return pusherDeps(prime, t, newPusherPrePushCheck(t.Location, shedrun.SelfRunID), pushRun, network)
++	return pusherDeps(prime, t, newPusherPrePushCheck(network, t.Location, shedrun.SelfRunID), pushRun, network)
+ }
+ 
+ // pusherDeps fills the seams of the pusher of t that the hub's reads leave to loom.
+-// The records, landing and hand-over pushes go out under network, whose gate comes ahead of the installed one.
++// Each push, fetch, refresh and done write goes out under network, whose gate comes ahead of the installed one.
++// The end of network ends such a call that runs.
+ // A records target pushes through pushRun, with the owed push's failure left unrecorded since the pusher retries it.
+ // A pair pushes its pair for its slug inside the pair, so a takeover leaves the pair for the parent's dobby.
+ // The prime pushes its own records and names no run, so a takeover of any batten run is handed over.
+@@ -310,11 +311,11 @@ func pusherVerbDeps(prime *lymcwd.Location, t runpusher.Target, pushRun func(pri
+ // Each push is one transport attempt, since the pusher retries on its own interval.
+ // The interval comes from the worktree's fabric config, and a config that does not load leaves the defaults.
+ func pusherDeps(prime *lymcwd.Location, t runpusher.Target, check prePushCheck, pushRun func(prime, l *lymcwd.Location, slug string, push pairteardown.RunPush) error, network context.Context) runpusher.Deps {
+-	deps := runpusher.NewDeps(t, pushTimingOf(t.Location))
++	deps := runpusher.NewDeps(network, t, pushTimingOf(t.Location))
+ 	switch t.Kind {
+ 	case runpusher.KindBoard:
+ 		hubBoard := boardengine.New(boardengine.ApplySkipEnv(boardengine.Config{Path: fabriclayout.BoardDir(t.Location.HubPath)}))
+-		deps.Push = hubBoard.PusherSync
++		deps.Push = func() error { return hubBoard.PusherSync(network) }
+ 		return deps
+ 	case runpusher.KindLanding:
+ 		deps.Push = func() error { return nil }
+@@ -342,7 +343,7 @@ func pusherDeps(prime *lymcwd.Location, t runpusher.Target, check prePushCheck,
+ 			capped.CodeCeiling = tip
+ 			return pushRun(prime, t.Location, t.Slug, capped)
+ 		}
+-		deps.Parent.Refresh = func() error { return pairteardown.RefreshOwners(prime, t.Slug) }
++		deps.Parent.Refresh = func() error { return pairteardown.RefreshOwners(network, prime, t.Slug) }
+ 		deps.Parent.HandOver = func(run, owner string) error {
+ 			return pairteardown.HandOverOwnedElsewhere(prime, run, owner, pairteardown.RunPush{Context: network})
+ 		}
+diff --git a/internal/loomcli/pusherfamily_integration_test.go b/internal/loomcli/pusherfamily_integration_test.go
+index be83805f7..c38039bf1 100644
+--- a/internal/loomcli/pusherfamily_integration_test.go
++++ b/internal/loomcli/pusherfamily_integration_test.go
+@@ -7,6 +7,7 @@ package loomcli
+ import (
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -59,7 +60,8 @@ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 		t.Fatalf("ResolveWorktree(%s) = %v; want nil", slug, err)
+ 	}
+ 
+-	// The push commits an uncommitted board write, and an unreachable origin leaves it owed with no failed-push record.
++	// The push commits an uncommitted board write.
++	// An ended context and an unreachable origin each leave it owed with no failed-push record.
+ 	// The step puts the board's origin back for the steps after it.
+ 	t.Run("BoardPushCommitsTheBoardWrite", func(t *testing.T) {
+ 		boardDir := fabriclayout.BoardDir(h.Location.HubPath)
+@@ -97,6 +99,16 @@ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 			t.Errorf("origin's board = %q, %v; want the pushed commit %q", got, err, head)
+ 		}
+ 
++		// Origin answers here, so only the ended context can leave this push owed.
++		write("ended.txt")
++		ended, end := context.WithCancel(context.Background())
++		end()
++		err = pusherDeps(h.Location, runpusher.BoardTarget(h.Location), prePushCheck{}, nil, ended).Push()
++		if !errors.Is(err, context.Canceled) || !fabricengine.IsPushOwed(err) {
++			t.Fatalf("Push() under an ended context = %v; want an owed failure wrapping context.Canceled", err)
++		}
++		requireAhead(true, "after a push its context ended")
++
+ 		// git refuses this URL with `connection refused`, which reads as a transport failure.
+ 		originURL := strings.TrimSpace(gitkit.Git(t, boardDir, "config", "--get", "remote.origin.url"))
+ 		t.Cleanup(func() { gitkit.Git(t, boardDir, "remote", "set-url", "origin", originURL) })
+@@ -119,7 +131,7 @@ func TestPusher_SeamsOverAHubWithOnePair(t *testing.T) {
+ 	t.Run("RescueKeepsOneBranchUntilTheTipIsRewritten", func(t *testing.T) {
+ 		code := pair.WorktreePath()
+ 		now := time.Date(2026, 12, 7, 10, 15, 0, 0, time.UTC)
+-		rescue := rescueRunTips(pair, func() time.Time { return now })
++		rescue := rescueRunTips(context.Background(), pair, func() time.Time { return now })
+ 		attempt := func() rescued {
+ 			t.Helper()
+ 			pushed, err := rescue([]string{fabriclayout.RepoCode})
+diff --git a/internal/loomcli/runshub_helper_test.go b/internal/loomcli/runshub_helper_test.go
+index 920cb3d01..33a92ed01 100644
+--- a/internal/loomcli/runshub_helper_test.go
++++ b/internal/loomcli/runshub_helper_test.go
+@@ -26,7 +26,7 @@ func newRunsFixture(t *testing.T, slugs ...string) *parentFixture {
+ 			t.Fatalf("seed the board entry %s: %v", slug, err)
+ 		}
+ 	}
+-	if err := board.PusherSync(); err != nil {
++	if err := board.PusherSync(t.Context()); err != nil {
+ 		t.Fatalf("push the board: %v", err)
+ 	}
+ 	return f
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d7b7eb023..e8228e35b 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -124,7 +124,7 @@ const HandOverDirName = "hand-over"
+ // It holds, per push target, the lock the target's one background pusher holds while it runs,
+ // and the record of the process holding it.
+ // It also holds the file the target's pushers write their standard error to,
+-// and the copy of it a takeover keeps from a stalled holder.
++// and the file a takeover keeps the goroutine stacks of a stalled holder in.
+ const PusherDirName = "pusher"
+ 
+ // PushLedgerDirName is the directory under the hub's board-level `.lym` that holds the ledger of owed pushes.
+diff --git a/internal/pairteardown/handover.go b/internal/pairteardown/handover.go
+index da9e508d2..f1a76ad84 100644
+--- a/internal/pairteardown/handover.go
++++ b/internal/pairteardown/handover.go
+@@ -49,6 +49,7 @@ type RunPush struct {
+ 	Notifier fabricengine.PushNotifier
+ 	// Context carries a network gate that goes ahead of the process's installed one; nil carries none.
+ 	// The push's pause admission and a hand-over's remote calls go through it.
++	// The end of the context also ends a remote git call that runs under it.
+ 	Context context.Context
+ }
+ 
+@@ -206,12 +207,13 @@ func landingCodeCeiling(hubPath string, l *lymcwd.Location) (string, error) {
+ 
+ // RefreshOwners runs the run-scope origin reconcile of the run slug from prime, so its owner records are origin's.
+ // An unreachable origin is an error.
+-func RefreshOwners(prime *lymcwd.Location, slug string) error {
++// The reconcile's network calls go through the gate ctx carries, ahead of the process's installed gate, and end with ctx.
++func RefreshOwners(ctx context.Context, prime *lymcwd.Location, slug string) error {
+ 	teardown, err := New(prime)
+ 	if err != nil {
+ 		return err
+ 	}
+-	report, err := fabricengine.ReconcileOrigin(prime, fabriclayout.ReconcileScope{Run: slug}, teardown.OriginSeams(HubSeamOptions(prime)), fabricengine.ReconcileOptions{})
++	report, err := fabricengine.ReconcileOrigin(prime, fabriclayout.ReconcileScope{Run: slug}, teardown.OriginSeams(HubSeamOptions(prime)), fabricengine.ReconcileOptions{Context: ctx})
+ 	if err != nil {
+ 		return fmt.Errorf("pairteardown: reconcile the run %q with origin: %w", slug, err)
+ 	}
+@@ -333,6 +335,7 @@ func HandOverOwnedElsewhere(prime *lymcwd.Location, slug, owner string, push Run
+ // readOriginBattenStatus reads and decodes the batten run record of slug on origin.
+ // A record origin does not hold reads as the zero status.
+ // The fetch goes through the network gate ctx carries, and a nil ctx carries none.
++// The end of ctx also ends a remote git call that runs under it.
+ func readOriginBattenStatus(ctx context.Context, prime *lymcwd.Location, slug string) (shedengine.Status, error) {
+ 	data, at, found, err := fabricengine.OriginBattenStatus(ctx, prime, slug)
+ 	if err != nil || !found {
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 7b232290c..3c3d4274a 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -15,7 +15,7 @@
+ // The holder reads as stalled when two things are over an hour past: its taking of the lock, and its due time.
+ // Its due time is the latest time a live holder starts the owed attempt.
+ // A holder waiting on the push-now mark records each wake of that wait, and its due time is the next wake.
+-// The second pusher then ends the stalled holder through runproc and takes the lock.
++// The second pusher then ends the stalled holder, a process of its own through runproc, and takes the lock.
+ // A spawned pusher appends its standard error to a stderr file per target beside the lock,
+ // and a holder empties that file once it takes the lock.
+ // Before the end, the second pusher sends the holder SIGQUIT, on which a Go process prints its goroutine stacks there.
+@@ -25,7 +25,15 @@
+ // The second pusher then ends the target's pushers registered over an hour ago.
+ // Runproc ends only a process registered under the hub's owner.
+ // A holder record marks a pusher run inside a process that hosts its pushers.
+-// A takeover ends no such holder, since its end would end the host; a restart of the host frees the lock.
++// A takeover inside that same process ends such a holder by cancelling its context, which leaves the host running.
++// Before the cancel it writes the goroutine stacks of the host to the target's stalled-stderr file.
++// The cancel ends the holder's wait for its next attempt, its pause gate waits and its remote git calls.
++// It also ends the holder's unbounded waits for a push lock, the push round lock and the remote-refs lock.
++// It ends no local git call and no wait on the driver of a pair being removed.
++// Nor does it end a wait for the lock of a local record, such as the push ledger or the board's write lock.
++// A holder still blocked two minutes after the cancel keeps the lock.
++// So does a holder another process hosts, since its end would end that process.
++// A restart of the host then frees the lock.
+ // A holder that cannot be ended is written into the owed entry.
+ // A start likewise spawns a pusher over a stalled holder, but not within an hour of a takeover that failed.
+ // The ledger's times are wall-clock times, so the hours the machine slept count.
+diff --git a/internal/runpusher/holder.go b/internal/runpusher/holder.go
+index ebdd38057..313a3517a 100644
+--- a/internal/runpusher/holder.go
++++ b/internal/runpusher/holder.go
+@@ -29,6 +29,7 @@ const (
+ 	stderrSuffix = ".stderr"
+ 	// stalledStderrSuffix ends the name of the file a takeover keeps a stalled holder's standard error in.
+ 	// The holder's goroutine stacks end that file.
++	// For a hosted holder the file holds the goroutine stacks of its host alone.
+ 	stalledStderrSuffix = ".stalled.stderr"
+ 	// stalledHolderGrace is how far an owed attempt may run past its latest due time before its lock holder reads as stalled.
+ 	// A live pusher's attempt may first wait out the machine's wait on its host, which grows to half an hour, and then push.
+@@ -71,7 +72,7 @@ func stderrPath(t Target) string {
+ 	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + stderrSuffix
+ }
+ 
+-// stalledStderrPath returns the file a takeover keeps the standard error of the stalled holder of t in.
++// stalledStderrPath returns the file a takeover keeps the goroutine stacks of the stalled holder of t in.
+ func stalledStderrPath(t Target) string {
+ 	return strings.TrimSuffix(LockPath(t), pusherLockSuffix) + stalledStderrSuffix
+ }
+@@ -133,14 +134,15 @@ func recordMarkWait(t Target, at time.Time) {
+ 	}
+ }
+ 
+-// endHolder ends the stalled pusher holding the lock of t, and reports whether it ended a process.
++// endHolder ends the stalled pusher holding the lock of t, and reports whether it ended one.
+ // It ends the process the holder record names while that process still runs.
+ // With no such record, it ends each registered pusher of t that is old enough at now to be a stalled holder.
+ // Only a process registered under the hub's owner is ended.
+ // A holder registered nowhere, as one an operator started by hand, is left running and logged.
+-// So is a holder the record marks as in process, since its end would end the process hosting it.
++// A holder the record marks as in process is cancelled when this process hosts it.
++// One another process hosts is left running and logged, since its end would end that process.
+ // Each process is first sent SIGQUIT, on which a Go pusher prints its goroutine stacks to its standard error.
+-// stacks is the file those stacks are kept in, empty when the stderr file of t holds no SIGQUIT dump.
++// stacks is the file the holder's goroutine stacks are kept in, empty when none were captured.
+ func endHolder(t Target, now time.Time) (ended bool, stacks string, err error) {
+ 	record, found, err := readHolder(t)
+ 	if err != nil {
+@@ -149,8 +151,11 @@ func endHolder(t Target, now time.Time) (ended bool, stacks string, err error) {
+ 	dir := fabriclayout.RunProcDir(t.Location.HubPath)
+ 	var pids []int
+ 	if startTime, running := proc.StartTime(record.PID); found && running && startTime == record.StartTime {
++		if record.InProcess && record.PID == os.Getpid() {
++			return endHostedHolder(t, record.Since)
++		}
+ 		if record.InProcess {
+-			logger.Warn("runpusher: the stalled pusher holding the lock runs inside a process hosting its pushers, "+
++			logger.Warn("runpusher: the stalled pusher holding the lock runs inside another process hosting its pushers, "+
+ 				"so it is not ended; a restart of that process frees the lock", "target", ledgerKey(t), "pid", record.PID)
+ 			return false, "", nil
+ 		}
+@@ -280,7 +285,7 @@ func lockOrTakeOver(deps Deps) (release func(), acquired bool, err error) {
+ 	// The took-over line below names the kept stacks, so every other way out names them here.
+ 	defer func() {
+ 		if !acquired && stacks != "" {
+-			logger.Warn("runpusher: the stalled pusher holding the lock was sent SIGQUIT, and its goroutine stacks are kept",
++			logger.Warn("runpusher: the lock of the stalled pusher was not taken over, and that pusher's goroutine stacks are kept",
+ 				"target", deps.Key, "stacks", stacks, "error", endErr)
+ 		}
+ 	}()
+diff --git a/internal/runpusher/inprocess.go b/internal/runpusher/inprocess.go
+index ea0b971ce..55c2a41fc 100644
+--- a/internal/runpusher/inprocess.go
++++ b/internal/runpusher/inprocess.go
+@@ -5,12 +5,22 @@ package runpusher
+ import (
+ 	"context"
+ 	"fmt"
++	"os"
++	"runtime"
+ 	"runtime/debug"
++	"sync"
+ 	"sync/atomic"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
++// hostedHolderReleaseWait bounds the wait for a cancelled hosted holder's lock to come free.
++// A cancel leaves running a one-minute nap in a host wait, or two half-minute lock waits in a row.
++// It also leaves a pair removal's wait on its driver, which can outlast this bound.
++const hostedHolderReleaseWait = 2 * time.Minute
++
+ // pusherHost runs every pusher its process starts, each on a goroutine of its own.
+ type pusherHost struct {
+ 	// ctx is the context every hosted pusher runs under.
+@@ -22,12 +32,19 @@ type pusherHost struct {
+ // installedHost is the host of this process, nil while every start spawns a process.
+ var installedHost atomic.Pointer[pusherHost]
+ 
++// hostedCancelKey is the context key under which a hosted pusher's context carries its own cancel.
++type hostedCancelKey struct{}
++
++// hostedHolders holds the cancel of each hosted pusher of this process that holds its target's lock, keyed by lock path.
++var hostedHolders sync.Map
++
+ // HostInProcess makes every pusher this package starts from then on run inside this process, through run.
+ // Each pusher runs on a goroutine of its own.
+ // It serves a long-lived process that would otherwise spawn a `lym loom pusher` process for each start.
+-// Every hosted pusher runs under ctx, so they all end once ctx ends.
++// Every hosted pusher runs under a context of its own derived from ctx, so they all end once ctx ends.
+ // A panic of a hosted pusher is logged with its stack and ends that pusher alone; the target's next start runs it again.
+-// A hosted pusher that holds its target's lock records itself as in process, so no takeover ends it and its host with it.
++// A hosted pusher that holds its target's lock records itself as in process.
++// So a takeover never ends its host, and one made inside this process cancels the context of that pusher alone.
+ // It returns the function that makes the next starts spawn processes again.
+ func HostInProcess(ctx context.Context, run func(ctx context.Context, t Target)) (uninstall func()) {
+ 	previous := installedHost.Swap(&pusherHost{ctx: ctx, run: run})
+@@ -53,7 +70,78 @@ func spawnOrHost(t Target) error {
+ 					"panic", fmt.Sprint(recovered), "stack", string(debug.Stack()))
+ 			}
+ 		}()
+-		host.run(host.ctx, t)
++		ctx, cancel := context.WithCancel(host.ctx)
++		defer cancel()
++		host.run(context.WithValue(ctx, hostedCancelKey{}, cancel), t)
+ 	}()
+ 	return nil
+ }
++
++// lockForRun takes the pusher lock of t for the pusher running under ctx, from a stalled holder too.
++// Until release is called, a takeover inside this process can cancel that pusher when it is a hosted one.
++func lockForRun(ctx context.Context, t Target, deps Deps) (release func(), acquired bool, err error) {
++	unlock, acquired, err := lockOrTakeOver(deps)
++	cancel, hosted := ctx.Value(hostedCancelKey{}).(context.CancelFunc)
++	if err != nil || !acquired || !hosted {
++		return unlock, acquired, err
++	}
++	path := LockPath(t)
++	hostedHolders.Store(path, cancel)
++	return func() {
++		// Dropped before the lock comes free, since the lock's next holder stores its own cancel under the same path.
++		hostedHolders.Delete(path)
++		unlock()
++	}, true, nil
++}
++
++// endHostedHolder cancels the stalled hosted pusher of this process that has held the lock of t from since.
++// It reports whether the lock came free within a bounded wait.
++// Before the cancel it keeps the goroutine stacks of this process, and stacks is the file that holds them.
++// A holder this process has no cancel of is left running and logged, and so is one that keeps the lock past the wait.
++// A holder that took the lock at another time than since is left running.
++func endHostedHolder(t Target, since time.Time) (ended bool, stacks string, err error) {
++	held, found := hostedHolders.Load(LockPath(t))
++	cancel, _ := held.(context.CancelFunc)
++	if !found || cancel == nil {
++		logger.Warn("runpusher: the stalled pusher holding the lock runs inside this process, which holds no cancel of it, "+
++			"so it is not ended; a restart of this process frees the lock", "target", ledgerKey(t))
++		return false, "", nil
++	}
++	// A holder records itself before it stores its cancel, so the cancel of a newer holder is met by that one's record.
++	record, _, err := readHolder(t)
++	if err != nil || !record.Since.Equal(since) {
++		return false, "", err
++	}
++	stacks = keepProcessStacks(t)
++	cancel()
++	next, free, err := lock.AcquireWriteLockWithin(LockPath(t), hostedHolderReleaseWait)
++	if err != nil {
++		return false, stacks, err
++	}
++	if !free {
++		record, _, err = readHolder(t)
++		if err == nil && record.Since.Equal(since) {
++			logger.Warn("runpusher: the stalled pusher holding the lock was cancelled inside this process and did not end; "+
++				"a restart of this process frees the lock", "target", ledgerKey(t), "wait", hostedHolderReleaseWait)
++		}
++		return false, stacks, err
++	}
++	return true, stacks, next.Release()
++}
++
++// keepProcessStacks writes the stacks of every goroutine of this process to the stalled-stderr file of t.
++// It returns that file's path, and empty after a failed write, which it logs, since the takeover goes on either way.
++func keepProcessStacks(t Target) string {
++	stacks := make([]byte, 1<<20)
++	written := runtime.Stack(stacks, true)
++	for written == len(stacks) {
++		stacks = make([]byte, 2*len(stacks))
++		written = runtime.Stack(stacks, true)
++	}
++	kept := stalledStderrPath(t)
++	if err := os.WriteFile(kept, stacks[:written], 0o644); err != nil {
++		logger.Warn("runpusher: the stalled pusher's goroutine stacks are not kept", "target", ledgerKey(t), "error", err)
++		return ""
++	}
++	return kept
++}
+diff --git a/internal/runpusher/newdeps_conditions_integration_test.go b/internal/runpusher/newdeps_conditions_integration_test.go
+index 29f901b78..1099c7d46 100644
+--- a/internal/runpusher/newdeps_conditions_integration_test.go
++++ b/internal/runpusher/newdeps_conditions_integration_test.go
+@@ -58,10 +58,10 @@ func TestNewDeps_ConditionsStopOnAHandOverMarkOrARefusedPush(t *testing.T) {
+ 	}
+ 	codeBranch := gitkit.CurrentBranch(t, pair.WorktreePath())
+ 	target := runpusher.Target{Location: pair, Slug: "task1", Pair: true}
+-	if deps := runpusher.NewDeps(target, fabricengine.PushTiming{}); deps.PauseHolds == nil {
++	if deps := runpusher.NewDeps(t.Context(), target, fabricengine.PushTiming{}); deps.PauseHolds == nil {
+ 		t.Errorf("PauseHolds = nil for a pair; want the pause read")
+ 	}
+-	if prime := runpusher.NewDeps(runpusher.Target{Location: h.Location}, fabricengine.PushTiming{}); prime.PauseHolds != nil {
++	if prime := runpusher.NewDeps(t.Context(), runpusher.Target{Location: h.Location}, fabricengine.PushTiming{}); prime.PauseHolds != nil {
+ 		t.Errorf("PauseHolds set for the prime; want nil")
+ 	}
+ 
+@@ -103,7 +103,7 @@ func TestNewDeps_ConditionsStopOnAHandOverMarkOrARefusedPush(t *testing.T) {
+ 		passed := t.Run(step.name, func(t *testing.T) {
+ 			step.block(t, h, pair)
+ 
+-			got, err := runpusher.NewDeps(target, fabricengine.PushTiming{}).Conditions()
++			got, err := runpusher.NewDeps(t.Context(), target, fabricengine.PushTiming{}).Conditions()
+ 
+ 			if err != nil || got != step.want {
+ 				t.Errorf("Conditions() = %q, %v; want %q, nil", got, err, step.want)
+diff --git a/internal/runpusher/newdeps_integration_test.go b/internal/runpusher/newdeps_integration_test.go
+index fca69070d..2c93b644a 100644
+--- a/internal/runpusher/newdeps_integration_test.go
++++ b/internal/runpusher/newdeps_integration_test.go
+@@ -41,7 +41,7 @@ func TestNewDeps_WaitWakesOnAPushNowMarkOrAMilestone(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			deps := NewDeps(pairTargetIn(t), fabricengine.PushTiming{})
++			deps := NewDeps(t.Context(), pairTargetIn(t), fabricengine.PushTiming{})
+ 			write(t, deps, pushledger.Entry{FirstOwed: time.Now()})
+ 
+ 			ctx, cancel := context.WithCancel(context.Background())
+diff --git a/internal/runpusher/parent.go b/internal/runpusher/parent.go
+index 6d7706d0c..8ecde16ca 100644
+--- a/internal/runpusher/parent.go
++++ b/internal/runpusher/parent.go
+@@ -758,6 +758,7 @@ func hasParentWork(deps Deps) (bool, error) {
+ // A landing left unsettled holds back no push of the others, and its retry is returned once the pass pushed.
+ // An unrecorded landing commit of a run still landing holds back every tip carrying it and records no refusal;
+ // its retry is returned the same way, so the push waits for the run's record with no notice.
++// An ended ctx records no refusal and returns its error.
+ func settleParent(ctx context.Context, t Target, deps Deps) (pushed bool, err error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return false, err
+@@ -782,6 +783,9 @@ func settleParent(ctx context.Context, t Target, deps Deps) (pushed bool, err er
+ 	}
+ 	held.merge(pushHeld)
+ 	if held.standing() {
++		if err := ctx.Err(); err != nil {
++			return pushed, err
++		}
+ 		if err := held.record(deps.Parent); err != nil {
+ 			return pushed, err
+ 		}
+@@ -802,6 +806,7 @@ func settleParent(ctx context.Context, t Target, deps Deps) (pushed bool, err er
+ // It also clears a refusal over unrecorded landing commits once each is recorded or gone.
+ // A landing left unsettled returns an error wrapping errParentOwed only while the refusal stands and is recorded.
+ // A target with no parent seams is left alone.
++// An ended ctx records no refusal and returns its error.
+ func SettleRefused(ctx context.Context, t Target, deps Deps) error {
+ 	if deps.Parent.Fetch == nil {
+ 		return nil
+@@ -819,6 +824,9 @@ func SettleRefused(ctx context.Context, t Target, deps Deps) error {
+ 	if !held.standing() {
+ 		return clearRecordedGap(deps)
+ 	}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
+ 	if err := held.record(deps.Parent); err != nil || unsettled == nil {
+ 		return err
+ 	}
+diff --git a/internal/runpusher/parent_cases_test.go b/internal/runpusher/parent_cases_test.go
+index e7d5990c8..5d4c3c36f 100644
+--- a/internal/runpusher/parent_cases_test.go
++++ b/internal/runpusher/parent_cases_test.go
+@@ -54,7 +54,9 @@ func TestSettleParent_LandingCases(t *testing.T) {
+ 		// doneFails lists the runs whose done write fails.
+ 		doneFails []string
+ 		// aheadAlone is whether the parent is ahead of origin by the dropped commit alone.
+-		aheadAlone                bool
++		aheadAlone bool
++		// handOverCancels makes the hand-over end the pass's context and fail with its error.
++		handOverCancels           bool
+ 		resetErr, handOverErr     error
+ 		wantErr                   error
+ 		wantPushed, wantDone      []string
+@@ -109,6 +111,17 @@ func TestSettleParent_LandingCases(t *testing.T) {
+ 			wantRefusals:   []string{`the run one was not handed over to machine "elsewhere": the pair is busy`},
+ 			wantHandOvers:  map[string]string{"one": owner},
+ 		},
++		{
++			name:     "AHandOverACancelEndsRecordsNoRefusalAndStaysOwed",
++			landings: []pushledger.Landing{seededLanding("one")},
++			history:  []string{"tip-one"}, onOrigin: []string{"tip-one"},
++			owners:          map[string]string{"one": owner},
++			handOverCancels: true,
++			wantErr:         context.Canceled,
++			wantHeld:        []string{"one:rec-one"},
++			wantHandedOver:  []string{"one to " + owner},
++			wantHandOvers:   map[string]string{"one": owner},
++		},
+ 		{
+ 			name:     "ALandingWhoseWorkOriginHoldsUnderAnotherCommitIsDroppedAndTheParentReset",
+ 			landings: []pushledger.Landing{seededLanding("one")},
+@@ -175,6 +188,8 @@ func TestSettleParent_LandingCases(t *testing.T) {
+ 				t.Fatalf("seed the ledger entry: %v", err)
+ 			}
+ 			var pushed, done, reset, handedOver, held, refusals, ways []string
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
+ 			deps.Parent = ParentDeps{
+ 				Branch:         func() (string, error) { return "main", nil },
+ 				Fetch:          func() error { return nil },
+@@ -207,6 +222,10 @@ func TestSettleParent_LandingCases(t *testing.T) {
+ 				},
+ 				HandOver: func(run, owner string) error {
+ 					handedOver = append(handedOver, run+" to "+owner)
++					if tt.handOverCancels {
++						cancel()
++						return ctx.Err()
++					}
+ 					return tt.handOverErr
+ 				},
+ 				PushTip: func(tip string) error {
+@@ -230,7 +249,7 @@ func TestSettleParent_LandingCases(t *testing.T) {
+ 				PushStep: decideStep,
+ 			}
+ 
+-			_, err := settleParent(context.Background(), target, deps)
++			_, err := settleParent(ctx, target, deps)
+ 
+ 			if !errors.Is(err, tt.wantErr) {
+ 				t.Errorf("settleParent() error = %v; want %v", err, tt.wantErr)
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index 083739077..84c8da73f 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -73,7 +73,7 @@ func landingSettled(t Target, run, tip string) (bool, error) {
+ 	if at >= 0 && (tasks[at].Status == nil || *tasks[at].Status != boardengine.StatusDone) {
+ 		return false, nil
+ 	}
+-	return parentSeams(t).OriginHolds(tip)
++	return parentSeams(context.Background(), t).OriginHolds(tip)
+ }
+ 
+ // pairOf returns the location of the run's pair.
+@@ -137,7 +137,8 @@ func resetUnderParentLock(parent *lymcwd.Location, branch, head string) error {
+ // BoardDoneWrite returns the done write of the board of the hub at hubPath:
+ // it marks a run's board entry done and pushes the board, and an entry the board no longer holds counts as done.
+ // backoffSleep sleeps one delay of the backoff between the retries of the board's push; nil sleeps for real.
+-func BoardDoneWrite(hubPath string, backoffSleep func(time.Duration)) func(run string) error {
++// Its network calls go through the gate network carries, ahead of the process's installed gate, and end with network.
++func BoardDoneWrite(network context.Context, hubPath string, backoffSleep func(time.Duration)) func(run string) error {
+ 	return func(run string) error {
+ 		cfg, err := boardengine.HubConfig(hubPath)
+ 		if err != nil {
+@@ -146,7 +147,7 @@ func BoardDoneWrite(hubPath string, backoffSleep func(time.Duration)) func(run s
+ 		cfg.BackoffSleep = backoffSleep
+ 		done := boardengine.StatusDone
+ 		// A board sync prunes only a done entry, so an entry gone from the board was settled already.
+-		if err := boardengine.New(cfg).SetStatusPushed(run, &done); err != nil && !errors.Is(err, boardengine.ErrTaskNotFound) {
++		if err := boardengine.New(cfg).SetStatusPushed(network, run, &done); err != nil && !errors.Is(err, boardengine.ErrTaskNotFound) {
+ 			return err
+ 		}
+ 		return nil
+@@ -155,11 +156,12 @@ func BoardDoneWrite(hubPath string, backoffSleep func(time.Duration)) func(run s
+ 
+ // parentSeams fills every parent seam of t but PushTip and HandOver, which the caller adds.
+ // A beam parent also leaves Refresh to the caller. Every read happens at call time.
+-func parentSeams(t Target) ParentDeps {
++// The network calls go through the gate network carries, ahead of the process's installed gate, and end with network.
++func parentSeams(network context.Context, t Target) ParentDeps {
+ 	hubPath := t.Location.HubPath
+ 	parentPath := t.Location.WorktreePath()
+ 	key := ledgerKey(t)
+-	repo := func() *gitrepo.Repo { return gitrepo.New(parentPath) }
++	repo := func() *gitrepo.Repo { return gitrepo.NewContext(network, parentPath) }
+ 	boardDir := fabriclayout.BoardDir(hubPath)
+ 
+ 	prime := func() (*lymcwd.Location, error) {
+@@ -208,7 +210,7 @@ func parentSeams(t Target) ParentDeps {
+ 	var refresh func() error
+ 	if isPrimeParent {
+ 		pushStep = fmt.Sprintf("`git push` in %s", parentPath)
+-		refresh = func() error { return boardengine.PullBolt(context.Background(), boardDir) }
++		refresh = func() error { return boardengine.PullBolt(network, boardDir) }
+ 	}
+ 
+ 	return ParentDeps{
+@@ -333,7 +335,7 @@ func parentSeams(t Target) ParentDeps {
+ 				return entry, true, nil
+ 			})
+ 		},
+-		DoneWrite: BoardDoneWrite(hubPath, nil),
++		DoneWrite: BoardDoneWrite(network, hubPath, nil),
+ 		WakePair: func(run string) error {
+ 			pair, standing, err := pairOf(hubPath, run)
+ 			if err != nil || !standing {
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index c2c23624b..7cff2a117 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -116,8 +116,8 @@ type Deps struct {
+ 	// It reports acquired false when another pusher holds it, and release frees a lock it took.
+ 	Lock func() (release func(), acquired bool, err error)
+ 	// EndHolder ends the pusher holding the lock, once Lock found the lock held and that pusher reads as stalled.
+-	// It reports ended false when it found no process to end.
+-	// stacks names the file that keeps the goroutine stacks the holder printed before its end, empty when none were captured.
++	// It reports ended false when it found nothing it can end, and when a cancelled hosted holder keeps the lock.
++	// stacks names the file that keeps the holder's goroutine stacks from before its end, empty when none were captured.
+ 	// Nil leaves every holder to its push.
+ 	EndHolder func(now time.Time) (ended bool, stacks string, err error)
+ 	// Holder reads what the pusher holding the lock recorded about itself.
+@@ -167,8 +167,9 @@ type Deps struct {
+ // A pair's push is held by a Bolt hold of its run alone, never by a pause of the hub or of the run.
+ // The board's is held by the pause gate's coverage, and the prime's and the landing target's by none.
+ // The landing target and a beam pair also get their parent seams.
++// Their fetches, refreshes and done writes go through the network gate network carries, and end with network.
+ // The caller fills Push and Guard, and for a parent target its PushTip, HandOver and, for a beam, Refresh.
+-func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
++func NewDeps(network context.Context, t Target, timing fabricengine.PushTiming) Deps {
+ 	hubPath := t.Location.HubPath
+ 	key := ledgerKey(t)
+ 	deps := Deps{
+@@ -214,7 +215,7 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 		deps.PauseHolds = func() (bool, error) { return pauserecord.GateCovered(), nil }
+ 	}
+ 	if t.Kind == KindLanding || beamPair(t) {
+-		deps.Parent = parentSeams(t)
++		deps.Parent = parentSeams(network, t)
+ 	}
+ 	return deps
+ }
+@@ -281,6 +282,7 @@ func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.
+ // The exception is a stalled holder, which Run ends to take the lock over.
+ // A holder is stalled once it has had the lock, and its owed attempt has been due, for over an hour.
+ // A holder it cannot end keeps the lock, and Run writes that into the owed entry.
++// Once ctx ends, Run returns ctx's error, and an attempt it cut short is written nowhere as a failure.
+ // It reads the lym binary it started from at each pass and at the end of each wait.
+ // Once two reads in a row find that binary replaced on disk, it returns.
+ // It then pushes nothing more and writes no reason, and the next start runs the new build.
+@@ -300,7 +302,7 @@ func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.
+ // It returns declined, why it left a push unpushed, empty when it pushed until level or a failure ended it.
+ // It logs that reason, and writes it, or the failure that ended it, into an owed target's entry.
+ func Run(ctx context.Context, t Target, deps Deps) (declined string, err error) {
+-	release, acquired, err := lockOrTakeOver(deps)
++	release, acquired, err := lockForRun(ctx, t, deps)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -331,7 +333,7 @@ func Run(ctx context.Context, t Target, deps Deps) (declined string, err error)
+ 		if err != nil || !more {
+ 			return "", err
+ 		}
+-		release, acquired, err = lockOrTakeOver(deps)
++		release, acquired, err = lockForRun(ctx, t, deps)
+ 		if err != nil {
+ 			return "", err
+ 		}
+@@ -459,6 +461,9 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 		}
+ 
+ 		pushErr := attemptPush(ctx, t, deps)
++		if ended := ctx.Err(); pushErr != nil && ended != nil {
++			return true, decline{}, ended
++		}
+ 		var stop *stopError
+ 		switch {
+ 		case errors.Is(pushErr, errPauseHolds):
+diff --git a/internal/runpusher/seams_test.go b/internal/runpusher/seams_test.go
+index 1073b8996..35044c565 100644
+--- a/internal/runpusher/seams_test.go
++++ b/internal/runpusher/seams_test.go
+@@ -259,7 +259,7 @@ func TestParentSeams_RunLandingReadsTheStatusAndTheDriverLocks(t *testing.T) {
+ 				})
+ 			}
+ 
+-			got, err := parentSeams(target).RunLanding(target.Slug)
++			got, err := parentSeams(t.Context(), target).RunLanding(target.Slug)
+ 
+ 			if err != nil || got != tt.want {
+ 				t.Errorf("RunLanding() = %v, %v; want %v, nil", got, err, tt.want)
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index ccd4444a7..7dab0a2d4 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -277,6 +277,7 @@ func TestStart(t *testing.T) {
+ 
+ // TestHostInProcess covers that a process hosting its pushers runs each start on a goroutine of its own.
+ // A hosted pusher's panic ends that pusher alone, and a hosted pusher holding its lock records itself as in process.
++// A takeover inside the host then cancels a stalled one and takes its lock.
+ // It installs the process's host, so it is not parallel.
+ func TestHostInProcess(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -327,6 +328,76 @@ func TestHostInProcess(t *testing.T) {
+ 				got.target, got.record, got.err, want)
+ 		}
+ 	}
++
++	checkTakeoverOfStalledHostedPusher(t, targetsOfHub(t.TempDir()).board)
++}
++
++// checkTakeoverOfStalledHostedPusher fails t unless a takeover in the host cancels a stalled pusher of target.
++// The takeover must gain the lock, keep the pusher's goroutine stacks and leave its push owed with no failure recorded.
++// It installs the process's host, so its test is not parallel.
++func checkTakeoverOfStalledHostedPusher(t *testing.T, target Target) {
++	t.Helper()
++	seams := Deps{
++		Lock:         func() (func(), bool, error) { return lockAsHolder(target) },
++		EndHolder:    func(now time.Time) (bool, string, error) { return endHolder(target, now) },
++		Holder:       func() (HolderState, error) { return readHolderState(target) },
++		Ahead:        func() (bool, error) { return true, nil },
++		Conditions:   func() (string, error) { return "", nil },
++		WorktreeGone: func() (bool, error) { return false, nil },
++		Owed:         func(error) bool { return true },
++		HubPath:      target.Location.HubPath,
++		Key:          ledgerKey(target),
++		Now:          time.Now,
++	}
++	pushing := make(chan struct{})
++	ended := make(chan error, 1)
++	uninstall := HostInProcess(t.Context(), func(ctx context.Context, target Target) {
++		deps := seams
++		deps.Push = func() error {
++			close(pushing)
++			<-ctx.Done()
++			return ctx.Err()
++		}
++		_, err := Run(ctx, target, deps)
++		ended <- err
++	})
++	t.Cleanup(uninstall)
++	if err := spawnOrHost(target); err != nil {
++		t.Fatalf("spawnOrHost() = %v; want nil", err)
++	}
++	select {
++	case <-pushing:
++	case err := <-ended:
++		t.Fatalf("the hosted pusher ended with %v; want it blocked in its push", err)
++	case <-time.After(time.Minute):
++		t.Fatal("the hosted pusher never pushed")
++	}
++
++	takeover := seams
++	// Two hours on, the holder record and the owed entry are past the grace.
++	takeover.Now = func() time.Time { return time.Now().Add(2 * time.Hour) }
++	release, acquired, err := lockOrTakeOver(takeover)
++
++	if err != nil || !acquired {
++		t.Fatalf("lockOrTakeOver() = _, %v, %v; want the lock taken over", acquired, err)
++	}
++	release()
++	select {
++	case err := <-ended:
++		if !errors.Is(err, context.Canceled) {
++			t.Errorf("the hosted pusher ended with %v; want context.Canceled", err)
++		}
++	case <-time.After(time.Minute):
++		t.Error("the hosted pusher still runs after the takeover")
++	}
++	stacks, err := os.ReadFile(stalledStderrPath(target))
++	if err != nil || !strings.Contains(string(stacks), "runpusher.attemptPush(") {
++		t.Errorf("kept stacks = %q, %v; want the hosted pusher blocked in its attempt", stacks, err)
++	}
++	entry, _, err := pushledger.Read(seams.HubPath, seams.Key)
++	if err != nil || !entry.Owed() || entry.LastFailure != "" || !entry.TakeoverFailedAt.IsZero() {
++		t.Errorf("ledger entry = %+v, %v; want it owed with no failure recorded", entry, err)
++	}
+ }
+ 
+ // TestStartMilestone covers that a start through the milestone seam marks a milestone and asks the target to push now,
+diff --git a/internal/runpusher/takeover_integration_test.go b/internal/runpusher/takeover_integration_test.go
+index 80e02d671..629b267ac 100644
+--- a/internal/runpusher/takeover_integration_test.go
++++ b/internal/runpusher/takeover_integration_test.go
+@@ -132,7 +132,7 @@ func TestLockOrTakeOver_EndsOnlyAStalledHolderProcess(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("seed the ledger entry: %v", err)
+ 			}
+-			deps := NewDeps(target, fabricengine.PushTiming{})
++			deps := NewDeps(t.Context(), target, fabricengine.PushTiming{})
+ 			// Two hours on, the entry and every record written above are past the grace.
+ 			deps.Now = func() time.Time { return time.Now().Add(2 * time.Hour) }
+ 
+diff --git a/internal/shedengine/takeoverrun_integration_test.go b/internal/shedengine/takeoverrun_integration_test.go
+index 9fc7baa58..58d8408a6 100644
+--- a/internal/shedengine/takeoverrun_integration_test.go
++++ b/internal/shedengine/takeoverrun_integration_test.go
+@@ -325,7 +325,7 @@ func TestRejectedRecordsPush_ReadsTheTakeover(t *testing.T) {
+ 			t.Fatalf("seed the board entry %s: %v", ended, err)
+ 		}
+ 		done := "done"
+-		if err := board.SetStatusPushed(ended, &done); err != nil {
++		if err := board.SetStatusPushed(t.Context(), ended, &done); err != nil {
+ 			t.Fatalf("mark %s done on origin: %v", ended, err)
+ 		}
+ 		mark(t, h, takenOver)
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index ae76135af..4d4d61a43 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -114,7 +114,7 @@ Rule: Writing remote-tracking refs by fetch, pull or push: under the repository'
+ 
+ A fetch, pull or push that writes remote-tracking refs does so under the repository's remote-refs lock.
+ The lock is taken through `gitrepo`.
+-It waits while another process holds the lock.
++It waits while another process holds the lock, until the context its handle carries ends.
+ 
+ - The taker passes the pause gate its handle's context carries, else the process's, before it takes the lock.
+   Until the release, the calls through that same gate pass at once.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 4e06c896f..90addcbf8 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -24,9 +24,14 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+ - Every detached push spawn starts the pusher of its target, or leaves the commit to the one running.
+   No spawn pushes in its own flow.
+   A process that hosts its pushers, as the dobby does, runs each pusher it starts on a goroutine of its own, not a process.
+-  A start over a stalled pusher starts a new one, which ends it through runproc and takes its lock.
+-  A takeover ends no pusher run in a host, since its end would end the host; a restart of the host frees the lock.
+-  Before the end it sends the stalled pusher SIGQUIT and keeps the goroutine stacks it prints beside the lock.
++  A start over a stalled pusher starts a new one, which ends it and takes its lock.
++  It ends a pusher process through runproc:
++  it first sends the process SIGQUIT and keeps the goroutine stacks it prints beside the lock.
++  A pusher run in a host is ended only by a takeover inside that host,
++  which keeps the host's goroutine stacks beside the lock and cancels that pusher's context.
++  So every remote git call of a pusher, and every unbounded wait of it for a push lock,
++  the push round lock or the remote-refs lock, ends with the context the pusher runs under.
++  A takeover from another process ends no pusher run in a host; a restart of the host frees the lock.
+   A pusher is stalled once it has had its lock, and its owed attempt has been due, for over an hour.
+   For an hour after a takeover that could not end it, a start spawns none.
+ - The prime's and a pair's records push at the hub's milestones, not on a timer.
