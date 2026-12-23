@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  The only open question was F2: the Loosened-Check trailers of commit 5e85ab742 give reasons, not measured causes.
+  D2 of the decision record settles the removals themselves: a check goes, even with nothing in its place, unless it alone guards one of the named risks.
+  The record does not say whether a reason may stand where the trailer rule asks for a measurement, so I ruled on that.
+  I read each trailer against the deleted test, the production code and the kept tests, without trial breaks.
+  Where a trailer names a kept test, that test holds the same behaviour: TestGitReads for MergeBase, the merge.ff rows for the merge outcomes, the parent check for CommitEmpty, and the offline retry tables for the tag refusal.
+  Where a trailer says a break only answers an error, the code agrees: a root commit whose change is already carried would be refused as empty, and both callers of IsLocalChangeRefusal return an error whichever way it answers.
+  DeleteRemoteBranch returns before it records anything for an absent branch, and the remaining trailers drop wording, nil against empty, or reads that write nothing.
+  None of the removed checks alone guarded a risk D2 or the board entry's additions to it name.
+  The fixer reports the other seven findings fixed; F1, F3, F4 and F5 are in commits aadcdf551 and 1bf8cc4b8.
+  The brief names no refusal, no BLOCKING finding is open, and the round's last gate run passed 343 of 343 tests.
+  The ruling leaves no fixer work, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept cut-gitrepo-writes-push --why "F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green."
+rulings:
+  - finding: F2
+    call: |-
+      The removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted without a measured cause, since D2 drops a check that alone guards none of its risks; no check is restored.

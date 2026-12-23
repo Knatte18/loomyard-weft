@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "The only open question was F2: the Loosened-Check trailers of commit 5e85ab742 give reasons, not measured causes.\nD2 of the decision record settles the removals themselves: a check goes, even with nothing in its place, unless it alone guards one of the named risks.\nThe record does not say whether a reason may stand where the trailer rule asks for a measurement, so I ruled on that.\nI read each trailer against the deleted test, the production code and the kept tests, without trial breaks.\nWhere a trailer names a kept test, that test holds the same behaviour: TestGitReads for MergeBase, the merge.ff rows for the merge outcomes, the parent check for CommitEmpty, and the offline retry tables for the tag refusal.\nWhere a trailer says a break only answers an error, the code agrees: a root commit whose change is already carried would be refused as empty, and both callers of IsLocalChangeRefusal return an error whichever way it answers.\nDeleteRemoteBranch returns before it records anything for an absent branch, and the remaining trailers drop wording, nil against empty, or reads that write nothing.\nNone of the removed checks alone guarded a risk D2 or the board entry's additions to it name.\nThe fixer reports the other seven findings fixed; F1, F3, F4 and F5 are in commits aadcdf551 and 1bf8cc4b8.\nThe brief names no refusal, no BLOCKING finding is open, and the round's last gate run passed 343 of 343 tests.\nThe ruling leaves no fixer work, so the round is accepted.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept cut-gitrepo-writes-push --why \"F2 ruled: the removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted as they are; D2 drops a check that alone guards none of its risks, and each reason was checked against the code and the kept tests. No fixer work is left, no BLOCKING finding is open and the round's gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/cut-gitrepo-writes-push/_lym/shed/cut-gitrepo-writes-push/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/cut-gitrepo-writes-push/_lym/shed/cut-gitrepo-writes-push/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step cut-gitrepo-writes-push --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "The removals of commit 5e85ab742 stand and its Loosened-Check reasons are accepted without a measured cause, since D2 drops a check that alone guards none of its risks; no check is restored."
+    }
+  ]
+}
