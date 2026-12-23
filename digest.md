@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:41:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:42:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 run-agents-push-through-lym
+
+- 12-23 17:42 board-write by ly:orch: created E2 run-agents-push-through-lym (note), because reported by secret-files-in-code-commits as the way it leaves open
 
 ## secret-files-in-code-commits
 
