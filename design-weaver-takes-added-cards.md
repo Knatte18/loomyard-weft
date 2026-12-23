@@ -1,6 +1,6 @@
 # Weaver refuses cards a plan amendment adds after its run began
 
-`weaver-takes-added-cards` · Note · bug, loom, webster
+`weaver-takes-added-cards` · Task · bug, loom, webster · draft
 
 ## Seen
 
