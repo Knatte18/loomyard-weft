@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:34:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:34:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T33 lint-comment-length-and-names
 
+- 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: released, status draft → none, because triage release of lint-comment-length-and-names: no waits, no feature label and no operator hold
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, because operator decision 2026-12-23: the operator says when scribe is finished, and this stays a draft until then
 - 12-23 14:34 board-write by ly:orch: changed T33 lint-comment-length-and-names: body, depends_on, because the operator said on 2026-12-23 that scribe is not finished; the findings follow its finished skill texts
 - 12-23 14:34 board-write by ly:triage: changed T33 lint-comment-length-and-names: handle E3 → T33, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage of note lint-comment-length-and-names: an enhancement becomes a darn task; two new blocking lint findings need more review, so solid
