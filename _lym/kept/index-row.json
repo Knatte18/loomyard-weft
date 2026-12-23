@@ -1,0 +1,16 @@
+{
+  "slug": "cut-teardown-tests",
+  "handle": "T24",
+  "title": "pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cf5f990c5b3460879e98cba105eb0b44a78f185c",
+  "landing_time": "2026-12-23T16:30:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
