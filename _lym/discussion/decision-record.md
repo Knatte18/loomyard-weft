@@ -526,6 +526,12 @@ They read it the same way, after a `--tier 2` run of the package.
 
 Rationale: the first try measured only at its end, when its figures had already gone the wrong way.
 
+### Added after Discussion (parent, 2026-12-23): Approved; every part also waits for the fault study
+
+Decision: The operator approved this record on 2026-12-23, so it may be split now. Beside the waits D11 gives, the first part of each package also waits for the board task test-cut-fault-study. If its verdict asks for a change to D2, the parts are changed before they are released. The operator approves the split before it is filed.
+
+Rationale: test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
