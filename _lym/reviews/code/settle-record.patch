@@ -1,0 +1,593 @@
+diff --git a/contracts/specs/rewrite-coordinator-spec.md b/contracts/specs/rewrite-coordinator-spec.md
+index 6b58962f2..dd7646944 100644
+--- a/contracts/specs/rewrite-coordinator-spec.md
++++ b/contracts/specs/rewrite-coordinator-spec.md
+@@ -17,33 +17,39 @@ Settle these before you divide anything:
+ - what the rewrite covers: the rounds, and the paths to include and exclude, test fixtures among the excluded;
+ - its focus, such as shorter docstrings, or comments that name other packages;
+ - the model and effort of each round. The defaults are in `lym rewrite divide --help`,
+-  and the operator may choose otherwise, such as Sonnet for everything or Opus for large doc files.
++  and the operator may choose otherwise, such as Sonnet for everything or Opus for large doc files;
++- how many leads run at once, 6 by default.
+ 
+ ## 2. Pilot each round
+ 
+ Divide the round over a few paths with `--include`, and run those blocks yourself, as a lead does.
++Take enough paths that at least one block's `tokens` come near the round's full context target.
+ Show the operator the diff, and set right what they dislike: the focus, the paths, the model or the effort.
+ Repeat the pilot until the operator approves the round, and start no lead before that.
+ 
+ `lym rewrite check <block>` says whether a finished block passes, and prints its worker's peak context.
+-When the peaks lie far from the context target, set `--rate`, the tokens a byte of the files costs, so that they come near it.
++It stores the peak of a block that passes, and `divide` sizes the round's later blocks on the same model and effort from the stored peaks.
++Check every pilot block before you divide again: dividing replaces the plan that `check` finds a block in.
+ Commit the pilot's files, then divide the whole round with `--exclude` for them, which replaces the round's plan.
+ 
+ ## 3. Run the round
+ 
+ `divide` prints the file it wrote the plan to; read one area at a time from it with `jq`.
+-Start one lead per area, 6 at once unless the operator says otherwise, each as a background command:
++Each area gets one lead. Start a single lead on one area first, and the others once every block of that area passes its check,
++as many at once as you agreed with the operator.
++Run each lead in the background through your shell tool, by the exception your rules on editing files make for it:
+ 
+ ```
+ lym shuttle run --model 'sonnet[medium]' --skill <skill>... --role lead --round <area> --focus=false --timeout 12h \
+   --output-file "$PWD/.scratch/rewrite/<area>.md" --prompt "<prompt>"
+ ```
+ 
+-The prompt names this file and its section `## A lead`, the plan file, the area, the focus and the output file.
++The prompt names this file and its section `## A lead`, the plan file, the area, the skills, the focus and the output file.
+ 
+ When a lead is done:
+ 
+ 1. Read its report, and settle the blocks it hands you.
++   When it names a skill that was not loaded, no worker ran: find out why, remove the report and start the lead again.
+ 2. Have a fresh subagent, one that wrote none of it, read a random sample of the area's diff against the skills
+    and count the errors: a broken rule, a lost fact, a claim the code does not bear out.
+ 3. With few errors, set them right and commit the area's files as one commit. With many, remove the lead's report and run the area again.
+@@ -61,12 +67,14 @@ Give the operator every lead's list of comments the code contradicts, and end th
+ 
+ You own one area of the plan and edit none of its files yourself.
+ 
+-1. Read the area's blocks from the plan file: `jq '.areas[] | select(.name == "<area>")' <plan file>`.
+-2. Start one fresh subagent per block, never a fork, on the block's `model` and `effort`, up to 20 at once.
++1. Check that the text of every skill your prompt names is loaded in your session, since a skill that fails to load is skipped without a word to you.
++   When one is missing, start no worker: write which in your report, and end.
++2. Read the area's blocks from the plan file: `jq '.areas[] | select(.name == "<area>")' <plan file>`.
++3. Start one fresh subagent per block, never a fork, on the block's `model` and `effort`, up to 20 at once.
+    Its prompt is the block's `prompt` word for word, its first line included, since `check` finds the worker by it.
+    Add the focus after it.
+-3. Run `lym rewrite check <block>` on each finished block.
+-4. Commit nothing, and write your report to the output file: the blocks that passed,
++4. Run `lym rewrite check <block>` on each finished block.
++5. Commit nothing, and write your report to the output file: the blocks that passed,
+    the blocks you leave to the coordinator and why, and every comment the code contradicts.
+ 
+ ## A block that fails
+diff --git a/contracts/stencils/engine/claude/edit-directive.md b/contracts/stencils/engine/claude/edit-directive.md
+index 19b4180dc..9c0c770f6 100644
+--- a/contracts/stencils/engine/claude/edit-directive.md
++++ b/contracts/stencils/engine/claude/edit-directive.md
+@@ -15,6 +15,8 @@ Move a declaration or a span of lines to another file, or within one, with `lym
+ Read a file with Read and search files with grep.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
++The one exception is a command your instructions tell you to run in the background:
++start it with the Bash tool's `run_in_background`, never with `&`, `nohup` or `setsid`.
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with Write, not by a redirect.
+diff --git a/contracts/stencils/engine/codex/edit-directive.md b/contracts/stencils/engine/codex/edit-directive.md
+index e3376b718..bed502eeb 100644
+--- a/contracts/stencils/engine/codex/edit-directive.md
++++ b/contracts/stencils/engine/codex/edit-directive.md
+@@ -15,6 +15,8 @@ Move a declaration or a span of lines to another file, or within one, with `lym
+ Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+ Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.
++The one exception is a command your instructions tell you to run in the background:
++start it as a call of its own through your shell tool, never with `&`, `nohup` or `setsid`.
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ A scratch file with a source extension such as `.md`, `.yaml` or `.sh` is written with `apply_patch`, not by a redirect.
+diff --git a/contracts/stencils/shed/shed-template-driver.md b/contracts/stencils/shed/shed-template-driver.md
+index 138858380..6991281ef 100644
+--- a/contracts/stencils/shed/shed-template-driver.md
++++ b/contracts/stencils/shed/shed-template-driver.md
+@@ -51,7 +51,7 @@ The job prints one envelope at its exit.
+ It is the whole input you act on: read it first, and never read a trace, an artifact or a status file before it.
+ Its `trace_file` names the invocation's trace, its `envelope_path` names the file holding the full envelope, and its `loop` object carries the stop's detail.
+ Never run the loop as a blocking foreground call: a run lasts hours.
+-Wait for the job's own exit, by its completion notice or by `wait <pid>` in the shell that launched it.
++Wait for the job's own exit, as your shell tool reports it.
+ Never wait by matching text of any command line (`pgrep -f`, `ps | grep`), whatever the text is: the waiting shell's own command line carries the same text, so such a wait never ends.
+ A job that ends without an envelope is re-run with the same line.
+ The re-run waits on a live loop, or reports a dead one as an `interrupted` stop.
+diff --git a/docs/overview.md b/docs/overview.md
+index 104ef3d7c..45e7073af 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -362,7 +362,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/retrocli/            the retro CLI command (`lym retro`, filing and releasing the darn task that audits landed runs from their transcripts, prime only)
+ ├── internal/retroengine/         the retro domain kernel (the last retro's stamp, the landed runs a retro covers under its cap, and the retro task's body and board fields)
+ ├── internal/rewritecli/          the rewrite CLI subtree (`lym rewrite new|divide|check`, the tools of a repository-wide rewrite of comments and doc files)
+-├── internal/rewriteengine/       the rewrite domain kernel (the rounds, a round's plan of blocks and areas, the comment readers per language, and the check of a finished block)
++├── internal/rewriteengine/       the rewrite domain kernel (the rounds, a round's plan of blocks and areas, the comment readers per language, the check of a finished block, and the measurements of finished blocks with the rate taken from them)
+ ├── internal/orchcli/             the orch CLI command
+ ├── internal/orchengine/          the orch domain kernel (config, stencil renders, persisted state, cycle state machine)
+ ├── internal/orchroute/           the orch lookups below `orchcli`: the orch paths, the liveness of a worktree's orch, its strand name and the walk to the orch a notice goes to (`Destination`, `Asker`)
+@@ -1112,6 +1112,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `new` files a draft sampler task whose agent coordinates the rewrite with the operator by the `rewrite-coordinator-spec` text.
+   `divide` packs the files of a round into blocks, one per worker, and the blocks into areas, one per lead, and stores the plan under the worktree's `.lym/rewrite`.
+   `check` judges a finished block by its worker's transcript and by whether only comments and docstrings changed.
++  It stores the peak context of a block that passes, and `divide` sizes later blocks of the same round, model and effort from the stored peaks.
+   ✅ Implemented. See the `internal/rewriteengine` package documentation.
+ - **retro** — one command that audits recent runs and proposes fixes (`internal/retrocli` + `internal/retroengine`; `lym retro [<slug>...] [--since <date>] [--until <date>] [--max-runs <n>]`, prime only).
+   It files one darn task on the `research` profile from the `retro-template-task` stencil, with its writer set to Opus through `run_settings`, and releases it.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 1c58060dd..86997a107 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -329,7 +329,8 @@ const ParentReviewDirName = "parent-review"
+ // It holds the plan-conflict record and the last-routed conflict.
+ const ImplementerDirName = "implementer"
+ 
+-// RewriteDirName is the directory under a worktree's `.lym` that holds the plan of each round of a rewrite.
++// RewriteDirName is the directory under a worktree's `.lym` for a rewrite.
++// It holds the plan of each round and the measurements of finished blocks.
+ const RewriteDirName = "rewrite"
+ 
+ // HeddleDirName is the directory under a worktree's `.lym` that holds heddle's render lock.
+diff --git a/internal/rewritecli/cli.go b/internal/rewritecli/cli.go
+index 97fac457b..63b84ca25 100644
+--- a/internal/rewritecli/cli.go
++++ b/internal/rewritecli/cli.go
+@@ -10,6 +10,7 @@ import (
+ 	"context"
+ 	"fmt"
+ 	"io"
++	"math"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -140,14 +141,17 @@ prompt, model and effort of its worker. It changes no file of the repository.
+ 
+ short takes comment blocks of at most 5 lines, long the longer ones and missing
+ docstrings, doc the doc files. Generated files are left out. A block's context
+-is reckoned as %d tokens plus --rate for each byte of its files.
++is reckoned as %d tokens plus a rate for each byte of its files. The rate is the
++highest that check measured in this worktree for the round on the same model
++and effort, leaving out blocks whose peak was mostly the start cost, and %.2f when
++none was measured. divide prints the rate and where it came from.
+ The default model and context target of each round:
+ 
+ %s
+ 
+ Example:
+   lym rewrite divide short --include internal --exclude internal/legacy`,
+-			rewriteengine.StartTokens, strings.Join(defaults, "\n")),
++			rewriteengine.StartTokens, rewriteengine.DefaultRate, strings.Join(defaults, "\n")),
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: clihelp.WrapRunCtx(func(ctx context.Context, out io.Writer, args []string) int {
+ 			round, ok := rewriteengine.RoundNamed(args[0])
+@@ -155,14 +159,17 @@ Example:
+ 				return output.Err(out, fmt.Sprintf("rewrite: %q is no round; name one of %s", args[0], strings.Join(names, ", ")))
+ 			}
+ 			round.Model, round.Target = cmp.Or(model, round.Model), cmp.Or(target, round.Target)
+-			if round.Target <= rewriteengine.StartTokens || rate <= 0 {
+-				return output.Err(out, fmt.Sprintf("rewrite: --target must be above %d and --rate above 0", rewriteengine.StartTokens))
++			if round.Target <= rewriteengine.StartTokens || rate < 0 || math.IsNaN(rate) || math.IsInf(rate, 0) {
++				return output.Err(out, fmt.Sprintf("rewrite: --target must be above %d and --rate must be a finite number not below 0", rewriteengine.StartTokens))
+ 			}
+-			plan, path, err := divide(ctx, round, rate, include, exclude)
++			divided, err := divide(ctx, round, rate, include, exclude)
+ 			if err != nil {
+ 				return output.Err(out, "rewrite: "+err.Error())
+ 			}
+-			return output.Ok(out, map[string]any{"round": plan.Round, "plan": path, "engine": plan.Engine, "areas": plan.Areas})
++			return output.Ok(out, map[string]any{
++				"round": divided.plan.Round, "plan": divided.path, "engine": divided.plan.Engine, "areas": divided.plan.Areas,
++				"rate": divided.rate, "rate_from": divided.rateFrom,
++			})
+ 		}),
+ 	}
+ 	flags := divideCmd.Flags()
+@@ -170,50 +177,84 @@ Example:
+ 	flags.StringArrayVar(&exclude, "exclude", nil, "file or directory to leave out, from the worktree's root; repeatable")
+ 	flags.StringVar(&model, "model", "", "model spec of the workers with an effort, <alias>[<effort>]; empty takes the round's default")
+ 	flags.IntVar(&target, "target", 0, "context in tokens a block is packed to; 0 takes the round's default")
+-	flags.Float64Var(&rate, "rate", rewriteengine.DefaultRate, "context tokens a worker spends per byte of its files")
++	flags.Float64Var(&rate, "rate", 0, "context tokens a worker spends per byte of its files; 0 takes the measured rate")
+ 	return divideCmd
+ }
+ 
++// division is a stored plan and the rate its blocks were sized by.
++type division struct {
++	plan rewriteengine.Plan
++	// path is the file that holds the plan.
++	path string
++	rate float64
++	// rateFrom says where the rate came from.
++	rateFrom string
++}
++
+ // divide divides round over the paths included and not excluded in the worktree of ctx's directory.
+-// It returns the plan and the file that holds it.
+-func divide(ctx context.Context, round rewriteengine.Round, rate float64, include, exclude []string) (rewriteengine.Plan, string, error) {
+-	none := rewriteengine.Plan{}
++// A rate of zero stands for the one the worktree's measurements give.
++func divide(ctx context.Context, round rewriteengine.Round, rate float64, include, exclude []string) (none division, err error) {
+ 	location, err := locate(ctx)
+ 	if err != nil {
+-		return none, "", err
++		return none, err
+ 	}
+ 	dirs := fabricengine.ConfigDirs(location)
+ 	choice, err := workerChoice(dirs, round.Model)
+ 	if err != nil {
+-		return none, "", err
++		return none, err
++	}
++	rateFrom := "--rate"
++	if rate == 0 {
++		rate, rateFrom, err = measuredRate(location.AnchorPath(), round.Name, choice)
++		if err != nil {
++			return none, err
++		}
+ 	}
+ 	skills := []string{"scribe:prose"}
+ 	if !round.Docs {
+ 		language, err := languageconfig.Load(dirs)
+ 		if err != nil {
+-			return none, "", err
++			return none, err
+ 		}
+ 		skills = append(append(skills, "scribe:code-quality"), language.Skills...)
+ 	}
+ 	tracked, err := gitrepo.New(location.WorktreePath()).Files(gitrepo.FileQuery{Tracked: true})
+ 	if err != nil {
+-		return none, "", err
++		return none, err
+ 	}
+ 	files, err := rewriteengine.SelectFiles(location.WorktreePath(), tracked, round, include, exclude)
+ 	if err != nil {
+-		return none, "", err
++		return none, err
+ 	}
+ 	if len(files) == 0 {
+-		return none, "", fmt.Errorf("no tracked file under the paths given holds text of the round %s", round.Name)
++		return none, fmt.Errorf("no tracked file under the paths given holds text of the round %s", round.Name)
+ 	}
+ 	plan, err := rewriteengine.Divide(files, rewriteengine.Settings{
+ 		Round: round, Choice: choice, Rate: rate, Skills: skills, Now: time.Now().UTC(),
+ 		Worktree: location.WorktreePath(), StencilsDir: fabriclayout.StencilsDir(location.HubPath),
+ 	})
+ 	if err != nil {
+-		return none, "", err
++		return none, err
+ 	}
+-	return plan, rewriteengine.PlanPath(location.AnchorPath(), round.Name), rewriteengine.WritePlan(location.AnchorPath(), plan)
++	if err := rewriteengine.WritePlan(location.AnchorPath(), plan); err != nil {
++		return none, err
++	}
++	path := rewriteengine.PlanPath(location.AnchorPath(), round.Name)
++	return division{plan: plan, path: path, rate: rate, rateFrom: rateFrom}, nil
++}
++
++// measuredRate returns the rate the measurements of the worktree anchored at anchor give, and where it came from.
++func measuredRate(anchor, round string, choice shuttleengine.ModelChoice) (float64, string, error) {
++	measurements, err := rewriteengine.ReadMeasurements(anchor)
++	if err != nil {
++		return 0, "", err
++	}
++	rate, blocks := rewriteengine.MeasuredRate(measurements, round, choice)
++	of := fmt.Sprintf("of the round %s on %s[%s]", round, choice.Model, choice.Effort)
++	if blocks == 0 {
++		return rate, "the default: no measured block " + of + " is large enough to go by", nil
++	}
++	return rate, fmt.Sprintf("the highest of the measured blocks %s, %d in number", of, blocks), nil
+ }
+ 
+ // workerChoice resolves the workers' model spec, refusing one whose runs could not be checked against it.
+@@ -246,14 +287,17 @@ func checkCommand() *cobra.Command {
+ 		Use:         "check <block>",
+ 		Short:       "check one finished block of a rewrite",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceRole},
+-		Long: `check changes nothing. It prints the peak context of a block's worker in tokens,
+-and whether the block passes or each reason it fails:
++		Long: `check changes no file of the repository. It prints the peak context of a block's
++worker in tokens, and whether the block passes or each reason it fails:
+   - a message of its worker ran on another model or effort
+   - a skill was not loaded before the worker's first edit
+   - the worker did not read a file of the block
+   - more than comments and docstrings changed in a source file since HEAD
+ A directive comment, such as //go:build or # noqa, counts as code.
+ 
++The peak of a block that passes is stored in the worktree, in place of the
++block's earlier one, and divide takes its rate from the stored peaks.
++
+ Example:
+   lym rewrite check short-001`,
+ 		Args: cobra.ExactArgs(1),
+@@ -272,7 +316,7 @@ Example:
+ 	}
+ }
+ 
+-// check checks the block of that name in the worktree of ctx's directory.
++// check checks the block of that name in the worktree of ctx's directory, and stores the peak of one that passes.
+ func check(ctx context.Context, name string) (rewriteengine.Verdict, error) {
+ 	location, err := locate(ctx)
+ 	if err != nil {
+@@ -283,12 +327,16 @@ func check(ctx context.Context, name string) (rewriteengine.Verdict, error) {
+ 		return rewriteengine.Verdict{}, err
+ 	}
+ 	repo := gitrepo.New(location.WorktreePath())
+-	return rewriteengine.Check(plan, block, rewriteengine.Sources{
++	verdict, err := rewriteengine.Check(plan, block, rewriteengine.Sources{
+ 		Worktree:    location.WorktreePath(),
+ 		SessionDir:  location.AnchorPath(),
+ 		Transcripts: shuttleengines.RecordReaders(fabricengine.ConfigDirs(location))[plan.Engine].Transcripts,
+ 		Committed:   func(file string) ([]byte, bool, error) { return repo.FileAt("HEAD", file) },
+ 	})
++	if err != nil || len(verdict.Reasons) > 0 || verdict.PeakContext == 0 {
++		return verdict, err
++	}
++	return verdict, rewriteengine.StorePeak(location.AnchorPath(), plan, block, verdict.PeakContext)
+ }
+ 
+ // locate resolves the worktree that ctx's directory lies in.
+diff --git a/internal/rewritecli/rewrite_integration_test.go b/internal/rewritecli/rewrite_integration_test.go
+index 7aae675f0..132077680 100644
+--- a/internal/rewritecli/rewrite_integration_test.go
++++ b/internal/rewritecli/rewrite_integration_test.go
+@@ -66,7 +66,7 @@ func writeWorker(t *testing.T, home, worktree, prompt string, calls [][2]string)
+ 	writeFile(t, worker+".jsonl", line("user", map[string]any{"content": prompt})+
+ 		line("assistant", map[string]any{
+ 			"id": "m1", "model": "claude-haiku-5-5", "content": content,
+-			"usage": map[string]any{"input_tokens": 10, "cache_read_input_tokens": 30_000, "output_tokens": 5},
++			"usage": map[string]any{"input_tokens": 10, "cache_read_input_tokens": 60_000, "output_tokens": 5},
+ 		}))
+ }
+ 
+@@ -147,8 +147,8 @@ func TestRewriteFilesDividesAndChecks(t *testing.T) {
+ 	writeWorker(t, home, worktree, block.Prompt, [][2]string{prose, quality, read("src/a.go"), read("src/b.go"), edit})
+ 	writeFile(t, filepath.Join(worktree, "src/a.go"), "package src\n\n// a does nothing.\nfunc a() {}\n")
+ 	passed := envelope.RequireOK(t, run(worktree, "check", block.Name))
+-	if passed.Raw["peak_context"] != float64(30_015) {
+-		t.Errorf("peak_context = %v; want 30015", passed.Raw["peak_context"])
++	if passed.Raw["peak_context"] != float64(60_015) {
++		t.Errorf("peak_context = %v; want 60015", passed.Raw["peak_context"])
+ 	}
+ 
+ 	writeWorker(t, home, worktree, block.Prompt, [][2]string{prose, read("src/a.go"), edit, quality})
+@@ -162,4 +162,12 @@ func TestRewriteFilesDividesAndChecks(t *testing.T) {
+ 	if !reflect.DeepEqual(failed.Raw["reasons"], want) {
+ 		t.Errorf("reasons = %v; want %v", failed.Raw["reasons"], want)
+ 	}
++
++	// The measured block took 40,000 tokens for its files, so a third file as large as src/b.go passes the target.
++	if got, want := divide("short", "--target", "70000"), [][]string{{"src/a.go", "src/b.go"}, {"src/c.go"}}; !reflect.DeepEqual(got, want) {
++		t.Errorf("short blocks at the measured rate = %v; want %v", got, want)
++	}
++	if got, want := divide("short", "--target", "70000", "--rate", "1.25"), [][]string{{"src/a.go", "src/b.go", "src/c.go"}}; !reflect.DeepEqual(got, want) {
++		t.Errorf("short blocks at --rate 1.25 = %v; want %v", got, want)
++	}
+ }
+diff --git a/internal/rewriteengine/divide.go b/internal/rewriteengine/divide.go
+index ca72cf47c..475978bac 100644
+--- a/internal/rewriteengine/divide.go
++++ b/internal/rewriteengine/divide.go
+@@ -24,8 +24,6 @@ import (
+ const (
+ 	// StartTokens is the context a worker holds before it reads a file.
+ 	StartTokens = 20_000
+-	// DefaultRate is the context tokens a worker spends per byte of its files.
+-	DefaultRate = 1.25
+ 	// shortCommentLines is the most lines a comment block of the short round has.
+ 	shortCommentLines = 5
+ 	// blocksPerArea is the most blocks one lead gets, as many as it runs at once.
+@@ -155,6 +153,8 @@ type Block struct {
+ 	Effort string   `json:"effort"`
+ 	Skills []string `json:"skills"`
+ 	Files  []string `json:"files"`
++	// Bytes is the size of the files when the plan was made.
++	Bytes int `json:"bytes"`
+ 	// Tokens is the context the block is reckoned to take.
+ 	Tokens int    `json:"tokens"`
+ 	Prompt string `json:"prompt"`
+@@ -192,6 +192,7 @@ func Divide(files []File, settings Settings) (Plan, error) {
+ 		}
+ 		block := &blocks[len(blocks)-1]
+ 		block.Files = append(block.Files, file.Path)
++		block.Bytes += file.Size
+ 		block.Tokens += cost
+ 	}
+ 	for i := range blocks {
+diff --git a/internal/rewriteengine/doc.go b/internal/rewriteengine/doc.go
+index 7c5501640..a022765e6 100644
+--- a/internal/rewriteengine/doc.go
++++ b/internal/rewriteengine/doc.go
+@@ -4,4 +4,6 @@
+ // A round's files are packed into blocks, one per worker, and neighbouring blocks into areas, one per lead.
+ // A finished block is judged by its worker's transcript and by whether its source files differ in comments alone.
+ // A directive comment, such as a build constraint or a lint suppression, counts as code.
++// The context a finished block's worker used is kept as a measurement,
++// and the measurements of a round on one model and effort give the rate its later blocks are sized by.
+ package rewriteengine
+diff --git a/internal/rewriteengine/rate.go b/internal/rewriteengine/rate.go
+new file mode 100644
+index 000000000..ae5f69e99
+--- /dev/null
++++ b/internal/rewriteengine/rate.go
+@@ -0,0 +1,97 @@
++// rate.go holds the measurements of finished blocks and the context rate taken from them.
++
++package rewriteengine
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// DefaultRate is the context tokens a worker is reckoned to spend per byte of its files when no measurement says better.
++const DefaultRate = 1.25
++
++// measurementsFileName names the file that holds a worktree's measurements.
++const measurementsFileName = "measurements.json"
++
++// Measurement is the context the worker of one finished block used.
++type Measurement struct {
++	// Planned is when the block's plan was made, which tells apart blocks of one name in two plans.
++	Planned time.Time `json:"planned"`
++	Block   string    `json:"block"`
++	Round   string    `json:"round"`
++	Model   string    `json:"model"`
++	Effort  string    `json:"effort"`
++	// Bytes is the size of the block's files before the rewrite.
++	Bytes int `json:"bytes"`
++	// Peak is the most context tokens the worker held.
++	Peak int `json:"peak"`
++}
++
++// measurementRecord is the stored form of a worktree's measurements.
++type measurementRecord struct {
++	Measurements []Measurement `json:"measurements"`
++}
++
++// MeasuredRate returns the context tokens per byte for a round on a model with its effort,
++// and the number of measurements it rests on.
++// It is the highest rate among the round's measured blocks on that model and effort.
++// A block whose peak is mostly the start cost does not count.
++// With no block that counts, the rate is the default one and the number is zero.
++func MeasuredRate(measurements []Measurement, round string, choice shuttleengine.ModelChoice) (float64, int) {
++	highest, blocks := 0.0, 0
++	for _, m := range measurements {
++		if m.Round != round || m.Model != choice.Model || m.Effort != choice.Effort {
++			continue
++		}
++		if m.Bytes == 0 || m.Peak <= 2*StartTokens {
++			continue
++		}
++		highest = max(highest, float64(m.Peak-StartTokens)/float64(m.Bytes))
++		blocks++
++	}
++	if blocks == 0 {
++		return DefaultRate, 0
++	}
++	return highest, blocks
++}
++
++// ReadMeasurements returns the measurements stored in the worktree anchored at anchor.
++func ReadMeasurements(anchor string) ([]Measurement, error) {
++	file := measurementsPath(anchor)
++	record, _, err := state.ReadJSON[measurementRecord](file, file+".lock")
++	if err != nil {
++		return nil, fmt.Errorf("read the measurements in %s: %w", file, err)
++	}
++	return record.Measurements, nil
++}
++
++// StorePeak stores peak as the measurement of a block of plan in the worktree anchored at anchor.
++// The peak is above zero, and it takes the place of the block's earlier measurement.
++func StorePeak(anchor string, plan Plan, block Block, peak int) error {
++	file := measurementsPath(anchor)
++	err := state.UpdateJSON(file, file+".lock", func(record measurementRecord, _ bool) (measurementRecord, error) {
++		record.Measurements = slices.DeleteFunc(record.Measurements, func(m Measurement) bool {
++			return m.Block == block.Name && m.Planned.Equal(plan.Created)
++		})
++		record.Measurements = append(record.Measurements, Measurement{
++			Planned: plan.Created, Block: block.Name, Round: plan.Round,
++			Model: block.Model, Effort: block.Effort, Bytes: block.Bytes, Peak: peak,
++		})
++		return record, nil
++	})
++	if err != nil {
++		return fmt.Errorf("the block passes, but its peak could not be stored in %s: %w", file, err)
++	}
++	return nil
++}
++
++// measurementsPath returns the file that holds the measurements of the worktree anchored at anchor.
++func measurementsPath(anchor string) string {
++	return filepath.Join(anchor, lymdirs.DotLymDirName, lymdirs.RewriteDirName, measurementsFileName)
++}
+diff --git a/internal/rewriteengine/rate_test.go b/internal/rewriteengine/rate_test.go
+new file mode 100644
+index 000000000..d3c0bcb38
+--- /dev/null
++++ b/internal/rewriteengine/rate_test.go
+@@ -0,0 +1,54 @@
++// rate_test.go covers the choice of a context rate from the measurements of finished blocks.
++
++package rewriteengine_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/rewriteengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestMeasuredRateIsTheHighestOfTheBlocksThatCount(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	measured := func(round, model, effort string, bytes, peak int) rewriteengine.Measurement {
++		return rewriteengine.Measurement{Round: round, Model: model, Effort: effort, Bytes: bytes, Peak: peak}
++	}
++	tests := []struct {
++		name         string
++		measurements []rewriteengine.Measurement
++		wantRate     float64
++		wantBlocks   int
++	}{
++		{"None", nil, 1.25, 0},
++		{"One", []rewriteengine.Measurement{measured("short", "haiku", "medium", 20_000, 60_000)}, 2, 1},
++		{"Several", []rewriteengine.Measurement{
++			measured("short", "haiku", "medium", 20_000, 60_000),
++			measured("short", "haiku", "medium", 20_000, 70_000),
++			measured("short", "haiku", "medium", 40_000, 60_000),
++		}, 2.5, 3},
++		{"SmallBesideLarge", []rewriteengine.Measurement{
++			measured("short", "haiku", "medium", 1_000, 40_000),
++			measured("short", "haiku", "medium", 20_000, 60_000),
++		}, 2, 1},
++		{"SmallAlone", []rewriteengine.Measurement{measured("short", "haiku", "medium", 1_000, 40_000)}, 1.25, 0},
++		{"SizeUnknown", []rewriteengine.Measurement{measured("short", "haiku", "medium", 0, 60_000)}, 1.25, 0},
++		{"OtherRoundModelOrEffort", []rewriteengine.Measurement{
++			measured("long", "haiku", "medium", 20_000, 60_000),
++			measured("short", "sonnet", "medium", 20_000, 60_000),
++			measured("short", "haiku", "high", 20_000, 60_000),
++		}, 1.25, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			choice := shuttleengine.ModelChoice{Model: "haiku", Effort: "medium"}
++			rate, blocks := rewriteengine.MeasuredRate(tt.measurements, "short", choice)
++			if rate != tt.wantRate || blocks != tt.wantBlocks {
++				t.Errorf("MeasuredRate() = %v from %d blocks; want %v from %d", rate, blocks, tt.wantRate, tt.wantBlocks)
++			}
++		})
++	}
++}
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 2808e6e4c..2cff9ccaf 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -30,7 +30,7 @@ The Rule names the exceptions, each in a bullet below.
+   the push ledger, the Go driver's network wait record, the merge-in base file,
+   the landing queue's entries, move mark and gate mark, the detach marker,
+   the board's unread marks and owed render for the other hubs' boards it reads, `foreign-waits.json`,
+-  the round plans of a rewrite, `rewrite/<round>.json`,
++  the round plans of a rewrite, `rewrite/<round>.json`, and its measured blocks, `rewrite/measurements.json`,
+   the hub's session history of finished agent sessions,
+   the hub friction directory's copies of the friction notes runs handed on, each also in its run's records archive,
+   that directory's covered-notes record and reflection retry state,
