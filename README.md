@@ -114,7 +114,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 6h<br>6h | landing |
 
-## [P0 Root: entries under no project](project-root.md) (18)
+## [P0 Root: entries under no project](project-root.md) (19)
 
 Owner `neve`
 
@@ -164,9 +164,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | S1 |  | **Build the lym command that files a ready sampler task for a repo rewrite**<br>• Builds the tool only and rewrites nothing: a lym command puts a ready sampler task on the board that rewrites docstrings, comments and doc files, never code, plus the verbs that task uses to divide the files, start workers, check their work and resume. | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) |  | 1d<br>0m | loom, shuttle, docs |
 
-### Enhancements (2)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 | L | `parked` **Run any seat on Codex in place of Claude**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• general Codex support: close or record each gap where a seat refuses or falls short on Codex | [`codex-engine-parity`](design-codex-engine-parity.md) |  |  | 2w<br>19h | codex, shuttle |
 | E2 |  | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | T3 |  | 33m<br>33m | profiles, docs |
+| E3 |  | **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) |  |  | 0m<br>0m | lint |
