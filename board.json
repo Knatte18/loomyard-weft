@@ -880,7 +880,9 @@
       "status": "running · Discussion-Bouncer",
       "created": "2026-12-22T14:31:21Z",
       "revised": "2026-12-23T07:55:50Z",
-      "released": "2026-12-19T20:52:45Z"
+      "released": "2026-12-19T20:52:45Z",
+      "discussed": true,
+      "record_body_sha256": "77c6c442f331b0e78914270866b965754ecfa13659dc1ad18d6a634c16df2a23"
     }
   ],
   "prime_owner": "neve",

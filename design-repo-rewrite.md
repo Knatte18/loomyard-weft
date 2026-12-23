@@ -2,6 +2,8 @@
 
 `repo-rewrite` · Task · feature, loom, shuttle, lint, docs · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-repo-rewrite.md)
+
 ## Wanted (operator, 2026-12-23)
 
 A repository's code, tests, docstrings and docs must be rewritten as a whole when its writing or coding rules change.
