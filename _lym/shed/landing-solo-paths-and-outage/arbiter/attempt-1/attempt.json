@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-23T18:35:55.971672684+01:00",
+  "deadline": "2026-12-23T19:05:55.971672684+01:00",
+  "strand_guid": "14797828a2c6df974f002cb2390f413e",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/shed/landing-solo-paths-and-outage/drive-reports/drive-envelope-20261223-183555-1924.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/shed/landing-solo-paths-and-outage/drive-reports/drive-report-20261223-183555-e271.md",
+  "snapshot": {
+    "head": "159bb3e7680535e669d135b4f4f389e185d5eaf9",
+    "branch": "landing-solo-paths-and-outage",
+    "dirty": {}
+  }
+}

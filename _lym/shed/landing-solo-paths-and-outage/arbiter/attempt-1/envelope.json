@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "The stop held one decision finding, F5: a failed landing-queue read in othersQueued now ends the call in an error, where the board entry offers a batch or a wait.\nI ruled to keep the error. It meets the goal, since no run lands alone for want of that read any more.\nNeither a batch nor a wait behind the queued runs can be formed from a queue that cannot be read.\nrunQueueUpkeep reads the same entries through Prune earlier in the same pass, under the same parent lock, and already ends the call on an error there, so a retry in othersQueued alone would cover almost nothing.\nThe package doc and the change description already state the behaviour, so the ruling leaves no fixer work.\nThe brief names no refusal, and the review has no BLOCKING finding.\nThe judge's CONTINUE rests on F1 and F2, both MEDIUM. I read their fixes in finalize_judge.go, finalize_moved.go, finalize.go and fixerattempts.go: a change left failing over a moved parent is carried unjudged past the merge and measured with the later change, and no fix review or fixer starts before that merge.\nNo fresh reviewer has read the round's fix commits 0aaec5997, 79a5fa285 and 159bb3e76.\nTier 0 of internal/landingshed, internal/landingqueue, internal/landingwait, internal/reportengine and cmd/lym passed on the fixed tree: 1961 passed, 0 failed, 23 skipped.\nThe fixer deferred one LOW item that no ruling here covers: a cancelled pull-request run that waited behind queued runs leaves its queue entry with the outcome `failed`, and a later run of the same slug inherits it and lands alone. I filed nothing for it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym gate test --tier 0 ./internal/landingshed ./internal/landingqueue ./internal/landingwait ./internal/reportengine ./cmd/lym",
+    "lym loom circling accept landing-solo-paths-and-outage --why \"Ruled F5: keep the error on a failed landing-queue read. runQueueUpkeep's Prune already reads the same entries under the same lock and ends the call on an error, and neither a batch nor a wait can be formed from an unreadable queue. No fixer work is left, no BLOCKING finding is open, and tier 0 of the touched packages passes on the fixed tree.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/shed/landing-solo-paths-and-outage/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/landing-solo-paths-and-outage/_lym/shed/landing-solo-paths-and-outage/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step landing-solo-paths-and-outage --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "Keep the code as it is: a landing queue that cannot be read ends the call in an error, since neither a batch nor a wait can be formed from it and the queue upkeep just before already ends the call on the same read."
+    }
+  ]
+}
