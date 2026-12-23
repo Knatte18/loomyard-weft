@@ -1,6 +1,6 @@
 # Actions: a board entry that runs a named script, such as a deploy, once the tasks it waits on have landed
 
-`script-entries` · Task · sketch, landing, dobby, board, batten
+`script-entries` · Task · sketch, landing, dobby, board, batten · starting · Worktree-Create
 
 Decision record: [Sketch](decision-script-entries.md)
 
