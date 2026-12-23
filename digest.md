@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:54:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:55:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-one-opt-in
 
+- 12-23 08:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 08:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: released, because Needs no farm and the operator just released it
 - 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: record_body_sha256, because The record covers the body; only the approval line was added after it
