@@ -1,6 +1,6 @@
 # tmuxrec: remove the session-ends recording that no test outside the package plays
 
-`cut-landing-pr-c-followup-fb9ab2` · Task · enhancement, testkit · running · Preflight
+`cut-landing-pr-c-followup-fb9ab2` · Task · enhancement, testkit · running · Record-Write
 
 Land after `cut-landing-pr-config`: until that run lands, `internal/landingshed/prreview_session_test.go` on the main branch still plays the `session-ends` recording.
 
