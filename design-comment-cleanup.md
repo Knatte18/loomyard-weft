@@ -27,7 +27,6 @@ and `docs/code-comment-conventions.md` says no mechanical check of the cross-ref
    An earlier rewrite of every comment took thousands of agents; this must not become another.
 
 Items 1 and 2 are a task of their own, and item 3 follows it.
-Item 3 comes after the tenting code is gone, so nobody rewrites comments on code that is about to go.
 
 ## The operator decides
 
