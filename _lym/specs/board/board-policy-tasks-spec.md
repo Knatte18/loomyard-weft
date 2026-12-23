@@ -1,9 +1,10 @@
-<!-- lym-stencil: sha256=ebf31ae5560da875a730f572dcb011dea5ccce0e600c5fcec3fcb7d3de4c0298 build=78e9528462b8407f8323b008bda889fb9e8cb7d8 time=2026-12-18T19:23:33Z -->
+<!-- lym-stencil: sha256=34ae104fcbd75c0c11fbe298be8e372e6d553084616836fb2c61fb0ad7cf558d build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Board policy — tasks
 
 > **Status: Contract — pinned.** This doc is the one statement of when a session keeping the board for the operator makes, promotes, bundles or releases a task.
-> `lym board policy tasks` prints it. What each entry type becomes as a task, with which recipe and profile, is `lym board entry-types`'s.
+> `lym board policy tasks` prints it. What each entry type becomes as a task, with which recipe and profile, and which tasks wait on each other over shared paths, is `lym board entry-types`'s.
+> What a task's labels, waits and body hold is `lym board policy notes`'s.
 > Every other text points here and restates none of it.
 
 - Where the `note-to-task` row of `lym beam autonomy` reads `module`, bundle, promote or skip a note of a step that row covers

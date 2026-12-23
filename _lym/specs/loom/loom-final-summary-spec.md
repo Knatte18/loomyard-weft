@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=a8d7cc9f32b886071b57a7a2199be0c6aa2197d3df9b6c3bd804180c696b22b2 build=42a3895e0192cb67b4e12f0fdeac569a94549765 time=2026-12-18T12:12:21Z -->
+<!-- lym-stencil: sha256=42a32334e6618b51f2423d64c577de4d7d36a3292ab04374dba58c671f597096 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Final-summary spec — the producer-agnostic final-summary artifact
 
@@ -125,7 +125,7 @@ The artifact never holds that section itself,
 so it reaches the pull request and the landing commit whichever producer wrote the artifact last.
 After the regression check both consumers append the run's rulings, when it received any:
 a `## Rulings` section listing each ruling block of the decision record's `## Rulings` section, which `internal/loomcli` renders.
-The landing so keeps every call made on the run once its scope closed.
+The landing so keeps every ruling the run received.
 `Finalize` also appends, after those sections, a `## Flaky test failures` section to its landing commit and its GitHub merge.
 It lists each failure of its landing gate that passed when run once more on the same head, and it is absent when there was none.
 

@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=bce2d160574ab7f7424c46f6ef5bd5cc8f288c7967694d75a2301df91a6560d1 build=0ff86b5f2720609c5bbae494205381c552b3efd7 time=2026-12-19T08:53:23Z -->
+<!-- lym-stencil: sha256=ab1eade3dbc58413731088f8d342a15aef46cb12b514863ad1d2bfec6719ee32 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Raddle proposal-spec — how a Sketch splits into filed entries
 
@@ -53,7 +53,7 @@ A part holds:
 - `recipe` — `arras` or `darn`.
   A part is filed with its decision record, so a part that needs a plan names `arras`, which builds from that record, and never `tapestry`.
 - `profile` — a profile of `profiles.yaml` that holds a block for that recipe: `light`, since the Sketch's Discussion already reviewed the design.
-  An `arras` part whose change crosses a trust or process boundary, such as tenting, the broker, release or the farm, takes `solid` instead,
+  An `arras` part whose change crosses a trust or process boundary, such as release or the farm, takes `solid` instead,
   and its `cost_line` names the boundary as `crosses the <name> boundary`.
 - `decisions` — the Sketch decision ids the part builds, such as `D3`.
 - `packages` — a list of `{path, size}`, `size` the rough number of changed lines.

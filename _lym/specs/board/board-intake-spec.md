@@ -1,10 +1,10 @@
-<!-- lym-stencil: sha256=be51b0a9bcf51e71b05141ff79cf038338de78e6e807609fed1b8cb604a298ba build=78e9528462b8407f8323b008bda889fb9e8cb7d8 time=2026-12-18T19:23:33Z -->
+<!-- lym-stencil: sha256=e0afe37fa97b9210b62756529ea24b56e940ff5751a4a0dc5b28eec1667bbbe3 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Board intake — which issues come onto the board, and the operator's vetting
 
 > **Status: Contract — pinned.** This doc is the one statement of which issues intake takes in, who runs it, and how an issue from an account the hub does not trust is vetted.
 > `lym board intake rules` prints it. The orch, the intake agent and every session with the `ly:board` skill follow it;
-> the skill keeps the verbs' payloads, and every other text points here and restates none of it.
+> each verb's `--help` keeps its payload, and every other text points here and restates none of it.
 
 ## For every reader
 
