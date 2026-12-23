@@ -1,0 +1,16 @@
+{
+  "slug": "cut-fabriccli-flows",
+  "handle": "T23",
+  "title": "fabriccli: gather the hub tests in the add, push and sync flow and delete the rest",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "32629d6916b0543585863606a8f27766b9c1444c",
+  "landing_time": "2026-12-23T16:57:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
