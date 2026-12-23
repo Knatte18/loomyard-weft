@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:17:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:17:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## F1 script-entries
+## T3 script-entries
 
+- 12-23 19:17 board-write by ly:orch: changed T3 script-entries: handle F1 → T3, kind note → task, recipe none → motif, status none → draft, because The operator said yes to starting it on 2026-12-23
 - 12-23 19:17 board-write by ly:orch: changed F1 script-entries: body, profile none → solid, title, touches, because The operator chose the name action and said yes to starting it on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: changed F1 script-entries: body, brief, title, because The operator widened the idea from deploys to any script on 2026-12-23
 - 12-23 19:16 board-write by ly:orch: renamed deploy-as-task to script-entries, because The operator widened the idea from deploys to any script on 2026-12-23
