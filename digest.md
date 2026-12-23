@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:43:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:44:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
@@ -534,6 +534,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 16:44 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T5 peer-join-and-roles: depends_on; removed T2 farm-faults-are-infra-faults
 - 12-23 16:39 board-write by operator: changed T20 cut-fabriccore-push-merge: depends_on; changed T3 secret-files-in-code-commits: depends_on; removed T19 cut-fabriccore-small-tables
 - 12-23 16:37 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 16:35 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T18 cut-gitrepo-writes-push: depends_on; changed T25 cut-landing-finalize-flow: depends_on; removed T6 beam-ready-own-squash-merge; removed T16 cut-gitrepo-dead-push-reads; removed T24 cut-teardown-tests; removed T7 rewrite-command
