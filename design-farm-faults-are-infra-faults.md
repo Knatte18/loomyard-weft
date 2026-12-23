@@ -1,6 +1,6 @@
 # Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate
 
-`farm-faults-are-infra-faults` · Task · bug, farm, gate, landing · running · PR-Review
+`farm-faults-are-infra-faults` · Task · bug, farm, gate, landing · landing · Finalize
 
 A farm machine's own state, or a farm that cannot take the run, fails a gate as if the tree were wrong.
 Runs then spend fixers, bounces and halts on faults no branch change can mend.
