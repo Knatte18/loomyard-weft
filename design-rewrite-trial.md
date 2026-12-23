@@ -1,6 +1,6 @@
 # Try the comment rewrite on internal/termwindow
 
-`rewrite-trial` · Task · enhancement · running · Drift-Expect
+`rewrite-trial` · Task · enhancement · running · Sampler-Session
 
 ## Goal
 
