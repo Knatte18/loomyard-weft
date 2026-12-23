@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:18:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-fabric-cut-redo
+
+- 12-23 07:18 settle by ly:orch: decision add: Approved; every part also waits for the fault study, because test-cut-fault-study puts small faults into the packages cut earlier and judges whether the standard in D2 is safe to use for this cut.
+- 12-23 07:17 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
+- 12-23 07:17 board-write by ly:orch: changed S1 landing-fabric-cut-redo: body, because The operator approved the Sketch on 2026-12-23 and wants it split now; its parts also wait for test-cut-fault-study
+- 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
+- 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
+- 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
+- 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
+- 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
+- 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
 
 ## peer-one-opt-in
 
@@ -20,18 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
 - 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
 - 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
-
-## landing-fabric-cut-redo
-
-- 12-23 07:17 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
-- 12-23 07:17 board-write by ly:orch: changed S1 landing-fabric-cut-redo: body, because The operator approved the Sketch on 2026-12-23 and wants it split now; its parts also wait for test-cut-fault-study
-- 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
-- 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
-- 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
-- 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
-- 12-22 17:11 board-write by ly:orch: changed T18 landing-fabric-cut-redo: released, status draft → none, because The operator ordered the motif to run on 2026-12-22
-- 12-22 17:11 board-write by ly:orch: created T18 landing-fabric-cut-redo (task), because The operator ordered a motif for the redo of T16 on 2026-12-22, to be reviewed with them first
 
 ## T10 test-cut-fault-study
 
