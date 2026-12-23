@@ -1,6 +1,6 @@
 # Build the lym command that files a ready sampler task for a repo rewrite
 
-`repo-rewrite` · Task · sketch, loom, shuttle, docs · running · Raddle-File
+`repo-rewrite` · Task · sketch, loom, shuttle, docs · done
 
 Decision record: [Sketch](decision-repo-rewrite.md)
 
