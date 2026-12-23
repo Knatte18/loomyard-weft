@@ -113,7 +113,7 @@
       "isolated": false,
       "brief": "",
       "body": "A beam whose pull request was merged on GitHub still needs extra steps to close (issue #528).\n\n## Seen\n\nA beam's branch was brought up to date with `main` by `lym beam merge-parent`, before its pull request was opened.\nThe pull request was then squash-merged on GitHub, the repository's merge method.\n`lym beam ready \u003cbeam\u003e` then refused with \"the parent branch holds commits the beam lacks\", naming `lym beam merge-parent`.\nThe only commit the beam lacked was its own squash commit, whose tree equals the beam's head,\nso a second merge-in task ran with an empty diff only to let the beam close.\n\n## What to do\n\n1. `lym beam ready` accepts a parent whose only commits beyond the beam are its pull request's merge or squash commit,\n   or any commits whose combined tree equals the beam's head; it never asks for a merge-in that changes nothing.\n   The landing that follows lands without another merge.\n2. Once the beam's recorded pull request is merged, lym detects it and finalizes the beam on its own:\n   it records the landing, removes the pair and marks the project done, with no separate ready step.\n",
-      "status": "starting · Open-IDE",
+      "status": "running · Preflight",
       "created": "2026-12-20T09:03:17Z",
       "revised": "2026-12-20T10:08:36Z",
       "released": "2026-12-20T09:06:30Z",
