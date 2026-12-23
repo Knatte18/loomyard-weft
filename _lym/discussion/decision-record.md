@@ -188,6 +188,24 @@ Decision: The split has ten darn parts. gitrepo: G1 with G2, then G3. fabriccore
 
 Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must run in series, so fewer parts save five runs, while no review weighs more than about 3,400 net deleted lines.
 
+### Added after Discussion (answerer, 2026-12-23): The board entry's two additions to D2 apply; up to 3 measurement calls
+
+Decision:
+
+(1) The board entry's section "Changes to D2" applies to this run and wins over D2 and over any fate of a test that the record gives under D2.
+D2 has a fifth risk, a record or a run state written wrong, and a narrow test that alone guards against it stays, or its assertion moves into a kept flow.
+A refusal is judged once per verb that must make it: before you delete a test of a refusal, name the kept test that drives the same refusal through the same verb, and when a fake loses a field, do so for every test that set the field.
+Where nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test.
+(2) Up to 3 calls in total of `lym gate test ./internal/fabriccore --no-carry --tier 1`, in your own worktree, one at a time in the foreground: one before the first edit, one after the last, and a third only to repeat the after run when your edits changed after it.
+Read the git calls from the `package_costs` row of `lym gate report --slug cut-fabriccore-push-merge`; a row counts only when its `measured` time is, to the second, the `start` of that run in `tier_runs` (D12).
+No `--host` value is needed, since the calls compare git call counts and not times.
+
+Rationale:
+
+The board entry states that its two additions "win over D2 and over any fate of a test that the record gives under it", and the record's D2 does not hold them.
+D12 asks for a whole-package run before the part's first edit and states the figures before and after, so an after figure taken before a later edit does not describe what lands. It rests on: Board entry cut-fabriccore-push-merge, section "Changes to D2": "They win over D2 and over any fate of a test that the record gives under it." and its items 1 and 2, with the closing line "Where nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test."
+Decision record D12: "read after a whole-package `lym gate test ./internal/<package> --no-carry --tier 1` run in the part's own worktree." and "The before run comes ahead of the part's first edit."
+
 ## Constraints
 
 - `PATTERN-test-stand-ins`: no new fake, recording or imitation of git, a hub or another module.
