@@ -6,7 +6,7 @@
      Each recipe sets the perch's answer key through the rows' artifact_paths and fasit, never through this rubric.
      It is a marker VALUE, never a template: it carries no top-level stencil markers,
      and internal/stencil's StripLeadingComment removes this comment before either consumer sees it.
-lym-stencil: sha256=c83c826db692d55877187830c887425989d065906311c54ce00ac96cd2eed3ab build=ee855466727454189d0bdca911ba1ac9c4546f6d time=2026-12-19T15:38:25Z -->
+lym-stencil: sha256=ea5d9087ca7967406b6ac314cc8be49c1a60a44b8f6b23647307b3947dec2b24 build=e6b0dc58ba80d6e06b88460479f3b8910a65d50e time=2026-12-23T16:15:40Z -->
 
 # Code-Review rubric
 
@@ -79,7 +79,7 @@ Do not flag any of the following as a finding:
   The diff follows the target repository's constraints document if it has one, and the docs it names for the kind of change the diff makes land in the same diff.
   A rule written in that document outranks a convention inferred from the surrounding code.
 - **Comment-convention compliance.**
-  Any new or changed comment follows scribe, which `scribe:code-quality` and the comment skill of the diff's language define;
+  Any new or changed comment follows scribe, which `scribe:code-quality` and the code skill of the diff's language define;
   the style of the surrounding code is never a reason to depart from it.
   A line width is never inferred from the surrounding code.
   A comment's line breaks and wrapping are never a finding; the gate's comment lint alone checks them.
