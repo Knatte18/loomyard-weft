@@ -3,58 +3,44 @@ lens: code-correctness
 outcome: reported
 ```
 
-Task: the code-correctness lens, taking each function, branch and error path the diff changes through concrete inputs.
+Task: code-correctness review of the diff's changes to `retro.sh` and `figures.jq`.
 
-**List (case run, result)**
+**Functions and branches, with the case run**
 
-`retro.sh`, roots:
-- `PROJECTS` set to `a::b:` (empty elements): the empty root matches nothing. Correct.
-- `PROJECTS` empty or unset, with no numbered account: the unmatched glob stays literal and `-e` filters it out. Correct. The exit message then prints the raw glob, which is harmless.
-- Real default roots over three landed runs: exit 0, 35 main sessions, 25 forks, nothing missing. Correct.
+`tools/retro/retro.sh`
+- **Default roots (39-43), no numbered account:** the unmatched glob stays literal, and `-e` rejects it later. Correct.
+- **`PROJECTS` set:** two absolute roots split on the colon and both are searched. An empty element becomes the root `/<name>`, which matches nothing. Correct.
+- **`transcript_files`, unmatched globs or a missing root:** every `if` ends 0 and the output is empty, so `set -euo pipefail` does not abort. Correct.
+- **`transcript_files`, one session in two roots:** it is listed once. The later mtime wins, and on a tie the first root wins, as in `newestTranscript`. Correct.
+- **`transcript_files`, ordering:** in the C locale `.` sorts before `/`, so `s1.jsonl` comes before `s1/subagents/…`. Correct.
+- **`transcript_files`, fork under a root without its session:** I ran it. The fork is listed as `fork` and the script exits 0. Correct, since a transcript exists.
+- **Read loop (135-139):** no command in the body reads the loop's stdin, and `kind` is set from the relative path. Correct.
+- **Malformed transcript:** I ran it. `jq` reports the parse error and the script exits 5 before it writes `figures.md`. The error is not swallowed, and the base also aborted here. Correct.
+- **Usage read (102-105), no records:** `xargs -r` starts nothing and `jq` reads nothing. Correct.
+- **Usage read, many records:** `git show` of blobs concatenates JSON values, which `jq` reads as a stream, also across `xargs` batches. A real run over three landed runs gave 34 records, each with a matching transcript. Correct.
+- **Usage read, failing `git show` or malformed record:** `pipefail` and `set -e` abort the script, as before. Correct by reading; not run.
+- **`cost: $u.cost`, no usage record or a null price:** gives null. Correct.
+- **Exit test (147-151):** any transcript file yields an `S` row, even an empty one, so an empty `sessions.jsonl` means no transcript. Correct.
 
-`transcript_files`:
-- Missing root, or no transcript at all: empty output, a `missing.jsonl` row and no `set -e` abort. Correct.
-- One session under two roots, the older copy shorter: the newer copy is read, once. Correct.
-- Forks of one session split over two roots: both are read, after their session (`.` sorts before `/` under `LC_ALL=C`). Correct.
-- Equal modification times: the earlier root wins, as in `newestTranscript`. Correct.
-
-Per-run loop and `transcript`:
-- Empty transcript file: a row with 0 turns. Correct.
-- Unreadable transcript: jq names the file and the script exits 2. Not swallowed. Correct.
-- Session with no usage record: `$u` is `{}`, so cost is null. Correct in `sessions.jsonl`; see finding 1 for the sum.
-
-Usage read (`xargs git show | jq`):
-- Three real tags: `usage.jsonl` is byte-identical to the output of the old per-record loop. Correct.
-- No usage paths: `xargs -r` starts nothing and jq reads empty input. Correct (by reading).
-- Records with no final newline: the joined stream parses. Correct.
-- Malformed record: jq fails and the script exits 5. The old loop would also abort under `pipefail`. Correct.
-- `git show` failure: `xargs` returns 123 and `pipefail` aborts. Correct (by reading).
-- Names the pattern could wrongly match: `session-history.json` lives in the hub's scratch directory. None of the 25 newest archive tags holds it. Correct.
-
-Exit check:
-- No transcript for any named run, with and without an archive tag: exit 1, `figures.md` written. Correct.
-- Some runs without transcripts: exit 0. Correct (by reading, and asserted by the test).
-
-`figures.jq`:
-- `median` of an empty list is null, and `money` of null is `unpriced`. Correct.
-- `total_cost` with no records gives `-`, with all unpriced gives `unpriced`. With some unpriced it gives `$x + unpriced`. Correct.
-- Outliers in an all-unpriced row of three: chosen by turns only, shown as `(2 turns, unpriced)`. Correct.
-- `shown_id`: forks keep the whole id and sessions get eight characters. Every caller's row carries `kind`. Correct.
+`tools/retro/figures.jq`
+- **`median`, empty list:** null, and `money` prints `unpriced`. Correct.
+- **Outliers, row with every session unpriced:** I ran it. The median cost is `unpriced`, no session is an outlier on cost, and the turn outlier is still found. Correct.
+- **Outliers, mixed row:** an unpriced session is listed only on turns (`tent-out-1-exits 1ec6328b (75 turns, unpriced)` in the real run). Correct.
+- **`total_cost`:** no records gives `-`, all null gives `unpriced`, and mixed gives `$x + unpriced`. Correct for the records it is handed.
+- **`total_cost`, main session with no usage record:** incorrect, see finding 1.
+- **`shown_id`:** a main session gets 8 characters and a fork its whole id, in every table that uses it. Correct.
 
 **Findings**
 
-1. LOW, `design`, `tools/retro/figures.jq:30` (`total_cost` over `$usage`).
-   - Summary: a run's cost sum shows no `+ unpriced` when a session has a transcript but no usage record, although `sessions.jsonl` gives that session a null (unknown) cost.
-   - Case: priced records for s1 to s3 and a transcript-only s4 would print a plain `$2.3`, as if complete.
-   - Evidence: `figures.jq:30` sums only `$usage` rows. `retro.sh`'s `transcript` sets `cost: $u.cost` from `{}` when no record matches. In the real run, 35 main sessions had 34 usage records.
-   - Limits: the sum already left such sessions out before this diff. What is new is the marker that implies completeness when absent. The unmatched real session appears to be in `tent-out-1-exits`, which already prints `unpriced`, so I saw no wrong real figure.
-
-I found no other correctness defect.
+1. **LOW, design, `tools/retro/figures.jq:28`:** the run's cost sums only `$usage`, so a main session with no usage record is dropped without a mark.
+   - Its cost is null in `sessions.jsonl`. `figures.jq:5` says a null cost "is shown as unpriced", but the Runs row shows a plain sum that reads as complete.
+   - I ran three unpriced sessions with one usage record of $1.5. The row was `| r | 3 | 0 | $1.5 |`, with no `+ unpriced`.
+   - The case occurs in real data: the gate-fixer session `9e99173a` of `tent-out-1-exits` has a transcript of 21 turns and no usage record. That run's cell reads `unpriced` only because its usage records also lack prices.
+   - The test fixture has the same gap in session `s4`, hidden by the unpriced `s5` (`retro_integration_test.go:210`, `:253`).
+   - Fix: also count the run's main sessions that have no usage record as unpriced in that cell.
 
 **Tool calls**
-1. Read `usagehistory.go` and listed the usage files at 25 real archive tags: context lacked where `session-history.json` is written.
-2. Ran the script on real runs, with empty roots and with an empty home: context held no run output.
-3. Compared old and new usage reads, and ran the merge, unpriced, malformed and unreadable cases: context held no run output.
-4. Removed the throwaway repository: cleanup, not a read.
+- **Call 1:** ran `retro.sh` over three real landed runs, with output inside the throwaway repository. The context held no run of the changed code on real data.
+- **Call 2:** ran `figures.jq` on unpriced rows, and `retro.sh` on an orphan fork and a malformed transcript. The context held no result for these cases.
 
-Throwaway repository created and removed: `.scratch/gitcheck-code-correctness`.
+I created one throwaway repository, `.scratch/gitcheck-code-correctness`, and removed it.
