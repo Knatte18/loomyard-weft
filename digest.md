@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:47:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:48:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-skips-run-beside-farm
 
+- 12-23 18:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 18:47 settle by arbiter: circling accept: Code-Bouncer round 1, because F2 ruled: accept the gap. The figures after the change need this version installed, which no run agent can do; the scripted-farm rows of TestFallbacksOverAScriptedFarm prove the overlap and the subtest selection, the description says the effect on a real farm call is not measured, and the measurement is filed as follow-up. F1 and F3 to F10 are fixed, no BLOCKING finding is open and the gate passed on 4ad6c1472.
 - 12-23 18:10 run-start by ly:DOBBY: started the run's first pass
 - 12-23 18:02 board-write by ly:orch: changed T2 farm-skips-run-beside-farm: released, because Gate speed comes first, and the operator was told this one goes first
