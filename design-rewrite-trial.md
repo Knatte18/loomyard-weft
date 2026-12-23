@@ -1,6 +1,6 @@
 # Try the comment rewrite on internal/termwindow
 
-`rewrite-trial` · Task · enhancement · starting · Open-IDE
+`rewrite-trial` · Task · enhancement · running · Preflight
 
 ## Goal
 
