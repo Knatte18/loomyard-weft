@@ -1,0 +1,17 @@
+{
+  "slug": "scribe-skill-switch",
+  "handle": "T3",
+  "title": "Switch the language presets and hub configs to the new scribe skill names",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "87b5567c93643469b31d1d393e7994cf9a8b38da",
+  "landing_time": "2026-12-23T15:08:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
