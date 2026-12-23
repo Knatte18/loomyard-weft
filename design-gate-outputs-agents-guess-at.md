@@ -1,6 +1,6 @@
 # Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback
 
-`gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet · running · Describe
+`gate-outputs-agents-guess-at` · Task · enhancement, bug, gate, loom, dotnet · running · PR-Review
 
 Three gate outputs leave an agent guessing, and each costs an extra run to work out.
 
