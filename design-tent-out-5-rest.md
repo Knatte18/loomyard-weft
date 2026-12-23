@@ -1,6 +1,6 @@
 # Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent
 
-`tent-out-5-rest` · Task · enhancement, shuttle, git, cli, docs · running · Drift-Expect
+`tent-out-5-rest` · Task · enhancement, shuttle, git, cli, docs · running · Darn-Write
 
 Loomyard drops all tenting; a new tenter is designed in a repository of its own that knows nothing of Loomyard (operator, 2026-12-22).
 This task removes what is left of it.
