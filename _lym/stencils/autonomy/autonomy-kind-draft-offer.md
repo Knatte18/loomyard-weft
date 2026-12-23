@@ -1,10 +1,9 @@
-<!-- lym-stencil: sha256=eec85ecf765816f6539abfd204f99b4a0b6a76a3f119c0f69e7252d5d551eec0 build=39b04d1b9382f232a23676a34c4be3358d2a16c6 time=2026-12-18T15:55:24Z -->
+<!-- lym-stencil: sha256=060873c8c9a02323dcfe77ccbdae1531484e213f62ef3b79f2c9db908a8cd763 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 A draft offer: one line per draft that stands under no park and could be released,
 a draft task or a project with its draft member tasks.
 Each line names what each task depends on, and the tasks that overlap it and run or stand released.
-Two tasks overlap when a path of one is equal to or under a path of the other:
-a task's `touches`, or a started run's own changed paths and plan targets.
+`lym board entry-types` says when two tasks overlap.
 Where either records no paths, the line names the other task on a shared module label alone.
 Take each draft the offer lists on its own by the rules below.
 A draft stands as a draft for a reason, so release it only when your reading finds no operator hold.

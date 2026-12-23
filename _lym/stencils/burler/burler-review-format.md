@@ -6,7 +6,7 @@
      The reviewer step names its path as the format it writes; the fixer seat names its path as the format it reads.
      It carries no marker, so it names no path of either half.
      It includes loom-fragment-run-limits, the steps a run is refused, which a fix never asks for.
-lym-stencil: sha256=fb0155fff975daadec97813d3644781ecd5bed3dc786de57ce3cee78537d3241 build=da9a118ef42f6631bc4b2cec62566790d34284e7 time=2026-12-19T08:59:15Z -->
+lym-stencil: sha256=2393f0ed9d297f8ebe91cb0ef69fdad1c1735b518079549afd0910ec9e26e72c build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 ## Review-file format
 
@@ -40,9 +40,7 @@ Frontmatter rules, all strict:
     since a narrowing that rests on a state no writer produces removes behaviour that is reachable,
     and a test row the fix proposes builds only a state such a writer produces;
   - for a fix that puts a file or directory in a new place, every check that refuses a place for it and the `PATTERN` entry that places it,
-    since a place such a check refuses fails only once the code runs:
-    tenter, for one, refuses a start whose policy grants reach a login file,
-    so a file that stands in for a login file never lies under a root the agent policy grants, such as lym's temp root.
+    since a place such a check refuses fails only once the code runs.
 - Never write a `fix` that rests on a fact the code disproves.
   Propose a fix that holds without that fact, and name what is missing in the `fix`;
   when no such fix exists, raise the finding as class `decision`, with a `fix` that offers the two choices: accept the gap, or build what is missing.

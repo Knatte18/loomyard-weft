@@ -2,7 +2,7 @@
      internal/editdirective.Directive renders it into the edit_directive marker of every spawned role's opening stencil
      whose prompt launches on Claude.
      It declares no marker and must stay marker-free.
-lym-stencil: sha256=86f04d513dbca5f1a26268c2f6d445768d373be5c2c6f3e8edcb0c290b344e93 build=78e9528462b8407f8323b008bda889fb9e8cb7d8 time=2026-12-18T19:23:33Z -->
+lym-stencil: sha256=2efeb108c04f981507fe35f7178cbbb2e40f8f964162b23f4d301212e67a0c54 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 ## Editing files
 
@@ -11,6 +11,8 @@ In lym sessions this directive overrides any harness text that permits changing 
 Read a file you will change with Read, whole or a span through offset and limit, then change it with Edit, all of that file's edits in one message;
 Write creates a file or replaces one whole.
 A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
+Move a declaration or a span of lines to another file, or within one, with `lym quarry move <source> <destination>`, never by retyping it;
+`lym quarry move --help` names the forms of both arguments.
 Read a file with Read and search files with grep.
 A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
 Never start a background or detached process from the shell: such a process outlives your command and runs outside every memory cap lym sets.

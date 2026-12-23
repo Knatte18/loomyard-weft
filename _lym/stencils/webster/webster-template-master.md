@@ -16,7 +16,7 @@
      pattern_directive and friction_directive each render as nothing when their own tier is inactive.
      parent_directive is rendered by internal/parentdirective and is optional too.
      edit_directive is required and is rendered unconditionally by internal/editdirective.
-lym-stencil: sha256=090a4f0173f56d29c6696a80d7e42c8867902313450a55179dd6c5f193dbdf9a build=54b780b015f8aaa3a46b49ffd997a6d1b3cb2495 time=2026-12-11T07:35:47Z -->
+lym-stencil: sha256=4a228421b0aead1b866f69e3396b1fa323ae978987e1971f989fcab2871aeb6c build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Webster Master — read once, fork per batch, judge only the minimal report
 
@@ -184,7 +184,7 @@ You message your parent only on the `waiting` rung below and under "A parent dec
 - `recover-batch <NN>` refuses with `{"recovery_exhausted": true}` → the batch has had its two recoveries, so no third can run.
   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
   Do NOT call `recover-batch` for that batch again, and do NOT begin the next batch.
-- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, or a `language.rename_checks` command fails on this machine, or `shuttle.tenting` is on and no tenter can start the check; each is the operator's to set.
+- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, or a `language.rename_checks` command fails on this machine; each is the operator's to set.
   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
 - `recover-batch <NN>` refuses with `{"audit_not_acceptable": true}` → the batch failed on read-only fabric references that `recover-batch` would accept in line, but its evidence does not hold, such as a worktree with changes.
   Master cannot clean the tree: write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.

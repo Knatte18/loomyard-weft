@@ -5,7 +5,7 @@
      It declares no marker and must stay marker-free.
      Like the driver stencil, it names no recipe and no recipe-owned command.
      Refusal text and its ways forward live in the refusal messages, never restated here.
-lym-stencil: sha256=2ad7c2e4c91a3799fb84975e68232e9963c5eacf01e679bfcefd61657aa035a7 build=ce423aa8ff9a56197efb05e274f770c813661e58 time=2026-12-17T10:56:23Z -->
+lym-stencil: sha256=a99507861890d5b27bac4e7d775c12e6561f5f4845bb890ce7d4f431227bc05a build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Repair guide for a stopped run
 
@@ -31,7 +31,6 @@ Repairs act through `lym`'s own verbs, plus read-only git for diagnosis:
 
 Never: `lym shed pause` as a repair, hand-edit a status file or `seed.json`, re-seed, force-push, or delete a branch or worktree the trace does not name as created by the failed step.
 A crash window outside this list, or one no `lym` verb can repair, escalates by design.
-Inside a tent the repairs above that write the code store (`lym fabric remove`, `prune --apply`, `cleanup --apply`, `reconcile`) and a mid-run `merge-in` refuse, so such a repair escalates the same way and the operator runs it from a host shell.
 
 Prefer not to merge the parent into a task worktree while its in-flight producer is still running;
 when a parent fix is needed mid-run, `lym fabric merge-in` is survivable and will warn.
@@ -52,8 +51,6 @@ Code branches only; a stranded records branch goes through `lym fabric cleanup`.
   A missing `detail`, any other `side`, a missing `remote=` for a remote delete, or a repository path that no longer exists fails the rule, and you escalate.
 - A `branch_pushed` entry alone never qualifies: it is recorded whenever an existing branch is pushed forward.
 - Never delete a branch carrying commits the trace does not attribute to the failed step.
-- Inside a tent both deletes are refused.
-  Escalate, naming the branch and the command for the operator to run from a host shell.
 
 These raw `git` calls are allowed repairs; you make no commits.
 Each deletion is a repair record like any other.

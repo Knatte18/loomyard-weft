@@ -6,7 +6,7 @@
      with one bullet naming those that wait for the operator's vetting by count and first numbers, {{.report_path}} the one file the agent writes,
      {{.parent_directive}} the parent directive rendered by internal/parentdirective, naming the nearest live orch when there is one,
      and {{.edit_directive}} the edit directive of the engine the prompt launches on, rendered by internal/editdirective.
-lym-stencil: sha256=c5a927377d5888172bccaa6fff76b6781b0f853ce7c458b7fa829c109519692f build=78e9528462b8407f8323b008bda889fb9e8cb7d8 time=2026-12-18T19:23:33Z -->
+lym-stencil: sha256=90a6373874a520aa03b9e74ceb1f60cf04ecf761484eb892941cc299485dfed6 build=dd1c69214041a9ba88eccc6588bbecfcf1faf69a time=2026-12-23T07:45:00Z -->
 
 # Intake
 
@@ -54,9 +54,6 @@ The board lets you write only the four outcomes below, and only for these issues
 5. When an import writes the board but its close fails, run the error's `close` payload once more.
    A second pointer comment from that run is accepted.
    A second failure gives the issue a `failed` line with the error and the `close` payload.
-   A close that refuses because it runs inside a tent is not retried:
-   that issue gets its `failed` line at once, with the refusal and the `close` payload.
-   This holds for a close as noise or as already fixed, and for an import whose error is that refusal.
 6. Write the report to `{{.report_path}}`, then end your turn.
    It holds one line per issue you took to an outcome or failed: the number,
    then the new slug, the note folded into, `closed` or `failed`,
