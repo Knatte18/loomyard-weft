@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:18:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:18:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 peer-one-opt-in
+
+- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
+- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## T7 no-llm-line-in-commits
 
@@ -146,10 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 15:57 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
 - 12-22 15:38 run-start by ly:DOBBY: started the run's first pass
 - 12-22 15:38 board-write by ly:orch: changed T19 tent-out-3-code-runs: released, status draft → none, because Operator 2026-12-22: E2 yes, start it
-
-## F1 peer-one-opt-in
-
-- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## T23 test-cut-landing-second-round
 
