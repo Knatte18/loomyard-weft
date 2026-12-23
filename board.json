@@ -976,7 +976,7 @@
   "foreign_waits": {
     "scr:skills-new-texts": {
       "handle": "T1",
-      "state": "open"
+      "state": "done"
     }
   },
   "draft_status": true
