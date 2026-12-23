@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-23 14:34 UTC; every age below is as of then.
+Rendered 2026-12-23 14:35 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,8 +15,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Switch the language presets and hub configs to the new scribe skill names**<br>• Name <language>-code in place of <language>-comments, drop the -build skills, and cut the test-economy text to what only lym has | [`scribe-skill-switch`](design-scribe-skill-switch.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>5h | profiles, reconcile, stencil, docs |
-| T7 | **Build the lym command that files a ready sampler task for a repo rewrite**<br>• Builds the tool only and rewrites nothing: a lym command puts a ready sampler task on the board that rewrites docstrings, comments and doc files, never code, plus the verbs that task uses to divide the files, start workers, check their work and resume. | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) | raddle | Raddle-Write | neve | `B [2]` | 1d<br>1m | loom, shuttle, docs |
-| T9 | **The farm window on Windows is blank, and closing it can stop the farm**<br>• Show the farm state in the one window that holds WSL up, and say that closing it stops the farm | [`farm-window-says-nothing`](design-farm-window-says-nothing.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 39m<br>33m | farm |
+| T7 | **Build the lym command that files a ready sampler task for a repo rewrite**<br>• Builds the tool only and rewrites nothing: a lym command puts a ready sampler task on the board that rewrites docstrings, comments and doc files, never code, plus the verbs that task uses to divide the files, start workers, check their work and resume. | [`repo-rewrite`](design-repo-rewrite.md)<br>[Sketch](decision-repo-rewrite.md) | raddle | Raddle-Write | neve | `B [2]` | 1d<br>2m | loom, shuttle, docs |
+| T9 | **The farm window on Windows is blank, and closing it can stop the farm**<br>• Show the farm state in the one window that holds WSL up, and say that closing it stops the farm | [`farm-window-says-nothing`](design-farm-window-says-nothing.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 40m<br>34m | farm |
 | T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 42m<br>42m | desktop, dobby |
 | T12 | **Run the pusher inside the dobby instead of one process per round window** | [`dobby-pass-wave-c21aa2-decisions`](design-dobby-pass-wave-c21aa2-decisions.md) | darn | landing · Finalize | neve | `B [2]` | 3d<br>3d |  |
 | T13 | **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn · light | Darn-Write | neve | `B [2]` | 1d<br>1d | reed, shuttle, tender, claude |
@@ -29,7 +29,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Farm faults fail gate runs as if the tree were wrong: cache damage, low space, build skew, unrun landing gate**<br>• Class farm-side faults as infrastructure faults, retried on the farm and never handed to a fixer | [`farm-faults-are-infra-faults`](design-farm-faults-are-infra-faults.md) | darn | T39 |  |  | 3d<br>3d | farm, gate, landing |
 | T6 | **Close a beam whose pull request is merged without a merge-in, and finalize it on its own** | [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md) | darn · solid | T39 |  |  | 3d<br>3d | landing, dobby |
-| T33 | **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid | `scr:T1` |  |  | 1m<br>0m | lint |
+| T33 | **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid | `scr:T1` |  |  | 2m<br>1m | lint |
 
 ## Layer B (3)
 
@@ -43,19 +43,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 3d<br>41m | gate, webster |
+| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 3d<br>42m | gate, webster |
 
 ## Layer G (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T3<br>T5<br>T28<br>T29<br>T30<br>T31 |  |  | 34m<br>0m | profiles, docs |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T3<br>T5<br>T28<br>T29<br>T30<br>T31 |  |  | 35m<br>1m | profiles, docs |
 
 ## Operator steps (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 5m<br>5m | farm |
+| U1 |  | **On Septim: run a memory test**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 6m<br>6m | farm |
 
 ## Enhancements (1)
 
