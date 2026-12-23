@@ -2,6 +2,8 @@
 
 `peer-one-opt-in` · Task · feature, farm, gate · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-peer-one-opt-in.md)
+
 ## Wanted (operator, 2026-12-22)
 
 - lym started on machines A and B can exchange gate runs, but only where the operator opted in.

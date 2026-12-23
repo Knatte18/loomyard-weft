@@ -559,7 +559,9 @@
       "created": "2026-12-22T16:24:01Z",
       "revised": "2026-12-23T07:18:13Z",
       "released": "2026-12-23T07:18:21Z",
-      "project": "peer-machines"
+      "project": "peer-machines",
+      "discussed": true,
+      "record_body_sha256": "8087ae3841938aa238c5df83ad91559db9dee596161c09f4ce3c313e19f74b73"
     },
     {
       "id": 3251,
