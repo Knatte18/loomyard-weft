@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  The stop's one decision finding is F5: `lym claude run` and `lym claude login` start a Claude session without SCRIBE_NO_SESSION_REMINDER.
+  The board entry's words, "every Claude session it launches or resumes", and its reason point different ways, so I ruled it.
+  The entry wants the switch in place of scribe's LYM_STRAND_NAME check, because a launched session already gets its skill list from lym.
+  OperatorLaunch in internal/shuttleengine/claudeengine/accountregistry.go sets CLAUDE_CONFIG_DIR alone: it exports no strand name and sends no skill list.
+  Scribe's reminder therefore already reaches the operator's own session today, and setting the switch there would remove it with nothing in its place.
+  The code stays as it is, and the change description must name the exception, which is fixer work.
+  Round 1 is below the hard cap, has no BLOCKING finding and names no refusal, so I continued with F5 in scope.
+  The next round also reviews the fix to F1, the MEDIUM finding the judge's CONTINUE rests on, which no reviewer has read since the fixer made it.
+  I made no edit and no commit.
+verbs:
+  - |-
+    lym loom circling continue session-windows-and-env --in-scope F5 --why "F5: keep OperatorLaunch as it is. The switch replaces scribe's LYM_STRAND_NAME check, which never silenced the operator's own session, and that session gets no skill list from lym. The fixer only names lym claude run and lym claude login as left out in the third section of _lym/landing/summary.md; no code change. The round also re-reviews the fix to F1."
+rulings:
+  - finding: F5
+    call: |-
+      Accept the exception and change no code: the operator's own session, started by `lym claude run` or `lym claude login`, gets no skill list from lym and keeps scribe's reminder; the fixer only corrects the scribe section of `_lym/landing/summary.md`, its heading sentence included, to name those two verbs as left out and why.
