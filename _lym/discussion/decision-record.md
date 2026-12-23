@@ -68,3 +68,9 @@ test-fold-hubreconcile/burler-code-r1.md, test-cut-dobby-batten/weaver-14-batten
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-668eea -->
+- Ruled by arbiter on 2026-12-23, on finding F8, at round 1 at Code-Bouncer of run farm-faults-are-infra-faults: In scope: in contracts/specs/gate-timed-host-spec.md, replace the sentence that reruns the whole comparison with \`--host local\` by a report to the parent, keeping the lines that say when the farm cannot run a side; keep the earlier line that allows \`--host local\` when no farm serves the package or the decision record names local times, since it picks the host before any farm run and is no fallback.
+<!-- /lym:ruling arbiter-r1-668eea -->
