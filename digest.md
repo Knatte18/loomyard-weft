@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:49:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:50:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:50 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:49 settle by ly:RELAY: started an answerer for question #11175 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:34 settle by ly:RELAY: dropped the run-watch item of gate-outputs-agents-guess-at, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 17:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -526,7 +527,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
 - 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
 - 12-22 18:36 board-write by operator: changed T18 landing-fabric-cut-redo: discussed, record_body_sha256
-- 12-22 17:50 run-start by ly:DOBBY: started the run's first pass
 
 ## remove-card-ranged-references
 
