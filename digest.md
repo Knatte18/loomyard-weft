@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:11:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:14:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P3 unattended-nights
+
+- 12-23 19:14 board-write by ly:orch: changed P3 unattended-nights: run_settings, because The operator said on 2026-12-23 that the deploy waits for away-for-auto-and-slack, so its landing must wake the orch
+- 12-23 18:11 board-write by ly:orch: changed P3 unattended-nights: brief, title, because The operator said 2026-12-23 that this holds at any time they are away, not only overnight
 
 ## cut-landing-pr-config
 
@@ -113,10 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: depends_on, because triage: the note own wait and the waits its item names
 - 12-23 15:52 board-write by ly:triage: changed T3 secret-files-in-code-commits: body, handle E2 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because triage: lone note secret-files-in-code-commits; enhancement becomes a darn task, profile solid for data risk
 - 12-23 15:51 board-write by ly:orch: created E2 secret-files-in-code-commits (note), because found while ruling on remove-webster: darn commits have no secret file check
-
-## P3 unattended-nights
-
-- 12-23 18:11 board-write by ly:orch: changed P3 unattended-nights: brief, title, because The operator said 2026-12-23 that this holds at any time they are away, not only overnight
 
 ## card-gate-stale-fixer-reply
 
@@ -737,5 +738,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 19:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 19:19 board-write by operator: changed T21 tent-out-5-rest: depends_on; removed T20 tent-out-4-sessions
 - 12-22 19:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
-- 12-22 19:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
