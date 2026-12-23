@@ -56,7 +56,7 @@ labels:
     heddle: the instruction store and its rendering, lym heddle (internal/heddlecli, heddleengine)
     tools: the developer programs under tools/, such as tokencount and forkaudit
     slack: Slack relay, login and presence (internal/slack*)
-    weaver: the weaver, a planned role or program (see entry weaver)
+    weaver: plan execution by cards and batches (internal/weaverengine)
     desktop: the desktop launchers and desktop hooks (internal/desktoplauncher, internal/desktophook)
     farm: 'Gate farm: the farm server (cmd/lymfarm, farmserve, farmwire, farmlisten) and the caller that sends tier runs to a farm host'
 intake_trusted_logins: [HenrikNORCE]
