@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## cut-fabriccore-push-merge
 
+- 12-23 16:41 settle by ly:RELAY: relayed the answerer's answer to question #11141 to ly:cut-fabriccore-push-merge:darn, because the answerer answered within the run's records
 - 12-23 16:41 settle by ly:RELAY: recorded the answerer's decision "The board entry's two additions to D2 apply; up to 3 measurement calls" on question #11141 from ly:cut-fabriccore-push-merge:darn, because the run's records settle the call, so lym recorded it and the orch reads it in the batched report; it rests on: Board entry cut-fabriccore-push-merge, section "Changes to D2": "They win over D2 and over any fate of a test that the record gives under it." and its items 1 and 2, with the closing line "Where nothing kept covers such a break, add a row or an assertion to an existing flow, never a new narrow test." Decision record D12: "read after a whole-package `lym gate test ./internal/<package> --no-carry --tier 1` run in the part's own worktree." and "The before run comes ahead of the part's first edit."
 - 12-23 16:41 board-write by operator: changed T20 cut-fabriccore-push-merge: record_body_sha256; replaced the decision record of T20 cut-fabriccore-push-merge
 - 12-23 16:41 settle by ly:RELAY: started an answerer for question #11141 from ly:cut-fabriccore-push-merge:darn, because an answerer reads the run's records before its question reaches the orch
