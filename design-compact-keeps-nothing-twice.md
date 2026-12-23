@@ -1,6 +1,6 @@
 # Keep nothing twice across a compact, and call the orch file the handoff
 
-`compact-keeps-nothing-twice` · Task · enhancement, orch, stencil · starting · Worktree-Create
+`compact-keeps-nothing-twice` · Task · enhancement, orch, stencil · starting · Seed-Child
 
 ## Why
 
