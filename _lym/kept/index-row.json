@@ -1,0 +1,16 @@
+{
+  "slug": "retro-20261223-153109",
+  "handle": "T11",
+  "title": "Retro of 17 landed runs up to 2026-12-23T15:31:09Z",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d0a0c03b5b5f3b0c78816d1cea49ec84da095d0f",
+  "landing_time": "2026-12-23T15:40:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
