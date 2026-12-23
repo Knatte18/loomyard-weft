@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T07:17:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T07:17:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 landing-fabric-cut-redo
+## T3 landing-fabric-cut-redo
 
+- 12-23 07:17 board-write by ly:orch: changed T3 landing-fabric-cut-redo: handle S1 → T3, kind note → task, recipe none → raddle, released, because The operator approved the Sketch and its raddle run on 2026-12-23
 - 12-23 07:17 board-write by ly:orch: changed S1 landing-fabric-cut-redo: body, because The operator approved the Sketch on 2026-12-23 and wants it split now; its parts also wait for test-cut-fault-study
 - 12-22 18:36 landing by ly:DOBBY: landing-fabric-cut-redo: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get landing-fabric-cut-redo shows it
 - 12-22 18:36 board-write by operator: changed S1 landing-fabric-cut-redo: depends_on, handle T18 → S1, kind task → note, labels, profile solid → none, recipe motif → none, run_settings, status running · Discussion-Bouncer → none
