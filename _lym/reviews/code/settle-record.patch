@@ -1,0 +1,1789 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index e1ead5005..1395da07e 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -777,7 +777,8 @@ A `--gate finalize` call with no `--host` never falls back to the hub's machine
+ It places its tier runs as `beam.gate_host: farm` does.
+ A farm attempt of it that ran nothing, or that the farm failed, goes to another peer, and the call fails with none left.
+ A run a bar keeps on the hub's machine still runs there, on a hub with the farm off or no peer too.
+-So does a run that cannot be sent to any farm, and the skipped tests of a passing farm run.
++So does a run that cannot be sent to any farm, the skipped tests of a passing farm run
++and the tests the farm is expected to skip.
+ A call placed by `--host farm` or `beam.gate_host: farm` keeps off the hub's machine the same way.
+ 
+ A run the farm gave no verdict, in its attempt and its one rerun, is a farm fault and no test failure.
+@@ -793,7 +794,12 @@ A gate after a landing fixer's turn halts as `no-failing-run`, and `lym loom res
+ For any other call, the way forward is to wait until `lym gate status` shows that the farm takes runs, then to run the same command again.
+ 
+ On any other call, a passing farm run whose tests skipped for a program or host capability the farm lacks
+-stands for its other tests, and only the skipped tests run again on the hub's machine.
++stands for its other tests, and only the skipped tests run again on the hub's machine, a skipped subtest without its siblings.
++The tests the farm skipped in its last passing run of the tier start there beside the farm run, as soon as the worktree has been sent.
++A test that run left out with the gate's own `-skip` is taken from an earlier run that did not leave it out.
++A farm run that does not pass ends them, and a full slot pool on the hub's machine delays only them, never the farm run.
++A skipped test that was not among them runs once the farm run has passed.
++A test that ran on both machines fails the tier when it failed on either.
+ A skip counts so when its reason says a program is not on PATH, or names Landlock or the user bus.
+ It counts too when its reason says the test was skipped inside a farm run, whose sandbox keeps the test from judging its code.
+ It counts too when its reason says the host has no systemd user manager to cap a scope's memory, has no uv-managed CPython, or that a host name does not resolve there.
+@@ -801,9 +807,11 @@ So does a reason saying the host refuses an unprivileged PID namespace, its user
+ It counts too when its reason says the kernel does not list a process's children in /proc, or the host keeps no dpkg status.
+ So does a reason saying the host's git is below a version a test needs or cannot create a reftable repository.
+ It counts too when its reason says npm's local cache lacks what a test installs, or that cargo-nextest is not installed.
+-The call's output names every test it moved, and the tier fails when one of them fails or cannot run there.
+-The tier's run record counts the moved tests in its test counts, and holds the tests and test binaries that run started in `skipped_rerun`;
++The call's output names every test it moved, and the tier fails when one of them fails, cannot run there or never runs there.
++The tier's run record counts the moved tests in its test counts, and holds the tests and test binaries started for them in `skipped_rerun`;
+ `lym gate report` gives their totals per call in `skipped_rerun_tests` and `skipped_rerun_binaries`.
++A `tier_runs` row of the report gives their start in `skipped_rerun_start`:
++it lies before the farm part's end, `start` plus `wall_seconds`, when they started beside it.
+ A tier whose counter cannot select tests by name, or whose command takes no targets or no `{args}`, runs again whole instead.
+ On a machine that keeps the language row off itself that whole rerun goes to a connected farm,
+ and the tier fails when tests skip there too.
+diff --git a/docs/research/reed/typing-lag/report.md b/docs/research/reed/typing-lag/report.md
+index c8e82d1c7..9750ecb34 100644
+--- a/docs/research/reed/typing-lag/report.md
++++ b/docs/research/reed/typing-lag/report.md
+@@ -53,6 +53,7 @@ Nothing here measured that fix; its trial is part of it.
+ 
+ The study test is [typinglag_linux_test.go](typinglag_linux_test.go), `TestTypingLag`,
+ with the pane programs in [typist_test.go](typist_test.go).
++No whole-tree gate runs it.
+ It runs only by hand, one call per repeat:
+ 
+ ```sh
+diff --git a/docs/research/reed/typing-lag/typinglag_linux_test.go b/docs/research/reed/typing-lag/typinglag_linux_test.go
+index 96ae97ddf..e01839790 100644
+--- a/docs/research/reed/typing-lag/typinglag_linux_test.go
++++ b/docs/research/reed/typing-lag/typinglag_linux_test.go
+@@ -615,10 +615,11 @@ type reedVariant struct {
+ // When the reed attach turned on any-motion mouse tracking, a further case types while a mouse moves over the window.
+ // The terminal then reports the motion, as a terminal in that mode does.
+ // Each call measures every case twice; the study's repeats are separate calls.
+-// It runs by hand for the study, and before a change lands so a break in its setup shows.
++// It runs only by hand, since it takes most of a minute.
++// The command stands under "The measurement" in the study's report.md.
+ // Its cases run one after another, since a case measured beside another would count the other's load.
+ //
+-//lym:only darn-write finalize
++//lym:only darn-write
+ func TestTypingLag(t *testing.T) {
+ 	tiergate.Require(t, 2)
+ 	tmux, err := exec.LookPath("tmux")
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index a0a3f9eb4..76e3910e0 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -319,6 +319,8 @@ type testRequest struct {
+ 	runAgent bool
+ 	// targets are the arguments before `--`.
+ 	targets []string
++	// siteNote, when set, ends the site label of the call's slot waits and holder records.
++	siteNote string
+ 	// args are the arguments after `--`, which fill each tier's {args}.
+ 	args []string
+ 	// terms are the class filter terms each invocation of explicit targets runs under; only `lym gate red-first` sets them.
+diff --git a/internal/gatecli/counterkinds.go b/internal/gatecli/counterkinds.go
+index 5eaa0af72..e98fcc03f 100644
+--- a/internal/gatecli/counterkinds.go
++++ b/internal/gatecli/counterkinds.go
+@@ -7,6 +7,8 @@ package gatecli
+ import (
+ 	"fmt"
+ 	"io"
++	"regexp"
++	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -45,7 +47,8 @@ type counterKind struct {
+ 	// namesEmptyInvocation makes a passing invocation whose output reported no test print a line naming it.
+ 	// The kind's runner exits 0 over a project that skips its tests, so the gate's pass would cover none of them.
+ 	namesEmptyInvocation bool
+-	// selectTests returns the words that, added to a run's own {args}, make the runner run only the top-level tests names.
++	// selectTests returns the words that, added to a run's own {args}, make the runner run only the tests names.
++	// A name holds a test's whole path, so a subtest is selected without its siblings.
+ 	selectTests func(names []string) []string
+ 	// passingOutputWords are the shell words that, among a call's words after `--`, print a passing test's own output.
+ 	// It is empty for a kind that needs none or for which the gate knows none.
+@@ -60,7 +63,7 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 			c.lines = lineReader{out: out, handle: c.handle}
+ 			return c
+ 		},
+-		selectTests: func(names []string) []string { return []string{"-run", "^(" + strings.Join(names, "|") + ")$"} },
++		selectTests: goTestSelection,
+ 	},
+ 	langtable.CounterVSTest: {
+ 		build: func(out io.Writer) counter {
+@@ -95,6 +98,35 @@ var counterKinds = map[langtable.CounterKind]counterKind{
+ 	langtable.CounterNextest: nextestCounterKind(),
+ }
+ 
++// goTestSelection returns the `-run` words that select the tests names, each a top-level test or a subtest's path.
++// A subtest beneath another of names adds nothing, since that one runs whole.
++func goTestSelection(names []string) []string {
++	var whole, patterns []string
++	for _, name := range names {
++		if slices.ContainsFunc(names, func(other string) bool { return isSubtestOf(name, other) }) {
++			continue
++		}
++		levels := strings.Split(name, "/")
++		if len(levels) == 1 {
++			whole = append(whole, name)
++			continue
++		}
++		for i, level := range levels {
++			levels[i] = "^" + regexp.QuoteMeta(level) + "$"
++		}
++		patterns = append(patterns, strings.Join(levels, "/"))
++	}
++	if len(whole) > 0 {
++		patterns = slices.Insert(patterns, 0, "^("+strings.Join(whole, "|")+")$")
++	}
++	return []string{"-run", strings.Join(patterns, "|")}
++}
++
++// isSubtestOf reports whether the test path name lies beneath the test path parent.
++func isSubtestOf(name, parent string) bool {
++	return strings.HasPrefix(name, parent+"/")
++}
++
+ // junitCounterKind returns the code of a counter kind that reads the JUnit XML file runner writes.
+ // resultsWords and ownedResultsWord are the runner's own words, and shareWords those of a narrowed share.
+ func junitCounterKind(runner junitRunner, resultsWords func(string) []string, ownedResultsWord func([]string) string, shareWords []string) counterKind {
+diff --git a/internal/gatecli/counters.go b/internal/gatecli/counters.go
+index 386b4b0b2..f5019f730 100644
+--- a/internal/gatecli/counters.go
++++ b/internal/gatecli/counters.go
+@@ -49,6 +49,26 @@ type tierCounts struct {
+ 	skipped    int
+ }
+ 
++// plus returns the counts of c and other together.
++func (c tierCounts) plus(other tierCounts) tierCounts {
++	return tierCounts{c.discovered + other.discovered, c.passed + other.passed, c.failed + other.failed, c.skipped + other.skipped}
++}
++
++// minus returns the counts of c without those of other.
++func (c tierCounts) minus(other tierCounts) tierCounts {
++	return tierCounts{c.discovered - other.discovered, c.passed - other.passed, c.failed - other.failed, c.skipped - other.skipped}
++}
++
++// ended reports whether c counts a pass, a fail or a skip.
++func (c tierCounts) ended() bool {
++	return c.passed+c.failed+c.skipped > 0
++}
++
++// onlySkipped reports whether c counts a skip and neither a pass nor a fail.
++func (c tierCounts) onlySkipped() bool {
++	return c.skipped > 0 && c.passed == 0 && c.failed == 0
++}
++
+ // counter is the writer a tier command's stdout and stderr go through.
+ // It passes the output on as text and counts the tests it reports.
+ // The totals decide nothing about the run's outcome;
+@@ -85,6 +105,9 @@ type counter interface {
+ 	// ToolSkips returns, in the order they skipped, the tests that skipped for a missing program or host capability.
+ 	// It is nil when none did, and for a counter that reads no skip reason.
+ 	ToolSkips() []toolSkip
++	// Outcomes returns the counts of each test that ran, subtests included, every run of it counted.
++	// It is nil for a counter that does not read tests by package.
++	Outcomes() map[testKey]tierCounts
+ }
+ 
+ // missingToolSkip matches the line a test prints when it skips for a program the host's PATH lacks.
+@@ -141,6 +164,8 @@ type toolSkip struct {
+ 	pkg, test string
+ 	// reason is the test's own line that names the missing program or capability, trimmed.
+ 	reason string
++	// onFarm marks a skip of the farm in a result whose other tool skips are this machine's.
++	onFarm bool
+ }
+ 
+ // runFailure is one failure the failure report lists: a failed test, a failed package no failed test of it explains, or one lint finding.
+@@ -274,6 +299,8 @@ type goJSONCounter struct {
+ 	// latestLines holds, per test in flight, its latest printed line except go test's status lines.
+ 	// When the test skips, that line is its skip reason.
+ 	latestLines map[testKey]string
++	// outcomes holds the counts of each test that ran.
++	outcomes map[testKey]tierCounts
+ }
+ 
+ // testKey names one test of one package.
+@@ -488,6 +515,36 @@ func (c *goJSONCounter) ToolSkips() []toolSkip {
+ 	return slices.Clone(c.toolSkips)
+ }
+ 
++// Outcomes returns a copy of the counts of each test that ran.
++func (c *goJSONCounter) Outcomes() map[testKey]tierCounts {
++	c.lines.mu.Lock()
++	defer c.lines.mu.Unlock()
++	return maps.Clone(c.outcomes)
++}
++
++// countTest folds a test's event into the counts and into the outcomes.
++func (c *goJSONCounter) countTest(event goTestEvent) {
++	var counted tierCounts
++	switch event.Action {
++	case "run":
++		counted.discovered = 1
++	case "pass":
++		counted.passed = 1
++	case "fail":
++		counted.failed = 1
++	case "skip":
++		counted.skipped = 1
++	default:
++		return
++	}
++	c.counts = c.counts.plus(counted)
++	if c.outcomes == nil {
++		c.outcomes = map[testKey]tierCounts{}
++	}
++	key := testKey{event.Package, event.Test}
++	c.outcomes[key] = c.outcomes[key].plus(counted)
++}
++
+ // observeTest folds a test's event into its first lines and, on its fail event, into the failures.
+ // A skip event adds a tool skip when its test's latest printed line names a missing program or host capability.
+ func (c *goJSONCounter) observeTest(event goTestEvent) {
+@@ -654,16 +711,7 @@ func (c *goJSONCounter) handle(line []byte, terminated bool) error {
+ 	}
+ 	if event.Test != "" {
+ 		c.observeTest(event)
+-		switch event.Action {
+-		case "run":
+-			c.counts.discovered++
+-		case "pass":
+-			c.counts.passed++
+-		case "fail":
+-			c.counts.failed++
+-		case "skip":
+-			c.counts.skipped++
+-		}
++		c.countTest(event)
+ 	}
+ 	if event.Output == "" {
+ 		return nil
+@@ -764,6 +812,9 @@ func (c *vstestCounter) Unfinished() map[string][]string { return nil }
+ // ToolSkips returns nil: a VSTest console summary gives no reason for a skipped test.
+ func (c *vstestCounter) ToolSkips() []toolSkip { return nil }
+ 
++// Outcomes returns nil: a VSTest run names no package of a test.
++func (c *vstestCounter) Outcomes() map[testKey]tierCounts { return nil }
++
+ // handle runs under the line reader's lock.
+ func (c *vstestCounter) handle(line []byte, terminated bool) error {
+ 	c.observeFailure(string(line))
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index e40dfa56b..5f2197ab7 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -879,13 +879,14 @@
+ // A record that is abandoned, has no verdict or is the build step's adds nothing to a call's counts.
+ // A tier's rerun replaces its first attempt in its call's counts.
+ // A call's `skipped_rerun_tests` and `skipped_rerun_binaries` sum its records' `skipped_rerun`:
+-// the tests and test binaries its local runs of the tests a farm run skipped started.
++// the tests and test binaries its local runs of the tests a farm skips started.
+ // Its test counts include those tests.
+ // `droppable_exemptions` lists each package whose exemption a kept record noticed can go, with its newest such time.
+ // `tier_runs` lists, in record order, each run a row counts in `tier_runs` or `partly_carried`.
+ // Each row gives the run's tier, scope form, host, start and wall seconds, so one tier's time reads per host.
+ // Its `cpu_seconds` sums the CPU time of the record's `package_costs`;
+ // it leaves out builds, `go vet` and packages that print no cost line, and a record with no package cost has none.
++// Its `skipped_rerun_start` is when the first local run of the tests the farm skips started, absent without one.
+ // `slowest_tests` lists per tier the slowest top-level tests of the newest whole-tree run that measured each package.
+ // Each test names that run's host and start.
+ // A whole-tree run is a record of scope form `all` that is no guard step and reuses no earlier pass.
+diff --git a/internal/gatecli/farmbeside.go b/internal/gatecli/farmbeside.go
+new file mode 100644
+index 000000000..a3cefc1ff
+--- /dev/null
++++ b/internal/gatecli/farmbeside.go
+@@ -0,0 +1,250 @@
++// farmbeside.go runs, on this machine and beside a farm attempt, the tests that farm is expected to skip.
++// The expected tests come from the run records of the same farm machine.
++
++package gatecli
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"go/build"
++	"io"
++	"path/filepath"
++	"slices"
++	"strings"
++	"sync"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// besideRun is a run on this machine beside a farm attempt, of the tests the farm is expected to skip.
++// It begins at the first start, and never when none comes before wait.
++// It is safe for concurrent use.
++type besideRun struct {
++	// cancel ends the run, and one that waits for its slots.
++	cancel context.CancelFunc
++	// body runs the tests and reports whether they ran; nil for an attempt that has no such run.
++	body func() (tierResult, bool)
++
++	mu sync.Mutex
++	// closed keeps a later start from beginning the run.
++	closed bool
++	// done is closed once the body has returned; nil for a run that has not begun.
++	done chan struct{}
++	// result and ran are what the body returned, valid once done is closed.
++	result tierResult
++	ran    bool
++	// out and stderr hold what the run printed, so its lines never mix with the farm attempt's.
++	out, stderr bytes.Buffer
++}
++
++// start begins the run unless it has begun or was waited for, and returns at once.
++func (b *besideRun) start() {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	if b.closed || b.done != nil || b.body == nil {
++		return
++	}
++	done := make(chan struct{})
++	b.done = done
++	go func() {
++		defer close(done)
++		b.result, b.ran = b.body()
++	}()
++}
++
++// wait returns the run's result once it has ended, and whether the tests ran.
++func (b *besideRun) wait() (tierResult, bool) {
++	b.mu.Lock()
++	b.closed = true
++	done := b.done
++	b.mu.Unlock()
++	if done == nil {
++		return tierResult{}, false
++	}
++	<-done
++	return b.result, b.ran
++}
++
++// stop ends the run and returns once its processes are gone and its slots released.
++func (b *besideRun) stop() {
++	b.cancel()
++	b.wait()
++}
++
++// passOutput writes what the run printed to out and stderr, either of which may be nil.
++// The caller has waited for the run.
++func (b *besideRun) passOutput(out, stderr io.Writer) {
++	for _, printed := range []struct {
++		to   io.Writer
++		held *bytes.Buffer
++	}{{out, &b.out}, {stderr, &b.stderr}} {
++		if printed.to == nil {
++			continue
++		}
++		if _, err := printed.held.WriteTo(printed.to); err != nil {
++			logger.Warn("gate test: could not pass on the output of the local run beside the farm's", "cause", err)
++		}
++	}
++}
++
++// announcedTree is a farm tree that calls sent each time the worktree has been sent whole.
++type announcedTree struct {
++	farmTree
++	sent func()
++}
++
++// Write implements farmTree.
++func (t announcedTree) Write(w io.Writer, delta treeDelta) error {
++	if err := t.farmTree.Write(w, delta); err != nil {
++		return err
++	}
++	t.sent()
++	return nil
++}
++
++// besideFarm returns the run, not yet started, of the tests the farm machine is expected to skip of run.
++// The run takes slots of its own, waits for them as long as it must, and changes nothing of e.
++// It does nothing for an upkeep call, whose farm skips stand, and when the farm's skips of run are not listed.
++// Nor does it for a run that needs the hub's build first.
++func (e *execution) besideFarm(run tierRun, machine string) *besideRun {
++	ctx, cancel := context.WithCancel(e.ctx)
++	beside := &besideRun{cancel: cancel}
++	if upkeepOnFarm(e.request) || !listsFarmSkips(run, e.request.args) || buildsFirst(run) && !e.buildDone {
++		return beside
++	}
++	request := e.request
++	request.phase, request.stderr = nil, &lockedWriter{w: &beside.stderr}
++	request.siteNote = "(tests the farm skips)"
++	local := &execution{
++		ctx: ctx, out: &beside.out, env: e.env, request: request, cfg: e.cfg, location: e.location,
++		pool: e.pool, priority: e.priority, buildDone: e.buildDone, executor: e.executor, listUntracked: e.listUntracked,
++	}
++	recordDir := e.runLogDir
++	beside.body = func() (tierResult, bool) {
++		records, err := gateslot.ReadRunRecords(recordDir)
++		if err != nil {
++			logger.Warn("gate test: could not read the run records, so no test runs beside the farm's", "dir", recordDir, "cause", err)
++			return tierResult{}, false
++		}
++		return local.runExpectedSkips(run, machine, expectedFarmSkips(records, machine, run.number))
++	}
++	return beside
++}
++
++// runExpectedSkips runs the tests of expected that run still holds in slots of its own.
++// machine names the farm machine that is expected to skip them.
++// It reports false when none is left or they could not run.
++func (e *execution) runExpectedSkips(run tierRun, machine string, expected []toolSkip) (tierResult, bool) {
++	modules := runModules(run, e.request.root)
++	expected = slices.DeleteFunc(expected, func(skip toolSkip) bool {
++		return !runsPackage(run, e.request.root, modules, skip.pkg)
++	})
++	narrowed, ok := skippedTestsRun(run, e.request.root, expected)
++	if !ok {
++		return tierResult{}, false
++	}
++	// An expected test may be gone from its package, and a filter among the call's words lets a package run no test.
++	e.request.args = narrowed.args
++	line := fmt.Sprintf("gate test: %s runs on this machine, beside the farm run, the tests the farm machine %s skipped before: %s",
++		runLabel(run), machine, nameToolSkips(expected))
++	printLine(e.request.stderr, line)
++	result, cause := e.rerunOnLocalSlots(narrowed)
++	if cause != "" {
++		logger.Info("gate test: the tests the farm is expected to skip did not run beside it", "tier", runLabel(run), "cause", cause)
++		return tierResult{}, false
++	}
++	result.log = append([]byte(line+"\n"), result.log...)
++	return result, true
++}
++
++// listsFarmSkips reports whether a farm attempt of run tells which tests the farm skips of the run's whole packages,
++// so that a later run can start them by name.
++// args are the call's own words after `--`.
++func listsFarmSkips(run tierRun, args []string) bool {
++	return !run.vetStep && counterKindOf(run.tier).selectTests != nil && !slices.ContainsFunc(args, isFilterFlag) &&
++		!slices.ContainsFunc(run.args, func(arg string) bool { return testFlagName(arg) == "run" })
++}
++
++// farmSkipsOf returns skips as a run record keeps them, never nil.
++func farmSkipsOf(skips []toolSkip) []gateslot.SkippedTest {
++	kept := make([]gateslot.SkippedTest, len(skips))
++	for i, skip := range skips {
++		kept[i] = gateslot.SkippedTest{Package: skip.pkg, Test: skip.test}
++	}
++	return kept
++}
++
++// expectedFarmSkips returns the tests of tier the farm machine skipped, per package in its newest passing run of it.
++// A top-level test that run held back, subtests included, comes from the newest such run that did not hold it back.
++// records are in start order, and only those that list their farm skips count.
++func expectedFarmSkips(records []gateslot.RunRecord, machine string, tier int) []toolSkip {
++	var expected []toolSkip
++	// open holds, per package a record named, the top-level tests that every such record so far held back.
++	open := map[string][]string{}
++	for _, record := range slices.Backward(records) {
++		if record.Host != machine || record.Tier != tier || record.ExitCode != 0 || record.Abandoned || record.FarmSkips == nil {
++			continue
++		}
++		var packages []string
++		for _, skip := range record.FarmSkips {
++			packages = append(packages, skip.Package)
++			top, _, _ := strings.Cut(skip.Test, "/")
++			if held, named := open[skip.Package]; !named || slices.Contains(held, top) {
++				expected = append(expected, toolSkip{pkg: skip.Package, test: skip.Test})
++			}
++		}
++		for _, launch := range record.Launches {
++			packages = append(packages, launch.Package)
++		}
++		slices.Sort(packages)
++		for _, pkg := range slices.Compact(packages) {
++			held, named := open[pkg]
++			if !named {
++				held = record.HeldTests
++			}
++			open[pkg] = slices.DeleteFunc(slices.Clone(held), func(test string) bool { return !slices.Contains(record.HeldTests, test) })
++		}
++	}
++	return expected
++}
++
++// runsPackage reports whether run, whose modules are modules, targets the package with import path pkg by directory,
++// and the package still holds a test of the run's tier.
++// root is the worktree root the invocation directories resolve against.
++func runsPackage(run tierRun, root string, modules map[string]string, pkg string) bool {
++	dir, moduleDir := packageDir(modules, pkg), filepath.Clean(modules[moduleOf(modules, pkg)])
++	if dir == "" {
++		return false
++	}
++	// A package of a module nested in moduleDir is none of the run's, though its import path may open with the module's.
++	for inner := dir; inner != moduleDir; inner = filepath.Dir(inner) {
++		if impactset.ModulePath(inner) != "" {
++			return false
++		}
++	}
++	tagged := build.Default
++	tagged.BuildTags = []string{tierName(run.number)}
++	if !holdsTierTest(tagged, dir, run.skip) {
++		return false
++	}
++	return slices.ContainsFunc(run.invocations, func(inv invocation) bool {
++		invocationDir := filepath.Clean(resolveRunDir(root, inv.dir))
++		return invocationDir == moduleDir && slices.ContainsFunc(inv.targets, func(target string) bool {
++			return targetHoldsDir(invocationDir, target, dir)
++		})
++	})
++}
++
++// targetHoldsDir reports whether target, a go package argument given in base, names the package directory dir.
++// A target that is no directory, with or without a closing `...`, names none.
++func targetHoldsDir(base, target, dir string) bool {
++	if !isDirectoryTarget(target) {
++		return false
++	}
++	parent, whole := strings.CutSuffix(target, "/...")
++	rel, err := filepath.Rel(resolveRunDir(base, parent), dir)
++	return err == nil && (rel == "." || whole && filepath.IsLocal(rel))
++}
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index ef2f56b0d..77d788789 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -271,7 +271,7 @@
+ // A budget re-run that cannot run on the farm leaves the budget unconfirmed.
+ // Some work of such a call still runs here.
+ // That is a run a bar keeps here, on a hub with the farm off or no peer too, and a run that cannot be sent to any farm.
+-// It is also the skipped tests of a passing farm run.
++// So are the skipped tests of a passing farm run, and the tests the farm is expected to skip.
+ //
+ // A hub whose language row this machine keeps off itself, as `lym peer keep-off` records, weighs its peers alone.
+ // Such a run waits for a connected peer, and for one the listener expects within its first-dial or redial grace.
+@@ -293,6 +293,7 @@
+ // One is a run that cannot be sent to any farm.
+ // Its worktree toolchain or dependencies cannot be sent, or its request is over the frame cap.
+ // The other is the tests of a passing farm run that skipped for a program or host capability the farm lacks.
++// The tests the farm is expected to skip run here too.
+ // A tier a bar keeps here, `beam.gate_host: local`, and a hub with the farm off or no peer still run here.
+ // A setting that does not read prints its cause, and the call weighs the two machines as auto does.
+ // It reads this machine's run records once, and weighs the two machines before it waits and once a second while it waits.
+@@ -387,10 +388,21 @@
+ // A call in which no failed run judged the code closes with `gateslot.FarmFaultLine` when one was a farm fault.
+ // A site reads that line as a call that judged no code, and spawns no fixer for it.
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+-// The skipped tests alone then run on local slots, narrowed to their packages and selected by name.
+-// A line names every test so moved, and the tier fails when one of them fails or cannot run on this machine.
+-// The tier's record counts the moved tests in its test counts,
+-// and its `skipped_rerun` holds the tests and test binaries that local run started, so their cost reads apart.
++// The skipped tests alone run on local slots, narrowed to their packages and selected by name, a subtest alone.
++// Those the farm machine is expected to skip start beside the farm attempt, once the worktree has been sent.
++// A budget re-run on the farm sends the worktree again, which may be while they still run.
++// They are the tests it skipped, per package, in its newest passing run of the tier.
++// A top-level test that run held back with the gate's own skip comes from the newest such run that did not.
++// Such a run's record lists the skipped tests in `farm_skips`, and the held ones in `held_tests`.
++// A call with a test filter after `--`, a guard step and a tier whose shared build has not run here start none so.
++// A farm attempt that does not pass ends that local run, and a wait for its slots never holds up the farm.
++// A skipped test it did not run runs once the farm attempt has passed and released its slots.
++// A test both machines ran fails the tier when it failed on either, and counts the runs of one machine alone.
++// A line names every test so moved.
++// The tier fails when one of them fails, cannot run on this machine or never runs here.
++// The tier's record counts the moved tests in its test counts.
++// Its `skipped_rerun` holds the tests and test binaries those local runs started, so their cost reads apart.
++// It also holds when the first of them started.
+ // A tier whose counter kind cannot select tests is rerun whole instead.
+ // So is one whose command takes no targets or no `{args}`.
+ // On a machine that keeps the run's row off, that whole rerun goes to a connected peer,
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index cab4f0935..c28e527ba 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -303,7 +303,8 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // So does the rerun of a call pinned to the farm, unless skipped tests are its only cause.
+ // after is that earlier attempt's rerun, nil for a first attempt; the rerun's own end stands, whatever it was.
+ // A passing one in which tests skipped for a program or host capability the farm lacks stands for its other tests.
+-// The skipped tests alone then run on this machine once the lease is released.
++// The tests this farm is expected to skip run on this machine beside the attempt, from when the worktree has been sent.
++// That run ends with an attempt that does not pass, and a skipped test it missed runs once the lease is released.
+ // When the tier's counter kind cannot select them, the whole tier is rerun on this machine.
+ // A rerun on a peer fails instead of passing with such skips, since no run on this machine follows it.
+ // On an upkeep call with no --host such a pass stands with its skips named.
+@@ -315,6 +316,9 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // A row this machine keeps off and a call pinned to the farm have no such re-run.
+ // Their budget is left unconfirmed instead.
+ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int, throttled bool, after *farmRerun) runEnd {
++	beside := e.besideFarm(run, lease.Answer().Machine)
++	// The lease's release is deferred after this, so it never waits for the local run's end.
++	defer beside.stop()
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+ 			logger.Warn("gate test: could not release the farm lease", "dir", e.request.root, "cause", err)
+@@ -334,7 +338,11 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 		root: e.request.root, language: language, languages: e.cfg.Languages, goBinary: e.request.goBinary, env: e.env,
+ 		toolchain: e.worktreeToolchain, listener: farmPaths(e.location), fetchRoot: farmFetchRoot(e.location), build: buildCommandLine(e.cfg.Build, e.location.AnchorRel, "."),
+ 	}
+-	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads, throttled), e.env, e.request, e.farmBuild(run), lease, tree)
++	result := runFarmAttempt(e.ctx, e.out, farmTierRun(run, e.cfg.Farm, machine, threads, throttled), e.env, e.request, e.farmBuild(run), lease,
++		announcedTree{farmTree: tree, sent: beside.start})
++	if result.record.ExitCode != 0 {
++		beside.cancel()
++	}
+ 	if result.fallback != "" {
+ 		return runEnd{fallback: result.fallback, localOnly: result.localOnly}
+ 	}
+@@ -346,11 +354,14 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	if result.noVerdict == "" {
+ 		result.record.MemoryPressure = stoppedOnSlicePressure(result)
+ 	}
++	if result.record.ExitCode == 0 && listsFarmSkips(run, e.request.args) {
++		result.record.FarmSkips = farmSkipsOf(result.farmSkips)
++		result.record.HeldTests = run.skip
++	}
+ 	skipsStand := upkeepOnFarm(e.request)
+-	var skipped tierRun
+ 	movable := false
+ 	if !skipsStand && result.record.ExitCode == 0 && !result.record.TimedOut {
+-		skipped, movable = skippedTestsRun(run, e.request.root, result.toolSkips)
++		_, movable = skippedTestsRun(run, e.request.root, result.toolSkips)
+ 	}
+ 	cause, signal, pressured := farmRerunCause(result, skipsStand || movable)
+ 	if after != nil {
+@@ -363,20 +374,21 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 		cause = ""
+ 	}
+ 	if cause == "" {
+-		var line string
+-		if result, line = failOnCarriedToolSkips(result, farmPrograms(e.cfg, result.farmExtraToolchains), runLabel(run)); line != "" {
+-			printLine(e.request.stderr, line)
++		result = e.failOnSkips(run, result, after != nil && !skipsStand && !movable)
++		if result.record.ExitCode != 0 {
++			beside.cancel()
+ 		}
+-		if after != nil && !skipsStand && !movable {
+-			if result, line = failOnUnmovedToolSkips(result, runLabel(run)); line != "" {
+-				printLine(e.request.stderr, line)
+-			}
++		// A budget re-run on this machine is timed, so it starts once the local run beside the attempt has ended.
++		releaseForLocal := func() {
++			release()
++			beside.wait()
+ 		}
+-		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads, throttled, release))
++		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads, throttled, releaseForLocal))
+ 		release()
+-		if movable && checked.record.ExitCode == 0 && e.ctx.Err() == nil {
+-			checked = e.runSkippedHere(run, skipped, checked)
++		if !skipsStand && checked.record.ExitCode == 0 && e.ctx.Err() == nil {
++			checked = e.settleFarmSkips(run, checked, beside)
+ 		}
++		beside.stop()
+ 		return e.report(run, checked, wait)
+ 	}
+ 	if e.ctx.Err() != nil {
+@@ -388,6 +400,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	result.record.ReusedFrom = run.reusedFrom
+ 	e.writeRecord(result.record, result.log, tierName(run.number))
+ 	release()
++	beside.stop()
+ 	// A pinned call keeps off this machine for a farm that failed the run, not for a test the farm cannot run.
+ 	failedRun, _, _ := farmRerunCause(result, true)
+ 	if len(e.keptOff) > 0 || e.farmPinned() && failedRun != "" {
+@@ -502,7 +515,7 @@ func (e *execution) rerunOnFarm(lease farmLease, tree farmTree, machine string,
+ // farmUnconfirmedCause opens the cause of a budget re-run that neither the farm nor this machine could run.
+ const farmUnconfirmedCause = "it could not run on the farm: "
+ 
+-// rerunOnLocalSlots runs run, a budget re-run, on local slots of its own, and returns its result or why it could not run.
++// rerunOnLocalSlots runs run, a narrowed run, on local slots of its own, and returns its result or why it could not run.
+ // A run that opts into the hub's build first runs the call's build in those slots, unless the call already ran it.
+ func (e *execution) rerunOnLocalSlots(run tierRun) (tierResult, string) {
+ 	var refusal bytes.Buffer
+@@ -591,211 +604,6 @@ func farmPrograms(cfg gateslot.Config, extras []farmwire.Toolchain) []string {
+ 	return programs
+ }
+ 
+-// failOnCarriedToolSkips fails result, a passing farm attempt, when a test of it skipped for a program of programs.
+-// programs are the toolchain programs the farm run had on PATH.
+-// A test that finds such a program missing shows a farm run that lost a toolchain it was given,
+-// and a pass would leave that test unrun with nothing to end it.
+-// The failing line names those skips, goes to the log, joins the causes and is returned.
+-// It is empty when result stands as it is.
+-// label names the run in the line.
+-func failOnCarriedToolSkips(result tierResult, programs []string, label string) (tierResult, string) {
+-	if result.record.ExitCode != 0 || result.record.TimedOut {
+-		return result, ""
+-	}
+-	var carried []toolSkip
+-	var named []string
+-	for _, skip := range result.toolSkips {
+-		program := skippedProgram(skip.reason)
+-		if !slices.Contains(programs, program) {
+-			continue
+-		}
+-		carried = append(carried, skip)
+-		if !slices.Contains(named, program) {
+-			named = append(named, program)
+-		}
+-	}
+-	if len(carried) == 0 {
+-		return result, ""
+-	}
+-	list := strings.Join(named, ", ")
+-	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose run had %s on PATH, so it fails; "+
+-		"way forward: find why the farm run lacks %s, such as a toolchain distribution the farm holds incomplete, "+
+-		"then re-run the same command", label, describeToolSkips(carried), list, list)
+-	return failedWithLine(result, line), line
+-}
+-
+-// failOnUnmovedToolSkips fails result, a passing farm attempt whose skipped tests no run on this machine follows.
+-// A pass would leave those tests unrun.
+-// The failing line names them, goes to the log, joins the causes and is returned.
+-// It is empty when result stands as it is.
+-// label names the run in the line.
+-func failOnUnmovedToolSkips(result tierResult, label string) (tierResult, string) {
+-	if result.record.ExitCode != 0 || result.record.TimedOut || len(result.toolSkips) == 0 {
+-		return result, ""
+-	}
+-	line := fmt.Sprintf("gate test: %s skipped %s on the farm in its one rerun, and those tests did not run, so it fails; "+
+-		"way forward: give the farm the program or capability the reason names, then re-run the same command",
+-		label, describeToolSkips(result.toolSkips))
+-	return failedWithLine(result, line), line
+-}
+-
+-// failedWithLine returns result failed with exit 1, with line added to its log and its causes.
+-func failedWithLine(result tierResult, line string) tierResult {
+-	result.log = append(result.log, line+"\n"...)
+-	result.causes = append(result.causes, line)
+-	result.record.ExitCode = 1
+-	result.record.Outcome = "failed"
+-	return result
+-}
+-
+-// describeToolSkips returns how many of skips there are and why the first skipped.
+-// It reads like `1 test for a missing program or host capability (first p TestA: dotnet is not on PATH)`.
+-func describeToolSkips(skips []toolSkip) string {
+-	count := "1 test"
+-	if len(skips) > 1 {
+-		count = fmt.Sprintf("%d tests", len(skips))
+-	}
+-	first := skips[0]
+-	return fmt.Sprintf("%s for a missing program or host capability (first %s %s: %s)", count, first.pkg, first.test, first.reason)
+-}
+-
+-// skippedTestsRun returns run narrowed to the tests of skips, which a passing farm attempt of run skipped.
+-// It narrows the run to the skips' packages, and selects their top-level tests among run's own {args}.
+-// The selection goes before any -args, whose following words go to the test binary.
+-// It reports false when there are no skips or the tier's counter kind cannot select tests.
+-// So it does when the tier's command takes no targets or no {args}.
+-func skippedTestsRun(run tierRun, root string, skips []toolSkip) (tierRun, bool) {
+-	selectTests := counterKindOf(run.tier).selectTests
+-	if len(skips) == 0 || selectTests == nil || !strings.Contains(run.tier.Command, "{args}") {
+-		return run, false
+-	}
+-	var packages, names []string
+-	for _, skip := range skips {
+-		name, _, _ := strings.Cut(skip.test, "/")
+-		if !slices.Contains(packages, skip.pkg) {
+-			packages = append(packages, skip.pkg)
+-		}
+-		if !slices.Contains(names, name) {
+-			names = append(names, name)
+-		}
+-	}
+-	narrowed, ok := narrowToPackages(run, root, packages)
+-	if !ok {
+-		return run, false
+-	}
+-	at := slices.IndexFunc(run.args, func(arg string) bool { return arg == "-args" || arg == "--args" })
+-	if at < 0 {
+-		at = len(run.args)
+-	}
+-	narrowed.args = slices.Insert(slices.Clone(run.args), at, selectTests(names)...)
+-	return narrowed, true
+-}
+-
+-// runSkippedHere runs skipped, the tests a passing farm attempt of run skipped, in slots of its own on this machine.
+-// result is that attempt's, whose pass stands for its other tests, and the farm lease is already released.
+-// A line naming every moved test opens the run, and the run's log joins result's.
+-// A failure of the moved tests, or of the build they need, fails result.
+-// Tests that skip here too stay result's tool skips, as this machine's.
+-// result's record counts the moved tests in its own counts, and the tests and test binaries this run started apart too.
+-// When the moved tests cannot run here, result fails too, and keeps the farm's skips.
+-func (e *execution) runSkippedHere(run, skipped tierRun, result tierResult) tierResult {
+-	label := runLabel(run)
+-	var moved []string
+-	for _, skip := range result.toolSkips {
+-		moved = append(moved, skip.pkg+" "+skip.test)
+-	}
+-	line := fmt.Sprintf("gate test: %s skipped %s on the farm machine %s; running only those tests on this machine: %s",
+-		label, describeToolSkips(result.toolSkips), result.record.Host, strings.Join(moved, ", "))
+-	printLine(e.request.stderr, line)
+-	result.log = append(result.log, line+"\n"...)
+-	again, cause := e.rerunOnLocalSlots(skipped)
+-	if cause != "" {
+-		line := fmt.Sprintf("gate test: the tests %s skipped on the farm did not run on this machine: %s", label, cause)
+-		code := 1
+-		if again.buildFailed {
+-			line = fmt.Sprintf("gate test: the tests %s skipped on the farm did not run, since the build failed; see %s", label, e.buildFailure)
+-			code = e.buildExit
+-		}
+-		printLine(e.request.stderr, line)
+-		result.log = append(result.log, line+"\n"...)
+-		result.causes = append(result.causes, line)
+-		result.record.ExitCode, result.record.Outcome = code, "failed"
+-		result.failedHere = true
+-		return result
+-	}
+-	result.log = append(result.log, again.log...)
+-	result.record.SkippedRerun = &gateslot.SkippedRerun{Tests: again.startedTests, Binaries: again.startedBinaries}
+-	// A moved top-level test also reruns subtests the farm already counted.
+-	// So only the farm's skips move between the counts.
+-	ran := max(len(result.toolSkips)-again.record.Skipped, 0)
+-	result.toolSkips, result.toolSkipsHere, result.farmSkipsRanHere = again.toolSkips, true, true
+-	if again.record.ExitCode == 0 {
+-		result.record.Skipped -= ran
+-		result.record.Passed += ran
+-	} else {
+-		result.failures = append(result.failures, again.failures...)
+-		result.record.Failures = append(result.record.Failures, again.record.Failures...)
+-		result.record.Skipped -= min(again.record.Failed, ran)
+-		result.record.Failed += again.record.Failed
+-		result.causes = append(result.causes, fmt.Sprintf("gate test: the tests %s skipped on the farm failed on this machine with exit %d", label, again.record.ExitCode))
+-		result.causes = append(result.causes, again.causes...)
+-		result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
+-		result.failedHere = true
+-		result.prebuiltLost = again.prebuiltLost
+-	}
+-	return result
+-}
+-
+-// toolSkipHost returns the farm machine r's tool skips skipped on, empty when they skipped on this machine.
+-func (r tierResult) toolSkipHost() string {
+-	if r.toolSkipsHere {
+-		return ""
+-	}
+-	return r.record.Host
+-}
+-
+-// farmSkipTally counts the tests r's farm attempt skipped for what the farm lacks.
+-// It also counts those of them that did not run on this machine either.
+-// Once a run on this machine followed that attempt, those that run's tool skips do not name count as run.
+-// A test skipped here when r's tool skips name it or a test it is a subtest of.
+-func (r tierResult) farmSkipTally() farmSkipTally {
+-	if !r.farmSkipsRanHere {
+-		return unrunFarmSkips(len(r.farmSkips))
+-	}
+-	tally := farmSkipTally{skipped: len(r.farmSkips)}
+-	for _, farmed := range r.farmSkips {
+-		if slices.ContainsFunc(r.toolSkips, func(here toolSkip) bool {
+-			return here.pkg == farmed.pkg && (farmed.test == here.test || strings.HasPrefix(farmed.test, here.test+"/"))
+-		}) {
+-			tally.unrun++
+-		}
+-	}
+-	return tally
+-}
+-
+-// unrunFarmSkips returns the tally of count farm-skipped tests none of which ran on this machine.
+-func unrunFarmSkips(count int) farmSkipTally {
+-	return farmSkipTally{skipped: count, unrun: count}
+-}
+-
+-// toolSkipLine returns the stderr line of the run labelled label, whose tests skips skipped for what their host lacks.
+-// host is the farm machine the run ran on, empty for this machine.
+-// exitCode is the run's exit code.
+-// The line says the pass is not carried when the run passed, and that those tests did not run when it failed.
+-// It gives the way to run those tests.
+-func toolSkipLine(label, host string, exitCode int, skips []toolSkip) string {
+-	where, lacking := "this machine", "this machine"
+-	if host != "" {
+-		where, lacking = "the farm machine "+host, "the farm"
+-	}
+-	consequence := "so its pass is not carried"
+-	if exitCode != 0 {
+-		consequence = "so those tests did not run"
+-	}
+-	return fmt.Sprintf("gate test: %s skipped %s on %s, %s; way forward: give %s the program or capability the reason names, then re-run the same command",
+-		label, describeToolSkips(skips), where, consequence, lacking)
+-}
+-
+ // rerunAfterFarm runs run once on local slots of its own, as the tier's one rerun after a farm attempt.
+ // A run that opts into the hub's build first runs the call's build in those slots, unless the call already ran it.
+ // line announces the rerun and opens its log.
+diff --git a/internal/gatecli/farmroute_integration_linux_test.go b/internal/gatecli/farmroute_integration_linux_test.go
+index 63d2c79b9..de86e919c 100644
+--- a/internal/gatecli/farmroute_integration_linux_test.go
++++ b/internal/gatecli/farmroute_integration_linux_test.go
+@@ -15,6 +15,8 @@ import (
+ 	"reflect"
+ 	"slices"
+ 	"strings"
++	"sync"
++	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
+@@ -54,8 +56,13 @@ type recordingLeaser struct {
+ 	// followUpNoVerdict, when set, is the refusal every run under a lease after its first ends with as its result,
+ 	// so it has no verdict.
+ 	followUpNoVerdict string
+-	requested         farmwire.LeaseRequest
+-	ran, released     bool
++	// localStarted, when set, is closed once a local attempt runs, and the first run under the lease ends only then.
++	localStarted chan struct{}
++	// onRelease, when set, is called as the lease is released.
++	onRelease func()
++	requested farmwire.LeaseRequest
++	ran       bool
++	released  atomic.Bool
+ 	// runs counts the runs under the lease, and ranAfterRelease says one started once the lease was released.
+ 	runs            int
+ 	ranAfterRelease bool
+@@ -82,7 +89,21 @@ type recordingLease struct {
+ func (l recordingLease) Run(ctx context.Context, request farmwire.RunRequest, tree func(io.Writer) error, output io.Writer) (farmwire.RunResult, bool, error) {
+ 	l.leaser.ran = true
+ 	l.leaser.runs++
+-	l.leaser.ranAfterRelease = l.leaser.ranAfterRelease || l.leaser.released
++	l.leaser.ranAfterRelease = l.leaser.ranAfterRelease || l.leaser.released.Load()
++	if started := l.leaser.localStarted; started != nil && l.leaser.runs == 1 {
++		send := tree
++		tree = func(w io.Writer) error {
++			if err := send(w); err != nil {
++				return err
++			}
++			select {
++			case <-started:
++				return nil
++			case <-ctx.Done():
++				return errors.New("no local run started beside the farm run")
++			}
++		}
++	}
+ 	if l.leaser.refuseFollowUp != "" && l.leaser.runs > 1 {
+ 		return farmwire.RunResult{}, false, &farmlisten.FarmRefusal{Reason: l.leaser.refuseFollowUp}
+ 	}
+@@ -94,7 +115,10 @@ func (l recordingLease) Run(ctx context.Context, request farmwire.RunRequest, tr
+ 
+ // Release implements farmLease.
+ func (l recordingLease) Release() error {
+-	l.leaser.released = true
++	l.leaser.released.Store(true)
++	if l.leaser.onRelease != nil {
++		l.leaser.onRelease()
++	}
+ 	return l.farmLease.Release()
+ }
+ 
+@@ -163,13 +187,22 @@ type fallbackCase struct {
+ 	wantBuildBlock bool
+ 	// takesArgs gives the tier's command an {args} placeholder.
+ 	takesArgs bool
+-	// wantLocalRun, when set, is the targets and args of the one local attempt.
+-	wantLocalRun *invocationArgs
++	// expected holds the tests an earlier passing run of the tier on the farm skipped.
++	expected []gateslot.SkippedTest
++	// besideFarm says the first local attempt starts while the farm attempt runs, which ends only after that start.
++	besideFarm bool
++	// fullPool keeps this machine's one slot held until the farm lease is released.
++	fullPool bool
++	// wantLocalRuns, when set, is the targets and args of each local attempt, in order.
++	wantLocalRuns []invocationArgs
+ 	// wantFailed is the failed test count of the last record.
+ 	wantFailed int
++	// wantCounts, when set, is the test counts of the last record.
++	wantCounts tierCounts
+ 	// wantToolSkipped says the run ends with a test skipped for what its host lacks, so its pass is not carried.
+ 	wantToolSkipped bool
+-	// wantSkippedRerun is what the last record says the local run of the farm-skipped tests started, nil for no such run.
++	// wantSkippedRerun is what the last record says the local runs of the farm-skipped tests started, nil for no such run.
++	// Its times are left out.
+ 	wantSkippedRerun *gateslot.SkippedRerun
+ 	// wantFarmSkips is the count of tests the farm skipped that the run's end gives the call's closing line.
+ 	wantFarmSkips farmSkipTally
+@@ -222,7 +255,70 @@ func fallbackCases() []fallbackCase {
+ 		return `printf '%s\n' '` + strings.Join(slices.Concat([]string{startedHere}, skipsUV, passedIn("0.5")[3:]), "' '") + "'"
+ 	}
+ 	crashedSkipping := &endedLease{output: strings.Join(skipsUV, "\n") + "\n", result: farmwire.RunResult{ExitCode: 134}}
++	needsUVSkipped := []gateslot.SkippedTest{{Package: farmFixturePackage, Test: "TestNeedsUV"}}
++	selectsNeedsUV := invocationArgs{targets: []string{"./pkg"}, args: []string{"-run", "^(TestNeedsUV)$"}}
++	// TestFlow passes on the farm while its subtest needs_uv skips there.
++	flowEvent := func(action, test string) string {
++		return `{"Action":"` + action + `","Package":"` + farmFixturePackage + `","Test":"` + test + `"}`
++	}
++	flowRuns := []string{flowEvent("run", "TestFlow"), flowEvent("run", "TestFlow/needs_uv")}
++	skipsFlowToo := &endedLease{output: strings.Join(slices.Concat(passedIn("0.5")[:3], skipsUV, flowRuns, []string{
++		strings.ReplaceAll(uvMissing, "TestNeedsUV", "TestFlow/needs_uv"),
++		flowEvent("skip", "TestFlow/needs_uv"), flowEvent("pass", "TestFlow"),
++	}, passedIn("0.5")[3:]), "\n") + "\n"}
++	// The local run answers for the tests its own -run selects.
++	passesWhatIsSelected := func(*testing.T, *farmRig) string {
++		flow := slices.Concat([]string{startedHere}, flowRuns, []string{flowEvent("pass", "TestFlow/needs_uv"), flowEvent("pass", "TestFlow")}, passedIn("0.5")[3:])
++		return `set -- {args}; case "$*" in *TestFlow*) echo '` + strings.Join(flow, "'; echo '") + `';; *) ` + passesUVHere(nil, nil) + `;; esac`
++	}
+ 	return []fallbackCase{
++		{
++			name: "a test the farm is expected to skip runs here beside the farm run", takesArgs: true, expected: needsUVSkipped, besideFarm: true,
++			farm: skipsUVOnTheFarm, piece: passesUVHere, wantPlacements: []wantPlacement{farmed},
++			wantLine: "runs on this machine, beside the farm run, the tests the farm machine", wantLocal: 1, wantRecords: []string{"passed"},
++			wantLocalRuns: []invocationArgs{selectsNeedsUV}, wantCounts: tierCounts{discovered: 2, passed: 2},
++			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1}, wantFarmSkips: farmSkipTally{skipped: 1},
++		},
++		{
++			name: "a skipped subtest no earlier run skipped runs alone here after the farm run", takesArgs: true, expected: needsUVSkipped, besideFarm: true,
++			farm: skipsFlowToo, piece: passesWhatIsSelected, wantPlacements: []wantPlacement{farmed},
++			wantLine: "running only those tests on this machine: " + farmFixturePackage + " TestFlow/needs_uv", wantLocal: 2, wantRecords: []string{"passed"},
++			wantLocalRuns: []invocationArgs{selectsNeedsUV, {targets: []string{"./pkg"}, args: []string{"-run", "^TestFlow$/^needs_uv$"}}},
++			wantCounts:    tierCounts{discovered: 4, passed: 4}, wantSkippedRerun: &gateslot.SkippedRerun{Tests: 3, Binaries: 2},
++			wantFarmSkips: farmSkipTally{skipped: 2},
++		},
++		{
++			name: "an expected test that passes on the farm and fails here fails the run", takesArgs: true, expected: needsUVSkipped, besideFarm: true,
++			farm: &endedLease{output: strings.Join(slices.Concat(passedIn("0.5")[:3], needsUV("pass"), passedIn("0.5")[3:]), "\n") + "\n"}, piece: failsUVHere,
++			wantPlacements: []wantPlacement{farmed}, wantLine: "beside the farm run", wantLocal: 1, wantRecords: []string{"failed"},
++			wantFailed: 1, wantCounts: tierCounts{discovered: 2, passed: 1, failed: 1}, wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1},
++		},
++		{
++			name: "an expected test that passes on the farm and skips here stands on the farm's verdict", takesArgs: true, expected: needsUVSkipped, besideFarm: true,
++			farm: &endedLease{output: strings.Join(slices.Concat(passedIn("0.5")[:3], needsUV("pass"), passedIn("0.5")[3:]), "\n") + "\n"}, piece: skipsUVHere,
++			wantPlacements: []wantPlacement{farmed}, wantLocal: 1, wantRecords: []string{"passed"},
++			wantCounts: tierCounts{discovered: 2, passed: 2}, wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1},
++		},
++		{
++			name: "a farm run that crashes ends the local run beside it before the rerun", takesArgs: true, expected: needsUVSkipped, besideFarm: true,
++			farm: crashed,
++			piece: func(*testing.T, *farmRig) string {
++				return `set -- {args}; case "$*" in *-run*) sleep 3600;; esac; exit 134`
++			},
++			wantLine: "crashed its test runner on the farm", wantLocal: 2, wantRecords: []string{"failed", "failed"}, wantCrash: "SIGABRT",
++			wantPlacements: []wantPlacement{farmed, {"local", "crashed its test runner on the farm"}},
++		},
++		{
++			name: "a full pool here holds up the expected tests and not the farm run", takesArgs: true, expected: needsUVSkipped, fullPool: true,
++			farm: skipsUVOnTheFarm, piece: passesUVHere, wantPlacements: []wantPlacement{farmed},
++			wantLine: "beside the farm run", wantLocal: 1, wantRecords: []string{"passed"}, wantCounts: tierCounts{discovered: 2, passed: 2},
++			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1}, wantFarmSkips: farmSkipTally{skipped: 1},
++		},
++		{
++			name: "an expected test whose package is gone starts nothing here", takesArgs: true,
++			expected: []gateslot.SkippedTest{{Package: farmFixturePackage + "/gone", Test: "TestNeedsUV"}},
++			farm:     &endedLease{output: strings.Join(passedIn("0.5"), "\n") + "\n"}, wantPlacements: []wantPlacement{farmed}, wantRecords: []string{"passed"},
++		},
+ 		{
+ 			name: "a rerun of a shared-build tier builds locally before it runs", farm: crashed, piece: func(*testing.T, *farmRig) string { return "exit 134" },
+ 			build: func(prime string) string {
+@@ -295,7 +391,7 @@ func fallbackCases() []fallbackCase {
+ 			name: "a passing farm run with a test skipped for a missing program runs only that test here", takesArgs: true,
+ 			farm: skipsUVOnTheFarm, piece: passesUVHere, wantPlacements: []wantPlacement{farmed},
+ 			wantLine: "running only those tests on this machine: " + farmFixturePackage + " TestNeedsUV", wantLocal: 1, wantRecords: []string{"passed"},
+-			wantLocalRun:     &invocationArgs{targets: []string{"./pkg"}, args: []string{"-run", "^(TestNeedsUV)$"}},
++			wantLocalRuns: []invocationArgs{selectsNeedsUV}, wantCounts: tierCounts{discovered: 2, passed: 2},
+ 			wantSkippedRerun: &gateslot.SkippedRerun{Tests: 1, Binaries: 1}, wantFarmSkips: farmSkipTally{skipped: 1},
+ 		},
+ 		{
+@@ -359,8 +455,8 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	}
+ 	location := r.hub.Location
+ 	var leaser *recordingLeaser
+-	pool := &gateslot.Pool{Dir: t.TempDir(), Limits: func() (gateslot.Limits, error) {
+-		if tt.noLocalSlots && leaser.released {
++	pool := &gateslot.Pool{Dir: t.TempDir(), Poll: 50 * time.Millisecond, Limits: func() (gateslot.Limits, error) {
++		if tt.noLocalSlots && leaser.released.Load() {
+ 			return gateslot.Limits{}, errors.New("the slot limits do not read")
+ 		}
+ 		return gateslot.Limits{Slots: 1}, nil
+@@ -394,10 +490,28 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	if tt.noVerdictRerun {
+ 		leaser.followUpNoVerdict = "the farm's store is gone"
+ 	}
++	if tt.besideFarm {
++		leaser.localStarted = make(chan struct{})
++	}
++	if tt.fullPool {
++		other, err := pool.AcquireSlots(t.Context(), gateslot.Holder{Site: "another call"}, 1)
++		if err != nil {
++			t.Fatal(err)
++		}
++		leaser.onRelease = sync.OnceFunc(func() {
++			if err := other.Release(); err != nil {
++				t.Errorf("releasing the other call's slot: %v", err)
++			}
++		})
++	}
+ 	executor := &observingExecutor{refusal: tt.localRefusal}
+ 	executor.observe = func() {
+ 		requireHeldSlot("the local attempt")
+-		if !tt.noFarm && !leaser.released {
++		if tt.besideFarm && executor.attempts == 1 {
++			close(leaser.localStarted)
++			return
++		}
++		if !tt.noFarm && !leaser.released.Load() {
+ 			t.Error("the farm lease is still held during the local attempt")
+ 		}
+ 	}
+@@ -486,6 +600,15 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		invocations: []invocation{{targets: []string{"./pkg"}}},
+ 	}
+ 
++	earlier := 0
++	if tt.expected != nil {
++		earlier = 1
++		record := gateslot.RunRecord{Tier: run.number, Host: r.machine, Outcome: "passed", FarmSkips: tt.expected}
++		if _, err := gateslot.WriteRunRecord(exe.runLogDir, record, nil, time.Now().Add(-time.Minute)); err != nil {
++			t.Fatal(err)
++		}
++	}
++
+ 	end := exe.runGreenAware(run)
+ 
+ 	if !tt.noFarm {
+@@ -507,13 +630,16 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 	if executor.attempts != tt.wantLocal {
+ 		t.Errorf("local attempts = %d; want %d", executor.attempts, tt.wantLocal)
+ 	}
+-	if want := tt.wantLocalRun; want != nil && len(executor.runs) == 1 {
+-		got := executor.runs[0]
++	for i, want := range tt.wantLocalRuns[:min(len(tt.wantLocalRuns), len(executor.runs))] {
++		got := executor.runs[i]
+ 		if len(got.invocations) != 1 || !slices.Equal(got.invocations[0].targets, want.targets) || !slices.Equal(got.args, want.args) {
+-			t.Errorf("local attempt's invocations = %+v, args %q; want one of targets %q and args %q", got.invocations, got.args, want.targets, want.args)
++			t.Errorf("local attempt %d's invocations = %+v, args %q; want one of targets %q and args %q", i, got.invocations, got.args, want.targets, want.args)
+ 		}
+ 	}
+-	if !tt.noFarm && !leaser.released {
++	if holders, err := pool.Holders(); !tt.noLocalSlots && (err != nil || len(holders) != 0) {
++		t.Errorf("Holders() after the run = %+v, %v; want none", holders, err)
++	}
++	if !tt.noFarm && !leaser.released.Load() {
+ 		t.Error("the farm lease was never released")
+ 	}
+ 	// Two records are the farm attempt's and the rerun's.
+@@ -541,8 +667,26 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		}
+ 	}
+ 	records, err := gateslot.ReadRunRecords(exe.runLogDir)
+-	if err != nil || len(records) != len(tt.wantRecords) {
+-		t.Fatalf("ReadRunRecords() = %+v, %v; want %d records, stderr %s", records, err, len(tt.wantRecords), stderr.String())
++	if err != nil || len(records) != earlier+len(tt.wantRecords) {
++		t.Fatalf("ReadRunRecords() = %+v, %v; want %d records after %d earlier ones, stderr %s", records, err, len(tt.wantRecords), earlier, stderr.String())
++	}
++	records = records[earlier:]
++	last := records[len(records)-1]
++	if got := (tierCounts{last.Discovered, last.Passed, last.Failed, last.Skipped}); tt.wantCounts != (tierCounts{}) && got != tt.wantCounts {
++		t.Errorf("last record's counts = %+v; want %+v", got, tt.wantCounts)
++	}
++	var gotRerun *gateslot.SkippedRerun
++	if rerun := last.SkippedRerun; rerun != nil {
++		gotRerun = &gateslot.SkippedRerun{Tests: rerun.Tests, Binaries: rerun.Binaries}
++		if beside := rerun.Start.Before(last.End); beside != tt.besideFarm {
++			t.Errorf("local run started at %v and the farm attempt ended at %v; want a start before that end %v", rerun.Start, last.End, tt.besideFarm)
++		}
++		if len(last.FarmSkips) != tt.wantFarmSkips.skipped {
++			t.Errorf("record's farm skips = %+v; want %d", last.FarmSkips, tt.wantFarmSkips.skipped)
++		}
++	}
++	if !reflect.DeepEqual(gotRerun, tt.wantSkippedRerun) {
++		t.Errorf("last record's SkippedRerun = %+v; want %+v", gotRerun, tt.wantSkippedRerun)
+ 	}
+ 	if tt.overBudget {
+ 		if leaser.runs != 2 || leaser.ranAfterRelease {
+@@ -585,9 +729,6 @@ func (r *farmRig) runFallbackCase(t *testing.T, tt fallbackCase) {
+ 		if record.Outcome != tt.wantRecords[i] || record.Failed != wantFailed {
+ 			t.Errorf("record %d = %+v; want outcome %s with %d failed tests", i, record, tt.wantRecords[i], wantFailed)
+ 		}
+-		if i == len(records)-1 && !reflect.DeepEqual(record.SkippedRerun, tt.wantSkippedRerun) {
+-			t.Errorf("record %d SkippedRerun = %+v; want %+v", i, record.SkippedRerun, tt.wantSkippedRerun)
+-		}
+ 		want, got := tt.wantPlacements[i], record.Placement
+ 		if got == nil || got.Machine != want.machine || !(got.Cause == want.cause || want.cause != "" && strings.Contains(got.Cause, want.cause)) {
+ 			t.Errorf("record %d placement = %+v; want machine %s and cause %q", i, got, want.machine, want.cause)
+diff --git a/internal/gatecli/farmskips.go b/internal/gatecli/farmskips.go
+new file mode 100644
+index 000000000..5d96812ae
+--- /dev/null
++++ b/internal/gatecli/farmskips.go
+@@ -0,0 +1,364 @@
++// farmskips.go settles the tests a farm attempt skipped for a program or host capability the farm lacks:
++// which of them fail the attempt, how they run on this machine, and what they add to its result.
++
++package gatecli
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/gateslot"
++)
++
++// failOnCarriedToolSkips fails result, a passing farm attempt, when a test of it skipped for a program of programs.
++// programs are the toolchain programs the farm run had on PATH.
++// A test that finds such a program missing shows a farm run that lost a toolchain it was given,
++// and a pass would leave that test unrun with nothing to end it.
++// The failing line names those skips, goes to the log, joins the causes and is returned.
++// It is empty when result stands as it is.
++// label names the run in the line.
++func failOnCarriedToolSkips(result tierResult, programs []string, label string) (tierResult, string) {
++	if result.record.ExitCode != 0 || result.record.TimedOut {
++		return result, ""
++	}
++	var carried []toolSkip
++	var named []string
++	for _, skip := range result.toolSkips {
++		program := skippedProgram(skip.reason)
++		if !slices.Contains(programs, program) {
++			continue
++		}
++		carried = append(carried, skip)
++		if !slices.Contains(named, program) {
++			named = append(named, program)
++		}
++	}
++	if len(carried) == 0 {
++		return result, ""
++	}
++	list := strings.Join(named, ", ")
++	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose run had %s on PATH, so it fails; "+
++		"way forward: find why the farm run lacks %s, such as a toolchain distribution the farm holds incomplete, "+
++		"then re-run the same command", label, describeToolSkips(carried), list, list)
++	return failedWithLine(result, line), line
++}
++
++// failOnUnmovedToolSkips fails result, a passing farm attempt whose skipped tests no run on this machine follows.
++// A pass would leave those tests unrun.
++// The failing line names them, goes to the log, joins the causes and is returned.
++// It is empty when result stands as it is.
++// label names the run in the line.
++func failOnUnmovedToolSkips(result tierResult, label string) (tierResult, string) {
++	if result.record.ExitCode != 0 || result.record.TimedOut || len(result.toolSkips) == 0 {
++		return result, ""
++	}
++	line := fmt.Sprintf("gate test: %s skipped %s on the farm in its one rerun, and those tests did not run, so it fails; "+
++		"way forward: give the farm the program or capability the reason names, then re-run the same command",
++		label, describeToolSkips(result.toolSkips))
++	return failedWithLine(result, line), line
++}
++
++// failOnSkips returns result, a farm attempt of run, failed when its skipped tests keep its pass from standing.
++// unmoved says no run on this machine follows for them.
++// A failing line goes to stderr too.
++func (e *execution) failOnSkips(run tierRun, result tierResult, unmoved bool) tierResult {
++	result, line := failOnCarriedToolSkips(result, farmPrograms(e.cfg, result.farmExtraToolchains), runLabel(run))
++	if line != "" {
++		printLine(e.request.stderr, line)
++	}
++	if !unmoved {
++		return result
++	}
++	if result, line = failOnUnmovedToolSkips(result, runLabel(run)); line != "" {
++		printLine(e.request.stderr, line)
++	}
++	return result
++}
++
++// failedWithLine returns result failed with exit 1, with line added to its log and its causes.
++func failedWithLine(result tierResult, line string) tierResult {
++	result.log = append(result.log, line+"\n"...)
++	result.causes = append(result.causes, line)
++	result.record.ExitCode = 1
++	result.record.Outcome = "failed"
++	return result
++}
++
++// describeToolSkips returns how many of skips there are and why the first skipped.
++// It reads like `1 test for a missing program or host capability (first p TestA: dotnet is not on PATH)`.
++func describeToolSkips(skips []toolSkip) string {
++	count := "1 test"
++	if len(skips) > 1 {
++		count = fmt.Sprintf("%d tests", len(skips))
++	}
++	first := skips[0]
++	return fmt.Sprintf("%s for a missing program or host capability (first %s %s: %s)", count, first.pkg, first.test, first.reason)
++}
++
++// skippedTestsRun returns run narrowed to the tests of skips, which a farm skips.
++// It narrows the run to the skips' packages, and selects their tests among run's own {args}, a subtest alone.
++// The selection goes before any -args, whose following words go to the test binary.
++// It reports false when there are no skips or the tier's counter kind cannot select tests.
++// So it does when the tier's command takes no targets or no {args}.
++func skippedTestsRun(run tierRun, root string, skips []toolSkip) (tierRun, bool) {
++	selectTests := counterKindOf(run.tier).selectTests
++	if len(skips) == 0 || selectTests == nil || !strings.Contains(run.tier.Command, "{args}") {
++		return run, false
++	}
++	var packages, names []string
++	for _, skip := range skips {
++		if !slices.Contains(packages, skip.pkg) {
++			packages = append(packages, skip.pkg)
++		}
++		if !slices.Contains(names, skip.test) {
++			names = append(names, skip.test)
++		}
++	}
++	narrowed, ok := narrowToPackages(run, root, packages)
++	if !ok {
++		return run, false
++	}
++	at := slices.IndexFunc(run.args, func(arg string) bool { return arg == "-args" || arg == "--args" })
++	if at < 0 {
++		at = len(run.args)
++	}
++	narrowed.args = slices.Insert(slices.Clone(run.args), at, selectTests(names)...)
++	return narrowed, true
++}
++
++// settleFarmSkips returns result, a passing farm attempt of run, once the tests the farm skipped have run here.
++// The caller has released the farm lease.
++// beside is the local run beside the attempt, which settleFarmSkips waits for; its result joins result's.
++// The skipped tests it did not run run now, unless it failed result: they then stay among result's tool skips.
++// A cancelled call leaves result as it is.
++func (e *execution) settleFarmSkips(run tierRun, result tierResult, beside *besideRun) tierResult {
++	missed := result.toolSkips
++	again, ran := beside.wait()
++	if e.ctx.Err() != nil {
++		return result
++	}
++	if ran {
++		beside.passOutput(e.out, e.request.stderr)
++		missed = missedSkips(missed, again)
++		result = withLocalRun(result, runLabel(run), again)
++		if result.record.ExitCode != 0 {
++			result.toolSkips = append(result.toolSkips, markFarmSkips(missed)...)
++			return result
++		}
++	}
++	skipped, movable := skippedTestsRun(run, e.request.root, missed)
++	if !movable {
++		return result
++	}
++	return e.runSkippedHere(run, skipped, missed, result)
++}
++
++// missedSkips returns the tests of skips that again, a run on this machine, neither ended nor skipped a parent of.
++func missedSkips(skips []toolSkip, again tierResult) []toolSkip {
++	var missed []toolSkip
++	for _, skip := range skips {
++		ended := again.outcomes[testKey{skip.pkg, skip.test}].ended()
++		for parent := skip.test; !ended && strings.Contains(parent, "/"); {
++			parent = parent[:strings.LastIndex(parent, "/")]
++			ended = again.outcomes[testKey{skip.pkg, parent}].onlySkipped()
++		}
++		if !ended {
++			missed = append(missed, skip)
++		}
++	}
++	return missed
++}
++
++// markFarmSkips returns a copy of skips with each marked as a skip of the farm.
++func markFarmSkips(skips []toolSkip) []toolSkip {
++	marked := slices.Clone(skips)
++	for i := range marked {
++		marked[i].onFarm = true
++	}
++	return marked
++}
++
++// runSkippedHere runs skipped, run narrowed to the tests missed, in slots of its own on this machine.
++// result is a passing farm attempt's that skipped them, and the farm lease is already released.
++// A line naming every moved test opens the run, and the run joins result.
++// When the moved tests cannot run here, result fails and keeps them among its tool skips.
++// So it does when the run here passes and one of them never ran in it.
++func (e *execution) runSkippedHere(run, skipped tierRun, missed []toolSkip, result tierResult) tierResult {
++	label := runLabel(run)
++	line := fmt.Sprintf("gate test: %s skipped %s on the farm machine %s; running only those tests on this machine: %s",
++		label, describeToolSkips(missed), result.record.Host, nameToolSkips(missed))
++	printLine(e.request.stderr, line)
++	result.log = append(result.log, line+"\n"...)
++	again, cause := e.rerunOnLocalSlots(skipped)
++	if cause != "" {
++		line := fmt.Sprintf("gate test: the tests %s skipped on the farm did not run on this machine: %s", label, cause)
++		code := 1
++		if again.buildFailed {
++			line = fmt.Sprintf("gate test: the tests %s skipped on the farm did not run, since the build failed; see %s", label, e.buildFailure)
++			code = e.buildExit
++		}
++		printLine(e.request.stderr, line)
++		result.log = append(result.log, line+"\n"...)
++		result.causes = append(result.causes, line)
++		result.record.ExitCode, result.record.Outcome = code, "failed"
++		result.failedHere = true
++		if result.farmSkipsRanHere {
++			result.toolSkips = append(result.toolSkips, markFarmSkips(missed)...)
++		}
++		return result
++	}
++	result = withLocalRun(result, label, again)
++	unrun := missedSkips(missed, again)
++	if again.record.ExitCode != 0 || len(unrun) == 0 {
++		return result
++	}
++	line = fmt.Sprintf("gate test: %s skipped %s on the farm, and no test of that name ran on this machine, so it fails; "+
++		"way forward: give each of them the same name on both machines, or give the farm the program or capability its skip reason names, "+
++		"then re-run the same command", label, nameToolSkips(unrun))
++	printLine(e.request.stderr, line)
++	result = failedWithLine(result, line)
++	result.failedHere = true
++	result.toolSkips = append(result.toolSkips, markFarmSkips(unrun)...)
++	return result
++}
++
++// nameToolSkips returns the package and test of each of skips, joined by commas.
++func nameToolSkips(skips []toolSkip) string {
++	names := make([]string, len(skips))
++	for i, skip := range skips {
++		names[i] = skip.pkg + " " + skip.test
++	}
++	return strings.Join(names, ", ")
++}
++
++// withLocalRun returns result, a passing farm attempt's, with again, a run on this machine of tests the farm skips.
++// Each test counts the runs of one machine alone, and as failed when it failed on either.
++// A failure of again fails the result.
++// The result's tool skips become this machine's: those of again that concern a test the farm skipped.
++// The record keeps what the runs on this machine started, and when the first did, apart too.
++// label names the run in the failing line.
++func withLocalRun(result tierResult, label string, again tierResult) tierResult {
++	result.log = append(result.log, again.log...)
++	moved := gateslot.SkippedRerun{Tests: again.startedTests, Binaries: again.startedBinaries, Start: again.record.Start}
++	if earlier := result.record.SkippedRerun; earlier != nil {
++		moved.Tests, moved.Binaries, moved.Start = moved.Tests+earlier.Tests, moved.Binaries+earlier.Binaries, earlier.Start
++	}
++	result.record.SkippedRerun = &moved
++	result.countLocalOutcomes(again.outcomes)
++
++	var skippedHere []toolSkip
++	if result.farmSkipsRanHere {
++		skippedHere = result.toolSkips
++	}
++	for _, here := range again.toolSkips {
++		// A test the farm ran has its verdict there, so its skip here leaves nothing unrun.
++		if slices.ContainsFunc(result.farmSkips, func(farmed toolSkip) bool {
++			return farmed.pkg == here.pkg &&
++				(farmed.test == here.test || isSubtestOf(farmed.test, here.test) || isSubtestOf(here.test, farmed.test))
++		}) {
++			skippedHere = append(skippedHere, here)
++		}
++	}
++	result.toolSkips, result.toolSkipsHere, result.farmSkipsRanHere = skippedHere, true, true
++
++	if again.record.ExitCode != 0 {
++		result.failures = append(result.failures, again.failures...)
++		result.record.Failures = append(result.record.Failures, again.record.Failures...)
++		result.causes = append(result.causes, fmt.Sprintf("gate test: the tests of %s that ran on this machine for the farm failed with exit %d", label, again.record.ExitCode))
++		result.causes = append(result.causes, again.causes...)
++		result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
++		result.failedHere = true
++		result.prebuiltLost = again.prebuiltLost
++	}
++	return result
++}
++
++// countLocalOutcomes folds here, each test's counts of a run on this machine, into r's record counts and outcomes.
++// A test both machines ran counts with the runs of one of them alone:
++// this machine's when it failed here, or when the farm only skipped it and it passed here, else the farm's.
++func (r *tierResult) countLocalOutcomes(here map[testKey]tierCounts) {
++	if r.outcomes == nil {
++		r.outcomes = map[testKey]tierCounts{}
++	}
++	for key, local := range here {
++		farmed, seen := r.outcomes[key]
++		if seen && local.failed == 0 && !(farmed.onlySkipped() && local.passed > 0) {
++			continue
++		}
++		record := tierCounts{r.record.Discovered, r.record.Passed, r.record.Failed, r.record.Skipped}.minus(farmed).plus(local)
++		r.record.Discovered, r.record.Passed, r.record.Failed, r.record.Skipped = record.discovered, record.passed, record.failed, record.skipped
++		r.outcomes[key] = local
++	}
++}
++
++// toolSkipHost returns the farm machine r's tool skips skipped on, empty when they skipped on this machine.
++func (r tierResult) toolSkipHost() string {
++	if r.toolSkipsHere {
++		return ""
++	}
++	return r.record.Host
++}
++
++// farmSkipTally counts the tests r's farm attempt skipped for what the farm lacks.
++// It also counts those of them that did not run on this machine either.
++// Once a run on this machine followed that attempt, those that run's tool skips do not name count as run.
++// A test skipped here when r's tool skips name it or a test it is a subtest of.
++func (r tierResult) farmSkipTally() farmSkipTally {
++	if !r.farmSkipsRanHere {
++		return unrunFarmSkips(len(r.farmSkips))
++	}
++	tally := farmSkipTally{skipped: len(r.farmSkips)}
++	for _, farmed := range r.farmSkips {
++		if slices.ContainsFunc(r.toolSkips, func(here toolSkip) bool {
++			return here.pkg == farmed.pkg && (farmed.test == here.test || isSubtestOf(farmed.test, here.test))
++		}) {
++			tally.unrun++
++		}
++	}
++	return tally
++}
++
++// unrunFarmSkips returns the tally of count farm-skipped tests none of which ran on this machine.
++func unrunFarmSkips(count int) farmSkipTally {
++	return farmSkipTally{skipped: count, unrun: count}
++}
++
++// toolSkipLines returns the stderr lines of the run labelled label that name r's tool skips, none when it has none.
++// The skips marked as the farm's get a line of their own, apart from those of the host the others skipped on.
++func (r tierResult) toolSkipLines(label string) []string {
++	var others, marked []toolSkip
++	for _, skip := range r.toolSkips {
++		if skip.onFarm {
++			marked = append(marked, skip)
++		} else {
++			others = append(others, skip)
++		}
++	}
++	var lines []string
++	if len(others) > 0 {
++		lines = append(lines, toolSkipLine(label, r.toolSkipHost(), r.record.ExitCode, others))
++	}
++	if len(marked) > 0 {
++		lines = append(lines, toolSkipLine(label, r.record.Host, r.record.ExitCode, marked))
++	}
++	return lines
++}
++
++// toolSkipLine returns the stderr line of the run labelled label, whose tests skips skipped for what their host lacks.
++// host is the farm machine the run ran on, empty for this machine.
++// exitCode is the run's exit code.
++// The line says the pass is not carried when the run passed, and that those tests did not run when it failed.
++// It gives the way to run those tests.
++func toolSkipLine(label, host string, exitCode int, skips []toolSkip) string {
++	where, lacking := "this machine", "this machine"
++	if host != "" {
++		where, lacking = "the farm machine "+host, "the farm"
++	}
++	consequence := "so its pass is not carried"
++	if exitCode != 0 {
++		consequence = "so those tests did not run"
++	}
++	return fmt.Sprintf("gate test: %s skipped %s on %s, %s; way forward: give %s the program or capability the reason names, then re-run the same command",
++		label, describeToolSkips(skips), where, consequence, lacking)
++}
+diff --git a/internal/gatecli/junitcounter.go b/internal/gatecli/junitcounter.go
+index dca23c69d..c555de917 100644
+--- a/internal/gatecli/junitcounter.go
++++ b/internal/gatecli/junitcounter.go
+@@ -166,6 +166,9 @@ func (c *junitCounter) Unfinished() map[string][]string { return nil }
+ // ToolSkips returns nil: a JUnit file gives no reason a test skipped for a missing program or host capability.
+ func (c *junitCounter) ToolSkips() []toolSkip { return nil }
+ 
++// Outcomes returns nil: a JUnit run reports no test by package.
++func (c *junitCounter) Outcomes() map[testKey]tierCounts { return nil }
++
+ // handle runs under the line reader's lock.
+ func (c *junitCounter) handle(line []byte, terminated bool) error {
+ 	return c.lines.passThrough(line, terminated)
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index e8d931940..6fb44968c 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -50,7 +50,7 @@ func reportCmd() *cobra.Command {
+ A row holds the tier runs, carried and partly carried tiers, slot wait, wall time and launch time.
+ Runs with no verdict, cancelled calls and build steps count apart from those totals.
+ calls gives each gate call's test counts, oldest first.
+-tier_runs gives each tier run's host, start, wall_seconds and cpu_seconds.
++tier_runs gives each tier run's host, start, wall_seconds and cpu_seconds, and in skipped_rerun_start when the tests the farm skips started on this machine.
+ cpu_seconds sums the record's package_costs, so it leaves out builds, vet and packages that print no cost line.
+ slowest_tests gives per tier the slowest top-level tests of the newest whole-tree run that measured each package, one of scope all that reuses no earlier pass.
+ droppable_exemptions lists each gate.package_budget_exempt package that a whole-tree finalize call measured within gate.package_budget_sec.
+@@ -430,6 +430,8 @@ type tierRunFigures struct {
+ 	WallSeconds   float64 `json:"wall_seconds"`
+ 	// CPUSeconds sums the user and system time of the package costs the record holds; it is nil when it holds none.
+ 	CPUSeconds *float64 `json:"cpu_seconds,omitempty"`
++	// SkippedRerunStart is when the first local run of the tests a farm skips started; it is empty for a run with none.
++	SkippedRerunStart string `json:"skipped_rerun_start,omitempty"`
+ }
+ 
+ // tierRunFiguresOf returns the figures of the tier run of record, which groups under label and ran on host.
+@@ -446,6 +448,9 @@ func tierRunFiguresOf(record gateslot.RunRecord, label, host string) tierRunFigu
+ 		}
+ 		figures.CPUSeconds = &cpu
+ 	}
++	if moved := record.SkippedRerun; moved != nil && !moved.Start.IsZero() {
++		figures.SkippedRerunStart = moved.Start.Format(time.RFC3339)
++	}
+ 	return figures
+ }
+ 
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index 4a94566d5..b712477ee 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -86,7 +86,7 @@ func TestGateReport(t *testing.T) {
+ 		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at.Add(-time.Minute), ExitCode: 139, RunnerCrash: "SIGSEGV", CallID: "c6", Discovered: 9, Passed: 7, Failed: 2,
+ 			SkippedRerun: &gateslot.SkippedRerun{Tests: 5, Binaries: 3}},
+ 		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "all", Start: at, Rerun: true, CallID: "c6", Discovered: 9, Passed: 9,
+-			SkippedRerun: &gateslot.SkippedRerun{Tests: 2, Binaries: 1},
++			SkippedRerun: &gateslot.SkippedRerun{Tests: 2, Binaries: 1, Start: at.Add(2 * time.Second)},
+ 			SlowestTests: []gateslot.PackageTests{{Package: "m/e", Tests: []gateslot.TestTime{{Test: "TestE", Seconds: 7}}}}},
+ 		// A guard step names no slowest test: it runs only the tests it names.
+ 		{Slug: "s4", GateKey: "card", Tier: 1, ScopeForm: "guard", GuardStep: true, Start: at, CallID: "c6", Discovered: 2, Passed: 2,
+@@ -187,18 +187,20 @@ func TestGateReport(t *testing.T) {
+ 	// Each run a row's tier runs or partly carried tiers count gives its own figures, in record order;
+ 	// a carried tier, a build, an abandoned run and a run with no verdict give none.
+ 	// cpu_seconds sums the user and system time of the record's package costs, and a record with none has none.
++	// skipped_rerun_start is when the run's local run of the tests a farm skips started.
+ 	type tierRunRow struct {
+-		Slug          string   `json:"slug"`
+-		GateKey       string   `json:"gate_key"`
+-		CallID        string   `json:"call_id"`
+-		Tier          int      `json:"tier"`
+-		ScopeForm     string   `json:"scope_form"`
+-		GuardStep     bool     `json:"guard_step"`
+-		PartlyCarried bool     `json:"partly_carried"`
+-		Host          string   `json:"host"`
+-		Start         string   `json:"start"`
+-		WallSeconds   float64  `json:"wall_seconds"`
+-		CPUSeconds    *float64 `json:"cpu_seconds"`
++		Slug              string   `json:"slug"`
++		GateKey           string   `json:"gate_key"`
++		CallID            string   `json:"call_id"`
++		Tier              int      `json:"tier"`
++		ScopeForm         string   `json:"scope_form"`
++		GuardStep         bool     `json:"guard_step"`
++		PartlyCarried     bool     `json:"partly_carried"`
++		Host              string   `json:"host"`
++		Start             string   `json:"start"`
++		WallSeconds       float64  `json:"wall_seconds"`
++		CPUSeconds        *float64 `json:"cpu_seconds"`
++		SkippedRerunStart string   `json:"skipped_rerun_start"`
+ 	}
+ 	const atText, atNewerText = "2026-10-20T12:00:00Z", "2026-10-20T12:00:02Z"
+ 	fixRun := tierRunRow{Slug: "s1", GateKey: "code-burler-fix", CallID: "c1", ScopeForm: "computed", Host: "neve", Start: atNewerText, WallSeconds: 10}
+@@ -209,7 +211,7 @@ func TestGateReport(t *testing.T) {
+ 	localCardRun := tierRunRow{Slug: "s4", GateKey: "card", ScopeForm: "all", Host: "neve", Start: atText, WallSeconds: 2}
+ 	farmCardRun := tierRunRow{Slug: "s4", GateKey: "card", ScopeForm: "all", Host: "septim", Start: atText, WallSeconds: 3}
+ 	crashedCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "all", Host: "neve", Start: "2026-10-20T11:59:00Z"}
+-	rerunCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "all", Host: "neve", Start: atText}
++	rerunCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "all", Host: "neve", Start: atText, SkippedRerunStart: atNewerText}
+ 	guardCardRun := tierRunRow{Slug: "s4", GateKey: "card", CallID: "c6", Tier: 1, ScopeForm: "guard", GuardStep: true, Host: "neve", Start: atText}
+ 
+ 	// The slowest tests come per tier, slowest first, each package's from the newest run of scope all that measured it.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 2bf12edd1..e0a4b6cba 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -822,9 +822,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 		printLine(e.request.stderr, result.trimpathNote)
+ 	}
+ 	printLine(e.request.stderr, gateslot.TierSummaryLine(shown, logPath))
+-	if len(result.toolSkips) > 0 {
+-		printLine(e.request.stderr, toolSkipLine(runLabel(run), result.toolSkipHost(), record.ExitCode, result.toolSkips))
+-	}
++	printLines(e.request.stderr, result.toolSkipLines(runLabel(run)))
+ 	if e.request.goNotices {
+ 		e.printStartedLines(run, result)
+ 	}
+@@ -911,7 +909,8 @@ func acquireSlot(ctx context.Context, out io.Writer, pool *gateslot.Pool, locati
+ 
+ // tierSite returns the site label that a wait for tier's slots and its holder record name.
+ func tierSite(request testRequest, tier string) string {
+-	return strings.TrimSpace(siteLabelPrefix + " " + tier + " " + renderTargetList(request.targets, " ", "targets"))
++	site := strings.TrimSpace(siteLabelPrefix + " " + tier + " " + renderTargetList(request.targets, " ", "targets"))
++	return strings.TrimSpace(site + " " + request.siteNote)
+ }
+ 
+ // tierHolder returns the holder record of a tier run of request that waits with priority.
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 436af91d8..a1b4958b8 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -93,6 +93,8 @@ type tierResult struct {
+ 	farmSkips []toolSkip
+ 	// farmSkipsRanHere says a run on this machine that held farmSkips followed that attempt.
+ 	farmSkipsRanHere bool
++	// outcomes holds the counts of each test that ran; nil for a counter that reads none.
++	outcomes map[testKey]tierCounts
+ }
+ 
+ // needsPrebuiltLym reports whether run's tier asks for a prebuilt `lym` and a test the run executes may use it.
+@@ -536,7 +538,7 @@ func finishTierRun(run tierRun, request testRequest, counter counter, end tierEn
+ 		processCapped: stops.ProcessCap != "", memoryStopped: len(stops.MemoryLines()) > 0,
+ 		slicePressure: stops.SlicePressureOnly() && record.Failed == 0 && !failedBeyondKills(failures),
+ 		failures:      failures, causes: causes, unparsed: counter.Unparsed(), packageTimes: times,
+-		toolSkips: counter.ToolSkips(),
++		toolSkips: counter.ToolSkips(), outcomes: counter.Outcomes(),
+ 	}
+ }
+ 
+diff --git a/internal/gateslot/farmskips.go b/internal/gateslot/farmskips.go
+new file mode 100644
+index 000000000..d9df6e3c9
+--- /dev/null
++++ b/internal/gateslot/farmskips.go
+@@ -0,0 +1,25 @@
++// farmskips.go holds what a run record keeps of the tests a farm skips for a program or host capability it lacks:
++// their names, and the cost of running them on this machine.
++
++package gateslot
++
++import "time"
++
++// SkippedTest is one test a farm attempt skipped for a program or host capability the farm lacks.
++type SkippedTest struct {
++	Package string `json:"package"`
++	// Test is the test's whole path, a subtest's parents included.
++	Test string `json:"test"`
++}
++
++// SkippedRerun is the cost of the local runs of tests a farm skips, kept apart from their run's test counts.
++type SkippedRerun struct {
++	// Tests counts the tests, subtests included, that started in the runs, however each ended.
++	Tests int `json:"tests"`
++	// Binaries counts the test binaries the runs started, one per package and run.
++	// A package the test cache answered counts in neither figure.
++	Binaries int `json:"binaries"`
++	// Start is when the first of the runs started.
++	// It is zero on a record written before the field existed.
++	Start time.Time `json:"start,omitzero"`
++}
+diff --git a/internal/gateslot/runlog.go b/internal/gateslot/runlog.go
+index 670c199f1..23f119d6f 100644
+--- a/internal/gateslot/runlog.go
++++ b/internal/gateslot/runlog.go
+@@ -159,10 +159,15 @@ type RunRecord struct {
+ 	// BudgetRerun lists the launches of the run's budget re-run of the touched packages over their budget.
+ 	// The re-run writes no record of its own, and its launches are never in Launches.
+ 	BudgetRerun []PackageLaunch `json:"budget_rerun,omitempty"`
+-	// SkippedRerun is what the local run of the tests a passing farm attempt skipped for what the farm lacks started.
+-	// That run writes no record of its own, and the record's test counts include its tests.
+-	// It is nil on a record of a run that moved no test to this machine, or whose moved tests could not run here.
++	// SkippedRerun is what the local runs of the tests a farm skips for what it lacks started beside and after an attempt.
++	// Those runs write no record of their own, and the record's test counts include their tests.
++	// It is nil on a record of a run that ran no such test on this machine.
+ 	SkippedRerun *SkippedRerun `json:"skipped_rerun,omitempty"`
++	// FarmSkips lists the tests a passing farm attempt skipped for what the farm lacks, empty when it skipped none.
++	// It is nil on any other record, on one whose words filter the tests, and on one from before the field existed.
++	FarmSkips []SkippedTest `json:"farm_skips,omitzero"`
++	// HeldTests names the top-level tests the gate's own -skip left out of a run that lists its farm skips.
++	HeldTests []string `json:"held_tests,omitempty"`
+ 	// PackageCosts lists, sorted by package, what each package whose test binary printed its cost line cost in the run.
+ 	PackageCosts []PackageCost `json:"package_costs,omitempty"`
+ 	// SlowestTests lists, sorted by package, the slowest top-level tests of each package the run ran whole and passed.
+@@ -243,15 +248,6 @@ type PackageLaunch struct {
+ 	ElapsedSeconds float64 `json:"elapsed_seconds"`
+ }
+ 
+-// SkippedRerun is the cost of a local run of tests a farm attempt skipped, kept apart from its run's test counts.
+-type SkippedRerun struct {
+-	// Tests counts the tests, subtests included, that started in the run, however each ended.
+-	Tests int `json:"tests"`
+-	// Binaries counts the test binaries the run started, one per package.
+-	// A package the test cache answered counts in neither figure.
+-	Binaries int `json:"binaries"`
+-}
+-
+ // RunLogDir returns the directory under gateDir that keeps the run records and logs.
+ func RunLogDir(gateDir string) string {
+ 	return filepath.Join(gateDir, runLogDirName)
