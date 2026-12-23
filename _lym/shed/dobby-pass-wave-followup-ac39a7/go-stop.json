@@ -1,20 +1,15 @@
 {
   "stop": {
-    "id": "20261223T163938.988014005Z-1",
+    "id": "20261223T171603.774817415Z-2",
     "stop_key": {
-      "current_producer": "Darn-Write",
-      "history_length": 6,
+      "current_producer": "Code-Burler-Fix",
+      "history_length": 11,
       "state": "blocked"
     },
-    "history_index": 5,
-    "class": "stale-build",
-    "facts": {
-      "class": "stale-build",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Darn-Write/20261223T163938.988014005Z-1"
-    }
+    "history_index": 10,
+    "class": "unnamed",
+    "facts": {}
   },
   "open": false,
-  "opened": 1
+  "opened": 2
 }
