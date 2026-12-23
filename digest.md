@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:52:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:53:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 secret-files-in-code-commits
@@ -517,6 +517,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 15:53 settle by ly:triage: the triage agent settled its line: tasks made: `secret-files-in-code-commits` (`secret-files-in-code-commits`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `secret-files-in-code-commits`, because Made the lone enhancement note secret-files-in-code-commits (now T3) a darn task of profile solid and released it, waiting on remove-webster and the five tasks its line item names. The cut-fabriccore-small-tables, cut-fabriccore-push-merge, cut-fabriccli-tier0 and cut-fabriccli-flows tasks record no touches, so those waits rest on the shared fabric label and the orch may want to fill their touches.
 - 12-23 15:52 settle by ly:AUTONOMY: started the triage agent ly:triage over secret-files-in-code-commits, because the note-to-task row gives the module the line's notes
 - 12-23 15:47 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 15:44 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
