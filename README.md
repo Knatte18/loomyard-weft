@@ -80,7 +80,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T9 | **Remove Webster and build every plan with Weaver**<br>• Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests. | [`remove-webster`](design-remove-webster.md) | darn · solid | Darn-Write | neve | `B [2]` | 28m<br>28m | webster, weaver, loom, shed |
 | T16 | **gitrepo: remove the dead push code and fold the read, parity and tree stream tests** | [`cut-gitrepo-dead-push-reads`](design-cut-gitrepo-dead-push-reads.md)<br>[Sketch](decision-cut-gitrepo-dead-push-reads.md) | darn · light | Darn-Write | neve | `B [2]` | 8h<br>8h | git |
 | T19 | **fabriccore: one walk driver, the small tables trimmed and two unused fields gone** | [`cut-fabriccore-small-tables`](design-cut-fabriccore-small-tables.md)<br>[Sketch](decision-cut-fabriccore-small-tables.md) | darn · light | Darn-Write | neve | `B [2]` | 8h<br>8h | fabric |
-| T22 | **fabriccli: trim the tier0 tests to the guards the package owns** | [`cut-fabriccli-tier0`](design-cut-fabriccli-tier0.md)<br>[Sketch](decision-cut-fabriccli-tier0.md) | darn · light | Drift-Verify | neve | `B [2]` | 8h<br>11m | fabric |
+| T22 | **fabriccli: trim the tier0 tests to the guards the package owns** | [`cut-fabriccli-tier0`](design-cut-fabriccli-tier0.md)<br>[Sketch](decision-cut-fabriccli-tier0.md) | darn · light | Code-Bouncer | neve | `B [2]` | 8h<br>11m | fabric |
 | T24 | **pairteardown: extend the three tier2 flows, trim the tables over fakes and drop pairRemover** | [`cut-teardown-tests`](design-cut-teardown-tests.md)<br>[Sketch](decision-cut-teardown-tests.md) | darn · light | Darn-Write | neve | `B [2]` | 8h<br>11m | landing |
 
 ### Layer A (3)
@@ -164,4 +164,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide on the findings of the test cut fault study**<br>• Two additions to D2 before the next test cut, and test rows for gaps the study found. | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 14m<br>13m |  |
+| F1 |  | **Decide on the findings of the test cut fault study**<br>• Two additions to D2 before the next test cut, and test rows for gaps the study found. | [`test-cut-fault-study-decisions`](design-test-cut-fault-study-decisions.md) |  | 14m<br>14m |  |
