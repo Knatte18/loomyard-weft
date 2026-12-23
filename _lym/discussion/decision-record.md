@@ -47,3 +47,9 @@ Rationale: The operator wants it in this task and not in one of its own. Both pa
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0a0e6d -->
+- Ruled by arbiter on 2026-12-23, on finding F1, at round 1 at Code-Bouncer of run rewrite-rate-from-pilot: Accept the code as it stands: "a finished block" reads as one that passes its check, so check stores no peak for a failing block, and a repaired block is measured when it is checked again.
+<!-- /lym:ruling arbiter-r1-0a0e6d -->
