@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:26:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:27:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-faults-are-infra-faults
+
+- 12-23 16:27 settle by arbiter: circling continue: Code-Bouncer round 1, because F8: the Goal's rule never to fall back to --host local nor name it in a way forward covers timed gate calls, so gate-timed-host-spec reports a comparison the farm cannot run to the parent instead of moving it to --host local
+- 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
 
 ## rewrite-command
 
@@ -142,10 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 15:31 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change the webster packages, which remove-webster deletes; repair nothing in code about to go
 - 12-23 13:52 board-write by ly:orch: changed T8 card-gate-stale-fixer-reply: depends_on, because both change internal/websterengine
-
-## farm-faults-are-infra-faults
-
-- 12-23 15:27 run-start by ly:DOBBY: started the run's first pass
 
 ## session-windows-and-env
 
