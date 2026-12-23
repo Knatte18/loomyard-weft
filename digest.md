@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:31:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:31:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 remove-webster
 
+- 12-23 15:31 board-write by ly:orch: changed T9 remove-webster: released, status draft → none, because operator said yes, 2026-12-23
 - 12-23 15:31 board-write by ly:orch: created T9 remove-webster (task), because operator said yes to removing Webster in one darn once the fault study lands
 
 ## farm-faults-are-infra-faults
