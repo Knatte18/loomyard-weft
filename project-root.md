@@ -20,6 +20,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T7 | **Build lym rewrite: a small tool that files, divides and checks a rewrite of a repository text**<br>• Three commands, new, divide and check, at most 1,500 lines with tests; everything else is instructions to the coordinator | [`rewrite-command`](design-rewrite-command.md) | darn · light | Code-Bouncer | neve | `B [2]` | 31m<br>31m | loom, shuttle, docs |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | landing · Finalize | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
 
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T11 | **Retro of 17 landed runs up to 2026-12-23T15:31:09Z**<br>• Audit the runs from their records and transcripts, and propose fixes, most severe first<br>• `darn: writer opus` | [`retro-20261223-153109`](design-retro-20261223-153109.md) | darn · research |  | 1 |  | 0m<br>0m |  |
+
 ## Layer A (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
@@ -40,11 +46,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 1h<br>57m | profiles, docs |
 
-## Draft (2)
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Retro of 17 landed runs up to 2026-12-23T15:31:09Z**<br>• Audit the runs from their records and transcripts, and propose fixes, most severe first<br>• `darn: writer opus` | [`retro-20261223-153109`](design-retro-20261223-153109.md) | darn · research |  |  |  | 0m<br>0m |  |
 | T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 58m<br>57m | lint |
 
 ## Operator steps (1)
