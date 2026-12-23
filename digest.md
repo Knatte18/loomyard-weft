@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:06:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:09:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-launch-la-followup-a3d1c9
@@ -505,6 +505,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 15:09 board-write by operator: changed T32 rust-preset-skills: depends_on; removed T3 scribe-skill-switch
 - 12-23 14:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:49 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 14:43 board-write by operator: created T12 rewrite-divide (task); created T21 rewrite-settle (task); created T34 rewrite-worker-checks (task); created T35 rewrite-spot-checks (task); created T36 rewrite-file-finish (task)
