@@ -60,4 +60,11 @@ When it does not, nothing is installed, and the message says to deploy again.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - missing-go-bin-dir-fails-after-gate (class design, severity MEDIUM, open in rounds 1)
+  - red-gate-message-says-remove-installed-lym (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
