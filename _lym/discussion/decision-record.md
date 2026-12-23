@@ -43,6 +43,14 @@ There is no target in seconds and none in deleted lines.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - F2 (class decision, severity MEDIUM, open in rounds 1)
+  - dotnet-card-step-runs-over-edited-tree (class design, severity MEDIUM, open in rounds 1)
+  - live-farm-not-shared-and-not-ruled (class decision, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
