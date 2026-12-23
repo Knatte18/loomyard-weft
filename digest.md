@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:17:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:20:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## peer-join-and-roles
@@ -736,6 +736,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 20:20 board-write by operator: changed T2 rewrite-trial-rest: depends_on; removed T4 cut-landing-pr-c-followup-fb9ab2; removed U2 deploy-for-rewrite-pilot
 - 12-23 20:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 20:11 board-write by operator: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on; changed U2 deploy-for-rewrite-pilot: depends_on; removed T8 away-for-auto-and-slack
 - 12-23 19:54 board-write by operator: changed T9 gate-no-go-package: depends_on; changed T11 stop-question-stale: depends_on; removed T7 lint-static-limits-before-commit
