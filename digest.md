@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:44:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:48:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 retro-reads-every-account
+
+- 12-23 16:48 board-write by ly:orch: created T2 retro-reads-every-account (task), because operator said yes to retro proposal 1; remove-webster edits the same stencil and deletes forkaudit
 
 ## gate-outputs-agents-guess-at
 
