@@ -30,6 +30,12 @@ Decision: The short round is piloted again on internal/termwindow with a sharper
 
 Rationale: Haiku's first run left errors, and Sonnet over the whole repository costs too much; a result on termwindow alone would not show that the text holds elsewhere.
 
+### Added after Discussion (operator, 2026-12-23): The pilot ends early, and a follow-up does the rest
+
+Decision: This task ends without the long round, without approved settings and with no change to any repository file. A follow-up task, started after rewrite-worker-points has landed, pilots short again with the new prompt, pilots long, and gives the operator the settings.
+
+Rationale: The pilot showed that the worker prompt has to be sharpened for Haiku first, and that change is made in rewrite-worker-points. The trial's rewritten files were not approved, so they are restored.
+
 ## Constraints
 
 ## Auto-mode assumptions
