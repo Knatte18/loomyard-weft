@@ -1,6 +1,6 @@
 # Remove Webster and build every plan with Weaver
 
-`remove-webster` · Task · enhancement, webster, weaver, loom, shed
+`remove-webster` · Task · enhancement, webster, weaver, loom, shed · starting · Worktree-Create
 
 Depends on: [`test-cut-fault-study`](design-test-cut-fault-study.md)
 
