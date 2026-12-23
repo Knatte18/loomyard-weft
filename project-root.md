@@ -48,11 +48,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 5h<br>1h | farm |
 
-## Bugs (1)
+## Bugs (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) |  | 0m<br>0m | gate, landing, profiles |
+| B2 |  | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) |  | 0m<br>0m | shed, loom |
 
 ## Enhancements (1)
 
