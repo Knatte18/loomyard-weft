@@ -82,6 +82,12 @@ They must show that:
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-23): One auto button in place of halts and full
+
+Decision: The status bar draws one button labelled auto in place of the label auto and the two buttons halts and full. It is lit red while the orch's beam.autonomy level is full and unlit while it is halts, and one click switches between the two levels. The toggles stand in the order RC, slack, auto, away, each one on/off button. The levels keep the names halts and full in config, verbs and docs, and a session whose orch has no autonomy level draws no auto button, as today.
+
+Rationale: The operator decided on 2026-12-23: auto has only two states now, so it can be one button as slack is, and the four toggles then work alike.
+
 ## Constraints
 
 ## Auto-mode assumptions
