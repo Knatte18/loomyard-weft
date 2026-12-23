@@ -1064,8 +1064,7 @@
       "released": "2026-12-23T14:43:29Z",
       "profile": "light",
       "discussed": true,
-      "record_body_sha256": "36d0da27cf53b38aea7ebc287838ee55617dbddd49a36ac3a7f44f4f5fa34eae",
-      "parked": "parked by the operator, 2026-12-23: not to start until the operator lifts it"
+      "record_body_sha256": "36d0da27cf53b38aea7ebc287838ee55617dbddd49a36ac3a7f44f4f5fa34eae"
     },
     {
       "id": 3275,
@@ -1196,7 +1195,7 @@
   "foreign_waits": {
     "scr:skill-text-fixes": {
       "handle": "T1",
-      "state": "open"
+      "state": "done"
     },
     "scr:skills-new-texts": {
       "handle": "T1",
