@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-pass-wave-followup-ac39a7",
+  "handle": "T15",
+  "title": "Recover a stalled hosted pusher inside the dobby",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4d360175e9ad3973e6063786b6b869e8bbd053b6",
+  "landing_time": "2026-12-23T17:29:28Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
