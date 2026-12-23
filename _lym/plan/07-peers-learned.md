@@ -126,7 +126,7 @@
 - `internal/gatecli#TestFarmLackingWarning`
 - `internal/gatecli#TestFarmPair`
 - `internal/gatecli#peerLink.approve`
-- `internal/gatecli#peerLink.stayAfterEitherSideRevokes`
+- `internal/gatecli#peerLink.stayAfterEitherSideForgets`
 - `internal/gatecli#peerLink.dropAnEarlierBuildsPairing`
 - `internal/creelcli#peerLinkStep`
 - `internal/creelcli#meetingOf`

@@ -1,0 +1,35 @@
+status: OK
+head_sha: ba43accddd3ef325ada0431ea031c0a5f31182f6
+journal: |
+  Commits: 1e2de4f75 (card), ba43accdd (made during the gate by its automatic fixer: comment rewraps).
+  The card gate and the batch gate passed. The live farm flows of internal/gatecli, TestPeerLinkFlows among them,
+  passed in their own tier1 call (35 of 35).
+  peerengine.Revoke is gone: Leave, BlockPeer, UnblockPeer and ForgetPeer replace it, each removing relay key lines itself.
+  BlockedPeer.NodeID is declared and never set yet; BlockPeer keeps the PublicKey of the entry it removes.
+  Nothing but farmcore.Admit reads a block yet: approve, join and discovery do not refuse a blocked name, key or node id.
+  farmserve.UnitStarts.OwnUserServes is newly exported, so leave can name a farm server that runs outside its unit.
+  settings-golden.json under claudeengine/testdata has no Go test reading it; a change of a guard row's pattern or text
+  is edited into it with Edit and replace_all after reading its last line.
+reads:
+  - path: lymnet/peerengine/block.go
+    holds: "BlockedPeer, Dropped, Leave, BlockPeer, UnblockPeer, ForgetPeer and the shared dropPeers"
+  - path: lymnet/peerengine/record.go
+    lines: 70-120
+    holds: "RevokedPeer and Record with Blocked"
+  - path: lymnet/peerengine/policy.go
+    lines: 52-145
+    holds: "Policy with Blocked, ReadPolicy, ReadRecordPolicy and policyOf"
+  - path: lymnet/peerengine/linkline.go
+    lines: 26-90
+    holds: "HasLinkLine and SyncLinkLine"
+  - path: lymnet/farmcore/peers.go
+    lines: 187-245
+    holds: "AdmitFacts with PeerBlocked, the Admission values and Admit"
+  - path: lymnet/farmserve/peers.go
+    lines: 55-160
+    holds: "the role, blocked and unnamed-hub refusals and connection.admit"
+  - path: internal/peercli/block.go
+    holds: "runLeave, stopPeerUnits, runBlock, runForget and the report of what a removal dropped"
+  - path: internal/peercli/list.go
+    lines: 34-117
+    holds: "runList with the parked and blocked entries"

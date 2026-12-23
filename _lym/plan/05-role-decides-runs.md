@@ -77,7 +77,7 @@
 - `internal/gatecli#peerLink.stayUnderOriginAndPeerRefusals`
 - `internal/gatecli#peerLink.stayWhileServingIsOff`
 - `internal/gatecli#peerLink.stayWithNoPolicy`
-- `internal/gatecli#peerLink.stayAfterEitherSideRevokes`
+- `internal/gatecli#peerLink.stayAfterEitherSideForgets`
 - `internal/machinecli#startOwnUserServer`
 - `internal/machinecli#startPeerService`
 - `internal/machinecli#newCommand`

@@ -83,3 +83,25 @@ Reads:
 - `internal/gatecli/farmpeer.go` lines 22-215: resolvePeer, which passes the role to ChoosePeer, and peerCause
 - `internal/peercli/start.go` lines 80-300: runStart, readyMachine and keepAndStart, which disables the farm server's unit with no farm role
 - `lymnet/testkit/farmkit/peers.go`: WriteSenderRecord, writePolicyThroughRecord and setPeers, which join the machine first
+
+## Batch 06-leave-block-and-forget, attempt 1
+
+Commits: 1e2de4f75 (card), ba43accdd (made during the gate by its automatic fixer: comment rewraps).
+The card gate and the batch gate passed. The live farm flows of internal/gatecli, TestPeerLinkFlows among them,
+passed in their own tier1 call (35 of 35).
+peerengine.Revoke is gone: Leave, BlockPeer, UnblockPeer and ForgetPeer replace it, each removing relay key lines itself.
+BlockedPeer.NodeID is declared and never set yet; BlockPeer keeps the PublicKey of the entry it removes.
+Nothing but farmcore.Admit reads a block yet: approve, join and discovery do not refuse a blocked name, key or node id.
+farmserve.UnitStarts.OwnUserServes is newly exported, so leave can name a farm server that runs outside its unit.
+settings-golden.json under claudeengine/testdata has no Go test reading it; a change of a guard row's pattern or text
+is edited into it with Edit and replace_all after reading its last line.
+
+Reads:
+- `lymnet/peerengine/block.go`: BlockedPeer, Dropped, Leave, BlockPeer, UnblockPeer, ForgetPeer and the shared dropPeers
+- `lymnet/peerengine/record.go` lines 70-120: RevokedPeer and Record with Blocked
+- `lymnet/peerengine/policy.go` lines 52-145: Policy with Blocked, ReadPolicy, ReadRecordPolicy and policyOf
+- `lymnet/peerengine/linkline.go` lines 26-90: HasLinkLine and SyncLinkLine
+- `lymnet/farmcore/peers.go` lines 187-245: AdmitFacts with PeerBlocked, the Admission values and Admit
+- `lymnet/farmserve/peers.go` lines 55-160: the role, blocked and unnamed-hub refusals and connection.admit
+- `internal/peercli/block.go`: runLeave, stopPeerUnits, runBlock, runForget and the report of what a removal dropped
+- `internal/peercli/list.go` lines 34-117: runList with the parked and blocked entries

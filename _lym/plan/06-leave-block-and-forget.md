@@ -3,16 +3,16 @@
 **Create:**
 - `lymnet/peerengine/block.go`
 - `internal/peercli/block.go`
-- `plan:lymnet/peerengine#BlockedPeer` -> `type BlockedPeer struct`
-- `plan:lymnet/peerengine#Dropped` -> `type Dropped struct`
-- `plan:lymnet/peerengine#Leave` -> `func Leave(dirs Dirs, farmUser bool) (Record, PolicyWrite, error)`
-- `plan:lymnet/peerengine#BlockPeer` -> `func BlockPeer(dirs Dirs, peer string, farmUser bool) (Dropped, PolicyWrite, error)`
-- `plan:lymnet/peerengine#UnblockPeer` -> `func UnblockPeer(dirs Dirs, peer string, farmUser bool) (PolicyWrite, error)`
-- `plan:lymnet/peerengine#ForgetPeer` -> `func ForgetPeer(dirs Dirs, peer string, farmUser bool) (Dropped, PolicyWrite, error)`
-- `plan:lymnet/farmcore#AdmitPeerBlocked` -> `const AdmitPeerBlocked Admission = 6`
-- `plan:internal/peercli#runLeave` -> `func runLeave(ctx context.Context, out io.Writer, d deps) int`
-- `plan:internal/peercli#runBlock` -> `func runBlock(ctx context.Context, out io.Writer, d deps, peer string, remove bool) int`
-- `plan:internal/peercli#runForget` -> `func runForget(ctx context.Context, out io.Writer, d deps, peer string) int`
+- `lymnet/peerengine#BlockedPeer`
+- `lymnet/peerengine#Dropped`
+- `lymnet/peerengine#Leave`
+- `lymnet/peerengine#BlockPeer`
+- `lymnet/peerengine#UnblockPeer`
+- `lymnet/peerengine#ForgetPeer`
+- `lymnet/farmcore#AdmitPeerBlocked`
+- `internal/peercli#runLeave`
+- `internal/peercli#runBlock`
+- `internal/peercli#runForget`
 
 **Edit:**
 - `lymnet/peerengine#Record`

@@ -18,9 +18,9 @@
 
 **Edit:**
 - `lymnet/peerengine#Peer`
-- `plan:lymnet/peerengine#Leave`
-- `plan:lymnet/peerengine#BlockPeer`
-- `plan:lymnet/peerengine#ForgetPeer`
+- `lymnet/peerengine#Leave`
+- `lymnet/peerengine#BlockPeer`
+- `lymnet/peerengine#ForgetPeer`
 - `lymnet/peerengine#SyncLinkLine`
 - `lymnet/peerengine#linkLine`
 - `plan:lymnet/peerengine#renamePeerKey`
@@ -38,7 +38,7 @@
 - `internal/gatecli/doc.go`
 - `internal/gatecli#TestFarmBar`
 - `internal/peercli#noFarmCause`
-- `plan:internal/peercli#runBlock`
+- `internal/peercli#runBlock`
 - `lymnet/farmserve#connection.admit`
 - `cmd/lym#unboundedWaitFiles`
 - `lymnet/peerservice#Discovery`
