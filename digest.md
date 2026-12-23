@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:51:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:52:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-gatecli-tests
+
+- 12-23 18:52 run-start by ly:DOBBY: started the run's first pass
+- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
+- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
+- 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
 
 ## T6 farm-skips-run-b-followup-0332a0
 
@@ -98,12 +105,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 18:07 board-write by ly:orch: removed T13 rewrite-leads-start-safely, because Its whole content went into rewrite-rate-from-pilot by a recorded decision, on the operator word of 2026-12-23
 - 12-23 18:06 board-write by ly:orch: changed T13 rewrite-leads-start-safely: released, status draft → none, because The operator asked for the change, 2026-12-23
 - 12-23 18:06 board-write by ly:orch: created T13 rewrite-leads-start-safely (task), because The operator asked for a settable number of leads and correct skills in them, 2026-12-23
-
-## T11 cut-gatecli-tests
-
-- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, because Gate speed comes first
-- 12-23 18:02 board-write by ly:orch: changed T11 cut-gatecli-tests: released, status draft → none, because The operator said yes to all three gate proposals, 2026-12-23
-- 12-23 18:02 board-write by ly:orch: created T11 cut-gatecli-tests (task), because The operator said yes to proposal 2 for a faster landing gate, 2026-12-23
 
 ## T28 peer-carried-farm-runs
 
