@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:43:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:43:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## code-review-skips-description
+
+- 12-23 17:43 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:49 board-write by ly:orch: changed T6 code-review-skips-description: released, status draft → none, because operator approved the retro proposal
+- 12-23 16:49 board-write by ly:orch: created T6 code-review-skips-description (task), because operator said yes to retro proposal 2; both waits change internal/landingshed
 
 ## cut-landing-finalize-flow
 
@@ -101,11 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
 - 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
-
-## T6 code-review-skips-description
-
-- 12-23 16:49 board-write by ly:orch: changed T6 code-review-skips-description: released, status draft → none, because operator approved the retro proposal
-- 12-23 16:49 board-write by ly:orch: created T6 code-review-skips-description (task), because operator said yes to retro proposal 2; both waits change internal/landingshed
 
 ## T27 cut-landing-pr-config
 
