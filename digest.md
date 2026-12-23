@@ -1,7 +1,50 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:16:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:17:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## peer-one-opt-in
+
+- 12-23 14:17 settle by ly:RELAY: relayed ly:orch's answer to question #10987 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
+- 12-23 14:10 knock-off by ly:DOBBY: knock-off peer-one-opt-in question-10987: the question #10987 from ly:peer-one-opt-in:raddle is unanswered for 316 minutes; nothing settled it since its chase fell due at 2026-12-23T13:50:03Z; way forward: reply here with how to settle it
+- 12-23 14:02 settle by ly:RELAY: relayed ly:orch's answer to question #11041 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
+- 12-23 14:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 14:01 settle by ly:RELAY: relayed ly:orch's answer to question #10996 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
+- 12-23 13:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 13:51 settle by piecer: the piecer settled the run-notice driver-dead|running|1798015544874847545 with respawn, because The dobby stop said the driver strand was dead while the run stood at Raddle-Write. I ran `lym loom start`, which returned ok and re-bound the driver; the run's last step trace id then changed (a5270127 to d622a8fc), so the driver is stepping again and the stop is settled.
+- 12-23 13:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 08:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 08:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: released, because Needs no farm and the operator just released it
+- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: record_body_sha256, because The record covers the body; only the approval line was added after it
+- 12-23 08:44 run-start by ly:DOBBY: started the run's first pass
+- 12-23 08:44 board-write by ly:orch: changed T7 peer-one-opt-in: handle S1 → T7, kind note → task, recipe none → raddle, released, because Operator go-ahead 2026-12-23 after the walk-through
+- 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
+- 12-23 08:38 board-write by ly:orch: changed S1 peer-one-opt-in: body, record_body_sha256; replaced the decision record of S1 peer-one-opt-in, because Operator decisions of 2026-12-23: LAN discovery, relay, role set after the join, no automatic move and no swap back
+- 12-23 08:28 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Write down the operator decisions of 2026-12-23 on finding machines, roles, the relay and OSL46
+- 12-23 08:16 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Operator decision 2026-12-23: walk through the Sketch before raddling
+- 12-23 08:16 landing by ly:DOBBY: peer-one-opt-in: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get peer-one-opt-in shows it
+- 12-23 08:16 board-write by operator: changed S1 peer-one-opt-in: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-23 08:16 board-write by operator: changed T11 peer-one-opt-in: discussed, record_body_sha256
+- 12-23 08:07 settle by ly:RELAY: dropped the run-watch item of peer-one-opt-in, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
+- 12-23 08:07 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
+- 12-23 08:07 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
+- 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
+- 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
+- 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-23 07:55 settle by ly:orch: decision add: The queued peer fixes keep their place until this design is approved, because The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
+- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
+- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
+- 12-23 07:49 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-23 07:48 settle by arbiter: decision add: The tasks split from this design wait on farm-faults-are-infra-faults, because The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
+- 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
+- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
+- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
+- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
+- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## dobby-pass-wave-c21aa2-decisions
 
@@ -47,48 +90,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## merge-in-landing-old-commit
 
 - 12-23 14:11 run-start by ly:DOBBY: started the run's first pass
-
-## peer-one-opt-in
-
-- 12-23 14:10 knock-off by ly:DOBBY: knock-off peer-one-opt-in question-10987: the question #10987 from ly:peer-one-opt-in:raddle is unanswered for 316 minutes; nothing settled it since its chase fell due at 2026-12-23T13:50:03Z; way forward: reply here with how to settle it
-- 12-23 14:02 settle by ly:RELAY: relayed ly:orch's answer to question #11041 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-- 12-23 14:02 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 14:01 settle by ly:RELAY: relayed ly:orch's answer to question #10996 to ly:peer-one-opt-in:raddle, because the orch answered the forward of the question
-- 12-23 13:52 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 13:51 settle by piecer: the piecer settled the run-notice driver-dead|running|1798015544874847545 with respawn, because The dobby stop said the driver strand was dead while the run stood at Raddle-Write. I ran `lym loom start`, which returned ok and re-bound the driver; the run's last step trace id then changed (a5270127 to d622a8fc), so the driver is stepping again and the stop is settled.
-- 12-23 13:50 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 08:55 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 08:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: released, because Needs no farm and the operator just released it
-- 12-23 08:45 board-write by ly:orch: changed T7 peer-one-opt-in: record_body_sha256, because The record covers the body; only the approval line was added after it
-- 12-23 08:44 run-start by ly:DOBBY: started the run's first pass
-- 12-23 08:44 board-write by ly:orch: changed T7 peer-one-opt-in: handle S1 → T7, kind note → task, recipe none → raddle, released, because Operator go-ahead 2026-12-23 after the walk-through
-- 12-23 08:44 board-write by ly:orch: changed S1 peer-one-opt-in: body, because The operator approved the revised Sketch for its raddle run
-- 12-23 08:38 board-write by ly:orch: changed S1 peer-one-opt-in: body, record_body_sha256; replaced the decision record of S1 peer-one-opt-in, because Operator decisions of 2026-12-23: LAN discovery, relay, role set after the join, no automatic move and no swap back
-- 12-23 08:28 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Write down the operator decisions of 2026-12-23 on finding machines, roles, the relay and OSL46
-- 12-23 08:16 board-write by ly:orch: changed S1 peer-one-opt-in: body, because Operator decision 2026-12-23: walk through the Sketch before raddling
-- 12-23 08:16 landing by ly:DOBBY: peer-one-opt-in: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get peer-one-opt-in shows it
-- 12-23 08:16 board-write by operator: changed S1 peer-one-opt-in: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-23 08:16 board-write by operator: changed T11 peer-one-opt-in: discussed, record_body_sha256
-- 12-23 08:07 settle by ly:RELAY: dropped the run-watch item of peer-one-opt-in, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
-- 12-23 08:07 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
-- 12-23 08:07 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
-- 12-23 08:06 settle by arbiter: circling continue: Discussion-Bouncer round 2, because F3 (swap-back copy) was a true finding and D7 now answers it; findings fell from 26 to 3 and all three are fixed. No reviewer has read the round 2 fixes, the new key exchange in D3 among them, and the round is below the hard cap.
-- 12-23 07:55 settle by ly:orch: resume, because F18 is answered by a parent decision; another round checks the unreviewed fixes of the blocking findings F1, F2 and F3
-- 12-23 07:55 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-23 07:55 settle by ly:orch: decision add: The queued peer fixes keep their place until this design is approved, because The operator has not read this design yet, so dropping a fix of today's code now would rest on an unapproved design. The cost of keeping it is one small change replaced later. Tasks wait on each other here only over shared paths.
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's kind
-- 12-23 07:49 settle by ly:RELAY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's kind
-- 12-23 07:49 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-23 07:48 settle by arbiter: decision add: The tasks split from this design wait on farm-faults-are-infra-faults, because The Scope leaves build skew handling to farm-faults-are-infra-faults, D15 rests on its skew rule while builds differ, and the Notes for the plan writer say that it lands first and that D13 can land first on its own. The board holds that order only through depends_on.
-- 12-23 07:18 run-start by ly:DOBBY: started the run's first pass
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: released, status draft → none, because The operator asked on 2026-12-23 for two more tasks to be chosen and released
-- 12-23 07:18 board-write by ly:orch: changed T11 peer-one-opt-in: handle F1 → T11, kind note → task, recipe none → motif, status none → draft, because The operator asked on 2026-12-23 for two more tasks to be chosen and released; this design needs neither the farm nor heavy gates
-- 12-23 07:18 board-write by ly:orch: changed F1 peer-one-opt-in: body, because State the terms of the design run before it starts
-- 12-22 16:24 board-write by ly:orch: created F1 peer-one-opt-in (note), because Operator 2026-12-22: the peer to peer setup asked for many times is not what was built, and SSH over the LAN must be supported
 
 ## T25 cut-landing-finalize-flow
 
