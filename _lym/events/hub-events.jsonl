@@ -10005,3 +10005,4 @@
 {"time":"2026-12-23T20:17:01.831661463Z","id":"490fd96160ebd0b2","machine":"neve","actor":"go-rule","slug":"peer-join-and-roles","kind":"settle","what":"driver hand-over at failed of Weave: handed over to a fresh driver","why":""}
 {"time":"2026-12-23T20:20:53.401478381Z","id":"0eacc87362354837","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 rewrite-trial-rest: depends_on; removed T4 cut-landing-pr-c-followup-fb9ab2; removed U2 deploy-for-rewrite-pilot","why":""}
 {"time":"2026-12-23T20:22:49.335287411Z","id":"9d6dc9dea783cfd0","machine":"neve","actor":"operator","handle":"T11","slug":"stop-question-stale","kind":"board-write","what":"removed T11 stop-question-stale","why":""}
+{"time":"2026-12-23T20:24:10.207419022Z","id":"ffb6d5b2fa14676e","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the tidy item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
