@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:41:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:43:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## landing-solo-paths-and-outage
+
+- 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
 
 ## cut-fabriccore-push-merge
 
@@ -166,10 +171,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:31 run-start by ly:DOBBY: started the run's first pass
 - 12-23 15:31 board-write by ly:orch: changed T11 retro-20261223-153109: released, status draft → none
 - 12-23 15:31 board-write by ly:orch: created T11 retro-20261223-153109 (task)
-
-## T1 landing-solo-paths-and-outage
-
-- 12-23 15:44 board-write by ly:orch: changed T1 landing-solo-paths-and-outage: body, because carried review finding of merge-in-landing-old-commit, same file as this task
 
 ## T3 compact-keeps-nothing-twice
 
