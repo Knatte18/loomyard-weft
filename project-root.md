@@ -36,13 +36,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Batch the landings that still land alone, and hold the landing lock through a farm outage**<br>• Close the two gaps landing-batch-keeps-place left that make waiting runs gate again | [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md) | darn | T39<br>T2 |  |  | 3d<br>3d | landing, gate, loom |
 | T4 | **Gate outputs that leave agents guessing: cost baseline, tier 3 output rows, validate-plan slot fallback**<br>• Make three gate outputs state what an agent now learns by an extra run | [`gate-outputs-agents-guess-at`](design-gate-outputs-agents-guess-at.md) | darn | T2 |  |  | 3d<br>3d | gate, loom, dotnet |
 | T15 | **Recover a stalled hosted pusher inside the dobby** | [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md) | darn · solid | T39<br>T6 |  |  | 3d<br>23h | dobby, fabric |
-| T21 | **lym rewrite settle: check a worker's block, commit or put it back, and measure it** | [`rewrite-settle`](design-rewrite-settle.md)<br>[Sketch](decision-rewrite-settle.md) | darn · light | T12<br>T39<br>T13<br>T14 |  |  | 5m<br>5m | fabric, git, shuttle, claude |
+| T21 | `parked` **lym rewrite settle: check a worker's block, commit or put it back, and measure it**<br>• **Parked**: parked by the operator, 2026-12-23: not to start until the operator lifts it | [`rewrite-settle`](design-rewrite-settle.md)<br>[Sketch](decision-rewrite-settle.md) | darn · light | T12<br>T39<br>T13<br>T14 |  |  | 5m<br>5m | fabric, git, shuttle, claude |
 
 ## Layer C (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 3d<br>55m | gate, webster |
+| T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | T2<br>T4 |  |  | 3d<br>56m | gate, webster |
 | T34 | **Check each rewrite worker's model, effort and skills, and prove that only comments changed** | [`rewrite-worker-checks`](design-rewrite-worker-checks.md)<br>[Sketch](decision-rewrite-worker-checks.md) | darn · light | T21 |  |  | 5m<br>5m | shuttle, claude, codex, process, stencil |
 
 ## Layer D (1)
@@ -61,7 +61,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T3<br>T5<br>T28<br>T29<br>T30<br>T31 |  |  | 48m<br>14m | profiles, docs |
+| T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T3<br>T5<br>T28<br>T29<br>T30<br>T31 |  |  | 49m<br>14m | profiles, docs |
 
 ## Draft (1)
 
@@ -73,7 +73,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 19m<br>19m | farm |
+| U1 |  | **On Septim: run a memory test**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 20m<br>20m | farm |
 
 ## Enhancements (1)
 
