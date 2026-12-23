@@ -1,0 +1,317 @@
+diff --git a/internal/shellguard/amend.go b/internal/shellguard/amend.go
+index 5f5251bdd..69683b974 100644
+--- a/internal/shellguard/amend.go
++++ b/internal/shellguard/amend.go
+@@ -1,4 +1,5 @@
+ // amend.go holds the steer, notice and pattern of the amend deny, which refuses git commit --amend in every run session.
++// It also holds the pattern matching a git commit command.
+ 
+ package shellguard
+ 
+@@ -9,20 +10,26 @@ const steerAmendDeny = "git commit --amend is refused in every lym session: amen
+ // noticeAmendDeny announces the amend deny in the same wording as its steer.
+ const noticeAmendDeny = steerAmendDeny + "."
+ 
+-// amendCommandPattern is the grep -E pattern the amend deny matches against the raw PreToolUse payload JSON.
+-// It matches git in command position, optionally path-prefixed, followed by any flag words.
++// gitCommitCommandIn returns a grep -E pattern matching git, any flag words and then commit in the scope.
+ // A -C flag takes its directory word and a -c flag its value word, each of which may be quoted.
+ // So may the value of --git-dir, --work-tree, --namespace, --config-env and --attr-source, after a space or an =.
+ // Inside a double-quoted shell -c script only a single-quoted value is read.
+-// Then come commit, any argument words on the same command and the --amend flag word, the flag with an = value included.
++// The match ends at the letters of commit, so what follows must rule out a longer word.
++func gitCommitCommandIn(scope shellScope) string {
++	argument := scope.argument()
++	flag := `(-C[[:space:]=]+` + argument + `|-c[[:space:]]+` + argument +
++		`|--(git-dir|work-tree|namespace|config-env|attr-source)[[:space:]=]+` + argument + `|-` + scope.word() + `)`
++	return `git([[:space:]]+` + flag + `)*[[:space:]]+commit`
++}
++
++// amendCommandPattern is the grep -E pattern the amend deny matches against the raw PreToolUse payload JSON.
++// It matches a git commit in command position, optionally path-prefixed.
++// Then come any argument words on the same command and the --amend flag word, the flag with an = value included.
+ // A word that crosses a separator ends the match, so a flag of a later command passes.
+ // It sees static text only.
+ // A written script, a command substitution inside a quoted string and a git alias pass.
+ // So does the flag spelled through a variable.
+ // It falsely denies --amend as the unquoted value of another flag, as in git commit -m --amend.
+ var amendCommandPattern = commandRowPattern(func(scope shellScope) string {
+-	argument := scope.argument()
+-	flag := `(-C[[:space:]=]+` + argument + `|-c[[:space:]]+` + argument +
+-		`|--(git-dir|work-tree|namespace|config-env|attr-source)[[:space:]=]+` + argument + `|-` + scope.word() + `)`
+-	return `git([[:space:]]+` + flag + `)*[[:space:]]+commit([[:space:]]+` + argument + `)*[[:space:]]+--amend` + wordEndPattern
++	return gitCommitCommandIn(scope) + `([[:space:]]+` + scope.argument() + `)*[[:space:]]+--amend` + wordEndPattern
+ })
+diff --git a/internal/shellguard/doc.go b/internal/shellguard/doc.go
+index a531e99d7..5b98e50fe 100644
+--- a/internal/shellguard/doc.go
++++ b/internal/shellguard/doc.go
+@@ -13,7 +13,7 @@
+ //
+ // A command-shaped row reads the command from the start of the "command" value as the shell would, one unit at a time:
+ // unquoted text, a single-quoted string, a double-quoted string, and at most one heredoc operator plus its line,
+-// bar the shell-edit row's in-place edit match, which reads past closed heredocs.
++// bar the shell-edit row's in-place edit match and the LLM credit row's commit match, which read past closed heredocs.
+ // It matches its command word only in command position reached that way.
+ // Any of env, exec, xargs, sudo, time and the shell keywords that open a command, such as do and then, may come first.
+ // The script of a sh, bash, dash, ksh or zsh -c in command position is read the same way, one level deep.
+@@ -31,6 +31,7 @@
+ // It ties the closing line to the operator's word for a closed set of common words, heredocDelimiterWords.
+ // For another word a line holding a bare word alone closes the body,
+ // so a later body line that opens with an in-place edit spelling is falsely denied.
++// The commit match reads past closed heredocs under the same limits, but not into the script of a shell -c there.
+ // For every other match, the write-then-run shape leaves the later lines unguarded:
+ // a heredoc that writes a script, followed by a line that runs it.
+ // A command substitution inside a double-quoted string is not read as command position, so a command behind it passes.
+@@ -121,6 +122,12 @@
+ // The peer grant row, a SwitchNone row, refuses lym peer approve and lym peer serve on.
+ // Only the operator approves a peer, from a shell outside any lym session.
+ //
++// The LLM credit row, a SwitchNone row, refuses a git commit whose command text holds an LLM credit line.
++// Such a line is a Co-Authored-By line naming Claude, Anthropic, Codex or OpenAI, or a Claude-Session line.
++// One pattern matches the commit and the other the line, anywhere in the same command string.
++// A Co-Authored-By line naming a person passes, and so does a message file the command only names.
++// Its notice tells the agent never to add such a line.
++//
+ // Two SwitchNone rows close the routes out of lym's process tree that a session's own tmux servers leave open.
+ // The session bus row refuses systemd-run, busctl --user, gdbus and a dbus-send without --system.
+ // The user session bus they reach starts processes outside every memory cap.
+diff --git a/internal/shellguard/heredoc.go b/internal/shellguard/heredoc.go
+index c8532a15a..03e43282f 100644
+--- a/internal/shellguard/heredoc.go
++++ b/internal/shellguard/heredoc.go
+@@ -53,3 +53,11 @@ func closedHeredocPattern() string {
+ 	alternatives = append(alternatives, otherWord+lineRest+`(`+heredocBodyLinePattern+`)*(\\t)*[A-Za-z0-9_.-]+\\n`)
+ 	return operator + `(` + strings.Join(alternatives, "|") + `)`
+ }
++
++// afterClosedHeredocsPattern returns a grep -E prefix matching the payload through one or more closed heredocs.
++// Each heredoc body is skipped.
++// The prefix ends in command position at the top level:
++// at the line after the last closing line, or at a separator reached from that line.
++func afterClosedHeredocsPattern() string {
++	return commandFieldPattern + `(` + shellUnitPattern + `*` + closedHeredocPattern() + `)+` + topLevelReachPattern
++}
+diff --git a/internal/shellguard/llmcredit.go b/internal/shellguard/llmcredit.go
+new file mode 100644
+index 000000000..4e12177e2
+--- /dev/null
++++ b/internal/shellguard/llmcredit.go
+@@ -0,0 +1,78 @@
++// llmcredit.go declares the row that refuses a git commit whose command text credits an LLM or links its session.
++
++package shellguard
++
++import (
++	"strings"
++	"unicode"
++)
++
++// llmCreditRefused names the commit and the lines the LLM credit row refuses.
++const llmCreditRefused = "a git commit whose command holds a Co-Authored-By line naming Claude, Anthropic, Codex or OpenAI, or a Claude-Session line, is refused in every lym session"
++
++// steerLLMCreditDeny refuses a Bash git commit that carries such a line.
++// It names the same commit without the line as the way forward.
++// It must contain no single/double quote or backslash (checked at init).
++const steerLLMCreditDeny = llmCreditRefused + ": the operator wants no such line in a commit; make the same commit again without that line"
++
++// noticeLLMCreditDeny tells the agent to leave such a line out, and announces the deny.
++const noticeLLMCreditDeny = "A commit message carries no Co-Authored-By line naming Claude, Anthropic, Codex or OpenAI and no Claude-Session line, so never add one: " + llmCreditRefused + "."
++
++// llmCreditRow returns the row that refuses a git commit whose command text holds an LLM credit line.
++func llmCreditRow() Row {
++	return Row{
++		// Installed for every run, the orch included, with no config key.
++		// Claude Code's attribution setting drops its own instruction to add the line and stops no agent that writes it.
++		// A guardrail, not a barrier.
++		// A message file given with -F is not read, so a line that stands only in the file passes.
++		// So do a commit made inside a script file, a git alias, eval and a line spelled through a variable.
++		// A line given as an unquoted value to -m, as in -m Co-Authored-By:Claude, passes too.
++		// So do a name behind a quote or an apostrophe on the line,
++		// and a name run together with other letters, such as ClaudeCode.
++		// A commit behind an environment assignment, as in GIT_EDITOR=true git commit, passes, as does one behind { or !.
++		// So does one behind a wrapper command the command-position prefix does not list, such as timeout.
++		// So does one behind a listed wrapper that takes a flag, as in env -i git commit.
++		// A co-author whose own name holds one of the four names as a word, such as Claude Monet, is falsely denied.
++		// So is a commit beside another command that holds such a line, as in git commit -m x && grep 'Claude-Session: x' f.
++		// So is a message that mentions the line right after a quote or a --trailer flag, or at the start of a line.
++		// An example is git commit -m "Refuse 'Co-Authored-By: Claude' lines".
++		Name:     "llm-credit",
++		Patterns: []string{commitCommandPattern, llmCreditLinePattern},
++		Steer:    steerLLMCreditDeny,
++		Notice:   noticeLLMCreditDeny,
++		Switch:   SwitchNone,
++	}
++}
++
++// commitCommandPattern is the grep -E pattern matching a git commit in command position of the payload JSON.
++// It also matches one at the top level after closed heredocs, as when the command first writes its message to a file.
++var commitCommandPattern = commandRowPattern(func(scope shellScope) string {
++	return gitCommitCommandIn(scope) + wordEndPattern
++}) + `|(` + afterClosedHeredocsPattern() + commandWordPrefixPattern + gitCommitCommandIn(shellScopes[0]) + wordEndPattern + `)`
++
++// llmCreditLinePattern is the grep -E pattern matching an LLM credit line anywhere in the payload's command string.
++// The line opens after a newline, a quote or a --trailer flag,
++// so a message that names one mid-sentence, with no quote or --trailer flag directly before it, is no match.
++// A newline spelled \n, as in $'...' or a printf format, counts.
++// Its key and the names match in any letter case, and an = may stand for the colon, as git reads a trailer.
++// A Co-Authored-By line matches only when one of the names stands in it as a word before any quote.
++var llmCreditLinePattern = commandFieldPattern + commandStringRestPattern +
++	`(\\n|\\\\n|\\"|'|--trailer([[:space:]]+|=))([[:space:]]|\\t)*(` +
++	anyLetterCase("claude-session") + `[[:space:]]*[:=]` +
++	`|` + anyLetterCase("co-authored-by") + `[[:space:]]*[:=](([^"\\']|\\t)*([^A-Za-z"\\']|\\t))?(` +
++	anyLetterCase("claude") + `|` + anyLetterCase("anthropic") + `|` + anyLetterCase("codex") + `|` + anyLetterCase("openai") +
++	`)([^A-Za-z]|$))`
++
++// anyLetterCase returns a grep -E pattern matching word in any letter case.
++// word must hold only lowercase letters and dashes.
++func anyLetterCase(word string) string {
++	var pattern strings.Builder
++	for _, char := range word {
++		if char == '-' {
++			pattern.WriteRune(char)
++			continue
++		}
++		pattern.WriteString("[" + string(unicode.ToUpper(char)) + string(char) + "]")
++	}
++	return pattern.String()
++}
+diff --git a/internal/shellguard/rows.go b/internal/shellguard/rows.go
+index c92a08376..7f0522e13 100644
+--- a/internal/shellguard/rows.go
++++ b/internal/shellguard/rows.go
+@@ -310,9 +310,6 @@ func inPlaceEditCommandIn(scope shellScope) string {
+ }
+ 
+ // inPlaceEditAfterClosedHeredocPattern returns a grep -E pattern matching an in-place edit command after closed heredocs.
+-// Each heredoc body is skipped.
+-// The line after the last closing line is in command position.
+-// So is a separator reached from that line as the top level reaches one.
+ // The script of a shell -c there is read as at the top level.
+ func inPlaceEditAfterClosedHeredocPattern() string {
+ 	// Each reach leads from the top level into the scope of the same index in shellScopes.
+@@ -321,8 +318,7 @@ func inPlaceEditAfterClosedHeredocPattern() string {
+ 	for i, scope := range shellScopes {
+ 		alternatives[i] = `(` + reaches[i] + commandWordPrefixPattern + inPlaceEditCommandIn(scope) + `)`
+ 	}
+-	return commandFieldPattern + `(` + shellUnitPattern + `*` + closedHeredocPattern() + `)+` + topLevelReachPattern +
+-		`(` + strings.Join(alternatives, "|") + `)`
++	return afterClosedHeredocsPattern() + `(` + strings.Join(alternatives, "|") + `)`
+ }
+ 
+ // inPlaceEditCommandPattern matches an in-place edit command in command position.
+@@ -907,6 +903,7 @@ func rowsAfterRawGo() []Row {
+ 			Switch:   SwitchNone,
+ 			Forms:    [][]string{{"git", "commit", "--amend"}},
+ 		},
++		llmCreditRow(),
+ 		{
+ 			// Installed only for a launch spec that sets DenyPublish, such as the PR-Review session's.
+ 			// That session reads the pull request, comments on it and edits its title and body through gh.
+diff --git a/internal/shellguard/rows_integration_test.go b/internal/shellguard/rows_integration_test.go
+index d7fa2cad9..17c6688c6 100644
+--- a/internal/shellguard/rows_integration_test.go
++++ b/internal/shellguard/rows_integration_test.go
+@@ -675,6 +675,30 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"amend", "other_subcommand", "git rebase --amend", false},
+ 		{"amend", "commit_tree", "git commit-tree --amend", false},
+ 		{"amend", "amend_in_a_later_shell_script_command", "bash -c 'git commit -m x' && echo '--amend'", false},
++		{"llm-credit", "claude_line_in_one_message", "git commit -m \"Fix x\n\nCo-Authored-By: Claude Opus <noreply@anthropic.com>\"", true},
++		{"llm-credit", "claude_line_in_a_second_message", `git commit -m "Fix x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"`, true},
++		{"llm-credit", "claude_line_in_a_single_quoted_message", "git commit -m 'Fix x' -m 'Co-Authored-By: Claude <x@y>'", true},
++		{"llm-credit", "claude_line_in_a_heredoc_substitution", "git add f && git commit -m \"$(cat <<'EOF'\nFix x\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\"", true},
++		{"llm-credit", "claude_line_in_a_heredoc_on_standard_input", "git -C /x commit -F - <<EOF\nFix x\n\n  co-authored-by: CLAUDE <x@y>\nEOF", true},
++		{"llm-credit", "claude_line_in_a_heredoc_piped_into_the_commit", "cat <<EOF | git commit -F -\nFix x\n\nCo-Authored-By: Claude <x@y>\nEOF", true},
++		{"llm-credit", "claude_line_in_a_heredoc_before_the_commit", "cat > .scratch/m <<'EOF'\nFix x\n\nCo-Authored-By: Claude <x@y>\nEOF\ngit commit -F .scratch/m", true},
++		{"llm-credit", "claude_line_after_an_escaped_newline", `git commit -m $'Fix x\n\nCo-Authored-By: Claude <x@y>'`, true},
++		{"llm-credit", "claude_line_as_a_trailer_flag", `git commit -m x --trailer "Co-Authored-By=Claude <x@y>"`, true},
++		{"llm-credit", "claude_line_in_a_shell_script", "bash -c 'git commit -m \"x\n\nCo-Authored-By: Claude <x@y>\"'", true},
++		{"llm-credit", "anthropic_named_by_the_address_alone", `git commit -m x -m "Co-Authored-By: Opus <noreply@anthropic.com>"`, true},
++		{"llm-credit", "codex_line", `git commit -m x -m "Co-authored-by: Codex <codex@x.y>"`, true},
++		{"llm-credit", "openai_named_by_the_address_alone", `git commit -m x -m "Co-authored-by: GPT <noreply@openai.com>"`, true},
++		{"llm-credit", "claude_session_line", "git commit -m \"Fix x\n\nclaude-session: https://claude.ai/code/session_1\"", true},
++		{"llm-credit", "plain_commit", "git commit -m x", false},
++		{"llm-credit", "person_line", "git commit -m \"Fix x\n\nCo-Authored-By: Ann Codexter <ann@x.y>\"", false},
++		{"llm-credit", "person_line_before_a_message_naming_claude", `git commit -m "Co-Authored-By: Ann <ann@x.y>" -m "Start claude once"`, false},
++		{"llm-credit", "person_line_before_a_body_line_naming_claude", "git commit -m \"x\n\nCo-Authored-By: Ann <ann@x.y>\nReviewed with claude\"", false},
++		{"llm-credit", "line_named_inside_a_sentence", `git commit -m "Refuse a Co-Authored-By: Claude line"`, false},
++		{"llm-credit", "message_file", "git commit -F .scratch/m", false},
++		{"llm-credit", "log_grep", "git log --grep 'Co-Authored-By: Claude'", false},
++		{"llm-credit", "grep_after_a_log_of_commits", "git log -5 | grep 'Claude-Session: '", false},
++		{"llm-credit", "echoed_commit", `echo "git commit" && grep "Co-Authored-By: Claude" f`, false},
++		{"llm-credit", "commit_tree", `git commit-tree x -m "Co-Authored-By: Claude <x@y>"`, false},
+ 		{"lym-dir-outside-anchor", "redirect_into_the_root_lym_dir", "echo x > /home/u/hub/task/_lym/landing/summary.md", true},
+ 		{"lym-dir-outside-anchor", "quoted_redirect_into_the_root_cache_dir", `printf x >"/home/u/hub/task/.lym/x"`, true},
+ 		{"lym-dir-outside-anchor", "mkdir_of_the_root_lym_dir", "mkdir -p /home/u/hub/task/_lym", true},
+@@ -721,6 +745,7 @@ func TestRows_PatternsDenyAndAllow(t *testing.T) {
+ 		{"read-only-git", "x; git push"},
+ 		{"read-only-write", "x; rm f > g"},
+ 		{"amend", "x; git commit --amend"},
++		{"llm-credit", "x; git commit -m 'Co-Authored-By: Claude <x@y>'"},
+ 		{"lym-dir-outside-anchor", "x; mkdir /home/u/hub/task/_lym"},
+ 	}
+ 	// The hub tmux server row refuses the server name lym derives for a hub, so the two cannot drift apart.
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 7dfc8b572..8fcef310b 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -518,8 +518,8 @@ func TestBuildSettings_DenyToggleMatrix(t *testing.T) {
+ 			if publishInstalled != tt.denyPublish {
+ 				t.Errorf("publish Bash PreToolUse entry present = %v; want %v (preToolUse: %v)", publishInstalled, tt.denyPublish, preToolUse)
+ 			}
+-			if !tt.wantAskUserEntry && !tt.denyPublish && !tt.fork && len(preToolUse) != 14 {
+-				t.Errorf("PreToolUse = %v with no denies/marker configured; want only the Agent worktree, python, raw go, shell-edit, computed-rm, sleep, headless claude, adopt takeover, peer grant, tmux and script, session bus, hub tmux server and amend denies and the web hook", preToolUse)
++			if !tt.wantAskUserEntry && !tt.denyPublish && !tt.fork && len(preToolUse) != 15 {
++				t.Errorf("PreToolUse = %v with no denies/marker configured; want only the Agent worktree, python, raw go, shell-edit, computed-rm, sleep, headless claude, adopt takeover, peer grant, tmux and script, session bus, hub tmux server, amend and LLM credit denies and the web hook", preToolUse)
+ 			}
+ 		})
+ 	}
+@@ -644,9 +644,11 @@ func TestBuildSettings_AgentWorktreeGuardAndForkGuard(t *testing.T) {
+ 			// It also installs the adopt takeover, session bus and hub tmux server denies,
+ 			// and every input but one that sets the exemption the tmux and script deny.
+ 			// The rest of the Bash entries are the fork guard.
+-			var bashCommands, pythonCommands, rawGoCommands, shellEditCommands, computedRmCommands, sleepCommands, headlessClaudeCommands, adoptTakeHoldCommands, peerGrantCommands, tmuxScriptCommands, sessionBusCommands, hubTmuxServerCommands, amendCommands []string
++			var bashCommands, pythonCommands, rawGoCommands, shellEditCommands, computedRmCommands, sleepCommands, headlessClaudeCommands, adoptTakeHoldCommands, peerGrantCommands, tmuxScriptCommands, sessionBusCommands, hubTmuxServerCommands, amendCommands, llmCreditCommands []string
+ 			for _, command := range matcherCommands(doc, "Bash") {
+ 				switch {
++				case strings.Contains(command, shellRow(t, "llm-credit").Steer):
++					llmCreditCommands = append(llmCreditCommands, command)
+ 				case strings.Contains(command, shellRow(t, "amend").Steer):
+ 					amendCommands = append(amendCommands, command)
+ 				case strings.Contains(command, shellRow(t, "tmux-script").Steer):
+@@ -712,6 +714,9 @@ func TestBuildSettings_AgentWorktreeGuardAndForkGuard(t *testing.T) {
+ 			if len(amendCommands) != 1 {
+ 				t.Errorf("amend Bash PreToolUse entries = %q; want exactly one (data: %s)", amendCommands, data)
+ 			}
++			if len(llmCreditCommands) != 1 {
++				t.Errorf("LLM credit Bash PreToolUse entries = %q; want exactly one (data: %s)", llmCreditCommands, data)
++			}
+ 			if len(hubTmuxServerCommands) != 1 {
+ 				t.Errorf("hub tmux server Bash PreToolUse entries = %q; want exactly one (data: %s)", hubTmuxServerCommands, data)
+ 			}
+@@ -1138,9 +1143,9 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 		wantRefused bool
+ 		wantErr     bool
+ 	}{
+-		{"SeededRefuseRawReachesSettingsAndNotice", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\n", 14, true, false},
+-		{"ScopelessGateKeyStillLaunchesWithRefuseRaw", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 14, true, false},
+-		{"AbsentGateConfigRendersNoRefuseRawRow", "", 12, false, false},
++		{"SeededRefuseRawReachesSettingsAndNotice", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\n", 15, true, false},
++		{"ScopelessGateKeyStillLaunchesWithRefuseRaw", "slots: 2\nscoper: go\nrefuse_raw: [\"go test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 15, true, false},
++		{"AbsentGateConfigRendersNoRefuseRawRow", "", 13, false, false},
+ 		{"UnparsableGateConfigRefusesBeforeArtifacts", "slots: [\n", 0, false, true},
+ 		{"InvalidRefuseRawBesideAScopelessGateKeyRefusesBeforeArtifacts", "slots: 2\nrefuse_raw: [\"go  test\"]\ngates:\n  harden-live-copies:\n    tiers: [1]\n", 0, false, true}}
+ 	for _, tt := range gateTests {
+diff --git a/internal/shuttleengine/codexengine/hookcmd_test.go b/internal/shuttleengine/codexengine/hookcmd_test.go
+index 49b9bf6dc..a656e181c 100644
+--- a/internal/shuttleengine/codexengine/hookcmd_test.go
++++ b/internal/shuttleengine/codexengine/hookcmd_test.go
+@@ -90,6 +90,8 @@ func guardCases(t *testing.T, guards map[string]shellguard.Row) []hookCase {
+ 		row("computed-rm", "rm .scratch/a", false),
+ 		row("refuse-raw", "go test ./internal/x", true),
+ 		row("publish", "git push origin main", true),
++		row("llm-credit", "git commit -m x -m 'Co-Authored-By: Claude <x@y>'", true),
++		row("llm-credit", "git commit -m x -m 'Co-Authored-By: Ann <x@y>'", false),
+ 	}
+ }
+ 
