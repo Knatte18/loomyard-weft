@@ -1,6 +1,6 @@
 # Show the full hub name on the desktop shortcuts
 
-`launcher-full-names` · Task · enhancement, desktop, dobby · running · Preflight
+`launcher-full-names` · Task · enhancement, desktop, dobby · running · Record-Write
 
 ## Seen
 
