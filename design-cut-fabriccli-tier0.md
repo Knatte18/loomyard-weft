@@ -1,6 +1,6 @@
 # fabriccli: trim the tier0 tests to the guards the package owns
 
-`cut-fabriccli-tier0` · Task · enhancement, fabric · starting · Open-Window
+`cut-fabriccli-tier0` · Task · enhancement, fabric · starting · Seed-IDE
 
 Decision record: [Sketch](decision-cut-fabriccli-tier0.md)
 
