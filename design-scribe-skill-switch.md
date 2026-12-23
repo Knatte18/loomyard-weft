@@ -1,6 +1,6 @@
 # Switch the language presets and hub configs to the new scribe skill names
 
-`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Drift-Baseline
+`scribe-skill-switch` · Task · enhancement, profiles, reconcile, stencil, docs · running · Drift-Await
 
 Depends on: `scr:skills-new-texts`
 
