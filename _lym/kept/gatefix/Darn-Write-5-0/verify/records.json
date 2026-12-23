@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e76c8a60dc7fbeca15b9dff11bd8dde4",
+    "sessionId": "c7914042-ebb5-4d78-b6e5-8033a22af48f",
+    "engine": "claude",
+    "spawnedAt": "2026-12-23T14:19:33Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/merge-in-landing-old-commit/.lym/shuttle/987610168cc8c939122d7cb01cb28b19",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/merge-in-landing-old-commit/.lym/shuttle/987610168cc8c939122d7cb01cb28b19/events.jsonl",
+    "eventsOffset": 2244,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/merge-in-landing-old-commit/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/merge-in-landing-old-commit/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-23T14:22:23Z",
+    "verdict": "passed"
+  }
+]
