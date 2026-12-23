@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:20:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:22:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 stop-question-stale
+
+- 12-23 20:22 board-write by operator: removed T11 stop-question-stale
+- 12-23 19:54 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: released, status draft → none, because Triage release of the darn task made from note stop-question-stale
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
+- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
+- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## peer-join-and-roles
 
@@ -55,14 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
 - 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
 - 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
-
-## stop-question-stale
-
-- 12-23 19:54 run-start by ly:DOBBY: started the run's first pass
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: released, status draft → none, because Triage release of the darn task made from note stop-question-stale
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: depends_on, because Wait named by the triage listing for note stop-question-stale over shared paths
-- 12-23 19:47 board-write by ly:triage: changed T11 stop-question-stale: handle B2 → T11, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because Triage of note stop-question-stale: a bug note becomes a darn task of profile light; its packages are apart from the other listed note
-- 12-23 19:46 board-write by ly:orch: created B2 stop-question-stale (note), because second lym fault seen in the same tenter stop, reported by ten:orch and confirmed in the relay forwards
 
 ## T27 cut-landing-pr-config
 
