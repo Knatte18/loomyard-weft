@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:26:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:26:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## retro-reads-every-account
@@ -529,6 +529,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:26 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; changed T3 secret-files-in-code-commits: depends_on; changed T2 retro-reads-every-account: depends_on; changed T6 code-review-skips-description: depends_on; removed T20 cut-fabriccore-push-merge; removed T9 remove-webster
 - 12-23 17:07 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 17:06 board-write by operator: changed T29 farm-starts-own-server: depends_on; removed T10 deploy-gate-before-install
 - 12-23 16:58 board-write by operator: changed T3 secret-files-in-code-commits: depends_on; removed T23 cut-fabriccli-flows
