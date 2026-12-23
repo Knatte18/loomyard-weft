@@ -1,6 +1,6 @@
 # landingshed: trim the gate, fixer, batch, queue and parent lock tests
 
-`cut-landing-gate-queue` · Task · enhancement, landing · running · Describe
+`cut-landing-gate-queue` · Task · enhancement, landing · running · PR-Review
 
 Decision record: [Sketch](decision-cut-landing-gate-queue.md)
 
