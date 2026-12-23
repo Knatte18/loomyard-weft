@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:54:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:54:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:54 settle by ly:RELAY: handed question #11191 on to ly:orch, because the answerer escalated: The asker says it resolved the conflict in the parent's mid-merge of main (7e06b0e0b) into the gate-outputs-agents-guess-at worktree, and asks the parent to stage only internal/loomcli/wiring.go, finish the merge and then tell it to rerun the gate. The board entry and the decision record (Goal only; Scope, Decisions and Constraints are empty, and there is no plan) say nothing about this merge, and finishing it and messaging the asker are steps that change the run, which the answerer cannot take, so this is a case of doubt for the orch. It is not an operator-only step. Read-only check at the time of this verdict: the merge is still open, and internal/loomcli/wiring.go is its only unmerged path. The asker reports go build and go vet passing on the packages it names, and that it staged and committed nothing and ran no gate. It also reports an edit to _lym/landing/summary.md (dropped the mention of Webster's index), which is outside the merge's index.
 - 12-23 17:54 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:54 settle by ly:RELAY: started an answerer for question #11191 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:53 settle by ly:RELAY: relayed ly:orch's answer to question #11182 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
