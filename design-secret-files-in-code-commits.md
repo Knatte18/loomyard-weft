@@ -1,6 +1,6 @@
 # Refuse the push of a task branch that adds a secret file
 
-`secret-files-in-code-commits` · Note · enhancement, fabric
+`secret-files-in-code-commits` · Task · enhancement, fabric · draft
 
 Depends on: [`remove-webster`](design-remove-webster.md)
 
@@ -19,3 +19,8 @@ The refusal names the commit and the file, and stops the run for its parent.
 Reuse the matcher and the read of added paths that `remove-webster` keeps.
 Where the push check covers a batch's commits too, the batch's own check goes.
 One test through an existing push flow is enough.
+
+## To check
+
+Agents may also push their own worktree's commits with plain `git push`, which a check inside lym's push paths does not see.
+Cover that way to origin too, or report to the parent that it stays open.
