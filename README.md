@@ -108,7 +108,7 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | T26 |  |  | 8h<br>40m | landing |
 
-## [P0 Root: entries under no project](project-root.md) (12)
+## [P0 Root: entries under no project](project-root.md) (13)
 
 Owner `neve`
 
@@ -140,10 +140,11 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T32 | **Name the scribe Rust skills in the Rust preset**<br>• Scribe now ships rust-code and rust-testing, and the Rust preset names no skills | [`rust-preset-skills`](design-rust-preset-skills.md) | darn · light | T5<br>T28<br>T29<br>T30<br>T31 |  |  | 2h<br>1h | profiles, docs |
 
-### Draft (1)
+### Draft (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | `draft` **Run the release gate before a deploy installs anything**<br>• A deploy installs lym first and tests it after, so a red release gate leaves this machine on an unsigned lym that the farm refuses. Test first, then install and sign. | [`deploy-gate-before-install`](design-deploy-gate-before-install.md) | darn · light |  |  |  | 0m<br>0m | deploy, gate, farm |
 | T33 | `draft` **Flag comment blocks that are too long or name another package**<br>• Two new findings in lym loom lint-comments, so comments that go stale are stopped before they land | [`lint-comment-length-and-names`](design-lint-comment-length-and-names.md) | darn · solid |  |  |  | 1h<br>1h | lint |
 
 ### Operator steps (1)
