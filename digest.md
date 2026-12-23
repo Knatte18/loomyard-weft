@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:00:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:01:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 machine-start-fa-followup-a9db22
+
+- 12-23 14:01 board-write by ly:orch: removed T9 machine-start-fa-followup-a9db22, because The operator approved dropping it (2026-12-23): the first part of the peer-one-opt-in split replaces what it asks for, in the same files
 
 ## E2 rust-preset-skills
 
