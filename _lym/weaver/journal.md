@@ -43,3 +43,19 @@ Reads:
 - `internal/peercli/slots.go`: `lym peer slots <count>` sets the pool.
 - `internal/peercli/cli_test.go`: TestPeerVerbs drives the peer verbs through a harness; the package's test count is budgeted.
 - `lymnet/testkit/farmkit/probes.go`: PeerPolicy(slots) is the policy of the kit's peer over a pool of slots.
+
+## Batch 04-join-with-a-role, attempt 1
+
+`peerengine.Join(dirs, JoinRequest)` records the join; the pure `Record.Joining(request)` gives the same record and the
+dropped peer names without storing, and holds the refusal of a name that is not linked. `peercli` words the role in
+`roleText` and `readyMachine` (start.go) is the shared start step, with `outputErrWith` for its refusals.
+The farmkit `restart` recording is not captured from a run: its source line says it is taken from systemctl(1),
+since capturing it needs a throwaway user unit. No tier3 contract test covers it.
+The doc.go files of creelcli and creelengine held nothing about the join verb and are unchanged.
+
+Reads:
+- `lymnet/peerengine/join.go`: FarmFor, JoinRequest, JoinResult, Record.Farms, Record.FarmsFor, Record.Joining and Join
+- `lymnet/peerengine/record.go` lines 50-120: Peer with Farmed and TrustOrch, and Record with Joined, Send and FarmAll
+- `internal/peercli/join.go`: joinRequest, runJoin, recordJoin, restartPeerService, joinText and roleText
+- `internal/peercli/join_test.go`: the harness helpers join and linkSeptim, and TestPeerJoin's rows
+- `internal/peercli/cli.go`: deps, productionDeps, the join command and joinRequestOf

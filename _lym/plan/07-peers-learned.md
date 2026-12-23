@@ -34,7 +34,7 @@
 - `lymnet/peerengine_test#TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps`
 - `lymnet/peerengine_test#offeredKey`
 - `lymnet/peerengine_test#TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`
-- `plan:lymnet/peerengine#Join`
+- `lymnet/peerengine#Join`
 - `lymnet/farmwire#PeerLink`
 - `lymnet/farmwire#PeerOffer`
 - `lymnet/farmwire/doc.go`

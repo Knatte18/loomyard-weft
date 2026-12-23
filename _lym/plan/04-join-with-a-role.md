@@ -2,17 +2,17 @@
 
 **Create:**
 - `lymnet/peerengine/join.go`
-- `plan:lymnet/peerengine#JoinRequest` -> `type JoinRequest struct`
-- `plan:lymnet/peerengine#FarmFor` -> `type FarmFor struct`
-- `plan:lymnet/peerengine#JoinResult` -> `type JoinResult struct`
-- `plan:lymnet/peerengine#Join` -> `func Join(dirs Dirs, request JoinRequest) (JoinResult, error)`
-- `plan:lymnet/peerengine#Record.Farms` -> `func (r Record) Farms() bool`
-- `plan:lymnet/peerengine#Record.FarmsFor` -> `func (r Record) FarmsFor(peer string) bool`
-- `plan:lymnet/farmserve#UserUnits.Restart` -> `func (u UserUnits) Restart(ctx context.Context, name string) error`
-- `plan:lymnet/farmserve#UnitStarts.RestartPeerService` -> `func (s UnitStarts) RestartPeerService(ctx context.Context) (StartOutcome, error)`
-- `plan:internal/peercli#joinRequest` -> `type joinRequest struct`
-- `plan:internal/peercli#readyMachine` -> `func readyMachine(ctx context.Context, d deps, dirs peerengine.Dirs, sshPort string) (map[string]any, error)`
-- `plan:internal/peercli#roleText` -> `func roleText(record peerengine.Record) string`
+- `lymnet/peerengine#JoinRequest`
+- `lymnet/peerengine#FarmFor`
+- `lymnet/peerengine#JoinResult`
+- `lymnet/peerengine#Join`
+- `lymnet/peerengine#Record.Farms`
+- `lymnet/peerengine#Record.FarmsFor`
+- `lymnet/farmserve#UserUnits.Restart`
+- `lymnet/farmserve#UnitStarts.RestartPeerService`
+- `internal/peercli#joinRequest`
+- `internal/peercli#readyMachine`
+- `internal/peercli#roleText`
 
 **Edit:**
 - `lymnet/peerengine#Record`

@@ -9,8 +9,8 @@
 - `plan:internal/peercli#slackMachines` -> `func slackMachines() ([]string, error)`
 
 **Edit:**
-- `plan:lymnet/peerengine#JoinRequest`
-- `plan:lymnet/peerengine#Join`
+- `lymnet/peerengine#JoinRequest`
+- `lymnet/peerengine#Join`
 - `lymnet/peerengine#SetupRecord`
 - `lymnet/peerengine#PeerSetupRevision`
 - `lymnet/peerengine#LackingRootSteps`

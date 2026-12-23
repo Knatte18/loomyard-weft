@@ -48,7 +48,7 @@
 - `internal/peercli#deps`
 - `internal/peercli#productionDeps`
 - `internal/peercli#runJoin`
-- `plan:internal/peercli#readyMachine`
+- `internal/peercli#readyMachine`
 - `internal/peercli#runList`
 - `internal/peercli/doc.go`
 - `internal/peercli#newHarness`
