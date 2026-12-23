@@ -1,6 +1,6 @@
 # Flag comment blocks that are too long or name another package
 
-`lint-comment-length-and-names` · Note · enhancement, lint
+`lint-comment-length-and-names` · Task · enhancement, lint · draft
 
 ## What was seen
 
