@@ -1,0 +1,367 @@
+diff --git a/README.md b/README.md
+index 3eab43882..38de04895 100644
+--- a/README.md
++++ b/README.md
+@@ -100,6 +100,8 @@ and the run waits until you approve or merge it, whatever the autonomy.
+ An agent session in the task's window answers your comments meanwhile.
+ The `beam.pull_request` setting can instead be `off`, with no pull request unless GitHub's branch rules require one,
+ or `trail`, which squash-merges one at once with no review.
++A new beam starts with `off` in its own `beam.yaml`, whatever its parent has set;
++`lym config beam --set pull_request=<value>` in the beam's worktree changes it for the beam's own landing and for the tasks started after that.
+ 
+ ### Recipes
+ 
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 08644d35b..523714602 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -17,6 +17,17 @@ Make one, only as the `project-or-wide` row gives you, from the prime or, for a
+    `--anchor <dir>` gives the beam its own anchor, a path relative to the code repo root, tracked in the commit the beam forks from;
+    without the flag the beam inherits its parent's anchor.
+ 
++A new beam starts with `beam.pull_request: off` in its own `beam.yaml`, whatever its parent or the prime has set,
++so its tasks land with no pull request unless GitHub's rules for the beam's branch require one.
++Set another value only on the operator's word, with `lym config beam --set pull_request=<value>` in the beam's worktree,
++once its Beam-Up row is done: a value set before that is overwritten.
++The beam's own landing reads the new value.
++Among its tasks it reaches only those started after it, since a task's worktree forks the beam's `beam.yaml`.
++For a task already running, run the same command in that task's worktree.
++When that task's `run_settings` or run profile set the key, add `--layer local`: the local file holds that value and wins.
++A `beam.pull_request` in the `run_settings` of a grouping project under the beam loses to that forked value too,
++so set it in the task's own `run_settings` before the task starts.
++
+ A release never makes a beam.
+ The beam's orch appears only once the beam's run reaches its Beam-Up row, later than the create.
+ `lym beam start <slug>` brings an existing beam's dobby and orch back up;
+diff --git a/docs/overview.md b/docs/overview.md
+index e5646ba35..b2f595d10 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1025,7 +1025,7 @@ User-facing modules each get one `lym <module>` namespace:
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+ - **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam root-drive <slug>`, which makes a self-driven beam root-driven again, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, `lym beam status`, from the prime and from any beam, `lym beam autonomy`, which prints the worktree's `beam.autonomy` level beside the settlement table's action rows, from the prime and from any beam, `lym beam chase-wait <slug> <stall-key> --until <time>`, by which the orch answers a `[dobby chase]` with a wait that keeps that stall quiet until the time, and the hidden `lym beam dobby` and `lym beam autonomy-set`, which a click on an autonomy button on reed's status bar runs).
+-  Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
++  Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up sets `beam.pull_request: off` in the new beam's own `beam.yaml`, whatever its parent has set, and marks it.
+   Its envelope names how the beam gets an orch of its own: for a root-driven beam `lym adopt <slug>` and then `lym beam start <slug>`, and for a self-driven beam that is up with its orch down `lym beam start <slug>` alone.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 6d4efee84..d7ae83139 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -745,11 +745,13 @@ func createCmd() *cobra.Command {
+ 		Long: `Turns the board's project entry <slug> into a beam. Make the
+ project first with "lym board upsert".
+ 
+-It runs from the beam's parent worktree, the prime or the parent beam of a nested
+-beam, and refuses elsewhere naming that worktree's path and the same command there.
++It runs from the beam's parent worktree, the prime or a nested beam's parent beam,
++and refuses elsewhere naming that path and the same command there.
+ 
+-Steps, in order, each skipped when its result is already there, so a re-run
+-finishes a stopped create:
++A new beam starts with beam.pull_request off, whatever its parent sets.
++
++Steps, in order, each skipped when its result is there, so a re-run finishes a
++stopped create:
+   1. claim the root for this machine when the board records no root owner
+   2. record this machine as the project's owner with the beam flag and the pawl recipe
+   3. start the beam's pawl run as a detached first pass, which its parent's dobby
+@@ -763,8 +765,8 @@ naming "lym batten cleanup --apply", until the parent's dobby removes it.
+ A pawl run in flight is reported live and starts nothing. A first pass a covering
+ pause refused leaves no run, and the same "lym beam create <slug> [--anchor <dir>]"
+ after the lift starts it. A flagged beam left by a first pass that died takes the same
+---anchor again, since its anchor reached no run record. Dobby never starts a beam
+-project, so only this verb or a hand pass starts or resumes its run.
++--anchor again. Dobby never starts a beam project, so only this verb or a hand pass
++starts or resumes its run.
+ 
+ With --anchor <dir> the new pair takes <dir> of the code checkout as its anchor
+ instead of its parent's; the directory must be tracked in the commit the beam forks
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 02d63a53f..db3fb032a 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -78,6 +78,8 @@
+ // A done run whose pair is gone is cleared by `battencli.ClearMotifRun` when its child ran the motif recipe;
+ // any other done run is refused, naming `lym batten cleanup --apply`.
+ // The verb makes, marks and pushes no pair itself: the run's Worktree-Create, Record-Write and Beam-Up do.
++// A new beam starts with `beam.pull_request: off` in its own beam.yaml, whatever its parent has set.
++// Beam-Up writes it once, so a value set on the beam later stays.
+ // `--anchor <dir>` is recorded in the run's seed on the first pass only, and a resume keeps it.
+ // Dobby never starts a beam project; only this verb or a hand pass starts or resumes its run.
+ // The beam flag is written first so a member started mid-create resumes into the beam instead of forking from the prime.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 06b03cae6..70d391478 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -872,8 +872,8 @@ func (fz *Finalize) readConfigBeforeMerge() {
+ // Nor are beam.autonomy, beam.orch_wake_batched, beam.report_batch_min and any beam.autonomy_cells entry.
+ // Nor are the beam.triage_, beam.piecer and beam.answerer keys.
+ // Each is the worktree's own setting, so a child's value is never meant for its parent.
+-// A beam's landing also leaves out beam.account and beam.task_account, which a new beam drops before its first mark,
+-// and every key neither the fork point nor the parent holds, such as beam.pull_request:
++// A beam's landing also leaves out beam.account, beam.task_account and beam.pull_request, a new beam's start settings,
++// and every key neither the fork point nor the parent holds:
+ // the beam's own worktree set each, so none is meant for the parent.
+ // Finalize never carries those files, so the notice tells the orchestrator to re-apply each change meant for the parent.
+ // A read or parse failure is logged and reported in the notice instead of stopping the landing.
+@@ -897,7 +897,7 @@ func (fz *Finalize) configChangeNotice() string {
+ 	unnamedBeamKeys := []string{beamsetting.AutonomyKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey, beamsetting.TriageQuietMinKey, beamsetting.TriageBatchMinKey, beamsetting.TriageBatchCountKey, beamsetting.OrchWakeBatchedKey, beamsetting.ReportBatchMinKey, beamsetting.PiecerKey, beamsetting.PiecerTimeoutMinKey, beamsetting.TriageAgentKey, beamsetting.TriageAgentTimeoutMinKey, beamsetting.AnswererKey, beamsetting.AnswererTimeoutMinKey}
+ 	beamLanding := fz.deps.PullRequest.BeamRecord != nil
+ 	if beamLanding {
+-		unnamedBeamKeys = append(unnamedBeamKeys, beamsetting.AccountKey, beamsetting.TaskAccountKey)
++		unnamedBeamKeys = append(unnamedBeamKeys, beamsetting.AccountKey, beamsetting.TaskAccountKey, beamsetting.PullRequestKey)
+ 	}
+ 
+ 	var keyed, unread []string
+diff --git a/internal/landingshed/finalize_test.go b/internal/landingshed/finalize_test.go
+index 3098d7e39..58068a3ce 100644
+--- a/internal/landingshed/finalize_test.go
++++ b/internal/landingshed/finalize_test.go
+@@ -234,9 +234,9 @@ func TestFinalize_ConfigChangeNotice(t *testing.T) {
+ 		Files: []string{"beam.yaml"}, Base: "base111", Tip: "tip222", ParentTip: "parent333",
+ 		Contents: map[string]fabriclayout.ConfigFileContents{
+ 			"beam.yaml": {
+-				Base:   []byte("account: A\nautonomy: off\ntask_account: B\n"),
+-				Tip:    []byte("autonomy: halts\n"),
+-				Parent: []byte("account: A\nautonomy: off\ntask_account: B\n"),
++				Base:   []byte("account: A\nautonomy: off\npull_request: trail\ntask_account: B\n"),
++				Tip:    []byte("autonomy: halts\npull_request: off\n"),
++				Parent: []byte("account: A\nautonomy: off\npull_request: trail\ntask_account: B\n"),
+ 			},
+ 		},
+ 	}
+@@ -307,16 +307,16 @@ func TestFinalize_ConfigChangeNotice(t *testing.T) {
+ 			wantOutcome: shedengine.Done,
+ 		},
+ 		{
+-			name:        "a beam's landing whose beam.yaml changes only autonomy and the two account keys queues none",
++			name:        "a beam's landing whose beam.yaml changes only autonomy, pull_request and the two account keys queues none",
+ 			changes:     ownKeysOnly,
+ 			beam:        true,
+ 			wantOutcome: shedengine.Done,
+ 		},
+ 		{
+-			name:            "a task's landing names the two account keys its beam.yaml changes, and not autonomy",
++			name:            "a task's landing names pull_request and the two account keys its beam.yaml changes, and not autonomy",
+ 			changes:         ownKeysOnly,
+ 			wantOutcome:     shedengine.Done,
+-			wantInNotice:    []string{"beam.account: base A, tip absent, parent A", "beam.task_account: base B, tip absent, parent B"},
++			wantInNotice:    []string{"beam.account: base A, tip absent, parent A", "beam.pull_request: base trail, tip off, parent trail", "beam.task_account: base B, tip absent, parent B"},
+ 			wantNotInNotice: []string{"autonomy"},
+ 		},
+ 		{
+diff --git a/internal/loomcli/pawlwiring.go b/internal/loomcli/pawlwiring.go
+index e9b8e56a1..38ad06ce9 100644
+--- a/internal/loomcli/pawlwiring.go
++++ b/internal/loomcli/pawlwiring.go
+@@ -1,5 +1,5 @@
+ // pawlwiring.go holds the wiring only a pawl run needs: the seams of Beam-Up, Beam-Await and Beam-Down over the hub;
+-// the drop of the accounts a new beam's beam.yaml forked with;
++// the settings a new beam's beam.yaml starts with;
+ // the notice of Beam-Up's warnings; the landing re-check Beam-Await runs;
+ // and the blocker read that backstops the land check.
+ 
+@@ -29,6 +29,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ // pawlProgram is the program name the pawl rows sign their notices to the beam's orch with.
+@@ -100,7 +101,7 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 			if err != nil {
+ 				return err
+ 			}
+-			if err := dropForkedAccounts(hub, location, slug); err != nil {
++			if err := writeNewBeamSettings(hub, location, slug); err != nil {
+ 				return err
+ 			}
+ 			_, err = fabricengine.MarkBeam(fabricengine.NewMutations(""), hub, slug)
+@@ -268,19 +269,13 @@ func landingDobbyStartCommand(prime *lymcwd.Location, slug string) string {
+ 	return loomcore.LandingDobbyStartCommand(worktree, prime.WorktreeName)
+ }
+ 
+-// dropForkedAccounts removes beam.account and beam.task_account from a new beam's worktree beam.yaml.
+-// It acts on the beam slug at location while the pair is not yet marked a beam,
+-// and it commits the removal on its records branch.
+-// Such a pair has its file committed even when no key is left to drop,
+-// so a removal whose commit failed is committed by the next call.
+-// A new beam's records branch forks from its parent's, so the file holds the parent's own values of both keys.
+-// Kept, they would hold the beam on those values, where a beam that sets neither follows the account set above it.
+-// A marked pair is left as it is, since the keys its file holds are its own.
+-// A value set in the unmarked pair is dropped as well, since a copy cannot be told from it;
+-// that can happen only while the setup before the first mark is halted.
+-// A key the worktree's local file holds is left too: that file wins over the worktree file.
+-// A pair with no origin record is left to the mark, which refuses it.
+-func dropForkedAccounts(hub, location *lymcwd.Location, slug string) error {
++// writeNewBeamSettings gives a new beam's tracked beam.yaml the settings a beam starts with, and commits the file.
++// It sets beam.pull_request to off and removes beam.account and beam.task_account, whatever values the file forked with.
++// It acts on the beam slug at location only while the pair is not yet marked a beam;
++// a marked pair, or one with no origin record, is left as it is.
++// A value set in the unmarked pair is replaced as well.
++// A key the worktree's local file holds is left, and wins over the tracked file.
++func writeNewBeamSettings(hub, location *lymcwd.Location, slug string) error {
+ 	origin, found, err := fabricengine.ReadOriginFor(hub, slug)
+ 	if err != nil {
+ 		return err
+@@ -305,19 +300,16 @@ func dropForkedAccounts(hub, location *lymcwd.Location, slug string) error {
+ 			return fmt.Errorf("drop the accounts the beam %s forked with: %w", slug, err)
+ 		}
+ 	}
+-	// Git refuses a commit of a path that matches nothing, as in a beam that holds no beam.yaml.
+-	present, err := fabricengine.AnchoredPathHasContent(location, configengine.ConfigFileRel(beamsetting.Module))
+-	if err != nil {
+-		return fmt.Errorf("look for the beam.yaml of the beam %s: %w", slug, err)
+-	}
+-	if !present {
+-		return nil
++	pullRequestOff := []yamlengine.KV{{Key: beamsetting.PullRequestKey, Value: beamsetting.PullRequestOff}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(location), dobbyengine.ConfigSpec(), configengine.LayerWorktree, pullRequestOff); err != nil {
++		return fmt.Errorf("set %s to %s in the beam %s: %w",
++			configengine.KeyName(beamsetting.Module, beamsetting.PullRequestKey), beamsetting.PullRequestOff, slug, err)
+ 	}
+-	// The subject names the file's state and no removal, since this call may have removed nothing.
+-	subject := loomcore.BeamYamlWithoutForkedAccountsSubject(slug)
++	// An earlier call may have written the file and failed to commit it, so this commits even when nothing changed.
++	subject := loomcore.NewBeamSettingsSubject(slug)
+ 	if _, _, err := fabricengine.CommitRecordsPaths(fabricengine.NewMutations(""), fabricengine.RecordsWorktree(location), location.AnchorRel,
+ 		[]string{configengine.ConfigFileRel(beamsetting.Module)}, subject, fabricengine.SyncOptions{}); err != nil {
+-		return fmt.Errorf("commit the drop of the accounts the beam %s forked with: %w", slug, err)
++		return fmt.Errorf("commit the start settings of the beam %s: %w", slug, err)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/loomcli/recordsfamily_beam_test.go b/internal/loomcli/recordsfamily_beam_test.go
+index f343a555a..753a8c046 100644
+--- a/internal/loomcli/recordsfamily_beam_test.go
++++ b/internal/loomcli/recordsfamily_beam_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/pawlengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ const (
+@@ -28,9 +29,9 @@ const (
+ 
+ // TestRecordsFamily_BeamPairClosuresWriteTheirRecords drives the pawl run's production closures.
+ // They run over one copy of the beam hub, whose beam testBeam sees a hub with no beam config of its own.
+-// The copy then gets a hub beam config that sets both account keys and max_runs.
++// The copy then gets a hub beam config that sets both account keys, pull_request and max_runs.
+ // It also gets the pair recordsMarkedPair, which forks holding that config.
+-// The beam mark drops the accounts the beam forked with and commits the drop.
++// The beam mark drops the accounts the beam forked with, turns its pull requests off and commits both.
+ // The landing record seams read and drop the recorded pull request and commit the landing directory.
+ // Each step works on a pair of its own, so the steps share the hub and not a pair's state.
+ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+@@ -38,7 +39,7 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	h := copyHubTemplate(t, beamHubRegistration)
+-	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\nmax_runs: 3\n"})
++	hubforge.SeedConfig(t, h, map[string]string{beamsetting.Module: "account: A\ntask_account: B\npull_request: trail\nmax_runs: 3\n"})
+ 	hubforge.AddPair(t, h, recordsMarkedPair)
+ 	resolve := func(t *testing.T, slug string) *lymcwd.Location {
+ 		t.Helper()
+@@ -51,8 +52,9 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 
+ 	// The first mark of a new beam keeps neither account key its parent's beam.yaml set.
+ 	// It follows the account set above it.
+-	// Its other keys stay, and the drop is committed.
+-	t.Run("MarkBeamDropsTheAccountsTheBeamForkedWith", func(t *testing.T) {
++	// Its pull_request is off whatever its parent set, its other keys stay, and the file is committed.
++	// A pull_request set on the marked beam survives a second call, as a resumed run makes.
++	t.Run("MarkBeamGivesANewBeamItsStartSettingsOnce", func(t *testing.T) {
+ 		beam := resolve(t, recordsMarkedPair)
+ 		anchor := beam.AnchorPath()
+ 		deps, err := pawlDeps(beam, recordsMarkedPair)
+@@ -72,9 +74,26 @@ func TestRecordsFamily_BeamPairClosuresWriteTheirRecords(t *testing.T) {
+ 		if value, _, set, err := configengine.TopLevelValue(configengine.Dirs{Anchor: anchor}, dobbyengine.ConfigSpec(), dobbyengine.MaxRunsKey); err != nil || !set || value != 3 {
+ 			t.Errorf("TopLevelValue(%s, %s) = %v, set %v, %v after the first mark; want 3 kept", recordsMarkedPair, dobbyengine.MaxRunsKey, value, set, err)
+ 		}
++		requirePullRequest := func(when, want string) {
++			t.Helper()
++			value, _, set, err := configengine.TopLevelValue(configengine.Dirs{Anchor: anchor}, dobbyengine.ConfigSpec(), beamsetting.PullRequestKey)
++			if err != nil || !set || value != want {
++				t.Errorf("TopLevelValue(%s, %s) = %v, set %v, %v after %s; want %s", recordsMarkedPair, beamsetting.PullRequestKey, value, set, err, when, want)
++			}
++		}
++		requirePullRequest("the first mark", "off")
+ 		if got := gitkit.Git(t, fabricengine.RecordsWorktree(beam), "status", "--porcelain"); got != "" {
+-			t.Errorf("records status = %q after the first mark; want the drop committed", got)
++			t.Errorf("records status = %q after the first mark; want the start settings committed", got)
++		}
++
++		review := []yamlengine.KV{{Key: beamsetting.PullRequestKey, Value: "review"}}
++		if _, err := configengine.Set(fabricengine.ConfigDirs(beam), dobbyengine.ConfigSpec(), configengine.LayerWorktree, review); err != nil {
++			t.Fatalf("set %s on the marked beam: %v", beamsetting.PullRequestKey, err)
++		}
++		if err := deps.MarkBeam(); err != nil {
++			t.Fatalf("second MarkBeam() error = %v; want nil", err)
+ 		}
++		requirePullRequest("a second call on the marked beam", "review")
+ 	})
+ 
+ 	// The read seam names the pull request the landing record holds.
+diff --git a/internal/loomcore/runnotices.go b/internal/loomcore/runnotices.go
+index e1d5e75d0..b3667bcfe 100644
+--- a/internal/loomcore/runnotices.go
++++ b/internal/loomcore/runnotices.go
+@@ -52,11 +52,9 @@ func DropLandedPullRequestSubject(slug string) string {
+ 	return fmt.Sprintf("loom: drop the landed pull request from the landing record of %s", slug)
+ }
+ 
+-// BeamYamlWithoutForkedAccountsSubject returns the subject of the commit of a new beam's beam.yaml.
+-// The file is committed without the accounts it forked with.
+-// It names the file's state and no removal, since the commit may follow a call that removed nothing.
+-func BeamYamlWithoutForkedAccountsSubject(slug string) string {
+-	return fmt.Sprintf("loom: commit the beam.yaml of the new beam %s without the accounts it forked with", slug)
++// NewBeamSettingsSubject returns the subject of the commit of the beam.yaml the new beam slug starts with.
++func NewBeamSettingsSubject(slug string) string {
++	return fmt.Sprintf("loom: commit the start settings of the new beam %s in its beam.yaml", slug)
+ }
+ 
+ // ParentNoticeLine returns line prefixed with the run slug, since the orch reads the notices of every run of the hub.
+diff --git a/internal/loomcore/runnotices_test.go b/internal/loomcore/runnotices_test.go
+index 542150134..cd794f7c8 100644
+--- a/internal/loomcore/runnotices_test.go
++++ b/internal/loomcore/runnotices_test.go
+@@ -48,7 +48,7 @@ func TestNamedSubjectsAndNoticePrefix(t *testing.T) {
+ 		want string
+ 	}{
+ 		{"DropLandedPullRequest", loomcore.DropLandedPullRequestSubject("b1"), "loom: drop the landed pull request from the landing record of b1"},
+-		{"BeamYamlWithoutForkedAccounts", loomcore.BeamYamlWithoutForkedAccountsSubject("b1"), "loom: commit the beam.yaml of the new beam b1 without the accounts it forked with"},
++		{"NewBeamSettings", loomcore.NewBeamSettingsSubject("b1"), "loom: commit the start settings of the new beam b1 in its beam.yaml"},
+ 		{"ParentNoticeNamesTheRun", loomcore.ParentNoticeLine("s1", "the plan is ready"), "loom s1: the plan is ready"},
+ 	}
+ 	for _, tt := range tests {
+diff --git a/internal/pawlengine/deps.go b/internal/pawlengine/deps.go
+index 08b39bc42..00110d875 100644
+--- a/internal/pawlengine/deps.go
++++ b/internal/pawlengine/deps.go
+@@ -33,6 +33,7 @@ type Deps struct {
+ 	OwnedElsewhere func() (bool, error)
+ 	// MarkBeam marks the pair a beam; it is a no-op on a marked pair.
+ 	// Before the first mark it drops the account keys the pair's beam.yaml forked with from its parent's.
++	// It also sets beam.pull_request to off there.
+ 	MarkBeam func() error
+ 	// SpawnPush starts the beam's push.
+ 	SpawnPush func() error
+diff --git a/internal/pawlengine/doc.go b/internal/pawlengine/doc.go
+index a8e5778a5..2afe8e4c8 100644
+--- a/internal/pawlengine/doc.go
++++ b/internal/pawlengine/doc.go
+@@ -12,6 +12,8 @@
+ // Beam-Up marks the pair a beam, spawns its push and regenerates the hub workspace.
+ // Before the first mark, the pair's beam.yaml drops the beam.account and beam.task_account it forked with,
+ // so a new beam follows the account set above it until one is set for it.
++// The file also gets beam.pull_request off then, whatever it forked with,
++// so a new beam's tasks land with no pull request until another value is set for it.
+ // It removes a land request and the await marker a run before left, and runs the beam steps, each idempotent.
+ // Once the beam's dobby and orch are up, Beam-Up hands the beam's Sketch and proposal to the orch, once.
+ // The hand-off marker records that it is settled, and Beam-Up never removes it.
