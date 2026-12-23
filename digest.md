@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:34:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:34:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 17:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation: the one open BLOCKING entry, join-parts-slot-wait-per-part (F8), is not deferred by the fixer report, the accept is closed and the segment's continue is open, so one more round checks the fix.
 - 12-23 16:43 run-start by ly:DOBBY: started the run's first pass
 
