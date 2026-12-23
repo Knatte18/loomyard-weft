@@ -1,6 +1,6 @@
 # Recover a stalled hosted pusher inside the dobby
 
-`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric · running · Darn-Write
+`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric · running · Drift-Verify
 
 Since pushers run on goroutines of the dobby, a takeover never ends a stalled hosted holder, and no goroutine stacks of it are kept. Before this change, a stalled pusher process was ended and its stacks kept after an hour. This run accepted the gap: the lock frees only when the dobby restarts. The work: the host keeps a per-target cancel function and a stack dump hook. When the in_process holder record names the same process, endHolder writes runtime.Stack of all goroutines to the stalled stderr file and cancels that target's context before it tries the lock again. A takeover from another process still refuses. First check that every blocking call on the pusher's path honours context cancellation.
 
