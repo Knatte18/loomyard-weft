@@ -1,6 +1,6 @@
 # Run the release gate before a deploy installs anything
 
-`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · starting · Open-Window
+`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · starting · Seed-IDE
 
 # Run the release gate before a deploy installs anything
 
