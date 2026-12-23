@@ -31,3 +31,9 @@ so a second merge-in task ran with an empty diff only to let the beam close.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-da54ba -->
+- Ruled by arbiter on 2026-12-23, on finding F4, at round 1 at Code-Bouncer of run beam-ready-own-squash-merge: Accept the gap: a beam whose recorded pull request is still open lands by the merge of that pull request on GitHub, even when its tree already equals the parent's, and the code stays as it is.
+<!-- /lym:ruling arbiter-r1-da54ba -->
