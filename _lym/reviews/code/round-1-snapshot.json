@@ -15,5 +15,6 @@
       "title": "D12 measurement calls allowed; the entry's 'Changes to D2' apply",
       "digest": "a4b3222c9d37edc913f7e20a276d707c7e9786bb723891fc68e96dcffec49850"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
