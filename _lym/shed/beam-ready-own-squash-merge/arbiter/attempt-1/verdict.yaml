@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  The stop is a `decision` escalation at round 1 with one decision finding, F4, and no refusal named.
+  The board entry does not settle F4: it asks that an equal tree lands without another merge, and says nothing of a recorded pull request that is still open.
+  I ruled to accept the gap. Building it would add a step the entry does not ask for, closing an open pull request on GitHub.
+  Read from the code, the present path completes: `recordedBeamLanding` marks the open pull request to merge, and `mergeOnGitHub` merges it and fast-forwards the parent pair.
+  `lym beam ready` still asks for no merge-in there, since merging such a parent changes nothing in the beam.
+  F1, the round's one BLOCKING finding, is verified closed in round-1-verification.md, and I read its parent check and base check in the code.
+  The fixer reports every other finding fixed, with none deferred, disputed or handed over.
+  The last gate call, `code-burler-fix` at 17:09, had no failed test.
+  The ruling leaves the fixer no work, so I accepted the round instead of continuing it. No review round has therefore read the round's fixes beyond the fixer's self-check and the verification of F1.
+  One small error stays in the code, which I did not fix because the stop does not need it: the comment on `judgeParentMerged` in internal/beamcli/land.go says a merged pull request passes "whichever branch took the merge", while `mergedWithEveryCommit` counts only a merge into the parent branch.
+verbs:
+  - |-
+    lym loom circling accept beam-ready-own-squash-merge --why "F4 ruled: accept the gap. A beam whose recorded pull request is still open lands by the merge of that pull request on GitHub, even when its tree equals the parent's; closing an open pull request is a step the board entry does not ask for. The ruling leaves no fixer work, F1 is verified closed and the round's gate is green."
+rulings:
+  - finding: F4
+    call: |-
+      Accept the gap: a beam whose recorded pull request is still open lands by the merge of that pull request on GitHub, even when its tree already equals the parent's, and the code stays as it is.
