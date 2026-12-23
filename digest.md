@@ -1,16 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:28:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:28:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## deploy-gate-before-install
+
+- 12-23 16:28 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:28 board-write by ly:orch: changed T10 deploy-gate-before-install: released, status draft → none, because The operator approved it in chat on 2026-12-23
+- 12-23 16:28 board-write by ly:orch: created T10 deploy-gate-before-install (task), because The operator said yes on 2026-12-23 to a darn that runs the release gate before the install
 
 ## T29 farm-starts-own-server
 
 - 12-23 16:28 board-write by ly:orch: changed T29 farm-starts-own-server: depends_on, because Both change tools/deploy
-
-## T10 deploy-gate-before-install
-
-- 12-23 16:28 board-write by ly:orch: changed T10 deploy-gate-before-install: released, status draft → none, because The operator approved it in chat on 2026-12-23
-- 12-23 16:28 board-write by ly:orch: created T10 deploy-gate-before-install (task), because The operator said yes on 2026-12-23 to a darn that runs the release gate before the install
 
 ## farm-faults-are-infra-faults
 
