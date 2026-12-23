@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:09:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:11:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-landing-pr-config
+
+- 12-23 19:11 settle by ly:RELAY: started an answerer for question #11223 from ly:cut-landing-pr-config:darn, because an answerer reads the run's records before its question reaches the orch
+- 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
+- 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
+- 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
 
 ## away-for-auto-and-slack
 
@@ -11,12 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:01 board-write by ly:orch: changed T8 away-for-auto-and-slack: handle F1 → T8, kind note → task, recipe none → darn, status none → draft, because The operator approved the feature on 2026-12-23
 - 12-23 19:01 board-write by ly:orch: changed F1 away-for-auto-and-slack: body, brief, profile none → solid, title, touches, because The operator said yes on 2026-12-23 to writing in the agreed rules, away per orch, and starting the work
 - 12-23 18:19 board-write by ly:orch: created F1 away-for-auto-and-slack (note), because The operator proposed it in chat 2026-12-23: auto should know when they are away, and Slack while away is for knock-offs and their own questions
-
-## cut-landing-pr-config
-
-- 12-23 19:09 run-start by ly:DOBBY: started the run's first pass
-- 12-23 16:49 board-write by ly:orch: changed T27 cut-landing-pr-config: depends_on, because both change the Describe tests in internal/landingshed
-- 12-23 15:48 board-write by ly:orch: changed T27 cut-landing-pr-config: body, because fault study verdict: keep D2 with two additions
 
 ## T2 rewrite-trial-rest
 
