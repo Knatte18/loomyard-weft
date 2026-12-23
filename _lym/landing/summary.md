@@ -45,11 +45,16 @@ The board's pusher still yields to a pause of the hub, and the other pushers sti
 
 Other callers that already gave a board write or a pull a context, such as a claim, now have a running remote call ended by it too.
 
+## Tests
+
+No top-level test function or test file is new.
+The cancelled remote command, the cancelled push in a shared round, the board push under an ended context
+and the takeover of a stalled hosted pusher extend existing tests.
+The cancelled lock wait is a new subtest of `TestAcquireWriteLock`.
+Its subtest "release succeeds after acquire" is removed: "acquire after release succeeds" makes and asserts the same release.
+
 ## Not run
 
-The changed packages were built and vetted, but no tests were run, the new and changed ones included.
-The new cases cover a cancelled remote command, a cancelled lock wait, a cancelled push in a shared round,
-a board push under an ended context, and the takeover of a stalled hosted pusher.
 No takeover of a pusher stalled on a real remote was tried by hand.
 
 ## Merge danger
