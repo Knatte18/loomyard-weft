@@ -59,3 +59,8 @@ Design for the opt-in on the new machine being enough, as the hub orch recommend
 and state in the record what a single yes from a machine already in the group would add, so the operator can choose.
 
 The operator reads the Sketch before it is split; it is not promoted before that.
+
+
+## Before the raddle run
+
+Operator decision (2026-12-23): the operator goes through this Sketch with the orch before it is promoted to its raddle run.
