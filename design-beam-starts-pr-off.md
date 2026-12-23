@@ -1,6 +1,6 @@
 # A new project starts with pull requests off
 
-`beam-starts-pr-off` · Task · enhancement, workspaces, config · running · Describe
+`beam-starts-pr-off` · Task · enhancement, workspaces, config · running · PR-Review
 
 ## What was seen
 
