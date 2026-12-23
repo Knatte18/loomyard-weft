@@ -1059,6 +1059,24 @@
       "project": "peer-machines",
       "discussed": true,
       "record_body_sha256": "0a0033124fd267b72044e2b9a0db57f13530d3729a74a3d0f8c2903ea7f417b7"
+    },
+    {
+      "id": 3272,
+      "handle": "U1",
+      "slug": "septim-memory-test",
+      "title": "On Septim: run a memory test",
+      "kind": "note",
+      "labels": [
+        "user",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it",
+      "body": "## What was seen\n\nA tier2 gate run of `./internal/planglyph` on 2026-12-23 at 15:23 stopped because the Go toolchain itself crashed.\nIt got a SIGSEGV in `go/types.(*Checker).assignVars` while building package `runtime`, before any test ran.\n\nThe bad pointer `0x40034cf23f65150` looks like its neighbour `0x34cf23f651b0` with one extra bit, bit 58, set.\nThat fits a single-bit memory error.\nThe same command passed on the next run.\n\nIt is one crash, so it proves nothing alone:\na search of all gate logs kept in the Bolt checkout on 2026-12-23 found no other crash of this kind.\n\nLog: `_bolt/.lym/gate/runs/20261223T142357Z-tier2-501722.log`.\n\n## The step\n\nTest Septim's memory when the farm has no work, since the test restarts the machine and takes the farm down while it runs:\n\n1. Run `mdsched.exe` on Windows and choose to restart now, or boot MemTest86 from a USB stick for a more thorough test.\n2. If XMP or EXPO is on in the BIOS and the test finds errors, turn it off and test again.\n3. If errors remain, test one memory stick at a time to find the faulty one.\n\n## Until then\n\nA second crash of this kind on Septim makes the test urgent.\n",
+      "created": "2026-12-23T14:28:57Z",
+      "revised": "2026-12-23T14:28:57Z"
     }
   ],
   "prime_owner": "neve",
