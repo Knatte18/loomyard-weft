@@ -57,6 +57,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T31 | **One switch per hub for farm runs: retire four gate.farm keys, and finish the gate farm guide** | [`farm-hub-one-switch`](design-farm-hub-one-switch.md)<br>[Sketch](decision-farm-hub-one-switch.md) | darn · light | T30 |  |  | 29m<br>29m | gate, farm, config, cwd, docs |
 
+## [P2 Build lym rewrite, the tool that rewrites the comments and docs of a repository](project-rewrite-tool.md) (0)
+
+`rewrite-tool` · Age 0m · Owner `neve`
+
+Five tasks that build one tool; the rewrite of a repository is a single sampler task of its own, filed later with the tool
+
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (1)
 
 `unattended-nights` · Age 6d · Lane `fast` · Owner `neve`
@@ -124,7 +130,7 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Switch the language presets and hub configs to the new scribe skill names**<br>• Name <language>-code in place of <language>-comments, drop the -build skills, and cut the test-economy text to what only lym has | [`scribe-skill-switch`](design-scribe-skill-switch.md) | darn · light | landing · Finalize | neve | `B [2]` | 5h<br>5h | profiles, reconcile, stencil, docs |
 | T9 | **The farm window on Windows is blank, and closing it can stop the farm**<br>• Show the farm state in the one window that holds WSL up, and say that closing it stops the farm | [`farm-window-says-nothing`](design-farm-window-says-nothing.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 54m<br>48m | farm |
-| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 56m<br>56m | desktop, dobby |
+| T11 | **Show the full hub name on the desktop shortcuts**<br>• A hub shortcut reads lym: loomyard in place of lym: ly | [`launcher-full-names`](design-launcher-full-names.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 57m<br>57m | desktop, dobby |
 | T13 | **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1d<br>1d | reed, shuttle, tender, claude |
 | T14 | **Name the Bolt checkout lock's holder** | [`heddle-launch-la-followup-a3d1c9`](design-heddle-launch-la-followup-a3d1c9.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3d<br>3d | fsutil, heddle |
 | T39 | **A beam's merge-in task reports an older merge commit as its landing and leaves the beam without the parent** | [`merge-in-landing-old-commit`](design-merge-in-landing-old-commit.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3d<br>3d | landing, dobby |
