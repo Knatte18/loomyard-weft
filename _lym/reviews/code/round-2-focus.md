@@ -1,0 +1,9 @@
+---
+round: 2
+focus:
+  - "Secret file check range (internal/weaverengine/record.go checkRecordable and secretFileCause, internal/weaverengine/resume.go checkStoppedBatch, internal/gitrepo/gitrepo.go AddedFilesInCommits): when a clean merge of the parent branch lies between the batch's start SHA and HEAD, are only the batch's own added files judged, is a secret the batch did add still found (also when the parent tips cannot be resolved), and does a test cover the merge case?"
+  - "Secret file outcome against the other attempt checks (internal/weaverengine/record.go checkRecordable and endAttempt, internal/weaverengine/run.go runBatch, internal/weaverengine/doc.go): does a committed secret reach the parent when the attempt also left an uncommitted path, reported a wrong head, or its strand failed to stop, and do the comments state the order the code runs?"
+  - "Texts left over from the removed implementer (contracts/specs/shed-recipe-spec.md Config bullet, contracts/stencils/shed/shed-template-driver-guide.md on a hand-resolved merge-in, comments in internal/loomshed, internal/lymdirs, internal/preflightshed, internal/fabriccli, internal/shuttleengine/claudeengine, internal/planglyph, internal/planparser and internal/batcher, and the runtime texts in internal/runplan/conflict.go and internal/planglyph/handle.go): does each now describe what Weaver does, and does anything still read a heading or message that was reworded?"
+  - "internal/batcher: does anything left there (StartBase, the base parameter of Batcher.Batch) have no production caller that fills it, and if it was removed, are all implementations, callers and tests consistent and the estimates unchanged for a zero base?"
+  - "_lym/landing/summary.md: does it match the diff on where ParseVerifyFailures lives and who calls it, on a weaver.yaml whose verify_gate still says webster, and on which changed tests were left out of the full run?"
+---
