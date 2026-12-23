@@ -1,0 +1,23 @@
+# Relevant files
+
+- `contracts/stencils/sampler/sampler-template-agent.md` — the general sampler prompt the coordinator starts with
+- `contracts/recipes/sampler-recipe.yaml` — the rows a rewrite task runs
+- `internal/samplerengine/template.yaml` — the sampler keys `run_settings` sets
+- `internal/loomcli/samplerdone.go` `samplerDoneVerb` — the verb that must wait for `finish`
+- `internal/reviewtask/file.go` `File` — files a sampler task on the board from Go
+- `internal/reviewcli/cli.go` — sets the strand name the board's task guard reads
+- `internal/boardengine/taskguard.go` — refuses a task a run's agent creates
+- `internal/shuttlecli/run.go` `runCmd` — how a caller launches one session and waits for it
+- `internal/shuttleengine/claudeengine/subagents.go` `subagentPassage`, `subagentEffortText` — the standing effort sentence a lead's launch replaces
+- `internal/shuttleengine/claudeengine/skillload.go` `Claude.ClassifySkillLoad` — reads skill-load results from a transcript
+- `internal/shuttleengine/claudeengine/transcriptread.go` `Claude.LocateSessions`, `Claude.ReadSession` — finds and reads sessions and their subagents
+- `internal/agentconfig/template.yaml` — skills and efforts per role
+- `internal/commentlint/lint.go` `Lint`, `LintCommitRange` — the lint the two findings join
+- `internal/commentlint/doc.go` — the lint's rules and exemptions
+- `internal/langtable/languages.yaml` — the language rows that get a comment kind
+- `internal/langtable/doc.go` — what a row and a kind are
+- `internal/gitrepo/gitrepo.go` `Repo.CommitPaths` — a commit by path
+- `internal/pattern/headroom.go` `HeadroomLimit` — the size line for the PATTERN overview
+- `pattern/PATTERN-config-layers.md` — key categories and what a worktree's config file does at landing
+- `pattern/PATTERN-engine-parity.md` — what a new launch-spec producer must join
+- `docs/code-comment-conventions.md` — the doc whose enforcement section changes
