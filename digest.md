@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## away-for-auto-and-slack
 
+- 12-23 19:58 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-23 19:58 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 19:57 settle by arbiter: circling continue: Code-Bouncer round 1, because F7: accept the gap and document it: a slash command does not end the away, since lym and creel inject type bare slash commands into the pane unmarked; the fixer only states this in the help of lym slack and lym slack back, docs/overview.md and Known limits, and changes no behaviour. F8: accept the gap as Known limits already lists it; no fixer work.
 - 12-23 19:09 settle by ly:orch: decision add: One auto button in place of halts and full, because The operator decided on 2026-12-23: auto has only two states now, so it can be one button as slack is, and the four toggles then work alike.
