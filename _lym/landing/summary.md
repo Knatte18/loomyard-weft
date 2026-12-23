@@ -20,17 +20,22 @@ No agent starts before the pause lifts.
 **Scribe's session reminder is off in every Claude session lym starts.**
 Every launch, resume and open line sets `SCRIBE_NO_SESSION_REMINDER=1` beside the variables it already carries.
 The variable has an effect once the scribe plugin reads it.
+The plugin should change only after this is deployed, or launched sessions load the skills twice until then.
 
 ## Design decisions
 
 - On Linux, "typed nothing" is read from the shell pane's terminal device:
   its access time moves only when the shell reads input.
   This needs no keystroke hook and no state of its own.
+- When a viewed agent window ends, the viewer already moves to the newest live agent, so that path is unchanged.
+  With no live agent left the viewer lands on the shell, and the next agent window takes them from there.
 - The `paused` window is not a strand, so a resume never replays it and a reconcile never ends it.
 - The restore runs once per fresh dobby start, not after a re-exec.
   It leaves a session with a live strand alone and retries a failed restore on the next tick.
 - The line a held process prints now also names lym's own reason for a pause.
 - The dobby's two session functions moved out of `internal/beamcli/dobbydeps.go`, which is over the file-length cap.
+- The restore has a subtest of its own in `TestParkedRuns`, since no test covered which paused runs a fresh start restores.
+  The park-memory subtest there became the last step of the first subtest, with the same assertion.
 
 ## Known limits
 
