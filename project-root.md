@@ -24,11 +24,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T10 | **Refuse plain git push by a run's agents, since lym pushes their commits with the secret check**<br>• A plain git push by an agent passes no secret check | [`run-agents-push-through-lym`](design-run-agents-push-through-lym.md) | darn · solid | T5 |  |  | 2h<br>2h | process, stencil, fabric |
 | T11 | **A run's second stop posts the first stop's question**<br>• After a resume, the post for a new halt at Finalize repeated the question and options of the settled one | [`stop-question-stale`](design-stop-question-stale.md) | darn · light | T7 |  |  | 1m<br>1m | shed, loom |
 
-## Layer B (1)
+## Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Judge a review fork by what changed in the target, not by reading its shell commands**<br>• The audit of a fork git commands halts runs over harmless tests in a throwaway repository | [`fork-git-audit-by-result`](design-fork-git-audit-by-result.md) | darn · solid | T10 |  |  | 1h<br>1h | burler, stencil |
+| T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | U2 |  |  | 41m<br>0m |  |
 
 ## Layer E (1)
 
@@ -42,11 +43,10 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T9 | **A repository with no Go package yet fails the finalize gate**<br>• go vet ./... exits 1 when no package exists, so a new Go repository cannot land its first docs task | [`gate-no-go-package`](design-gate-no-go-package.md) | darn · solid | T32<br>T5<br>T28<br>T29<br>T31<br>T7<br>T3 |  |  | 1m<br>1m | gate, landing, profiles |
 
-## Draft (2)
+## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | U2 |  |  | 41m<br>0m |  |
 | T6 | `draft` **Measure the local run of the tests a farm skips on two landing gates after installing the change**<br>• Read two landing gates after the install and compare the skipped tests with the figures from before the change | [`farm-skips-run-b-followup-0332a0`](design-farm-skips-run-b-followup-0332a0.md) | darn · research |  |  |  | 1h<br>59m | gate, farm |
 
 ## Operator steps (2)
