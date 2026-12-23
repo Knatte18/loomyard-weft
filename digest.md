@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:02:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:02:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-gate-queue
@@ -656,6 +656,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 19:02 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 18:51 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 18:48 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-23 18:48 settle by ly:AUTONOMY: started the triage agent ly:triage over farm-skips-run-b-followup-0332a0, because the note-to-task row gives the module the line's notes
