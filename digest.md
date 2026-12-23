@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:42:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:42:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 run-agents-push-through-lym
@@ -555,6 +555,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:42 settle by ly:AUTONOMY: started the triage agent ly:triage over run-agents-push-through-lym, because the note-to-task row gives the module the line's notes
 - 12-23 17:41 settle by ly:RELAY: dropped ly:peer-join-and-roles:weaver's reply #11165, because its forward has no entry in the relay record
 - 12-23 17:29 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 17:26 board-write by operator: changed T8 card-gate-stale-fixer-reply: depends_on; changed T3 secret-files-in-code-commits: depends_on; changed T2 retro-reads-every-account: depends_on; changed T6 code-review-skips-description: depends_on; removed T20 cut-fabriccore-push-merge; removed T9 remove-webster
