@@ -64,3 +64,14 @@ The operator reads the Sketch before it is split; it is not promoted before that
 ## Before the raddle run
 
 Operator decision (2026-12-23): the operator goes through this Sketch with the orch before it is promoted to its raddle run.
+
+Operator decisions (2026-12-23), which the record does not hold yet:
+
+- Machines find each other by themselves, and `lym peer list` shows them by their lym names. A machine shows only while its lym runs.
+- A machine joins without a role, and the operator sets the role afterwards. lym holds no default or example naming the operator's own machines.
+- The new machine's own opt-in is enough; no machine already in the group confirms it.
+- A machine outside Tailscale is found on the local network, and the operator picks it by name once.
+- A machine linked with both ends may relay between them: OSL46 cannot reach Septim, but Neve on the same LAN as OSL46 can.
+- OSL46 cannot serve as a farm today, since the operator lacks the rights to set one up there. It sends only.
+
+Still open: whether today's paired machines move by one join each, with the automatic move and the swap back of a failed release cut.
