@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T06:28:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T06:28:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T21 tent-out-5-rest
+## tent-out-5-rest
 
+- 12-23 06:28 run-start by ly:DOBBY: started the run's first pass
 - 12-23 06:28 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because operator, 2026-12-23: start one more task now; local gate since the farm is away
 - 12-22 19:15 board-write by ly:orch: changed T21 tent-out-5-rest: parked, because Operator 2026-12-22: only tent-out-4-sessions finishes, nothing else starts
 - 12-22 17:11 board-write by ly:orch: changed T21 tent-out-5-rest: depends_on, because The revert of T16 changes the same packages and lands first
