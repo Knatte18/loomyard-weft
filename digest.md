@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:33:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:33:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 lint-comment-length-and-names
+## T7 repo-rewrite
 
-- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
-
-## S1 repo-rewrite
-
+- 12-23 14:33 board-write by ly:orch: changed T7 repo-rewrite: handle S1 → T7, kind note → task, recipe none → raddle, released, because the operator approved the release and answered that the tool is for text only (2026-12-23); the record is cut to that
 - 12-23 14:33 board-write by ly:orch: changed S1 repo-rewrite: body, brief, issues, labels, record_body_sha256; replaced the decision record of S1 repo-rewrite, because the operator said on 2026-12-23 that the tool is for text only and never for code; the lint findings and issue 536 move to their own entry
 - 12-23 14:13 board-write by ly:orch: changed S1 repo-rewrite: brief, title, because The operator said on 2026-12-23 that the title is wrong: the entry builds the tool and rewrites no repository
 - 12-23 14:07 board-write by ly:orch: changed S1 repo-rewrite: body, because The operator approved the cut and the build of the tool (2026-12-23)
@@ -30,6 +27,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-23 07:55 board-write by ly:orch: changed T3 repo-rewrite: released, status draft → none, because Operator go-ahead 2026-12-23: release the rewrite motif now
 - 12-23 07:55 board-write by ly:orch: created T3 repo-rewrite (task); merged E3 comment-cleanup into repo-rewrite, because Operator go-ahead 2026-12-23: file the rewrite function as a motif, fold comment-cleanup in and release it now
+
+## E3 lint-comment-length-and-names
+
+- 12-23 14:33 board-write by ly:orch: created E3 lint-comment-length-and-names (note), because taken out of the Sketch repo-rewrite when the operator limited its first version, to stand as an entry of its own
 
 ## U1 septim-memory-test
 
