@@ -1,0 +1,14 @@
+{
+  "verdict": "hand-on",
+  "reason": "The round escalated on one decision finding, F18, which asks two things.\nThe second, whether the tasks split from this design depend on `farm-faults-are-infra-faults`, is settled by the record's Scope, D15 and Notes, and I recorded it as a decision.\nThe first, whether the queued task `machine-start-fa-followup-a9db22` (T9) still runs or is dropped, is settled by neither the board entry nor the record.\nThe support log's question ledger lists it as open and the parent's.\nIt concerns another task and the start queue, so it needs the view across runs.\nI recorded no circling verb, so the round is still undecided.",
+  "question": "Does `machine-start-fa-followup-a9db22` (T9) still run, or is it dropped because this design overtakes it?\n\nFacts I checked:\n- T9 is unstarted and waits on `farm-faults-are-infra-faults` (T2), which waits on `merge-in-landing-old-commit` (T39).\n- T9 wants `lym peer start` and the boot unit gated on an accepted hub, and `lym peer approve` to start the farm server or name the next step.\n- The gap is still in the code: `keepAndStart` in `internal/peercli/start.go` goes by own-user mode and `ServingOff` alone.\n- D2, D7 and D14 replace all of it: the role decides every start of a farm server, and `lym peer approve` goes away.\n- The design holds with either answer, so the answer changes only the second Open-risks bullet and the queue.\n\nOptions:\n1. Recommended: keep T9 queued, and drop it when this design's tasks are filed if it has not started by then.\n   The operator has not read the Sketch yet, so dropping a fix of today's code now would rest on a design nobody has approved.\n   The cost is a small change, a light-profile task, that this design's tasks later replace.\n2. Drop T9 now.\n   This saves that work, but Neve's `lym peer start` and boot unit keep running the swap probe until this design is built.\n\nWay forward for either: record the answer with `lym loom decision add peer-one-opt-in --by parent`, saying that the second Open-risks bullet goes.\nThen I recommend `lym loom circling continue peer-one-opt-in` over an accept.\nThe fixer reports the three BLOCKING findings F1, F2 and F3 as fixed, two of them differently than proposed, and no reviewer has read those fixes.\nThe brief names no refusal, and the round is below the hard cap.",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add peer-one-opt-in --by arbiter --title \"The tasks split from this design wait on farm-faults-are-infra-faults\" --decision … --rationale …"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/shed/peer-one-opt-in/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/shed/peer-one-opt-in/arbiter/attempt-1/verdict.yaml",
+  "relaunch": ""
+}

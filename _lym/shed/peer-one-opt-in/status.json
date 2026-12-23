@@ -87,7 +87,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/peer-one-opt-in/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-23T07:47:56Z",
-      "started_at": "2026-12-23T07:47:12Z"
+      "started_at": "2026-12-23T07:47:12Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261223T074757.755197057Z-1"
     }
   ],
   "product": {
