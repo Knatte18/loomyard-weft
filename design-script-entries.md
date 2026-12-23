@@ -2,6 +2,8 @@
 
 `script-entries` · Task · feature, landing, dobby, board, batten · running · Discussion-Bouncer
 
+Decision record: [Sketch](decision-script-entries.md)
+
 ## What is missing
 
 The board can run agents' work, but not a plain script at the right moment.

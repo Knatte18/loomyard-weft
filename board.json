@@ -537,7 +537,9 @@
       "created": "2026-12-23T19:15:22Z",
       "revised": "2026-12-23T19:17:15Z",
       "released": "2026-12-23T19:17:17Z",
-      "profile": "solid"
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "ad91b9f8f22d641adab9e50cf095b8e101b9922423c1a494f53e285eeaeba6e0"
     },
     {
       "id": 3302,
