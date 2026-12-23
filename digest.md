@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:01:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:01:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 farm-window-says-nothing
+
+- 12-23 14:01 board-write by ly:orch: changed T9 farm-window-says-nothing: handle B1 → T9, kind note → task, recipe none → darn, status none → draft, because The operator approved making it a task and releasing it now (2026-12-23)
+- 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
 
 ## S1 repo-rewrite
 
@@ -69,10 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 13:53 board-write by ly:orch: changed T10 test-cut-fault-study: released, status draft → none, because operator 2026-12-23: Slipp alt og loft pauser
 - 12-23 13:52 board-write by ly:orch: changed T10 test-cut-fault-study: run_settings, because the five draft cut parts are released on its verdict
 - 12-23 07:14 board-write by ly:orch: created T10 test-cut-fault-study (task), because The operator said yes on 2026-12-23 to filing this study as a draft, to run once the farm is back and before the parts of landing-fabric-cut-redo
-
-## B1 farm-window-says-nothing
-
-- 12-23 13:55 board-write by ly:orch: created B1 farm-window-says-nothing (note), because the operator could not tell whether the farm ran (2026-12-23)
 
 ## session-windows-and-env
 
