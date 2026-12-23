@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:10:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:11:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## merge-in-landing-old-commit
+
+- 12-23 14:11 run-start by ly:DOBBY: started the run's first pass
 
 ## peer-one-opt-in
 
@@ -481,5 +485,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 14:14 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:11 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-22 14:11 board-write by operator: changed T15 dobby-pass-wave-followup-ac39a7: depends_on; removed T7 prime-of-hub-picks-foreign-clone; removed T10 model-bench-5-6
-- 12-22 14:10 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 
