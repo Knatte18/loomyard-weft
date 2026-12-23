@@ -1,6 +1,6 @@
 # Refuse the push of a task branch that adds a secret file
 
-`secret-files-in-code-commits` · Task · enhancement, fabric · starting · Open-Window
+`secret-files-in-code-commits` · Task · enhancement, fabric · starting · Seed-IDE
 
 Depends on: [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md)
 
