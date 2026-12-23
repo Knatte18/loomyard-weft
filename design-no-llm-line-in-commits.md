@@ -1,6 +1,6 @@
 # Refuse a commit that carries the Co-Authored-By line Claude adds
 
-`no-llm-line-in-commits` · Task · bug, process, shuttle · starting · Worktree-Create
+`no-llm-line-in-commits` · Task · bug, process, shuttle · starting · Seed-Child
 
 ## Seen
 
