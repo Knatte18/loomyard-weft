@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:20:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:22:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lint-static-limits-before-commit
+
+- 12-23 19:22 run-start by ly:DOBBY: started the run's first pass
+- 12-23 18:02 board-write by ly:orch: changed T7 lint-static-limits-before-commit: depends_on, because Both change the tests of internal/gatecli/testcounts.go, and the gate gets faster first
+- 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
+- 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
 
 ## T2 rewrite-trial-rest
 
@@ -155,12 +162,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T28 peer-carried-farm-runs
 
 - 12-23 18:02 board-write by ly:orch: changed T28 peer-carried-farm-runs: depends_on, because Both change internal/gatecli, and the test cut is smaller
-
-## T7 lint-static-limits-before-commit
-
-- 12-23 18:02 board-write by ly:orch: changed T7 lint-static-limits-before-commit: depends_on, because Both change the tests of internal/gatecli/testcounts.go, and the gate gets faster first
-- 12-23 16:49 board-write by ly:orch: changed T7 lint-static-limits-before-commit: released, status draft → none, because operator approved the retro proposal
-- 12-23 16:49 board-write by ly:orch: created T7 lint-static-limits-before-commit (task), because operator said yes to retro proposal 3; card-gate-stale-fixer-reply changes testcounts.go and itself waits on the other two overlapping tasks
 
 ## T17 dobby-pass-wave-followup-b9e723
 
@@ -752,5 +753,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 07:39 board-write by operator: changed E3 comment-cleanup: depends_on; removed T21 tent-out-5-rest; removed T3 landing-fabric-cut-redo
 - 12-23 07:38 board-write by operator: created T16 cut-gitrepo-dead-push-reads (task); created T18 cut-gitrepo-writes-push (task); created T19 cut-fabriccore-small-tables (task); created T20 cut-fabriccore-push-merge (task); created T22 cut-fabriccli-tier0 (task); created T23 cut-fabriccli-flows (task); created T24 cut-teardown-tests (task); created T25 cut-landing-finalize-flow (task); created T26 cut-landing-gate-queue (task); created T27 cut-landing-pr-config (task)
 - 12-23 07:16 board-write by operator: changed T39 merge-in-landing-old-commit: depends_on; changed T8 card-gate-stale-fixer-reply: depends_on; changed T2 farm-faults-are-infra-faults: depends_on; changed T1 landing-solo-paths-and-outage: depends_on; changed T4 gate-outputs-agents-guess-at: depends_on; changed T15 dobby-pass-wave-followup-ac39a7: depends_on; changed T17 dobby-pass-wave-followup-b9e723: depends_on; removed T3 lym-long-lived-heap-cut; removed T22 remove-card-ranged-references
-- 12-22 19:21 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 
