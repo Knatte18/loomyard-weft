@@ -1122,12 +1122,12 @@
       "brief": "",
       "body": "Filed from the Sketch `repo-rewrite`.\n\nTakes: The splitter, anchors and kind registry of `internal/commentproof` and the lead's launch from rewrite-divide, and `settle` with its ordered checks and transcript lookup from rewrite-settle.\nDelivers: D8: whole, but for the checks of `verdict` on checkers, which come in rewrite-spot-checks, and the coordinator spec's sentence that the printed Agent call wins, which comes in rewrite-file-finish. This covers the marker for the Skill calls and its wording in the Claude engine package, the ban on nested subagents, the lead's launch with its own sentences on subagent effort and skills, the skills a lead loads and the stop of a lead that did not load them, the refusals of `start` and `set` on the coordinator's skills and plugins, and the refusal of another engine.\nD10: check 2 calls D8's rules and check 5 calls D11's proof, in the order D10 gives; the git guard inside a lead's subagents, as a row of the shell guard's table on a switch that only a lead's launch sets, rendered by both engines.\nD11: whole, with the proof of doc files; the proof over the whole branch that `finish` runs comes in rewrite-file-finish.\n`status` also prints each worker's model, effort and loaded skills as the transcript shows them.\nWhether a Codex hook's payload carries `agent_id` stays unverified, as the record's constraint says, and no lead starts there.\nExports: The effort, Skill results and API error mark of a transcript entry in shuttle's transcript interface, called by check 2 of `settle` here.\nThe launch-spec field that replaces the standing subagent sentences and turns the git guard on, set by the lead's launch in `internal/rewriteengine` here.\nThe proof of `internal/commentproof` for source files and doc files, called by check 5 of `settle` here.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 90 changed lines)\n- internal/shuttleengine/claudeengine (about 330 changed lines)\n- internal/shuttleengine/codexengine (about 70 changed lines)\n- internal/shellguard (about 60 changed lines)\n- internal/shuttleparity (about 10 changed lines)\n- internal/commentproof (about 760 changed lines)\n- internal/rewritecore (about 130 changed lines)\n- internal/rewriteengine (about 260 changed lines)\n- contracts/stencils (about 50 changed lines)\n",
       "created": "2026-12-23T14:43:29Z",
-      "revised": "2026-12-23T14:43:29Z",
+      "revised": "2026-12-23T14:50:03Z",
       "released": "2026-12-23T14:43:29Z",
       "profile": "light",
+      "project": "rewrite-tool",
       "discussed": true,
-      "record_body_sha256": "93894261ee212cc167653f6990084e3504b96541e91730d055f60cd214931865",
-      "parked": "parked by the operator, 2026-12-23: not to start until the operator lifts it"
+      "record_body_sha256": "93894261ee212cc167653f6990084e3504b96541e91730d055f60cd214931865"
     },
     {
       "id": 3277,
