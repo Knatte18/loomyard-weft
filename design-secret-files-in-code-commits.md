@@ -1,6 +1,6 @@
 # Refuse the push of a task branch that adds a secret file
 
-`secret-files-in-code-commits` · Task · enhancement, fabric · running · Darn-Write
+`secret-files-in-code-commits` · Task · enhancement, fabric · running · Drift-Verify
 
 ## Seen
 
