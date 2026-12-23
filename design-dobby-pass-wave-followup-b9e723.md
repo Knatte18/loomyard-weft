@@ -1,6 +1,6 @@
 # Driver liveness record kept fresh during a long tool call
 
-`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · starting · Open-Window
+`dobby-pass-wave-followup-b9e723` · Task · enhancement, dobby, batten · starting · Seed-IDE
 
 Depends on: [`dobby-pass-wave-followup-ac39a7`](design-dobby-pass-wave-followup-ac39a7.md)
 
