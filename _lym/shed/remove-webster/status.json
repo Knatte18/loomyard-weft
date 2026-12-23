@@ -1,12 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -44,6 +43,65 @@
       "output": "",
       "at": "2026-12-23T15:49:33Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/remove-webster/_lym/landing/summary.md",
+      "at": "2026-12-23T16:45:04Z",
+      "started_at": "2026-12-23T16:36:33Z",
+      "gate_attempts": 1,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T16:36:33.468498153Z",
+          "end": "2026-12-23T16:36:33.478903137Z"
+        },
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-23T16:42:20.465916865Z",
+          "end": "2026-12-23T16:42:20.479891796Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T16:36:33.496534809Z",
+          "end": "2026-12-23T16:41:14.880524995Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "rework",
+          "start": "2026-12-23T16:41:16.110362085Z",
+          "end": "2026-12-23T16:42:20.4269278Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-23T16:42:20.532488846Z",
+          "end": "2026-12-23T16:45:00.347937789Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-23T16:45:00.412213215Z",
+          "end": "2026-12-23T16:45:00.417023684Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-23T16:45:00.477379867Z",
+          "end": "2026-12-23T16:45:00.615416603Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-23T16:45:00.675751147Z",
+          "end": "2026-12-23T16:45:00.675935692Z"
+        }
+      ],
+      "by": "shed"
     }
   ],
   "product": {

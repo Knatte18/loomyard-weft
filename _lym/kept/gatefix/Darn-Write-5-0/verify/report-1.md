@@ -1,6 +1,6 @@
 The verify command failed with exit code 1.
 
-Full log: /home/knatte/Code/loomyard-LYMHUB/remove-webster/.lym/verify/verify-1.log
+Full log: /home/knatte/Code/loomyard-LYMHUB/remove-webster/.lym/verify/verify-2.log
 
 Log tail:
 
