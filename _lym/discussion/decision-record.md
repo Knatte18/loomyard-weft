@@ -239,6 +239,13 @@ Decision record D12: "read after a whole-package `lym gate test ./internal/<pack
   D2's keep clause is what catches a wrong one.
 - The test-line estimates may be off by a quarter.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - parent-tips-relation-unasserted (class scope, severity MEDIUM, open in rounds 1)
+  - up-to-date-merge-record-read-uncovered (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - Review: the part adds no facts struct, step enum or read-naming loop,
