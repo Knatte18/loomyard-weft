@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:54:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:54:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
@@ -581,6 +581,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:54 settle by ly:RELAY: dropped ly:gate-outputs-agents-guess-at:code-burler-fix's reply #11195, because its forward has no entry in the relay record
 - 12-23 17:53 settle by ly:RELAY: dropped ly:gate-outputs-agents-guess-at:code-burler-fix's reply #11190, because its forward has no entry in the relay record
 - 12-23 17:52 settle by ly:triage: the triage agent settled its line: tasks made: `fork-git-audit-by-result` (`fork-git-audit-by-result`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `fork-git-audit-by-result`, because The lone bug note fork-git-audit-by-result became a darn task, profile solid because it changes what a safety audit of review forks lets through, and was released waiting on code-review-skips-description and run-agents-push-through-lym.
 - 12-23 17:51 settle by ly:AUTONOMY: started the triage agent ly:triage over fork-git-audit-by-result, because the note-to-task row gives the module the line's notes
