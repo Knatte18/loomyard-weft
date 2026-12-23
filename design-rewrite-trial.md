@@ -1,6 +1,6 @@
 # Try the comment rewrite on internal/termwindow
 
-`rewrite-trial` · Task · enhancement · starting · Seed-Child
+`rewrite-trial` · Task · enhancement · starting · Open-Window
 
 ## Goal
 
