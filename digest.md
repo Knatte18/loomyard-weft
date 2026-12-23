@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T16:31:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T16:34:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-gitrepo-writes-push
+
+- 12-23 16:34 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## cut-fabriccore-small-tables
 
@@ -124,10 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T20 cut-fabriccore-push-merge
 
 - 12-23 15:48 board-write by ly:orch: changed T20 cut-fabriccore-push-merge: body, because fault study verdict: keep D2 with two additions
-
-## T18 cut-gitrepo-writes-push
-
-- 12-23 15:47 board-write by ly:orch: changed T18 cut-gitrepo-writes-push: body, because fault study verdict: keep D2 with two additions
 
 ## test-cut-fault-study
 
