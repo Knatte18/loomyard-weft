@@ -80,15 +80,9 @@ A paired Septim takes lym updates from Neve over the peer link and recovers from
 | T11 | **gatecli: share live farm and hub fixtures and fold the tests that repeat a flow**<br>• The costliest package of the landing gate | [`cut-gatecli-tests`](design-cut-gatecli-tests.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 1h<br>1h | gate, testkit |
 | T27 | **landingshed: trim the pull-request, description and config tests and move the notice's key choice** | [`cut-landing-pr-config`](design-cut-landing-pr-config.md)<br>[Sketch](decision-cut-landing-pr-config.md) | darn · light | starting · Worktree-Create | neve |  | 11h<br>2h | landing |
 
-## [P0 Root: entries under no project](project-root.md) (9)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | landing · Finalize | neve | `A [1]` | 1h<br>1h |  |
 
 ### Layer A (2)
 
