@@ -1,6 +1,6 @@
 # Refuse a commit that carries the Co-Authored-By line Claude adds
 
-`no-llm-line-in-commits` · Task · bug, process, shuttle · starting · Open-Window
+`no-llm-line-in-commits` · Task · bug, process, shuttle · starting · Seed-IDE
 
 ## Seen
 
