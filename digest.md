@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:50:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:51:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
@@ -570,6 +570,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:51 settle by ly:RELAY: dropped ly:gate-outputs-agents-guess-at:code-burler-fix's reply #11180, because its forward has no entry in the relay record
 - 12-23 17:50 settle by ly:RELAY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's kind
 - 12-23 17:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 17:43 board-write by operator: changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T25 cut-landing-finalize-flow: depends_on; changed T3 secret-files-in-code-commits: depends_on; changed T6 code-review-skips-description: depends_on; removed T1 landing-solo-paths-and-outage; removed T15 dobby-pass-wave-followup-ac39a7
