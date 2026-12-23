@@ -1,0 +1,14 @@
+{
+  "mode": "parent",
+  "cold_stored": true,
+  "session": 1,
+  "proposed_session": 1,
+  "notice_session": 0,
+  "approval": {
+    "hash": "186f04f47e0b1e7cf969a0032aab7739cd24a1d38a21aeabcced9d681788a734",
+    "session": 1
+  },
+  "returns": 0,
+  "entry_position": 0,
+  "notice_sent": false
+}
