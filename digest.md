@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T20:06:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T20:11:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-landing-pr-c-followup-fb9ab2
+
+- 12-23 20:11 run-start by ly:DOBBY: started the run's first pass
+- 12-23 19:47 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: released, status draft → none, because draft offer 3b1714882786: project released with its one draft member; no operator hold found in either body
+- 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
+- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
+- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## away-for-auto-and-slack
 
@@ -70,13 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: depends_on, because Waits named by the triage listing for note gate-no-go-package over shared paths
 - 12-23 19:47 board-write by ly:triage: changed T9 gate-no-go-package: handle B1 → T9, kind note → task, profile none → solid, recipe none → darn, status none → draft, touches, because Triage of note gate-no-go-package: a bug note becomes a darn task; solid because a wrong change could let a red gate pass
 - 12-23 19:46 board-write by ly:orch: created B1 gate-no-go-package (note), because the operator asked for the tenter Finalize stop to be filed as a lym bug, 2026-12-23
-
-## T4 cut-landing-pr-c-followup-fb9ab2
-
-- 12-23 19:47 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: released, status draft → none, because draft offer 3b1714882786: project released with its one draft member; no operator hold found in either body
-- 12-23 19:46 board-write by ly:orch: changed T4 cut-landing-pr-c-followup-fb9ab2: depends_on, because draft offer 3b1714882786: the running task away-for-auto-and-slack is named as overlapping by its own paths
-- 12-23 19:35 board-write by ly:triage: changed T4 cut-landing-pr-c-followup-fb9ab2: body, handle E2 → T4, kind note → task, profile none → light, recipe none → darn, status none → draft, touches, because triage of note cut-landing-pr-c-followup-fb9ab2: an enhancement note becomes a darn task of profile light by lym board entry-types
-- 12-23 19:34 board-write by operator: created E2 cut-landing-pr-c-followup-fb9ab2 (note)
 
 ## test-cut
 
