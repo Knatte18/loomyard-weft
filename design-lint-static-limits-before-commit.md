@@ -1,6 +1,6 @@
 # Check help text length and test counts before a writer commits
 
-`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn
+`lint-static-limits-before-commit` · Task · enhancement, loom, gate, darn · starting · Worktree-Create
 
 Depends on: [`cut-gatecli-tests`](design-cut-gatecli-tests.md)
 
