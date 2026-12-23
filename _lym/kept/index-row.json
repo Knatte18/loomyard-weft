@@ -1,0 +1,16 @@
+{
+  "slug": "tent-out-5-rest",
+  "handle": "T21",
+  "title": "Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "00123295c68f7b2ef59b34af0052b54de45b6355",
+  "landing_time": "2026-12-23T07:24:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
