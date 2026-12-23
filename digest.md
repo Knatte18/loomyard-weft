@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:48:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:50:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## repo-rewrite
+## T3 repo-rewrite
 
+- 12-23 08:50 board-write by operator: changed T3 repo-rewrite: discussed, record_body_sha256
 - 12-23 08:48 settle by ly:RELAY: dropped the run-watch item of repo-rewrite, whose run left the stop it tells, because the run's state, read again before the forward, no longer stands at the stop the item tells
 - 12-23 08:48 settle by arbiter: driver restep at awaiting of Discussion-Bouncer: arbiter resume
 - 12-23 08:48 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-2
