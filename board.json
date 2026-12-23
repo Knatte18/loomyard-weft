@@ -234,7 +234,7 @@
       "isolated": false,
       "brief": "",
       "body": "`lym loom remove-card` renumbers only part of the card references in plan prose, reports nothing, and `validate-plan` passes with the wrong numbers.\n\n## Seen (issues #518, #531)\n\n\u003e `remove-card` rewrites only the first number of a range written `cards N to M`, or of a long comma list mixed with a range.\n\u003e Removing card 3 turned `cards 4 to 8` into `cards 3 to 8` (correct is 3 to 7), turned `cards 21 to 23` into `cards 20 to 23`, and left the tail of `cards 1, 4 to 9, 12, 13, 18, 20, 25 and 26` unrewritten.\n\u003e It reported no `prose_mentions` for any of them, and `validate-plan` passes with the wrong numbers, so they were found only by grepping every card reference afterwards.\n\nIt also leaves card numbers in table cells untouched.\n\n## What to do\n\nRewrite every number of a range or list reference, and card numbers in table cells,\nor report any reference the verb cannot rewrite in `prose_mentions`.\nCover `cards N to M`, comma lists mixed with ranges, and table cells in the verb's tests.\n\nProvenance: test-cut-board-creel-slack/burler-plan-r1.md, test-cut-cli-misc/burler-plan-r1.md\n",
-      "status": "running · Record-Write",
+      "status": "running · Drift-Baseline",
       "created": "2026-12-20T07:08:25Z",
       "revised": "2026-12-20T10:08:34Z",
       "released": "2026-12-20T07:11:07Z",
