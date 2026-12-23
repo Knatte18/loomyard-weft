@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-23 20:32 UTC; every age below is as of then.
+Rendered 2026-12-23 20:33 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>44m |  |
+| T2 | **Finish the comment rewrite pilot: short again with the new points, then long**<br>• The rest of rewrite-trial with the operator: approve the short and long rounds and the settings for the whole repository<br>• `sampler: code_review false` | [`rewrite-trial-rest`](design-rewrite-trial-rest.md) | sampler | Sampler-Session | neve | `B [2]` | 1h<br>45m |  |
 
 ## Layer A (1)
 
@@ -56,4 +56,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Decide whether lym gate report should show how long the local run of farm-skipped tests takes**<br>• The study of the farm-skipped tests found the change working; one open decision is left | [`farm-skips-run-a62884-decisions`](design-farm-skips-run-a62884-decisions.md) |  | 5m<br>5m |  |
+| F1 |  | **Decide whether lym gate report should show how long the local run of farm-skipped tests takes**<br>• The study of the farm-skipped tests found the change working; one open decision is left | [`farm-skips-run-a62884-decisions`](design-farm-skips-run-a62884-decisions.md) |  | 6m<br>6m |  |

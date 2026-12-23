@@ -2,8 +2,6 @@
 
 `farm-skips-run-a62884-decisions` · Note · feature
 
-Depends on: [`farm-skips-run-b-followup-0332a0`](design-farm-skips-run-b-followup-0332a0.md)
-
 The report `docs/research/farm-skips-run-b-followup-0332a0.md` found that the tests a farm skips now start beside the farm run, and that a landing gate starts 48 of them against 154 before. No fault was found.
 
 One finding asks for a decision:
