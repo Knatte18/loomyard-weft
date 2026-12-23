@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:51:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:51:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-outputs-agents-guess-at
 
+- 12-23 17:51 settle by ly:RELAY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's kind
 - 12-23 17:51 settle by ly:RELAY: started an answerer for question #11182 from ly:gate-outputs-agents-guess-at:code-burler-fix, because an answerer reads the run's records before its question reaches the orch
 - 12-23 17:50 settle by ly:RELAY: relayed ly:orch's answer to question #11175 to ly:gate-outputs-agents-guess-at:code-burler-fix, because the orch answered the forward of the question
 - 12-23 17:50 settle by ly:RELAY: handed question #11175 on to ly:orch, because the answerer escalated: The run's records do not answer this. The board entry and the decision record (Goal only; Scope, Decisions and Constraints are empty, and the run has no plan directory) say nothing about where the verify gate runs, about the farm machine septim, or about its Go build cache. The asker wants either a repair of septim (such as clearing its Go build cache) or this run's verify placed on the local machine. Both need a view beyond this run, of a shared farm machine or of gate placement, and the repair may need the operator's hands, so it is the orch's to decide. The asker reports (not verified here) that the vet tier0 compiler panic in internal/hubforge reproduced 3 times on septim, that the same vet and 'lym gate test --gate code-burler-fix --host local' pass locally on HEAD 636837b2b, and that it has no code change to make. It infers, without proof, a fault on septim.
@@ -562,10 +563,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 18:31 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-22 18:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-22 18:31 settle by arbiter: circling accept: Code-Bouncer round 1, because F1 ruled: accept the gap, build no repair. With shuttle.tenting false the base replays the same unwrapped line on the same claude-tent directory, and the entry says a session resumes as it does with the switch false and that nothing is built in the tent's place. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
-
-## E4 lymtemp-writeowner-unused
-
-- 12-22 17:51 board-write by ly:orch: removed E4 lymtemp-writeowner-unused, because Operator approved 2026-12-22: tent-out-1-exits (5afef6179) already removed both functions
 
 ## Events with no entry
 
