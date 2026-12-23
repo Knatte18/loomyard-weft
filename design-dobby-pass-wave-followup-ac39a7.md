@@ -1,6 +1,6 @@
 # Recover a stalled hosted pusher inside the dobby
 
-`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric · starting · Open-IDE
+`dobby-pass-wave-followup-ac39a7` · Task · enhancement, dobby, fabric · running · Preflight
 
 Depends on: [`beam-ready-own-squash-merge`](design-beam-ready-own-squash-merge.md)
 
