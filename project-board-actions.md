@@ -1,9 +1,9 @@
 # P2 Actions: board entries that run a script named in the hub config
 
-Rendered 2026-12-23 20:44 UTC; every age below is as of then.
+Rendered 2026-12-23 20:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-[`board-actions`](design-board-actions.md) · Age 11m · Owner `neve`
+[`board-actions`](design-board-actions.md) · Age 12m · Owner `neve`
 
 Groups the entries filed from the Sketch `script-entries`: action-entry-kind, action-runner, action-stop-and-report, action-landing-holds.
 
@@ -14,22 +14,22 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | T5 |  |  | 11m<br>11m | board, config, heddle, docs |
+| T4 | **The board entry kind action, its operator-only script config and its release rules** | [`action-entry-kind`](design-action-entry-kind.md)<br>[Sketch](decision-action-entry-kind.md) | darn · light | T5 |  |  | 12m<br>12m | board, config, heddle, docs |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | T4 |  |  | 11m<br>11m | dobby, batten, board, process, pattern, docs |
+| T7 | **The dobby starts an action, a detached runner runs its script under the landing locks, and the dobby settles it** | [`action-runner`](design-action-runner.md)<br>[Sketch](decision-action-runner.md) | darn · light | T4 |  |  | 12m<br>12m | dobby, batten, board, process, pattern, docs |
 
 ## Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | T7 |  |  | 11m<br>11m | dobby, config, stencil, hibernate, docs |
+| T8 | **Stop a running action, tell the orch and the operator how it went, and settle a script that replaces lym** | [`action-stop-and-report`](design-action-stop-and-report.md)<br>[Sketch](decision-action-stop-and-report.md) | darn · light | T7 |  |  | 12m<br>12m | dobby, config, stencil, hibernate, docs |
 
 ## Layer D (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **An action holds named tasks before they land, and the docs of actions as a whole** | [`action-landing-holds`](design-action-landing-holds.md)<br>[Sketch](decision-action-landing-holds.md) | darn · light | T8 |  |  | 11m<br>11m | landing, board, batten, loom, config, testkit, pattern, docs |
+| T11 | **An action holds named tasks before they land, and the docs of actions as a whole** | [`action-landing-holds`](design-action-landing-holds.md)<br>[Sketch](decision-action-landing-holds.md) | darn · light | T8 |  |  | 12m<br>12m | landing, board, batten, loom, config, testkit, pattern, docs |
