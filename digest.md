@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T19:34:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T19:34:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-pr-config
 
+- 12-23 19:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-23 19:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Rulings: loosened-checks-name-no-measured-cause: accept the gap, D2 and D3 are the cause of the removals; session-ends-recording-without-a-user: the scenario and its recording stay in this run, their removal is a follow-up note. No fixer work is left, no BLOCKING finding is open and the live gate is not red.
 - 12-23 19:11 settle by ly:RELAY: relayed the answerer's answer to question #11223 to ly:cut-landing-pr-config:darn, because the answerer answered within the run's records
 - 12-23 19:11 settle by ly:RELAY: batched the held-turn notice #11224 of ly:cut-landing-pr-config:darn, because an answerer works on its question #11223
