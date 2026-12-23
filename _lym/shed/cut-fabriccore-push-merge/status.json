@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-23T17:03:58Z",
       "started_at": "2026-12-23T17:03:36Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cut-fabriccore-push-merge/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-23T17:11:59Z",
+      "started_at": "2026-12-23T17:03:59Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-23T17:11:58.692272043Z",
+          "end": "2026-12-23T17:11:58.694915178Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-23T17:11:58.796676126Z",
+          "end": "2026-12-23T17:11:58.797067098Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
