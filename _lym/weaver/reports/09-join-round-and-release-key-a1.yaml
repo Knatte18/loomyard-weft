@@ -1,0 +1,21 @@
+status: OK
+head_sha: cabfd5d3434893fc61704c02002aa062cbe9264d
+journal: |
+  The card gate passed before the commit and again after it, on head_sha. The gate's cold fixer reworded comments only.
+  TestPeerLinkFlows and the other live farm flows of internal/gatecli were not run for this card.
+  `Discovery.exchange` needed no change: it already answered an asking hello and closed.
+  PeerSetupRevision is 3, and a peer setup record now holds `release_key`; a test fixture of that record on a machine
+  that trusts a key must carry it, or the peer setup script reads as lacking.
+  `JoinRequest.Found` is a `[]peerengine.Sighting`, since peerengine cannot import peerservice.
+  Changes outside the card's targets: learn.go shares the new `BlockedPeer.holds`; new exported
+  `peerengine.ValidMachineName`.
+  PATTERN.md's index lines for PATTERN-peer-join and PATTERN-agent-addressing still carry the old wording.
+reads:
+  - path: lymnet/peerservice/ask.go
+    holds: "Found and AskRound, the round that asks each tailnet peer who it is"
+  - path: lymnet/peerengine/join.go
+    holds: "JoinRequest with Found, Joining with addFound and checkHeld, PinReleaseKey and Join"
+  - path: internal/peercli/join.go
+    holds: "runJoin, namedFound, the texts of the join's question, slackMachines and recordJoin with the release pin"
+  - path: lymnet/peerengine/start.go
+    holds: "LackingRootSteps and releaseKeyReason"

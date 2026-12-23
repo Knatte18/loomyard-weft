@@ -2,11 +2,11 @@
 
 **Create:**
 - `lymnet/peerservice/ask.go`
-- `plan:lymnet/peerservice#Found` -> `type Found struct`
-- `plan:lymnet/peerservice#AskRound` -> `func AskRound(ctx context.Context, discovery *Discovery) ([]Found, error)`
-- `plan:lymnet/peerengine#PinReleaseKey` -> `func PinReleaseKey(dirs Dirs, machine, key string) error`
-- `plan:internal/peercli#releaseKeyOf` -> `func releaseKeyOf(found []peerservice.Found) (machine, key string, differ bool)`
-- `plan:internal/peercli#slackMachines` -> `func slackMachines() ([]string, error)`
+- `lymnet/peerservice#Found`
+- `lymnet/peerservice#AskRound`
+- `lymnet/peerengine#PinReleaseKey`
+- `internal/peercli#releaseKeyOf`
+- `internal/peercli#slackMachines`
 
 **Edit:**
 - `lymnet/peerengine#JoinRequest`

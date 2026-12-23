@@ -155,3 +155,21 @@ Reads:
 - `lymnet/farmcore/peers.go` lines 10-205: PeerEntry, PeerFacts, the PeerBar values, PeerChoice and ChoosePeer
 - `internal/gatecli/farmpeer.go`: resolvePeer, choosePeerFarm, otherPeerLine and peerCause
 - `internal/peercli/list.go` lines 185-270: keptOffStays and noFarmCause
+
+## Batch 09-join-round-and-release-key, attempt 1
+
+The card gate passed before the commit and again after it, on head_sha. The gate's cold fixer reworded comments only.
+TestPeerLinkFlows and the other live farm flows of internal/gatecli were not run for this card.
+`Discovery.exchange` needed no change: it already answered an asking hello and closed.
+PeerSetupRevision is 3, and a peer setup record now holds `release_key`; a test fixture of that record on a machine
+that trusts a key must carry it, or the peer setup script reads as lacking.
+`JoinRequest.Found` is a `[]peerengine.Sighting`, since peerengine cannot import peerservice.
+Changes outside the card's targets: learn.go shares the new `BlockedPeer.holds`; new exported
+`peerengine.ValidMachineName`.
+PATTERN.md's index lines for PATTERN-peer-join and PATTERN-agent-addressing still carry the old wording.
+
+Reads:
+- `lymnet/peerservice/ask.go`: Found and AskRound, the round that asks each tailnet peer who it is
+- `lymnet/peerengine/join.go`: JoinRequest with Found, Joining with addFound and checkHeld, PinReleaseKey and Join
+- `internal/peercli/join.go`: runJoin, namedFound, the texts of the join's question, slackMachines and recordJoin with the release pin
+- `lymnet/peerengine/start.go`: LackingRootSteps and releaseKeyReason
