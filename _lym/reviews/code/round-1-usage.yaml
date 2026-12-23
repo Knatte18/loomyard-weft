@@ -29,12 +29,12 @@ fix:
     engine: claude
     model: sonnet
     effort: medium
-    start: 2026-12-23T16:52:51Z
-    end: 2026-12-23T18:16:01.575812648+01:00
-    wall_seconds: 1390.575812648
+    start: 2026-12-23T17:16:47Z
+    end: 2026-12-23T18:24:03.176462772+01:00
+    wall_seconds: 436.176462772
     tokens_known: true
-    fresh_tokens: 308226
-    cache_read_tokens: 7095118
+    fresh_tokens: 214779
+    cache_read_tokens: 3799895
 seed:
     - engine: claude
       model: sonnet
