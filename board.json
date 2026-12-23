@@ -919,6 +919,33 @@
       "created": "2026-12-23T08:55:15Z",
       "revised": "2026-12-23T08:55:15Z",
       "profile": "light"
+    },
+    {
+      "id": 3264,
+      "handle": "T11",
+      "slug": "launcher-full-names",
+      "title": "Show the full hub name on the desktop shortcuts",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "desktop",
+        "dobby"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "touches": [
+        "internal/desktoplauncher",
+        "internal/dobbyengine/launcher.go",
+        "internal/machinecli/start.go"
+      ],
+      "isolated": false,
+      "brief": "A hub shortcut reads lym: loomyard in place of lym: ly",
+      "body": "## Seen\n\nThe operator cannot tell the hub shortcuts on the desktop apart (2026-12-23).\nA hub's launcher is titled `lym: \u003cshortname\u003e`, so the desktop shows `lym: ly`, `lym: qry` and `lym: sbone`.\n\n## Wanted\n\n- A hub's launcher shows the hub's full name, such as `lym: loomyard`, `lym: quarry` or `lym: lym-sandbox-onerepo`.\n  The full name is the name part of the hub's repository, without the owner.\n- When two live hubs on the machine have the same full name, each title also carries the shortname, so the two differ.\n- A `.cmd` launcher on Windows shows its file name and not a title, so there the file name must carry the full name too.\n- The launcher still runs `lym machine start \u003cshortname\u003e`.\n- The all-hubs and account launchers keep their titles.\n- A launcher that stands today gets the new name with no step by the operator, at the hub's next dobby start or `lym machine start`.\n  No second launcher for the same hub is left behind, and a hub that is gone still has its launcher removed.\n\n## Where\n\n`internal/desktoplauncher` writes, lists and removes the launchers.\n`internal/dobbyengine/launcher.go` adds and removes a hub's, and `internal/machinecli/start.go` removes those of gone hubs.\n`Shortnames` reads the shortname out of the file name today, so a changed file name needs another way to find a launcher's hub.\n",
+      "status": "draft",
+      "created": "2026-12-23T13:52:46Z",
+      "revised": "2026-12-23T13:52:46Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
