@@ -1,0 +1,16 @@
+{
+  "slug": "remove-card-ranged-references",
+  "handle": "T22",
+  "title": "loom remove-card leaves ranged, listed and table-cell card numbers wrong",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eda5b4ba45506380b991455776c54dc51ec630ce",
+  "landing_time": "2026-12-23T07:16:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
