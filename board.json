@@ -680,7 +680,7 @@
       "released": "2026-12-23T07:17:37Z",
       "project": "test-cut",
       "discussed": true,
-      "record_body_sha256": "0edfe566dc9497506715b206118b9a245681492801a9e63e5fdeee4796c4ed3a",
+      "record_body_sha256": "48e9a23594a61408e0ccd41f794185cdfe60a2b7fc302083d9b0f38d24e8fc69",
       "motif_reason": "The operator ordered a motif on 2026-12-22: the first try added code where it should have cut, so the design is reviewed with the operator before anything is built."
     },
     {
