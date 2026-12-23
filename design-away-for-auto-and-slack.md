@@ -1,6 +1,6 @@
 # One away button per orch that both the auto mode and Slack follow
 
-`away-for-auto-and-slack` · Note · feature, slack, orch, reed, dobby
+`away-for-auto-and-slack` · Task · feature, slack, orch, reed, dobby · draft
 
 ## What is wrong today
 
