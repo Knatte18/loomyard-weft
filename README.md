@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 18:29 UTC; every age below is as of then.
+Rendered 2026-12-23 18:30 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -97,7 +97,7 @@ Owner `neve`
 | T2 | **Run the tests the farm skips beside the farm run, one subtest at a time, and take the typing study out of the landing gate**<br>• A landing gate waits 40 to 56 seconds after the farm part, mostly for tests the farm cannot run | [`farm-skips-run-beside-farm`](design-farm-skips-run-beside-farm.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 27m<br>27m | gate, farm |
 | T8 | **Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding** | [`card-gate-stale-fixer-reply`](design-card-gate-stale-fixer-reply.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3d<br>51m | gate, weaver |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 51m<br>51m |  |
-| T12 | **Size the blocks of lym rewrite from the context earlier workers used**<br>• lym rewrite check stores each measured peak, and divide takes its rate from them in place of a flag set by hand | [`rewrite-rate-from-pilot`](design-rewrite-rate-from-pilot.md) | darn · light | landing · Finalize | neve | `B [2]` | 25m<br>25m | cli |
+| T12 | **Size the blocks of lym rewrite from the context earlier workers used**<br>• lym rewrite check stores each measured peak, and divide takes its rate from them in place of a flag set by hand | [`rewrite-rate-from-pilot`](design-rewrite-rate-from-pilot.md) | darn · light | landing · Finalize | neve | `B [2]` | 26m<br>26m | cli |
 
 ### Layer A (1)
 
@@ -109,7 +109,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Judge a review fork by what changed in the target, not by reading its shell commands**<br>• The audit of a fork git commands halts runs over harmless tests in a throwaway repository | [`fork-git-audit-by-result`](design-fork-git-audit-by-result.md) | darn · solid | T10 |  |  | 38m<br>37m | burler, stencil |
+| T1 | **Judge a review fork by what changed in the target, not by reading its shell commands**<br>• The audit of a fork git commands halts runs over harmless tests in a throwaway repository | [`fork-git-audit-by-result`](design-fork-git-audit-by-result.md) | darn · solid | T10 |  |  | 38m<br>38m | burler, stencil |
 | T7 | **Check help text length and test counts before a writer commits**<br>• A quick check beside lint-comments for the two static limits that cost runs a fixer or a halt | [`lint-static-limits-before-commit`](design-lint-static-limits-before-commit.md) | darn · light | T8<br>T11 |  |  | 1h<br>27m | loom, gate, darn |
 
 ### Layer F (1)

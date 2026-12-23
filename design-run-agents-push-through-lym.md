@@ -2,7 +2,7 @@
 
 `run-agents-push-through-lym` · Task · enhancement, process, stencil, fabric
 
-Depends on: [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md), [`peer-join-and-roles`](design-peer-join-and-roles.md)
+Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md)
 
 ## Seen
 
