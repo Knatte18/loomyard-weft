@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T14:01:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T14:02:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T25 cut-landing-finalize-flow
+
+- 12-23 14:02 board-write by ly:orch: changed T25 cut-landing-finalize-flow: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
+- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## T24 cut-teardown-tests
 
@@ -182,10 +187,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-22 21:48 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: the problem is the line Claude adds unasked; the Created using block of lym is only named so that it is left alone
 - 12-22 21:47 board-write by ly:orch: changed T7 no-llm-line-in-commits: body, title, because operator, 2026-12-22: an LLM is a tool and never an author; the Created using credit is something else and stays
 - 12-22 21:43 board-write by ly:orch: created T7 no-llm-line-in-commits (task), because operator, 2026-12-22: the guard against LLM signatures in commits belongs in lym, not in the tenter repository
-
-## T25 cut-landing-finalize-flow
-
-- 12-23 07:38 board-write by ly:orch: changed T25 cut-landing-finalize-flow: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
 
 ## landing-fabric-cut-redo
 
