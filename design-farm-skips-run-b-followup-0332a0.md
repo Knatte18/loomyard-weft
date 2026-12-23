@@ -1,6 +1,6 @@
 # Measure the local run of the tests a farm skips on two landing gates after installing the change
 
-`farm-skips-run-b-followup-0332a0` · Task · research, gate, farm · running · Drift-Expect
+`farm-skips-run-b-followup-0332a0` · Task · research, gate, farm · running · Darn-Write
 
 The task `farm-skips-run-beside-farm` starts the tests a farm is expected to skip beside the farm run.
 Its goal asks for gate records that show the overlap, and the tests and test binaries started before and after.
