@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T15:00:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T15:03:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 rewrite-command
+## rewrite-command
 
+- 12-23 15:03 settle by ly:orch: decision add: Agents sort out a crashed or failed block, without a procedure, because The operator said on 2026-12-23 that this happened in the last rewrite and went fine: the agents find out quickly what a crashed agent did, and the whole rewrite is orchestrated by an agent, not by lym.
 - 12-23 15:00 board-write by ly:orch: changed T7 rewrite-command: released, because The operator said on 2026-12-23 that the rewrite tool is to be written at once
 - 12-23 14:59 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:59 board-write by ly:orch: changed T7 rewrite-command: released, status draft → none, because The operator said on 2026-12-23 that the tool is to be written at once and approved this plan
