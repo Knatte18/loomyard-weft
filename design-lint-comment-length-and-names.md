@@ -1,6 +1,6 @@
 # Flag comment blocks that are too long or name another package
 
-`lint-comment-length-and-names` · Task · enhancement, lint · draft
+`lint-comment-length-and-names` · Task · enhancement, lint
 
 Depends on: `scr:skill-text-fixes`
 
