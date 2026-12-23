@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:25:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:29:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## cut-landing-gate-queue
+
+- 12-23 18:29 run-start by ly:DOBBY: started the run's first pass
+- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
 
 ## rewrite-rate-from-pilot
 
@@ -314,10 +319,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-23 15:47 run-start by ly:DOBBY: started the run's first pass
 - 12-23 14:01 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: released, status draft → none, because The operator said to release everything held back (2026-12-23); it still waits on test-cut-fault-study
 - 12-23 07:38 board-write by ly:orch: changed T16 cut-gitrepo-dead-push-reads: status none → draft, because Waits until the verdict of test-cut-fault-study is read, as the record of landing-fabric-cut-redo says
-
-## T26 cut-landing-gate-queue
-
-- 12-23 15:48 board-write by ly:orch: changed T26 cut-landing-gate-queue: body, because fault study verdict: keep D2 with two additions
 
 ## test-cut-fault-study
 
