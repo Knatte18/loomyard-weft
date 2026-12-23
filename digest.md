@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-23T17:40:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 rewrite-trial
+## rewrite-trial
 
+- 12-23 17:40 run-start by ly:DOBBY: started the run's first pass
 - 12-23 17:40 board-write by ly:orch: changed T9 rewrite-trial: released, status draft → none, because operator said start T9
 - 12-23 17:38 board-write by ly:orch: changed T9 rewrite-trial: body, brief, title, touches, because operator asked to try the rewrite on one package first
 - 12-23 17:38 board-write by ly:orch: created T9 rewrite-trial (task)
