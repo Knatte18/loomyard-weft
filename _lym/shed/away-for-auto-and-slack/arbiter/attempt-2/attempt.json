@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 16,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-23T21:05:10.129731371+01:00",
+  "deadline": "2026-12-23T21:35:10.129731371+01:00",
+  "strand_guid": "a2416d76871127adfadd0d7ebbfa2904",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/_lym/shed/away-for-auto-and-slack/drive-reports/drive-envelope-20261223-210509-ed6a.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/away-for-auto-and-slack/_lym/shed/away-for-auto-and-slack/drive-reports/drive-report-20261223-210509-acc3.md",
+  "snapshot": {
+    "head": "078b5ca326cd0d9371f12c3c01c206d40b1eb7bf",
+    "branch": "away-for-auto-and-slack",
+    "dirty": {}
+  }
+}

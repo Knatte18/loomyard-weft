@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Round 2 stopped at the hard cap on one LOW decision finding, F3. It is round 1's F8 carried, which the record's Rulings section already accepts with no fixer work. The review carried it only because no decision entry was added, and the closed scope takes none.
+  The round has no open BLOCKING finding, the brief names no refusal and its live gate is not red.
+  The round's other two findings are fixed, and I read both fixes in the code:
+  F1 (MEDIUM), the one item the judge held the loop open for: the expired branch of stepOutcome now takes its text from resentText, so a role pointer sent again states the current away state, and a test covers the expiry (f3ab415bd).
+  F2 (LOW): the slash-command limit is stated in the help of `lym slack` and `lym slack back`, in docs/overview.md and under Known limits of the change description (dc5b1312b), and also in the orch role and the slackcli package doc (078b5ca32).
+  No review round has read these three commits. The tier0 tests of internal/orchengine, internal/slackcli and contracts/orchrole pass on this tree: 572 passed, 0 failed, 3 skipped.
+  The rulings leave no fixer work, so the round is accepted.
+verbs:
+  - |-
+    lym gate test ./internal/orchengine ./internal/slackcli ./contracts/orchrole
+  - |-
+    lym loom circling accept away-for-auto-and-slack --why "F3: the gap stays accepted, as the round 1 ruling on the same finding (then F8) says and Known limits of the change description states: a beam removed without the relay retiring its orch leaves its away state behind; no removal is built and no fixer work is left. F1 and F2 are fixed in f3ab415bd, dc5b1312b and 078b5ca32. No BLOCKING finding is open and the brief names no refusal."
+rulings:
+  - finding: F3
+    call: |-
+      Accept the gap, as the round 1 ruling on the same finding (then F8) does and Known limits of the change description states: a beam removed without the relay retiring its orch leaves its away state behind. Build no removal at the beam's teardown; this leaves no fixer work.
