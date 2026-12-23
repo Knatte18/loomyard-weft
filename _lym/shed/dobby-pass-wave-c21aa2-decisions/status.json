@@ -92,6 +92,28 @@
       "routed_to": "Run-Shed",
       "reason": "child failed → running at Code-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → blocked at Finalize",
+      "at": "2026-12-23T14:15:54Z",
+      "started_at": "2026-12-23T14:15:54Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → blocked at Finalize",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child blocked → running at Finalize",
+      "at": "2026-12-23T14:16:18Z",
+      "started_at": "2026-12-23T14:16:18Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child blocked → running at Finalize",
+      "machine": "neve"
     }
   ]
 }
