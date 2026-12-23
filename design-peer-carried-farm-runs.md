@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-peer-carried-farm-runs.md)
 
-Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md)
+Depends on: [`peer-join-and-roles`](design-peer-join-and-roles.md), [`cut-gatecli-tests`](design-cut-gatecli-tests.md)
 
 Filed from the Sketch `peer-one-opt-in`.
 
