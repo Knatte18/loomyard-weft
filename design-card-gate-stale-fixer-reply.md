@@ -1,6 +1,6 @@
 # Card gate: stale fixer reply, unformatted fixer output and an early test-count budget finding
 
-`card-gate-stale-fixer-reply` · Task · bug, gate, weaver · starting · Open-IDE
+`card-gate-stale-fixer-reply` · Task · bug, gate, weaver · running · Preflight
 
 Three card gate defects from the test-cut-cli-misc run.
 
