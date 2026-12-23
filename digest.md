@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T18:02:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T18:02:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T28 peer-carried-farm-runs
+
+- 12-23 18:02 board-write by ly:orch: changed T28 peer-carried-farm-runs: depends_on, because Both change internal/gatecli, and the test cut is smaller
 
 ## T7 lint-static-limits-before-commit
 
