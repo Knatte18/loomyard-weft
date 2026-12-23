@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T17:45:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T17:45:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cut-landing-finalize-flow
@@ -561,6 +561,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 17:45 settle by ly:AUTONOMY: mailed ly:orch the tidy item with its orch instruction, because the orch verdict of the item's row
 - 12-23 17:43 board-write by operator: changed T17 dobby-pass-wave-followup-b9e723: depends_on; changed T25 cut-landing-finalize-flow: depends_on; changed T3 secret-files-in-code-commits: depends_on; changed T6 code-review-skips-description: depends_on; removed T1 landing-solo-paths-and-outage; removed T15 dobby-pass-wave-followup-ac39a7
 - 12-23 17:43 settle by ly:triage: the triage agent settled its line: tasks made: `run-agents-push-through-lym` (`run-agents-push-through-lym`); notes skipped: none; notes waiting: none; notes gone: none; tasks released: `run-agents-push-through-lym`, because E2, an enhancement note alone in its group, became a darn task with profile solid and was released, waiting on secret-files-in-code-commits, peer-join-and-roles and code-review-skips-description.
 - 12-23 17:42 settle by ly:AUTONOMY: started the triage agent ly:triage over run-agents-push-through-lym, because the note-to-task row gives the module the line's notes
