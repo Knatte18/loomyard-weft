@@ -24,7 +24,7 @@
 
 **Uses:**
 - `lymnet/peerengine#FarmForCommand`
-- `plan:lymnet/testkit/farmkit#LinkPeer`
+- `lymnet/testkit/farmkit#LinkPeer`
 
 **After:**
 - `5-role-decides-runs`

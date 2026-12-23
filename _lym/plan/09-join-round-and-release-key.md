@@ -18,11 +18,11 @@
 - `lymnet/peerengine_test#TestStartRecordsTheModeAndPortAndNamesTheLackingRootSteps`
 - `lymnet/peerengine_test#writeSetupRecordFile`
 - `lymnet/peerengine_test#TestRootStepScriptsCarryNoPeerDataAndRunNoFarmUserFileAsRoot`
-- `plan:lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
+- `lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
 - `lymnet/peerengine/doc.go`
 - `lymnet/peerservice#Discovery.exchange`
 - `lymnet/peerservice/doc.go`
-- `plan:lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
+- `lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
 - `internal/peercli#deps`
 - `internal/peercli#productionDeps`
 - `internal/peercli#runJoin`

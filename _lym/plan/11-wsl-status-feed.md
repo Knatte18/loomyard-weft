@@ -39,7 +39,7 @@
 - `lymnet/peerservice#loop.admits`
 - `lymnet/peerservice/doc.go`
 - `lymnet/peerservice_test#startPair`
-- `plan:lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
+- `lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
 - `lymnet/peerservice_test#TestDiscoveryBindsOnlyTheTailnetAddressesItReadAndAnswersOnlyItsOwnUser`
 - `lymnet/farmserve#RunMode`
 - `lymnet/farmserve#runPeerServiceMode`

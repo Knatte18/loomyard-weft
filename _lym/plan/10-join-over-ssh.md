@@ -23,10 +23,10 @@
 - `lymnet/peerengine#ForgetPeer`
 - `lymnet/peerengine#SyncLinkLine`
 - `lymnet/peerengine#linkLine`
-- `plan:lymnet/peerengine#renamePeerKey`
+- `lymnet/peerengine#renamePeerKey`
 - `pattern/PATTERN-lym-files.md`
 - `lymnet/peerengine/doc.go`
-- `plan:lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
+- `lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
 - `lymnet/farmcore#PeerEntry`
 - `lymnet/farmcore#ChoosePeer`
 - `lymnet/farmcore/doc.go`
@@ -49,7 +49,7 @@
 - `lymnet/peerservice#heldLink`
 - `lymnet/peerservice#loop.refresh`
 - `lymnet/peerservice/doc.go`
-- `plan:lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
+- `lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
 - `lymnet/netdirs#PeerServiceStateName`
 - `internal/peercli#newCommand`
 - `internal/peercli#deps`
@@ -61,7 +61,7 @@
 - `internal/peercli#newHarness`
 - `internal/peercli#TestPeerJoin`
 - `internal/peercli#TestPeerVerbs`
-- `plan:internal/peercli#TestPeerLinkServesOnlyALinkedSendersHub`
+- `internal/peercli#TestPeerLinkServesOnlyALinkedSendersHub`
 - `internal/shellguard#steerPeerGrantDeny`
 - `internal/shellguard#peerGrantCommandPattern`
 - `internal/shellguard#rowsAfterRawGo`

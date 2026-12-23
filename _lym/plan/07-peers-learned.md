@@ -1,20 +1,20 @@
 # Card 7 — Joined machines learn each other, and offers and approvals go
 
 **Create:**
-- `plan:lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes` -> `func TestJoinedMachinesLinkAndNoOtherDoes(t *testing.T)`
-- `plan:lymnet/farmcore#PeerNoneLinked` -> `const PeerNoneLinked PeerBar = 1`
-- `plan:lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey` -> `func TestLearningAPeerFollowsItsProvenKey(t *testing.T)`
-- `plan:internal/peercli#TestPeerLinkServesOnlyALinkedSendersHub` -> `func TestPeerLinkServesOnlyALinkedSendersHub(t *testing.T)`
-- `plan:lymnet/peerservice_test#pair.addThird` -> `func (p *pair) addThird(t *testing.T) peerengine.Dirs`
+- `lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
+- `lymnet/farmcore#PeerNoneLinked`
+- `lymnet/peerengine_test#TestLearningAPeerFollowsItsProvenKey`
+- `internal/peercli#TestPeerLinkServesOnlyALinkedSendersHub`
+- `lymnet/peerservice_test#pair.addThird`
 - `lymnet/peerengine/learn.go`
-- `plan:lymnet/peerengine#Sighting` -> `type Sighting struct`
-- `plan:lymnet/peerengine#Learned` -> `type Learned struct`
-- `plan:lymnet/peerengine#LearnVerdict` -> `type LearnVerdict int`
-- `plan:lymnet/peerengine#LearnPeer` -> `func LearnPeer(dirs Dirs, sighting Sighting, farmUser bool) (Learned, error)`
-- `plan:lymnet/peerengine#RecordPeerWord` -> `func RecordPeerWord(dirs Dirs, peer string, word Offer, farmUser bool) (PolicyWrite, error)`
-- `plan:lymnet/peerengine#RecordBlockedBy` -> `func RecordBlockedBy(dirs Dirs, peer string) error`
-- `plan:lymnet/peerengine#renamePeerKey` -> `func renamePeerKey(dirs Dirs, from, to string) error`
-- `plan:lymnet/testkit/farmkit#LinkPeer` -> `func LinkPeer(t testing.TB, dirs peerengine.Dirs, farmUser bool, word peerengine.Offer)`
+- `lymnet/peerengine#Sighting`
+- `lymnet/peerengine#Learned`
+- `lymnet/peerengine#LearnVerdict`
+- `lymnet/peerengine#LearnPeer`
+- `lymnet/peerengine#RecordPeerWord`
+- `lymnet/peerengine#RecordBlockedBy`
+- `lymnet/peerengine#renamePeerKey`
+- `lymnet/testkit/farmkit#LinkPeer`
 
 **Edit:**
 - `lymnet/peerengine#Peer`

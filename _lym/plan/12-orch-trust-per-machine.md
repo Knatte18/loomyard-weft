@@ -5,7 +5,7 @@
 - `lymnet/peerservice#MachineMail.Deliver`
 - `lymnet/peerservice#Discovery.takeLetter`
 - `lymnet/peerservice/doc.go`
-- `plan:lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
+- `lymnet/peerservice_test#TestJoinedMachinesLinkAndNoOtherDoes`
 - `lymnet/testkit/netkit#StandInMachineMail`
 - `lymnet/testkit/netkit#StandInMachineMail.Deliver` -> `func (m *StandInMachineMail) Deliver(peer string, trustOrch bool, letter farmwire.PeerMail) (string, error)`
 - `lymnet/testkit/netkit/doc.go`

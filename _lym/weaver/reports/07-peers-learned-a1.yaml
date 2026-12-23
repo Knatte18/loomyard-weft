@@ -1,0 +1,59 @@
+status: OK
+head_sha: a2e0e4d5f1a384f0c3a001e30ad5c11a329f31ce
+renames:
+  - old: approvedPackages
+    new: coveredPackages
+    reason: "unexported, in peerengine; nothing is approved any more"
+  - old: stillApproves
+    new: stillLinked
+    reason: "unexported, in peerservice; nothing is approved any more"
+  - old: TestPeerLinkRefusesAllButAnApprovedPeersHub
+    new: TestPeerLinkServesOnlyALinkedSendersHub
+    reason: "the sender is linked, not approved"
+  - old: TestPendingOffersKeepEachAddressToItsCapAndKeepTheirKeys
+    new: TestLearningAPeerFollowsItsProvenKey
+    reason: "pending offers are gone; the test covers the learning rules"
+  - old: TestTwoPeerServicesMeetAndEachRecordsTheOthersOfferAsPending
+    new: TestJoinedMachinesLinkAndNoOtherDoes
+    reason: "joined machines link with no step"
+  - old: "farmlive helper approve"
+    new: "farmlive helper link"
+    reason: "same"
+journal: |
+  Gates: the card gate passes on head_sha.
+  The tests it names as not run passed too: the two cmd/lym guards at tier0 and the four gatecli farm flows at tier1.
+  internal/farmlive at tier5 passed; it took 65.4s, over its 60s budget, and 43.2s in the gate's own re-run.
+  TestOfferRoundTripsIntoTheApprovingRecord is deleted.
+
+  Commits after the card commit: two `7: ... (fix)` commits of mine, and two `fix:` commits
+  (aeeba353d, e3d490f39) that the gate's cold fixer made while the card gate ran.
+  I read aeeba353d's diff (contracts, internal, peerservice, farmserve, testkit parts): rewording only.
+  e3d490f39 I did not read; its subject says it rewraps one test comment.
+
+  Meeting test: in `pair`, beta now refuses to dial.
+  Both sides learn each other from the tailnet status, so a dial from beta went around the scripted relay on alpha's way.
+  A test that puts something between two services must let only one of them dial.
+
+  Changes outside the card's targets:
+  BlockPeer now sets PublicKey and NodeID; new exported Record.KeyName; new internal/peercli/terminal.go;
+  new peercli helpers joinsNaming, causeText, unboundNote; new exported Cause* constants in peerservice;
+  farmkit setPeers takes []peerengine.Offer; new farmkit.LinkPeer.
+
+  Left as they are: PATTERN.md's index lines for PATTERN-peer-join and PATTERN-agent-addressing still carry the old
+  approval wording, since PATTERN.md was not among the targets; a later card should update them.
+  PATTERN-network-module.md still says "offer exchange".
+  TestKeyLinesHoldEachApprovedPeerToItsForcedCommandAndPorts and TestPruneRemovesThePeersThePolicyNoLongerApproves
+  keep "approve" in their names; holdPeerUnapproved means the Slack approval and stays.
+  Historical text under docs/research is unchanged.
+
+  A WSL distribution reads no tailnet status, so it can learn no peer by discovery until a relay exists.
+reads:
+  - path: lymnet/peerservice/meeting_integration_test.go
+    lines: "whole"
+    holds: "pair, linkThrough and the scripted-relay subtests; only alpha dials"
+  - path: lymnet/farmserve/pairings.go
+    lines: "50-91"
+    holds: "the way forward and warning for a pairing with no peer or origin; both name `lym peer join` alone"
+  - path: internal/gatecli/farmpeerlink_integration_linux_test.go
+    lines: "110-135, 553-583"
+    holds: "TestPeerLinkFlows steps and the assertion on the server log"
