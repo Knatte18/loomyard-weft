@@ -1,6 +1,6 @@
 # Stop Code-Review from reviewing the change description that Describe writes anew
 
-`code-review-skips-description` · Task · enhancement, loom, landing, stencil · draft
+`code-review-skips-description` · Task · enhancement, loom, landing, stencil
 
 Depends on: [`remove-webster`](design-remove-webster.md), [`landing-solo-paths-and-outage`](design-landing-solo-paths-and-outage.md)
 
