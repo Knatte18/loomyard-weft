@@ -1,0 +1,16 @@
+{
+  "slug": "retro-reads-every-account",
+  "handle": "T2",
+  "title": "Retro script: read the transcripts of every account, and fail when it finds none",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7e06b0e0b22a7571f2ce914757020a732934220e",
+  "landing_time": "2026-12-23T17:50:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
