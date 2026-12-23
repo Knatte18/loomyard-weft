@@ -18,7 +18,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T3 | **Refuse the push of a task branch that adds a secret file**<br>• Only planned batches and lym own commits are checked for secret files; darn writers and fixers commit and push unchecked. | [`secret-files-in-code-commits`](design-secret-files-in-code-commits.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>2h | fabric |
 | T6 | **Stop Code-Review from reviewing the change description that Describe writes anew**<br>• Drop the description bullets from the code review rubric, and give Describe the list of changed tests left unrun | [`code-review-skips-description`](design-code-review-skips-description.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 1h<br>1h | loom, landing, stencil |
 | T9 | **Try the comment rewrite on internal/termwindow**<br>• A trial of lym rewrite on one small package, with the operator, before the whole repository<br>• `sampler: code_review false` | [`rewrite-trial`](design-rewrite-trial.md) | sampler | Sampler-Session | neve | `B [2]` | 32m<br>32m |  |
-| T12 | **Size the blocks of lym rewrite from the context earlier workers used**<br>• lym rewrite check stores each measured peak, and divide takes its rate from them in place of a flag set by hand | [`rewrite-rate-from-pilot`](design-rewrite-rate-from-pilot.md) | darn · light | Darn-Write | neve | `A [1]` | 6m<br>6m | cli |
+| T12 | **Size the blocks of lym rewrite from the context earlier workers used**<br>• lym rewrite check stores each measured peak, and divide takes its rate from them in place of a flag set by hand | [`rewrite-rate-from-pilot`](design-rewrite-rate-from-pilot.md) | darn · light | Drift-Verify | neve | `A [1]` | 6m<br>6m | cli |
 
 ## Ready (1)
 
@@ -49,7 +49,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 3h<br>19m | farm |
+| U1 |  | **On Septim: run a memory test, urgent after a second compiler crash**<br>• A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it | [`septim-memory-test`](design-septim-memory-test.md) |  | 3h<br>20m | farm |
 
 ## Enhancements (1)
 
