@@ -453,7 +453,7 @@
       "id": 3272,
       "handle": "U1",
       "slug": "septim-memory-test",
-      "title": "On Septim: run a memory test",
+      "title": "On Septim: run a memory test, urgent after a second compiler crash",
       "kind": "note",
       "labels": [
         "user",
@@ -463,9 +463,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "A Go toolchain crash on Septim looks like a single-bit memory error; a memory test while the farm is idle settles it",
-      "body": "## What was seen\n\nA tier2 gate run of `./internal/planglyph` on 2026-12-23 at 15:23 stopped because the Go toolchain itself crashed.\nIt got a SIGSEGV in `go/types.(*Checker).assignVars` while building package `runtime`, before any test ran.\n\nThe bad pointer `0x40034cf23f65150` looks like its neighbour `0x34cf23f651b0` with one extra bit, bit 58, set.\nThat fits a single-bit memory error.\nThe same command passed on the next run.\n\nIt is one crash, so it proves nothing alone:\na search of all gate logs kept in the Bolt checkout on 2026-12-23 found no other crash of this kind.\n\nLog: `_bolt/.lym/gate/runs/20261223T142357Z-tier2-501722.log`.\n\n## The step\n\nTest Septim's memory when the farm has no work, since the test restarts the machine and takes the farm down while it runs:\n\n1. Run `mdsched.exe` on Windows and choose to restart now, or boot MemTest86 from a USB stick for a more thorough test.\n2. If XMP or EXPO is on in the BIOS and the test finds errors, turn it off and test again.\n3. If errors remain, test one memory stick at a time to find the faulty one.\n\n## Until then\n\nA second crash of this kind on Septim makes the test urgent.\n",
+      "body": "**Urgent since 2026-12-23 18:44: the Go toolchain on Septim has now crashed in two unrelated ways on one day.**\n\n## What was seen\n\n1. At 15:23 a tier2 gate run of `./internal/planglyph` stopped with a SIGSEGV in `go/types.(*Checker).assignVars` while building package `runtime`.\n   The bad pointer `0x40034cf23f65150` looks like its neighbour `0x34cf23f651b0` with one extra bit, bit 58, set.\n   That fits a single-bit memory error, and the same command passed on the next run.\n   Log: `_bolt/.lym/gate/runs/20261223T142357Z-tier2-501722.log`.\n2. From 18:44 every build of `internal/hubforge` for one tree, that of `gate-outputs-agents-guess-at`,\n   stopped with `internal compiler error: panic: assertion failed`, four times in a row.\n   The same vet passed on Neve, by the run's own report, and other trees passed on Septim in the same minutes.\n   That fits a damaged file in the farm's Go build cache, which lies in RAM.\n   Log: `_bolt/.lym/gate/runs/20261223T174458Z-tier0-3133779.log`.\n\nNeither is proof of bad memory, but a memory error explains both.\nBad memory can also make a gate pass or fail wrongly, so the test matters for every result Septim gives.\n\n## The step\n\nOn Septim: test the memory when the farm has no work, since the test restarts the machine and takes the farm down while it runs.\nThe restart also empties the farm's build cache.\n\n1. Run `mdsched.exe` on Windows and choose to restart now, or boot MemTest86 from a USB stick for a more thorough test.\n2. If XMP or EXPO is on in the BIOS and the test finds errors, turn it off and test again.\n3. If errors remain, test one memory stick at a time to find the faulty one.\n",
       "created": "2026-12-23T14:28:57Z",
-      "revised": "2026-12-23T14:28:57Z",
+      "revised": "2026-12-23T17:50:49Z",
       "triage_skip": "triage agent 2026-12-23: a user note, never a task; the memory test is a manual step on Septim that restarts the machine and may need BIOS changes"
     },
     {
