@@ -1,6 +1,6 @@
 # Deploy lym so that the new rewrite pilot can start
 
-`deploy-for-rewrite-pilot` · Note · user, deploy
+`deploy-for-rewrite-pilot` · Note · user, deploy · done
 
 Deploy the lym on `main`, so that the new pilot of `lym rewrite` runs with the sharpened worker prompt of `rewrite-worker-points` (`4c5459cd0`).
 The operator ordered this deploy on 2026-12-23, to run once `away-for-auto-and-slack` has landed.
