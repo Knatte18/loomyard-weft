@@ -1,0 +1,16 @@
+{
+  "slug": "cut-landing-finalize-flow",
+  "handle": "T25",
+  "title": "landingshed: real-gate steps in TestFinalize_OverRealHub, and the Finalize tests they replace",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d5301556a42fa4d77cabf2945ddd8f82b276dbff",
+  "landing_time": "2026-12-23T18:26:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
