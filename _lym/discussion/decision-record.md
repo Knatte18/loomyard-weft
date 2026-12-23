@@ -281,3 +281,9 @@ Rationale: The operator chose ten parts on 2026-12-23. Parts of one package must
 - Review: the change description of each part states production lines, test lines, top-level tests and git calls
   before and after, measured as D12 says, with fewer test lines and no more git calls (D12).
 - Review: no doc, pattern background, guard list or comment names a test, test file or function the part deleted (D11).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-a5b262 -->
+- Ruled by arbiter on 2026-12-23, on finding F9, at round 1 at Code-Bouncer of run cut-landing-gate-queue: Accept the gap: the worded reasons of the Loosened-Check trailers stand in place of a measured cause and the removals stay, since the board entry and D2 ask for them by a rule about risks.
+<!-- /lym:ruling arbiter-r1-a5b262 -->
