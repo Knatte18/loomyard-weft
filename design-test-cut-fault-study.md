@@ -1,6 +1,6 @@
 # Measure what the cut test suites no longer catch, with small faults put in on purpose
 
-`test-cut-fault-study` · Task · research, testkit · starting · Worktree-Create
+`test-cut-fault-study` · Task · research, testkit · starting · Seed-Child
 
 ## Question
 
