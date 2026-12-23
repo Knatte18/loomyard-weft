@@ -1,6 +1,6 @@
 # Remove Webster and build every plan with Weaver
 
-`remove-webster` · Task · enhancement, webster, weaver, loom, shed · running · Describe
+`remove-webster` · Task · enhancement, webster, weaver, loom, shed · running · PR-Review
 
 ## Wanted (operator, 2026-12-23)
 
