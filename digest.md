@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:55:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:55:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 scribe-skill-switch
+
+- 12-23 08:55 board-write by ly:orch: created T3 scribe-skill-switch (task), because scr:orch named the final skills and its task (creel 10985); step 2 of the agreed rename order
 
 ## peer-one-opt-in
 
