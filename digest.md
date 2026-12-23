@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-23T08:16:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-23T08:16:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 peer-one-opt-in
@@ -416,6 +416,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-23 08:16 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 07:47 settle by ly:RELAY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's kind
 - 12-23 07:39 board-write by operator: changed E3 comment-cleanup: depends_on; removed T21 tent-out-5-rest; removed T3 landing-fabric-cut-redo
 - 12-23 07:38 board-write by operator: created T16 cut-gitrepo-dead-push-reads (task); created T18 cut-gitrepo-writes-push (task); created T19 cut-fabriccore-small-tables (task); created T20 cut-fabriccore-push-merge (task); created T22 cut-fabriccli-tier0 (task); created T23 cut-fabriccli-flows (task); created T24 cut-teardown-tests (task); created T25 cut-landing-finalize-flow (task); created T26 cut-landing-gate-queue (task); created T27 cut-landing-pr-config (task)
