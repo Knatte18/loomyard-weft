@@ -1,6 +1,6 @@
 # Show the full hub name on the desktop shortcuts
 
-`launcher-full-names` · Task · enhancement, desktop, dobby · starting · Seed-IDE
+`launcher-full-names` · Task · enhancement, desktop, dobby · starting · Open-IDE
 
 ## Seen
 
