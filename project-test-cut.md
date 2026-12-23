@@ -1,6 +1,6 @@
 # P4 Replace narrow tests with broad flows across the codebase, as in the fabric engine
 
-Rendered 2026-12-23 15:45 UTC; every age below is as of then.
+Rendered 2026-12-23 15:46 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`test-cut`](design-test-cut.md) · Age 4d · Owner `neve`
@@ -15,13 +15,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut<br>• `beam: land_notice on` | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research | Darn-Write | neve | `A [1]` | 8h<br>8h | testkit |
+| T10 | **Measure what the cut test suites no longer catch, with small faults put in on purpose**<br>• 60 small faults in the shed, webster and loom packages, run against the tests before and after each cut<br>• `beam: land_notice on` | [`test-cut-fault-study`](design-test-cut-fault-study.md) | darn · research | Drift-Verify | neve | `A [1]` | 8h<br>8h | testkit |
 
 ## Layer A (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Remove Webster and build every plan with Weaver**<br>• Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests. | [`remove-webster`](design-remove-webster.md) | darn · solid | T10 |  |  | 14m<br>14m | webster, weaver, loom, shed |
+| T9 | **Remove Webster and build every plan with Weaver**<br>• Move the few things Weaver and other code still use out of the webster packages, then delete Webster, its command, config, stencils and tests. | [`remove-webster`](design-remove-webster.md) | darn · solid | T10 |  |  | 15m<br>15m | webster, weaver, loom, shed |
 | T16 | **gitrepo: remove the dead push code and fold the read, parity and tree stream tests** | [`cut-gitrepo-dead-push-reads`](design-cut-gitrepo-dead-push-reads.md)<br>[Sketch](decision-cut-gitrepo-dead-push-reads.md) | darn · light | T10 |  |  | 8h<br>8h | git |
 | T19 | **fabriccore: one walk driver, the small tables trimmed and two unused fields gone** | [`cut-fabriccore-small-tables`](design-cut-fabriccore-small-tables.md)<br>[Sketch](decision-cut-fabriccore-small-tables.md) | darn · light | T10 |  |  | 8h<br>8h | fabric |
 | T22 | **fabriccli: trim the tier0 tests to the guards the package owns** | [`cut-fabriccli-tier0`](design-cut-fabriccli-tier0.md)<br>[Sketch](decision-cut-fabriccli-tier0.md) | darn · light | T10 |  |  | 8h<br>8h | fabric |
