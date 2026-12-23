@@ -1,0 +1,726 @@
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index 516553471..10dc27b02 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -71,8 +71,9 @@ Under `language: none` the glyph checks are skipped:
+ - `after-card-not-earlier` — an `After:` entry naming the card itself or a later card.
+   Way forward: move the work the card needs into a card before it, or drop the entry.
+ - `dependency-undeclared` *(loomshed)* — a pending card's `Intent:` names an earlier pending card that its `After:` does not list.
+-  The Intent names a card by its id or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`;
++  The Intent names a card by its id or by a bare reference such as `card 3`, `cards 2 and 4`, `cards 2–4` or `cards 2 to 4`;
+   a reference glued to a preceding hyphen, as in `insert-card 3`, names none.
++  `to`, `through` or `thru` after the singular `card` opens no range, so `card 1 to 3 files` names card 1 alone.
+   Way forward: add the card's id under `**After:**`, or reword the Intent so it names no card it does not wait on.
+   Not run at dispatch.
+ - `impact-summary-multiline` — lines that are not a label follow `ImpactSummary:`.
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index 2314e8c8f..e0042610c 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -291,14 +291,22 @@ The file prefix `NN` (zero-padded) equals the heading `N`.
+ A card is inserted or removed with `lym loom insert-card` or `lym loom remove-card`.
+ The verbs move every later card by one in file prefix, heading, explicit `Commit:` prefix and Card Index number.
+ They rewrite every card id naming a moved card, `<N>-<slug>` or `<NN>-<slug>`.
+-They rewrite every bare reference naming one too, such as `card N` or `cards N–M`.
+-Both are read against the numbering before the call.
++They rewrite every bare reference naming one too, such as `card N`, `cards N–M`, `cards N to M` or a list of these.
++In a table column headed `Card` or `Cards`, a cell that holds only numbers is such a reference.
++All are read against the numbering before the call.
+ A bare reference naming the removed card has no faithful rewrite.
+ Neither has a range the inserted or removed card falls inside.
+ The verbs leave both as they are and report their lines.
++They do the same with a reference that wraps across a line break,
++and with a table cell whose changed number may or may not name a card.
++Such a cell holds a number beside other text in a card column, a number under another header that says card,
++or nothing but one or more numbers under any other header.
++They also leave and report a reference in a Card Index line's intent.
++They do so for a reference with `to`, `through` or `thru` after the singular `card`, since a count may follow the word,
++and for one carried on by a joiner they do not read, such as `..` or `up to`.
+ A card id naming a moved card is rewritten and listed under `rewritten_refs`.
+ One naming the removed card is left as it is and is not listed.
+-`prose_mentions` holds bare references only.
++`prose_mentions` holds bare references and such table cells only.
+ 
+ Once a batch has begun, the verbs leave the references in frozen plan text as they are.
+ Frozen are each done card's file (`done-card-edited`) and `00-overview.md` outside its Card Index (`overview-frame-edited`).
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 226a02e6a..f0e4be2d2 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -190,8 +190,10 @@
+ //   - `restore-renumber`
+ //
+ // A renumber rewrites card ids, headings, `Commit:` prefixes and the Card Index.
+-// The success envelope's `prose_mentions` lists the lines holding a bare card reference with no faithful rewrite.
+-// The agent fixes those by hand.
++// It also rewrites bare card references and the numbers in a table's card column.
++// The success envelope's `prose_mentions` lists the lines holding a bare card reference it could not rewrite,
++// and the table rows holding a changed number that may or may not name a card.
++// The agent checks those by hand.
+ // Done cards, and the overview outside its Card Index once a batch has begun, are frozen and keep their references.
+ // A reference there keeps the numbering it was written with.
+ // The envelope's `frozen_mentions` lists the lines there that the call would otherwise have rewritten or reported,
+diff --git a/internal/loomcli/renumber.go b/internal/loomcli/renumber.go
+index 6fa723c2f..47b12ab5e 100644
+--- a/internal/loomcli/renumber.go
++++ b/internal/loomcli/renumber.go
+@@ -226,8 +226,9 @@ func renumberRefusal(verb string, err error) string {
+ }
+ 
+ // renumberEnvelope is the success envelope of insert-card and remove-card.
+-// The rewritten refs are the card ids and bare card references that the renumber moved to their new numbers.
+-// The prose mentions are lines left with a bare reference and no faithful rewrite; the agent fixes them by hand.
++// The rewritten refs are the card ids, bare card references and card column cells now holding their new numbers.
++// The prose mentions are lines left with a reference, or a possible one, that the renumber could not rewrite;
++// the agent checks them by hand.
+ // The frozen mentions are lines of frozen plan text left with the old numbers; the agent leaves them as they are.
+ func renumberEnvelope(planDir string, res *planparser.RenumberResult) map[string]any {
+ 	moved := make([]map[string]any, 0, len(res.Moved))
+@@ -281,11 +282,18 @@ its file name prefix, its heading number, its explicit Commit: prefix and its
+ Card Index number. The new card is a heading-only stub the agent fills in,
+ and its Card Index line carries --intent. A card id naming a
+ moved card, <N>-<slug> or its zero-padded file form, and a bare reference
+-naming one, such as "card 4" or "cards 4-6", are rewritten to the new number
+-in the overview and every card file and reported under rewritten_refs. Every
+-reference is read as the numbering before the call. A bare range the new card
+-falls inside is left as is and its line reported under prose_mentions, so fix
+-each by hand.
++naming one, such as "card 4", "cards 4-6" or "cards 1, 4 to 6 and 9", are
++rewritten to the new number in the overview and every card file and reported
++under rewritten_refs. So are the numbers in a table column headed Card or
++Cards. Every reference is read as the numbering before the call.
++
++A line is left as is and reported under prose_mentions, for you to check by
++hand, when it holds a bare range the new card falls inside, a reference that
++wraps across a line break, a reference in a Card Index line's intent, a
++reference with "to", "through" or "thru" after the singular "card", one carried
++on by a joiner that is not read, such as "..", or a table cell whose number may
++or may not name a card: one beside other text in a card column, one under
++another header that says card, or numbers alone under any other header.
+ 
+ Once a batch has begun, validate-plan refuses an edit to a done card's file or
+ to the overview outside its Card Index. A reference there keeps the numbering
+@@ -323,11 +331,20 @@ func (c *loomCLI) removeCardCmd() *cobra.Command {
+ 		Long: `remove-card deletes card N and moves every later card down by one: its file
+ name prefix, its heading number, its explicit Commit: prefix and its Card Index
+ number. A card id naming a moved card, <N>-<slug> or its zero-padded file
+-form, and a bare reference naming one, such as "card 5" or "cards 5-7", are
+-rewritten to the new number in the overview and every card file and reported
+-under rewritten_refs. Every reference is read as the numbering before the
+-call. A bare reference naming card N, or a range card N falls inside, is left
+-as is and its line reported under prose_mentions, so fix each by hand.
++form, and a bare reference naming one, such as "card 5", "cards 5-7" or
++"cards 1, 5 to 7 and 9", are rewritten to the new number in the overview and
++every card file and reported under rewritten_refs. So are the numbers in a
++table column headed Card or Cards. Every reference is read as the numbering
++before the call.
++
++A line is left as is and reported under prose_mentions, for you to check by
++hand, when it holds a bare reference naming card N, a range card N falls
++inside, a reference that wraps across a line break, a reference in a Card
++Index line's intent, a reference with "to", "through" or "thru" after the
++singular "card", one carried on by a joiner that is not read, such as "..", or
++a table cell whose number may or may not name a card: one beside other text in
++a card column, one under another header that says card, or numbers alone under
++any other header.
+ 
+ Once a batch has begun, validate-plan refuses an edit to a done card's file or
+ to the overview outside its Card Index. A reference there keeps the numbering
+diff --git a/internal/planparser/cardorder.go b/internal/planparser/cardorder.go
+index 3f0672ede..91cb62ace 100644
+--- a/internal/planparser/cardorder.go
++++ b/internal/planparser/cardorder.go
+@@ -95,7 +95,7 @@ func DeclaresDependency(later, earlier Card) bool {
+ 
+ // UndeclaredDependencies returns the cards before card that its Intent names and its **After:** field lacks.
+ // They come in card order.
+-// The Intent names a card by its id, `N-<slug>`, or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`.
++// The Intent names a card by its id, `N-<slug>`, or by a bare reference such as `card 3` or `cards 1, 2 to 4`.
+ // An earlier card the Intent names is read as one whose result card relies on.
+ // A bare reference glued to a preceding hyphen, as in `insert-card 3`, names no card.
+ func UndeclaredDependencies(plan *Plan, card Card) []Card {
+@@ -126,18 +126,20 @@ type cardSpan struct {
+ // mentionedCardSpans returns the card numbers text names:
+ // each card id slugOf knows, and each number or range of a bare card reference.
+ // A reference may wrap across lines, as in `cards 1 and` followed by `3`.
++// A range word after the singular `card` opens no range: what follows it may be a count.
+ func mentionedCardSpans(text string, slugOf func(number int) (string, bool)) []cardSpan {
+ 	var spans []cardSpan
+ 	for _, tok := range cardIDTokens(text, slugOf) {
+ 		spans = append(spans, cardSpan{first: tok.number, last: tok.number})
+ 	}
+ 	masked := maskCardIDs(text, slugOf)
+-	for _, match := range cardMentionRe.FindAllStringIndex(masked, -1) {
+-		if match[0] > 0 && masked[match[0]-1] == '-' {
+-			continue
++	for _, match := range cardMentionSpans(masked) {
++		ref := masked[match[0]:match[1]]
++		if at := singularWordRangeStart(ref); at >= 0 {
++			ref = ref[:at]
+ 		}
+ 		previous, inRange := 0, false
+-		for _, tok := range mentionNumberRe.FindAllString(masked[match[0]:match[1]], -1) {
++		for _, tok := range mentionNumberRe.FindAllString(ref, -1) {
+ 			number, err := strconv.Atoi(tok)
+ 			if err != nil {
+ 				inRange = true
+diff --git a/internal/planparser/cardorder_test.go b/internal/planparser/cardorder_test.go
+index a2b196985..85bbda3cd 100644
+--- a/internal/planparser/cardorder_test.go
++++ b/internal/planparser/cardorder_test.go
+@@ -25,6 +25,8 @@ func TestUndeclaredDependencies(t *testing.T) {
+ 		{name: "a bare reference names its card", intent: "Reuses card 1's fixture.", want: []int{1}},
+ 		{name: "a list names each card in it", intent: "Builds on cards 1 and 3.", want: []int{1, 3}},
+ 		{name: "a range names every card in it", intent: "Follows Cards 1–3.", want: []int{1, 2, 3}},
++		{name: "a range written in words names every card in it", intent: "Follows cards 1 to 3.", want: []int{1, 2, 3}},
++		{name: "a count after a singular card is no range", intent: "Extends card 1 to 3 more packages.", want: []int{1}},
+ 		{name: "a list wrapped across lines names each card in it", intent: "Builds on cards 1 and\n3.", want: []int{1, 3}},
+ 		{name: "a list bullet on the next line extends no reference", intent: "Builds on card 1\n- 3 rows change.", want: []int{1}},
+ 		{name: "references on two lines both count", intent: "Reuses card 1's fixture.\nReads the figures card 3 measured.", want: []int{1, 3}},
+diff --git a/internal/planparser/renumber.go b/internal/planparser/renumber.go
+index 6f24a35de..e1b02b2aa 100644
+--- a/internal/planparser/renumber.go
++++ b/internal/planparser/renumber.go
+@@ -65,7 +65,7 @@ type MovedCard struct {
+ 	NewFile   string
+ }
+ 
+-// ProseMention is one plan line a renumber left holding a card reference it did not rewrite.
++// ProseMention is one plan line a renumber left holding a card reference, or a possible one, that it did not rewrite.
+ // Text is the line as the renumber leaves it.
+ type ProseMention struct {
+ 	File string
+@@ -73,7 +73,8 @@ type ProseMention struct {
+ 	Text string
+ }
+ 
+-// RewrittenRef is one reference to a moved card that a renumber rewrote to the card's new number: a card id, or a bare reference such as `card 3` or `cards 3–5`.
++// RewrittenRef is one reference to a moved card that a renumber rewrote to the card's new number:
++// a card id, a bare reference such as `card 3` or `cards 3 to 5`, or the numbers in a cell of a table's card column.
+ // File is the plan file as the renumber leaves it, and From and To are the reference before and after.
+ type RewrittenRef struct {
+ 	File string
+@@ -85,7 +86,8 @@ type RewrittenRef struct {
+ // RenumberResult is what InsertCard and RemoveCard changed.
+ // Created holds the inserted card's file name, and Removed the removed card's.
+ // RewrittenRefs holds the references rewritten to a moved card's new number.
+-// ProseMentions holds the lines left with a bare reference that has no faithful rewrite.
++// ProseMentions holds the lines left with a bare reference for a reader to judge,
++// and the table rows left with a changed number that may or may not name a card.
+ // FrozenMentions holds the frozen plan lines the call would otherwise have rewritten or reported.
+ // A reference there keeps the numbering it was written with, so a line an earlier call left stale can be missing.
+ // A line in FrozenMentions is in neither of the other two.
+@@ -284,6 +286,7 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 		refEdit.slugs[c.Number] = c.Slug
+ 	}
+ 	headingLine := func(i int, _ string) bool { return i == 0 }
++	unreported := func(string) bool { return false }
+ 
+ 	var rewritten []RewrittenRef
+ 	var kept, stale []ProseMention
+@@ -295,7 +298,7 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 			return nil, err
+ 		}
+ 		journal.Files[m.OldFile] = data
+-		moved, refs, left := renumberReferences(string(moveCardBytes(data, m.OldNumber, m.NewNumber)), m.NewFile, refEdit, headingLine)
++		moved, refs, left := renumberReferences(string(moveCardBytes(data, m.OldNumber, m.NewNumber)), m.NewFile, refEdit, headingLine, unreported)
+ 		newBytes[m.NewFile] = []byte(moved)
+ 		rewritten = append(rewritten, refs...)
+ 		kept = append(kept, left...)
+@@ -313,7 +316,7 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		after, refs, left := renumberReferences(string(data), name, refEdit, headingLine)
++		after, refs, left := renumberReferences(string(data), name, refEdit, headingLine, unreported)
+ 		if slices.Contains(edit.frozen, name) {
+ 			var held []ProseMention
+ 			_, refs, left, held = keepFrozenLines(string(data), after, name, refs, left, func(int) bool { return true })
+@@ -348,7 +351,8 @@ func applyRenumber(ops RenumberIO, planDir, journalPath string, plan *Plan, edit
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	newOverview, overviewRefs, overviewLeft := renumberReferences(reindexed, overviewFileName, refEdit, cardIndexLines(reindexed))
++	writtenBefore := func(line string) bool { return line != edit.indexLine }
++	newOverview, overviewRefs, overviewLeft := renumberReferences(reindexed, overviewFileName, refEdit, cardIndexLines(reindexed), writtenBefore)
+ 	if slices.Contains(edit.frozen, overviewFileName) {
+ 		first, end := cardIndexSpan(reindexed)
+ 		var held []ProseMention
+@@ -696,13 +700,41 @@ func renumberCardIndex(overview string, edit renumberEdit) (string, error) {
+ 	return prefix + strings.Join(kept, "\n"), nil
+ }
+ 
+-// cardMentionRe matches a `card` or `cards` reference followed by one number or a list or range of numbers.
++// numberListPattern matches one number, or a list of numbers and ranges such as `1, 4 to 9 and 12`.
+ // A range dash must sit on the line of the number before it,
+-// so a list bullet such as `- 3 rows` opening the next line extends no reference.
+-var cardMentionRe = regexp.MustCompile(`\b[Cc]ards?\s+\d+(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|[ \t]*[–—-]\s*)\d+)*`)
++// so a list bullet such as `- 3 rows` opening the next line extends no list.
++const numberListPattern = `\d+(?:(?:\s*,\s*(?:(?:and/or|and|or|&)\s+)?|\s+(?:and/or|and|or|&|to|through|thru)\s+|\s*/\s*|[ \t]*[–—-]\s*)\d+)*`
+ 
+-// mentionNumberRe splits a card reference into its numbers and range dashes.
+-var mentionNumberRe = regexp.MustCompile(`\d+|[–—-]`)
++// cardMentionRe matches a `card` or `cards` reference followed by a number list.
++var cardMentionRe = regexp.MustCompile(`\b[Cc]ards?\s+` + numberListPattern)
++
++// mentionNumberRe splits a card reference into its numbers and range marks, a dash or a word.
++var mentionNumberRe = regexp.MustCompile(`\d+|[–—-]|\b(?:to|through|thru)\b`)
++
++// unjoinedTailRe matches a joiner that no number list holds, with the number after it, at the start of a text.
++// A `+` must sit on the line of the number before it, since it also opens a list bullet.
++var unjoinedTailRe = regexp.MustCompile(`^(?:[ \t]*,)?(?:[ \t]*\+[ \t]*|\s*(?:\.\.+|…|(?:until|till|up\s+to|then|plus)\b)\s*)\d+`)
++
++// singularWordRangeRe captures the first range word of a reference that opens with the singular `card`.
++var singularWordRangeRe = regexp.MustCompile(`(?s)^[Cc]ard\s.*?\b(to|through|thru)\b`)
++
++// joinedEnd returns where the reference ending at end of text ends once an unjoined tail after it is counted.
++func joinedEnd(text string, end int) int {
++	if tail := unjoinedTailRe.FindStringIndex(text[end:]); tail != nil {
++		return end + tail[1]
++	}
++	return end
++}
++
++// singularWordRangeStart returns where the first range word of a ref opening with the singular `card` starts.
++// It returns -1 for any other ref.
++// What follows such a word may be a count, as in `card 5 to 3 files`.
++func singularWordRangeStart(ref string) int {
++	if m := singularWordRangeRe.FindStringSubmatchIndex(ref); m != nil {
++		return m[2]
++	}
++	return -1
++}
+ 
+ // referenceEdit is what a renumber does to the references that plan text makes to cards.
+ // Each reference is read against the numbering before the renumber.
+@@ -720,55 +752,134 @@ type referenceEdit struct {
+ // Each one takes the card's new number.
+ // skip reports the lines that hold no prose, such as a card's heading or a Card Index line.
+ // Bare references on those lines are left alone; their card ids are still rewritten.
++// reports reports the skipped lines whose bare references are listed when they hold a changed number.
+ // It returns the rewritten text and one RewrittenRef per rewritten reference;
+-// it returns one ProseMention per line that keeps a bare reference with no faithful rewrite.
++// it returns one ProseMention per line that keeps a reference for a reader to judge:
++// one with no faithful rewrite, one that wraps across a line break, one on a reported skipped line,
++// or a table cell that may or may not name a card.
+ // Both are located in file.
+-func renumberReferences(text, file string, edit referenceEdit, skip func(i int, line string) bool) (string, []RewrittenRef, []ProseMention) {
++func renumberReferences(text, file string, edit referenceEdit, skip func(i int, line string) bool, reports func(line string) bool) (string, []RewrittenRef, []ProseMention) {
+ 	slugOf := func(number int) (string, bool) {
+ 		slug, ok := edit.slugs[number]
+ 		return slug, ok
+ 	}
+ 	lines := strings.Split(text, "\n")
++	masked := make([]string, len(lines))
++	for i, line := range lines {
++		if skip(i, line) {
++			// No reference runs across a full stop, so none wraps into or out of a skipped line.
++			masked[i] = "."
++			continue
++		}
++		masked[i] = blankPrefix(maskCardIDs(line, slugOf), blockquoteMarkerRe)
++	}
++	masked, keptAt := edit.blankWrappedMentions(masked)
++
++	cells := tableCells(lines)
+ 	var refs []RewrittenRef
+-	var keptAt []int
+ 	for i, line := range lines {
+ 		if skip(i, line) {
++			if reports(line) && edit.holdsChangedMention(maskCardIDs(line, slugOf)) {
++				keptAt[i] = true
++			}
+ 			continue
+ 		}
+-		rewritten, pairs, kept := rewriteCardMentions(line, maskCardIDs(line, slugOf), edit)
++		rewritten, pairs, kept := rewriteCardMentions(line, masked[i], cells[i], edit)
+ 		lines[i] = rewritten
+ 		for _, pair := range pairs {
+ 			refs = append(refs, RewrittenRef{File: file, Line: i + 1, From: pair[0], To: pair[1]})
+ 		}
+ 		if kept {
+-			keptAt = append(keptAt, i)
++			keptAt[i] = true
+ 		}
+ 	}
+ 
+ 	after, idRefs := rewriteCardIDs(strings.Join(lines, "\n"), file, edit.moves)
+-	afterLines := strings.Split(after, "\n")
+-	mentions := make([]ProseMention, 0, len(keptAt))
+-	for _, i := range keptAt {
+-		mentions = append(mentions, ProseMention{File: file, Line: i + 1, Text: strings.TrimSpace(afterLines[i])})
++	var mentions []ProseMention
++	for i, line := range strings.Split(after, "\n") {
++		if keptAt[i] {
++			mentions = append(mentions, ProseMention{File: file, Line: i + 1, Text: strings.TrimSpace(line)})
++		}
+ 	}
+ 	return after, append(refs, idRefs...), mentions
+ }
+ 
++// blankWrappedMentions blanks each bare card reference that wraps across a line break and holds a number e changes.
++// masked holds the lines with their card ids blanked.
++// It returns the lines at the same lengths, and the indexes of the lines those references stand on.
++func (e referenceEdit) blankWrappedMentions(masked []string) (blanked []string, wrappedAt map[int]bool) {
++	text := strings.Join(masked, "\n")
++	after := []byte(text)
++	wrappedAt = map[int]bool{}
++	for _, span := range cardMentionSpans(text) {
++		end := joinedEnd(text, span[1])
++		ref := text[span[0]:end]
++		breaks := strings.Count(ref, "\n")
++		if breaks == 0 || !e.changesNumberIn(ref) {
++			continue
++		}
++		first := strings.Count(text[:span[0]], "\n")
++		for i := first; i <= first+breaks; i++ {
++			wrappedAt[i] = true
++		}
++		for i := span[0]; i < end; i++ {
++			if after[i] != '\n' {
++				after[i] = ' '
++			}
++		}
++	}
++	return strings.Split(string(after), "\n"), wrappedAt
++}
++
++// changesNumberIn reports whether text holds the number of a moved card or of the removed one.
++func (e referenceEdit) changesNumberIn(text string) bool {
++	return slices.ContainsFunc(bareNumberRe.FindAllString(text, -1), func(digits string) bool {
++		number, err := strconv.Atoi(digits)
++		if err != nil {
++			return false
++		}
++		_, moved := e.moves[number]
++		return moved || e.removing && number == e.position
++	})
++}
++
++// holdsChangedMention reports whether a bare card reference of masked, with any unjoined tail, holds a number e changes.
++// masked is a line with its card ids blanked.
++func (e referenceEdit) holdsChangedMention(masked string) bool {
++	return slices.ContainsFunc(cardMentionSpans(masked), func(span []int) bool {
++		return e.changesNumberIn(masked[span[0]:joinedEnd(masked, span[1])])
++	})
++}
++
++// cardMentionSpans returns the byte span of every bare card reference that opens with the word `card` or `cards`.
++// masked is the text with its card ids blanked.
++// A match glued to a preceding hyphen is part of a word such as `insert-card 3`, not a reference.
++func cardMentionSpans(masked string) [][]int {
++	return slices.DeleteFunc(cardMentionRe.FindAllStringIndex(masked, -1), func(span []int) bool {
++		return span[0] > 0 && masked[span[0]-1] == '-'
++	})
++}
++
+ // rewriteCardMentions rewrites every bare card reference of line so each number naming a moved card names its new number.
+ // masked is line with its card ids blanked to the same length, and is where the references are found.
+-// A reference with no faithful rewrite is kept whole, and kept reports whether line holds one.
+-// A match glued to a preceding hyphen is part of a word such as `insert-card 3`, not a reference, and is left alone.
++// cells are line's cells when it is a row of a table, whose card columns hold references with no `card` word.
++// A reference with no faithful rewrite, or one that may run past or stop short of what was read, is kept whole.
++// kept reports whether line holds one, or a table cell whose changed number may or may not name a card.
+ // It returns the rewritten line and each rewritten reference as its text before and after.
+-func rewriteCardMentions(line, masked string, edit referenceEdit) (rewritten string, pairs [][2]string, kept bool) {
++func rewriteCardMentions(line, masked string, cells []tableCell, edit referenceEdit) (rewritten string, pairs [][2]string, kept bool) {
++	inCells, kept := cellReferences(masked, cells, edit)
++	spans := append(cardMentionSpans(masked), inCells...)
++	slices.SortFunc(spans, func(a, b []int) int { return a[0] - b[0] })
++
+ 	var b strings.Builder
+ 	last := 0
+-	for _, span := range cardMentionRe.FindAllStringIndex(masked, -1) {
+-		if span[0] > 0 && masked[span[0]-1] == '-' {
+-			continue
+-		}
++	for _, span := range spans {
+ 		ref := line[span[0]:span[1]]
+ 		tokens := mentionNumberRe.FindAllStringIndex(ref, -1)
+-		if !edit.mapsFaithfully(ref, tokens) {
++		// A rewrite of a reference read only in part, or past its end, could change one number and not its partner.
++		whole := masked[span[0]:joinedEnd(masked, span[1])]
++		uncertain := len(whole) > len(ref) || singularWordRangeStart(ref) >= 0
++		if uncertain && edit.changesNumberIn(whole) || !edit.mapsFaithfully(ref, tokens) {
+ 			kept = true
+ 			continue
+ 		}
+@@ -800,7 +911,7 @@ func rewriteCardMentions(line, masked string, edit referenceEdit) (rewritten str
+ }
+ 
+ // mapsFaithfully reports whether the bare card reference ref keeps its meaning after its moved numbers change.
+-// tokens holds the byte spans of its numbers and range dashes.
++// tokens holds the byte spans of its numbers and range marks.
+ // A reference that names the removed card does not map faithfully.
+ // Neither does one whose range spans the position a card is inserted at or removed from:
+ // the range would gain or lose a card.
+diff --git a/internal/planparser/renumber_test.go b/internal/planparser/renumber_test.go
+index d473f2598..5d1f7e5a1 100644
+--- a/internal/planparser/renumber_test.go
++++ b/internal/planparser/renumber_test.go
+@@ -354,6 +354,125 @@ func fromFivePlan(t *testing.T) string {
+ 	})
+ }
+ 
++// listedPlanFiles are the files of a plan of cards 1 to 26 whose overview opens with framing.
++// A removed above zero leaves that card out and numbers the cards after it one lower; each slug keeps the first number.
++func listedPlanFiles(framing string, removed int) map[string]string {
++	files := map[string]string{}
++	index := ""
++	for original := 1; original <= 26; original++ {
++		number := original
++		switch {
++		case original == removed:
++			continue
++		case removed > 0 && original > removed:
++			number--
++		}
++		index += fmt.Sprintf("%d — c%d — intent\n", number, original)
++		files[fmt.Sprintf("%02d-c%d.md", number, original)] = fmt.Sprintf("# Card %d — c%d\n\n**Intent:** intent\n", number, original)
++	}
++	files[renumberOverview] = "---\nformat: 5\napproved: true\n---\n\n# Plan: listed\n\n" + framing + "\n## Card Index\n\n" + index
++	return files
++}
++
++// listedRow removes card 3 from a plan whose framing names cards in word ranges, mixed lists and table cells.
++// Some of them stand behind a blockquote or list marker.
++func listedRow() rewriteRow {
++	const (
++		before = "Ranges: cards 4 to 8, then cards 21 through 23.\n" +
++			"List: cards 1, 4 to 9, 12, 13, 18, 20, 25 and 26.\n" +
++			"Choice: card 5 or 6.\n" +
++			"Slash: cards 15/16.\n" +
++			"Serial: cards 4, 5, & 6.\n" +
++			"Spans: cards 2 to 5.\n" +
++			"Dots: cards 4..8.\n" +
++			"Split card 5 to 4 files.\n" +
++			"Wrapped: cards 4 to\n8 run last.\n\n" +
++			"> cards 4 and\n> 5\n\n" +
++			"| Cards | Tests | Card owner | Notes |\n| --- | ---: | --- | --- |\n" +
++			"| 4 | 1 | none | a \\| b |\n" +
++			"| **1, 4 to 6** | 2 | none | after card 8 |\n" +
++			"| 3 | 2 | none | x |\n" +
++			"| 5 (tests) | 2 | none | x |\n" +
++			"| _5_ (tests) | 2 | none | x |\n" +
++			"| 1 | 2 | 7 | x |\n" +
++			"| 1 | 2 | none | 5, 6 |\n" +
++			"| 2 | 5 | none | x |\n\n" +
++			"> | Card | Tests |\n> | --- | --- |\n> | 6 | 1 |\n\n" +
++			"- | Card | Tests |\n  | --- | --- |\n  | 5 | 2 |\n\n" +
++			"Card | Tests\n--- | ---\n- | 5\n"
++		after = "Ranges: cards 3 to 7, then cards 20 through 22.\n" +
++			"List: cards 1, 3 to 8, 11, 12, 17, 19, 24 and 25.\n" +
++			"Choice: card 4 or 5.\n" +
++			"Slash: cards 14/15.\n" +
++			"Serial: cards 3, 4, & 5.\n" +
++			"Spans: cards 2 to 5.\n" +
++			"Dots: cards 4..8.\n" +
++			"Split card 5 to 4 files.\n" +
++			"Wrapped: cards 4 to\n8 run last.\n\n" +
++			"> cards 4 and\n> 5\n\n" +
++			"| Cards | Tests | Card owner | Notes |\n| --- | ---: | --- | --- |\n" +
++			"| 3 | 1 | none | a \\| b |\n" +
++			"| **1, 3 to 5** | 2 | none | after card 7 |\n" +
++			"| 3 | 2 | none | x |\n" +
++			"| 5 (tests) | 2 | none | x |\n" +
++			"| _5_ (tests) | 2 | none | x |\n" +
++			"| 1 | 2 | 7 | x |\n" +
++			"| 1 | 2 | none | 5, 6 |\n" +
++			"| 2 | 5 | none | x |\n\n" +
++			"> | Card | Tests |\n> | --- | --- |\n> | 5 | 1 |\n\n" +
++			"- | Card | Tests |\n  | --- | --- |\n  | 4 | 2 |\n\n" +
++			"Card | Tests\n--- | ---\n- | 5\n"
++		rewritten = "rewritten " + renumberOverview + ": "
++		mention   = "mention " + renumberOverview + ": "
++	)
++
++	var changes []fileChange
++	for name := range listedPlanFiles(before, 0) {
++		changes = append(changes, fileChange{file: name, removed: true})
++	}
++	for name, content := range listedPlanFiles(after, 3) {
++		changes = append(changes, fileChange{file: name, content: content})
++	}
++	var report []string
++	for number := 4; number <= 26; number++ {
++		report = append(report, fmt.Sprintf("moved %d->%d", number, number-1))
++	}
++	return rewriteRow{
++		name:    "remove rewrites word ranges, mixed lists and card columns",
++		plan:    func(t *testing.T) string { return writePlanFiles(t, listedPlanFiles(before, 0)) },
++		call:    removeCard(3),
++		changes: changes,
++		wantReport: append(report,
++			"removed 03-c3.md",
++			rewritten+"cards 4 to 8 -> cards 3 to 7",
++			rewritten+"cards 21 through 23 -> cards 20 through 22",
++			rewritten+"cards 1, 4 to 9, 12, 13, 18, 20, 25 and 26 -> cards 1, 3 to 8, 11, 12, 17, 19, 24 and 25",
++			rewritten+"card 5 or 6 -> card 4 or 5",
++			rewritten+"cards 15/16 -> cards 14/15",
++			rewritten+"cards 4, 5, & 6 -> cards 3, 4, & 5",
++			rewritten+"4 -> 3",
++			rewritten+"1, 4 to 6 -> 1, 3 to 5",
++			rewritten+"card 8 -> card 7",
++			rewritten+"6 -> 5",
++			rewritten+"5 -> 4",
++			mention+"Spans: cards 2 to 5.",
++			mention+"Dots: cards 4..8.",
++			mention+"Split card 5 to 4 files.",
++			mention+"Wrapped: cards 4 to",
++			mention+"8 run last.",
++			mention+"> cards 4 and",
++			mention+"> 5",
++			mention+"| 3 | 2 | none | x |",
++			mention+"| 5 (tests) | 2 | none | x |",
++			mention+"| _5_ (tests) | 2 | none | x |",
++			mention+"| 1 | 2 | 7 | x |",
++			mention+"| 1 | 2 | none | 5, 6 |",
++			mention+"| 2 | 5 | none | x |",
++			mention+"- | 5",
++		),
++	}
++}
++
+ // renumberRows are the successful inserts and removes, and the card-id rewrite with and without frozen files.
+ func renumberRows() []rewriteRow {
+ 	const (
+@@ -382,6 +501,7 @@ func renumberRows() []rewriteRow {
+ 	}
+ 
+ 	return []rewriteRow{
++		listedRow(),
+ 		{
+ 			name: "insert in the middle",
+ 			plan: refsPlan("beta"),
+@@ -404,6 +524,7 @@ func renumberRows() []rewriteRow {
+ 				"rewritten 00-overview.md: cards 2, 3 -> cards 3, 4",
+ 				"rewritten 04-gamma.md: card 2 -> card 3",
+ 				"rewritten 04-gamma.md: cards 3, 4 -> cards 4, 5",
++				"mention 00-overview.md: 5 — delta — intent of delta after card 3",
+ 				spans, pair,
+ 			},
+ 		},
+@@ -452,6 +573,7 @@ func renumberRows() []rewriteRow {
+ 				"moved 3->2", "moved 4->3", "removed 02-beta.md",
+ 				"rewritten 02-gamma.md: cards 3, 4 -> cards 2, 3",
+ 				"mention 00-overview.md: Covers cards 2–3.",
++				"mention 00-overview.md: 3 — delta — intent of delta after card 3",
+ 				"mention 00-overview.md: - **Applies to:** cards 2, 3",
+ 				spans, pair,
+ 				"mention 02-gamma.md: **Intent:** Builds on card 2 and wraps cards 2, 3.",
+diff --git a/internal/planparser/tablecells.go b/internal/planparser/tablecells.go
+new file mode 100644
+index 000000000..a182a1cc4
+--- /dev/null
++++ b/internal/planparser/tablecells.go
+@@ -0,0 +1,110 @@
++// tablecells.go reads the card numbers that the cells of a markdown table hold with no `card` word before them.
++
++package planparser
++
++import (
++	"regexp"
++	"strings"
++)
++
++var (
++	// tableDelimiterRe matches the row of dashes below a table's header row.
++	tableDelimiterRe = regexp.MustCompile(`^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$`)
++	// cardColumnRe matches the header of a column whose cells hold card numbers.
++	cardColumnRe = regexp.MustCompile("(?i)^[\\s*_`]*cards?[\\s*_`]*$")
++	// cardWordRe matches a header that speaks of cards at all, such as `Tests per card`.
++	cardWordRe = regexp.MustCompile(`(?i)\bcards?\b`)
++	// cellNumberListRe matches a cell that holds one number list and nothing else but emphasis, and captures the list.
++	cellNumberListRe = regexp.MustCompile("^[\\s*_`]*(" + numberListPattern + ")[\\s*_`]*$")
++	// bareNumberRe matches a number that is no part of a longer word.
++	bareNumberRe = regexp.MustCompile(`\b\d+\b`)
++	// blockquoteMarkerRe matches the blockquote markers opening a line, with their spaces.
++	blockquoteMarkerRe = regexp.MustCompile(`^[ \t]*(?:>[ \t]*)+`)
++	// blockMarkerRe matches the blockquote markers and the list marker opening a line, with their spaces.
++	blockMarkerRe = regexp.MustCompile(`^[ \t]*(?:>[ \t]*)*(?:(?:[-*+]|\d+[.)])[ \t]+)?`)
++)
++
++// blankPrefix returns line with what prefix matches at its start replaced by as many spaces.
++func blankPrefix(line string, prefix *regexp.Regexp) string {
++	length := len(prefix.FindString(line))
++	return strings.Repeat(" ", length) + line[length:]
++}
++
++// tableCell is one body cell of a markdown table: its byte span in its line, and the header text of its column.
++type tableCell struct {
++	start, end int
++	header     string
++}
++
++// tableCells returns the body cells of every markdown table in lines, keyed by the index of their line.
++// A table may stand in a blockquote or a list item.
++func tableCells(source []string) map[int][]tableCell {
++	lines := make([]string, len(source))
++	for i, line := range source {
++		lines[i] = blankPrefix(line, blockquoteMarkerRe)
++	}
++	cells := map[int][]tableCell{}
++	for i := 0; i+1 < len(lines); i++ {
++		delimiter := lines[i+1]
++		if !strings.Contains(lines[i], "|") || !strings.Contains(delimiter, "|") || !tableDelimiterRe.MatchString(delimiter) {
++			continue
++		}
++		// Only a header row opens with a list marker; a `-` opening a later row is a cell.
++		headerLine := blankPrefix(lines[i], blockMarkerRe)
++		headers := cellSpans(headerLine)
++		for i += 2; i < len(lines) && strings.Contains(lines[i], "|"); i++ {
++			for column, span := range cellSpans(lines[i]) {
++				if column < len(headers) {
++					header := headerLine[headers[column][0]:headers[column][1]]
++					cells[i] = append(cells[i], tableCell{start: span[0], end: span[1], header: header})
++				}
++			}
++		}
++	}
++	return cells
++}
++
++// cellSpans returns the byte span of each cell of a table row, without the pipes.
++// An escaped pipe is part of its cell.
++func cellSpans(row string) [][2]int {
++	start := len(row) - len(strings.TrimLeft(row, " \t"))
++	if strings.HasPrefix(row[start:], "|") {
++		start++
++	}
++	var spans [][2]int
++	for i := start; i < len(row); i++ {
++		switch row[i] {
++		case '\\':
++			i++
++		case '|':
++			spans = append(spans, [2]int{start, i})
++			start = i + 1
++		}
++	}
++	if strings.TrimSpace(row[start:]) != "" {
++		spans = append(spans, [2]int{start, len(row)})
++	}
++	return spans
++}
++
++// cellReferences returns the byte span of each number list that is a whole cell of a card column.
++// masked is the row with its card ids blanked, and cells are its cells.
++// unclear reports whether another cell holds a number edit changes that may name a card.
++// Such a number stands beside other text in a card column or under a header that speaks of cards.
++// It may also stand in a cell of numbers alone under any header.
++func cellReferences(masked string, cells []tableCell, edit referenceEdit) (spans [][]int, unclear bool) {
++	for _, cell := range cells {
++		text := masked[cell.start:cell.end]
++		list := cellNumberListRe.FindStringSubmatchIndex(text)
++		if list != nil && cardColumnRe.MatchString(cell.header) {
++			spans = append(spans, []int{cell.start + list[2], cell.start + list[3]})
++			continue
++		}
++		if list != nil || cardWordRe.MatchString(cell.header) {
++			// An underscore of emphasis would otherwise join its number into a word.
++			rest := strings.ReplaceAll(cardMentionRe.ReplaceAllString(text, ""), "_", " ")
++			unclear = unclear || edit.changesNumberIn(rest)
++		}
++	}
++	return spans, unclear
++}
