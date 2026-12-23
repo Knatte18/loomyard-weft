@@ -1,0 +1,17 @@
+{
+  "slug": "no-llm-line-in-commits",
+  "handle": "T7",
+  "title": "Refuse a commit that carries the Co-Authored-By line Claude adds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "dd1c69214041a9ba88eccc6588bbecfcf1faf69a",
+  "landing_time": "2026-12-23T07:45:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
