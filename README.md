@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-23 06:36 UTC; every age below is as of then.
+Rendered 2026-12-23 06:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `1` h; on the operator's word |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 7d 13h left, until Dec 30 19:48 UTC; `B [2]` 5d 3h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 7d 13h left, until Dec 30 19:48 UTC; `B [2]` 5d 2h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -43,7 +43,7 @@ Loomyard drops all tenting while the new tenter is built on its own in the hub t
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | Darn-Write | neve | `A [1]` | 14h<br>13h | shuttle, git, cli, docs |
+| T21 | **Remove internal/tenting, lym tenter, the host git policy and every check of being inside a tent**<br>• `beam: gate_host local` | [`tent-out-5-rest`](design-tent-out-5-rest.md) | darn · solid | Darn-Write | neve | `A [1]` | 15h<br>13h | shuttle, git, cli, docs |
 
 ## [P3 Neve and Septim run full auto overnight with no one watching](project-unattended-nights.md) (2)
 
@@ -118,7 +118,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | `draft` **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light |  |  |  | 8h<br>9m | process, shuttle |
+| T7 | `draft` **Refuse a commit that carries the Co-Authored-By line Claude adds**<br>• One more shell guard row, like the one for git commit --amend: refuse Co-Authored-By for an LLM and Claude-Session lines | [`no-llm-line-in-commits`](design-no-llm-line-in-commits.md) | darn · light |  |  |  | 9h<br>16m | process, shuttle |
 | T13 | `draft` **Show live agents and paused runs in their windows, and set the reminder switch of scribe**<br>• No terminal left on an empty shell, paused runs get their window back after a restart, and launched sessions silence the reminder of scribe | [`session-windows-and-env`](design-session-windows-and-env.md) | darn |  |  |  | 16h<br>16h | reed, shuttle, tender, claude |
 
 ### Operator steps (1)
@@ -131,7 +131,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) |  | 14h<br>14h | loom, webster |
+| B1 |  | **Weaver refuses cards a plan amendment adds after its run began** | [`weaver-takes-added-cards`](design-weaver-takes-added-cards.md) |  | 15h<br>15h | loom, webster |
 
 ### Enhancements (2)
 
