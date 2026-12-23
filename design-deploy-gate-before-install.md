@@ -1,6 +1,6 @@
 # Run the release gate before a deploy installs anything
 
-`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · running · Drift-Await
+`deploy-gate-before-install` · Task · enhancement, deploy, gate, farm · running · Drift-Expect
 
 # Run the release gate before a deploy installs anything
 
